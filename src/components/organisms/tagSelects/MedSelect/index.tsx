@@ -85,7 +85,9 @@ export const MedSelect: FC<{ children?: any } & IRecMedSelectProps> = ({
   const handleSelectRecMed = (options: IRecMed | string[]) => {
     if (Array.isArray(options)) {
       const allowed = options.filter((id) => {
-        const found = (recMed ?? []).find((item) => String(item.id) === String(id));
+        const found = (recMed ?? []).find(
+          (item) => String(item.id) === String(id),
+        );
         return !measureBlock(found ?? { id: String(id) });
       });
       if (handleSelect && allowed.length) handleSelect(allowed);
@@ -120,6 +122,18 @@ export const MedSelect: FC<{ children?: any } & IRecMedSelectProps> = ({
     const passModalData = {
       riskIds: riskIds,
       onCreate,
+      onUseExisting: handleSelect
+        ? (item: IRecMed, close: () => void) => {
+            if (
+              (selectedMed ?? []).some((id) => String(id) === String(item.id))
+            )
+              return 'Este cadastro já está selecionado neste fator de risco.';
+            const blocked = measureBlock(item);
+            if (blocked) return blocked;
+            close();
+            handleSelectRecMed(item);
+          }
+        : undefined,
       onlyInput,
       medName,
       medType:
@@ -148,7 +162,8 @@ export const MedSelect: FC<{ children?: any } & IRecMedSelectProps> = ({
       {
         riskIds: riskIdsArray,
         edit: true,
-        risk: option?.riskSubTypeId && risk ? { ...risk, id: option.riskId } : risk,
+        risk:
+          option?.riskSubTypeId && risk ? { ...risk, id: option.riskId } : risk,
         riskSubTypeId: option?.riskSubTypeId ?? null,
         riskScopes: option?.riskScopes ?? [],
         companyId: option?.companyId || '',

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { ReactNode, useEffect } from 'react';
 import MicNoneIcon from '@mui/icons-material/MicNone';
 import StopIcon from '@mui/icons-material/Stop';
 import CloseIcon from '@mui/icons-material/Close';
@@ -16,6 +16,7 @@ import { useCharacterizationAiAnalyzeAudioRecorder } from '@v2/services/security
 import type { TranscribeAiAnalyzeAudioFn } from '@v2/services/security/characterization/characterization/ai-analyze-characterization/hooks/useCharacterizationAiAnalyzeAudioRecorder';
 
 type Props = {
+  endAction?: ReactNode;
   label?: string;
   placeholder?: string;
   shrinkLabel?: boolean;
@@ -33,6 +34,7 @@ type Props = {
 };
 
 export function AiAnalyzeGuidanceAudioField({
+  endAction,
   label = 'Orientações adicionais para análise de riscos',
   placeholder = 'Ex.: avaliar queda ao mar, ruído, movimentação de cargas, trabalho em altura, intempéries...',
   shrinkLabel,
@@ -145,7 +147,11 @@ export function AiAnalyzeGuidanceAudioField({
         endAdornment: (
           <InputAdornment
             position="end"
-            sx={{ alignSelf: 'flex-end', mb: 0.5 }}
+            sx={{
+              alignSelf: 'flex-end',
+              mb: 0.5,
+              gap: endAction ? '4px' : undefined,
+            }}
           >
             {recording ? (
               <>
@@ -211,6 +217,7 @@ export function AiAnalyzeGuidanceAudioField({
                 </span>
               </Tooltip>
             )}
+            {endAction}
           </InputAdornment>
         ),
       }}

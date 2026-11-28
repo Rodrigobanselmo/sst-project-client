@@ -39,6 +39,9 @@ export const initialAddRecMedState = {
   recType: null as RecTypeEnum | null | '',
   companyId: null as string | null | '',
   onCreate: (value: IRecMed | null) => {},
+  onUseExisting: undefined as
+    | undefined
+    | ((value: IRecMed, close: () => void) => string | void),
   onlyInput: '' as 'rec' | 'eng' | 'adm' | '',
 };
 
@@ -154,7 +157,9 @@ export const useAddRecMed = () => {
       status: recMedData.status,
       riskId: recMedData.risk.id,
       riskSubTypeId: recMedData.riskSubTypeId,
-      ...(recMedData.riskScopes?.length && { riskScopes: recMedData.riskScopes }),
+      ...(recMedData.riskScopes?.length && {
+        riskScopes: recMedData.riskScopes,
+      }),
       ...data,
     };
 
@@ -164,9 +169,16 @@ export const useAddRecMed = () => {
         if (!result) return;
         if (result) {
           const initialRisk = initialDataRef.current.risk;
-          const catalogue = queryClient.getQueryData<IRiskFactors[]>([QueryEnum.RISK, catalogueCompanyId]) || [];
-          if (!result.riskScopes?.length || !initialRisk?.id ||
-            recMedScopesIncludeRisk(result.riskScopes, initialRisk, catalogue)) {
+          const catalogue =
+            queryClient.getQueryData<IRiskFactors[]>([
+              QueryEnum.RISK,
+              catalogueCompanyId,
+            ]) || [];
+          if (
+            !result.riskScopes?.length ||
+            !initialRisk?.id ||
+            recMedScopesIncludeRisk(result.riskScopes, initialRisk, catalogue)
+          ) {
             recMedData.onCreate(result);
           }
         }
@@ -185,6 +197,55 @@ export const useAddRecMed = () => {
     onClose();
   };
 
+  const useExisting = (
+    existing: IRecMed,
+    role: 'recommendation' | 'control',
+  ) => {
+    if (recMedData.edit || recMedData.passDataBack || !recMedData.onUseExisting)
+      return false;
+    const name = role === 'recommendation' ? 'recName' : 'medName';
+    const type = role === 'recommendation' ? 'recType' : 'medType';
+    if (
+      !existing.id ||
+      existing.status !== StatusEnum.ACTIVE ||
+      !existing[name]?.trim() ||
+      existing[type] !== getValues(type)
+    )
+      return false;
+    const initialRisk = initialDataRef.current.risk;
+    const catalogue =
+      queryClient.getQueryData<IRiskFactors[]>([
+        QueryEnum.RISK,
+        catalogueCompanyId,
+      ]) || [];
+    const scopes = existing.riskScopes?.length
+      ? existing.riskScopes
+      : [
+          {
+            riskId: existing.riskId,
+            riskSubTypeId: existing.riskSubTypeId ?? null,
+          },
+        ];
+    if (
+      initialRisk?.id &&
+      !recMedScopesIncludeRisk(scopes, initialRisk, catalogue)
+    ) {
+      setError(name, {
+        message:
+          'Este cadastro não se aplica ao fator de risco de origem. Mantenha um escopo compatível antes de selecionar.',
+      });
+      return false;
+    }
+    // Reuse the selector's normal path, including correspondence guards and
+    // engineering details, rather than the new-record callback.
+    const blocked = recMedData.onUseExisting(existing, onClose);
+    if (blocked) {
+      setError(name, { message: blocked });
+      return false;
+    }
+    return true;
+  };
+
   const onCloseUnsaved = () => {
     const values = getValues();
     if (
@@ -200,6 +261,8 @@ export const useAddRecMed = () => {
 
   return {
     registerModal,
+    getValues,
+    useExisting,
     onCloseUnsaved,
     onSubmit,
     onClose,

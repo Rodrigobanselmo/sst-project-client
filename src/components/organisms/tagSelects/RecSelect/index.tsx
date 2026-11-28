@@ -79,7 +79,11 @@ export const RecSelect: FC<{ children?: any } & IRecMedSelectProps> = ({
 
   const handleSelectRecMed = (options: string[] | IRecMed) => {
     if (!handleSelect) return;
-    const blocked = (option?: { id?: string | null; recName?: string | null; medName?: string | null }) =>
+    const blocked = (option?: {
+      id?: string | null;
+      recName?: string | null;
+      medName?: string | null;
+    }) =>
       option
         ? recommendationSelectionBlockMessage({
             option,
@@ -90,7 +94,9 @@ export const RecSelect: FC<{ children?: any } & IRecMedSelectProps> = ({
     if (resolveMultipleAsItems && Array.isArray(options)) {
       const items = options
         .map((id) => {
-          const found = (recMed ?? []).find((rec) => String(rec.id) === String(id));
+          const found = (recMed ?? []).find(
+            (rec) => String(rec.id) === String(id),
+          );
           if (found && typeof found.id === 'string' && found.id) return found;
           return { id: String(id) } as IRecMed;
         })
@@ -113,7 +119,8 @@ export const RecSelect: FC<{ children?: any } & IRecMedSelectProps> = ({
       {
         riskIds: riskIdsArray,
         edit: true,
-        risk: option?.riskSubTypeId && risk ? { ...risk, id: option.riskId } : risk,
+        risk:
+          option?.riskSubTypeId && risk ? { ...risk, id: option.riskId } : risk,
         riskSubTypeId: option?.riskSubTypeId ?? null,
         riskScopes: option?.riskScopes ?? [],
         companyId: option?.companyId || '',
@@ -137,6 +144,22 @@ export const RecSelect: FC<{ children?: any } & IRecMedSelectProps> = ({
     const passModalData = {
       riskIds: riskIds,
       onCreate,
+      onUseExisting: handleSelect
+        ? (item: IRecMed, close: () => void) => {
+            if (
+              (selectedRec ?? []).some((id) => String(id) === String(item.id))
+            )
+              return 'Este cadastro já está selecionado neste fator de risco.';
+            const blocked = recommendationSelectionBlockMessage({
+              option: item,
+              recs: factorRecs,
+              controls: factorControls,
+            });
+            if (blocked) return blocked;
+            close();
+            handleSelectRecMed(item);
+          }
+        : undefined,
       onlyInput,
       recName,
     } as Partial<typeof initialAddRecMedState>;
