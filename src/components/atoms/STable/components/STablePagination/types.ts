@@ -5,7 +5,7 @@ export type STablePaginationProps = BoxProps & {
   registersPerPage?: number;
   currentPage?: number;
   onPageChange: (page: number) => void;
-  /** When set with onRegistersPerPageChange, shows "Mostrar: [n]" beside the pager. */
+  /** When set with onRegistersPerPageChange, shows the page size with "Mostrar" underneath. */
   pageSizeOptions?: readonly number[];
   onRegistersPerPageChange?: (size: number) => void;
 };

@@ -1139,13 +1139,13 @@ export const FormQuestionsDashboard = ({
             answers: filterIndicatorAnswers(
               question.answers,
               filteredParticipantIds,
-              isPartialPsychosocialForm && !group.identifier
+              isPsychosocialForm && !group.identifier
                 ? new Set(question.options.map(({ id }) => id))
                 : undefined,
             ),
           })),
       ),
-    [isPartialPsychosocialForm],
+    [isPsychosocialForm],
   );
 
   const requireIndicatorLevel = !showQuestionIndicators;
@@ -2071,6 +2071,7 @@ export const FormQuestionsDashboard = ({
           <SPaper
             className={
               isReportsTab ||
+              isParticipantsTab ||
               isGraphsTab ||
               isIndicatorTab ||
               isTextAnswersTab ||

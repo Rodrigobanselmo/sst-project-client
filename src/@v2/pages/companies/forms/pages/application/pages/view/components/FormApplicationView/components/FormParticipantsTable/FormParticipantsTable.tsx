@@ -1,3 +1,4 @@
+import { OrganizeParticipantsView } from './components/OrganizeParticipantsView';
 import { Button } from '@mui/material';
 import { ClinicalParticipantsTable } from '../../../../../clinical/ClinicalParticipantsTable';
 import { useParticipantAccess, RestrictedParticipantView, ParticipantAnswersDialog } from './ParticipantPrivacyView';
@@ -5,7 +6,6 @@ import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-
 import { STableFilterChipList } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChipList/STableFilterChipList';
 import { STableInfoSection } from '@v2/components/organisms/STable/addons/addons-table/STableInfoSection/STableInfoSection';
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
-import { STableSearchContent } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableSearchContent/STableSearchContent';
 import { STableSearch } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch';
 import { STableButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/STableButton';
 import { useTableState } from '@v2/components/organisms/STable/hooks/useTableState';
@@ -774,12 +774,27 @@ const AuthorizedFormParticipantsTable = ({
         evolutionError={isEvolutionError}
         hideEvolutionForGroupFilter={diagnosticFiltersActive}
       />
-      <STableSearch
-        search={searchInput}
-        onSearch={handleParticipantSearch}
-        inputProps={{ placeholder: 'Nome, CPF, e-mail ou telefone...' }}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1fr) auto',
+          alignItems: 'center',
+          gap: 2,
+          mt: '16px',
+          mb: 8,
+          '@media (max-width: 1400px)': {
+            display: 'flex',
+            flexWrap: 'wrap',
+          },
+        }}
       >
-        <STableSearchContent>
+        <Box sx={{ minWidth: 0, justifySelf: 'start' }}>
+          <STableSearch
+            search={searchInput}
+            onSearch={handleParticipantSearch}
+            mb={0}
+            inputProps={{ placeholder: 'Nome, CPF, e-mail ou telefone...' }}
+          >
           <FormParticipantsRecorteExportButton
             companyId={companyId}
             applicationId={applicationId}
@@ -803,52 +818,17 @@ const AuthorizedFormParticipantsTable = ({
                   : undefined
             }
           />
-          <STableButton
-            onClick={() => onSendFormEmail()}
-            text="Enviar Todos os Emails"
-            icon={<SIconEmail fontSize="16px" />}
-            color="info"
-            schema={palette.mode === 'dark' ? { color: 'info.light', borderColor: 'info.light' } : undefined}
-            loading={sendFormEmailMutation.isPending}
-            disabled={!isAcceptingResponses}
-            tooltip={
-              isAcceptingResponses
-                ? 'Enviar email para todos os participantes'
-                : 'Formulário não está aceitando respostas'
-            }
-          />
-          <STableButton
-            onClick={handleSendReminder}
-            text={`Enviar Reforço (${reminderCount}/${reminderLimit})`}
-            icon={<SIconEmail fontSize="16px" />}
-            color="primary"
-            loading={isSendingReminder}
-            disabled={!isAcceptingResponses || isReminderLimitReached}
-            tooltip={
-              isReminderLimitReached
-                ? `Limite de ${reminderLimit} rodadas de reforço atingido`
-                : !isAcceptingResponses
-                  ? 'Formulário não está aceitando respostas'
-                  : 'Após o envio inicial, envia reforço por e-mail a participantes sem resposta registrada.'
-            }
-          />
-          {isMaster && (
-            <STableButton
-              onClick={handleOpenGrantReminderLimit}
-              text="Liberar reforços"
-              color="success"
-              disabled={!formApplication}
-              tooltip="Liberar reforços adicionais nesta campanha (somente Master)"
-            />
-          )}
-          {/* <STableAddButton onClick={onFormParticipantAdd} /> */}
-          {/* <STableColumnsButton
-            showLabel
-            hiddenColumns={hiddenColumns}
-            setHiddenColumns={setHiddenColumns}
-            columns={participantsColumns}
-          /> */}
-          <STableFilterButton>
+          </STableSearch>
+        </Box>
+        <Box sx={{ justifySelf: 'end', ml: 'auto' }}>
+          <STableFilterButton
+            rounded
+            tableButtonProps={{
+              minWidth: 110,
+              schema: { color: 'text.primary', borderColor: 'divider', backgroundColor: 'background.paper' },
+              buttonProps: { sx: { px: 6, borderRadius: '999px' } },
+            }}
+          >
             <FormParticipantsTableFilter
               onFilterData={onFilterData}
               filters={queryParams}
@@ -857,8 +837,8 @@ const AuthorizedFormParticipantsTable = ({
               formApplication={formApplication}
             />
           </STableFilterButton>
-        </STableSearchContent>
-      </STableSearch>
+        </Box>
+      </Box>
       <STableInfoSection>
         <STableFilterChipList onClean={onCleanData}>
           {[...orderChipList, ...paramsChipList]?.map((chip, idx) => (
@@ -874,7 +854,7 @@ const AuthorizedFormParticipantsTable = ({
       </STableInfoSection>
       <Box
         sx={{
-          mb: 2,
+          mb: '16px',
           display: 'flex',
           flexWrap: 'wrap',
           gap: 2,
@@ -882,139 +862,7 @@ const AuthorizedFormParticipantsTable = ({
         }}
       >
         <Box sx={{ minWidth: 280, maxWidth: 420, flex: '1 1 280px' }}>
-        <FormControl fullWidth size="small">
-          <InputLabel id="form-participants-view-mode">
-            Modo de visualização
-          </InputLabel>
-          <Select
-            labelId="form-participants-view-mode"
-            label="Modo de visualização"
-            value={viewMode}
-            open={viewModeMenuOpen}
-            onOpen={() => setViewModeMenuOpen(true)}
-            onClose={() => setViewModeMenuOpen(false)}
-            onChange={onViewModeChange}
-            renderValue={(mode) =>
-              getParticipantsViewModeSelectLabel(
-                mode as ParticipantsViewMode,
-                typeLabels,
-              )
-            }
-            MenuProps={{
-              autoFocus: false,
-              disableAutoFocusItem: true,
-            }}
-          >
-            <ViewModeSelectCategory>Visualizações básicas</ViewModeSelectCategory>
-            <MenuItem value="list">Lista detalhada</MenuItem>
-            <ViewModeSelectCategory withTopSpacing>
-              Por nível hierárquico
-            </ViewModeSelectCategory>
-            {flatHierarchyBeforeSector.map((config) => (
-              <MenuItem key={config.viewMode} value={config.viewMode}>
-                {getParticipantsViewModeSelectLabel(config.viewMode, typeLabels)}
-              </MenuItem>
-            ))}
-            <MenuItem value="grouped">
-              {getParticipantsViewModeSelectLabel('grouped', typeLabels)}
-            </MenuItem>
-            <ViewModeSelectCategory withTopSpacing>
-              Agrupamentos de setores
-            </ViewModeSelectCategory>
-            {HIERARCHY_GROUP_GROUPING_CONFIGS.map((config) => (
-              <MenuItem key={config.viewMode} value={config.viewMode}>
-                {getParticipantsViewModeSelectLabel(config.viewMode, typeLabels)}
-              </MenuItem>
-            ))}
-            {flatHierarchySubSector.map((config) => (
-              <MenuItem key={config.viewMode} value={config.viewMode}>
-                {getParticipantsViewModeSelectLabel(config.viewMode, typeLabels)}
-              </MenuItem>
-            ))}
-            <ViewModeSelectCategory withTopSpacing>
-              Combinações hierárquicas
-            </ViewModeSelectCategory>
-            {COMBINED_HIERARCHY_GROUPING_CONFIGS_WITHOUT_ESTABLISHMENT.map(
-              (config) => (
-                <MenuItem key={config.viewMode} value={config.viewMode}>
-                  {getParticipantsViewModeSelectLabel(config.viewMode, typeLabels)}
-                </MenuItem>
-              ),
-            )}
-            {showEstablishmentViewModeOptions ? (
-              <>
-                <ViewModeSelectCategory withTopSpacing>
-                  Por estabelecimento
-                </ViewModeSelectCategory>
-                <MenuItem
-                  value="grouped_establishment"
-                  onMouseDown={handleEstablishmentViewModeSelect(
-                    'grouped_establishment',
-                  )}
-                >
-                  Agrupado por estabelecimento
-                </MenuItem>
-                <ViewModeSelectCategory withTopSpacing>
-                  Estabelecimento + nível hierárquico
-                </ViewModeSelectCategory>
-                {establishmentHierarchyBeforeSubSector.map((config) => (
-                  <MenuItem
-                    key={config.viewMode}
-                    value={config.viewMode}
-                    onMouseDown={handleEstablishmentViewModeSelect(config.viewMode)}
-                  >
-                    {getParticipantsViewModeSelectLabel(
-                      config.viewMode,
-                      typeLabels,
-                    )}
-                  </MenuItem>
-                ))}
-                <MenuItem
-                  value="grouped_establishment_sector"
-                  onMouseDown={handleEstablishmentViewModeSelect(
-                    'grouped_establishment_sector',
-                  )}
-                >
-                  {getParticipantsViewModeSelectLabel(
-                    'grouped_establishment_sector',
-                    typeLabels,
-                  )}
-                </MenuItem>
-                {establishmentHierarchySubSector.map((config) => (
-                  <MenuItem
-                    key={config.viewMode}
-                    value={config.viewMode}
-                    onMouseDown={handleEstablishmentViewModeSelect(config.viewMode)}
-                  >
-                    {getParticipantsViewModeSelectLabel(
-                      config.viewMode,
-                      typeLabels,
-                    )}
-                  </MenuItem>
-                ))}
-                <ViewModeSelectCategory withTopSpacing>
-                  Estabelecimento + combinações hierárquicas
-                </ViewModeSelectCategory>
-                {COMBINED_HIERARCHY_GROUPING_CONFIGS_WITH_ESTABLISHMENT.map(
-                  (config) => (
-                    <MenuItem
-                      key={config.viewMode}
-                      value={config.viewMode}
-                      onMouseDown={handleEstablishmentViewModeSelect(
-                        config.viewMode as ParticipantsViewMode,
-                      )}
-                    >
-                      {getParticipantsViewModeSelectLabel(
-                        config.viewMode,
-                        typeLabels,
-                      )}
-                    </MenuItem>
-                  ),
-                )}
-              </>
-            ) : null}
-          </Select>
-        </FormControl>
+        <OrganizeParticipantsView value={viewMode} onChange={selectViewMode} showEstablishment={showEstablishmentViewModeOptions} />
         </Box>
         <Tooltip
           title={
@@ -1082,6 +930,78 @@ const AuthorizedFormParticipantsTable = ({
             </FormControl>
           </span>
         </Tooltip>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: 2, ml: 'auto', alignSelf: 'flex-start' }}>
+          <STableButton
+            onClick={() => onSendFormEmail()}
+            text="Enviar Todos os Emails"
+            icon={<SIconEmail fontSize="16px" />}
+            color="normal"
+            schema={{ color: 'text.primary', borderColor: 'divider', backgroundColor: 'background.paper' }}
+            textProps={{ color: 'inherit' }}
+            buttonProps={{ sx: {
+              borderRadius: '999px',
+              transition: 'border-color 150ms ease, color 150ms ease, background-color 150ms ease',
+              '&:hover, &:focus-visible': {
+                borderColor: 'primary.main',
+                color: 'primary.main',
+                backgroundColor: 'action.hover',
+              },
+              '&&.Mui-disabled': { backgroundColor: 'transparent', borderColor: 'divider', color: 'text.secondary' },
+              '& .MuiIcon-root, & .MuiSvgIcon-root': { color: 'inherit' },
+            } }}
+            loading={sendFormEmailMutation.isPending}
+            disabled={!isAcceptingResponses}
+            tooltip={
+              isAcceptingResponses
+                ? 'Enviar email para todos os participantes'
+                : 'Formulário não está aceitando respostas'
+            }
+          />
+          <STableButton
+            onClick={handleSendReminder}
+            text={`Enviar Reforço (${reminderCount}/${reminderLimit})`}
+            icon={<SIconEmail fontSize="16px" />}
+            color="normal"
+            schema={{ color: 'text.primary', borderColor: 'divider', backgroundColor: 'background.paper' }}
+            textProps={{ color: 'inherit' }}
+            buttonProps={{ sx: {
+              borderRadius: '999px',
+              transition: 'border-color 150ms ease, color 150ms ease, background-color 150ms ease',
+              '&:hover, &:focus-visible': {
+                borderColor: 'primary.main',
+                color: 'primary.main',
+                backgroundColor: 'action.hover',
+              },
+              '&&.Mui-disabled': { backgroundColor: 'transparent', borderColor: 'divider', color: 'text.secondary' },
+              '& .MuiIcon-root, & .MuiSvgIcon-root': { color: 'inherit' },
+            } }}
+            loading={isSendingReminder}
+            disabled={!isAcceptingResponses || isReminderLimitReached}
+            tooltip={
+              isReminderLimitReached
+                ? `Limite de ${reminderLimit} rodadas de reforço atingido`
+                : !isAcceptingResponses
+                  ? 'Formulário não está aceitando respostas'
+                  : 'Após o envio inicial, envia reforço por e-mail a participantes sem resposta registrada.'
+            }
+          />
+          {isMaster && (
+            <STableButton
+              onClick={handleOpenGrantReminderLimit}
+              text="Liberar reforços"
+              color="primary"
+              schema={{ color: palette.mode === 'dark' ? 'primary.main' : '#806300', borderColor: palette.mode === 'dark' ? 'primary.main' : '#a67c00', backgroundColor: 'transparent' }}
+              textProps={{ color: 'inherit' }}
+              buttonProps={{ sx: {
+                borderRadius: '999px',
+                '&:hover': { backgroundColor: 'action.hover' },
+                '&&.Mui-disabled': { backgroundColor: 'transparent', borderColor: 'divider', color: 'text.secondary' },
+              } }}
+              disabled={!formApplication}
+              tooltip="Liberar reforços adicionais nesta campanha (somente Master)"
+            />
+          )}
+        </Box>
       </Box>
       {viewMode === 'list' ? (
         <SFormParticipantsTable

@@ -1,3 +1,4 @@
+import { outlinedTableHeaderSx, outlinedTableRowSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { Box } from '@mui/material';
 import { FC } from 'react';
 
@@ -24,9 +25,9 @@ import { IFormModelTableTableProps } from './SFormModelTable.types';
 function getFormModelTypeTagPresentation(isDark: boolean) {
   if (isDark) {
     return {
-      backgroundColor: 'grey.700',
-      color: 'common.white',
-      borderColor: 'grey.500',
+      backgroundColor: 'transparent',
+      color: 'text.secondary',
+      borderColor: 'divider',
     } as const;
   }
 
@@ -98,7 +99,7 @@ export const SFormModelTable: FC<IFormModelTableTableProps> = ({
           text={columnMap[columnsEnum.SYSTEM].label}
         />
       ),
-      row: (row) => <SBooleanRow checked={row.system} />,
+      row: (row) => <SBooleanRow round checked={row.system} />,
     },
 
     // SHARABLE
@@ -111,7 +112,7 @@ export const SFormModelTable: FC<IFormModelTableTableProps> = ({
           text={columnMap[columnsEnum.SHAREABLE_LINK].label}
         />
       ),
-      row: (row) => <SBooleanRow checked={row.shareableLink} />,
+      row: (row) => <SBooleanRow round checked={row.shareableLink} />,
     },
 
     // ANONYMOUS
@@ -124,7 +125,7 @@ export const SFormModelTable: FC<IFormModelTableTableProps> = ({
           text={columnMap[columnsEnum.ANONYMOUS].label}
         />
       ),
-      row: (row) => <SBooleanRow checked={row.anonymous} />,
+      row: (row) => <SBooleanRow round checked={row.anonymous} />,
     },
 
     // TYPES
@@ -195,7 +196,7 @@ export const SFormModelTable: FC<IFormModelTableTableProps> = ({
         isLoadingMore={isLoading}
         table={tableRows}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>}
         renderBody={({ data, rows }) => (
           <STableBody
             rows={data}
@@ -206,13 +207,7 @@ export const SFormModelTable: FC<IFormModelTableTableProps> = ({
                   onClick={() => onSelectRow(row)}
                   key={row.id}
                   minHeight={48}
-                  sx={{
-                    borderRadius: '999px',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    boxShadow: 'none',
-                    px: 5,
-                  }}
+                  sx={outlinedTableRowSx}
                 >
                   {rows.map((render) => render(row))}
                 </STableRow>

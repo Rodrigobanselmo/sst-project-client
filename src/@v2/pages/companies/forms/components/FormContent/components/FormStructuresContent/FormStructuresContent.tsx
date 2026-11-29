@@ -1,3 +1,5 @@
+import { STableAddButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableAddButton/STableAddButton';
+import { outlinedMaterialTableSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
 import {
   Alert,
   Button,
@@ -43,37 +45,7 @@ export function FormStructuresContent({ companyId }: { companyId: string }) {
           boxShadow: 'none',
           textTransform: 'none',
         },
-        '& .MuiTable-root': {
-          backgroundColor: 'transparent',
-          borderCollapse: 'separate',
-          borderSpacing: '0 8px',
-        },
-        '& .MuiTableHead-root, & .MuiTableBody-root, & .MuiTableRow-root': {
-          backgroundColor: 'transparent',
-        },
-        '& .MuiTableHead-root .MuiTableCell-root': {
-          backgroundColor: 'transparent',
-        },
-        '& .MuiTableBody-root .MuiTableCell-root': {
-          backgroundColor: 'background.paper',
-          borderTop: '1px solid',
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-          py: 4,
-          '&:first-of-type': {
-            borderLeft: '1px solid',
-            borderColor: 'divider',
-            borderRadius: '999px 0 0 999px',
-            pl: 6,
-          },
-          '&:last-of-type': {
-            borderRight: '1px solid',
-            borderColor: 'divider',
-            borderRadius: '0 999px 999px 0',
-            pr: 6,
-          },
-          '&:only-of-type': { borderRadius: '999px' },
-        },
+        ...outlinedMaterialTableSx,
       }}
     >
       <Stack
@@ -82,14 +54,12 @@ export function FormStructuresContent({ companyId }: { companyId: string }) {
         justifyContent="space-between"
         gap={4}
       >
-        <Typography variant="body2">
+        <Typography variant="body2" color="text.secondary">
           Estruturas reutilizáveis para organizar formulários psicossociais.
         </Typography>
-        <Button variant="outlined" onClick={() => setSelection('new')}>
-          Adicionar
-        </Button>
+        <STableAddButton identityFill onClick={() => setSelection('new')} />
       </Stack>
-      {structures.isPending && <Typography>Carregando estruturas…</Typography>}
+      {structures.isPending && <Typography color="text.secondary">Carregando estruturas…</Typography>}
       {structures.isError && (
         <Alert severity="error">Não foi possível carregar as estruturas.</Alert>
       )}

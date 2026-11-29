@@ -1,7 +1,10 @@
+import { HierarchyExpandButton } from './HierarchyExpandButton';
+import { groupedParticipantsTableSx } from './grouped-participants.styles';
 import {
   buildCombinedHierarchyNestedAggregates,
   type CombinedHierarchyGroupMetrics,
   type CombinedHierarchyNestedGroup,
+  type CombinedHierarchyLevelConfig,
 } from '@v2/models/form/helpers/form-participants-aggregate-by-combined-hierarchy';
 import type { CombinedHierarchyGroupingConfig } from '@v2/models/form/helpers/form-participants-combined-hierarchy-grouping.config';
 import {
@@ -29,7 +32,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { Fragment, useMemo } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 
 type Props = {
   rows: FormParticipantsBrowseResultModel[];
@@ -51,7 +54,8 @@ function ResponseRateBar({ percent }: { percent: number }) {
       sx={{
         height: 12,
         borderRadius: 6,
-        backgroundColor: '#e0e0e0',
+        backgroundColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(148, 163, 184, 0.12)' : '#e0e0e0',
+        boxShadow: (theme) => theme.palette.mode === 'dark' ? 'inset 0 0 0 1px rgba(148, 163, 184, 0.28)' : 'none',
         '& .MuiLinearProgress-bar': {
           backgroundColor: barColor,
           borderRadius: 6,
@@ -81,16 +85,16 @@ function MetricsCells({
 
   return (
     <>
-      <TableCell align="right">
+      <TableCell align="center">
         <Typography {...typographyProps}>{metrics.total}</Typography>
       </TableCell>
-      <TableCell align="right">
+      <TableCell align="center">
         <Typography {...typographyProps}>{metrics.responded}</Typography>
       </TableCell>
-      <TableCell align="right">
+      <TableCell align="center">
         <Typography {...typographyProps}>{metrics.notResponded}</Typography>
       </TableCell>
-      <TableCell align="right">
+      <TableCell align="center">
         <Typography {...typographyProps}>
           {formatPercent(metrics.responseRatePercent)}
         </Typography>
@@ -103,34 +107,39 @@ function MetricsCells({
 }
 
 function getGroupIndent(depth: number) {
-  return 2 + depth * 3;
+  return 4 + depth * 14;
 }
 
 function getLeafIndent(parentDepth: number) {
-  return 2 + (parentDepth + 1) * 3;
+  return 4 + (parentDepth + 1) * 14;
 }
 
-function renderNestedGroup(group: CombinedHierarchyNestedGroup) {
+function NestedHierarchyGroup({ group, levels }: { group: CombinedHierarchyNestedGroup; levels: CombinedHierarchyLevelConfig[] }) {
+  const [expanded, setExpanded] = useState(true);
+  const hasChildren = group.subgroups.length > 0 || group.leaves.length > 0;
   const isTopLevel = group.depth === 0;
 
   return (
     <Fragment key={group.key}>
-      <TableRow sx={isTopLevel ? { backgroundColor: 'action.hover' } : undefined}>
+      <TableRow data-hierarchy-leaf={!hasChildren} data-hierarchy-level={levels[group.depth]?.kind} sx={isTopLevel ? { backgroundColor: 'action.hover' } : undefined}>
         <TableCell sx={{ pl: getGroupIndent(group.depth) }}>
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            {hasChildren && <HierarchyExpandButton expanded={expanded} label={group.label} onClick={() => setExpanded((value) => !value)} />}
           <Typography
             fontWeight={isTopLevel ? 700 : 600}
             variant={isTopLevel ? 'body1' : 'body2'}
           >
             {group.label}
           </Typography>
+          </Box>
         </TableCell>
         <MetricsCells metrics={group} emphasized={isTopLevel} />
       </TableRow>
 
-      {group.subgroups.map((subgroup) => renderNestedGroup(subgroup))}
+      {expanded && group.subgroups.map((subgroup) => <NestedHierarchyGroup key={subgroup.key} group={subgroup} levels={levels} />)}
 
-      {group.leaves.map((leaf) => (
-        <TableRow key={`${group.key}>>${leaf.label}`}>
+      {expanded && group.leaves.map((leaf) => (
+        <TableRow data-hierarchy-leaf="true" data-hierarchy-level={levels[group.depth + 1]?.kind} key={`${group.key}>>${leaf.label}`}>
           <TableCell sx={{ pl: getLeafIndent(group.depth) }}>
             <Typography variant="body2" color="text.secondary">
               {leaf.label}
@@ -183,18 +192,18 @@ export const FormParticipantsGroupedByCombinedHierarchy = ({
         </Alert>
       ) : null}
 
-      <Table component={Paper} size="small" variant="outlined">
+      <Table component={Paper} size="small" variant="outlined" sx={groupedParticipantsTableSx}>
         <TableHead>
           <TableRow>
             <TableCell>
               {getCombinedHierarchyColumnLabel(config.viewMode, typeLabels) ??
                 config.columnLabel}
             </TableCell>
-            <TableCell align="right">Participantes</TableCell>
-            <TableCell align="right">Responderam</TableCell>
-            <TableCell align="right">Não responderam</TableCell>
-            <TableCell align="right">Taxa</TableCell>
-            <TableCell sx={{ minWidth: 180 }}>Resposta</TableCell>
+            <TableCell align="center">Participantes</TableCell>
+            <TableCell align="center">Responderam</TableCell>
+            <TableCell align="center">Não responderam</TableCell>
+            <TableCell align="center">Taxa</TableCell>
+            <TableCell align="center" sx={{ minWidth: 180 }}>Resposta</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -207,7 +216,7 @@ export const FormParticipantsGroupedByCombinedHierarchy = ({
               </TableCell>
             </TableRow>
           ) : (
-            groups.map((group) => renderNestedGroup(group))
+            groups.map((group) => <NestedHierarchyGroup key={group.key} group={group} levels={getCombinedHierarchyLevelsForDisplay(config.viewMode, typeLabels) ?? config.levels} />)
           )}
         </TableBody>
       </Table>

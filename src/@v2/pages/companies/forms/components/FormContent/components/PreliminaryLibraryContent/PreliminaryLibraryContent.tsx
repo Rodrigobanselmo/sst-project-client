@@ -1,3 +1,4 @@
+import { outlinedMaterialTableSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { STableAddButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableAddButton/STableAddButton';
 import { useFetchBrowseFormPreliminaryLibraryBlocks } from '@v2/services/forms/form-preliminary-library/browse-form-preliminary-library-blocks/hooks/useFetchBrowseFormPreliminaryLibraryBlocks';
@@ -191,44 +192,17 @@ export const PreliminaryLibraryContent = ({
           boxShadow: 'none',
           textTransform: 'none',
         },
-        '& .MuiTable-root': {
-          backgroundColor: 'transparent',
-          borderCollapse: 'separate',
-          borderSpacing: '0 8px',
-        },
-        '& .MuiTableHead-root, & .MuiTableBody-root, & .MuiTableRow-root': {
-          backgroundColor: 'transparent',
-        },
-        '& .MuiTableHead-root .MuiTableCell-root': {
-          backgroundColor: 'transparent',
-        },
-        '& .MuiTableBody-root .MuiTableCell-root': {
-          backgroundColor: 'background.paper',
-          borderTop: '1px solid',
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-          py: 4,
-          '&:first-of-type': {
-            borderLeft: '1px solid',
-            borderColor: 'divider',
-            borderRadius: '999px 0 0 999px',
-            pl: 6,
-          },
-          '&:last-of-type': {
-            borderRight: '1px solid',
-            borderColor: 'divider',
-            borderRadius: '0 999px 999px 0',
-            pr: 6,
-          },
-          '&:only-of-type': { borderRadius: '999px' },
-        },
-        '& .MuiTableBody-root .MuiTableRow-root:hover .MuiTableCell-root': {
-          backgroundColor: 'background.box',
+        ...outlinedMaterialTableSx,
+        '& .MuiTablePagination-root': {
+          color: 'text.secondary',
+          '& .MuiTablePagination-displayedRows': { color: 'text.secondary' },
+          '& .MuiIconButton-root': { color: 'text.primary' },
+          '& .MuiIconButton-root.Mui-disabled': { color: 'text.disabled' },
         },
       }}
     >
       <Box>
-        <Typography variant="h6" component="h2" gutterBottom>
+        <Typography variant="h6" component="h2" color="text.primary" gutterBottom>
           Biblioteca de Perguntas Preliminares
         </Typography>
         <Typography variant="body2" color="text.secondary">
@@ -395,6 +369,9 @@ export const PreliminaryLibraryContent = ({
             rowsPerPageOptions={[PAGE_SIZE]}
             onRowsPerPageChange={() => undefined}
             labelRowsPerPage="Linhas"
+            labelDisplayedRows={({ from, to, count }) =>
+              `${from}–${to} de ${count === -1 ? `mais de ${to}` : count}`
+            }
           />
         </Box>
       )}
@@ -516,6 +493,9 @@ export const PreliminaryLibraryContent = ({
             rowsPerPageOptions={[PAGE_SIZE]}
             onRowsPerPageChange={() => undefined}
             labelRowsPerPage="Linhas"
+            labelDisplayedRows={({ from, to, count }) =>
+              `${from}–${to} de ${count === -1 ? `mais de ${to}` : count}`
+            }
           />
         </Box>
       )}

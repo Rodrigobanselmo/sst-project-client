@@ -1,3 +1,4 @@
+import { groupedParticipantsTableSx } from './grouped-participants.styles';
 import {
   buildHierarchyGroupAggregates,
   type HierarchyGroupForParticipants,
@@ -77,15 +78,15 @@ export const FormParticipantsGroupedByHierarchyGroup = ({
         </Alert>
       ) : null}
 
-      <Table component={Paper} size="small" variant="outlined">
+      <Table component={Paper} size="small" variant="outlined" sx={groupedParticipantsTableSx}>
         <TableHead>
           <TableRow>
             <TableCell>{config.columnLabel}</TableCell>
-            <TableCell align="right">Participantes</TableCell>
-            <TableCell align="right">Responderam</TableCell>
-            <TableCell align="right">Não responderam</TableCell>
-            <TableCell align="right">Taxa</TableCell>
-            <TableCell sx={{ minWidth: 180 }}>Resposta</TableCell>
+            <TableCell align="center">Participantes</TableCell>
+            <TableCell align="center">Responderam</TableCell>
+            <TableCell align="center">Não responderam</TableCell>
+            <TableCell align="center">Taxa</TableCell>
+            <TableCell align="center" sx={{ minWidth: 180 }}>Resposta</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -102,14 +103,14 @@ export const FormParticipantsGroupedByHierarchyGroup = ({
               const barColor = getResponseRateBarColor(g.responseRatePercent);
               const barW = Math.min(100, Math.max(0, g.responseRatePercent));
               return (
-                <TableRow key={g.label}>
+                <TableRow data-hierarchy-leaf="true" key={g.label}>
                   <TableCell>
                     <Typography fontWeight={600}>{g.label}</Typography>
                   </TableCell>
-                  <TableCell align="right">{g.total}</TableCell>
-                  <TableCell align="right">{g.responded}</TableCell>
-                  <TableCell align="right">{g.notResponded}</TableCell>
-                  <TableCell align="right">
+                  <TableCell align="center">{g.total}</TableCell>
+                  <TableCell align="center">{g.responded}</TableCell>
+                  <TableCell align="center">{g.notResponded}</TableCell>
+                  <TableCell align="center">
                     {formatPercent(g.responseRatePercent)}
                   </TableCell>
                   <TableCell>
@@ -119,7 +120,8 @@ export const FormParticipantsGroupedByHierarchyGroup = ({
                       sx={{
                         height: 12,
                         borderRadius: 6,
-                        backgroundColor: '#e0e0e0',
+                        backgroundColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(148, 163, 184, 0.12)' : '#e0e0e0',
+        boxShadow: (theme) => theme.palette.mode === 'dark' ? 'inset 0 0 0 1px rgba(148, 163, 184, 0.28)' : 'none',
                         '& .MuiLinearProgress-bar': {
                           backgroundColor: barColor,
                           borderRadius: 6,

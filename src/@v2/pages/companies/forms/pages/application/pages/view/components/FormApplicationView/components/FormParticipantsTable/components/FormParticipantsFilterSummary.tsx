@@ -54,7 +54,8 @@ export const FormParticipantsFilterSummary = ({
         borderRadius: 2,
         border: '2px solid',
         borderColor: 'divider',
-        backgroundColor: 'background.paper',
+        backgroundColor: 'transparent',
+        backgroundImage: 'none',
       }}
     >
       <Typography

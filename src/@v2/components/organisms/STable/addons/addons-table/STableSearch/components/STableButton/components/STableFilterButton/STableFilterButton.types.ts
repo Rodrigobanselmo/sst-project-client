@@ -1,6 +1,7 @@
 import { SButtonProps } from '@v2/components/atoms/SButton/SButton.types';
 
 export type STableFilterButtonProps = {
+  rounded?: boolean;
   onClick?: () => void;
   text?: string;
   popperTile?: string;

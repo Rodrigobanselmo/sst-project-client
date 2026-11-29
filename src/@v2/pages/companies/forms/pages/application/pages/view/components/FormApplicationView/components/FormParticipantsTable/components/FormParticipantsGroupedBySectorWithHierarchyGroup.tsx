@@ -1,3 +1,5 @@
+import { HierarchyExpandButton } from './HierarchyExpandButton';
+import { groupedParticipantsTableSx } from './grouped-participants.styles';
 import {
   buildSectorWithHierarchyGroupAggregates,
   type HierarchyGroupForParticipants,
@@ -22,7 +24,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { Fragment, useMemo } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 
 type Props = {
   rows: FormParticipantsBrowseResultModel[];
@@ -45,7 +47,8 @@ function ResponseRateBar({ percent }: { percent: number }) {
       sx={{
         height: 12,
         borderRadius: 6,
-        backgroundColor: '#e0e0e0',
+        backgroundColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(148, 163, 184, 0.12)' : '#e0e0e0',
+        boxShadow: (theme) => theme.palette.mode === 'dark' ? 'inset 0 0 0 1px rgba(148, 163, 184, 0.28)' : 'none',
         '& .MuiLinearProgress-bar': {
           backgroundColor: barColor,
           borderRadius: 6,
@@ -71,6 +74,12 @@ export const FormParticipantsGroupedBySectorWithHierarchyGroup = ({
   isPartialFetch,
   diagnosticFilter = INACTIVE_RECORTE_DIAGNOSTIC_FILTER,
 }: Props) => {
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const toggleGroup = (key: string) => setCollapsed((previous) => {
+    const next = new Set(previous);
+    if (next.has(key)) next.delete(key); else next.add(key);
+    return next;
+  });
   const blocks = useMemo(
     () =>
       filterParentChildDiagnosticGroups(
@@ -100,15 +109,15 @@ export const FormParticipantsGroupedBySectorWithHierarchyGroup = ({
         </Alert>
       ) : null}
 
-      <Table component={Paper} size="small" variant="outlined">
+      <Table component={Paper} size="small" variant="outlined" sx={groupedParticipantsTableSx}>
         <TableHead>
           <TableRow>
             <TableCell>{config.nestedHeaderColumnLabel}</TableCell>
-            <TableCell align="right">Participantes</TableCell>
-            <TableCell align="right">Responderam</TableCell>
-            <TableCell align="right">Não responderam</TableCell>
-            <TableCell align="right">Taxa</TableCell>
-            <TableCell sx={{ minWidth: 180 }}>Resposta</TableCell>
+            <TableCell align="center">Participantes</TableCell>
+            <TableCell align="center">Responderam</TableCell>
+            <TableCell align="center">Não responderam</TableCell>
+            <TableCell align="center">Taxa</TableCell>
+            <TableCell align="center" sx={{ minWidth: 180 }}>Resposta</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -123,20 +132,23 @@ export const FormParticipantsGroupedBySectorWithHierarchyGroup = ({
           ) : (
             blocks.map((block) => (
               <Fragment key={block.groupId ?? block.groupLabel}>
-                <TableRow sx={{ backgroundColor: 'action.hover' }}>
+                <TableRow data-hierarchy-level="DIRECTORY" sx={{ backgroundColor: 'action.hover' }}>
                   <TableCell>
-                    <Typography fontWeight={700}>{block.groupLabel}</Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                      {block.sectors.length > 0 && <HierarchyExpandButton expanded={!collapsed.has(block.groupId ?? block.groupLabel)} label={block.groupLabel} onClick={() => toggleGroup(block.groupId ?? block.groupLabel)} />}
+                      <Typography fontWeight={700}>{block.groupLabel}</Typography>
+                    </Box>
                   </TableCell>
-                  <TableCell align="right">
+                  <TableCell align="center">
                     <Typography fontWeight={700}>{block.total}</Typography>
                   </TableCell>
-                  <TableCell align="right">
+                  <TableCell align="center">
                     <Typography fontWeight={700}>{block.responded}</Typography>
                   </TableCell>
-                  <TableCell align="right">
+                  <TableCell align="center">
                     <Typography fontWeight={700}>{block.notResponded}</Typography>
                   </TableCell>
-                  <TableCell align="right">
+                  <TableCell align="center">
                     <Typography fontWeight={700}>
                       {formatPercent(block.responseRatePercent)}
                     </Typography>
@@ -145,19 +157,20 @@ export const FormParticipantsGroupedBySectorWithHierarchyGroup = ({
                     <ResponseRateBar percent={block.responseRatePercent} />
                   </TableCell>
                 </TableRow>
-                {block.sectors.map((sector) => (
+                {!collapsed.has(block.groupId ?? block.groupLabel) && block.sectors.map((sector) => (
                   <TableRow
+                    data-hierarchy-leaf="true" data-hierarchy-level="SECTOR"
                     key={`${block.groupLabel}-${sector.sectorLabel}`}
                   >
-                    <TableCell sx={{ pl: 4 }}>
+                    <TableCell sx={{ pl: 18 }}>
                       <Typography variant="body2" color="text.secondary">
                         {sector.sectorLabel}
                       </Typography>
                     </TableCell>
-                    <TableCell align="right">{sector.total}</TableCell>
-                    <TableCell align="right">{sector.responded}</TableCell>
-                    <TableCell align="right">{sector.notResponded}</TableCell>
-                    <TableCell align="right">
+                    <TableCell align="center">{sector.total}</TableCell>
+                    <TableCell align="center">{sector.responded}</TableCell>
+                    <TableCell align="center">{sector.notResponded}</TableCell>
+                    <TableCell align="center">
                       {formatPercent(sector.responseRatePercent)}
                     </TableCell>
                     <TableCell>

@@ -1,3 +1,4 @@
+import { outlinedTableHeaderSx, outlinedTableRowSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { FC, Fragment, useCallback, useMemo, useState } from 'react';
 
 import BusinessTwoToneIcon from '@mui/icons-material/BusinessTwoTone';
@@ -364,7 +365,7 @@ export const CompaniesTable: FC<
       <FilterTagList filterProps={filterProps} />
       <STable loading={isLoading} rowsNumber={pageSize} columns={gridTemplate}>
         <STableHeader
-          sx={{ borderBottom: '1px solid', borderColor: 'divider' }}
+          sx={outlinedTableHeaderSx}
         >
           {selectedData && <STableHRow />}
           {visibleColumns.map((col) =>
@@ -396,7 +397,7 @@ export const CompaniesTable: FC<
               <STableRow
                 clickable
                 sx={{
-                  borderRadius: '999px',
+                  ...outlinedTableRowSx,
                   border: '1px solid',
                   borderColor:
                     row.status === StatusEnum.INACTIVE

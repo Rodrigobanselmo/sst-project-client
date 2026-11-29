@@ -74,16 +74,15 @@ const STablePagination: FC<{ children?: any } & STablePaginationProps> = ({
       </Box>
 
       {pageSizeOptions?.length && onRegistersPerPageChange ? (
-        <SFlex align="center" gap={2} flexShrink={0}>
-          <Typography variant="body2" color="text.secondary" fontSize={14}>
-            Mostrar:
-          </Typography>
+        <SFlex direction="column" align="center" gap={1} flexShrink={0}>
           <FormControl size="small" variant="outlined" sx={{ minWidth: 72 }}>
             <Select
               sx={{
                 borderRadius: '999px',
                 '& .MuiOutlinedInput-notchedOutline': { borderRadius: '999px' },
               }}
+              inputProps={{ 'aria-label': 'Quantidade por página' }}
+              renderValue={(value) => String(value)}
               value={registersPerPage}
               onChange={(e: SelectChangeEvent<number>) => {
                 onRegistersPerPageChange(Number(e.target.value));
@@ -96,6 +95,9 @@ const STablePagination: FC<{ children?: any } & STablePaginationProps> = ({
               ))}
             </Select>
           </FormControl>
+          <Typography variant="body2" color="text.secondary" fontSize={14}>
+            Mostrar
+          </Typography>
         </SFlex>
       ) : null}
 

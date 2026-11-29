@@ -1,5 +1,5 @@
 import { Modal } from '@mui/material';
-import { useModal, useModalState } from '@v2/hooks/useModal';
+import { ModalKeyEnum, useModal, useModalState } from '@v2/hooks/useModal';
 
 export const SModal = () => {
   const { closeModal } = useModal();
@@ -22,6 +22,17 @@ export const SModal = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              ...(key === ModalKeyEnum.EMPLOYEE_EDIT && {
+                '& > div:not(.MuiBackdrop-root)': {
+                  borderRadius: '24px',
+                  '&:focus': { outline: 'none' },
+                  '&:focus-visible': {
+                    outline: '2px solid',
+                    outlineColor: 'primary.main',
+                    outlineOffset: 2,
+                  },
+                },
+              }),
             }}
           >
             <div>{content}</div>

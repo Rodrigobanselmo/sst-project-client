@@ -1,3 +1,4 @@
+import { groupedParticipantsTableSx } from './grouped-participants.styles';
 import { buildEstablishmentHierarchyAggregates } from '@v2/models/form/helpers/form-participants-aggregate-by-establishment-hierarchy';
 import {
   filterParentChildDiagnosticGroups,
@@ -47,7 +48,8 @@ function ResponseRateBar({ percent }: { percent: number }) {
       sx={{
         height: 12,
         borderRadius: 6,
-        backgroundColor: '#e0e0e0',
+        backgroundColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(148, 163, 184, 0.12)' : '#e0e0e0',
+        boxShadow: (theme) => theme.palette.mode === 'dark' ? 'inset 0 0 0 1px rgba(148, 163, 184, 0.28)' : 'none',
         '& .MuiLinearProgress-bar': {
           backgroundColor: barColor,
           borderRadius: 6,
@@ -110,17 +112,17 @@ export const FormParticipantsGroupedByEstablishmentHierarchy = ({
         </Alert>
       ) : null}
 
-      <Table component={Paper} size="small" variant="outlined">
+      <Table component={Paper} size="small" variant="outlined" sx={groupedParticipantsTableSx}>
         <TableHead>
           <TableRow>
             <TableCell>
               {getEstablishmentHierarchyHeaderColumnLabel(config, typeLabels)}
             </TableCell>
-            <TableCell align="right">Participantes</TableCell>
-            <TableCell align="right">Responderam</TableCell>
-            <TableCell align="right">Não responderam</TableCell>
-            <TableCell align="right">Taxa</TableCell>
-            <TableCell sx={{ minWidth: 180 }}>Resposta</TableCell>
+            <TableCell align="center">Participantes</TableCell>
+            <TableCell align="center">Responderam</TableCell>
+            <TableCell align="center">Não responderam</TableCell>
+            <TableCell align="center">Taxa</TableCell>
+            <TableCell align="center" sx={{ minWidth: 180 }}>Resposta</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -141,16 +143,16 @@ export const FormParticipantsGroupedByEstablishmentHierarchy = ({
                       {est.establishmentLabel}
                     </Typography>
                   </TableCell>
-                  <TableCell align="right">
+                  <TableCell align="center">
                     <Typography fontWeight={700}>{est.total}</Typography>
                   </TableCell>
-                  <TableCell align="right">
+                  <TableCell align="center">
                     <Typography fontWeight={700}>{est.responded}</Typography>
                   </TableCell>
-                  <TableCell align="right">
+                  <TableCell align="center">
                     <Typography fontWeight={700}>{est.notResponded}</Typography>
                   </TableCell>
-                  <TableCell align="right">
+                  <TableCell align="center">
                     <Typography fontWeight={700}>
                       {formatPercent(est.responseRatePercent)}
                     </Typography>
@@ -168,10 +170,10 @@ export const FormParticipantsGroupedByEstablishmentHierarchy = ({
                         {group.groupLabel}
                       </Typography>
                     </TableCell>
-                    <TableCell align="right">{group.total}</TableCell>
-                    <TableCell align="right">{group.responded}</TableCell>
-                    <TableCell align="right">{group.notResponded}</TableCell>
-                    <TableCell align="right">
+                    <TableCell align="center">{group.total}</TableCell>
+                    <TableCell align="center">{group.responded}</TableCell>
+                    <TableCell align="center">{group.notResponded}</TableCell>
+                    <TableCell align="center">
                       {formatPercent(group.responseRatePercent)}
                     </TableCell>
                     <TableCell>

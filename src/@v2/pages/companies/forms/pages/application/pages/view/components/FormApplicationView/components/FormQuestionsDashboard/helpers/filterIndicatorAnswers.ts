@@ -25,6 +25,8 @@ export function filterIndicatorAnswers(
   const outside = participantIds ? respondents(answers) - count : 0;
   return count >= PARTIAL_RESULTS_MINIMUM &&
     (outside === 0 || outside >= PARTIAL_RESULTS_MINIMUM)
-    ? selected
+    ? selected.filter((answer) =>
+        answer.selectedOptionsIds.some((id) => validOptionIds.has(id)),
+      )
     : [];
 }

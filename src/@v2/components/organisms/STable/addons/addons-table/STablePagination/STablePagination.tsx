@@ -41,20 +41,20 @@ export const STablePagination = ({
     <Box
       sx={{
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
         gap: 1,
         flexShrink: 0,
       }}
     >
-      <Typography variant="body2" color="text.secondary" component="span">
-        Mostrar:
-      </Typography>
       <FormControl size="small" variant="outlined" sx={{ minWidth: 72 }}>
         <Select
           sx={{
             borderRadius: '999px',
             '& .MuiOutlinedInput-notchedOutline': { borderRadius: '999px' },
           }}
+          inputProps={{ 'aria-label': 'Quantidade por página' }}
+          renderValue={(value) => String(value)}
           value={limit}
           onChange={(e: SelectChangeEvent<number>) => {
             onPageSizeChange(Number(e.target.value));
@@ -68,6 +68,9 @@ export const STablePagination = ({
           ))}
         </Select>
       </FormControl>
+      <Typography variant="body2" color="text.secondary" component="span">
+        Mostrar
+      </Typography>
     </Box>
   ) : null;
 

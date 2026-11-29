@@ -1,3 +1,4 @@
+import { outlinedTableHeaderSx, outlinedTableRowSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { Box } from '@mui/material';
 import { FC } from 'react';
 
@@ -197,7 +198,7 @@ export const SFormApplicationTable: FC<IFormApplicationTableTableProps> = ({
         isLoadingMore={isLoading}
         table={tableRows}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>}
         renderBody={({ data, rows }) => (
           <STableBody
             rows={data}
@@ -208,13 +209,7 @@ export const SFormApplicationTable: FC<IFormApplicationTableTableProps> = ({
                   onClick={() => onSelectRow(row)}
                   key={row.id}
                   minHeight={48}
-                  sx={{
-                    borderRadius: '999px',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    boxShadow: 'none',
-                    px: 5,
-                  }}
+                  sx={outlinedTableRowSx}
                 >
                   {rows.map((render) => render(row))}
                 </STableRow>

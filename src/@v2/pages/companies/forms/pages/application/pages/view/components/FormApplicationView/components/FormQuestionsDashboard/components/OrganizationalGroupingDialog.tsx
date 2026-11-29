@@ -110,7 +110,11 @@ export function OrganizationalGroupingDialog({
   }
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="lg">
+    <Dialog open onClose={onClose} fullWidth maxWidth="lg" sx={{
+      '& .MuiDialog-paper': { borderRadius: '24px' },
+      '& .MuiOutlinedInput-root, & .MuiOutlinedInput-notchedOutline': { borderRadius: '999px' },
+      '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
+    }}>
       <DialogTitle sx={{ color: 'text.primary' }}>{title}</DialogTitle>
       <DialogContent dividers>
         <TextField fullWidth size="small" label="Pesquisar por nome" value={search} onChange={(event) => setSearch(event.target.value)} />

@@ -13,6 +13,7 @@ import { SDivider } from '@v2/components/atoms/SDivider/SDivider';
 import { SIconFilter } from '@v2/assets/icons/SIconFilter/SIconFilter';
 
 export const STableFilterButton: FC<STableFilterButtonProps> = ({
+  rounded = false,
   onClick,
   text,
   children,
@@ -32,7 +33,7 @@ export const STableFilterButton: FC<STableFilterButtonProps> = ({
       <Box ref={anchorEl}>
         <STableButton
           onClick={handleSelect}
-          text={text ?? 'Fitros'}
+          text={text ?? 'Filtros'}
           icon={<SIconFilter fontSize={16} />}
           {...tableButtonProps}
         />
@@ -44,6 +45,15 @@ export const STableFilterButton: FC<STableFilterButtonProps> = ({
         isOpen={isOpen}
         close={close}
         color="paper"
+        sx={rounded ? {
+          borderRadius: '24px',
+          border: '1px solid',
+          borderColor: 'divider',
+          color: 'text.primary',
+          overflow: 'hidden',
+          '& .MuiOutlinedInput-root, & .MuiOutlinedInput-notchedOutline': { borderRadius: '999px' },
+          '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
+        } : undefined}
       >
         {popperTile && (
           <SFlex align="center" mb={3} px={5} pt={5}>

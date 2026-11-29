@@ -112,7 +112,7 @@ const buildQuestionsWithOptions = (
         answers: filterIndicatorAnswers(
           question.answers,
           filteredParticipantIds,
-          partialResults ? new Set(question.options.map(({ id }) => id)) : undefined,
+          new Set(question.options.map(({ id }) => id)),
         ),
       })),
   );

@@ -1,3 +1,4 @@
+import { outlinedTableHeaderSx, outlinedTableRowSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { Button } from '@mui/material';
 import { FC } from 'react';
 
@@ -224,7 +225,7 @@ export const SFormParticipantsTable: FC<IFormParticipantsTableTableProps> = ({
           }
         />
       ),
-      row: (row) => <SBooleanRow checked={row.hasResponded} />,
+      row: (row) => <SBooleanRow round checked={row.hasResponded} />,
     },
 
     ...(onViewAnswers ? [{
@@ -283,21 +284,14 @@ export const SFormParticipantsTable: FC<IFormParticipantsTableTableProps> = ({
         isLoadingMore={isLoading}
         table={tableRows}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>}
         renderBody={({ data, rows }) => (
           <STableBody
             rows={data}
             renderRow={(row) => {
               return (
                 <STableRow
-                  sx={{
-                    borderRadius: '999px',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    boxShadow: 'none',
-                    minHeight: 48,
-                    px: 5,
-                  }}
+                  sx={outlinedTableRowSx}
                   clickable
                   onClick={() => onSelectRow(row)}
                   key={row.id}

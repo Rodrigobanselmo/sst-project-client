@@ -33,6 +33,7 @@ export const EmployeeEditModal = ({
 
   return (
     <SModalWrapper
+      rounded
       modalKey={ModalKeyEnum.EMPLOYEE_EDIT}
       title="Editar Funcionário"
       minWidthDesk={800}
@@ -47,7 +48,15 @@ export const EmployeeEditModal = ({
         text: 'Salvar',
       }}
     >
-      <Box sx={{ p: 3, minHeight: 400 }}>
+      <Box sx={{
+        p: 3,
+        '& .MuiOutlinedInput-root': { borderRadius: '999px', backgroundColor: 'background.paper' },
+        '& .MuiOutlinedInput-notchedOutline': { borderColor: 'divider' },
+        '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'primary.border' },
+        '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: 'primary.main' },
+        '& .MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: 'error.main' },
+        '& .MuiIconButton-root': { borderRadius: '50%' },
+      }}>
         {isLoading ? (
           <Box>
             <SSkeleton height={40} sx={{ mb: 2 }} />

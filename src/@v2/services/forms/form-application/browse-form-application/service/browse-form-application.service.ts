@@ -10,13 +10,14 @@ import { BrowseFormApplicationParams } from './browse-form-application.types';
 export async function browseFormApplication({
   companyId,
   filters,
+  pagination,
   ...query
 }: BrowseFormApplicationParams) {
   const response = await api.get<IFormApplicationBrowseModel>(
     bindUrlParams({
       path: FormRoutes.FORM_APPLICATION.PATH,
       pathParams: { companyId },
-      queryParams: { ...query, ...filters },
+      queryParams: { ...query, ...filters, ...pagination },
     }),
   );
 
