@@ -53,8 +53,24 @@ const DefaultModal: FC = () => {
 
   return (
     <SModal open={globalModal} onClose={() => dispatch(setModalGlobal(false))}>
-      <SModalPaper center>
+      <SModalPaper
+        center
+        sx={{
+          borderRadius: '24px',
+          width: 'min(520px, calc(100vw - 32px))',
+          boxSizing: 'border-box',
+          border: '1px solid',
+          borderColor: 'divider',
+          '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
+          '& .MuiOutlinedInput-root': { borderRadius: '20px' },
+        }}
+      >
         <SModalHeader
+          sx={{
+            '& > div:first-of-type > div:first-of-type': {
+              borderRadius: '999px',
+            },
+          }}
           tag={modalData.tag || 'none'}
           onClose={onCloseGlobalModal}
           title={modalData.title}
@@ -77,6 +93,7 @@ const DefaultModal: FC = () => {
           </>
         )}
         <SModalButtons
+          flexWrap="wrap"
           onClose={onCloseGlobalModal}
           buttons={buttons.reverse()}
         />

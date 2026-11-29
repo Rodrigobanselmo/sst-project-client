@@ -1,14 +1,15 @@
+import { Fragment, useState } from 'react';
+import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+import { ParticipantCampaignEmailActions } from './components/ParticipantCampaignEmailActions';
+import { PrivateHierarchyParticipationTable } from './components/PrivateHierarchyParticipationTable';
 import { individualPanelUrl } from '../../../../../clinical/ClinicalParticipantsTable';
 import { stripHtmlForDisplay } from '../FormQuestionsDashboard/components/FormRisksAnalysis/frps-explainability/strip-html-for-display.util';
 import { useQuery } from 'react-query';
-import { Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Typography, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import { alpha, Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Typography, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { api } from 'core/services/apiClient';
 import { FormParticipantsFilterSummary } from './components/FormParticipantsFilterSummary';
 import { useFetchFormParticipantsAdherenceEvolution } from '@v2/services/forms/form-participants/adherence-evolution/hooks/useFetchFormParticipantsAdherenceEvolution';
-import { useFormParticipantsActions } from './hooks/useFormParticipantsActions';
-import { useSendFormReminderFlow } from '@v2/services/forms/form-participants/send-form-reminder';
 import { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
-import { FormApplicationStatusEnum } from '@v2/models/form/enums/form-status.enum';
 
 export const participantPrivacyPath=(companyId:string,applicationId:string)=>`v2/companies/${companyId}/forms/applications/${applicationId}/participants`;
 export type ParticipantAccess={canViewIdentity:boolean;canViewIndividualAnswers:boolean;answerCompanyIds:string[];restricted:boolean};
@@ -19,42 +20,126 @@ export function useParticipantAccess(companyId:string,applicationId:string){
 export function RestrictedParticipantView({companyId,applicationId,formApplication}:{companyId:string;applicationId:string;formApplication?:FormApplicationReadModel}){
   const report=useQuery(['frps-private-participation',companyId,applicationId],async()=>(await api.get(`${participantPrivacyPath(companyId,applicationId)}/participation-report`)).data,{staleTime:0,refetchOnWindowFocus:true});
   const {evolution,isLoading:evolutionLoading,isError:evolutionError}=useFetchFormParticipantsAdherenceEvolution({companyId,applicationId,filters:{}});
-  const {onSendFormEmail,sendFormEmailMutation}=useFormParticipantsActions({companyId,applicationId});
-  const {sendReminder,isSending:isSendingReminder}=useSendFormReminderFlow();
   const summary=report.data?.summary;
-  const accepting=formApplication?.status===FormApplicationStatusEnum.PROGRESS;
   return <Box>
     <Alert severity="info" sx={{mb:6}}>A empresa restringiu a identificação dos participantes. Seu acesso permite acompanhar a adesão e os resultados agregados. Nomes, dados de contato e status individuais não são exibidos.</Alert>
     {summary?.shouldHideData && <Alert severity="info" sx={{mb:6}}>Participação protegida: este recorte não atende ao mínimo de três participantes.</Alert>}
     {report.isError ? <Alert severity="error">Não foi possível carregar a participação. Tente atualizar a página.</Alert> : <FormParticipantsFilterSummary summary={{totalParticipants:summary?.eligibleTotal??0,respondedCount:summary?.respondents??0,notRespondedCount:summary?.nonRespondents??0,responseRatePercent:summary?.responseRatePercent??0}} isLoading={report.isLoading} evolution={evolution} evolutionLoading={evolutionLoading} evolutionError={evolutionError} />}
-    <Box sx={{display:'flex',gap:6,flexWrap:'wrap',my:6}}>
-      <Button variant="outlined" disabled={!accepting || sendFormEmailMutation.isPending} onClick={()=>onSendFormEmail()}>Enviar todos os e-mails</Button>
-      <Button variant="outlined" disabled={!accepting || isSendingReminder} onClick={()=>void sendReminder({companyId,applicationId,reminderCount:formApplication?.reminderCount??0,reminderLimit:formApplication?.reminderLimit,isAcceptingResponses:accepting})}>Enviar reforço aos pendentes</Button>
-    </Box>
+    <Box sx={{ my:6 }}><ParticipantCampaignEmailActions companyId={companyId} applicationId={applicationId} formApplication={formApplication} /></Box>
     <Typography color="text.secondary">O reforço é direcionado pelo sistema, sem revelar os destinatários.</Typography>
-    <Box sx={{overflowX:'auto',mt:6}}><Table size="small"><TableHead><TableRow><TableCell>Setor / agrupamento</TableCell><TableCell>Participantes</TableCell><TableCell>Responderam</TableCell><TableCell>Adesão</TableCell></TableRow></TableHead><TableBody>{(report.data?.hierarchyDistribution??[]).map((row:any)=><TableRow key={row.groupKey}><TableCell>{row.groupLabel}</TableCell><TableCell>{row.eligibleTotal}</TableCell><TableCell>{row.respondents??'Protegido'}</TableCell><TableCell>{row.responseRatePercent==null?'Protegido':`${row.responseRatePercent}%`}</TableCell></TableRow>)}</TableBody></Table></Box>
+    <PrivateHierarchyParticipationTable data={report.data?.hierarchyAggregates} />
   </Box>;
 }
 
-type AnswerResult={employee:{id:number;name:string};submissions:{id:string;createdAt:string;status:string;answers:{id:string;question:string;value:string|null;options:string[]}[]}[]};
+type AnswerResult={employee:{id:number;name:string};submissions:{id:string;createdAt:string;status:string;answers:{id:string;section?:'POPULATION'|'COPSOQ'|'OTHER';question:string;value:string|null;options:string[]}[]}[]};
 export function ParticipantAnswersDialog({companyId,applicationId,employee,onClose}:{companyId:string;applicationId:string;employee:{id:number;name:string}|null;onClose:()=>void}){
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const query=useQuery<AnswerResult>(['frps-individual-answers',companyId,applicationId,employee?.id],async()=>(await api.get(`${participantPrivacyPath(companyId,applicationId)}/${employee!.id}/answers`)).data,{enabled:!!employee,retry:false,cacheTime:0,staleTime:0});
-  return <Dialog open={!!employee} onClose={onClose} maxWidth="md" fullWidth><DialogTitle>Respostas individuais — {employee?.name}
-    {employee && <Button component="a" href={individualPanelUrl(companyId,applicationId,employee.id)} target="_blank" rel="noopener noreferrer" variant="contained" sx={{display:'block',mt:4,width:'fit-content'}}>Abrir painel individual</Button>}
-    </DialogTitle><DialogContent>
+  return <Dialog open={!!employee} onClose={onClose} maxWidth="xl" fullWidth
+    aria-labelledby="participant-answers-title"
+    PaperProps={{sx:{
+      borderRadius:'24px', bgcolor:'background.paper', color:'text.primary',
+      border:'1px solid', borderColor:'divider',
+      m:8, width:'calc(100% - 32px)',
+      '& .MuiTypography-root':{color:'text.primary'},
+      '& .MuiTypography-caption':{color:'text.secondary'},
+      '& .MuiButton-root':{borderRadius:'999px',textTransform:'none',minHeight:40,px:8},
+      '& .MuiAlert-root':{borderRadius:'16px',color:'text.primary'},
+      '& a:not(.MuiButton-root)':{color:'text.primary',textDecoration:'underline',textUnderlineOffset:'3px'},
+    }}}
+  ><DialogTitle id="participant-answers-title" sx={{p:8,pb:6,color:'text.primary',fontWeight:600,overflowWrap:'anywhere',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,flexWrap:'wrap'}}>Respostas individuais — {employee?.name}
+    {employee && <Button component="a" href={individualPanelUrl(companyId,applicationId,employee.id)} target="_blank" rel="noopener noreferrer" variant="contained" sx={{width:'fit-content',flexShrink:0}}>Abrir painel individual</Button>}
+    </DialogTitle><DialogContent sx={{px:8,pb:4}}>
     <Alert severity="warning" sx={{mb:6}}><Typography fontWeight={600} sx={{mb:3}}>Acesso individual sob sigilo profissional</Typography>
       <Typography variant="body2">Esta visualização exige autorização específica da empresa e destina-se ao médico do trabalho responsável, para finalidade assistencial e de proteção à saúde do trabalhador. As informações são confidenciais: utilize apenas o necessário para essa finalidade e preserve o sigilo perante gestores e terceiros.</Typography>
       <Typography variant="body2" sx={{mt:3}}>A LGPD (art. 11, II, “f”) prevê o tratamento indispensável à tutela da saúde em procedimentos realizados por profissionais ou serviços de saúde. O Código de Ética Médica (Resolução CFM nº 2.217/2018, arts. 73 e 76) estabelece os deveres de sigilo. A permissão no sistema não substitui a verificação da finalidade, da base legal e da responsabilidade profissional em cada caso.</Typography>
       <Typography variant="body2" sx={{mt:3}}>A consulta é registrada com usuário, campanha e participante. Referências: <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm" target="_blank" rel="noopener noreferrer">LGPD</a> · <a href="https://portal.cfm.org.br/images/PDF/cem2019.pdf" target="_blank" rel="noopener noreferrer">Código de Ética Médica</a>.</Typography></Alert>
     {query.isLoading&&<CircularProgress size={24}/>}
     {query.isError&&<Alert severity="error">Não foi possível consultar as respostas. Confirme sua autorização e se o participante possui respostas identificadas nesta campanha.</Alert>}
-    {!query.isError&&query.data?.submissions.map(submission=><Box key={submission.id} sx={{mb:8}}><Typography fontWeight={600}>Envio em {new Date(submission.createdAt).toLocaleString('pt-BR')} · {submission.status==='TESTING'?'Teste':'Válido'}</Typography>{submission.answers.map((answer,index)=><Box key={answer.id} component="section" sx={{my:6,p:8,border:'1px solid',borderColor:'divider',borderRadius:2}}>
-        <Typography variant="caption" color="text.secondary">Questão {index+1}</Typography>
-        <Typography sx={{mt:2,overflowWrap:'anywhere'}}><Box component="span" fontWeight={600}>Pergunta: </Box>{stripHtmlForDisplay(answer.question)}</Typography>
-        <Box sx={{mt:6,p:6,bgcolor:'action.hover',borderRadius:1}}>
-          <Typography variant="body2" fontWeight={600} sx={{mb:2}}>Resposta do participante:</Typography>
-          <Typography sx={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{[answer.value??'',...answer.options].map(stripHtmlForDisplay).filter(Boolean).join('; ')||'Sem resposta'}</Typography>
+    {!query.isError && query.data?.submissions.map(submission => (
+      <Box key={submission.id} sx={{ mb: 6 }}>
+        <Typography fontWeight={600} sx={{ mb: 4 }}>
+          Envio em {new Date(submission.createdAt).toLocaleString('pt-BR')} · {submission.status === 'TESTING' ? 'Teste' : 'Válido'}
+        </Typography>
+        <Box sx={{ overflowX: 'auto' }}>
+          <Table size="small" aria-label="Respostas individuais do participante" sx={{
+            minWidth: 560,
+            tableLayout: 'fixed',
+            borderCollapse: 'separate',
+            borderSpacing: 0,
+            bgcolor: 'transparent',
+            '& .MuiTableCell-root': {
+              bgcolor: 'transparent', color: 'text.primary',
+              py: 4, px: 5, verticalAlign: 'top',
+              overflowWrap: 'anywhere', whiteSpace: 'pre-wrap',
+            },
+            '& .MuiTableHead-root .MuiTableCell-root': {
+              fontWeight: 700, borderBottom: '4px solid', borderBottomColor: 'text.primary',
+            },
+            '& .MuiTableBody-root .MuiTableCell-root': {
+              borderBottom: '1px solid',
+              borderBottomColor: theme => alpha(theme.palette.text.primary, 0.1),
+            },
+            '@media (hover: hover)': {
+              '&& .MuiTableBody-root .MuiTableRow-root:hover > .MuiTableCell-root': {
+                bgcolor: theme => alpha('#eeff00', theme.palette.mode === 'dark' ? 0.32 : 0.48),
+                '&:first-child': { borderTopLeftRadius: 999, borderBottomLeftRadius: 999 },
+                '&:last-child': { borderTopRightRadius: 999, borderBottomRightRadius: 999 },
+              },
+            },
+          }}>
+            <colgroup>
+              <col style={{ width: '6%' }} />
+              <col style={{ width: '78%' }} />
+              <col style={{ width: '16%' }} />
+            </colgroup>
+            <TableHead>
+              <TableRow>
+                <TableCell sx={{ textAlign: 'center' }}>Questão</TableCell>
+                <TableCell>Pergunta</TableCell>
+                <TableCell>Resposta do participante</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {([
+                { key: 'POPULATION', title: 'Levantamento populacional' },
+                { key: 'COPSOQ', title: 'COPSOQ III — Perguntas psicossociais' },
+                { key: 'OTHER', title: 'Outras perguntas' },
+              ] as const).map(section => {
+                const answers = submission.answers.map((answer, index) => ({ answer, number: index + 1 }))
+                  .filter(({ answer }) => (answer.section ?? 'OTHER') === section.key);
+                if (!answers.length) return null;
+                const sectionId = `${submission.id}-${section.key}`;
+                const expanded = !collapsedSections[sectionId];
+                return (
+                  <Fragment key={sectionId}>
+                    <TableRow>
+                      <TableCell colSpan={3} sx={{ py: 3 }}>
+                        <Button
+                          aria-expanded={expanded}
+                          aria-controls={`answers-${sectionId}`}
+                          onClick={() => setCollapsedSections(current => ({ ...current, [sectionId]: expanded }))}
+                          startIcon={<KeyboardArrowRightIcon sx={{ transform: expanded ? 'rotate(90deg)' : 'none', transition: 'transform 150ms ease' }} />}
+                          sx={{ color: 'text.primary', fontWeight: 700, px: 3, justifyContent: 'flex-start' }}
+                        >
+                          {section.title}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                    {expanded && answers.map(({ answer, number }, index) => (
+                      <TableRow key={answer.id} id={index === 0 ? `answers-${sectionId}` : undefined}>
+                        <TableCell sx={{ textAlign: 'center' }}>{number}</TableCell>
+                        <TableCell>{stripHtmlForDisplay(answer.question)}</TableCell>
+                        <TableCell>{[answer.value ?? '', ...answer.options].map(stripHtmlForDisplay).filter(Boolean).join('; ') || 'Sem resposta'}</TableCell>
+                      </TableRow>
+                    ))}
+                  </Fragment>
+                );
+              })}
+            </TableBody>
+          </Table>
         </Box>
-      </Box>)}</Box>)}
-  </DialogContent><DialogActions><Button onClick={onClose}>Fechar</Button></DialogActions></Dialog>;
+      </Box>
+    ))}
+  </DialogContent><DialogActions sx={{p:8,pt:4}}><Button variant="outlined" onClick={onClose}>Fechar</Button></DialogActions></Dialog>;
 }

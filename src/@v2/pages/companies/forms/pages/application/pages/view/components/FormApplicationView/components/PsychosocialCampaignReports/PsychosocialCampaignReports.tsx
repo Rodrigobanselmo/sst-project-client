@@ -326,13 +326,13 @@ export function PsychosocialCampaignReports({
     report = useRef<HTMLElement>(null);
   const base = `/v2/companies/${companyId}/forms/applications/${applicationId}/psychosocial-reports`;
   const query = useQuery<PsychContext>({
-    queryKey: ['psychosocial-report', 'v4', companyId, applicationId, unit],
+    queryKey: ['psychosocial-report', 'v5', companyId, applicationId, unit],
     queryFn: async () => {
       const context: PsychContext = (
         await api.get(`${base}/context`, { params: { unit } })
       ).data;
       if (
-        context.snapshot.method !== 'psychosocial-objective-v4' ||
+        context.snapshot.method !== 'psychosocial-objective-v5' ||
         context.snapshot.sectors.some(
           (sector) =>
             typeof sector.anonymityBlocked !== 'boolean' ||
@@ -1438,7 +1438,7 @@ export function PsychosocialCampaignReports({
               </ReportDisclosure>
               <ReportDisclosure
                 presentation={true}
-                title="7.4 Setores abaixo do mínimo de respondentes"
+                title="7.4 Setores com resultados protegidos ou sem base válida"
                 heading="h3"
               >
                 <Box
@@ -1459,7 +1459,7 @@ export function PsychosocialCampaignReports({
                     Cobertura do diagnóstico e decisões de agrupamento
                   </Typography>
                   {paragraph(
-                    `${number(unavailableSectors.length)} setores abaixo do mínimo de respondentes definido pela empresa. O critério considera respondentes, não pessoas cadastradas nem quantidade de perguntas por fator. O mínimo padrão é três, mas este relatório respeita a configuração vigente de cada empresa.`,
+                    `${number(unavailableSectors.length)} setores com resultados protegidos ou sem base válida. Com identidade protegida, são necessários pelo menos dois empregados no grupo e uma resposta válida para cálculo. Sem essa proteção, vale o mínimo de respondentes configurado pela empresa. Grupos com um único empregado permanecem protegidos.`,
                   )}
                   {unavailableSectors.length ? (
                     <>
@@ -1490,7 +1490,7 @@ export function PsychosocialCampaignReports({
                         .
                       </Typography>
                       {paragraph(
-                        'Estes setores não atingiram o mínimo configurado de respondentes para diagnóstico individual. Avalie um agrupamento tecnicamente compatível para obter uma base coletiva suficiente. A ausência de diagnóstico não significa ausência de risco. Indicadores de saúde não são fatores de risco e não entram na classificação ocupacional.',
+                        'Estes setores não atenderam aos critérios de população, privacidade ou respostas válidas para diagnóstico individual. Avalie um agrupamento tecnicamente compatível para obter uma base coletiva suficiente. A ausência de diagnóstico não significa ausência de risco. Indicadores de saúde não são fatores de risco e não entram na classificação ocupacional.',
                       )}
                       {paragraph(
                         'Para RH e SESMT: revisar primeiro o estabelecimento e o contexto de trabalho; avaliar agrupamentos apenas entre setores com atividades, exposições e organização do trabalho comparáveis. Nomes semelhantes são pistas para revisão, não evidência suficiente de equivalência. Confirmar a composição e a base válida no cadastro de agrupamentos e recalcular pelo motor de análise. Não somar médias nem respostas manualmente.',

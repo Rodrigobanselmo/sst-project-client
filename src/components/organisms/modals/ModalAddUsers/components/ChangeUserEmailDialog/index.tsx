@@ -1,3 +1,4 @@
+import { userModalSx } from '../../userModal.styles';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -97,6 +98,7 @@ export function ChangeUserEmailDialog({
   };
   return (
     <Dialog
+      PaperProps={{ sx: userModalSx }}
       open
       onClose={close}
       fullWidth

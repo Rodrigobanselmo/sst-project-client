@@ -1,3 +1,4 @@
+import { medicalRegistrationModalSx, medicalRegistrationHeaderSx } from '../medicalRegistrationModal.styles';
 import React from 'react';
 
 import { Box } from '@mui/material';
@@ -60,10 +61,12 @@ export const ModalAddPcmsoExaminingPhysician = () => {
       <SModalPaper
         center
         p={8}
+        sx={medicalRegistrationModalSx}
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
         <SModalHeader
+          sx={medicalRegistrationHeaderSx}
           tag={isEdit ? 'edit' : 'add'}
           onClose={onCloseUnsaved}
           title={'Médico examinador PCMSO'}
@@ -80,7 +83,7 @@ export const ModalAddPcmsoExaminingPhysician = () => {
           }}
           inputProps={{
             labelPosition: 'top',
-            placeholder: 'nome do médico examinador...',
+            placeholder: 'Pesquisar médico por nome...',
           }}
           query={{ byCouncil: true }}
           type={[ProfessionalTypeEnum.DOCTOR]}
@@ -98,7 +101,7 @@ export const ModalAddPcmsoExaminingPhysician = () => {
               setValue={setValue}
               control={control}
               name="sortOrder"
-              labelPosition="center"
+              labelPosition="top"
               size="small"
               type="number"
             />
@@ -112,7 +115,7 @@ export const ModalAddPcmsoExaminingPhysician = () => {
               control={control}
               name="status"
               label="Status"
-              labelPosition="center"
+              labelPosition="top"
               options={pcmsoExaminingPhysicianStatusOptions}
               optionsFieldName={{ contentField: 'name' }}
               defaultValue={physicianData.status}

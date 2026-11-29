@@ -1,3 +1,4 @@
+import { userModalSx } from '../ModalAddUsers/userModal.styles';
 import React, { FC, useEffect, useState } from 'react';
 
 import { Box, Checkbox } from '@mui/material';
@@ -96,9 +97,7 @@ export const ModalSelectAccessGroups: FC = () => {
       <SModalPaper
         center
         p={8}
-        sx={{
-          backgroundColor: 'grey.100',
-        }}
+        sx={userModalSx}
       >
         <SModalHeader tag={'select'} onClose={onCloseNoSelect} title=" " />
 

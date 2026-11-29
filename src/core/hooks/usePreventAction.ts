@@ -20,9 +20,9 @@ export const usePreventAction = () => {
     const data = {
       title: 'Descartar mudanças?',
       text: 'Você tem certeza que deseja descartar as mudanças realizadas?',
-      confirmText: 'Ok',
+      confirmText: 'Descartar alterações',
       tag: 'warning',
-      confirmCancel: 'Cancel',
+      confirmCancel: 'Continuar editando',
       ...options,
     } as IModalDataSlice;
 

@@ -65,7 +65,7 @@ export const initialInputModalState = {
   label: '',
   name: '',
   type: TypeInputModal.TEXT,
-  semiFullScreen: true,
+  semiFullScreen: false,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onConfirm: async (value: string) => {},
 };
@@ -238,13 +238,13 @@ export const ModalSingleInput: FC<
     if (htmlData) {
       // console.log('HTML content:', htmlData);
       const formattedOutput = parseHtmlToArray(htmlData);
-      console.log(formattedOutput);
+
       // console.log(generateStringFromParsedArray(formattedOutput));
 
       // Update the desired field or state with the formatted output
       setValue('name', generateStringFromParsedArray(formattedOutput)); // Assuming you're using React Hook Form
     } else {
-      console.log('No HTML content available in clipboard.');
+
     }
   };
 
@@ -255,20 +255,36 @@ export const ModalSingleInput: FC<
         component="form"
         center
         p={8}
-        width={'fit-content'}
+        sx={{
+          ...(!data.semiFullScreen && {
+            width: 'min(600px, calc(100vw - 32px))',
+            minWidth: '0 !important',
+            maxWidth: 'calc(100vw - 32px) !important',
+          }),
+          boxSizing: 'border-box',
+          borderRadius: '24px',
+          border: '1px solid',
+          borderColor: 'divider',
+          color: 'text.primary',
+          '& .MuiOutlinedInput-root': { borderRadius: '20px' },
+          '& .MuiInputBase-input': { color: 'text.primary' },
+          '& .MuiFormControl-root': { minWidth: '0 !important', width: '100%' },
+          '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
+        }}
         semiFullScreen={data.semiFullScreen}
         loading={loading}
       >
         <SModalHeader onClose={onClose} title={data.title || 'Adicionar'} />
         <InputForm
           autoFocus
+          autoComplete="off"
           onPaste={handlePaste}
           setValue={setValue}
           defaultValue={data.name}
           label={data.label || 'descrição'}
-          labelPosition="center"
+          labelPosition="top"
           control={control}
-          sx={{ minWidth: ['100%', 600], mb: 5 }}
+          sx={{ mb: 5 }}
           placeholder={data.placeholder || 'descrição...'}
           name="name"
           size="small"

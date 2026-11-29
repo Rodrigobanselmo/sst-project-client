@@ -65,6 +65,7 @@ export const GrantFormReminderLimitModal = ({
 
   return (
     <SModalWrapper
+      rounded
       modalKey={ModalKeyEnum.FORM_APPLICATION_GRANT_REMINDER_LIMIT}
       title="Liberar reforços adicionais"
       minWidthDesk={520}
@@ -79,7 +80,25 @@ export const GrantFormReminderLimitModal = ({
         text: 'Liberar reforços',
       }}
     >
-      <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box
+        sx={{
+          px: { xs: 0, sm: 3 },
+          pt: 4,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 6,
+          '& .MuiTypography-root': { color: 'text.primary' },
+          '& .MuiTypography-root:first-of-type': { color: 'text.secondary' },
+          '& .MuiOutlinedInput-root': { borderRadius: '20px', color: 'text.primary' },
+          '& .MuiInputLabel-root': { color: 'text.secondary' },
+          '& .MuiFormHelperText-root': {
+            color: 'text.secondary',
+            mx: 3,
+            mt: 2,
+            '&.Mui-error': { color: 'error.main' },
+          },
+        }}
+      >
         <Typography variant="body2" color="text.secondary">
           Esta ação é incremental: adiciona reforços ao limite atual da
           campanha. Ela não envia e-mails.

@@ -1,4 +1,5 @@
-import { filterIndicatorAnswers } from './filterIndicatorAnswers';
+import { resultPrivacyDecision, type ResultPrivacyContext } from '@v2/models/form/helpers/result-privacy-policy';
+import { filterIndicatorAnswers, questionPrivacyMessage } from './filterIndicatorAnswers';
 import { FormQuestionTypeEnum } from '@v2/models/form/enums/form-question-type.enum';
 import { FormAnswerBrowseModel } from '@v2/models/form/models/form-questions-answers/form-answer-browse.model';
 import { FormQuestionsAnswersBrowseModel } from '@v2/models/form/models/form-questions-answers/form-questions-answers-browse.model';
@@ -20,6 +21,7 @@ type QuestionForChart = {
   groupName: string;
   details: { id: string; text: string; type: FormQuestionTypeEnum };
   options: { id: string; text: string; value?: number; order: number }[];
+  privacyMessage?: string;
   answers: FormAnswerBrowseModel[];
 };
 
@@ -70,7 +72,8 @@ export type FormChartsPdfDataset = {
         participantCount: number;
         rows: PieRowPdf[];
         totalAnswers: number;
-        shouldHideData: boolean; // Privacy protection: hide if <3 responses and not shareable link
+        privacyMessage?: string;
+  shouldHideData: boolean; // Privacy protection: hide if <3 responses and not shareable link
       }>;
     }>;
   }>;
@@ -84,6 +87,8 @@ const buildQuestionsWithOptions = (
   groups: FormQuestionsAnswersBrowseModel['results'],
   filteredParticipantIds?: Set<string> | null,
   partialResults = false,
+  privacyContext?: ResultPrivacyContext,
+  privacyGroupId?: string,
 ): QuestionForChart[] => {
   return groups.flatMap((group) =>
     group.questions
@@ -105,10 +110,12 @@ const buildQuestionsWithOptions = (
           ...option,
           value: option.value ? 6 - option.value : option.value,
         })),
+        privacyMessage: privacyContext ? questionPrivacyMessage(question.answers, filteredParticipantIds, new Set(question.options.map(({id}) => id)), privacyContext, privacyGroupId) : undefined,
         answers: filterIndicatorAnswers(
           question.answers,
           filteredParticipantIds,
           new Set(question.options.map(({ id }) => id)),
+          privacyContext ? {kind: 'question', context: privacyContext, groupId: privacyGroupId} : undefined,
         ),
       })),
   );
@@ -207,7 +214,7 @@ export function buildFormChartsPdfDataset(params: {
     groupId: group.id,
     groupName: group.name,
     participantCount: group.participantIds.size,
-    questions: buildQuestionsWithOptions(generalGroups, group.participantIds, partialResults),
+    questions: buildQuestionsWithOptions(generalGroups, group.participantIds, partialResults, formQuestionsAnswers?.privacyContext, group.id),
   }));
 
   const allQuestions = new Map<string, QuestionWithParticipantGroups>();
@@ -269,7 +276,7 @@ export function buildFormChartsPdfDataset(params: {
           (p) => p.groupId === pg.id,
         )?.question;
         const participantCount = pg.participantIds.size;
-        const shouldHideData = !isShareableLink && participantCount < 3;
+        const shouldHideData = formQuestionsAnswers?.privacyContext ? (!pdata?.answers.length && participantCount > 0) : !isShareableLink && participantCount < 3;
         if (!pdata) {
           return {
             participantGroupId: pg.id,
@@ -277,7 +284,8 @@ export function buildFormChartsPdfDataset(params: {
             participantCount,
             rows: [] as PieRowPdf[],
             totalAnswers: 0,
-            shouldHideData,
+            privacyMessage: undefined,
+          shouldHideData,
           };
         }
         const { rows, totalAnswers } = toPieRowPdf(pdata, 'general');
@@ -287,6 +295,7 @@ export function buildFormChartsPdfDataset(params: {
           participantCount,
           rows,
           totalAnswers,
+          privacyMessage: pdata?.privacyMessage,
           shouldHideData,
         };
       }),

@@ -31,6 +31,8 @@ interface IndicatorComponentProps {
   onCreateGroupAnalysis?: (questionId: string) => void;
   isShareableLink?: boolean;
   participantCount?: number;
+  privacyMessage?: string;
+  privacyEvaluated?: boolean;
 }
 
 const IndicatorComponent = ({
@@ -38,13 +40,15 @@ const IndicatorComponent = ({
   groupName,
   isShareableLink = true,
   participantCount,
+  privacyMessage,
+  privacyEvaluated,
 }: IndicatorComponentProps) => {
   const uniqueParticipants = new Set(
     question.answers.map((answer) => answer.participantsAnswersId),
   ).size;
 
   const actualParticipantCount = participantCount ?? uniqueParticipants;
-  const shouldHideData = !isShareableLink && actualParticipantCount < 3;
+  const shouldHideData = Boolean(privacyMessage) || (!privacyEvaluated && !isShareableLink && actualParticipantCount < 3);
 
   const {
     score: indicatorValue,
@@ -94,8 +98,7 @@ const IndicatorComponent = ({
               🔒 Dados Protegidos
             </Typography>
             <Typography variant="body2" color="text.secondary" mt={1}>
-              Para preservar a privacidade, os indicadores de setores com menos
-              de 3 respostas não são exibidos.
+              {privacyMessage ?? 'Para preservar a privacidade, os indicadores de setores com menos de 3 respostas não são exibidos.'}
             </Typography>
           </Box>
         ) : !hasValidAnswers ? (
@@ -170,6 +173,8 @@ interface FormQuestionPieChartProps {
   indicators?: boolean;
   isShareableLink?: boolean;
   participantCount?: number;
+  privacyMessage?: string;
+  privacyEvaluated?: boolean;
 }
 
 export const FormQuestionPieChart = ({
@@ -182,13 +187,15 @@ export const FormQuestionPieChart = ({
   onCreateGroupAnalysis,
   isShareableLink = true,
   participantCount,
+  privacyMessage,
+  privacyEvaluated,
 }: FormQuestionPieChartProps) => {
   const uniqueParticipants = new Set(
     question.answers.map((answer) => answer.participantsAnswersId),
   ).size;
 
   const actualParticipantCount = participantCount ?? uniqueParticipants;
-  const shouldHideData = !isShareableLink && actualParticipantCount < 3;
+  const shouldHideData = Boolean(privacyMessage) || (!privacyEvaluated && !isShareableLink && actualParticipantCount < 3);
 
   const { rows, totalAnswers } = computePieDistributionRows({
     options: question.options,
@@ -206,6 +213,8 @@ export const FormQuestionPieChart = ({
         question={question}
         groupName={groupName}
         isShareableLink={isShareableLink}
+        privacyMessage={privacyMessage}
+        privacyEvaluated={privacyEvaluated}
         participantCount={actualParticipantCount}
       />
     );
@@ -233,8 +242,7 @@ export const FormQuestionPieChart = ({
             🔒 Dados Protegidos
           </Typography>
           <Typography variant="body2" color="text.secondary" mt={1}>
-            Para preservar a privacidade, os gráficos de setores com menos de 3
-            respostas não são exibidos.
+            {privacyMessage ?? 'Para preservar a privacidade, os gráficos de setores com menos de 3 respostas não são exibidos.'}
           </Typography>
         </Box>
       </Box>

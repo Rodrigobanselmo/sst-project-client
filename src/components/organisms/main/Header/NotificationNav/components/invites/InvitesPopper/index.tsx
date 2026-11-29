@@ -5,13 +5,11 @@ import { SButton } from 'components/atoms/SButton';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 import dayjs from 'dayjs';
-import { useRouter } from 'next/router';
 
 import SMailIcon from 'assets/icons/SMailIcon';
 
 import { useAuth } from 'core/contexts/AuthContext';
 import { QueryEnum } from 'core/enums/query.enums';
-import { RoutesEnum } from 'core/enums/routes.enums';
 import { useMutUpdateUser } from 'core/services/hooks/mutations/user/useMutUpdateUser';
 import { queryClient } from 'core/services/queryClient';
 import { removeDuplicate } from 'core/utils/helpers/removeDuplicate';
@@ -30,12 +28,15 @@ export const InvitesPopper: FC<{ children?: any } & IInvitesPopperProps> = ({
     successMessage: 'Convite aceito',
   });
   const { refreshUser } = useAuth();
-  const router = useRouter();
 
   const handleAcceptInvite = async (id: string) => {
-    await acceptInviteMut.mutateAsync({ token: id }).catch(() => {});
-    refreshUser();
-    router.push(RoutesEnum.DASHBOARD);
+    if (acceptInviteMut.isLoading) return;
+    try {
+      await acceptInviteMut.mutateAsync({ token: id });
+    } catch {
+      return;
+    }
+    await refreshUser();
     queryClient.invalidateQueries([QueryEnum.INVITES_USER]);
     close();
   };
@@ -66,14 +67,13 @@ export const InvitesPopper: FC<{ children?: any } & IInvitesPopperProps> = ({
       )}
       {removeDuplicate(data, { removeById: 'id' }).map(
         ({ expires_date, logo, companyName, id }) => {
-          const isValid = dayjs(expires_date).isValid();
+          const isValid = dayjs(expires_date).isValid() && dayjs(expires_date).isAfter(dayjs());
           return (
             <StackStyled
               key={companyName}
               px={5}
               py={4}
               spacing={3}
-              onClick={() => handleAcceptInvite(id)}
             >
               <SFlex align="center">
                 {!logo && <SMailIcon sx={{ fontSize: 14 }} />}
@@ -88,6 +88,8 @@ export const InvitesPopper: FC<{ children?: any } & IInvitesPopperProps> = ({
                   {companyName}
                 </SText>
                 <SButton
+                  onClick={() => void handleAcceptInvite(id)}
+                  disabled={!isValid || acceptInviteMut.isLoading}
                   loading={acceptInviteMut.isLoading}
                   xsmall
                   variant="outlined"

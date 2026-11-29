@@ -26,6 +26,7 @@ export function normalizeFormQuestionsAnswersBrowsePayload(
       : [];
 
   return {
+    privacyContext: raw.privacyContext as IFormQuestionsAnswersBrowseModel['privacyContext'],
     allowPartialResults: raw.allowPartialResults === true,
     results: (raw.results ??
       []) as IFormQuestionsAnswersBrowseModel['results'],

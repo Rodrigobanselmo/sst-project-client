@@ -120,7 +120,7 @@ function IndicatorRows({
           ) : null}
           {ind.shouldHideData ? (
             <Text style={s.scoreLine}>
-              Dados protegidos (menos de 3 respostas)
+              {ind.privacyMessage ?? 'Dados protegidos: este recorte não atende aos critérios de privacidade.'}
             </Text>
           ) : !ind.hasValidAnswers ? (
             <Text style={s.scoreLine}>Sem respostas válidas</Text>

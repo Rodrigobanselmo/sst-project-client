@@ -32,7 +32,7 @@ const AddButton = (props: any) => {
         position: 'absolute',
         textAlign: 'center',
         verticalAlign: 'middle',
-        borderRadius: '2px',
+        borderRadius: '999px',
         cursor: 'pointer',
         bottom: 10,
         right: 10,
@@ -107,7 +107,7 @@ export const ProfessionalInputSelect: FC<
             bg="success.main"
             onClick={onAddProfessional}
           />
-          Nenhuma opção wdwe
+          Nenhum profissional encontrado
         </SFlex>
       }
       renderOption={(props, option) => (

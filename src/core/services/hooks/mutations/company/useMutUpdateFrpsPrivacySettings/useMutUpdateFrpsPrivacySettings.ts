@@ -50,7 +50,7 @@ export function useMutUpdateFrpsPrivacySettings() {
             QueryEnum.FRPS_PRIVACY,
             getCompanyId(variables.companyId),
           ], result);
-          if (variables.allowPartialResults !== undefined) {
+          if (variables.allowPartialResults !== undefined || variables.restrictParticipantIdentity !== undefined || variables.participantGrants !== undefined || variables.riskAnalysisAiMinParticipants !== undefined) {
             await v2QueryClient.invalidateQueries({
               queryKey: [QueryKeyFormEnum.FORM_QUESTIONS_ANSWERS],
             });

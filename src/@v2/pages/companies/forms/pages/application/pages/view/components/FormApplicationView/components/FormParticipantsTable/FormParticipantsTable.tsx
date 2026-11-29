@@ -1,3 +1,4 @@
+import { ParticipantCampaignEmailActions } from './components/ParticipantCampaignEmailActions';
 import { OrganizeParticipantsView } from './components/OrganizeParticipantsView';
 import { Button } from '@mui/material';
 import { ClinicalParticipantsTable } from '../../../../../clinical/ClinicalParticipantsTable';
@@ -7,11 +8,9 @@ import { STableFilterChipList } from '@v2/components/organisms/STable/addons/add
 import { STableInfoSection } from '@v2/components/organisms/STable/addons/addons-table/STableInfoSection/STableInfoSection';
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
 import { STableSearch } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch';
-import { STableButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/STableButton';
 import { useTableState } from '@v2/components/organisms/STable/hooks/useTableState';
 import { FormParticipantsColumnsEnum } from '@v2/components/organisms/STable/implementation/SFormParticipantsTable/enums/form-participants-columns.enum';
 import { SFormParticipantsTable } from '@v2/components/organisms/STable/implementation/SFormParticipantsTable/SFormParticipantsTable';
-import { SIconEmail } from '@v2/assets/icons/SIconEmail/SIconEmail';
 
 import { IFormParticipantsFilterProps } from '@v2/components/organisms/STable/implementation/SFormParticipantsTable/SFormParticipantsTable.types';
 import { useOrderBy } from '@v2/hooks/useOrderBy';
@@ -69,18 +68,10 @@ import { FormParticipantsRecorteExportButton } from './components/FormParticipan
 import { useFetchFormParticipantsAdherenceEvolution } from '@v2/services/forms/form-participants/adherence-evolution/hooks/useFetchFormParticipantsAdherenceEvolution';
 import { useFormParticipantsActions } from './hooks/useFormParticipantsActions';
 import { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
-import { FormApplicationStatusEnum } from '@v2/models/form/enums/form-status.enum';
 import {
   countFormApplicationParticipantCompanies,
   shouldShowEstablishmentParticipantViewModes,
 } from '@v2/models/form/helpers/form-participants-view-mode-visibility';
-import {
-  useSendFormReminderFlow,
-} from '@v2/services/forms/form-participants/send-form-reminder';
-import { resolveClientFormReminderLimit } from '@v2/models/form/helpers/resolve-form-reminder-limit';
-import { GrantFormReminderLimitModal } from './components/GrantFormReminderLimitModal';
-import { ModalKeyEnum, useModal } from '@v2/hooks/useModal';
-import { useAccess } from 'core/hooks/useAccess';
 import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
 import { useQueryFrpsPrivacySettings } from 'core/services/hooks/queries/useQueryFrpsPrivacySettings/useQueryFrpsPrivacySettings';
 import {
@@ -93,7 +84,6 @@ import {
   Select,
   SelectChangeEvent,
   Tooltip,
-  useTheme,
 } from '@mui/material';
 import {
   useCallback,
@@ -146,20 +136,17 @@ const AuthorizedFormParticipantsTable = ({
   answerCompanyIds: string[];
 }) => {
   const [answersEmployee,setAnswersEmployee] = useState<{id:number;name:string}|null>(null);
-  const { palette } = useTheme();
   const typeLabels = useHierarchyTypeLabels();
   const { data: frpsPrivacySettings } = useQueryFrpsPrivacySettings(companyId);
   const [hiddenColumns, setHiddenColumns] = usePersistedState<
     Record<FormParticipantsColumnsEnum, boolean>
   >(persistKeys.COLUMNS_FORMS_PARTICIPANTS, {} as any);
 
-  const { onFormParticipantClick, onSendFormEmail, sendFormEmailMutation } =
+  const { onFormParticipantClick } =
     useFormParticipantsActions({
       companyId,
       applicationId,
     });
-  const { isMaster } = useAccess();
-  const { openModal, closeModal } = useModal();
 
   const { queryParams, setQueryParams } =
     useQueryParamsState<IFormParticipantsFilterProps>();
@@ -486,64 +473,6 @@ const AuthorizedFormParticipantsTable = ({
     groupedLoading && groupedParticipants == null;
   const showGroupedLoadError =
     groupedLoadError && !groupedLoading && groupedParticipants == null;
-
-  // Check if form is accepting responses
-  const isAcceptingResponses =
-    formApplication?.status === FormApplicationStatusEnum.PROGRESS;
-
-  const reminderCount = formApplication?.reminderCount ?? 0;
-  const reminderLimit = resolveClientFormReminderLimit({
-    reminderLimit: formApplication?.reminderLimit,
-    additionalReminderLimit: formApplication?.additionalReminderLimit,
-  });
-  const isReminderLimitReached = reminderCount >= reminderLimit;
-
-  const { sendReminder, isSending: isSendingReminder } = useSendFormReminderFlow();
-
-  const handleSendReminder = useCallback(() => {
-    if (!formApplication) return;
-
-    void sendReminder({
-      companyId,
-      applicationId,
-      reminderCount,
-      reminderLimit,
-      isAcceptingResponses,
-    });
-  }, [
-    applicationId,
-    companyId,
-    formApplication,
-    isAcceptingResponses,
-    reminderCount,
-    reminderLimit,
-    sendReminder,
-  ]);
-
-  const handleOpenGrantReminderLimit = useCallback(() => {
-    if (!formApplication) return;
-
-    openModal(
-      ModalKeyEnum.FORM_APPLICATION_GRANT_REMINDER_LIMIT,
-      <GrantFormReminderLimitModal
-        companyId={companyId}
-        applicationId={applicationId}
-        reminderCount={reminderCount}
-        reminderLimit={reminderLimit}
-        onClose={() =>
-          closeModal(ModalKeyEnum.FORM_APPLICATION_GRANT_REMINDER_LIMIT)
-        }
-      />,
-    );
-  }, [
-    applicationId,
-    closeModal,
-    companyId,
-    formApplication,
-    openModal,
-    reminderCount,
-    reminderLimit,
-  ]);
 
   const hierarchyFilterDescription = useMemo(() => {
     if (!queryParams.hierarchies?.length) return '';
@@ -930,78 +859,7 @@ const AuthorizedFormParticipantsTable = ({
             </FormControl>
           </span>
         </Tooltip>
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: 2, ml: 'auto', alignSelf: 'flex-start' }}>
-          <STableButton
-            onClick={() => onSendFormEmail()}
-            text="Enviar Todos os Emails"
-            icon={<SIconEmail fontSize="16px" />}
-            color="normal"
-            schema={{ color: 'text.primary', borderColor: 'divider', backgroundColor: 'background.paper' }}
-            textProps={{ color: 'inherit' }}
-            buttonProps={{ sx: {
-              borderRadius: '999px',
-              transition: 'border-color 150ms ease, color 150ms ease, background-color 150ms ease',
-              '&:hover, &:focus-visible': {
-                borderColor: 'primary.main',
-                color: 'primary.main',
-                backgroundColor: 'action.hover',
-              },
-              '&&.Mui-disabled': { backgroundColor: 'transparent', borderColor: 'divider', color: 'text.secondary' },
-              '& .MuiIcon-root, & .MuiSvgIcon-root': { color: 'inherit' },
-            } }}
-            loading={sendFormEmailMutation.isPending}
-            disabled={!isAcceptingResponses}
-            tooltip={
-              isAcceptingResponses
-                ? 'Enviar email para todos os participantes'
-                : 'Formulário não está aceitando respostas'
-            }
-          />
-          <STableButton
-            onClick={handleSendReminder}
-            text={`Enviar Reforço (${reminderCount}/${reminderLimit})`}
-            icon={<SIconEmail fontSize="16px" />}
-            color="normal"
-            schema={{ color: 'text.primary', borderColor: 'divider', backgroundColor: 'background.paper' }}
-            textProps={{ color: 'inherit' }}
-            buttonProps={{ sx: {
-              borderRadius: '999px',
-              transition: 'border-color 150ms ease, color 150ms ease, background-color 150ms ease',
-              '&:hover, &:focus-visible': {
-                borderColor: 'primary.main',
-                color: 'primary.main',
-                backgroundColor: 'action.hover',
-              },
-              '&&.Mui-disabled': { backgroundColor: 'transparent', borderColor: 'divider', color: 'text.secondary' },
-              '& .MuiIcon-root, & .MuiSvgIcon-root': { color: 'inherit' },
-            } }}
-            loading={isSendingReminder}
-            disabled={!isAcceptingResponses || isReminderLimitReached}
-            tooltip={
-              isReminderLimitReached
-                ? `Limite de ${reminderLimit} rodadas de reforço atingido`
-                : !isAcceptingResponses
-                  ? 'Formulário não está aceitando respostas'
-                  : 'Após o envio inicial, envia reforço por e-mail a participantes sem resposta registrada.'
-            }
-          />
-          {isMaster && (
-            <STableButton
-              onClick={handleOpenGrantReminderLimit}
-              text="Liberar reforços"
-              color="primary"
-              schema={{ color: palette.mode === 'dark' ? 'primary.main' : '#806300', borderColor: palette.mode === 'dark' ? 'primary.main' : '#a67c00', backgroundColor: 'transparent' }}
-              textProps={{ color: 'inherit' }}
-              buttonProps={{ sx: {
-                borderRadius: '999px',
-                '&:hover': { backgroundColor: 'action.hover' },
-                '&&.Mui-disabled': { backgroundColor: 'transparent', borderColor: 'divider', color: 'text.secondary' },
-              } }}
-              disabled={!formApplication}
-              tooltip="Liberar reforços adicionais nesta campanha (somente Master)"
-            />
-          )}
-        </Box>
+        <ParticipantCampaignEmailActions companyId={companyId} applicationId={applicationId} formApplication={formApplication} />
       </Box>
       {viewMode === 'list' ? (
         <SFormParticipantsTable

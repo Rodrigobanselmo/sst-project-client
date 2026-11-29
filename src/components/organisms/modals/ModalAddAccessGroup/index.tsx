@@ -1,3 +1,4 @@
+import { userModalSx } from '../ModalAddUsers/userModal.styles';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
@@ -63,6 +64,7 @@ export const ModalAddAccessGroup = () => {
       <SModalPaper
         center
         p={8}
+        sx={{ ...userModalSx, width: 'min(760px, calc(100vw - 32px))', minWidth: '0 !important' }}
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
@@ -78,7 +80,7 @@ export const ModalAddAccessGroup = () => {
             setValue={setValue}
             label="Nome"
             control={control}
-            sx={{ minWidth: ['100%', 600] }}
+            sx={{ width: '100%' }}
             placeholder={'nome do grupo de perissões...'}
             name="name"
             size="small"
@@ -88,7 +90,7 @@ export const ModalAddAccessGroup = () => {
             label="Descrição"
             setValue={setValue}
             control={control}
-            sx={{ minWidth: ['100%', 600] }}
+            sx={{ width: '100%' }}
             placeholder={'breve descrição das permissões presentes do grupo...'}
             name="description"
             minRows={3}

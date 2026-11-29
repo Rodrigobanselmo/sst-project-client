@@ -1,3 +1,4 @@
+import { userModalSx } from './userModal.styles';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { Box, Typography } from '@mui/material';
@@ -59,6 +60,12 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
   return (
     <SModalPaper
       center
+      sx={{
+        ...userModalSx,
+        width: 'min(680px, calc(100vw - 32px))',
+        minWidth: '0 !important',
+        maxWidth: 'calc(100vw - 32px) !important',
+      }}
       p={8}
       component="form"
       onSubmit={(handleSubmit as any)(onSubmit)}
@@ -75,7 +82,7 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
           defaultValue={userData.name}
           label={'Nome'}
           control={control}
-          sx={{ minWidth: ['100%', 600] }}
+          sx={{ width: '100%' }}
           placeholder={'nome do usuário...'}
           name="name"
           size="small"
@@ -87,7 +94,7 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
             sx={{
               p: 6,
               bgcolor: 'action.hover',
-              borderRadius: 1,
+              borderRadius: '16px',
               overflowWrap: 'anywhere',
             }}
           >
@@ -107,7 +114,7 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
             defaultValue={userData.email}
             label={'Email'}
             control={control}
-            sx={{ minWidth: ['100%', 600] }}
+            sx={{ width: '100%' }}
             placeholder={'email do usuário...'}
             name="email"
             size="small"
@@ -152,7 +159,7 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
               checked={userData.sendEmail}
               label="Enviar e-mail"
               sx={{ mr: 4 }}
-              color="text.light"
+              color="text.primary"
             />
           </Box>
         )}
@@ -208,7 +215,7 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
               Não foi possível carregar os vínculos do usuário.
             </SText>
           ) : null}
-          <SFlex mt={5} gap={5}>
+          <SFlex mt={5} gap={5} flexWrap="wrap">
             {isConsulting && (
               <STagButton
                 maxWidth="200px"

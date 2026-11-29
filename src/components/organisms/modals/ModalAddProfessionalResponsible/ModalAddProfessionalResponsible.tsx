@@ -1,3 +1,4 @@
+import { medicalRegistrationModalSx, medicalRegistrationHeaderSx } from '../medicalRegistrationModal.styles';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
@@ -57,10 +58,12 @@ export const ModalAddProfessionalResponsible = () => {
       <SModalPaper
         center
         p={8}
+        sx={medicalRegistrationModalSx}
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
         <SModalHeader
+          sx={medicalRegistrationHeaderSx}
           tag={isEdit ? 'edit' : 'add'}
           onClose={onCloseUnsaved}
           title={'Responsável PPP'}
@@ -87,7 +90,7 @@ export const ModalAddProfessionalResponsible = () => {
           control={control}
         />
 
-        <Box mt={10} mb={150}>
+        <Box mt={10} mb={8}>
           <DatePickerForm
             setValue={setValue}
             placeholderText="__/__/__"

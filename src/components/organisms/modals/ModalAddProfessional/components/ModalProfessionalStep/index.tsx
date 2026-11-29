@@ -68,6 +68,162 @@ export const ModalProfessionalStep = ({
 
     return professionalsOptionsList;
   };
+  const professionalFields = (
+    <>
+      <RadioForm
+        name="type"
+        label="Profissão*"
+        setValue={setValue}
+        control={control}
+        defaultValue={String(professionalData.type)}
+        row
+        onChange={(e) => {
+          const type = (e as any).target.value as ProfessionalTypeEnum;
+
+          setProfessionalData((old) => ({
+            ...old,
+            type,
+          }));
+        }}
+        options={optionsList().map((professionalType) => ({
+          label: professionalType.name,
+          value: professionalType.value,
+        }))}
+      />
+
+      <SDisplaySimpleArray
+        addButtonSx={{ borderRadius: '999px', px: 6 }}
+        sx={{ borderRadius: '20px' }}
+        mt={5}
+        values={professionalData.formation || []}
+        onAdd={(value) => onAddArray(value, 'formation')}
+        onDelete={(value) => onDeleteArray(value, 'formation')}
+        onEdit={(_, values) => onEditArray(_, values, 'formation')}
+        label="Formações e títulos profissionais"
+        buttonLabel="Adicionar formação"
+        placeholder="ex.: Engenheiro de Segurança do Trabalho"
+        modalLabel="Adicionar formação ou título"
+      />
+
+      <Box mt={5}>
+        <SText color="text.label" mb={2} fontSize={14}>
+          Conselhos profissionais
+        </SText>
+        <CouncilShow
+          data={professionalData.councils || []}
+          onAdd={(v) => onAddCouncil(v as any)}
+          onEdit={(v, index) => onEditCouncil(v as any, index)}
+          onDelete={(v) => onDeleteCouncil(v as any)}
+          initialValues={{ councilType: getCouncilValue() }}
+          control={control}
+          setValue={setValue}
+          loading={loadingCouncil}
+        />
+      </Box>
+
+      <SDisplaySimpleArray
+        addButtonSx={{ borderRadius: '999px', px: 6 }}
+        sx={{ borderRadius: '20px' }}
+        mt={5}
+        values={professionalData.certifications || []}
+        onAdd={(value) => onAddArray(value, 'certifications')}
+        onDelete={(value) => onDeleteArray(value, 'certifications')}
+        onEdit={(_, values) => onEditArray(_, values, 'certifications')}
+        label="Credenciais complementares"
+        buttonLabel="Adicionar credencial"
+        placeholder="ex.: ABHO — Membro nº 1113"
+        modalLabel="Adicionar credencial complementar"
+      />
+
+      {!professionalData.simpleAdd && (
+        <>
+          <SText color="text.label" mt={5} fontSize={14}>
+            Acesso ao Sistema
+          </SText>
+          {!!professionalData.userId && (
+            <STag
+              action="add"
+              width="fit-content"
+              sx={{
+                backgroundColor: 'gray.600',
+                borderRadius: '999px',
+                maxWidth: '100%',
+                whiteSpace: 'nowrap',
+                color: 'white',
+                fontSize: '14px',
+                py: 2,
+              }}
+              text="Profissional já cadastrado"
+            />
+          )}
+          {!professionalData.userId && (
+            <>
+              <STagButton
+                tooltipTitle={'copiar'}
+                icon={SLinkIcon}
+                onClick={() => handleCopy()}
+                sx={{
+                  mr: 0,
+                  width: 'fit-content',
+                  maxWidth: '100%',
+                  borderRadius: '20px',
+                  overflowWrap: 'anywhere',
+                  '& p': { whiteSpace: 'normal', wordBreak: 'break-all' },
+                }}
+                bg={'gray.500'}
+                active={true}
+                text={link}
+              />
+              <Box ml={7} mt={5}>
+                <SSwitch
+                  onChange={() => {
+                    setProfessionalData({
+                      ...professionalData,
+                      sendEmail: !professionalData.sendEmail,
+                    });
+                  }}
+                  checked={professionalData.sendEmail}
+                  label="Enviar convite por email"
+                  sx={{
+                    mr: 4,
+                    overflow: 'visible',
+                    '& .MuiSwitch-switchBase.Mui-checked .MuiSwitch-thumb': {
+                      boxShadow: (theme) =>
+                        `0 0 0 2px ${theme.palette.primary.main}`,
+                    },
+                    '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                      outline: '1px solid',
+                      outlineColor: 'primary.main',
+                      outlineOffset: '2px',
+                    },
+                  }}
+                  color="text.primary"
+                />
+              </Box>
+            </>
+          )}
+          {!!professionalData.id && (
+            <StatusSelect
+              sx={{
+                width: 'fit-content',
+                borderRadius: '999px',
+                px: 6,
+                mt: 10,
+              }}
+              selected={professionalData.status}
+              statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
+              handleSelectMenu={(option) =>
+                setProfessionalData((old) => ({
+                  ...old,
+                  status: option.value,
+                }))
+              }
+            />
+          )}{' '}
+        </>
+      )}
+    </>
+  );
   return (
     <SFlex direction="column" mt={8}>
       <SText color="text.label" mb={5} fontSize={14}>
@@ -141,127 +297,17 @@ export const ModalProfessionalStep = ({
         </SFlex>
       )}
 
-      {!professionalData.simpleAdd && <ProfessionalDocuments professionalId={professionalData.id} companyId={professionalData.companyId} professionalName={professionalData.name} professionalEmail={professionalData.email} />}
-      <RadioForm
-        name="type"
-        label="Profissão*"
-        setValue={setValue}
-        control={control}
-        defaultValue={String(professionalData.type)}
-        row
-        onChange={(e) => {
-          const type = (e as any).target.value as ProfessionalTypeEnum;
-
-          setProfessionalData((old) => ({
-            ...old,
-            type,
-          }));
-        }}
-        options={optionsList().map((professionalType) => ({
-          label: professionalType.name,
-          value: professionalType.value,
-        }))}
-      />
-
-      <SDisplaySimpleArray
-        mt={5}
-        values={professionalData.formation || []}
-        onAdd={(value) => onAddArray(value, 'formation')}
-        onDelete={(value) => onDeleteArray(value, 'formation')}
-        onEdit={(_, values) => onEditArray(_, values, 'formation')}
-        label="Formações e títulos profissionais"
-        buttonLabel="Adicionar formação"
-        placeholder="ex.: Engenheiro de Segurança do Trabalho"
-        modalLabel="Adicionar formação ou título"
-      />
-
-      <Box mt={5}>
-        <SText color="text.label" mb={2} fontSize={14}>
-          Conselhos profissionais
-        </SText>
-        <CouncilShow
-          data={professionalData.councils || []}
-          onAdd={(v) => onAddCouncil(v as any)}
-          onEdit={(v, index) => onEditCouncil(v as any, index)}
-          onDelete={(v) => onDeleteCouncil(v as any)}
-          initialValues={{ councilType: getCouncilValue() }}
-          control={control}
-          setValue={setValue}
-          loading={loadingCouncil}
-        />
-      </Box>
-
-      <SDisplaySimpleArray
-        mt={5}
-        values={professionalData.certifications || []}
-        onAdd={(value) => onAddArray(value, 'certifications')}
-        onDelete={(value) => onDeleteArray(value, 'certifications')}
-        onEdit={(_, values) => onEditArray(_, values, 'certifications')}
-        label="Credenciais complementares"
-        buttonLabel="Adicionar credencial"
-        placeholder="ex.: ABHO — Membro nº 1113"
-        modalLabel="Adicionar credencial complementar"
-      />
-
-      {!professionalData.simpleAdd && (
-        <>
-          <SText color="text.label" mt={5} fontSize={14}>
-            Acesso ao Sistema
-          </SText>
-          {!!professionalData.userId && (
-            <STag
-              action="add"
-              width="200px"
-              sx={{
-                backgroundColor: 'gray.600',
-                color: 'white',
-                fontSize: '14px',
-                py: 2,
-              }}
-              text="Profissional já cadastrado"
-            />
-          )}
-          {!professionalData.userId && (
-            <>
-              <STagButton
-                tooltipTitle={'copiar'}
-                icon={SLinkIcon}
-                onClick={() => handleCopy()}
-                sx={{ mr: 10, width: 'fit-content' }}
-                bg={'gray.500'}
-                active={true}
-                text={link}
-              />
-              <Box ml={7} mt={5}>
-                <SSwitch
-                  onChange={() => {
-                    setProfessionalData({
-                      ...professionalData,
-                      sendEmail: !professionalData.sendEmail,
-                    });
-                  }}
-                  checked={professionalData.sendEmail}
-                  label="Enviar convite por email"
-                  sx={{ mr: 4 }}
-                  color="text.light"
-                />
-              </Box>
-            </>
-          )}
-          {!!professionalData.id && (
-            <StatusSelect
-              sx={{ maxWidth: '90px', mt: 10 }}
-              selected={professionalData.status}
-              statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
-              handleSelectMenu={(option) =>
-                setProfessionalData((old) => ({
-                  ...old,
-                  status: option.value,
-                }))
-              }
-            />
-          )}{' '}
-        </>
+      {professionalData.simpleAdd ? (
+        professionalFields
+      ) : (
+        <ProfessionalDocuments
+          professionalId={professionalData.id}
+          companyId={professionalData.companyId}
+          professionalName={professionalData.name}
+          professionalEmail={professionalData.email}
+        >
+          {professionalFields}
+        </ProfessionalDocuments>
       )}
     </SFlex>
   );

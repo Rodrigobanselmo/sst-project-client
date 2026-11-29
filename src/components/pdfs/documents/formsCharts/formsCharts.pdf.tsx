@@ -158,7 +158,7 @@ export default function PdfFormCharts({ data, meta }: PdfFormChartsProps) {
                       </Text>
                       {pg.shouldHideData ? (
                         <Text style={s.empty}>
-                          🔒 Dados protegidos (menos de 3 respostas)
+                          {pg.privacyMessage ?? 'Dados protegidos: este recorte não atende aos critérios de privacidade.'}
                         </Text>
                       ) : (
                         <FormChartDistributionPdf

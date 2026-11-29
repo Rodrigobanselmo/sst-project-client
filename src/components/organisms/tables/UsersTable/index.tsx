@@ -144,7 +144,7 @@ export const UsersTable: FC<
           company.unit ? ` - ${company.unit}` : ''
         })`}{' '}
       </SText> */}
-      <STableTitle icon={STeamIcon}>{title}</STableTitle>
+      <STableTitle sx={{ color: 'text.primary' }} icon={STeamIcon}>{title}</STableTitle>
 
       <STableSearch
         placeholder="Pesquisar pelo nome..."
@@ -155,7 +155,7 @@ export const UsersTable: FC<
             accessScope: UserAccessScopeEnum.SINGLE,
           })
         }
-        style={{ minWidth: '300px' }}
+        style={{ minWidth: 0, maxWidth: '100%' }}
         onChange={(e) => handleSearchChange(e.target.value)}
       />
       <STable
@@ -163,7 +163,13 @@ export const UsersTable: FC<
         rowsNumber={pageSize}
         columns="minmax(160px, 4fr) minmax(140px, 2fr) 180px minmax(180px, 3fr) 90px 80px"
       >
-        <STableHeader>
+        <STableHeader sx={{
+          mt: 8, mb: 4, pb: 2,
+          borderBottom: '2px solid', borderColor: 'text.primary',
+          '&& > div, && .MuiTypography-root, && .table-row-text': {
+            color: 'text.primary', fontWeight: 700,
+          },
+        }}>
           <STableHRow>Nome</STableHRow>
           <STableHRow>Perfil</STableHRow>
           <STableHRow>Link</STableHRow>
@@ -180,6 +186,13 @@ export const UsersTable: FC<
             return (
               <STableRow
                 clickable
+                sx={{
+                  borderRadius: '999px', border: '1px solid', borderColor: 'divider',
+                  boxShadow: 'none', minHeight: 48, px: 5, backgroundColor: 'transparent',
+                  '&& .table-row-text': { color: 'text.primary' },
+                  '&:hover': { backgroundColor: 'action.hover', borderColor: 'primary.main' },
+                  '& .MuiButton-root': { borderRadius: '999px' },
+                }}
                 onClick={() =>
                   'companies' in row ? handleEditUser(row) : null
                 }

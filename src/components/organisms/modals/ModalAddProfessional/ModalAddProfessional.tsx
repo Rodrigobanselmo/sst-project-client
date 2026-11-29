@@ -43,11 +43,42 @@ export const ModalAddProfessional = () => {
       >
         <SModalPaper
           p={8}
+          sx={{
+            width: 'min(960px, calc(100vw - 32px))',
+            boxSizing: 'border-box',
+            borderRadius: '24px',
+            color: 'text.primary',
+            '& .MuiFormControlLabel-label': { color: 'text.primary' },
+            '& .MuiOutlinedInput-root': { borderRadius: '20px' },
+            '& .MuiButton-root': {
+              borderRadius: '999px',
+              textTransform: 'none',
+            },
+            '& .MuiAlert-root': { borderRadius: '16px' },
+            '& .MuiInputBase-root .MuiInputBase-input.Mui-disabled, & .MuiInputBase-root.Mui-disabled .MuiSelect-select':
+              {
+                WebkitTextFillColor: (theme) =>
+                  `${theme.palette.text.secondary} !important`,
+                color: 'text.secondary',
+                opacity: 1,
+              },
+            '@media (max-width: 600px)': {
+              '& .MuiFormControl-root': {
+                minWidth: '0 !important',
+                width: '100%',
+              },
+            },
+          }}
           center
           component="form"
           onSubmit={(handleSubmit as any)(onSubmit)}
         >
           <SModalHeader
+            sx={{
+              '& > div:first-of-type > div:first-of-type': {
+                borderRadius: '999px',
+              },
+            }}
             tag={professionalData.id ? 'edit' : 'add'}
             onClose={onCloseUnsaved}
             title={'Profissional'}

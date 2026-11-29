@@ -2510,6 +2510,7 @@ export const FormRisksAnalysis = ({
                                         <FrpsMatrixEquation
                                           protectedData={ineligible}
                                           minParticipants={eligibility?.minParticipants}
+                                          privacyMessage={eligibility?.message}
                                           probability={probability}
                                           severity={severity}
                                           resultLevel={occupationalLevel}

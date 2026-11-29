@@ -1,3 +1,4 @@
+import { userModalSx } from '../ModalAddUsers/userModal.styles';
 import React, { FC, useEffect, useState } from 'react';
 
 import { Box } from '@mui/material';
@@ -67,12 +68,12 @@ export const ModalViewUsers: FC = () => {
       onClose={onCloseNoSelect}
     >
       <SModalPaper
-        sx={{ backgroundColor: 'grey.200' }}
+        sx={userModalSx}
         semiFullScreen
         center
         p={8}
       >
-        <SModalHeader tag={'select'} onClose={onCloseNoSelect} title=" " />
+        <SModalHeader sx={{ '& > div:first-of-type > div:first-of-type': { borderRadius: '999px' } }} tag={'select'} onClose={onCloseNoSelect} title=" " />
 
         <Box mt={8} mb={20}>
           <UsersTable

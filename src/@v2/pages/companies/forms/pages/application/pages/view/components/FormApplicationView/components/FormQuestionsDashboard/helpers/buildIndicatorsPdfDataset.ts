@@ -1,4 +1,5 @@
-import { filterIndicatorAnswers } from './filterIndicatorAnswers';
+import { resultPrivacyDecision, type ResultPrivacyContext } from '@v2/models/form/helpers/result-privacy-policy';
+import { filterIndicatorAnswers, questionPrivacyMessage } from './filterIndicatorAnswers';
 import type {
   CopsoqLongDimensionView,
   IndicatorLevels,
@@ -28,6 +29,7 @@ type QuestionForIndicator = {
   groupName: string;
   details: { id: string; text: string; type: FormQuestionTypeEnum };
   options: { id: string; text: string; value?: number; order: number }[];
+  privacyMessage?: string;
   answers: FormAnswerBrowseModel[];
 };
 
@@ -47,6 +49,7 @@ export type IndicatorRowPdf = {
   score: number;
   percentage: number;
   hasValidAnswers: boolean;
+  privacyMessage?: string;
   shouldHideData: boolean; // Privacy protection: hide if <3 responses and not shareable link
 };
 
@@ -88,6 +91,8 @@ const buildQuestionsWithOptions = (
   groups: FormQuestionsAnswersBrowseModel['results'],
   filteredParticipantIds?: Set<string> | null,
   partialResults = false,
+  privacyContext?: ResultPrivacyContext,
+  privacyGroupId?: string,
 ): QuestionForIndicator[] => {
   return groups.flatMap((group) =>
     group.questions
@@ -109,10 +114,12 @@ const buildQuestionsWithOptions = (
           ...option,
           value: option.value ? 6 - option.value : option.value,
         })),
+        privacyMessage: privacyContext ? questionPrivacyMessage(question.answers, filteredParticipantIds, new Set(question.options.map(({id}) => id)), privacyContext, privacyGroupId) : undefined,
         answers: filterIndicatorAnswers(
           question.answers,
           filteredParticipantIds,
           new Set(question.options.map(({ id }) => id)),
+          privacyContext ? {kind: 'indicator', context: privacyContext, groupId: privacyGroupId} : undefined,
         ),
       })),
   );
@@ -205,7 +212,7 @@ export function buildIndicatorsPdfDataset(
     groupId: group.id,
     groupName: group.name,
     participantCount: group.participantIds.size,
-    questions: buildQuestionsWithOptions(generalGroups, group.participantIds, partialResults),
+    questions: buildQuestionsWithOptions(generalGroups, group.participantIds, partialResults, formQuestionsAnswers?.privacyContext, group.id),
   }));
 
   const allQuestions = new Map<string, QuestionWithParticipantGroups>();
@@ -269,7 +276,7 @@ export function buildIndicatorsPdfDataset(
           hasMultipleParticipantGroups ? pg.id : undefined,
         );
       const participantCount = pg.participantIds.size;
-      const shouldHideData = !isShareableLink && participantCount < 3;
+      const shouldHideData = formQuestionsAnswers?.privacyContext ? resultPrivacyDecision({kind: 'indicator', respondents: participantCount, employees: pg.id === 'all' ? formQuestionsAnswers.privacyContext.campaignPopulation : formQuestionsAnswers.privacyContext.populationByGroupId[pg.id], identityProtected: formQuestionsAnswers.privacyContext.identityProtected}).protected : !isShareableLink && participantCount < 3;
       return {
         participantGroupId: pg.id,
         participantGroupName: pg.name,
@@ -277,6 +284,7 @@ export function buildIndicatorsPdfDataset(
         score,
         percentage,
         hasValidAnswers,
+        privacyMessage: formQuestionsAnswers?.privacyContext ? resultPrivacyDecision({kind: 'indicator', respondents: participantCount, employees: pg.id === 'all' ? formQuestionsAnswers.privacyContext.campaignPopulation : formQuestionsAnswers.privacyContext.populationByGroupId[pg.id], identityProtected: formQuestionsAnswers.privacyContext.identityProtected}).message : undefined,
         shouldHideData,
       };
     });
@@ -296,7 +304,8 @@ export function buildIndicatorsPdfDataset(
                 hasMultipleParticipantGroups ? pg.id : undefined,
               );
             const participantCount = pg.participantIds.size;
-            const shouldHideData = !isShareableLink && participantCount < 3;
+            const privacyMessage = q.participantGroupData.find(p => p.groupId === pg.id)?.question.privacyMessage;
+            const shouldHideData = formQuestionsAnswers?.privacyContext ? Boolean(privacyMessage) : !isShareableLink && participantCount < 3;
             return {
               participantGroupId: pg.id,
               participantGroupName: pg.name,
@@ -304,7 +313,8 @@ export function buildIndicatorsPdfDataset(
               score,
               percentage,
               hasValidAnswers,
-              shouldHideData,
+              privacyMessage,
+        shouldHideData,
             };
           }),
         }));

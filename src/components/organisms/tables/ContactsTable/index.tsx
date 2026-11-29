@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useState } from 'react';
 
 import { BoxProps, Divider } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
@@ -35,14 +35,15 @@ export const ContactsTable: FC<
       hideTitle?: boolean;
       companyId?: string;
     }
-> = ({ rowsPerPage = 8, onSelectData, hideTitle, companyId }) => {
+> = ({ rowsPerPage, onSelectData, hideTitle, companyId }) => {
+  const [pageSize, setPageSize] = useState(rowsPerPage ?? 15);
   const { handleSearchChange, search, page, setPage } = useTableSearchAsync();
 
   const {
     data: group,
     isLoading: loadGroup,
     count,
-  } = useQueryContacts(page, { search }, rowsPerPage, companyId);
+  } = useQueryContacts(page, { search }, pageSize, companyId);
 
   const isSelect = !!onSelectData;
 
@@ -68,9 +69,9 @@ export const ContactsTable: FC<
 
   const header: (BoxProps & { text: string; column: string })[] = [
     { text: 'Nome', column: 'minmax(150px, 2fr)' },
-    { text: 'Email', column: 'minmax(200px, 2fr)' },
-    { text: 'Telephone 1', column: '110px' },
-    { text: 'Telephone 2', column: '110px' },
+    { text: 'E-mail', column: 'minmax(200px, 2fr)' },
+    { text: 'Telefone 1', column: '110px' },
+    { text: 'Telefone 2', column: '110px' },
     { text: 'Editar', column: '50px' },
   ];
 
@@ -90,10 +91,22 @@ export const ContactsTable: FC<
       )}
       <STable
         loading={loadGroup}
-        rowsNumber={rowsPerPage}
+        rowsNumber={pageSize}
         columns={header.map(({ column }) => column).join(' ')}
       >
-        <STableHeader>
+        <STableHeader
+          sx={{
+            mt: 8,
+            mb: 4,
+            pb: 2,
+            borderBottom: '2px solid',
+            borderColor: 'text.primary',
+            '&& > div, && .MuiTypography-root, && button, && .table-row-text': {
+              color: 'text.primary',
+              fontWeight: 700,
+            },
+          }}
+        >
           {header.map(({ text, ...props }) => (
             <STableHRow key={text} {...props}>
               {text}
@@ -101,14 +114,32 @@ export const ContactsTable: FC<
           ))}
         </STableHeader>
         <STableBody<(typeof group)[0]>
+          key={pageSize}
           rowsData={group}
           hideLoadMore
-          rowsInitialNumber={rowsPerPage}
+          rowsInitialNumber={pageSize}
           renderRow={(row) => {
             return (
               <STableRow
                 onClick={() => onSelectRow(row)}
                 clickable
+                sx={{
+                  borderRadius: '999px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  boxShadow: 'none',
+                  minHeight: 48,
+                  px: 5,
+                  backgroundColor: 'transparent',
+                  '&& .table-row-text, && .MuiTypography-root': {
+                    color: 'text.secondary',
+                  },
+                  transition: 'border-color 150ms ease',
+                  '&:hover': {
+                    backgroundColor: 'transparent',
+                    borderColor: 'primary.border',
+                  },
+                }}
                 key={row.id}
               >
                 <TextIconRow clickable text={row.name || '-'} />
@@ -142,10 +173,17 @@ export const ContactsTable: FC<
       </STable>
       <STablePagination
         mt={2}
-        registersPerPage={rowsPerPage}
+        registersPerPage={pageSize}
         totalCountOfRegisters={loadGroup ? undefined : count}
         currentPage={page}
         onPageChange={setPage}
+        {...(typeof rowsPerPage !== 'number' && {
+          pageSizeOptions: [15, 25, 50, 100],
+          onRegistersPerPageChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+          },
+        })}
       />
     </>
   );

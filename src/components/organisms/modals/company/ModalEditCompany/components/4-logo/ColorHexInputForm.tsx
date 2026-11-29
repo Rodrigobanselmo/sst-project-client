@@ -102,7 +102,7 @@ const ColorHexInputs = ({
   const fieldLabel = typeof label === 'string' ? label : 'Cor';
 
   return (
-    <Box sx={{ minWidth: ['100%', 600] }}>
+    <Box sx={{ width: '100%', minWidth: 0 }}>
       {label && (
         <Typography
           component="label"

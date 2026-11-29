@@ -1,3 +1,4 @@
+import { CompanySettingsSection } from '../CompanySettingsSection';
 import React, { useRef } from 'react';
 
 import { Box, Button } from '@mui/material';
@@ -22,39 +23,35 @@ import { FRPS_PRIVACY_METADATA_KEY } from 'core/utils/company/strip-frps-privacy
 
 import { IUseAddCompany } from '../../hooks/useEditCompany';
 import { useCompanyEdit } from './hooks/useCompanySecondEdit';
-import { FrpsPrivacySettingsBlock, type SaveFrpsPrivacy } from './FrpsPrivacySettingsBlock';
+import {
+  FrpsPrivacySettingsBlock,
+  type SaveFrpsPrivacy,
+} from './FrpsPrivacySettingsBlock';
 
-function SstSection({
+const sectionDescriptions: Record<string, string> = {
+  eSocial: 'Início da integração e forma de geração dos eventos.',
+  'Medicina do Trabalho':
+    'Coordenação médica, ASO, examinadores e responsáveis pelo monitoramento.',
+  'Privacidade psicossocial':
+    'Critérios de sigilo dos resultados e autorização para identificar participantes.',
+  'Política de Saúde, Segurança e Meio Ambiente':
+    'Diretrizes da empresa para saúde, segurança e meio ambiente.',
+};
+
+const SstSection = ({
   title,
   children,
 }: {
   title: string;
   children: React.ReactNode;
-}) {
-  return (
-    <Box
-      component="section"
-      sx={{
-        mt: 6,
-        p: { xs: 4, sm: 6 },
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 2,
-      }}
-    >
-      <SText
-        component="h3"
-        mb={4}
-        color="text.primary"
-        fontSize={16}
-        fontWeight={600}
-      >
-        {title}
-      </SText>
-      {children}
-    </Box>
-  );
-}
+}) => (
+  <CompanySettingsSection
+    title={title}
+    description={sectionDescriptions[title]}
+  >
+    {children}
+  </CompanySettingsSection>
+);
 
 export const SSTModalCompanyStep = (props: IUseAddCompany) => {
   const {

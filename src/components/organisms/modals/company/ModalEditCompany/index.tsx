@@ -114,6 +114,35 @@ export const ModalEditCompany = () => {
     >
       <SModalPaper
         sx={{
+          borderRadius: '24px',
+          color: 'text.primary',
+          '& .MuiOutlinedInput-root': { borderRadius: '20px' },
+          '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
+          '& .MuiFormControlLabel-label': { color: 'text.primary' },
+          '& .MuiFormControlLabel-root:has(.MuiSwitch-root)': {
+            mx: 0,
+            gap: 4,
+            minHeight: 32,
+            alignItems: 'center',
+          },
+          '& .MuiSwitch-root': {
+            overflow: 'visible',
+            flexShrink: 0,
+            mr: '0 !important',
+          },
+          '& .MuiSwitch-switchBase.Mui-checked .MuiSwitch-thumb': {
+            boxShadow: `0 0 0 2px ${theme.palette.primary.main}`,
+          },
+          '& .MuiSwitch-track': {
+            outline: `1px solid ${theme.palette.primary.main}`,
+            outlineOffset: '2px',
+          },
+          '@media (max-width:600px)': {
+            '& .MuiFormControl-root': {
+              minWidth: '0 !important',
+              maxWidth: '100%',
+            },
+          },
           ...(isEdit && {
             width: { xs: '95vw', lg: 'min(1280px,95vw)' },
             minWidth: 0,
@@ -135,6 +164,11 @@ export const ModalEditCompany = () => {
         center
       >
         <SModalHeader
+          sx={{
+            '& > div:first-of-type > div:first-of-type': {
+              borderRadius: '999px',
+            },
+          }}
           tag={props.companyData.id ? 'edit' : 'add'}
           onClose={closeCompany}
           title={'Empresa'}

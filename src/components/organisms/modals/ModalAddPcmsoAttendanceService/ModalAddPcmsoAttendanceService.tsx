@@ -1,3 +1,4 @@
+import { medicalRegistrationModalSx, medicalRegistrationHeaderSx } from '../medicalRegistrationModal.styles';
 import React from 'react';
 
 import { Box } from '@mui/material';
@@ -62,10 +63,12 @@ export const ModalAddPcmsoAttendanceService = () => {
       <SModalPaper
         center
         p={8}
+        sx={medicalRegistrationModalSx}
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
         <SModalHeader
+          sx={medicalRegistrationHeaderSx}
           tag={isEdit ? 'edit' : 'add'}
           onClose={onCloseUnsaved}
           title={'Serviço de atendimento'}
@@ -78,9 +81,9 @@ export const ModalAddPcmsoAttendanceService = () => {
           defaultValue={serviceData.name}
           setValue={setValue}
           label={'Nome do serviço'}
-          labelPosition="center"
+          labelPosition="top"
           control={control}
-          sx={{ minWidth: ['100%', 600], mb: 5 }}
+          sx={{ mb: 5 }}
           placeholder={'nome do hospital, UPA, clínica...'}
           name="name"
           size="small"
@@ -92,7 +95,7 @@ export const ModalAddPcmsoAttendanceService = () => {
             control={control}
             name="serviceType"
             label="Tipo de serviço"
-            labelPosition="center"
+            labelPosition="top"
             options={PCMsoAttendanceServiceTypeOptions}
             defaultValue={serviceData.serviceType}
             size="small"
@@ -103,9 +106,9 @@ export const ModalAddPcmsoAttendanceService = () => {
           defaultValue={serviceData.specialty || ''}
           setValue={setValue}
           label={'Especialidade / Perfil da Unidade'}
-          labelPosition="center"
+          labelPosition="top"
           control={control}
-          sx={{ minWidth: ['100%', 600], mb: 5 }}
+          sx={{ mb: 5 }}
           placeholder={
             'Ex.: Hospital Geral, Pronto Atendimento, Trauma, Cardiologia...'
           }
@@ -117,15 +120,15 @@ export const ModalAddPcmsoAttendanceService = () => {
           defaultValue={serviceData.address || ''}
           setValue={setValue}
           label={'Endereço'}
-          labelPosition="center"
+          labelPosition="top"
           control={control}
-          sx={{ minWidth: ['100%', 600], mb: 5 }}
+          sx={{ mb: 5 }}
           placeholder={'endereço completo...'}
           name="address"
           size="small"
         />
 
-        <SFlex flexWrap="wrap" mb={5} gap={5}>
+        <SFlex flexWrap="wrap" direction={['column', 'row']} mb={5} gap={5}>
           <Box flex={1}>
             <InputForm
               defaultValue={serviceData.phone || ''}
@@ -134,7 +137,7 @@ export const ModalAddPcmsoAttendanceService = () => {
               control={control}
               placeholder={'(__) _____-____'}
               name="phone"
-              labelPosition="center"
+              labelPosition="top"
               size="small"
               mask={phoneMask.apply}
             />
@@ -146,14 +149,14 @@ export const ModalAddPcmsoAttendanceService = () => {
               setValue={setValue}
               control={control}
               name="sortOrder"
-              labelPosition="center"
+              labelPosition="top"
               size="small"
               type="number"
             />
           </Box>
         </SFlex>
 
-        <SFlex flexWrap="wrap" mb={5} gap={5}>
+        <SFlex flexWrap="wrap" direction={['column', 'row']} mb={5} gap={5}>
           <Box flex={1}>
             <InputForm
               defaultValue={serviceData.distanceLabel || ''}
@@ -161,7 +164,7 @@ export const ModalAddPcmsoAttendanceService = () => {
               setValue={setValue}
               control={control}
               name="distanceLabel"
-              labelPosition="center"
+              labelPosition="top"
               size="small"
               placeholder={'~5 km'}
             />
@@ -173,7 +176,7 @@ export const ModalAddPcmsoAttendanceService = () => {
               setValue={setValue}
               control={control}
               name="travelTimeLabel"
-              labelPosition="center"
+              labelPosition="top"
               size="small"
               placeholder={'~15 min'}
             />
@@ -187,7 +190,7 @@ export const ModalAddPcmsoAttendanceService = () => {
               control={control}
               name="status"
               label="Status"
-              labelPosition="center"
+              labelPosition="top"
               options={pcmsoAttendanceStatusOptions}
               optionsFieldName={{ contentField: 'name' }}
               defaultValue={serviceData.status}

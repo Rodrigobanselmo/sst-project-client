@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { filterIndicatorAnswers } from './filterIndicatorAnswers';
+import { filterIndicatorAnswers, indicatorAnswerPrivacyMessage } from './filterIndicatorAnswers';
 import type { FormAnswerBrowseModel } from '@v2/models/form/models/form-questions-answers/form-answer-browse.model';
 const answer = (id: string, option = 'valid') => ({ participantsAnswersId: id, selectedOptionsIds: [option] }) as FormAnswerBrowseModel;
 const valid = new Set(['valid']);
@@ -37,3 +37,28 @@ for (const count of [2, 3]) {
   assert.equal(indicators.formGroups[0].indicators[0].hasValidAnswers, count >= 3);
 }
 console.log('Completed campaign PDF regressions passed');
+
+const five = answers.slice(0, 5);
+assert.match(indicatorAnswerPrivacyMessage(five, new Set(['a', 'b']), valid) ?? '', /menos de 3 respondentes/);
+assert.match(indicatorAnswerPrivacyMessage(five, new Set(['c', 'd', 'e']), valid) ?? '', /comparação com o total/);
+assert.equal(indicatorAnswerPrivacyMessage(answers, new Set(['a', 'b', 'c']), valid), undefined);
+assert.equal(indicatorAnswerPrivacyMessage([], null, valid), undefined);
+assert.equal(indicatorAnswerPrivacyMessage([answer('a', 'invalid')], null, valid), undefined);
+
+import { questionPrivacyMessage } from './filterIndicatorAnswers';
+const protectedContext = {identityProtected:true,campaignPopulation:3,populationByGroupId:{sector:3}};
+assert.equal(filterIndicatorAnswers(answers.slice(0,3),null,valid,{kind:'question',context:protectedContext}).length,0);
+assert.match(questionPrivacyMessage(answers.slice(0,3),null,valid,protectedContext) ?? '',/unanimidade/);
+assert.equal(filterIndicatorAnswers(answers.slice(0,3),null,valid,{kind:'indicator',context:protectedContext}).length,3);
+assert.equal(filterIndicatorAnswers(answers.slice(0,1),null,valid,{kind:'indicator',context:protectedContext}).length,1);
+assert.equal(filterIndicatorAnswers(answers.slice(0,1),null,valid,{kind:'indicator',context:{...protectedContext,campaignPopulation:1}}).length,0);
+console.log('Strict question and flexible aggregate regression checks passed');
+
+const mixedAnonymousAnswers=[['a','x'],['b','y'],['c','x'],['d','y'],['e','y']].map(([id,option])=>({participantsAnswersId:id,selectedOptionsIds:[option]} as FormAnswerBrowseModel));
+const mixedContext={identityProtected:true,campaignPopulation:5,populationByGroupId:{commercial:2,logistics:3}};
+for (const [groupId,ids,count] of [['commercial',['a','b'],2],['logistics',['c','d','e'],3]] as const) {
+  const selected=new Set<string>(ids);
+  assert.equal(filterIndicatorAnswers(mixedAnonymousAnswers,selected,new Set(['x','y']),{kind:'question',context:mixedContext,groupId}).length,count);
+  assert.equal(questionPrivacyMessage(mixedAnonymousAnswers,selected,new Set(['x','y']),mixedContext,groupId),undefined);
+}
+console.log('Anonymous mixed groups with two and three respondents are visible');

@@ -1,6 +1,10 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import { STSwitch } from 'components/atoms/SSwitch/styles';
 import React, { useImperativeHandle, useMemo, useRef, useState } from 'react';
 
 import {
+  Alert,
   Box,
   Checkbox,
   Button,
@@ -10,7 +14,6 @@ import {
   DialogTitle,
   FormControl,
   FormControlLabel,
-  Switch,
   InputLabel,
   MenuItem,
   Select,
@@ -21,6 +24,7 @@ import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 import { useAccess } from 'core/hooks/useAccess';
 import {
+  medicalRegistrationIssueLabels,
   FrpsRiskAnalysisAiMinParticipants,
   FrpsParticipantGrant,
 } from 'core/interfaces/api/IFrpsPrivacySettings';
@@ -55,19 +59,43 @@ function buildReduceConfirmMessage(next: FrpsRiskAnalysisAiMinParticipants) {
   return [
     `Você está definindo o mínimo da Análise de Riscos com IA para ${next} participante(s).`,
     'Grupos menores aumentam o risco de identificação indireta dos respondentes.',
-    'Esta decisão é assumida pela empresa.',
-    'A política dos Indicadores e Gráficos continua obrigatoriamente em 3 participantes e não será alterada.',
+    'A empresa assume a decisão de reduzir o mínimo e deve manter o controle de acesso e o sigilo dos dados sensíveis. A confirmação não afasta as obrigações de proteção dos dados nem autoriza a divulgação de respostas individuais.',
+    'Esta alteração afeta somente fatores de risco. Não altera as proteções das perguntas e dos indicadores nem libera setores com um único empregado.',
   ].join('\n\n');
 }
 
-export function FrpsPrivacySettingsBlock({ companyId, onPrivacySaved, saveRef }: Props) {
+export function FrpsPrivacySettingsBlock({
+  companyId,
+  onPrivacySaved,
+  saveRef,
+}: Props) {
   const roles = useAppSelector(selectUserRoles);
   const { isMaster } = useAccess();
   // Apresentação antecipada (antes/sem resposta da API). Fonte de verdade = data.canEdit.
   const canEditHint = isMaster || canManageFrpsRiskAnalysisPrivacy(roles ?? []);
 
-  const { data, isLoading, isFetched } = useQueryFrpsPrivacySettings(companyId);
+  const { data, isLoading, isFetched, isFetching, refetch } =
+    useQueryFrpsPrivacySettings(companyId);
   const mutation = useMutUpdateFrpsPrivacySettings();
+  const [medicalChecks, setMedicalChecks] = useState<Record<number, {
+    status: 'loading' | 'found' | 'missing' | 'error';
+  }>>({});
+
+  const checkMedicalRegistration = async (userId: number) => {
+    setMedicalChecks((current) => ({ ...current, [userId]: { status: 'loading' } }));
+    try {
+      const result = await refetch();
+      if (result.isError || !result.data) throw new Error('Consulta indisponível');
+      const found = result.data.eligibleUsers?.find((user) => user.userId === userId);
+      setMedicalChecks((current) => ({
+        ...current,
+        [userId]: { status: found?.medicalRegistration ? 'found' : 'missing' },
+      }));
+    } catch {
+      setMedicalChecks((current) => ({ ...current, [userId]: { status: 'error' } }));
+    }
+  };
+
 
   const serverValue = data.riskAnalysisAiMinParticipants;
   const canEdit = isFetched ? Boolean(data.canEdit) : canEditHint;
@@ -87,13 +115,32 @@ export function FrpsPrivacySettingsBlock({ companyId, onPrivacySaved, saveRef }:
   const partialResultsChanged = partialResults !== serverPartialResults;
 
   const [restrictedDraft, setRestrictedDraft] = useState<boolean | null>(null);
-  const [grantsDraft, setGrantsDraft] = useState<FrpsParticipantGrant[] | null>(null);
-  const restricted = restrictedDraft ?? data.restrictParticipantIdentity === true;
+  const [grantsDraft, setGrantsDraft] = useState<FrpsParticipantGrant[] | null>(
+    null,
+  );
+  const restricted =
+    restrictedDraft ?? data.restrictParticipantIdentity === true;
   const grants = grantsDraft ?? data.participantGrants ?? [];
-  const policyChanged = restricted !== (data.restrictParticipantIdentity === true) || JSON.stringify(grants) !== JSON.stringify(data.participantGrants ?? []);
-  const newIndividualAccess = grants.some(g => g.level === 'ANSWERS' && !(data.participantGrants ?? []).some(old => old.userId === g.userId && old.level === 'ANSWERS'));
-  const setGrant = (userId:number, level:FrpsParticipantGrant['level'] | null) => {
-    setGrantsDraft([...grants.filter(g=>g.userId!==userId), ...(level ? [{userId,level}] : [])].sort((a,b)=>a.userId-b.userId));
+  const policyChanged =
+    restricted !== (data.restrictParticipantIdentity === true) ||
+    JSON.stringify(grants) !== JSON.stringify(data.participantGrants ?? []);
+  const newIndividualAccess = grants.some(
+    (g) =>
+      g.level === 'ANSWERS' &&
+      !(data.participantGrants ?? []).some(
+        (old) => old.userId === g.userId && old.level === 'ANSWERS',
+      ),
+  );
+  const setGrant = (
+    userId: number,
+    level: FrpsParticipantGrant['level'] | null,
+  ) => {
+    setGrantsDraft(
+      [
+        ...grants.filter((g) => g.userId !== userId),
+        ...(level ? [{ userId, level }] : []),
+      ].sort((a, b) => a.userId - b.userId),
+    );
   };
 
   const current = draft ?? serverValue;
@@ -125,7 +172,8 @@ export function FrpsPrivacySettingsBlock({ companyId, onPrivacySaved, saveRef }:
     if (!canEdit) return;
     const next = draft ?? serverValue;
     if (
-      newIndividualAccess || requiresFrpsRiskAnalysisPrivacyConfirmation({
+      newIndividualAccess ||
+      requiresFrpsRiskAnalysisPrivacyConfirmation({
         current: serverValue,
         next,
       })
@@ -145,8 +193,15 @@ export function FrpsPrivacySettingsBlock({ companyId, onPrivacySaved, saveRef }:
     mutation.mutate(
       {
         companyId,
-        ...(policyChanged && { restrictParticipantIdentity: restricted, participantGrants: grants, confirmIndividualAccess: newIndividualAccess }),
-        ...(dirty && { riskAnalysisAiMinParticipants: next }),
+        ...(policyChanged && {
+          restrictParticipantIdentity: restricted,
+          participantGrants: grants,
+          confirmIndividualAccess: newIndividualAccess,
+        }),
+        ...(dirty && {
+          riskAnalysisAiMinParticipants: next,
+          confirmRiskMinimumReduction: next < serverValue,
+        }),
         ...(partialResultsChanged && { allowPartialResults: partialResults }),
       },
       {
@@ -172,63 +227,174 @@ export function FrpsPrivacySettingsBlock({ companyId, onPrivacySaved, saveRef }:
 
   return (
     <Box>
-      <SText mb={5} color="text.light" fontSize={12}>
-        Regras de sigilo do módulo psicossocial. Indicadores e Gráficos
-        permanecem fixos; a Análise de Riscos com IA pode ser ajustada pela
-        empresa.
-      </SText>
-
-      <SFlex gap={5} flexWrap="wrap" align="flex-start">
-        <TextField
-          label="Indicadores e Gráficos"
-          value={formatMinimumParticipants(
-            data.indicatorsMinParticipants ?? 3,
-          )}
-          size="small"
-          InputProps={{ readOnly: true }}
-          helperText={
-            <>
-              <Box
-                component="span"
-                sx={(theme) => ({
-                  color: theme.palette.mode === 'dark' ? '#FFD740' : '#806000',
-                })}
-              >
-                Regra fixa <strong>inegociável</strong>
-              </Box>
-              {' — somente leitura'}
-            </>
-          }
-          sx={{ minWidth: 280 }}
-        />
-
-        <FormControl size="small" sx={{ minWidth: 280 }} disabled={!canEdit}>
-          <InputLabel id="frps-ai-min-label">
-            Análise de Riscos com IA
-          </InputLabel>
-          <Select
-            labelId="frps-ai-min-label"
-            label="Análise de Riscos com IA"
-            value={current}
-            onChange={(e) =>
-              handleSelect(
-                Number(e.target.value) as FrpsRiskAnalysisAiMinParticipants,
-              )
-            }
+      <Typography color="text.secondary" variant="body2" mb={6}>
+        Critérios por resultado e proteção da identidade. Empregados no grupo e
+        respondentes são contagens diferentes. Grupos com um único empregado
+        permanecem protegidos.
+      </Typography>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+          gap: 6,
+        }}
+      >
+        {[
+          'Perguntas — alternativas',
+          'Indicadores — dimensões e escalas',
+          'Fatores de risco',
+        ].map((title) => (
+          <Typography
+            key={title}
+            fontWeight={600}
+            color="text.primary"
+            sx={{ display: { xs: 'none', md: 'block' } }}
           >
-            {AI_OPTIONS.map((option) => (
-              <MenuItem key={option} value={option}>
-                {formatMinimumParticipants(option)}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
+            {title}
+          </Typography>
+        ))}
+        <Box
+          sx={{
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 3,
+            p: 6,
+          }}
+        >
+          <Typography fontWeight={600} color="text.primary">
+            Perguntas · identidade visível
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Mínimo de 3 respondentes válidos por pergunta. Oculta unanimidade e
+            comparações que reconstruam grupos protegidos.
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 3,
+            p: 6,
+          }}
+        >
+          <Typography fontWeight={600} color="text.primary">
+            Indicadores · identidade visível
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Mínimo de 3 respondentes válidos. Setores com um empregado ficam
+            protegidos.
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 3,
+            p: 6,
+          }}
+        >
+          <Typography fontWeight={600} color="text.primary" mb={4}>
+            Fatores de risco · identidade visível
+          </Typography>
+          <FormControl
+            fullWidth
+            size="small"
+            disabled={!canEdit || mutation.isLoading}
+          >
+            <InputLabel id="frps-ai-min-label">
+              Mínimo de respondentes
+            </InputLabel>
+            <Select
+              labelId="frps-ai-min-label"
+              label="Mínimo de respondentes"
+              value={current}
+              onChange={(e) =>
+                handleSelect(
+                  Number(e.target.value) as FrpsRiskAnalysisAiMinParticipants,
+                )
+              }
+            >
+              {AI_OPTIONS.map((option) => (
+                <MenuItem key={option} value={option}>
+                  {option} respondente(s)
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <Typography variant="caption" color="text.secondary">
+            Padrão: 3. A redução exige confirmação do Administrador Máximo ou
+            MASTER e fica registrada.
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 3,
+            p: 6,
+          }}
+        >
+          <Typography fontWeight={600} color="text.primary">
+            Perguntas · identidade protegida
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Pelo menos 2 empregados no grupo e 2 respondentes válidos com
+            respostas diferentes. Oculta resposta única, unanimidade e
+            comparações que reconstruam um resultado protegido.
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 3,
+            p: 6,
+          }}
+        >
+          <Typography fontWeight={600} color="text.primary">
+            Indicadores · identidade protegida
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Pelo menos 2 empregados no grupo e 1 respondente válido. Não exige
+            mínimo de 3 respostas.
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 3,
+            p: 6,
+          }}
+        >
+          <Typography fontWeight={600} color="text.primary">
+            Fatores de risco · identidade protegida
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Pelo menos 2 empregados no grupo. Não exige mínimo de 2 ou 3
+            respondentes; é necessária ao menos uma resposta válida para cálculo.
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            Grupos com um único empregado ou população não verificável permanecem
+            protegidos. O acesso individual continua restrito a médicos autorizados.
+          </Typography>
+        </Box>
+      </Box>
+      <Typography variant="body2" color="text.secondary" mt={5}>
+        Identidade protegida: não coletada ou restrita exclusivamente a usuários
+        autorizados com cadastro médico ativo e CRM/UF. Cadastros sem população
+        verificável não recebem a flexibilização. Agrupe setores pequenos com
+        similaridade organizacional e reavalie o grupo resultante.
+      </Typography>
+      <SFlex gap={5} flexWrap="wrap" align="flex-start" mt={5}>
         {canEdit && (
           <Button
             variant="contained"
             size="small"
-            disabled={(!dirty && !partialResultsChanged && !policyChanged) || mutation.isLoading}
+            disabled={
+              (!dirty && !partialResultsChanged && !policyChanged) ||
+              mutation.isLoading
+            }
             onClick={() => requestSave()}
             sx={(theme) => ({
               '&.Mui-disabled': {
@@ -247,15 +413,8 @@ export function FrpsPrivacySettingsBlock({ companyId, onPrivacySaved, saveRef }:
       <Box mt={3}>
         <FormControlLabel
           control={
-            <Switch
+            <STSwitch
               checked={partialResults}
-              sx={(theme) => ({
-                '& .Mui-checked .MuiSwitch-thumb': {
-                  ...(theme.palette.mode === 'dark' && {
-                    boxShadow: `0 0 0 2px ${theme.palette.primary.main}`,
-                  }),
-                },
-              })}
               onChange={(_, checked) => setPartialResultsDraft(checked)}
               disabled={!canEdit || isLoading || mutation.isLoading}
             />
@@ -268,40 +427,208 @@ export function FrpsPrivacySettingsBlock({ companyId, onPrivacySaved, saveRef }:
           }}
         />
         <Typography display="block" variant="caption" color="text.secondary">
-          Campanhas concluídas exibem resultados automaticamente. O mínimo de
-          três respostas válidas por pergunta no recorte vale para os resultados
-          parciais.
+          Campanhas concluídas seguem os critérios acima. A exibição antecipada
+          não dispensa os bloqueios de privacidade nem os requisitos técnicos de
+          cálculo.
         </Typography>
       </Box>
 
-      <Box mt={8} sx={{borderTop:'1px solid',borderColor:'divider',pt:6}}>
-        <FormControlLabel control={<Switch checked={restricted} disabled={!canEdit || mutation.isLoading} onChange={(_,checked)=>{setRestrictedDraft(checked);if(!checked)setGrantsDraft([]);}} />} label="Restringir a identificação dos participantes a usuários autorizados" />
-        <Typography variant="body2" color="text.secondary">Desativado: mantém a identificação disponível conforme as permissões atuais. Ativado: somente os usuários selecionados abaixo veem quem respondeu. As regras dos resultados agregados permanecem.</Typography>
-        {restricted && <Box mt={6}>
-          <Typography fontWeight={600} mb={4}>Usuários autorizados nesta empresa</Typography>
-          {(data.eligibleUsers ?? []).map(user=>{
-            const grant=grants.find(g=>g.userId===user.userId);
-            return <Box key={user.userId} sx={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:6,py:4,borderBottom:'1px solid',borderColor:'divider'}}>
-              <FormControlLabel sx={{flex:'1 1 240px'}} control={<Checkbox disabled={!canEdit || mutation.isLoading} checked={!!grant} onChange={(_,checked)=>setGrant(user.userId,checked?'IDENTITY':null)} />} label={<Box><Typography>{user.name}</Typography><Typography variant="caption" color="text.secondary">{user.email}</Typography></Box>} />
-              {grant && <FormControl size="small" sx={{minWidth:260,flex:'1 1 300px'}} disabled={!canEdit || mutation.isLoading}>
-                <InputLabel id={`frps-grant-${user.userId}`}>Nível de acesso</InputLabel>
-                <Select labelId={`frps-grant-${user.userId}`} label="Nível de acesso" value={grant.level} onChange={e=>setGrant(user.userId,e.target.value as FrpsParticipantGrant['level'])}>
-                  <MenuItem value="IDENTITY">Identificação e participação</MenuItem>
-                  <MenuItem value="ANSWERS" disabled={!user.medicalRegistration}>Acesso completo às respostas individuais</MenuItem>
-                </Select>
-              </FormControl>}
-              {grant && !user.medicalRegistration && <Box sx={{flexBasis:'100%'}}>
-                <Typography variant="caption" color="warning.main">Para acesso individual, vincule o usuário a um cadastro de médico ativo com CRM e UF. CPF e anexo não são exigidos.</Typography>
-                {isMaster && companyId && <Box mt={2}>
-                  <Button component="a" href={`/dashboard/empresas/${encodeURIComponent(companyId)}/profissionais/todos`} target="_blank" rel="noopener noreferrer" size="small">Abrir cadastros profissionais para vincular</Button>
-                  <Typography display="block" variant="caption" color="text.secondary">Abra o cadastro do médico e, em “Conta de acesso deste profissional e documentos”, selecione a conta de {user.name} e confirme que ela pertence ao profissional. Depois, volte a esta tela e selecione o acesso completo.</Typography>
-                </Box>}
-              </Box>}
-              {grant && user.medicalRegistration && <Typography variant="caption">CRM-{user.medicalRegistration.councilUF} {user.medicalRegistration.councilId} · informado no cadastro</Typography>}
-            </Box>;
-          })}
-          <Typography variant="body2" mt={4}>Identificação e participação permite ver quem respondeu. Acesso completo também permite consultar todas as respostas identificadas de cada empregado, desde que haja cadastro de médico ativo com CRM e UF vinculado à conta. O registro é informado no cadastro, sem verificação automática no conselho. Sem usuários selecionados, ninguém terá acesso nominal.</Typography>
-        </Box>}
+      <Box
+        mt={8}
+        sx={{ borderTop: '1px solid', borderColor: 'divider', pt: 6 }}
+      >
+        <FormControlLabel
+          control={
+            <STSwitch
+              checked={restricted}
+              disabled={!canEdit || mutation.isLoading}
+              onChange={(_, checked) => {
+                setRestrictedDraft(checked);
+                if (!checked) setGrantsDraft([]);
+              }}
+            />
+          }
+          label="Restringir a identificação dos participantes a usuários autorizados"
+          sx={{
+            '& .MuiFormControlLabel-label, & .MuiFormControlLabel-label.Mui-disabled':
+              { color: 'text.primary' },
+          }}
+        />
+        <Typography variant="body2" color="text.secondary">
+          Desativado: mantém a identificação disponível conforme as permissões
+          atuais. Ativado: somente os usuários selecionados abaixo veem quem
+          respondeu. As regras dos resultados agregados permanecem.
+        </Typography>
+        {restricted && (
+          <Box mt={6}>
+            <Typography fontWeight={600} color="text.primary" mb={4}>
+              Usuários autorizados nesta empresa
+            </Typography>
+            {(data.eligibleUsers ?? []).map((user) => {
+              const grant = grants.find((g) => g.userId === user.userId);
+              return (
+                <Box
+                  key={user.userId}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 6,
+                    py: 4,
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
+                  }}
+                >
+                  <FormControlLabel
+                    sx={{ flex: '1 1 240px' }}
+                    control={
+                      <Checkbox
+                        icon={<RadioButtonUncheckedIcon />}
+                        checkedIcon={<CheckCircleIcon />}
+                        disabled={!canEdit || mutation.isLoading}
+                        checked={!!grant}
+                        onChange={(_, checked) =>
+                          setGrant(user.userId, checked ? 'IDENTITY' : null)
+                        }
+                      />
+                    }
+                    label={
+                      <Box>
+                        <Typography color="text.primary">
+                          {user.name}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {user.email}
+                        </Typography>
+                      </Box>
+                    }
+                  />
+                  {grant && (
+                    <FormControl
+                      size="small"
+                      sx={{ minWidth: 260, flex: '1 1 300px' }}
+                      disabled={!canEdit || mutation.isLoading}
+                    >
+                      <InputLabel id={`frps-grant-${user.userId}`}>
+                        Nível de acesso
+                      </InputLabel>
+                      <Select
+                        labelId={`frps-grant-${user.userId}`}
+                        label="Nível de acesso"
+                        value={grant.level}
+                        onChange={(e) =>
+                          setGrant(
+                            user.userId,
+                            e.target.value as FrpsParticipantGrant['level'],
+                          )
+                        }
+                      >
+                        <MenuItem value="IDENTITY">
+                          Identificação e participação
+                        </MenuItem>
+                        <MenuItem
+                          value="ANSWERS"
+                          disabled={!user.medicalRegistration}
+                        >
+                          Acesso completo às respostas individuais
+                        </MenuItem>
+                      </Select>
+                    </FormControl>
+                  )}
+                  {grant && !user.medicalRegistration && (
+                    <Box sx={{ flexBasis: '100%' }}>
+                      <Typography variant="caption" color="warning.main">
+                        {user.medicalRegistrationStatus?.accountLinked
+                          ? 'Conta vinculada; cadastro médico ainda não apto para acesso completo.'
+                          : 'Conta sem vínculo médico apto para acesso completo.'} CPF e anexo não são exigidos.
+                      </Typography>
+                      <Typography display="block" variant="caption" color="text.secondary">
+                        A consulta apenas verifica o cadastro salvo. Ela não cria vínculos,
+                        não altera permissões e não libera o acesso completo automaticamente.
+                      </Typography>
+                      {user.medicalRegistrationStatus?.issues.map(issue => (
+                        <Typography key={issue} display="block" variant="caption" color="warning.main">
+                          {medicalRegistrationIssueLabels[issue] || 'Revise o cadastro médico.'}
+                        </Typography>
+                      ))}
+                      {isMaster && companyId && (
+                        <Box mt={2}>
+                          <Button
+                            disabled={isFetching}
+                            onClick={() => void checkMedicalRegistration(user.userId)}
+                            size="small"
+                          >
+                            {medicalChecks[user.userId]?.status === 'loading'
+                              ? 'Consultando vínculo médico…'
+                              : 'Consultar vínculo médico novamente'}
+                          </Button>
+                        </Box>
+                      )}
+                    </Box>
+                  )}
+                  {grant && medicalChecks[user.userId] && (
+                    <Alert
+                      role="status"
+                      aria-live="polite"
+                      severity={medicalChecks[user.userId].status === 'found' ? 'success'
+                        : medicalChecks[user.userId].status === 'error' ? 'error' : 'info'}
+                      sx={{ flexBasis: '100%', borderRadius: '16px' }}
+                    >
+                      {medicalChecks[user.userId].status === 'loading' && 'Consultando o vínculo médico salvo…'}
+                      {medicalChecks[user.userId].status === 'found' &&
+                        'Vínculo médico encontrado: cadastro ativo com CRM e UF. Agora você pode selecionar “Acesso completo às respostas individuais” e salvar a privacidade.'}
+                      {medicalChecks[user.userId].status === 'missing' &&
+                        (user.medicalRegistrationStatus
+                          ? `Cadastro médico não apto. ${user.medicalRegistrationStatus.issues.map(issue => medicalRegistrationIssueLabels[issue] || 'Revise o cadastro médico.').join(' ')}`
+                          : 'Não foi encontrado um vínculo médico apto. Confira cadastro ativo, profissão Médico, CRM/UF e conta vinculada. Os detalhes da pendência não estão disponíveis nesta consulta.')}
+                      {medicalChecks[user.userId].status === 'error' &&
+                        'Não foi possível consultar o vínculo médico. Tente novamente. Nenhuma permissão foi alterada.'}
+                    </Alert>
+                  )}
+                  {grant && !user.medicalRegistration && isMaster && companyId && (
+                    <Box sx={{ flexBasis: '100%' }}>
+                      <Button
+                        component="a"
+                        href={`/dashboard/empresas/${encodeURIComponent(companyId)}/profissionais/todos`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        size="small"
+                      >
+                        Abrir cadastros profissionais para vincular
+                      </Button>
+                      <Typography
+                        display="block"
+                        variant="caption"
+                        color="text.secondary"
+                      >
+                        Abra o cadastro do médico e, em “Conta de acesso
+                        deste profissional e documentos”, selecione a conta
+                        de {user.name} e confirme que ela pertence ao
+                        profissional. Depois, volte a esta tela e selecione
+                        o acesso completo.
+                      </Typography>
+                    </Box>
+                  )}
+                  {grant && user.medicalRegistration && (
+                    <Typography variant="caption" color="text.secondary">
+                      CRM-{user.medicalRegistration.councilUF}{' '}
+                      {user.medicalRegistration.councilId} · informado no
+                      cadastro
+                    </Typography>
+                  )}
+                </Box>
+              );
+            })}
+            <Typography variant="body2" color="text.secondary" mt={4}>
+              Identificação e participação permite ver quem respondeu. Acesso
+              completo também permite consultar todas as respostas identificadas
+              de cada empregado, desde que haja cadastro de médico ativo com CRM
+              e UF vinculado à conta. O registro é informado no cadastro, sem
+              verificação automática no conselho. Sem usuários selecionados,
+              ninguém terá acesso nominal.
+            </Typography>
+          </Box>
+        )}
       </Box>
 
       {!canEdit && (
@@ -311,22 +638,62 @@ export function FrpsPrivacySettingsBlock({ companyId, onPrivacySaved, saveRef }:
         </Typography>
       )}
 
-      <Dialog open={confirmOpen} onClose={closeConfirmation}>
-        <DialogTitle>
+      <Dialog
+        open={confirmOpen}
+        onClose={closeConfirmation}
+        fullWidth
+        maxWidth="sm"
+        aria-labelledby="frps-privacy-confirm-title"
+        aria-describedby="frps-privacy-confirm-description"
+        PaperProps={{
+          sx: {
+            borderRadius: '24px',
+            bgcolor: 'background.paper',
+            color: 'text.primary',
+            border: '1px solid',
+            borderColor: 'divider',
+            m: 8,
+            width: 'calc(100% - 32px)',
+            '& .MuiButton-root': {
+              borderRadius: '999px',
+              textTransform: 'none',
+              minHeight: 40,
+              px: 8,
+            },
+          },
+        }}
+      >
+        <DialogTitle id="frps-privacy-confirm-title" sx={{ color: 'text.primary', p: 8, pb: 6, fontWeight: 600 }}>
           Confirmar alteração de privacidade
         </DialogTitle>
-        <DialogContent>
-          <Typography whiteSpace="pre-line">
-            {newIndividualAccess ? `Você está liberando acesso a todas as respostas individuais identificadas dos empregados para: ${grants.filter(g=>g.level==='ANSWERS').map(g=>data.eligibleUsers?.find(u=>u.userId===g.userId)?.name ?? g.userId).join(', ')}. Essa autorização e seu responsável serão registrados.` : pendingValue != null ? buildReduceConfirmMessage(pendingValue) : ''}
+        <DialogContent sx={{ px: 8, pb: 6 }}>
+          <Typography id="frps-privacy-confirm-description" color="text.primary" whiteSpace="pre-line">
+            {newIndividualAccess
+              ? `Você está liberando acesso a todas as respostas individuais identificadas dos empregados para: ${grants
+                  .filter((g) => g.level === 'ANSWERS')
+                  .map(
+                    (g) =>
+                      data.eligibleUsers?.find((u) => u.userId === g.userId)
+                        ?.name ?? g.userId,
+                  )
+                  .join(
+                    ', ',
+                  )}. Essa autorização e seu responsável serão registrados.`
+              : pendingValue != null
+                ? buildReduceConfirmMessage(pendingValue)
+                : ''}
           </Typography>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={closeConfirmation}>Cancelar</Button>
+        <DialogActions sx={{ p: 8, pt: 4, gap: 4, flexWrap: 'wrap' }}>
+          <Button variant="outlined" onClick={closeConfirmation}>Cancelar</Button>
           <Button
             variant="contained"
-            color="warning"
+            color="primary"
             disabled={mutation.isLoading || pendingValue == null}
-            onClick={() => pendingValue != null && persist(pendingValue, pendingOnSaved.current)}
+            onClick={() =>
+              pendingValue != null &&
+              persist(pendingValue, pendingOnSaved.current)
+            }
           >
             Confirmar e salvar
           </Button>

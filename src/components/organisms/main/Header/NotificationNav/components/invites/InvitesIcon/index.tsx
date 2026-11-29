@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { RiUserAddLine } from 'react-icons/ri';
 
 import { Badge } from '@mui/material';
@@ -31,10 +31,7 @@ export function InvitesIcon(): JSX.Element {
     queryClient.invalidateQueries([QueryEnum.INVITES_USER]);
   };
 
-  useEffect(() => {
-    if (data.length > 0 && !isOpen) toggle();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userInvites, inviteToken]);
+
 
   return (
     <>

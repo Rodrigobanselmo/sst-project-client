@@ -53,7 +53,7 @@ export function useMutUpdateUser({
       });
     },
     onError: (error: IErrorResp) => {
-      enqueueSnackbar(error.response.data.message, { variant: 'error' });
+      enqueueSnackbar(error?.response?.data?.message || 'Não foi possível concluir a alteração. Tente novamente.', { variant: 'error' });
     },
   });
 }

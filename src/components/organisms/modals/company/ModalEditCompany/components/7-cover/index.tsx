@@ -1,3 +1,4 @@
+import { CompanySettingsSection } from '../CompanySettingsSection';
 import React from 'react';
 import { useDropzone } from 'react-dropzone';
 
@@ -20,12 +21,13 @@ const DropzoneContainer = styled(Box)`
 
 const StyledImage = styled('img')<{ isDragActive?: boolean }>`
   height: 200px;
-  max-width: 400px;
+  width: min(320px, 100%);
+  max-width: 100%;
   border: 2px ${({ isDragActive }) => (isDragActive ? 'dashed' : 'solid')}
     ${({ isDragActive, theme }) =>
       isDragActive ? theme.palette.primary.main : theme.palette.grey[300]};
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
+  border-radius: 20px;
   object-fit: contain;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -49,17 +51,9 @@ const DragOverlay = styled(Box)`
   align-items: center;
   justify-content: center;
   background-color: rgba(255, 255, 255, 0.85);
-  border-radius: 8px;
+  border-radius: 20px;
   z-index: 1;
   pointer-events: none;
-`;
-
-const SectionTitle = styled(SText)`
-  font-weight: 600;
-  font-size: 14px;
-  color: ${({ theme }) => theme.palette.text.primary};
-  margin-top: 16px;
-  margin-bottom: 8px;
 `;
 
 export const CoverModalCompanyStep = (props: IUseAddCompany) => {
@@ -97,7 +91,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
     },
     {
       variant: 'outlined',
-      text: 'Preview',
+      text: 'Visualizar prévia',
       onClick: handlePreview,
       loading: isPreviewLoading,
     },
@@ -111,33 +105,47 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
   return (
     <FormProvider {...form}>
       <AnimatedStep>
-        <SFlex gap={8} direction="column" mt={8}>
-          <SText color="text.label" fontSize={14} mb={-2}>
-            Imagem de Fundo da Capa
-          </SText>
-          <DropzoneContainer {...getRootProps()}>
-            <input {...getInputProps()} />
-            {isDragActive && (
-              <DragOverlay>
-                <SText color="primary.main" fontWeight={600}>
-                  Solte a imagem aqui
-                </SText>
-              </DragOverlay>
-            )}
-            <StyledImage
-              alt="Capa do documento"
-              src={backgroundImagePath || '/images/placeholder-image.png'}
-              onClick={handleAddBackgroundImage}
-              isDragActive={isDragActive}
-            />
-          </DropzoneContainer>
-          <SText color="text.secondary" fontSize={12}>
-            Clique na imagem ou arraste e solte para fazer upload de uma nova
-            capa
-          </SText>
-
-          <SectionTitle>Posição do Logo da Empresa</SectionTitle>
-          <SFlex gap={8} flexWrap="wrap">
+        <CompanySettingsSection
+          title="Imagem de fundo da capa"
+          description="Envie a imagem usada como fundo na capa dos documentos."
+        >
+          <SFlex gap={4} direction="column">
+            <DropzoneContainer {...getRootProps()}>
+              <input {...getInputProps()} />
+              {isDragActive && (
+                <DragOverlay>
+                  <SText color="primary.main" fontWeight={600}>
+                    Solte a imagem aqui
+                  </SText>
+                </DragOverlay>
+              )}
+              <StyledImage
+                alt="Capa do documento"
+                src={backgroundImagePath || '/images/placeholder-image.png'}
+                onClick={handleAddBackgroundImage}
+                isDragActive={isDragActive}
+              />
+            </DropzoneContainer>
+            <SText color="text.secondary" fontSize={12}>
+              Clique na imagem ou arraste e solte para fazer upload de uma nova
+              capa
+            </SText>
+          </SFlex>
+        </CompanySettingsSection>
+        <CompanySettingsSection
+          title="Posição do Logo da Empresa"
+          description="Localização e dimensões máximas da logo da empresa na capa."
+        >
+          <SFlex
+            gap={6}
+            flexWrap="wrap"
+            sx={{
+              '& > .MuiFormControl-root': {
+                width: { xs: 'calc(50% - 6px)', sm: 120 },
+                minWidth: 0,
+              },
+            }}
+          >
             <InputForm
               setValue={setValue}
               label="X"
@@ -175,9 +183,21 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 120 }}
             />
           </SFlex>
-
-          <SectionTitle>Posição do Logo do Estabelecimento</SectionTitle>
-          <SFlex gap={8} flexWrap="wrap">
+        </CompanySettingsSection>
+        <CompanySettingsSection
+          title="Posição do Logo do Estabelecimento"
+          description="Localização e dimensões máximas da logo do estabelecimento."
+        >
+          <SFlex
+            gap={6}
+            flexWrap="wrap"
+            sx={{
+              '& > .MuiFormControl-root': {
+                width: { xs: 'calc(50% - 6px)', sm: 120 },
+                minWidth: 0,
+              },
+            }}
+          >
             <InputForm
               setValue={setValue}
               label="X"
@@ -215,9 +235,21 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 120 }}
             />
           </SFlex>
-
-          <SectionTitle>Posição do Título</SectionTitle>
-          <SFlex gap={8} flexWrap="wrap">
+        </CompanySettingsSection>
+        <CompanySettingsSection
+          title="Posição do Título"
+          description="Localização, área de texto, tamanho e cor do título do documento."
+        >
+          <SFlex
+            gap={6}
+            flexWrap="wrap"
+            sx={{
+              '& > .MuiFormControl-root': {
+                width: { xs: 'calc(50% - 6px)', sm: 120 },
+                minWidth: 0,
+              },
+            }}
+          >
             <InputForm
               setValue={setValue}
               label="X"
@@ -272,9 +304,21 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 120 }}
             />
           </SFlex>
-
-          <SectionTitle>Posição da Versão</SectionTitle>
-          <SFlex gap={8} flexWrap="wrap">
+        </CompanySettingsSection>
+        <CompanySettingsSection
+          title="Posição da Versão"
+          description="Localização, área de texto, tamanho e cor da versão do documento."
+        >
+          <SFlex
+            gap={6}
+            flexWrap="wrap"
+            sx={{
+              '& > .MuiFormControl-root': {
+                width: { xs: 'calc(50% - 6px)', sm: 120 },
+                minWidth: 0,
+              },
+            }}
+          >
             <InputForm
               setValue={setValue}
               label="X"
@@ -329,9 +373,21 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 120 }}
             />
           </SFlex>
-
-          <SectionTitle>Posição da Empresa</SectionTitle>
-          <SFlex gap={8} flexWrap="wrap">
+        </CompanySettingsSection>
+        <CompanySettingsSection
+          title="Posição da Empresa"
+          description="Localização, área de texto, tamanho e cor do nome da empresa."
+        >
+          <SFlex
+            gap={6}
+            flexWrap="wrap"
+            sx={{
+              '& > .MuiFormControl-root': {
+                width: { xs: 'calc(50% - 6px)', sm: 120 },
+                minWidth: 0,
+              },
+            }}
+          >
             <InputForm
               setValue={setValue}
               label="X"
@@ -386,7 +442,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 120 }}
             />
           </SFlex>
-        </SFlex>
+        </CompanySettingsSection>
       </AnimatedStep>
       <SModalButtons
         loading={loading}

@@ -61,6 +61,7 @@ interface ISDisplaySimpleArrayProps {
   renderText?: (data?: any) => ReactNode;
   disabled?: boolean;
   buttonLabel?: string;
+  addButtonSx?: BoxProps['sx'];
   modalLabel?: string;
   placeholder?: string;
   type?: TypeInputModal;
@@ -84,6 +85,7 @@ export function SDisplaySimpleArray({
   placeholder,
   modalLabel,
   buttonLabel,
+  addButtonSx,
   type = TypeInputModal.TEXT,
   valueField,
   onRenderStartElement,
@@ -116,6 +118,7 @@ export function SDisplaySimpleArray({
           {!onRenderAddButton && (
             <STagButton
               disabled={disabled}
+              sx={addButtonSx}
               icon={AddIcon}
               active
               bg="success.main"

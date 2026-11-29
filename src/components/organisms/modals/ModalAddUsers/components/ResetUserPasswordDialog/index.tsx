@@ -1,3 +1,4 @@
+import { userModalSx } from '../../userModal.styles';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -74,7 +75,7 @@ export const ResetUserPasswordDialog = ({
   });
 
   return (
-    <Dialog open={open} onClose={clearAndClose} maxWidth="xs" fullWidth>
+    <Dialog PaperProps={{ sx: userModalSx }} open={open} onClose={clearAndClose} maxWidth="xs" fullWidth>
       <SModalPaper p={8} minWidth={['100%', 420]}>
         <SModalHeader
           tag="edit"

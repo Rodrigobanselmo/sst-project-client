@@ -1,6 +1,6 @@
 import { FC, useState } from 'react';
 
-import { BoxProps } from '@mui/material';
+import { Box, BoxProps } from '@mui/material';
 import SCheckBox from 'components/atoms/SCheckBox';
 import {
   STable,
@@ -87,7 +87,7 @@ export const ProfessionalsTable: FC<
       responsibleId?: number;
     }
 > = ({
-  rowsPerPage = 8,
+  rowsPerPage,
   onSelectData,
   responsibleId,
   showResponsible,
@@ -105,6 +105,11 @@ export const ProfessionalsTable: FC<
     filterInitial || null,
   );
 
+  const [pageSize, setPageSize] = useState(rowsPerPage ?? 15);
+  const onRegistersPerPageChange = (size: number) => {
+    setPageSize(size);
+    setPage(1);
+  };
   const isSelect = !!onSelectData;
 
   const pageData = () => {
@@ -136,7 +141,7 @@ export const ProfessionalsTable: FC<
           }
         : {}),
     },
-    rowsPerPage,
+    pageSize,
   );
 
   const { onStackOpenModal } = useModal();
@@ -197,13 +202,13 @@ export const ProfessionalsTable: FC<
 
   const header: (BoxProps & { text: string; column: string })[] = [
     { text: 'Nome', column: 'minmax(200px, 5fr)' },
-    { text: 'email', column: 'minmax(200px, 4fr)' },
+    { text: 'E-mail', column: 'minmax(200px, 4fr)' },
     { text: 'CPF', column: 'minmax(120px, 2fr)' },
     { text: 'Conselhos', column: 'minmax(140px, 220px)' },
     { text: 'Telefone', column: 'minmax(110px, 150px)' },
     { text: 'Profissão', column: 'minmax(110px, 150px)' },
-    { text: 'Usuário', column: '100px', justifyContent: 'center' },
-    { text: 'Status', column: '100px', justifyContent: 'center' },
+    { text: 'Usuário', column: '110px', justifyContent: 'center' },
+    { text: 'Status', column: '110px', justifyContent: 'center' },
     ...(showResponsible
       ? [{ text: 'Responsável', column: '80px', justifyContent: 'center' }]
       : []),
@@ -217,11 +222,38 @@ export const ProfessionalsTable: FC<
       {!isSelect && (
         <STableTitle icon={SProfessionalIcon}>Profissionais</STableTitle>
       )}
-      <STableSearch
-        onAddClick={onAddProfessional}
-        identitySquareActions
-        onChange={(e) => handleSearchChange(e.target.value)}
-      />
+      <Box
+        sx={{
+          '&&&& button': {
+            borderRadius: '999px',
+            minHeight: 32,
+            boxShadow: 'none',
+          },
+        }}
+      >
+        <STableSearch
+          autoFocus={false}
+          boxProps={{ sx: { width: { xs: '100%', sm: 340 }, minWidth: 0 } }}
+          toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
+          sx={{
+            '&&&& .MuiOutlinedInput-root': {
+              borderRadius: '999px',
+              boxShadow: 'none',
+              backgroundColor: 'background.paper',
+            },
+            '&&&& .MuiOutlinedInput-notchedOutline': {
+              borderRadius: '999px',
+              borderWidth: '1px',
+              borderColor: 'divider',
+            },
+            '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+              { borderColor: 'primary.main', borderWidth: '1px' },
+          }}
+          onAddClick={onAddProfessional}
+          identitySquareActions
+          onChange={(e) => handleSearchChange(e.target.value)}
+        />
+      </Box>
       {children}
       {!isClinic && (
         <SPageMenu
@@ -229,14 +261,30 @@ export const ProfessionalsTable: FC<
           options={professionalsFilterOptionsList}
           onChange={onChangeRoute}
           mb={10}
+          sx={{
+            flexWrap: 'wrap',
+            '& > div': { borderRadius: '999px', px: 6, boxShadow: 'none' },
+          }}
         />
       )}
       <STable
         loading={loadProfessionals}
-        rowsNumber={rowsPerPage}
+        rowsNumber={pageSize}
         columns={header.map(({ column }) => column).join(' ')}
       >
-        <STableHeader>
+        <STableHeader
+          sx={{
+            mt: 8,
+            mb: 4,
+            pb: 2,
+            borderBottom: '2px solid',
+            borderColor: 'text.primary',
+            '&& > div, && .MuiTypography-root, && button, && .table-row-text': {
+              color: 'text.primary',
+              fontWeight: 700,
+            },
+          }}
+        >
           {header.map(({ text, ...props }) => (
             <STableHRow key={text} {...props}>
               {text}
@@ -244,14 +292,34 @@ export const ProfessionalsTable: FC<
           ))}
         </STableHeader>
         <STableBody<(typeof professionals)[0]>
+          key={pageSize}
           rowsData={professionals}
           hideLoadMore
-          rowsInitialNumber={rowsPerPage}
+          rowsInitialNumber={pageSize}
           renderRow={(row) => {
             return (
               <STableRow
                 onClick={() => onSelectRow(row)}
                 clickable
+                sx={{
+                  borderRadius: '999px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  boxShadow: 'none',
+                  minHeight: 48,
+                  px: 5,
+                  '&& .table-row-text, && .MuiTypography-root': {
+                    color: 'text.secondary',
+                  },
+                  backgroundColor: 'transparent',
+                  '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                  transition: 'border-color 150ms ease',
+                  '&:hover': {
+                    backgroundColor: 'transparent',
+                    borderColor: 'primary.border',
+                    '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                  },
+                }}
                 key={row.id}
               >
                 {selectedData && (
@@ -266,7 +334,11 @@ export const ProfessionalsTable: FC<
                     }
                   />
                 )}
-                <TextIconRow clickable text={row.name || '-'} />
+                <TextIconRow
+                  clickable
+                  text={row.name || '-'}
+                  textProps={{ fontWeight: 700 }}
+                />
                 <TextIconRow clickable text={row.email || '-'} />
                 <TextIconRow clickable text={cpfMask.mask(row.cpf) || '-'} />
                 <TextIconRow clickable text={getCredential(row) || '-'} />
@@ -274,7 +346,13 @@ export const ProfessionalsTable: FC<
                 <TextIconRow clickable text={getType(row) || '-'} />
                 <StatusSelect
                   large={false}
-                  sx={{ maxWidth: '90px' }}
+                  sx={{
+                    width: 'fit-content',
+                    maxWidth: '100%',
+                    borderRadius: '999px',
+                    px: 5,
+                    boxShadow: 'none',
+                  }}
                   selected={
                     'userId' in row
                       ? row.userId
@@ -288,7 +366,13 @@ export const ProfessionalsTable: FC<
                 />
                 <StatusSelect
                   large={false}
-                  sx={{ maxWidth: '90px' }}
+                  sx={{
+                    width: 'fit-content',
+                    maxWidth: '100%',
+                    borderRadius: '999px',
+                    px: 5,
+                    boxShadow: 'none',
+                  }}
                   selected={'status' in row ? row.status : StatusEnum.ACTIVE}
                   statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
                   handleSelectMenu={(option) => handleEditStatus(option.value)}
@@ -327,10 +411,14 @@ export const ProfessionalsTable: FC<
       </STable>{' '}
       <STablePagination
         mt={2}
-        registersPerPage={rowsPerPage}
+        registersPerPage={pageSize}
         totalCountOfRegisters={loadProfessionals ? undefined : count}
         currentPage={page}
         onPageChange={setPage}
+        {...(typeof rowsPerPage !== 'number' && {
+          pageSizeOptions: [15, 25, 50, 100],
+          onRegistersPerPageChange,
+        })}
       />
     </>
   );

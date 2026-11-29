@@ -1,3 +1,4 @@
+import { resultPrivacyDecision } from '@v2/models/form/helpers/result-privacy-policy';
 import { PsychosocialCampaignReports } from '../PsychosocialCampaignReports/PsychosocialCampaignReports';
 import { CampaignReports } from '../CampaignReports/CampaignReports';
 import { CombinedIdentificationFilters } from './components/CombinedIdentificationFilters';
@@ -5,6 +6,8 @@ import { intersectIdentificationFilters } from './helpers/intersectIdentificatio
 import { SectionIndicatorsRadar } from './components/SectionIndicatorsRadar/SectionIndicatorsRadar';
 import {
   filterIndicatorAnswers,
+  indicatorAnswerPrivacyMessage,
+  questionPrivacyMessage,
   PARTIAL_RESULTS_MINIMUM,
 } from './helpers/filterIndicatorAnswers';
 import type { ReactNode } from 'react';
@@ -315,7 +318,7 @@ const ParticipantGroupIndicator = ({
 
       return [
         {
-          answers: participantData.question.answers,
+          answers: participantData.question.indicatorAnswers ?? participantData.question.answers,
           options: questionData.options,
         },
       ];
@@ -328,7 +331,8 @@ const ParticipantGroupIndicator = ({
     hasValidAnswers,
   } = calculateFormIndicatorFromQuestions(questionsForCalculation);
 
-  const shouldHideData = !isShareableLink && participantCount < 3;
+  const privacyMessage = groupData.questions.flatMap(q => q.participantGroupData).find(p => p.groupId === participantGroupId)?.question?.aggregatePrivacyMessage;
+  const shouldHideData = Boolean(privacyMessage) || (!isShareableLink && participantCount < 3 && groupData.questions.every(q => !q.participantGroupData.some(p => p.question.privacyEvaluated)));
   if (compact) {
     return (
       <CompactGroupIndicator
@@ -338,7 +342,7 @@ const ParticipantGroupIndicator = ({
         label={participantGroupName}
         unavailable={
           shouldHideData
-            ? 'Dados protegidos'
+            ? privacyMessage ?? 'Dados protegidos'
             : !hasValidAnswers
               ? 'Sem respostas válidas'
               : undefined
@@ -410,8 +414,7 @@ const ParticipantGroupIndicator = ({
               Dados Protegidos
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              Para preservar a privacidade, os indicadores de setores com menos
-              de 3 respostas não são exibidos.
+              {privacyMessage ?? 'Para preservar a privacidade, os indicadores de setores com menos de 3 respostas não são exibidos.'}
             </Typography>
           </Box>
         ) : !hasValidAnswers ? (
@@ -563,7 +566,7 @@ const GroupDashboardIndicator = ({
 
   const questionsForCalculation = groupData.questions.flatMap((questionData) =>
     questionData.participantGroupData.map((participantData) => ({
-      answers: participantData.question.answers,
+      answers: participantData.question.indicatorAnswers ?? participantData.question.answers,
       options: questionData.options,
     })),
   );
@@ -573,6 +576,9 @@ const GroupDashboardIndicator = ({
     percentage,
     hasValidAnswers,
   } = calculateFormIndicatorFromQuestions(questionsForCalculation);
+  const aggregateMessage = groupData.questions.flatMap(q => q.participantGroupData).map(p => p.question.aggregatePrivacyMessage).find(Boolean);
+  if (aggregateMessage) return <Box p={6}><Typography fontWeight={600} color="warning.main">Resultado protegido</Typography><Typography color="text.secondary">{aggregateMessage}</Typography></Box>;
+
 
   if (compact) {
     return (
@@ -687,6 +693,7 @@ export const FormQuestionsDashboard = ({
 
     return new FormQuestionsAnswersBrowseModel({
       participantStructures: campaignAnswers.participantStructures,
+      privacyContext: campaignAnswers.privacyContext,
       results: campaignAnswers.results.map((group) => {
         if (group.identifier) return group;
 
@@ -698,7 +705,7 @@ export const FormQuestionsDashboard = ({
               (question) =>
                 new FormQuestionWithAnswersBrowseModel({
                   ...question,
-                  answers: filterIndicatorAnswers(
+                  answers: campaignAnswers.privacyContext ? question.answers : filterIndicatorAnswers(
                     question.answers,
                     null,
                     new Set(question.options.map(({ id }) => id)),
@@ -1115,6 +1122,7 @@ export const FormQuestionsDashboard = ({
     (
       groups: FormQuestionGroupWithAnswersBrowseModel[],
       filteredParticipantIds?: Set<string> | null,
+      privacyGroupId?: string,
     ) =>
       groups.flatMap((group) =>
         group.questions
@@ -1136,16 +1144,28 @@ export const FormQuestionsDashboard = ({
             })),
             groupName: group.name,
             groupId: group.id,
+            privacyEvaluated: Boolean(formQuestionsAnswers?.privacyContext),
+            aggregatePrivacyMessage: isPsychosocialForm && !group.identifier && formQuestionsAnswers?.privacyContext
+              ? resultPrivacyDecision({kind: 'indicator', respondents: new Set(question.answers.filter(a => !filteredParticipantIds || filteredParticipantIds.has(a.participantsAnswersId)).map(a => a.participantsAnswersId)).size,
+                employees: privacyGroupId && privacyGroupId !== 'all' ? formQuestionsAnswers.privacyContext.populationByGroupId[privacyGroupId] : formQuestionsAnswers.privacyContext.campaignPopulation,
+                identityProtected: formQuestionsAnswers.privacyContext.identityProtected}).message : undefined,
+            indicatorAnswers: filterIndicatorAnswers(question.answers, filteredParticipantIds, new Set(question.options.map(({id}) => id)),
+              formQuestionsAnswers?.privacyContext ? {kind: 'indicator', context: formQuestionsAnswers.privacyContext, groupId: privacyGroupId} : undefined),
+            privacyMessage: isPsychosocialForm && !group.identifier
+              ? (formQuestionsAnswers?.privacyContext
+                ? questionPrivacyMessage(question.answers, filteredParticipantIds, new Set(question.options.map(({id}) => id)), formQuestionsAnswers.privacyContext, privacyGroupId)
+                : indicatorAnswerPrivacyMessage(question.answers, filteredParticipantIds, new Set(question.options.map(({id}) => id)))) : undefined,
             answers: filterIndicatorAnswers(
               question.answers,
               filteredParticipantIds,
               isPsychosocialForm && !group.identifier
                 ? new Set(question.options.map(({ id }) => id))
                 : undefined,
+              formQuestionsAnswers?.privacyContext ? {kind: 'question', context: formQuestionsAnswers.privacyContext, groupId: privacyGroupId} : undefined,
             ),
           })),
       ),
-    [isPsychosocialForm],
+    [isPsychosocialForm, isIndicatorTab, formQuestionsAnswers?.privacyContext],
   );
 
   const requireIndicatorLevel = !showQuestionIndicators;
@@ -1179,6 +1199,7 @@ export const FormQuestionsDashboard = ({
       const questionsForGroup = filterQuestionsWithOptions(
         displayGroups,
         group.participantIds,
+        identificationFilterIds === null ? group.id : '__unknown_filtered_population',
       );
       return {
         groupId: group.id,
@@ -1234,9 +1255,7 @@ export const FormQuestionsDashboard = ({
 
     return radarQuestions.map(
       ({ groupId, groupName, participantCount, questions }) => {
-        const isProtected =
-          (!isShareableLink || isPartialPsychosocialForm) &&
-          participantCount < 3;
+        const isProtected = questions.some(q => Boolean(q.aggregatePrivacyMessage)) || ((!isShareableLink || isPartialPsychosocialForm) && !formQuestionsAnswers?.privacyContext?.identityProtected && participantCount < 3);
         const questionsByScale = new Map<string, typeof questions>();
         for (const question of questions) {
           const scale = questionsByScale.get(question.groupId) ?? [];
@@ -1250,7 +1269,7 @@ export const FormQuestionsDashboard = ({
           protected: isProtected,
           scales: Array.from(questionsByScale, ([id, scaleQuestions]) => {
             const summarize = (items: typeof questions) =>
-              calculateFormIndicatorFromQuestions(isProtected ? [] : items);
+              calculateFormIndicatorFromQuestions(isProtected ? [] : items.map(q => ({...q, answers: q.indicatorAnswers ?? q.answers})));
             return {
               id,
               name: scaleQuestions[0].groupName.replace(
@@ -2448,6 +2467,8 @@ export const FormQuestionsDashboard = ({
                                         >
                                           <FormQuestionPieChart
                                             hideQuestionText
+                                            privacyMessage={participantData.question.privacyMessage}
+                                            privacyEvaluated={participantData.question.privacyEvaluated}
                                             groupName={
                                               participantData.groupName
                                             }
