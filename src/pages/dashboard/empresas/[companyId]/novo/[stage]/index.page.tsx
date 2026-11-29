@@ -58,7 +58,7 @@ import { withSSRAuth } from 'core/utils/auth/withSSRAuth';
 import { getCompanyName } from 'core/utils/helpers/companyName';
 
 import { SActionButton } from '../../../../../../components/atoms/SActionButton';
-import { CharacterizationSummaryToggle } from 'components/organisms/main/CompanyFlow/CharacterizationSummaryToggle';
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { CompanyHomeSummaryCards } from 'components/organisms/main/CompanyFlow/CompanyHomeSummaryCards';
 import { CompanyWorkspaceContextualNav } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNav';
 import { principalBrandButtonSx } from 'components/organisms/main/CompanyFlow/company-flow-compact-shortcuts.styles';
@@ -67,7 +67,6 @@ import {
   useCompanyWorkspaceCardsCollapsed,
 } from 'core/hooks/useCompanyWorkspaceCardsCollapsed';
 import { CharacterizationStage } from './components/CharacterizationStage/CharacterizationStage';
-import { CompanyHomeOperationalHeader } from './components/CompanyHomeOperationalHeader/CompanyHomeOperationalHeader';
 import { CompanyStage } from './components/CompanyStage/CompanyStage';
 import { DocumentsStage } from './components/DocumentsStage /DocumentsStage';
 import { EmployeeStage } from './components/EmployeeStage/EmployeeStage';
@@ -140,7 +139,8 @@ const CompanyPageInner = () => {
 const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
   const { onStackOpenModal } = useModal();
   const { isInlineEditOpen } = useCharacterizationInlineEditor();
-  const { collapsed: summaryCollapsed } = useCompanyWorkspaceCardsCollapsed();
+  const { collapsed: summaryCollapsed, setCollapsed } =
+    useCompanyWorkspaceCardsCollapsed();
 
   const {
     company,
@@ -175,54 +175,65 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
 
   return (
     <>
-      {isCompanyHome && (
-        <CompanyHomeOperationalHeader
-          companyName={companyName}
-          stepsActionsList={stepsActionsList}
-          headerActions={
-            <Box ml="auto" sx={{ flexShrink: 0 }}>
-              <SFlex gap={5} flexWrap="wrap" justify="flex-end">
-                <SButton
-                  variant="outlined"
-                  size="small"
-                  color="primary"
-                  onClick={() => onStackOpenModal(ModalEnum.REPORT_SELECT)}
-                  sx={principalBrandButtonSx}
-                >
-                  Baixar Relatorios
-                </SButton>
-              </SFlex>
-            </Box>
-          }
-        />
-      )}
-
       {showCompanySummaryCardsToggle && (
         <SFlex
           align="center"
           justify="space-between"
-          gap={1.5}
+          gap={8}
           sx={{ width: '100%', mb: 1, flexWrap: { xs: 'wrap', md: 'nowrap' } }}
         >
-          <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Box sx={{ flexShrink: 1, minWidth: 0, maxWidth: '100%' }}>
             <CompanyWorkspaceContextualNav companyId={company?.id} />
           </Box>
-          {isCompanyHome && <CharacterizationSummaryToggle />}
+          {isCompanyHome && (
+            <>
+              <SText
+                sx={{
+                  color: 'text.primary',
+                  fontWeight: 600,
+                  fontSize: 20,
+                  minWidth: 0,
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {companyName}
+              </SText>
+              <Box sx={{ flexGrow: 1 }} />
+              <SButton
+                variant="outlined"
+                size="small"
+                onClick={() => onStackOpenModal(ModalEnum.REPORT_SELECT)}
+                sx={principalBrandButtonSx}
+              >
+                Baixar Relatórios
+              </SButton>
+            </>
+          )}
         </SFlex>
       )}
 
-      {!hideHomeSummaryCards && (
-        <CompanyHomeSummaryCards
-          pageGroupMemo={pageGroupMemo}
-          launchCardsMemo={launchCardsMemo}
-          formsLaunchGroup={formsLaunchGroup}
-          showFormsLaunchGroup={showFormsLaunchGroup}
-          actionPlanLaunchGroup={actionPlanLaunchGroup}
-          showActionPlanLaunchGroup={showActionPlanLaunchGroup}
-          stage={stage}
-          company={company}
-          isGroupConsolidated={isGroupConsolidated}
-        />
+      {isCompanyHome && (
+        <Box sx={{ mb: 6 }}>
+          <RiskEditorSection
+            title="Visão geral da empresa"
+            expanded={!summaryCollapsed}
+            onExpandedChange={(expanded) => setCollapsed(!expanded)}
+          >
+            {!hideHomeSummaryCards && (
+              <CompanyHomeSummaryCards
+                pageGroupMemo={pageGroupMemo}
+                launchCardsMemo={launchCardsMemo}
+                formsLaunchGroup={formsLaunchGroup}
+                showFormsLaunchGroup={showFormsLaunchGroup}
+                actionPlanLaunchGroup={actionPlanLaunchGroup}
+                showActionPlanLaunchGroup={showActionPlanLaunchGroup}
+                stage={stage}
+                company={company}
+                isGroupConsolidated={isGroupConsolidated}
+              />
+            )}
+          </RiskEditorSection>
+        </Box>
       )}
 
       {isGroupConsolidated && stage !== pageGroupMemo[0]?.type && (

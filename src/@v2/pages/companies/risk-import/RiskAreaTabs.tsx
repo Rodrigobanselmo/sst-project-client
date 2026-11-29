@@ -1,4 +1,5 @@
-import { Box, Tab, Tabs } from '@mui/material';
+import { Box } from '@mui/material';
+import { RISK_AREA_NAV_ITEMS as tabs } from 'core/constants/risk-area-navigation.constants';
 import { useRouter } from 'next/router';
 import {
   CharacterizationSubTabEnum,
@@ -9,17 +10,6 @@ import { RiskPrioritizationTabContent } from '@v2/pages/companies/risk-prioritiz
 import { RiskInventoryTabContent } from '@v2/pages/companies/risk-inventory/RiskInventoryTabContent';
 import { RiskToolByEntityTabContent } from 'pages/dashboard/empresas/[companyId]/novo/[stage]/components/CharacterizationStage/RiskToolByEntityTabContent';
 import { RiskImportTabs } from './RiskImportTabs';
-
-const tabs = [
-  { value: CharacterizationSubTabEnum.RISKS, label: 'Visão geral' },
-  { value: CharacterizationSubTabEnum.ENTITY_RISKS, label: 'Vínculo de riscos' },
-  { value: CharacterizationSubTabEnum.PRIORITIZATION, label: 'Priorização' },
-  {
-    value: CharacterizationSubTabEnum.RISK_INVENTORY,
-    label: 'Inventário de riscos',
-  },
-  { value: CharacterizationSubTabEnum.RISK_IMPORT, label: 'Importação' },
-];
 
 export function RiskAreaTabs({
   workspaceId,
@@ -37,39 +27,12 @@ export function RiskAreaTabs({
     : CharacterizationSubTabEnum.RISKS;
   return (
     <Box>
-      <Tabs
-        value={value}
-        variant="scrollable"
-        scrollButtons="auto"
-        aria-label="Áreas de riscos"
-        onChange={(_, next) => {
-          void router.replace(
-            {
-              pathname: router.pathname,
-              query: { ...router.query, active: String(next) },
-            },
-            undefined,
-            { shallow: true },
-          );
-        }}
-        sx={{ borderBottom: 1, borderColor: 'divider' }}
-      >
-        {tabs.map((tab) => (
-          <Tab
-            key={tab.value}
-            value={tab.value}
-            label={tab.label}
-            id={`risk-area-tab-${tab.value}`}
-            aria-controls={`risk-area-panel-${tab.value}`}
-          />
-        ))}
-      </Tabs>
       {tabs.map((tab) => (
         <Box
           key={tab.value}
-          role="tabpanel"
+          role="region"
           id={`risk-area-panel-${tab.value}`}
-          aria-labelledby={`risk-area-tab-${tab.value}`}
+          aria-label={tab.label}
           hidden={value !== tab.value}
         >
           {tab.value === CharacterizationSubTabEnum.RISKS &&

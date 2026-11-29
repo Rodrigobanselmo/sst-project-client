@@ -187,14 +187,7 @@ export function CharacterizationAiProfilesPageContent({
   return (
     <Box>
       <CharacterizationSummarySection />
-      <CompanyFlowStickySubheader>
-        <STabs
-          shadow
-          value={aiProfilesNavStep >= 0 ? aiProfilesNavStep : 0}
-          options={navItems.map((item) => ({ label: item.label }))}
-          onChange={handleNavChange}
-        />
-      </CompanyFlowStickySubheader>
+
 
       <SFlex
         justifyContent="space-between"

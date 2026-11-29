@@ -398,51 +398,7 @@ export const ChemicalProductsPageContent = ({
   return (
     <Box>
       <CharacterizationSummarySection />
-      <CompanyFlowStickySubheader>
-        <STabs
-          shadow
-          value={chemicalNavStep >= 0 ? chemicalNavStep : 0}
-          options={navItems.map((item) => ({ label: item.label }))}
-          onChange={(_, step) => {
-            const item = navItems[step];
-            if (!item) return;
-            if (item.kind === 'external' && item.id === 'chemical-products') {
-              return;
-            }
-            if (item.kind === 'external' && item.id === 'assistente-gse') {
-              void router.push(
-                getAssistenteGseHref({
-                  companyId,
-                  tabWorkspaceId: workspaceId || undefined,
-                }),
-              );
-              return;
-            }
-            if (
-              item.kind === 'external' &&
-              item.id === 'characterization-ai-profiles'
-            ) {
-              void router.push(
-                getCharacterizationAiProfilesHref({
-                  companyId,
-                  tabWorkspaceId: workspaceId || undefined,
-                }),
-              );
-              return;
-            }
-            if (item.kind !== 'tab') return;
-            void router.push({
-              pathname: COMPANY_SST_PATHNAME,
-              query: {
-                companyId,
-                stage: COMPANY_SST_STAGE,
-                active: String(item.tab),
-                tabWorkspaceId: workspaceId,
-              },
-            });
-          }}
-        />
-      </CompanyFlowStickySubheader>
+
 
       <Box mb={2}>
         <Box mb={1.5}>

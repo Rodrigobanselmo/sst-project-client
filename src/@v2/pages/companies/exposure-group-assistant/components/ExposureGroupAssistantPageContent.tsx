@@ -475,50 +475,7 @@ export function ExposureGroupAssistantPageContent({
   return (
     <Box sx={assistantPageSx}>
       <CharacterizationSummarySection />
-      <CompanyFlowStickySubheader>
-        <STabs
-          shadow
-          value={activeStep >= 0 ? activeStep : 0}
-          options={navItems.map((item) => ({ label: item.label }))}
-          onChange={(_, step) => {
-            const item = navItems[step];
-            if (!item) return;
-            if (item.kind === 'external' && item.id === 'assistente-gse') return;
-            if (item.kind === 'external' && item.id === 'chemical-products') {
-              void router.push(
-                getChemicalProductsHref({
-                  companyId,
-                  tabWorkspaceId: workspaceId || undefined,
-                }),
-              );
-              return;
-            }
-            if (
-              item.kind === 'external' &&
-              item.id === 'characterization-ai-profiles'
-            ) {
-              void router.push(
-                getCharacterizationAiProfilesHref({
-                  companyId,
-                  tabWorkspaceId: workspaceId || undefined,
-                }),
-              );
-              return;
-            }
-            if (item.kind === 'tab') {
-              void router.push({
-                pathname: COMPANY_SST_PATHNAME,
-                query: {
-                  companyId,
-                  stage: COMPANY_SST_STAGE,
-                  active: String(item.tab),
-                  ...(workspaceId ? { tabWorkspaceId: workspaceId } : {}),
-                },
-              });
-            }
-          }}
-        />
-      </CompanyFlowStickySubheader>
+
 
       <Box sx={{ mt: 2, px: { xs: 1, md: 0 } }}>
         <STabs

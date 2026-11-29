@@ -1,128 +1,68 @@
-import { companyBrowserTabSx } from './company-browser-tabs.styles';
-import NextLink from 'next/link';
+import { GridNavigationSelector } from './GridNavigationSelector';
+import { CharacterizationAreaSelector } from './CharacterizationAreaSelector';
 import { useRouter } from 'next/router';
-import { Box, ButtonBase } from '@mui/material';
-import SFlex from 'components/atoms/SFlex';
-import {
-  getCompanyWorkspaceContextualNavItemSx,
-  getCompanyWorkspaceContextualNavMarkerSx,
-} from 'components/organisms/main/CompanyFlow/company-workspace-contextual-nav.styles';
-import { COMPANY_FLOW_STICKY_SUBHEADER_Z_INDEX } from 'components/organisms/main/CompanyFlow/company-flow-layout.constants';
+import { Box } from '@mui/material';
+import AppsRounded from '@mui/icons-material/AppsRounded';
+import BusinessRounded from '@mui/icons-material/BusinessRounded';
+import PeopleOutlineRounded from '@mui/icons-material/PeopleOutlineRounded';
+import LayersOutlined from '@mui/icons-material/LayersOutlined';
+import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
+import MonitorHeartOutlined from '@mui/icons-material/MonitorHeartOutlined';
+import FolderOutlined from '@mui/icons-material/FolderOutlined';
+import AssignmentTurnedInOutlined from '@mui/icons-material/AssignmentTurnedInOutlined';
+import EventBusyOutlined from '@mui/icons-material/EventBusyOutlined';
+import AssignmentOutlined from '@mui/icons-material/AssignmentOutlined';
 import {
   getCompanyWorkspaceContextualNavItems,
   resolveCompanyWorkspaceContextualActiveId,
-  type CompanyWorkspaceContextualNavGroup,
+  type CompanyWorkspaceContextualNavId,
 } from 'core/constants/company-primary-navigation.constants';
 import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
 
-type Props = {
-  companyId?: string;
+const areaIcons: Record<CompanyWorkspaceContextualNavId, typeof AppsRounded> = {
+  'company-data': BusinessRounded,
+  employees: PeopleOutlineRounded,
+  characterization: LayersOutlined,
+  programs: DescriptionOutlined,
+  'ho-monitoring': MonitorHeartOutlined,
+  'document-archive': FolderOutlined,
+  'action-plan': AssignmentTurnedInOutlined,
+  absenteeism: EventBusyOutlined,
+  forms: AssignmentOutlined,
 };
-
-/**
- * Navegação contextual rápida do workspace da empresa.
- * Independente de Detalhes e de Mostrar/Ocultar cards.
- */
-export function CompanyWorkspaceContextualNav({ companyId }: Props) {
+export function CompanyWorkspaceContextualNav({
+  companyId,
+}: {
+  companyId?: string;
+}) {
   const router = useRouter();
   const { workspaceId: tabWorkspaceId } = useTabWorkspaceId();
   const effectiveCompanyId =
     companyId || (router.query.companyId as string | undefined) || '';
-
   if (!effectiveCompanyId) return null;
-
   const items = getCompanyWorkspaceContextualNavItems({
     companyId: effectiveCompanyId,
     tabWorkspaceId: tabWorkspaceId || undefined,
   });
-
   const activeId = resolveCompanyWorkspaceContextualActiveId({
     pathname: router.pathname,
     asPath: router.asPath,
     companyId: effectiveCompanyId,
     stage: typeof router.query.stage === 'string' ? router.query.stage : null,
   });
-
-  const itemSx = getCompanyWorkspaceContextualNavItemSx();
-
-  const renderGroup = (group: CompanyWorkspaceContextualNavGroup) => {
-    const groupItems = items.filter((item) => item.group === group);
-    return groupItems.map((item) => {
-      const isActive = item.id === activeId;
-      return (
-        <ButtonBase
-          key={item.id}
-          component={NextLink}
-          href={item.href}
-          disableRipple
-          data-nav-id={item.id}
-          data-nav-active={isActive ? 'true' : 'false'}
-          aria-current={isActive ? 'page' : undefined}
-          sx={[
-            ...(Array.isArray(itemSx) ? itemSx : [itemSx]),
-            (theme) => ({
-              ...companyBrowserTabSx(theme),
-              minHeight: 52,
-              px: 8,
-              py: 5,
-              fontSize: 15,
-              '& [data-nav-marker]': { display: 'none' },
-            }),
-          ]}
-        >
-          <Box component="span" data-nav-label>
-            {item.label}
-          </Box>
-          <Box
-            component="span"
-            aria-hidden
-            data-nav-marker
-            data-nav-marker-active={isActive ? 'true' : 'false'}
-            sx={getCompanyWorkspaceContextualNavMarkerSx(isActive)}
-          />
-        </ButtonBase>
-      );
-    });
-  };
-
   return (
     <Box
-      sx={{
-        position: 'relative',
-        // Acima do subheader sticky das abas internas (z-index 10), sem alterar as abas.
-        zIndex: COMPANY_FLOW_STICKY_SUBHEADER_Z_INDEX + 1,
-        width: '100%',
-        overflowX: 'auto',
-        overflowY: 'visible',
-        pb: 0.25,
-        scrollbarWidth: 'thin',
-        bgcolor: 'transparent',
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-      }}
+      sx={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}
     >
-      <SFlex
-        align="center"
-        gap={1.25}
-        sx={{ minWidth: 'max-content', pt: 2, alignItems: 'flex-end' }}
-      >
-        {renderGroup('management')}
-        <Box
-          aria-hidden
-          data-testid="company-workspace-nav-group-separator"
-          sx={{
-            width: '2px',
-            alignSelf: 'center',
-            height: 28,
-            mx: 2,
-            bgcolor: 'background.border',
-            borderRadius: 1,
-            flexShrink: 0,
-            opacity: 0.9,
-          }}
-        />
-        {renderGroup('operations')}
-      </SFlex>
+      <GridNavigationSelector
+        id="company-area"
+        title="Áreas da empresa"
+        activeId={activeId}
+        items={items.map((item) => ({ ...item, icon: areaIcons[item.id] }))}
+      />
+      {activeId === 'characterization' && (
+        <CharacterizationAreaSelector companyId={effectiveCompanyId} />
+      )}
     </Box>
   );
 }
