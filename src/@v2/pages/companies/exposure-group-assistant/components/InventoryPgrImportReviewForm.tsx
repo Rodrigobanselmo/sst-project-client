@@ -1,3 +1,6 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import {
   Alert,
   AlertTitle,
@@ -1000,12 +1003,12 @@ function DiagnosisStep({ preview }: { preview: InventoryPgrImportPreview }) {
         Esta etapa não cria nem altera dados. Ela mostra o que o documento
         entregou e o que ficou pendente na extração.
       </Alert>
-      <Typography variant="body2">
+      <Typography color="text.primary" variant="body2">
         Arquivo: {preview.source.fileName}
         {preview.source.pageCount ? ` · ${preview.source.pageCount} páginas` : ''}
         {preview.source.truncated ? ' · texto truncado' : ''}
       </Typography>
-      <Typography variant="body2">
+      <Typography color="text.primary" variant="body2">
         Qualidade: {completenessLabel(preview.extractionQuality?.completeness)}
         {' · '}
         Cargos: {preview.roles.length}
@@ -1169,7 +1172,7 @@ function ParentOrganogramSelect({
                       </Typography>
                     ) : null}
                     <ParentTypeMark type={segment.type} />
-                    <Typography
+                    <Typography color="text.primary"
                       variant="body2"
                       component="span"
                       sx={{ fontWeight: isLeaf ? 700 : 400 }}
@@ -1246,7 +1249,7 @@ function StructureProposalCard({
           <Typography variant="overline" color="text.secondary">
             Estrutura organizacional
           </Typography>
-          <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.3 }}>
+          <Typography color="text.primary" variant="h6" fontWeight={700} sx={{ lineHeight: 1.3 }}>
             {structureHeadline(structure)}
           </Typography>
         </Stack>
@@ -1421,7 +1424,7 @@ function StructureProposalCard({
                 ))}
                 {relatedRoles.length ? (
                   <Stack spacing={1}>
-                    <Typography variant="body2" fontWeight={600}>
+                    <Typography color="text.primary" variant="body2" fontWeight={600}>
                       Distribuir cargos — o documento não atribui sozinho
                     </Typography>
                     {relatedRoles.map((role) => (
@@ -1562,10 +1565,10 @@ function RoleReviewCard({
           <Typography variant="overline" color="text.secondary">
             Cargo
           </Typography>
-          <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.3 }}>
+          <Typography color="text.primary" variant="h6" fontWeight={700} sx={{ lineHeight: 1.3 }}>
             {roleHeadline(role, structures)}
           </Typography>
-          <Typography variant="subtitle1" fontWeight={600}>
+          <Typography color="text.primary" variant="subtitle1" fontWeight={600}>
             {role.sourceName}
           </Typography>
         </Stack>
@@ -1582,7 +1585,7 @@ function RoleReviewCard({
     >
       <Stack spacing={2}>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Checkbox
+          <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
             checked={selected}
             onChange={(event) => onToggleSelect(event.target.checked)}
           />
@@ -1752,10 +1755,10 @@ function GroupReviewCard({
           <Typography variant="overline" color="text.secondary">
             GSE
           </Typography>
-          <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.3 }}>
+          <Typography color="text.primary" variant="h6" fontWeight={700} sx={{ lineHeight: 1.3 }}>
             {groupHeadline(group)}
           </Typography>
-          <Typography variant="subtitle1" fontWeight={600}>
+          <Typography color="text.primary" variant="subtitle1" fontWeight={600}>
             {group.sourceName.trim() || 'Nome do GSE não informado'}
           </Typography>
         </Stack>
@@ -1778,7 +1781,7 @@ function GroupReviewCard({
               sourceName: group.sourceName,
             })}
           </Typography>
-          <Typography variant="body2">
+          <Typography color="text.primary" variant="body2">
             No SimpleSST: {persistedName || '—'}
           </Typography>
         </Stack>
@@ -1951,7 +1954,7 @@ function LinksStep({
               return (
                 <TableRow key={`${link.roleKey}:${link.groupKey}`}>
                   <TableCell>
-                    <Checkbox
+                    <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                       checked={included && status !== 'ignored'}
                       disabled={Boolean(reviewed?.excludedBecause)}
                       onChange={(event) =>
@@ -1960,17 +1963,17 @@ function LinksStep({
                     />
                   </TableCell>
                   <TableCell>
-                    <Typography variant="body2">
+                    <Typography color="text.primary" variant="body2">
                       {reviewed?.appliedRoleName || link.roleName}
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    <Typography variant="body2">
+                    <Typography color="text.primary" variant="body2">
                       {structureName || '—'}
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    <Typography variant="body2">
+                    <Typography color="text.primary" variant="body2">
                       {reviewed?.appliedGroupName ||
                         link.groupName?.trim() ||
                         'Nome do GSE precisa ser definido'}
@@ -2072,10 +2075,10 @@ function SummaryStep({
                 return (
                   <Alert key={`${issue.type}-${index}`} severity="success">
                     <AlertTitle>Corrigido no plano</AlertTitle>
-                    <Typography variant="body2">
+                    <Typography color="text.primary" variant="body2">
                       {correction.correctedNames.join(' · ')}
                     </Typography>
-                    <Typography variant="body2">
+                    <Typography color="text.primary" variant="body2">
                       Grafia no PDF: {correction.sourceName}
                     </Typography>
                   </Alert>
@@ -2087,20 +2090,20 @@ function SummaryStep({
                   key={`${issue.type}-${index}`}
                   severity={checked ? 'success' : 'warning'}
                 >
-                  <Typography variant="body2">{issue.message}</Typography>
+                  <Typography color="text.primary" variant="body2">{issue.message}</Typography>
                   {correction?.pending.map((role) => {
                     const reviewedRole = review?.roles.find(({ key }) => key === role.key);
                     const sector = reviewedRole?.selectedParentName ||
                       role.structuralParent?.suggestedName || role.suggestedParentName;
                     return (
-                      <Typography key={role.key} variant="body2">
+                      <Typography color="text.primary" key={role.key} variant="body2">
                         {role.sourceName}{sector ? ` — ${sector}` : ''}
                       </Typography>
                     );
                   })}
                   <FormControlLabel
                     control={
-                      <Checkbox
+                      <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                         checked={checked}
                         color={checked ? 'success' : 'primary'}
                         inputProps={{ 'aria-label': `Ciência: ${issue.message}` }}
@@ -2127,28 +2130,28 @@ function SummaryStep({
         <>
           <Alert severity="info">
             <AlertTitle>Resumo operacional do plano</AlertTitle>
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">
               Estruturas: {structures.create} a criar ·{' '}
               {structures.reuse} existentes serão utilizadas
             </Typography>
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">
               Cargos: {review.summary.roles.create} a criar ·{' '}
               {review.summary.roles.reuse} existentes serão utilizados
             </Typography>
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">
               GSEs: {review.summary.groups.create} a criar ·{' '}
               {review.summary.groups.reuse} existentes serão utilizados ·{' '}
               {review.summary.groups.linkWorkspace} a vincular ao estabelecimento
             </Typography>
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">
               Vínculos: {review.summary.links.create} a criar ·{' '}
               {review.summary.links.alreadyLinked} já existem
             </Typography>
-            <Typography variant="body2">Itens ignorados: {ignored}</Typography>
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">Itens ignorados: {ignored}</Typography>
+            <Typography color="text.primary" variant="body2">
               Confirmações de ciência restantes: {pendingAcknowledgements}
             </Typography>
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">
               Pendências a corrigir: {blockers.length}
             </Typography>
           </Alert>
@@ -2169,25 +2172,25 @@ function SummaryStep({
       {applyResult ? (
         <Alert severity="success">
           <AlertTitle>Importação concluída</AlertTitle>
-          <Typography variant="body2">
+          <Typography color="text.primary" variant="body2">
             Estruturas: {applyResult.counts.structures.created} criadas ·{' '}
             {applyResult.counts.structures.reused} reutilizadas
           </Typography>
-          <Typography variant="body2">
+          <Typography color="text.primary" variant="body2">
             Cargos: {applyResult.counts.roles.created} criados ·{' '}
             {applyResult.counts.roles.reused} reutilizados
           </Typography>
-          <Typography variant="body2">
+          <Typography color="text.primary" variant="body2">
             GSEs: {applyResult.counts.groups.created} criados ·{' '}
             {applyResult.counts.groups.reused} reutilizados ·{' '}
             {applyResult.counts.groups.workspaceLinked} vinculados ao
             estabelecimento
           </Typography>
-          <Typography variant="body2">
+          <Typography color="text.primary" variant="body2">
             Vínculos: {applyResult.counts.links.created} criados ·{' '}
             {applyResult.counts.links.alreadyLinked} já existiam
           </Typography>
-          <Typography variant="body2">
+          <Typography color="text.primary" variant="body2">
             Ignorados: {applyResult.counts.structures.skipped} estruturas ·{' '}
             {applyResult.counts.roles.skipped} cargos ·{' '}
             {applyResult.counts.groups.skipped} GSEs ·{' '}

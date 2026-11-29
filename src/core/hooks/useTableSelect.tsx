@@ -1,3 +1,5 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { useCallback, FC, useState } from 'react';
 
 import { Box } from '@mui/material';
@@ -8,8 +10,9 @@ export const TableCheckSelectAll: FC<
   { children?: any } & {
     onToggleAll: () => void;
     isSelected: boolean;
+    round?: boolean;
   }
-> = ({ onToggleAll, isSelected }) => {
+> = ({ onToggleAll, isSelected, round }) => {
   return (
     <Box my={-5}>
       <STooltip title="Selecionar todos" placement="right">
@@ -19,6 +22,7 @@ export const TableCheckSelectAll: FC<
             onToggleAll();
           }}
           checked={isSelected}
+          {...(round ? { icon: <RadioButtonUncheckedIcon />, checkedIcon: <CheckCircleIcon /> } : {})}
         />
       </STooltip>
     </Box>
@@ -29,8 +33,9 @@ export const TableCheckSelect: FC<
   { children?: any } & {
     onToggleSelected: () => void;
     isSelected: boolean;
+    round?: boolean;
   }
-> = ({ onToggleSelected, isSelected }) => {
+> = ({ onToggleSelected, isSelected, round }) => {
   return (
     <SCheckBox
       label=""
@@ -39,6 +44,7 @@ export const TableCheckSelect: FC<
         onToggleSelected();
       }}
       checked={isSelected}
+          {...(round ? { icon: <RadioButtonUncheckedIcon />, checkedIcon: <CheckCircleIcon /> } : {})}
     />
   );
 };

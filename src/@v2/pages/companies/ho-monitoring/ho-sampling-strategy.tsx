@@ -1,3 +1,7 @@
+import { hoDialogSx } from './ho-presentation.styles';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import { coveragePreview, singleSamplerSuggestion } from './ho-coverage-preview';
 import type { CollectionSummaryRow } from './ho-collection-summary';
 import {
@@ -254,7 +258,7 @@ export function HoSamplingStrategy({
     !!strategy && (strategyId === 'custom' || Number(count) < strategy.minimum);
   return (
     <Stack spacing={10}>
-      <Typography variant="h6">3.3 Estratégia de amostragem</Typography>
+      <Typography color="text.primary" variant="h6">3.3 Estratégia de amostragem</Typography>
       <Alert severity={saved ? 'success' : 'info'}>
         {saved
           ? 'Estratégia salva recuperada. Salve novamente somente se alterar os dados.'
@@ -338,7 +342,7 @@ export function HoSamplingStrategy({
                   Cadastrar ou editar jornadas da empresa
                 </Button>
               </Box>
-              <Typography fontWeight={600}>
+              <Typography color="text.primary" fontWeight={600}>
                 Cobertura mínima geral: {coverage}%{' '}
                 {target !== null
                   ? `· ${target} minutos de ${minutes} minutos`
@@ -357,7 +361,7 @@ export function HoSamplingStrategy({
                   sx={coverageSliderSx}
                 />
               </Box>
-              <Typography variant="body2">
+              <Typography color="text.primary" variant="body2">
                 Esse percentual é um critério de planejamento da campanha. O
                 tempo adotado orientará os cálculos de vazão e volume,
                 respeitando as condições do método. Não altera o período de
@@ -396,8 +400,8 @@ export function HoSamplingStrategy({
               </TextField>
               {strategy && (
                 <>
-                  <Typography>{strategy.description}</Typography>
-                  <Typography variant="body2">
+                  <Typography color="text.primary">{strategy.description}</Typography>
+                  <Typography color="text.primary" variant="body2">
                     Referência: {strategy.source}{' '}
                     {strategy.url && (
                       <a href={strategy.url} target="_blank" rel="noreferrer">
@@ -428,7 +432,7 @@ export function HoSamplingStrategy({
                 </Alert>
               )}
               {strategyId === 'fundacentro' && (
-                <Typography variant="body2">
+                <Typography color="text.primary" variant="body2">
                   Referência complementar:{' '}
                   <a
                     href={aihaUrl + '#page=23'}
@@ -492,7 +496,7 @@ export function HoSamplingStrategy({
           {strategyId === 'french' && (
             <Paper variant="outlined" sx={{ p: 10 }}>
               <Stack spacing={6}>
-                <Typography variant="h6">
+                <Typography color="text.primary" variant="h6">
                   Fluxo francês — avaliações de jornada
                 </Typography>
                 {[
@@ -514,10 +518,10 @@ export function HoSamplingStrategy({
                       bgcolor: 'action.hover',
                     }}
                   >
-                    <Typography>{text}</Typography>
+                    <Typography color="text.primary">{text}</Typography>
                   </Box>
                 ))}
-                <Typography variant="body2">
+                <Typography color="text.primary" variant="body2">
                   Prazo geral entre a primeira e a terceira rodada: até um ano.
                   As decisões serão tomadas após resultados válidos; o LSC
                   refere-se à probabilidade de excedência, não à média.
@@ -539,7 +543,7 @@ export function HoSamplingStrategy({
             defaultExpanded={false}
           >
             <Stack spacing={8}>
-              <Typography variant="body2">
+              <Typography color="text.primary" variant="body2">
                 As barras herdam a cobertura geral de {coverage}%. Ajuste para a
                 direita ou para a esquerda quando necessário. Alterações na
                 regra geral atualizam as exposições ainda não personalizadas.
@@ -560,17 +564,17 @@ export function HoSamplingStrategy({
                   spacing={4}
                   sx={{ borderTop: '1px solid', borderColor: 'divider', pt: 6, ...((differentCoverage||incompatible)?{bgcolor:differentCoverage?'rgba(211,47,47,0.06)':'rgba(230,100,40,0.07)',px:6,borderLeft:'3px solid',borderLeftColor:differentCoverage?'#c43b3b':'#c65b32'}:{}) }}
                 >
-                  <Typography fontWeight={600}>
+                  <Typography color="text.primary" fontWeight={600}>
                     {e.name} · {e.origin}
                   </Typography>
-                  <Typography fontWeight={600}>
+                  <Typography color="text.primary" fontWeight={600}>
                     Cobertura: {fmt(pct)}% · {total} minutos de {minutes} minutos
                   </Typography>
                   {!previews.length && <Typography fontWeight={600} color="text.secondary">Quantidade de amostradores: a definir. Confirme o tipo de amostrador e as faixas do método selecionado.</Typography>}
                   {previews.map(({row,preview:p})=><Box key={row.evaluationType}>
-                    <Typography fontWeight={600}>Quantidade de amostradores: <Box component="span" sx={{color:p!.valid && p!.count>1?'error.main':'inherit',fontWeight:700}}>{p!.valid?p!.count:'a definir'}</Box></Typography>
-                    <Typography variant="body2">{p!.valid ? p!.count===1 ? `Amostra única de ${fmt(p!.time)} minutos.` : `${p!.count} amostras ${differentCoverage?'distribuídas conforme a justificativa,':'consecutivas,'} de ${fmt(p!.time)} minutos.` : `Seriam necessários pelo menos ${p!.count} amostradores, mas a divisão não atende aos volumes mínimo e máximo. Ajuste a cobertura ou reveja o método.`}</Typography>
-                    <Typography variant="caption" component="div"><strong>{row.method}:</strong> máximo calculado pelo volume de {fmt(p!.maxMinutes)} min por amostrador, na vazão mínima de {fmt(row.bounds!.minimumFlowRate!)} {row.bounds!.flowRateUnit}. Vazão da coleta: {fmt(p!.flow)} L/min.</Typography>
+                    <Typography color="text.primary" fontWeight={600}>Quantidade de amostradores: <Box component="span" sx={{color:p!.valid && p!.count>1?'error.main':'inherit',fontWeight:700}}>{p!.valid?p!.count:'a definir'}</Box></Typography>
+                    <Typography color="text.primary" variant="body2">{p!.valid ? p!.count===1 ? `Amostra única de ${fmt(p!.time)} minutos.` : `${p!.count} amostras ${differentCoverage?'distribuídas conforme a justificativa,':'consecutivas,'} de ${fmt(p!.time)} minutos.` : `Seriam necessários pelo menos ${p!.count} amostradores, mas a divisão não atende aos volumes mínimo e máximo. Ajuste a cobertura ou reveja o método.`}</Typography>
+                    <Typography color="text.primary" variant="caption" component="div"><strong>{row.method}:</strong> máximo calculado pelo volume de {fmt(p!.maxMinutes)} min por amostrador, na vazão mínima de {fmt(row.bounds!.minimumFlowRate!)} {row.bounds!.flowRateUnit}. Vazão da coleta: {fmt(p!.flow)} L/min.</Typography>
                     {constrained && <Button sx={{color:'info.main',textDecoration:'underline',textUnderlineOffset:'3px','&:hover':{textDecoration:'underline'}}} disabled={saving || !validDuration || p!.maxMinutes<1 || Math.floor(p!.maxMinutes)<p!.minMinutes} onClick={()=>{
                       const t=Math.min(minutes,Math.floor(p!.maxMinutes+1e-9));
                       setCoverageConfirmed(old=>({...old,[e.exposureId]:false}));
@@ -610,7 +614,7 @@ export function HoSamplingStrategy({
                       </Button>
                     </Box>
                   )}
-                  {total < Math.ceil(minutes*coverage/100) && <FormControlLabel control={<Checkbox checked={coverageConfirmed[e.exposureId]??false} onChange={(_,checked)=>setCoverageConfirmed(old=>({...old,[e.exposureId]:checked}))}/>} label={`Confirmo a cobertura reduzida de ${total} minutos e a quantidade de amostradores indicada acima.`}/>}
+                  {total < Math.ceil(minutes*coverage/100) && <FormControlLabel control={<Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />} checked={coverageConfirmed[e.exposureId]??false} onChange={(_,checked)=>setCoverageConfirmed(old=>({...old,[e.exposureId]:checked}))}/>} label={`Confirmo a cobertura reduzida de ${total} minutos e a quantidade de amostradores indicada acima.`}/>}
                   {total < Math.ceil(minutes*coverage/100) && (
                     <TextField
                       label="Justificativa, duração do ciclo e distribuição das coletas (manhã/tarde)"
@@ -711,11 +715,11 @@ export function HoSamplingStrategy({
             </Button>
             {!dirty && <Button variant="contained" disabled={saving} onClick={onContinue}>Avançar para 3.4 — estratégia salva</Button>}
             </Stack>
-            <Typography variant="caption" display="block">{dirty?'Há alterações na estratégia ainda não salvas.':'Estratégia salva. Nenhuma alteração pendente.'}</Typography>
+            <Typography color="text.primary" variant="caption" display="block">{dirty?'Há alterações na estratégia ainda não salvas.':'Estratégia salva. Nenhuma alteração pendente.'}</Typography>
           </Box>
         </Stack>
       </Box>
-      <Dialog
+      <Dialog sx={hoDialogSx}
         open={open}
         onClose={() => setOpen(false)}
         fullWidth

@@ -1,3 +1,5 @@
+import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
+import { riskEditorSearchSx } from 'configs/theme/risk-editor-action';
 import { SText } from '@v2/components/atoms/SText/SText';
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
 import { STableFilterChipList } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChipList/STableFilterChipList';
@@ -30,7 +32,7 @@ import {
   TextField,
 } from '@mui/material';
 import { useSnackbar } from 'notistack';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { SPdfLoadingModal } from '@v2/components/organisms/SPdfLoadingModal/SPdfLoadingModal';
 
@@ -71,6 +73,7 @@ type Props = {
   workspaceId: string;
   chemicalProductId?: string;
   refreshKey?: number;
+  toolbarActions?: ReactNode;
 };
 
 type ReviewTarget = {
@@ -87,6 +90,7 @@ export const ChemicalUseScenariosPanel = ({
   workspaceId,
   chemicalProductId,
   refreshKey = 0,
+  toolbarActions,
 }: Props) => {
   const { enqueueSnackbar } = useSnackbar();
   const [rows, setRows] = useState<ChemicalUseScenarioBoardRow[]>([]);
@@ -329,8 +333,10 @@ export const ChemicalUseScenariosPanel = ({
     }
   };
 
+  const utilityButtonProps = { ...tableUtilityPillButtonProps, schema: { ...tableUtilityPillButtonProps.schema, iconColor: 'text.primary' } };
+
   return (
-    <Box>
+    <Box sx={{ '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none', boxShadow: 'none' } }}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         spacing={1}
@@ -339,13 +345,47 @@ export const ChemicalUseScenariosPanel = ({
         mb={1.5}
       >
         <SText fontWeight={700}>Cenários de uso</SText>
+
+      </Stack>
+      <Box sx={{ '& > div': { flexWrap: 'wrap', gap: 4 }, '& > div > div:last-child': { flexWrap: 'wrap', gap: 4, minWidth: 0, ml: 0 } }}>
+      <STableSearch
+        key={searchFieldKey}
+        search={filters.search}
+        autoFocus={false}
+        onSearch={(search) => patchFilter('search', search)}
+        inputProps={{
+          sx: riskEditorSearchSx,
+          placeholder:
+            'Buscar produto, fabricante, fator, tarefa, setor, evidência, GSE real ou status',
+        }}
+      >
+        <STableSearchContent>
+          {null}
+          <STableColumnsButton
+            showLabel
+            hiddenColumns={hiddenColumns}
+            setHiddenColumns={setHiddenColumns}
+            columns={chemicalUseScenarioColumns}
+            tableButtonProps={utilityButtonProps}
+          />
+          <STableFilterButton text="Filtros" tableButtonProps={utilityButtonProps}>
+            <ChemicalUseScenariosTableFilter
+              filters={filters}
+              options={filterOptions}
+              onFilterChange={(patch) =>
+                setFilters((current) => ({ ...current, ...patch }))
+              }
+            />
+          </STableFilterButton>
         <Stack
           direction="row"
-          spacing={1}
+          spacing={4}
           alignItems="center"
           flexWrap="wrap"
+          sx={{ ml: 10 }}
           useFlexGap
         >
+          {toolbarActions}
           <Button
             variant="outlined"
             onClick={() => void exportPdf()}
@@ -369,36 +409,9 @@ export const ChemicalUseScenariosPanel = ({
             Novo cenário
           </Button>
         </Stack>
-      </Stack>
-      <STableSearch
-        key={searchFieldKey}
-        search={filters.search}
-        autoFocus={false}
-        onSearch={(search) => patchFilter('search', search)}
-        inputProps={{
-          placeholder:
-            'Buscar produto, fabricante, fator, tarefa, setor, evidência, GSE real ou status',
-        }}
-      >
-        <STableSearchContent>
-          {null}
-          <STableColumnsButton
-            showLabel
-            hiddenColumns={hiddenColumns}
-            setHiddenColumns={setHiddenColumns}
-            columns={chemicalUseScenarioColumns}
-          />
-          <STableFilterButton text="Filtros">
-            <ChemicalUseScenariosTableFilter
-              filters={filters}
-              options={filterOptions}
-              onFilterChange={(patch) =>
-                setFilters((current) => ({ ...current, ...patch }))
-              }
-            />
-          </STableFilterButton>
         </STableSearchContent>
       </STableSearch>
+      </Box>
       {filterChips.length ? (
         <STableInfoSection>
           <STableFilterChipList onClean={clearView}>

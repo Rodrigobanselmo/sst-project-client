@@ -1,3 +1,7 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
+import { hoDialogSx } from './ho-presentation.styles';
 import { HoCampaignPlanning, HoPlanning } from './ho-campaign-planning';
 import { HoDeleteConfirmation } from './ho-delete-confirmation';
 import { downloadHoJustification } from './ho-justification-pdf';
@@ -241,7 +245,7 @@ export function HoConsolidation({
             justifyContent="space-between"
           >
             <Box>
-              <Typography component="h2" variant="h5">
+              <Typography color="text.primary" component="h2" variant="h5">
                 {activeCampaign?.name || 'Campanha'}
               </Typography>
               <Typography color="text.secondary">
@@ -265,7 +269,7 @@ export function HoConsolidation({
             </Stack>
           </Stack>
           {records.isLoading && (
-            <Typography role="status">Carregando a campanha salva…</Typography>
+            <Typography color="text.primary" role="status">Carregando a campanha salva…</Typography>
           )}
           {records.isError && (
             <Alert severity="error">
@@ -321,7 +325,7 @@ export function HoConsolidation({
               </Stack>
               {activeCampaign.stage === 'PLANNING' ? (
                 <Alert severity="info">
-                  <Typography fontWeight={600}>
+                  <Typography color="text.primary" fontWeight={600}>
                     Etapa atual: planejamento da coleta
                   </Typography>
                   {activeCampaign.planning?.step === 'METHODS_CONFIRMED'
@@ -373,11 +377,11 @@ export function HoConsolidation({
                   />
                 ) : (
                   <>
-                    <Typography component="h3" variant="h6">
+                    <Typography color="text.primary" component="h3" variant="h6">
                       Exposições selecionadas para planejamento
                     </Typography>
                     {!activeSelected.length ? (
-                      <Typography>
+                      <Typography color="text.primary">
                         Nenhuma exposição encaminhada. Conclua a seleção dos
                         elegíveis.
                       </Typography>
@@ -399,7 +403,7 @@ export function HoConsolidation({
                               <TableRow key={e.exposureId}>
                                 <TableCell>
                                   {e.name}
-                                  <Typography variant="caption" display="block">
+                                  <Typography color="text.primary" variant="caption" display="block">
                                     CAS {e.cas || 'não informado'}
                                   </Typography>
                                 </TableCell>
@@ -408,7 +412,7 @@ export function HoConsolidation({
                                 </TableCell>
                                 <TableCell>
                                   {e.methods.map((m) => (
-                                    <Typography key={m.id} variant="body2">
+                                    <Typography color="text.primary" key={m.id} variant="body2">
                                       {m.institution} {m.methodCode} -{' '}
                                       {[
                                         ...new Set(
@@ -424,10 +428,10 @@ export function HoConsolidation({
                                   ))}
                                 </TableCell>
                                 <TableCell>
-                                  <Typography fontWeight={600}>
+                                  <Typography color="text.primary" fontWeight={600}>
                                     A definir
                                   </Typography>
-                                  <Typography variant="body2">
+                                  <Typography color="text.primary" variant="body2">
                                     Método, laboratório, amostrador, vazão,
                                     tempo e volume.
                                   </Typography>
@@ -442,7 +446,7 @@ export function HoConsolidation({
                 )
               ) : (
                 <Stack spacing={6}>
-                  <Typography>
+                  <Typography color="text.primary">
                     {activeEligible.length - activeSelected.length} exposições
                     elegíveis não selecionadas para planejamento ·{' '}
                     {activeExcluded.length} mantidas no âmbito qualitativo por
@@ -461,13 +465,13 @@ export function HoConsolidation({
                         variant="outlined"
                         sx={{ p: 8 }}
                       >
-                        <Typography fontWeight={600}>
+                        <Typography color="text.primary" fontWeight={600}>
                           {e.name} · CAS {e.cas || 'não informado'}
                         </Typography>
-                        <Typography sx={{ whiteSpace: 'pre-line' }}>
+                        <Typography color="text.primary" sx={{ whiteSpace: 'pre-line' }}>
                           {e.origin}
                         </Typography>
-                        <Typography variant="body2">
+                        <Typography color="text.primary" variant="body2">
                           {e.eligible
                             ? activeCampaign.stage === 'PLANNING'
                               ? 'Elegível, não selecionada pelo usuário para esta campanha.'
@@ -491,11 +495,11 @@ export function HoConsolidation({
       )}
       {!draft && !activeCampaignId && (
         <Stack spacing={6}>
-          <Typography component="h2" variant="h6">
+          <Typography color="text.primary" component="h2" variant="h6">
             Campanhas salvas no sistema
           </Typography>
           {records.isLoading && (
-            <Typography role="status">Carregando campanhas…</Typography>
+            <Typography color="text.primary" role="status">Carregando campanhas…</Typography>
           )}
           {records.isSuccess && !records.data?.length && (
             <Typography color="text.secondary">
@@ -512,15 +516,18 @@ export function HoConsolidation({
             </Alert>
           )}
           {records.data?.map((item) => (
-            <Paper key={item.id} variant="outlined" sx={{ p: 8 }}>
+            <Paper key={item.id} variant="outlined" sx={{
+              p: { xs: 8, md: 10 },
+              '&:hover': { borderColor: 'primary.main' },
+            }}>
               <Stack
                 direction="row"
                 flexWrap="wrap"
                 justifyContent="space-between"
                 gap={6}
               >
-                <Box>
-                  <Typography fontWeight={600}>{item.name}</Typography>
+                <Box sx={{ flex: '1 1 320px', minWidth: 0 }}>
+                  <Typography color="text.primary" fontWeight={600} sx={{ mb: 3 }}>{item.name}</Typography>
                   <Typography color="text.secondary">
                     {item.stage === 'PLANNING'
                       ? `${planningStatus(item)} · ${item.selectedExposureIds.length} selecionadas`
@@ -584,6 +591,7 @@ export function HoConsolidation({
         onConfirm={() => void removeCampaign()}
       />
       <Dialog
+        sx={hoDialogSx}
         fullWidth
         maxWidth="lg"
         open={open}
@@ -612,7 +620,7 @@ export function HoConsolidation({
               ))}
             </Stepper>
             {error && <Alert severity="error">{error}</Alert>}
-            {busy && <Typography role="status">Processando…</Typography>}
+            {busy && <Typography color="text.primary" role="status">Processando…</Typography>}
             {snapshot && (
               <>
                 <Alert severity="info">
@@ -629,7 +637,7 @@ export function HoConsolidation({
                   </Alert>
                 )}
                 {stage === 0 && (
-                  <Typography>
+                  <Typography color="text.primary">
                     Confirme a consolidação para salvar no sistema os métodos
                     disponíveis e as justificativas abaixo. Depois, selecione as
                     exposições que deseja levar para o planejamento da coleta.
@@ -644,7 +652,7 @@ export function HoConsolidation({
                     e laboratório escolhidos.
                   </Alert>
                 )}
-                <Typography component="h3" variant="h6">
+                <Typography color="text.primary" component="h3" variant="h6">
                   {stage === 2
                     ? 'Exposições para planejamento'
                     : 'Exposições elegíveis'}
@@ -692,7 +700,7 @@ export function HoConsolidation({
                           <TableRow key={e.exposureId}>
                             {stage === 1 && (
                               <TableCell padding="checkbox">
-                                <Checkbox
+                                <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                                   disabled={busy}
                                   checked={selection.includes(e.exposureId)}
                                   inputProps={{
@@ -712,7 +720,7 @@ export function HoConsolidation({
                             )}
                             <TableCell>
                               {e.name}
-                              <Typography variant="caption" display="block">
+                              <Typography color="text.primary" variant="caption" display="block">
                                 CAS {e.cas || 'não informado'}
                               </Typography>
                             </TableCell>
@@ -721,7 +729,7 @@ export function HoConsolidation({
                             </TableCell>
                             <TableCell>
                               {e.methods.map((m) => (
-                                <Typography key={m.id} variant="body2">
+                                <Typography color="text.primary" key={m.id} variant="body2">
                                   {m.institution} {m.methodCode} —{' '}
                                   {[
                                     ...new Set(
@@ -750,24 +758,24 @@ export function HoConsolidation({
                     </TableBody>
                   </Table>
                 </TableContainer>
-                <Typography component="h3" variant="h6">
+                <Typography color="text.primary" component="h3" variant="h6">
                   Registro de exclusões da avaliação quantitativa
                 </Typography>
-                <Typography variant="body2">
+                <Typography color="text.primary" variant="body2">
                   Os fatores permanecem no inventário de riscos. A justificativa
                   fica preservada para compor o programa de monitoramento.
                 </Typography>
                 {!excluded.length && (
-                  <Typography>
+                  <Typography color="text.primary">
                     Nenhuma exclusão por método ou laboratório.
                   </Typography>
                 )}
                 {excluded.map((e) => (
                   <Paper key={e.exposureId} variant="outlined" sx={{ p: 8 }}>
-                    <Typography fontWeight={600}>
+                    <Typography color="text.primary" fontWeight={600}>
                       {e.name} · CAS {e.cas || 'não informado'}
                     </Typography>
-                    <Typography
+                    <Typography color="text.primary"
                       variant="body2"
                       sx={{ whiteSpace: 'pre-line', my: 3 }}
                     >
@@ -778,7 +786,7 @@ export function HoConsolidation({
                         ? 'Ausência de método e laboratório'
                         : 'Ausência de laboratório disponível'}
                     </Typography>
-                    <Typography variant="body2" sx={{ mt: 3 }}>
+                    <Typography color="text.primary" variant="body2" sx={{ mt: 3 }}>
                       {e.justification}
                     </Typography>
                   </Paper>

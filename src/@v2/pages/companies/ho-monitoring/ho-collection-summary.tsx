@@ -1,3 +1,6 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import { HoVolumeCalculation } from './ho-volume-calculation';
 import { createPortal } from 'react-dom';
 import { downloadHoAdaptationsPdf } from './ho-adaptations-pdf';
@@ -312,14 +315,14 @@ export function HoCollectionSummary({
     <Stack spacing={10}>
 
 
-      <Typography variant="h6">
+      <Typography color="text.primary" variant="h6">
         {phase === 'definition' ? '3.4 Definição das coletas' : '3.5 Conferência do plano por GSE'}
       </Typography>
       {phase === 'review' && <PlanningPendingList value={readiness} onResolve={onResolve} />}
       {phase === 'definition' && <Alert severity="info">Defina as coletas de jornada, STEL, Teto e VMP. Ao terminar, use “Salvar coletas e avançar” para abrir a conferência do plano na etapa 3.5.</Alert>}
-      {phase === 'definition' && <Accordion defaultExpanded variant="outlined"><AccordionSummary expandIcon={<ChevronRightIcon />} sx={{...expansionArrowSx,flexDirection:'row-reverse',gap:4}}><Typography fontWeight={700}>Coletas de jornada — TWA / CMPT</Typography></AccordionSummary><AccordionDetails>
-        {combined.map(s=><Box key={s.id}><Checkbox disabled={busy} checked={selected.combinedIds.includes(s.id)} onChange={(_,checked)=>toggleCombined(s,checked)} />Combinar: {s.group} · {s.agent}</Box>)}
-        {rows.filter(r=>['TWA','TWA_CMPT'].includes(r.evaluationType)).map(r=><Box key={r.exposureId}><Checkbox disabled={busy || covered.has(r.exposureId)} checked={!covered.has(r.exposureId) && selected.individualExposureIds.includes(r.exposureId)} onChange={(_,checked)=>{setSelectionDirty(true);setSelected(old=>({...old,individualExposureIds:checked?[...new Set([...old.individualExposureIds,r.exposureId])]:old.individualExposureIds.filter(id=>id!==r.exposureId)}));}} />{r.group} · {r.agent} · {r.resultCount} resultados {covered.has(r.exposureId) ? '(incluído na combinação)' : ''}</Box>)}
+      {phase === 'definition' && <Accordion defaultExpanded variant="outlined"><AccordionSummary expandIcon={<ChevronRightIcon />} sx={{...expansionArrowSx,flexDirection:'row-reverse',gap:4}}><Typography color="text.primary" fontWeight={700}>Coletas de jornada — TWA / CMPT</Typography></AccordionSummary><AccordionDetails>
+        {combined.map(s=><Box key={s.id}><Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />} disabled={busy} checked={selected.combinedIds.includes(s.id)} onChange={(_,checked)=>toggleCombined(s,checked)} />Combinar: {s.group} · {s.agent}</Box>)}
+        {rows.filter(r=>['TWA','TWA_CMPT'].includes(r.evaluationType)).map(r=><Box key={r.exposureId}><Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />} disabled={busy || covered.has(r.exposureId)} checked={!covered.has(r.exposureId) && selected.individualExposureIds.includes(r.exposureId)} onChange={(_,checked)=>{setSelectionDirty(true);setSelected(old=>({...old,individualExposureIds:checked?[...new Set([...old.individualExposureIds,r.exposureId])]:old.individualExposureIds.filter(id=>id!==r.exposureId)}));}} />{r.group} · {r.agent} · {r.resultCount} resultados {covered.has(r.exposureId) ? '(incluído na combinação)' : ''}</Box>)}
       </AccordionDetails></Accordion>}
       <Box hidden={phase !== 'definition'}>
       {selectionDirty && (
@@ -329,7 +332,7 @@ export function HoCollectionSummary({
       )}
       <Accordion variant="outlined" disableGutters>
         <AccordionSummary expandIcon={<ChevronRightIcon />} sx={{...expansionArrowSx,flexDirection:'row-reverse',gap:4}}>
-          <Typography fontWeight={700}>Resumo da estratégia e critérios de planejamento</Typography>
+          <Typography color="text.primary" fontWeight={700}>Resumo da estratégia e critérios de planejamento</Typography>
         </AccordionSummary>
         <AccordionDetails>
           <Stack spacing={6}>
@@ -341,15 +344,15 @@ export function HoCollectionSummary({
       {sampling?.distribution && (
         <Paper variant="outlined" sx={{ p: 8 }}>
           <Stack spacing={4}>
-            <Typography fontWeight={700}>
+            <Typography color="text.primary" fontWeight={700}>
               Período e distribuição salvos na etapa 3.3
             </Typography>
-            <Typography>
+            <Typography color="text.primary">
               {sampling.distribution.startDate.split('-').reverse().join('/')} a{' '}
               {sampling.distribution.endDate.split('-').reverse().join('/')} ·{' '}
               {sampling.distribution.plannedDays} dias previstos de coleta.
             </Typography>
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">
               Mínimo de {sampling.distribution.minimumWorkersPerGroup}{' '}
               trabalhador(es) distinto(s) por GSE. Seleção:{' '}
               {
@@ -372,12 +375,12 @@ export function HoCollectionSummary({
               .
             </Typography>
             {sampling.distribution.shifts.map((s, i) => (
-              <Typography key={i}>
+              <Typography color="text.primary" key={i}>
                 {s.name}: {s.startTime}–{s.endTime}
                 {s.endTime < s.startTime ? ' (termina no dia seguinte)' : ''}
               </Typography>
             ))}
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">
               {sampling.distribution.shortScheduling === 'prefer_same_day'
                 ? 'STEL/pico preferencialmente nos mesmos dias de TWA, sem obrigação de coincidência.'
                 : 'STEL/pico em dias independentes conforme as atividades críticas.'}
@@ -421,16 +424,16 @@ export function HoCollectionSummary({
             expandIcon={<ChevronRightIcon />}
             sx={{ ...expansionArrowSx, flexDirection: 'row-reverse', gap: 4 }}
           >
-            <Typography fontWeight={600}>
+            <Typography color="text.primary" fontWeight={600}>
               Definir avaliações de curta duração e pico ({shortRows.length})
             </Typography>
           </AccordionSummary>
           <AccordionDetails>
             <Stack spacing={8}>
-              <Typography variant="h6">
+              <Typography color="text.primary" variant="h6">
                 Definir avaliações de curta duração e pico
               </Typography>
-              <Typography variant="body2">
+              <Typography color="text.primary" variant="body2">
                 Para cada agente e GSE, indique a atividade crítica e a
                 quantidade total de resultados prevista nesta campanha. STEL
                 começa com referência de 15 minutos. Teto/VMP devem cobrir o
@@ -440,7 +443,7 @@ export function HoCollectionSummary({
                 sem atividade confirmada continuam pendentes.
               </Typography>
               {[...new Set(shortRows.map(row=>row.group))].map(group=><Accordion key={group} defaultExpanded disableGutters variant="outlined">
-                <AccordionSummary expandIcon={<ChevronRightIcon />} sx={{...expansionArrowSx,flexDirection:'row-reverse',gap:4}}><Typography fontWeight={700}>{group}</Typography></AccordionSummary>
+                <AccordionSummary expandIcon={<ChevronRightIcon />} sx={{...expansionArrowSx,flexDirection:'row-reverse',gap:4}}><Typography color="text.primary" fontWeight={700}>{group}</Typography></AccordionSummary>
                 <AccordionDetails>
               {shortRows.filter(row=>row.group===group).map((row) => {
                 const decision = decisions.find(
@@ -458,7 +461,7 @@ export function HoCollectionSummary({
                     id={`peak-${collectionRowId(row.exposureId, row.evaluationType)}`}
                   >
                     <AccordionSummary expandIcon={<ChevronRightIcon />} sx={{...expansionArrowSx,flexDirection:'row-reverse',gap:4}}>
-                      <Typography fontWeight={600}>{row.agent} · {types[row.evaluationType] || row.evaluationType}</Typography>
+                      <Typography color="text.primary" fontWeight={600}>{row.agent} · {types[row.evaluationType] || row.evaluationType}</Typography>
                     </AccordionSummary>
                     <AccordionDetails>
                     <Stack spacing={6}>
@@ -547,10 +550,10 @@ export function HoCollectionSummary({
                         )}
                       </Stack>
                       {decision?.planned && methodAdaptation(row) && <Box sx={{p:3,bgcolor:'rgba(244,67,54,0.08)'}}>
-                        <Typography component="div" fontWeight={700}>Condições fora do método que exigem sua decisão:</Typography>
-                        {methodAdaptation(row)!.deviations.map(reason=><Typography component="div" variant="body2" key={reason} sx={{mt:2}}>• {reason}</Typography>)}
-                        <Checkbox checked={decision.acceptMethodAdaptation === true} onChange={(_,checked)=>update(row,{acceptMethodAdaptation:checked,durationMinutes:15})} inputProps={{'aria-label':`Assumir adaptação — ${row.agent} — ${row.group} — ${row.evaluationType}`}} />
-                        <Typography component="span" variant="body2">Ao marcar, declaro ciência dos desvios acima e aceito usar essa adaptação no planejamento. A decisão será registrada com responsável e data ao salvar. Sem marcar, a proposta não será usada no dimensionamento.</Typography>
+                        <Typography color="text.primary" component="div" fontWeight={700}>Condições fora do método que exigem sua decisão:</Typography>
+                        {methodAdaptation(row)!.deviations.map(reason=><Typography color="text.primary" component="div" variant="body2" key={reason} sx={{mt:2}}>• {reason}</Typography>)}
+                        <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />} checked={decision.acceptMethodAdaptation === true} onChange={(_,checked)=>update(row,{acceptMethodAdaptation:checked,durationMinutes:15})} inputProps={{'aria-label':`Assumir adaptação — ${row.agent} — ${row.group} — ${row.evaluationType}`}} />
+                        <Typography color="text.primary" component="span" variant="body2">Ao marcar, declaro ciência dos desvios acima e aceito usar essa adaptação no planejamento. A decisão será registrada com responsável e data ao salvar. Sem marcar, a proposta não será usada no dimensionamento.</Typography>
                       </Box>}
                       {decision?.reviewRequired && (
                         <Alert severity="warning">
@@ -560,7 +563,7 @@ export function HoCollectionSummary({
                         </Alert>
                       )}
                       {row.shortReference && (
-                        <Typography variant="body2">
+                        <Typography color="text.primary" variant="body2">
                           {row.shortReference.label}.{' '}
                           {row.shortReference.url && (
                             <a
@@ -719,11 +722,11 @@ export function HoCollectionSummary({
                 </Button>
                 {!planDirty && <Button variant="contained" disabled={busy} onClick={()=>onResolve(5)}>Avançar para 3.5 — coletas salvas</Button>}
                 </Stack>
-                <Typography variant="caption" display="block">{planDirty?'Há definições de coleta ainda não salvas ou que precisam ser confirmadas.':'Coletas salvas. Nenhuma alteração pendente.'}</Typography>
+                <Typography color="text.primary" variant="caption" display="block">{planDirty?'Há definições de coleta ainda não salvas ou que precisam ser confirmadas.':'Coletas salvas. Nenhuma alteração pendente.'}</Typography>
               </Box>
       </Box>
       <Box hidden={phase !== 'review'}>
-      <Typography>
+      <Typography color="text.primary">
         {groups.length} grupos/origens · {rows.length} linhas por tipo de
         avaliação. Quantitativos por linha; compartilhamento de coletas e
         brancos ainda precisam ser avaliados.
@@ -763,7 +766,7 @@ export function HoCollectionSummary({
         >
           {selectionBusy ? 'Salvando...' : 'Salvar seleção de coletas TWA'}
         </Button>
-        <Typography variant="body2">
+        <Typography color="text.primary" variant="body2">
           {selected.combinedIds.length} combinações ·{' '}
           {selected.individualExposureIds.length} coletas individuais
           selecionadas. STEL e pico são decisões separadas.
@@ -798,7 +801,7 @@ export function HoCollectionSummary({
               gap: 4,
             }}
           >
-            <Typography
+            <Typography color="text.primary"
               component="h3"
               sx={{ fontWeight: 700, fontSize: { xs: '18px', md: '22px' } }}
             >
@@ -851,7 +854,7 @@ export function HoCollectionSummary({
                       spacing={4}
                       sx={{ flexWrap: 'wrap', alignItems: { sm: 'baseline' } }}
                     >
-                      <Typography
+                      <Typography color="text.primary"
                         component="h4"
                         sx={{
                           fontWeight: 700,
@@ -985,7 +988,7 @@ export function HoCollectionSummary({
                               >
                                 <TableCell>
                                   {rowPending(row).length > 0 && (
-                                    <Typography
+                                    <Typography color="text.primary"
                                       variant="body2"
                                       fontWeight={700}
                                     >
@@ -999,7 +1002,7 @@ export function HoCollectionSummary({
                                           {rowPending(row).every(p=>p.fields.every(f=>f==='decision')) || methodAdaptation(row) ? 'Confirmação do planejamento' : 'Por que está pendente?'}
                                         </Box>
                                         {rowPending(row).flatMap((p) => p.reasons).map((reason) => (
-                                          <Typography variant="caption" component="div" key={reason}>
+                                          <Typography color="text.primary" variant="caption" component="div" key={reason}>
                                             {reason}
                                           </Typography>
                                         ))}
@@ -1034,7 +1037,7 @@ export function HoCollectionSummary({
                                     }
                                   />
                                   {row.limits.map((limit) => (
-                                    <Typography variant="body2" key={limit}>
+                                    <Typography color="text.primary" variant="body2" key={limit}>
                                       {limit}
                                     </Typography>
                                   ))}
@@ -1051,7 +1054,7 @@ export function HoCollectionSummary({
                                       }
                                     >
                                       <span>
-                                        <Checkbox
+                                        <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                                           checked={
                                             !covered.has(row.exposureId) &&
                                             selected.individualExposureIds.includes(
@@ -1093,7 +1096,7 @@ export function HoCollectionSummary({
                                     'NR15_TETO',
                                     'VMP',
                                   ].includes(row.evaluationType) && (
-                                    <Checkbox
+                                    <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                                       checked={decisions.some(
                                         (d) =>
                                           d.exposureId === row.exposureId &&
@@ -1159,7 +1162,7 @@ export function HoCollectionSummary({
                                     </Box>
                                   </Tooltip>
                                   {row.suggestedMinimum != null && (
-                                    <Typography variant="body2">
+                                    <Typography color="text.primary" variant="body2">
                                       {activities.find(
                                         (a) => a.exposureId === row.exposureId,
                                       )?.activities.length
@@ -1177,58 +1180,58 @@ export function HoCollectionSummary({
                                     row.evaluationType,
                                   ) &&
                                     covered.has(row.exposureId) && (
-                                      <Typography variant="body2">
+                                      <Typography color="text.primary" variant="body2">
                                         Contemplado na coleta combinada
                                       </Typography>
                                     )}
                                 </TableCell>
-                                <TableCell sx={methodAdaptation(row)?.field === 'flow' ? {bgcolor:'rgba(244,67,54,0.08) !important', boxShadow:'inset 0 0 0 1px rgba(244,67,54,0.25) !important'} : undefined}>
-                                  {methodAdaptation(row)?.field === 'flow' ? <Tooltip title={<MethodAdaptationTooltip row={row} />}><Box component="span" sx={{fontWeight:700, color:'error.dark', bgcolor:'rgba(244,67,54,0.08)', p:1, cursor:'help'}}>{number(methodAdaptation(row)!.flow)}*</Box></Tooltip> : number(methodAdaptation(row)?.flow ?? row.calculation.flowLMin)}
+                                <TableCell sx={methodAdaptation(row)?.field === 'flow' ? {bgcolor: 'transparent', boxShadow:'inset 0 0 0 1px rgba(244,67,54,0.25) !important'} : undefined}>
+                                  {methodAdaptation(row)?.field === 'flow' ? <Tooltip title={<MethodAdaptationTooltip row={row} />}><Box component="span" sx={{fontWeight:700, color:'error.main', bgcolor:'rgba(244,67,54,0.08)', p:1, cursor:'help'}}>{number(methodAdaptation(row)!.flow)}*</Box></Tooltip> : number(methodAdaptation(row)?.flow ?? row.calculation.flowLMin)}
                                   <Typography variant="caption" component="div" color="text.secondary">
                                     Método: mín. {number(row.bounds?.minimumFlowRate)} · máx. {number(row.bounds?.maximumFlowRate)} {row.bounds?.flowRateUnit || '(unidade não informada)'}
                                   </Typography>
                                   {rowPending(row).some((p) =>
                                     p.fields.includes('flow'),
                                   ) && (
-                                    <Typography variant="caption" component="div">
+                                    <Typography color="text.primary" variant="caption" component="div">
                                       {methodAdaptation(row)?.field === 'flow' ? (row.adaptationAssumed ? 'Adaptação assumida no planejamento' : 'Adaptação sugerida — confirmar estratégia') : 'Revisar vazão do método'}
                                     </Typography>
                                   )}
                                 </TableCell>
-                                <TableCell sx={row.calculation.note.includes('Coleta ampliada') ? { bgcolor: 'rgba(33, 150, 243, 0.08) !important', boxShadow: 'inset 0 0 0 1px rgba(33, 150, 243, 0.25) !important' } : undefined}>
+                                <TableCell sx={row.calculation.note.includes('Coleta ampliada') ? { bgcolor: 'transparent', boxShadow: 'inset 0 0 0 1px rgba(33, 150, 243, 0.25) !important' } : undefined}>
                                   {row.coveragePercent != null && (
-                                    <Typography variant="body2">
+                                    <Typography color="text.primary" variant="body2">
                                       {number(row.coveragePercent, '%')} da jornada
                                     </Typography>
                                   )}
                                   {row.calculation.note.includes('Coleta ampliada') ? (
                                     <Tooltip title={`Ajuste automático resolvido: ${row.calculation.note}`}>
-                                      <Typography component="span" variant="body2" sx={{ cursor: 'help', borderBottom: '1px dotted', borderColor: 'info.main' }}>
+                                      <Typography color="text.primary" component="span" variant="body2" sx={{ cursor: 'help', borderBottom: '1px dotted', borderColor: 'info.main' }}>
                                         {number(row.plannedMinutes, ' min')}
                                       </Typography>
                                     </Tooltip>
                                   ) : number(methodAdaptation(row)?.minutes ?? row.plannedMinutes, ' min')}
                                   {row.coverageDecision?.confirmed && <Tooltip title={`Decisão salva na 3.3: ${row.coverageDecision.justification}`}><Typography variant="caption" component="div" color="info.main" sx={{mt:2,cursor:'help'}}>Cobertura personalizada confirmada na 3.3</Typography></Tooltip>}
                                   {row.evaluationType === 'STEL' && (
-                                    <Typography variant="body2">
+                                    <Typography color="text.primary" variant="body2">
                                       Referência padrão de 15 min; confirmar
                                       duração real.
                                     </Typography>
                                   )}
                                 </TableCell>
-                                <TableCell sx={methodAdaptation(row)?.field === 'volume' ? {bgcolor:'rgba(244,67,54,0.08) !important', boxShadow:'inset 0 0 0 1px rgba(244,67,54,0.25) !important'} : undefined}>
+                                <TableCell sx={methodAdaptation(row)?.field === 'volume' ? {bgcolor: 'transparent', boxShadow:'inset 0 0 0 1px rgba(244,67,54,0.25) !important'} : undefined}>
                                   <HoVolumeCalculation
                                     flow={methodAdaptation(row)?.flow ?? row.calculation.flowLMin}
                                     minutes={methodAdaptation(row) ? methodAdaptation(row)!.minutes / methodAdaptation(row)!.samplers : row.calculation.minutesPerSampler}
                                     totalMinutes={methodAdaptation(row)?.minutes ?? row.plannedMinutes}
                                     samplers={methodAdaptation(row)?.samplers ?? row.calculation.samplersPerResult}
                                     volume={methodAdaptation(row)?.volume ?? row.calculation.volumeLitres}
-                                    result={methodAdaptation(row)?.field === 'volume' ? <Tooltip title={<MethodAdaptationTooltip row={row} />}><Box component="span" sx={{fontWeight:700,color:'error.dark',cursor:'help'}}>{number(methodAdaptation(row)!.volume, ' L')}*</Box></Tooltip> : undefined}
+                                    result={methodAdaptation(row)?.field === 'volume' ? <Tooltip title={<MethodAdaptationTooltip row={row} />}><Box component="span" sx={{fontWeight:700,color:'error.main',cursor:'help'}}>{number(methodAdaptation(row)!.volume, ' L')}*</Box></Tooltip> : undefined}
                                   />
                                   <Typography variant="caption" component="div" color="text.secondary" sx={{mt:4,mb:3}}>
                                     <Box component="strong">Método:</Box> mín. {number(row.bounds?.minimumVolume)} · máx. {number(row.bounds?.maximumVolume)} {row.bounds?.volumeUnit || '(unidade não informada)'}
                                   </Typography>
-                                  <Typography variant="body2">
+                                  <Typography color="text.primary" variant="body2">
                                     Alvo:{' '}
                                     {number(
                                       row.calculation.targetVolumeLitres,
@@ -1247,7 +1250,7 @@ export function HoCollectionSummary({
                                     row.calculation.minutesPerSampler,
                                     ' min/tubo',
                                   )}
-                                  <Typography variant="body2">
+                                  <Typography color="text.primary" variant="body2">
                                     {row.coverageDecision?.confirmed ? 'Distribuir as coletas conforme a estratégia registrada na 3.3.' : row.calculation.changesAtMinutes.length
                                       ? `Trocar aos ${row.calculation.changesAtMinutes.map((v) => number(v)).join('; ')} minutos desde o início.`
                                       : row.calculation.samplersPerResult === 1
@@ -1260,7 +1263,7 @@ export function HoCollectionSummary({
                                 </TableCell>
                                 <TableCell>
                                   {row.sampler || 'Não informado'}
-                                  <Typography variant="body2">
+                                  <Typography color="text.primary" variant="body2">
                                     {row.samplerType || 'Tipo não informado'}
                                   </Typography>
                                 </TableCell>
@@ -1285,18 +1288,18 @@ export function HoCollectionSummary({
                                 <TableCell
                                   sx={{ minWidth: '320px !important' }}
                                 >
-                                  <Typography variant="body2" component="div">
+                                  <Typography color="text.primary" variant="body2" component="div">
                                     {row.calculation.note}
-                                  {methodAdaptation(row) && <Box sx={{mt:2, p:2, bgcolor:'rgba(244,67,54,0.08)'}}><Typography variant="caption" component="div">{methodAdaptation(row)!.note}</Typography><a href={skcBreakthroughReference} target="_blank" rel="noreferrer">Referência SKC</a>{methodAdaptation(row)!.threshold === 10 && <a href="https://www.cdc.gov/niosh/docs/2003-154/pdfs/1603.pdf" target="_blank" rel="noreferrer"> · NIOSH 1603, item 13</a>}</Box>}
+                                  {methodAdaptation(row) && <Box sx={{mt:2, p:2, bgcolor:'rgba(244,67,54,0.08)'}}><Typography color="text.primary" variant="caption" component="div">{methodAdaptation(row)!.note}</Typography><a href={skcBreakthroughReference} target="_blank" rel="noreferrer">Referência SKC</a>{methodAdaptation(row)!.threshold === 10 && <a href="https://www.cdc.gov/niosh/docs/2003-154/pdfs/1603.pdf" target="_blank" rel="noreferrer"> · NIOSH 1603, item 13</a>}</Box>}
                                   </Typography>
                                   {row.shortAssessment && (
-                                    <Typography variant="body2">
+                                    <Typography color="text.primary" variant="body2">
                                       {row.shortAssessment.startsWith('Pendente de decisão') && (rowPending(row).every(p=>p.fields.every(f=>f==='decision')) || methodAdaptation(row)) ? 'Avaliação sugerida e dimensionada; confirme e salve a decisão do planejamento.' : row.shortAssessment}
                                     </Typography>
                                   )}
                                   {row.notes.length > 0 && (
                                     <Box component="details" sx={{ mt: 4 }}>
-                                      <Typography
+                                      <Typography color="text.primary"
                                         component="summary"
                                         variant="body2"
                                         sx={{ cursor: 'pointer' }}
@@ -1305,7 +1308,7 @@ export function HoCollectionSummary({
                                         {row.notes.length})
                                       </Typography>
                                       {row.notes.map((note, i) => (
-                                        <Typography
+                                        <Typography color="text.primary"
                                           variant="body2"
                                           key={i}
                                           sx={{ mt: 4 }}
@@ -1329,7 +1332,7 @@ export function HoCollectionSummary({
         </Accordion>
       ))}
       <Box>
-        <Typography variant="body2">
+        <Typography color="text.primary" variant="body2">
           Agrupamento conforme o GSE/origem registrado no snapshot da campanha.
           Tempos iguais por tubo; vazão e volume exibidos com até quatro casas
           decimais, cálculo feito sem arredondamento intermediário. Ajustes
@@ -1340,7 +1343,7 @@ export function HoCollectionSummary({
       <Button onClick={()=>onResolve(4)}>Voltar para 3.4</Button>
       <Button variant="contained" disabled={!readiness.ready || planDirty} onClick={onContinue}>Avançar para 3.6 — Dimensionamento</Button>
       </Stack>
-      <Typography variant="caption">Conferência dos dados salvos; esta etapa não exige nova gravação.</Typography>
+      <Typography color="text.primary" variant="caption">Conferência dos dados salvos; esta etapa não exige nova gravação.</Typography>
       </Box>
     </Stack>
   );

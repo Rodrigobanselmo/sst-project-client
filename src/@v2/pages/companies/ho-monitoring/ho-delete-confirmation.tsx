@@ -1,3 +1,4 @@
+import { hoDialogSx } from './ho-presentation.styles';
 import {
   Alert,
   Button,
@@ -25,6 +26,7 @@ export function HoDeleteConfirmation({
 }) {
   return (
     <Dialog
+      sx={hoDialogSx}
       open={name !== null}
       onClose={() => {
         if (!busy) onCancel();
@@ -37,15 +39,15 @@ export function HoDeleteConfirmation({
         {kind === 'campaign' ? 'Excluir campanha?' : 'Excluir rascunho?'}
       </DialogTitle>
       <DialogContent dividers>
-        <Typography fontWeight={600} sx={{ mb: 6 }}>
+        <Typography color="text.primary" fontWeight={600} sx={{ mb: 6 }}>
           {name}
         </Typography>
-        <Typography>
+        <Typography color="text.primary">
           {kind === 'campaign'
             ? 'A campanha, sua seleção e as justificativas salvas serão excluídas do sistema. O inventário de riscos e os cadastros de métodos e laboratórios serão preservados.'
             : 'Este rascunho será excluído somente deste navegador. Campanhas já salvas no sistema serão preservadas.'}
         </Typography>
-        <Typography sx={{ mt: 6 }}>
+        <Typography color="text.primary" sx={{ mt: 6 }}>
           Esta ação não pode ser desfeita pela tela.
         </Typography>
         {error && (

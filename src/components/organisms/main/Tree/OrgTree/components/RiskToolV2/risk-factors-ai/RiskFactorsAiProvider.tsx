@@ -1,3 +1,9 @@
+import {
+  riskFactorAiResultPaperSx,
+  riskFactorAiResultTitleSx,
+  riskFactorAiResultContentSx,
+  riskFactorAiResultActionsSx,
+} from './risk-factor-ai-result-dialog.styles';
 import { mergeProbabilitySuggestionActions } from './merge-probability-suggestion-actions.util';
 import {
   resolveProbabilityAiResult,
@@ -421,6 +427,7 @@ export function RiskFactorsAiProvider({
           {children}
         </Box>
       </Box>
+      {primarySuggestions.catalogueDialog}
       {configureRisk && (
         <RiskFactorAiConfigurationDialog
           riskName={configureRisk.riskName || configureRisk.riskId}
@@ -463,6 +470,8 @@ export function RiskFactorsAiProvider({
       )}
       <Dialog
         open={!!scoped}
+        aria-labelledby="risk-factor-ai-result-title"
+        PaperProps={{ sx: riskFactorAiResultPaperSx }}
         onClose={() => setScoped(null)}
         fullWidth
         maxWidth="sm"
@@ -694,11 +703,14 @@ function ScopedAiDialog({
 
   return (
     <>
-      <DialogTitle>
+      <DialogTitle
+        id="risk-factor-ai-result-title"
+        sx={riskFactorAiResultTitleSx}
+      >
         {title}
         {request.riskName ? ` — ${request.riskName}` : ''}
       </DialogTitle>
-      <DialogContent dividers>
+      <DialogContent dividers sx={riskFactorAiResultContentSx}>
         {request.probabilityShortcut && (
           <Alert severity="info" sx={{ mb: 1 }}>
             {PROBABILITY_AI_GUIDANCE}
@@ -755,12 +767,20 @@ function ScopedAiDialog({
                   : scopedAiEmptyMessage(request.scope)}
             </SText>
           )}
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+        <Box sx={riskFactorAiResultActionsSx}>
           <SButton
             text={
               finished && visiblePendingCount > 0 ? 'Ver nas colunas' : 'Fechar'
             }
-            variant="shade"
+            variant="contained"
+            schema={{
+              color: 'primary.contrastText',
+              backgroundColor: 'primary.main',
+              borderColor: 'primary.main',
+            }}
+            buttonProps={{
+              sx: { minHeight: '42px', px: 7, borderRadius: '999px' },
+            }}
             size="s"
             onClick={onClose}
           />

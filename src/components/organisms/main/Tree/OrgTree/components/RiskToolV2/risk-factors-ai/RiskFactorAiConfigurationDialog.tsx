@@ -1,5 +1,6 @@
 import { transcribeAiAnalyzeHierarchyAudio } from '@v2/services/security/hierarchy/ai-analyze-hierarchy-risk.service';
 import React, { useRef, useState } from 'react';
+import CheckRounded from '@mui/icons-material/CheckRounded';
 import {
   Alert,
   Box,
@@ -103,12 +104,48 @@ export function RiskFactorAiConfigurationDialog({
       fullWidth
       maxWidth="sm"
       aria-labelledby="risk-ai-configuration-title"
+      PaperProps={{
+        sx: {
+          borderRadius: '24px',
+          m: '12px',
+          width: 'calc(100% - 24px)',
+          maxHeight: 'calc(100dvh - 24px)',
+          bgcolor: 'background.paper',
+          color: 'text.main',
+          '& .MuiTypography-root, & .MuiFormControlLabel-label': {
+            color: 'text.main',
+          },
+          '& .MuiCheckbox-root': {
+            color: 'text.secondary',
+            '&.Mui-checked': { color: 'primary.main' },
+          },
+          '& .MuiOutlinedInput-root': {
+            borderRadius: '16px',
+            color: 'text.main',
+          },
+          '& button': { borderRadius: '999px', textTransform: 'none' },
+        },
+      }}
     >
-      <DialogTitle id="risk-ai-configuration-title">
+      <DialogTitle
+        id="risk-ai-configuration-title"
+        sx={{
+          p: { xs: 8, sm: 12 },
+          fontWeight: 600,
+          fontSize: { xs: 20, sm: 24 },
+          color: 'text.main',
+        }}
+      >
         Analisar fator de risco com IA
       </DialogTitle>
-      <DialogContent dividers>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+      <DialogContent
+        dividers
+        sx={{ p: { xs: 8, sm: 12 }, borderColor: 'divider' }}
+      >
+        <Typography
+          variant="body2"
+          sx={{ mb: 6, color: 'text.secondary', overflowWrap: 'anywhere' }}
+        >
           {riskName}
         </Typography>
         {(target.missingWorkspace || !target.workspaceId) && (
@@ -121,8 +158,8 @@ export function RiskFactorAiConfigurationDialog({
             display: 'flex',
             alignItems: 'center',
             flexWrap: 'wrap',
-            gap: 0.5,
-            mb: 1,
+            gap: 4,
+            mb: 6,
           }}
         >
           <Typography variant="subtitle1">
@@ -147,7 +184,16 @@ export function RiskFactorAiConfigurationDialog({
           <Box
             key={group.title}
             component="fieldset"
-            sx={{ border: 0, p: 0, m: 0, mb: 1.5 }}
+            sx={{
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: '16px',
+              p: 6,
+              m: 0,
+              mb: 6,
+              bgcolor: 'action.hover',
+              minWidth: 0,
+            }}
           >
             <Typography component="legend" variant="subtitle2">
               {group.title}
@@ -159,6 +205,16 @@ export function RiskFactorAiConfigurationDialog({
                   label={label}
                   control={
                     <Checkbox
+                      checkedIcon={
+                        <CheckRounded
+                          sx={{
+                            bgcolor: 'primary.main',
+                            color: 'primary.contrastText',
+                            borderRadius: '4px',
+                            fontSize: 20,
+                          }}
+                        />
+                      }
                       checked={selectedFields.includes(field)}
                       onChange={(_, checked) =>
                         setSelectedFields((current) =>
@@ -214,16 +270,32 @@ export function RiskFactorAiConfigurationDialog({
           }
         />
       </DialogContent>
-      <DialogActions>
+      <DialogActions
+        sx={{
+          p: { xs: 8, sm: 12 },
+          gap: 4,
+          flexWrap: 'wrap',
+          borderTop: '1px solid',
+          borderColor: 'divider',
+        }}
+      >
         <SButton
           text="Cancelar"
+          schema={{ color: 'text.main', borderColor: 'divider' }}
+          buttonProps={{ sx: { minHeight: '42px', px: 7 } }}
           variant="outlined"
           size="s"
           onClick={onClose}
         />
         <SButton
           text="Gerar sugestões com IA"
-          variant="shade"
+          schema={{
+            color: 'primary.contrastText',
+            backgroundColor: 'primary.main',
+            borderColor: 'primary.main',
+          }}
+          buttonProps={{ sx: { minHeight: '42px', px: 7 } }}
+          variant="contained"
           size="s"
           disabled={!!blocked}
           onClick={() => {

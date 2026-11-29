@@ -40,12 +40,12 @@ export function PlanningPendingList({
                   borderRadius: 1,
                 }}
               >
-                <Typography fontWeight={700}>
+                <Typography color="text.primary" fontWeight={700}>
                   {p.group} · {p.agent}
                   {p.evaluationType ? ` · ${p.evaluationType}` : ''}
                 </Typography>
                 {p.reasons.map((reason) => (
-                  <Typography key={reason} variant="body2">
+                  <Typography color="text.primary" key={reason} variant="body2">
                     {reason}
                   </Typography>
                 ))}

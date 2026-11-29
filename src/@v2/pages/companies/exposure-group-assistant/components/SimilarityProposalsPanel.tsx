@@ -1,3 +1,7 @@
+import { assistantDialogSx } from './assistant-presentation.styles';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import {
   Accordion,
   AccordionDetails,
@@ -93,7 +97,7 @@ type Props = {
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <Typography variant="subtitle2" sx={{ mt: 0.5, fontWeight: 700 }}>
+    <Typography color="text.primary" variant="subtitle2" sx={{ mt: 0.5, fontWeight: 700 }}>
       {children}
     </Typography>
   );
@@ -116,7 +120,7 @@ function RiskNameList({
   return (
     <Stack spacing={0.35} component="ul" sx={{ m: 0, pl: 2 }}>
       {riskIds.map((id) => (
-        <Typography key={id} component="li" variant="body2">
+        <Typography color="text.primary" key={id} component="li" variant="body2">
           {formatRiskDisplayName(id, labels)}
         </Typography>
       ))}
@@ -281,7 +285,7 @@ function ProposalCompactRow({
             {classification ? (
               <DraftClassificationChip classification={classification} />
             ) : null}
-            <Typography
+            <Typography color="text.primary"
               variant="body2"
               fontWeight={700}
               sx={{ minWidth: 0 }}
@@ -427,7 +431,7 @@ function ProposalSection({
 
   return (
     <Stack spacing={1}>
-      <Typography variant="subtitle1" fontWeight={700}>
+      <Typography color="text.primary" variant="subtitle1" fontWeight={700}>
         {title} ({candidates.length})
       </Typography>
       <Stack spacing={0.75}>
@@ -579,7 +583,7 @@ function DeterministicVsRefinedComparison({
               <Typography variant="caption" color="text.secondary">
                 Determinístico (original)
               </Typography>
-              <Typography variant="body2">{renderValue(deterministic[row.key])}</Typography>
+              <Typography color="text.primary" variant="body2">{renderValue(deterministic[row.key])}</Typography>
             </Box>
             <Box
               sx={{
@@ -595,7 +599,7 @@ function DeterministicVsRefinedComparison({
               <Typography variant="caption" color="text.secondary">
                 Sugestão da IA
               </Typography>
-              <Typography variant="body2">{renderValue(refined[row.key])}</Typography>
+              <Typography color="text.primary" variant="body2">{renderValue(refined[row.key])}</Typography>
             </Box>
           </Stack>
         </Box>
@@ -664,7 +668,7 @@ function ProposalCreateConfirmDialog({
     !createLoading;
 
   return (
-    <Dialog open={open} onClose={createLoading ? undefined : onClose} maxWidth="sm" fullWidth>
+    <Dialog sx={assistantDialogSx} open={open} onClose={createLoading ? undefined : onClose} maxWidth="sm" fullWidth>
       <DialogTitle>Confirmar criação do GSE</DialogTitle>
       <DialogContent dividers>
         {createSuccess ? (
@@ -675,7 +679,7 @@ function ProposalCreateConfirmDialog({
                   ? 'GSE já existente reconhecido'
                   : 'GSE criado com sucesso'}
               </AlertTitle>
-              <Typography variant="body2">
+              <Typography color="text.primary" variant="body2">
                 <strong>{createSuccess.name}</strong>
               </Typography>
               <Typography variant="caption" color="text.secondary" display="block">
@@ -690,14 +694,14 @@ function ProposalCreateConfirmDialog({
             {previewLoading ? (
               <Stack direction="row" spacing={1} alignItems="center">
                 <CircularProgress size={18} />
-                <Typography variant="body2">Calculando pré-visualização…</Typography>
+                <Typography color="text.primary" variant="body2">Calculando pré-visualização…</Typography>
               </Stack>
             ) : null}
 
             {preview ? (
               <>
                 <Box>
-                  <Typography variant="subtitle2" fontWeight={700}>
+                  <Typography color="text.primary" variant="subtitle2" fontWeight={700}>
                     {preview.name}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
@@ -755,12 +759,12 @@ function ProposalCreateConfirmDialog({
                   <Alert severity="warning">
                     <AlertTitle>Conflitos identificados</AlertTitle>
                     {preview.conflicts.nameAlreadyUsed ? (
-                      <Typography variant="body2">
+                      <Typography color="text.primary" variant="body2">
                         Já existe um GSE com este nome no estabelecimento.
                       </Typography>
                     ) : null}
                     {preview.conflicts.proposalAlreadyCreated ? (
-                      <Typography variant="body2">
+                      <Typography color="text.primary" variant="body2">
                         Esta proposta já foi implementada
                         {preview.conflicts.proposalAlreadyCreated.homogeneousGroupName
                           ? ` como “${preview.conflicts.proposalAlreadyCreated.homogeneousGroupName}”`
@@ -769,13 +773,13 @@ function ProposalCreateConfirmDialog({
                       </Typography>
                     ) : null}
                     {preview.conflicts.existingEquivalentGse ? (
-                      <Typography variant="body2">
+                      <Typography color="text.primary" variant="body2">
                         Já existe um GSE com composição equivalente:{' '}
                         “{preview.conflicts.existingEquivalentGse.homogeneousGroupName}”.
                       </Typography>
                     ) : null}
                     {preview.conflicts.elementsAlreadyLinked.length ? (
-                      <Typography variant="body2">
+                      <Typography color="text.primary" variant="body2">
                         {preview.conflicts.elementsAlreadyLinked.length} elemento(s) já
                         vinculado(s) como origem de outro GSE.
                       </Typography>
@@ -785,7 +789,7 @@ function ProposalCreateConfirmDialog({
 
                 {preview.alerts.length ? (
                   <Stack spacing={0.75}>
-                    <Typography variant="subtitle2" fontWeight={700}>
+                    <Typography color="text.primary" variant="subtitle2" fontWeight={700}>
                       Alertas
                     </Typography>
                     {preview.alerts.map((a) => (
@@ -798,7 +802,7 @@ function ProposalCreateConfirmDialog({
 
                 <FormControlLabel
                   control={
-                    <Checkbox
+                    <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                       checked={confirmChecked}
                       disabled={preview.hasBlockingAlerts || createLoading}
                       onChange={(e) => onConfirmCheckedChange(e.target.checked)}
@@ -810,7 +814,7 @@ function ProposalCreateConfirmDialog({
                 {preview.hasWarningAlerts ? (
                   <FormControlLabel
                     control={
-                      <Checkbox
+                      <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                         checked={confirmWarningsChecked}
                         disabled={preview.hasBlockingAlerts || createLoading}
                         onChange={(e) => onConfirmWarningsCheckedChange(e.target.checked)}
@@ -1112,7 +1116,7 @@ function ProposalReviewDialog({
 
   return (
     <>
-      <Dialog open={Boolean(candidate)} onClose={onClose} fullWidth maxWidth="lg">
+      <Dialog sx={assistantDialogSx} open={Boolean(candidate)} onClose={onClose} fullWidth maxWidth="lg">
         <DialogTitle>
           {candidate
             ? `Criar GSE — ${resolveProposalDisplayName(candidate)}`
@@ -1136,7 +1140,7 @@ function ProposalReviewDialog({
                     ? ` GSE: ${materialization.homogeneousGroupName}.`
                     : ''}
                   {materialization?.matchReason ? (
-                    <Typography variant="body2" sx={{ mt: 0.75 }}>
+                    <Typography color="text.primary" variant="body2" sx={{ mt: 0.75 }}>
                       {materialization.matchReason}
                     </Typography>
                   ) : null}
@@ -1162,7 +1166,7 @@ function ProposalReviewDialog({
               >
                 <Stack spacing={1.75}>
                   <Box>
-                    <Typography variant="subtitle1" fontWeight={800}>
+                    <Typography color="text.primary" variant="subtitle1" fontWeight={800}>
                       Diagnóstico técnico
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
@@ -1200,7 +1204,7 @@ function ProposalReviewDialog({
                       {draft
                         ? draft.includedElements.map((el) => (
                             <Stack key={el.elementId} spacing={0.25}>
-                              <Typography variant="body2" fontWeight={600}>
+                              <Typography color="text.primary" variant="body2" fontWeight={600}>
                                 {el.name}
                               </Typography>
                               <Typography variant="caption" color="text.secondary">
@@ -1270,7 +1274,7 @@ function ProposalReviewDialog({
                         <Stack spacing={0.35} component="ul" sx={{ m: 0, mt: 0.5, pl: 2 }}>
                           {(draft?.includedJobs.length ? draft.includedJobs : selectedRoles).map(
                             (role) => (
-                              <Typography key={role} component="li" variant="body2">
+                              <Typography color="text.primary" key={role} component="li" variant="body2">
                                 {role}
                               </Typography>
                             ),
@@ -1308,7 +1312,7 @@ function ProposalReviewDialog({
                       <SectionTitle>Fundamentos favoráveis</SectionTitle>
                       <Stack spacing={0.35} component="ul" sx={{ m: 0, mt: 0.5, pl: 2 }}>
                         {candidate.favorableReasons.map((criterion) => (
-                          <Typography key={criterion} component="li" variant="body2">
+                          <Typography color="text.primary" key={criterion} component="li" variant="body2">
                             {criterion}
                           </Typography>
                         ))}
@@ -1374,7 +1378,7 @@ function ProposalReviewDialog({
                       spacing={1}
                     >
                       <Box>
-                        <Typography variant="subtitle1" fontWeight={800}>
+                        <Typography color="text.primary" variant="subtitle1" fontWeight={800}>
                           Documento do GSE
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
@@ -1420,7 +1424,7 @@ function ProposalReviewDialog({
                       >
                         {refineResult.refined ? (
                           <>
-                            <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+                            <Typography color="text.primary" variant="subtitle2" fontWeight={700} gutterBottom>
                               Comparação — original vs. sugestão da IA
                             </Typography>
                             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
@@ -1641,10 +1645,10 @@ export function SimilarityProposalsPanel({ companyId, workspaceId }: Props) {
   return (
     <Stack spacing={2}>
       <Alert severity="info" sx={{ '& .MuiAlert-message': { width: '100%' } }}>
-        <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+        <Typography color="text.primary" variant="subtitle2" fontWeight={700} gutterBottom>
           Propostas de similaridade — revisão e criação assistida
         </Typography>
-        <Typography variant="body2">
+        <Typography color="text.primary" variant="body2">
           Propostas disponíveis podem ser revisadas e criadas como GSE. Propostas
           já implementadas (criadas pelo Assistente ou atendidas por um GSE
           equivalente) aparecem em “Propostas já implementadas”, sem permitir
@@ -1725,7 +1729,7 @@ export function SimilarityProposalsPanel({ companyId, workspaceId }: Props) {
         </FormControl>
         <FormControlLabel
           control={
-            <Checkbox
+            <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
               checked={withoutBlocksOnly}
               onChange={(e) => setWithoutBlocksOnly(e.target.checked)}
             />
@@ -1867,12 +1871,12 @@ export function SimilarityProposalsPanel({ companyId, workspaceId }: Props) {
 
           <Accordion disableGutters elevation={0}>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant="subtitle2">
+              <Typography color="text.primary" variant="subtitle2">
                 Fórmula, pesos e limitações do score
               </Typography>
             </AccordionSummary>
             <AccordionDetails>
-              <Typography variant="body2" gutterBottom>
+              <Typography color="text.primary" variant="body2" gutterBottom>
                 Riscos {(data.formula.weights.risks * 100).toFixed(0)}% ·
                 População {(data.formula.weights.employees * 100).toFixed(0)}% ·
                 Estrutura {(data.formula.weights.structural * 100).toFixed(0)}%
@@ -1938,7 +1942,7 @@ export function SimilarityProposalsPanel({ companyId, workspaceId }: Props) {
           {data.discardedSummary.length ? (
             <Accordion disableGutters elevation={0}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="subtitle2">
+                <Typography color="text.primary" variant="subtitle2">
                   Pares não consolidados automaticamente (
                   {data.discardedSummary.length})
                 </Typography>
@@ -1953,7 +1957,7 @@ export function SimilarityProposalsPanel({ companyId, workspaceId }: Props) {
                     });
                     return (
                       <Box key={`${d.elementIdA}-${d.elementIdB}`}>
-                        <Typography variant="body2" fontWeight={600}>
+                        <Typography color="text.primary" variant="body2" fontWeight={600}>
                           {narrative.title}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">

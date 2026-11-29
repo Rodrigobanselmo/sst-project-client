@@ -43,7 +43,7 @@ export const ExamsRiskTableList: FC<
 
   const examList = !loadingRiskGroup && !loadingExams && (
     <ExamList
-      bgCard="grey.50"
+      bgCard="transparent"
       exams={exams}
       showRiskExam={true}
       onHandleOrigin={(origin) => {

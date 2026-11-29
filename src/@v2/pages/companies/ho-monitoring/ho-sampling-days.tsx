@@ -25,26 +25,26 @@ export function SamplingDaysPanel({
 }) {
   return (
     <Stack spacing={6} sx={{ pb: 8 }}>
-      <Typography fontWeight={700}>
+      <Typography color="text.primary" fontWeight={700}>
         Dias de coleta calculados pelo sistema
       </Typography>
       {busy ? (
-        <Typography>Calculando recursos e cenários…</Typography>
+        <Typography color="text.primary">Calculando recursos e cenários…</Typography>
       ) : error ? (
         <Alert severity="warning">{error}</Alert>
       ) : !v ? (
-        <Typography variant="body2">
+        <Typography color="text.primary" variant="body2">
           Informe modalidade, profissionais, bombas, calibradores, jornada e
           quantidade de avaliações para calcular.
         </Typography>
       ) : (
         <>
-          <Typography fontWeight={700}>
+          <Typography color="text.primary" fontWeight={700}>
             {v.days == null
               ? 'Prazo ainda não dimensionado'
               : `${v.days} dia(s) estimado(s)${v.partial ? (v.pendingEvaluations ? ' — cálculo parcial; há avaliações pendentes' : ' — conforme as premissas abaixo') : ''}`}
           </Typography>
-          <Typography variant="body2">
+          <Typography color="text.primary" variant="body2">
             {v.dimensionedEvaluations} avaliações dimensionadas · {v.sets}{' '}
             conjuntos de bomba · {v.splitSets} conjuntos com divisor ·{' '}
             {v.preparationMinutes} min de preparação somados. Tempos de
@@ -58,11 +58,11 @@ export function SamplingDaysPanel({
               {issue}
             </Alert>
           ))}
-          <Typography fontWeight={600}>
+          <Typography color="text.primary" fontWeight={600}>
             Efeito dos recursos adicionais
           </Typography>
           {v.scenarios.map((s) => (
-            <Typography key={s.key} variant="body2">
+            <Typography color="text.primary" key={s.key} variant="body2">
               {s.label}:{' '}
               {s.days == null
                 ? 'prazo ainda não dimensionado'
@@ -92,7 +92,7 @@ export function SamplingDaysPanel({
           <details>
             <summary>Premissas e limites da estimativa</summary>
             {v.assumptions.map((a) => (
-              <Typography variant="body2" key={a} sx={{ mt: 4 }}>
+              <Typography color="text.primary" variant="body2" key={a} sx={{ mt: 4 }}>
                 {a}
               </Typography>
             ))}

@@ -15,13 +15,13 @@ export function HierarchyPathSection({
 
   return (
     <Box>
-      <Typography variant="subtitle2" gutterBottom>
+      <Typography color="text.primary" variant="subtitle2" gutterBottom>
         Localização na estrutura organizacional
       </Typography>
       {path?.length ? (
         <Stack spacing={0.5}>
           {path.map((step) => (
-            <Typography
+            <Typography color="text.primary"
               key={`${step.hierarchyId}-${step.depth}`}
               variant="body2"
               sx={{ pl: Math.min(step.depth, 6) * 1.5 }}
@@ -31,7 +31,7 @@ export function HierarchyPathSection({
           ))}
         </Stack>
       ) : (
-        <Typography variant="body2">{display}</Typography>
+        <Typography color="text.primary" variant="body2">{display}</Typography>
       )}
     </Box>
   );

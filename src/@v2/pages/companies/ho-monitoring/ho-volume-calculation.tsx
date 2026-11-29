@@ -5,8 +5,8 @@ export function HoVolumeCalculation({flow,minutes,totalMinutes,samplers,volume,r
  const valid=flow!=null && minutes!=null && volume!=null;
  const split=valid && samplers!=null && samplers>1 && totalMinutes!=null;
  return <Box sx={{minWidth:180}}>
-  <Typography variant="caption" component="div">Vazão × tempo por tubo = volume</Typography>
-  <Typography variant="body2" component="div" sx={{mt:2}}>
+  <Typography color="text.primary" variant="caption" component="div">Vazão × tempo por tubo = volume</Typography>
+  <Typography color="text.primary" variant="body2" component="div" sx={{mt:2}}>
    {valid?<>{fmt(flow)} L/min × {split?<>({fmt(totalMinutes!)} min ÷ {samplers})</>:<>{fmt(minutes)} min</>} ≈ {result??`${fmt(volume)} L`}</>:<>Volume pendente: faltam parâmetros para calcular.</>}
   </Typography>
  </Box>;

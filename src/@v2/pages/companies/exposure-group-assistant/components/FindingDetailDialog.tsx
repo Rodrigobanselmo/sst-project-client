@@ -1,3 +1,4 @@
+import { assistantDialogSx } from './assistant-presentation.styles';
 import {
   Box,
   Button,
@@ -74,7 +75,7 @@ export function RecommendationDetailDialog({
 
   return (
     <>
-      <Dialog
+      <Dialog sx={assistantDialogSx}
         open={open}
         onClose={onClose}
         fullWidth
@@ -107,10 +108,10 @@ export function RecommendationDetailDialog({
                   recommendation.entityStatusLabel != null ||
                   recommendation.directRiskCount != null) && (
                   <Box>
-                    <Typography variant="subtitle2" gutterBottom>
+                    <Typography color="text.primary" variant="subtitle2" gutterBottom>
                       Identificação
                     </Typography>
-                    <Typography variant="body2" component="div">
+                    <Typography color="text.primary" variant="body2" component="div">
                       {recommendation.entityKindLabel ? (
                         <div>Tipo: {recommendation.entityKindLabel}</div>
                       ) : null}
@@ -174,41 +175,41 @@ export function RecommendationDetailDialog({
                 />
 
                 <Box>
-                  <Typography variant="subtitle2" gutterBottom>
+                  <Typography color="text.primary" variant="subtitle2" gutterBottom>
                     Situação encontrada
                   </Typography>
-                  <Typography variant="body2">{recommendation.situation}</Typography>
+                  <Typography color="text.primary" variant="body2">{recommendation.situation}</Typography>
                 </Box>
 
                 <Box>
-                  <Typography variant="subtitle2" gutterBottom>
+                  <Typography color="text.primary" variant="subtitle2" gutterBottom>
                     Por que isso merece atenção?
                   </Typography>
-                  <Typography variant="body2">{recommendation.whyAttention}</Typography>
+                  <Typography color="text.primary" variant="body2">{recommendation.whyAttention}</Typography>
                 </Box>
 
                 <Box>
-                  <Typography variant="subtitle2" gutterBottom>
+                  <Typography color="text.primary" variant="subtitle2" gutterBottom>
                     Quando isso é esperado?
                   </Typography>
-                  <Typography variant="body2">{recommendation.whenExpected}</Typography>
+                  <Typography color="text.primary" variant="body2">{recommendation.whenExpected}</Typography>
                 </Box>
 
                 <Box>
-                  <Typography variant="subtitle2" gutterBottom>
+                  <Typography color="text.primary" variant="subtitle2" gutterBottom>
                     Como revisar
                   </Typography>
-                  <Typography variant="body2">{recommendation.howToReview}</Typography>
+                  <Typography color="text.primary" variant="body2">{recommendation.howToReview}</Typography>
                 </Box>
 
                 <Box>
-                  <Typography variant="subtitle2" gutterBottom>
+                  <Typography color="text.primary" variant="subtitle2" gutterBottom>
                     Entidades afetadas — total {recommendation.totalAffectedCount}
                     {recommendation.affectedTruncated
                       ? ` (amostra: ${recommendation.affectedEntities.length})`
                       : ''}
                   </Typography>
-                  <Typography variant="body2" component="div">
+                  <Typography color="text.primary" variant="body2" component="div">
                     {recommendation.affectedEntities.slice(0, 15).map((e) => (
                       <div key={`${e.entityType}:${e.entityId}`}>
                         {e.label || String(e.entityId)}

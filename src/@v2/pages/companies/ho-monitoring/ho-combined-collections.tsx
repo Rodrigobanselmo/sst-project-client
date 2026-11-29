@@ -1,3 +1,6 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import { HoVolumeCalculation } from './ho-volume-calculation';
 import { shortLaboratory } from './ho-method-adaptation';
 import {
@@ -91,7 +94,7 @@ export function HoCombinedCollections({
             sx={{ ...expansionArrowSx, flexDirection: 'row-reverse', gap: 4 }}
           >
             <Stack spacing={4}>
-              <Typography
+              <Typography color="text.primary"
                 component="h4"
                 sx={{ fontSize: '14px', fontWeight: 700 }}
               >
@@ -112,12 +115,12 @@ export function HoCombinedCollections({
           </AccordionSummary>
           <AccordionDetails>
             <Stack spacing={6}>
-              <Typography variant="body2">
+              <Typography color="text.primary" variant="body2">
                 {s.agents
                   .map((a) => `${a.name} — CAS ${a.cas || 'não informado'}`)
                   .join(' · ')}
               </Typography>
-              <Typography variant="body2">
+              <Typography color="text.primary" variant="body2">
                 Mesmo GSE, laboratório, método, amostrador, técnica e solvente;
                 faixas comuns de vazão e volume compatíveis com o tempo
                 planejado. Cada agente continua com seu próprio resultado
@@ -155,12 +158,12 @@ export function HoCombinedCollections({
                     <TableRow>
                       <TableCell>
                         <Chip size="small" label="TWA / CMPT" />
-                        <Tooltip title={<Box sx={{color:'#fff','& p':{color:'inherit',lineHeight:1.15,fontSize:'inherit'}}}>{s.exposureIds.map(id=><Box key={id} sx={{mb:2}}>{rows.filter(r=>r.exposureId===id && ['TWA','CMPT','TWA_CMPT'].includes(r.evaluationType)).map(r=><Box key={r.evaluationType}><Typography component="p" fontWeight={700}>{r.agent} · {r.evaluationType === 'TWA_CMPT' ? 'TWA / CMPT' : r.evaluationType}</Typography>{r.limits.map(limit=><Typography component="p" key={limit}>{limit}</Typography>)}</Box>)}</Box>)}</Box>}>
-                          <Typography component="div" variant="body2" sx={{cursor:'help',textDecoration:'underline dotted'}}>Vários itens</Typography>
+                        <Tooltip title={<Box sx={{color:'#fff','& p':{color:'inherit',lineHeight:1.15,fontSize:'inherit'}}}>{s.exposureIds.map(id=><Box key={id} sx={{mb:2}}>{rows.filter(r=>r.exposureId===id && ['TWA','CMPT','TWA_CMPT'].includes(r.evaluationType)).map(r=><Box key={r.evaluationType}><Typography color="text.primary" component="p" fontWeight={700}>{r.agent} · {r.evaluationType === 'TWA_CMPT' ? 'TWA / CMPT' : r.evaluationType}</Typography>{r.limits.map(limit=><Typography color="text.primary" component="p" key={limit}>{limit}</Typography>)}</Box>)}</Box>)}</Box>}>
+                          <Typography color="text.primary" component="div" variant="body2" sx={{cursor:'help',textDecoration:'underline dotted'}}>Vários itens</Typography>
                         </Tooltip>
                       </TableCell>
                       <TableCell>
-                        <Checkbox
+                        <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                           checked={selectedIds.includes(s.id)}
                           disabled={busy}
                           onChange={(_, checked) => onToggle(s, checked)}
@@ -208,7 +211,7 @@ export function HoCombinedCollections({
                   </TableBody>
                 </Table>
               </TableContainer>
-              <Typography variant="body2">
+              <Typography color="text.primary" variant="body2">
                 Separadamente: {s.separateSamplers} amostradores. Sugestão
                 conjunta: {s.combinedSamplers}.
                 {s.potentialReduction > 0
@@ -218,11 +221,11 @@ export function HoCombinedCollections({
               </Typography>
               {s.excludedAgents?.length > 0 && (
                 <Stack spacing={3}>
-                  <Typography variant="body2" fontWeight={600}>
+                  <Typography color="text.primary" variant="body2" fontWeight={600}>
                     Agentes semelhantes que ficaram fora desta sugestão
                   </Typography>
                   {s.excludedAgents.map((a) => (
-                    <Typography variant="body2" key={a.name}>
+                    <Typography color="text.primary" variant="body2" key={a.name}>
                       {a.name}: {a.reason}
                     </Typography>
                   ))}

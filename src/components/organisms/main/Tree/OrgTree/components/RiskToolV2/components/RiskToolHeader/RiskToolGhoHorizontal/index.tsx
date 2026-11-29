@@ -430,7 +430,7 @@ export const RiskToolGhoHorizontal: FC<
             <Box
               sx={{
                 minWidth: 220,
-                maxWidth: 360,
+                maxWidth: 400,
                 flex: '1 1 220px',
               }}
             >
@@ -451,7 +451,7 @@ export const RiskToolGhoHorizontal: FC<
                     '&&': { width: '100%' },
                     '&&&& .MuiOutlinedInput-root': {
                       borderRadius: '999px',
-                      height: 36,
+                      height: 38,
                       backgroundColor: 'background.paper',
                       boxShadow: 'none',
                       WebkitBoxShadow: 'none',
@@ -474,22 +474,7 @@ export const RiskToolGhoHorizontal: FC<
             </Box>
           )}
         </SFlex>
-        <SFlex align="center" flexWrap="wrap" gap={4} sx={{ my: 6 }}>
-          <SButton
-            onClick={() => {
-              selected && handleCopyGHO(selected);
-            }}
-            loading={loadingCopy}
-            disabled={!selected}
-            variant="outlined"
-            sx={{ ...tableUtilityPillSx, minWidth: 'auto', height: 30 }}
-          >
-            <SText sx={{ mr: 5 }}>Importar riscos</SText>
-            <Icon component={SCopyIcon} sx={{ fontSize: '1.2rem' }} />
-          </SButton>
-          {actions}
-        </SFlex>
-        <SFlex align="center" flexWrap="wrap" gap={4}>
+        <SFlex align="center" flexWrap="wrap" gap={4} sx={{ mt: 6 }}>
           {showSyncPlanButton && (
             <SButton
               variant="outlined"
@@ -589,6 +574,25 @@ export const RiskToolGhoHorizontal: FC<
               </SButton>
             </STooltip>
           )}
+
+          {React.isValidElement(actions)
+            ? React.cloneElement(actions as React.ReactElement<{ importAction?: React.ReactNode }>, {
+                importAction: (
+<SButton
+            onClick={() => {
+              selected && handleCopyGHO(selected);
+            }}
+            loading={loadingCopy}
+            disabled={!selected}
+            variant="outlined"
+            sx={{ ...tableUtilityPillSx, minWidth: 'auto', height: 30 }}
+          >
+            <SText sx={{ mr: 5 }}>Importar riscos</SText>
+            <Icon component={SCopyIcon} sx={{ fontSize: '1.2rem' }} />
+          </SButton>
+                ),
+              })
+            : actions}
 
         </SFlex>
       </RiskEditorSection>

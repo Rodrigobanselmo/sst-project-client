@@ -1,3 +1,7 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
+import { hoPresentationSx, hoDialogSx } from './ho-presentation.styles';
 import { HoDeleteConfirmation } from './ho-delete-confirmation';
 import { HoConsolidation } from './ho-consolidation';
 import {
@@ -246,7 +250,7 @@ function Campaigns({
         <>
           {!!visibleDrafts.length && (
             <Box>
-              <Typography component="h2" variant="h6">
+              <Typography color="text.primary" component="h2" variant="h6">
                 Rascunhos neste navegador
               </Typography>
               <Typography color="text.secondary">
@@ -264,7 +268,7 @@ function Campaigns({
                 gap={8}
               >
                 <Box>
-                  <Typography fontWeight={600}>{item.name}</Typography>
+                  <Typography color="text.primary" fontWeight={600}>{item.name}</Typography>
                   <Typography color="text.secondary">
                     {item.exposureIds.length} exposições · Rascunho local
                   </Typography>
@@ -296,7 +300,7 @@ function Campaigns({
       ) : (
         <>
           <Stack direction="row" flexWrap="wrap" alignItems="center" gap={6}>
-            <Typography component="h2" variant="h6">
+            <Typography color="text.primary" component="h2" variant="h6">
               Planejamento da campanha
             </Typography>
             <Chip label="Agentes químicos" size="small" />
@@ -315,7 +319,7 @@ function Campaigns({
             sx={{ maxWidth: 520 }}
           />
           <Box component="fieldset" sx={{ m: 0, p: 0, border: 0 }}>
-            <Typography component="legend" fontWeight={600}>
+            <Typography color="text.primary" component="legend" fontWeight={600}>
               Níveis de risco a incluir
             </Typography>
             <FormGroup row>
@@ -324,7 +328,7 @@ function Campaigns({
                   key={level}
                   label={matrixRiskMap[level].label}
                   control={
-                    <Checkbox
+                    <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                       checked={draft.levels.includes(level)}
                       onChange={(_, checked) => changeLevel(level, checked)}
                     />
@@ -437,7 +441,7 @@ function Campaigns({
                     return (
                       <TableRow key={`${factor.id}:${exposure.id}`}>
                         <TableCell padding="checkbox">
-                          <Checkbox
+                          <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                             inputProps={{
                               'aria-label': `Incluir ${factor.name} — ${exposure.origin || 'origem sem descrição'}`,
                             }}
@@ -550,6 +554,7 @@ function Campaigns({
         onConfirm={removeDraft}
       />
       <Dialog
+        sx={hoDialogSx}
         fullScreen
         open={methodsOpen}
         onClose={() => {
@@ -596,7 +601,7 @@ export function HoMonitoringPage() {
   return (
     <>
       <SHeaderTag title="Monitoramento de HO" />
-      <SContainer>
+      <SContainer sx={hoPresentationSx}>
         <CompanyWorkspaceContextualNavBar companyId={companyId} />
         <Tabs value="campaigns" aria-label="Monitoramento de HO" sx={{ mb: 8 }}>
           <Tab value="campaigns" label="Campanhas" />

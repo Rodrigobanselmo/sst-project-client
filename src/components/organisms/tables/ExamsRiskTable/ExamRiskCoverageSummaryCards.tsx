@@ -34,10 +34,10 @@ const SummaryCard: FC<{
         display: 'block',
         textAlign: 'left',
         alignSelf: 'stretch',
-        bgcolor: active ? 'action.selected' : 'background.paper',
+        bgcolor: 'transparent',
         borderColor: active ? 'primary.main' : 'divider',
-        boxShadow: active ? 2 : 0,
-        '&:hover': { bgcolor: 'action.hover' },
+        boxShadow: 0,
+        '&:hover': { bgcolor: 'transparent', borderColor: 'primary.main' },
         '&.Mui-focusVisible': {
           outline: '2px solid',
           outlineColor: 'primary.main',
@@ -52,7 +52,7 @@ const SummaryCard: FC<{
       <Typography variant="caption" color="text.secondary" display="block">
         {title}
       </Typography>
-      <Typography variant="h6" color="text.primary" fontWeight={600} mt={0.25}>
+      <Typography color="text.primary" variant="h6" fontWeight={600} mt={0.25}>
         {value}
       </Typography>
       {subtitle && (

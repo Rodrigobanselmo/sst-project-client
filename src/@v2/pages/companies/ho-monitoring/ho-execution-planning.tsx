@@ -49,7 +49,7 @@ export function HoExecutionPlanning({
   const dirty=days!==(sampling.distribution?.plannedDays??1);
   return (
     <Stack spacing={8}>
-      <Typography variant="h6">
+      <Typography color="text.primary" variant="h6">
         3.6 Dimensionamento operacional da campanha
       </Typography>
       <Alert severity="info">
@@ -66,7 +66,7 @@ export function HoExecutionPlanning({
         />
       </Paper>
       {sampling.distribution && (
-        <Typography>
+        <Typography color="text.primary">
           Período da campanha:{' '}
           {sampling.distribution.startDate.split('-').reverse().join('/')} a{' '}
           {sampling.distribution.endDate.split('-').reverse().join('/')}. Para
@@ -122,7 +122,7 @@ export function HoExecutionPlanning({
         Salvar dimensionamento da etapa 3.6
       </Button>
       </Stack>
-      <Typography variant="caption">{dirty?'Há alterações no dimensionamento ainda não salvas.':'Dias de coleta salvos. Nenhuma alteração pendente.'}</Typography>
+      <Typography color="text.primary" variant="caption">{dirty?'Há alterações no dimensionamento ainda não salvas.':'Dias de coleta salvos. Nenhuma alteração pendente.'}</Typography>
     </Stack>
   );
 }

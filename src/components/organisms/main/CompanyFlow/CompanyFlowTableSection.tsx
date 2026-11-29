@@ -17,6 +17,9 @@ type Props = {
   supplementary?: ReactNode;
   /** Cola o chrome abaixo das abas do módulo (Caracterização, Documentos). */
   belowModuleTabs?: boolean;
+  shieldRows?: boolean;
+  dividerWidth?: number;
+  dividerColor?: string;
 };
 
 /**
@@ -33,11 +36,14 @@ export function CompanyFlowTableSection({
   children,
   supplementary,
   belowModuleTabs = false,
+  shieldRows = false,
+  dividerWidth = 1,
+  dividerColor = 'divider',
 }: Props): JSX.Element {
   if (supplementary) {
     return (
       <>
-        <CompanyFlowStickySubheader belowModuleTabs={belowModuleTabs}>
+        <CompanyFlowStickySubheader belowModuleTabs={belowModuleTabs} shieldRows={shieldRows} dividerWidth={dividerWidth} dividerColor={dividerColor}>
           {chrome}
         </CompanyFlowStickySubheader>
         {supplementary}
@@ -52,9 +58,9 @@ export function CompanyFlowTableSection({
 
   return (
     <>
-      <CompanyFlowStickySubheader belowModuleTabs={belowModuleTabs}>
+      <CompanyFlowStickySubheader belowModuleTabs={belowModuleTabs} shieldRows={shieldRows} dividerWidth={dividerWidth} dividerColor={dividerColor}>
         {chrome}
-        <STable columns={columns} loading={false} rowsNumber={rowsNumber}>
+        <STable columns={columns} loading={false} rowsNumber={rowsNumber} {...(shieldRows ? { pb: 0 } : {})}>
           {header}
         </STable>
       </CompanyFlowStickySubheader>

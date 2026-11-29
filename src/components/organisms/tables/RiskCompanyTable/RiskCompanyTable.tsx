@@ -1,3 +1,4 @@
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { FC, useCallback, useMemo, useState } from 'react';
 
 import { Box, BoxProps, ToggleButton, ToggleButtonGroup } from '@mui/material';
@@ -307,7 +308,7 @@ export const RiskCompanyTable: FC<
       if (col.id === 'type') {
         return <STagRisk key="type" hideRiskName riskFactor={row} />;
       }
-      return <TextIconRow key="name" clickable text={row.name || '-'} />;
+      return <TextIconRow key="name" clickable color="text.secondary" text={row.name || '-'} />;
     });
 
   const tableColumns = [
@@ -441,16 +442,8 @@ export const RiskCompanyTable: FC<
     );
   }
 
-  const tableChrome = (
+  const tableControls = (
     <>
-      {!isSelect && (
-        <STableTitle
-          subtitle="Lista de fatores de risco e perigos identificados na empresa"
-          icon={SRiskFactorIcon}
-        >
-          Perigo ou Fator de Risco Ocupacional (P/FRO)
-        </STableTitle>
-      )}
       {presenceToggle}
       <Box
         sx={{
@@ -465,7 +458,8 @@ export const RiskCompanyTable: FC<
       >
         <STableSearch
           autoFocus={false}
-          boxProps={{ sx: { width: { xs: 200, md: 340 }, flexShrink: 0 } }}
+          toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
+          boxProps={{ sx: { width: { xs: '100%', sm: 360 }, maxWidth: '100%', flexShrink: 1 } }}
           inputProps={{ style: { height: '13px', fontSize: '14px' } }}
           sx={{
             '&&&& .MuiOutlinedInput-root': {
@@ -492,7 +486,8 @@ export const RiskCompanyTable: FC<
           pinToolbarWithFilter
           mb={2}
           toolbarBeforeFilter={
-            !isSelect ? (
+            <SFlex align="center" gap={4} flexWrap="wrap">
+            {!isSelect && (
               <STableColumnsButton<RiskIdentifiedColumnId>
                 showLabel
                 columns={columnPickerItems}
@@ -502,26 +497,56 @@ export const RiskCompanyTable: FC<
                 setHiddenColumns={setHiddenColumnsFromPicker}
                 tableButtonProps={tableUtilityPillButtonProps}
               />
-            ) : undefined
-          }
-        />
-      </Box>
-      <SFlex justify="flex-end" align="center" mb={8}>
+            )}
+      <SFlex justify="flex-end" align="center" sx={{ flexShrink: 0, ml: 4 }}>
         <SSwitch
           onChange={() => {
             setShowRiskExam(!showOrigins);
           }}
           label="Expandir Todos"
           checked={showOrigins}
-          sx={{ mr: 0 }}
-          color="text.light"
+          sx={{
+            mr: 0,
+            '& .MuiSwitch-track': {
+              border: '1px solid',
+              borderColor: (theme) => theme.palette.mode === 'dark' ? 'primary.main' : 'text.primary',
+            },
+            '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+              borderColor: (theme) => theme.palette.mode === 'dark' ? 'text.secondary' : 'primary.main',
+            },
+          }}
+          color="text.secondary"
         />
       </SFlex>
+            </SFlex>
+          }
+        />
+      </Box>
+
     </>
   );
 
+  const tableChrome = isSelect ? tableControls : (
+    <Box sx={{ pt: 8 }}>
+    <RiskEditorSection
+      title="Perigo ou Fator de Risco Ocupacional (P/FRO)"
+      description="Pesquisa, inclusão de riscos e opções de visualização"
+    >
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {tableControls}
+      </Box>
+    </RiskEditorSection>
+    </Box>
+  );
+
   const tableHeader = (
-    <STableHeader sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
+    <STableHeader sx={{
+      mt: 8, mb: companyFlowSticky ? 0 : 4, pb: 2,
+      borderBottom: companyFlowSticky ? 0 : '2px solid', borderColor: 'text.primary',
+      '&& > div, && .MuiTypography-root, && .table-row-text': {
+        color: 'text.primary', fontWeight: 700,
+      },
+    }}>
       {selectedData && <STableHRow key="check-col" />}
       {visibleColumns.map((col) => (
         <TableSortColumnHeader<RiskIdentifiedListSortBy>
@@ -579,6 +604,14 @@ export const RiskCompanyTable: FC<
                 borderColor: 'divider',
                 boxShadow: 'none',
                 px: 5,
+                backgroundColor: 'transparent',
+                '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                transition: 'border-color 150ms ease',
+                '&:hover': {
+                  backgroundColor: 'transparent',
+                  borderColor: 'primary.border',
+                  '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                },
               }}
             >
               {selectedData && (
@@ -760,6 +793,9 @@ export const RiskCompanyTable: FC<
   if (companyFlowSticky) {
     return (
       <CompanyFlowTableSection
+        shieldRows
+        dividerWidth={2}
+        dividerColor="text.primary"
         chrome={tableChrome}
         columns={tableColumns}
         loading={loadRisks}

@@ -121,7 +121,7 @@ export function SimilarityRiskOriginBadge({
         }}
       >
         <Stack spacing={0.15} sx={{ minWidth: 0, maxWidth: compact ? 280 : 360 }}>
-          <Typography
+          <Typography color="text.primary"
             component="span"
             variant="caption"
             sx={{
@@ -135,7 +135,7 @@ export function SimilarityRiskOriginBadge({
           >
             {displayName}
           </Typography>
-          <Typography
+          <Typography color="text.primary"
             component="span"
             variant="caption"
             sx={{
@@ -151,7 +151,7 @@ export function SimilarityRiskOriginBadge({
             {meta.marker} {meta.label}
           </Typography>
           {ancestorHint ? (
-            <Typography
+            <Typography color="text.primary"
               component="span"
               variant="caption"
               sx={{

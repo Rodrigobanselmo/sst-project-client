@@ -34,16 +34,16 @@ export function SamplingActivities({
             '& .MuiTypography-root': { color: 'inherit' },
           }}
         >
-          <Typography variant="body2" fontWeight={700}>
+          <Typography color="text.primary" variant="body2" fontWeight={700}>
             Atividades atuais vinculadas ao produto e ao GSE
           </Typography>
           {unique.length ? (
             unique.map((a) => (
               <Stack key={a.id} spacing={2}>
-                <Typography variant="body2" fontWeight={600}>
+                <Typography color="text.primary" variant="body2" fontWeight={600}>
                   {a.name} · {a.product}
                 </Typography>
-                <Typography variant="body2">
+                <Typography color="text.primary" variant="body2">
                   Duração:{' '}
                   {a.durationMinutes == null
                     ? 'não informada'
@@ -52,11 +52,11 @@ export function SamplingActivities({
                   {a.frequencyPeriod ?? ''}
                 </Typography>
                 {a.peakContactMoment && (
-                  <Typography variant="body2">
+                  <Typography color="text.primary" variant="body2">
                     Contato/pico: {a.peakContactMoment}
                   </Typography>
                 )}
-                <Typography variant="body2">
+                <Typography color="text.primary" variant="body2">
                   Levantamento:{' '}
                   {{
                     LEVANTAMENTO_CONCLUIDO: 'Concluído',
@@ -66,7 +66,7 @@ export function SamplingActivities({
               </Stack>
             ))
           ) : (
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">
               Nenhuma atividade encontrada com vínculo explícito entre este
               agente, o produto e este GSE. Isso não comprova ausência de
               exposição ou de pico.
@@ -75,7 +75,7 @@ export function SamplingActivities({
         </Stack>
       }
     >
-      <Typography
+      <Typography color="text.primary"
         component="span"
         tabIndex={0}
         variant="body2"

@@ -459,7 +459,23 @@ export function ChemicalProductsTable({
       isLoading={isLoading}
       table={tableRows}
       data={products}
-      renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+      renderHeader={(headers) => (
+        <STableHeader
+          sx={{
+            mt: 8,
+            mb: 4,
+            pb: 2,
+            borderBottom: '2px solid',
+            borderBottomColor: 'text.primary',
+            '&& > div, && .MuiTypography-root, && .table-row-text': {
+              color: 'text.primary',
+              fontWeight: 700,
+            },
+          }}
+        >
+          {headers}
+        </STableHeader>
+      )}
       renderBody={({ data, rows }) => (
         <STableBody
           rows={data}
@@ -469,14 +485,17 @@ export function ChemicalProductsTable({
               key={row.id}
               minHeight={52}
               sx={{
-                borderRadius: '28px',
+                borderRadius: '999px',
                 border: '1px solid',
                 borderColor: 'divider',
                 boxShadow: 'none',
+                backgroundColor: 'transparent',
+                '&& .table-row-text': { color: 'text.secondary' },
                 px: 5,
                 '& button': { borderRadius: '999px', textTransform: 'none' },
                 '&:hover': {
-                  backgroundColor: 'background.box',
+                  backgroundColor: 'transparent',
+                  borderColor: 'primary.border',
                 },
               }}
             >

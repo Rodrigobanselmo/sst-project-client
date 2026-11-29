@@ -110,7 +110,7 @@ export const CharacterizationEnvironmentsTabContent = ({
           flex: 1,
           minHeight: 280,
           width: '100%',
-          bgcolor: 'background.paper',
+          bgcolor: 'transparent',
         }}
       >
         <CharacterizationEditView

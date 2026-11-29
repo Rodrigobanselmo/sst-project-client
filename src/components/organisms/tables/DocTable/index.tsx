@@ -1,6 +1,6 @@
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 
-import LibraryAddCheckIcon from '@mui/icons-material/LibraryAddCheck';
 import ReplayOutlined from '@mui/icons-material/ReplayOutlined';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import { Box, BoxProps, FormControl, MenuItem, Select } from '@mui/material';
@@ -26,7 +26,6 @@ import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import { STableButton } from 'components/atoms/STable/components/STableButton';
 import STablePagination from 'components/atoms/STable/components/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
-import STableTitle from 'components/atoms/STable/components/STableTitle';
 import { STagButton } from 'components/atoms/STagButton';
 import SText from 'components/atoms/SText';
 import { CompanyFlowTableSection } from 'components/organisms/main/CompanyFlow/CompanyFlowTableSection';
@@ -733,10 +732,11 @@ export const DocTable: FC<
 
     switch (col.id) {
       case 'name':
-        return <TextIconRow key="name" text={row.name || '--'} />;
+        return <TextIconRow key="name" color="text.primary" text={row.name || '--'} />;
       case 'description':
         return (
           <TextIconRow
+            color="text.secondary"
             key="description"
             text={row.description || '--'}
             lineNumber={1}
@@ -745,6 +745,7 @@ export const DocTable: FC<
       case 'workspace':
         return (
           <TextIconRow
+            color="text.secondary"
             key="workspace"
             text={row.workspaceName || '--'}
             lineNumber={1}
@@ -755,6 +756,7 @@ export const DocTable: FC<
       case 'family':
         return (
           <TextIconRow
+            color="text.secondary"
             key="family"
             text={getDocumentVersionFamilyLabel(row.version)}
             justifyContent="center"
@@ -773,6 +775,7 @@ export const DocTable: FC<
       case 'version':
         return (
           <TextIconRow
+            color="text.secondary"
             key="version"
             text={formatRevisionDisplayLabel(row.version)}
             justifyContent="center"
@@ -781,6 +784,7 @@ export const DocTable: FC<
       case 'created':
         return (
           <TextIconRow
+            color="text.secondary"
             key="created"
             text={dayjs(row.created_at).format('DD/MM/YYYY')}
             justifyContent="center"
@@ -929,15 +933,7 @@ export const DocTable: FC<
   };
 
   const tableChrome = (
-    <>
-      {!hideTitle && (
-        <STableTitle mr={5} icon={LibraryAddCheckIcon}>
-          Versões{' '}
-          <SText component="span" fontSize={14} fontWeight="600">
-            ({documentMap[type]?.title})
-          </SText>
-        </STableTitle>
-      )}
+    <RiskEditorSection title={hideTitle ? 'Versões' : `Versões (${documentMap[type]?.title || type})`}>
       <Box
         sx={{
           '&&&& button': {
@@ -1048,11 +1044,17 @@ export const DocTable: FC<
           }
         />
       </Box>
-    </>
+    </RiskEditorSection>
   );
 
   const tableHeader = (
-    <STableHeader sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
+    <STableHeader sx={{
+      mt: 8, mb: 0, pb: 2,
+      borderBottom: companyFlowSticky ? 0 : '1px solid', borderColor: 'divider',
+      '&& > div, && .MuiTypography-root, && .table-row-text': {
+        color: 'text.primary', fontWeight: 700,
+      },
+    }}>
       {visibleColumns.map((col) =>
         col.id === 'actions' ? (
           <STableHRow key={col.id} justifyContent={col.justifyContent}>
@@ -1092,9 +1094,18 @@ export const DocTable: FC<
               boxShadow: 'none',
               minHeight: 48,
               px: 5,
+              backgroundColor: 'transparent',
+              '& .table-row-checkbox': { backgroundColor: 'transparent' },
+              transition: 'border-color 150ms ease',
+              '&:hover': {
+                backgroundColor: 'transparent',
+                borderColor: 'primary.border',
+                '& .table-row-checkbox': { backgroundColor: 'transparent' },
+              },
+              '&:focus-within': { borderColor: 'primary.border' },
               ...(isOfficialRow && {
                 borderLeft: `3px solid ${alpha(theme.palette.primary.main, 0.35)}`,
-                backgroundColor: alpha(theme.palette.primary.main, 0.035),
+
               }),
             })}
           >
@@ -1121,6 +1132,7 @@ export const DocTable: FC<
 
   const tableContent = companyFlowSticky ? (
     <CompanyFlowTableSection
+      shieldRows
       chrome={tableChrome}
       columns={gridTemplate}
       loading={isLoading}

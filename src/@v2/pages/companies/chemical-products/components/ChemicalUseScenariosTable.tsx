@@ -296,7 +296,23 @@ export function ChemicalUseScenariosTable({
       isLoading={isLoading}
       table={tableRows}
       data={rows}
-      renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+      renderHeader={(headers) => (
+        <STableHeader
+          sx={{
+            mt: 8,
+            mb: 4,
+            pb: 2,
+            borderBottom: '2px solid',
+            borderBottomColor: 'text.primary',
+            '&& > div, && .MuiTypography-root, && .table-row-text': {
+              color: 'text.primary',
+              fontWeight: 700,
+            },
+          }}
+        >
+          {headers}
+        </STableHeader>
+      )}
       renderBody={({ data, rows: renderers }) => (
         <STableBody
           rows={data}
@@ -306,8 +322,17 @@ export function ChemicalUseScenariosTable({
               key={row.id}
               minHeight={52}
               sx={{
+                borderRadius: '999px',
+                border: '1px solid',
+                borderColor: 'divider',
+                backgroundColor: 'transparent',
+                boxShadow: 'none',
+                px: 5,
+                '&& .table-row-text': { color: 'text.secondary' },
+                '& button': { borderRadius: '999px', textTransform: 'none' },
                 '&:hover': {
-                  backgroundColor: 'background.box',
+                  backgroundColor: 'transparent',
+                  borderColor: 'primary.border',
                 },
               }}
             >

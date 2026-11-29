@@ -1,3 +1,4 @@
+import * as resultDialogStyles from './risk-factor-ai-result-dialog.styles';
 import assert from 'node:assert/strict';
 import {
   PROBABILITY_AI_GUIDANCE,
@@ -180,6 +181,9 @@ function loadComponent(file: string, dependencies: Record<string, any>) {
     Error,
     require: (name: string) => {
       if (name === 'react') return react;
+      if (name === './risk-factor-ai-result-dialog.styles') return resultDialogStyles;
+      if (name === './AssistantCatalogueDialog') return { AssistantCatalogueDialog: 'AssistantCatalogueDialog' };
+      if (name === './resolve-assistant-catalogue') return { resolveAssistantCatalogue: async () => ({ id: 'catalogue-selected' }) };
       if (name === 'configs/theme/risk-editor-action') return { riskEditorActionSx: {} };
       if (name in dependencies) return dependencies[name];
       if (name === '@mui/material')
@@ -543,6 +547,7 @@ async function main() {
       ),
       false,
     );
+    assert.equal(tree.props.value.openGeneral, undefined);
     tree.type.context.value = tree.props.value;
     const boundary = new HookHarness().render(() =>
       module.RiskFactorAiOccurrenceBoundary({ riskData: row, children: 'row' }),
@@ -1428,7 +1433,9 @@ async function main() {
     timeline.push('write');
     patches.push(payload);
     metadata.push(context);
-    if (payload.admsAddOnly)
+    if (payload.adms) saved = { ...row, adms: [{ id: 'catalogue-selected', medName: control.value }] };
+    else if (payload.recs) saved = { ...row, recs: [{ id: 'catalogue-selected', recName: suggestion.value }] };
+    else if (payload.admsAddOnly)
       saved = { ...row, adms: [{ medName: control.value }] };
     else if (payload.recAddOnly)
       saved = { ...row, recs: [{ recName: suggestion.value }] };
@@ -1455,7 +1462,8 @@ async function main() {
     riskData: row,
     handleSelect: write,
   });
-  assert.ok(patches.at(-1).recAddOnly);
+  assert.deepEqual(patches.at(-1).recs, ['catalogue-selected']);
+  assert.equal(patches.at(-1).recAddOnly, undefined);
   await byRiskActions.accept({
     suggestion: {
       ...suggestion,
@@ -1499,9 +1507,8 @@ async function main() {
       children: 'grid',
     }),
   );
-  assert.ok(
-    nodes(legacy).some((node) => node.props?.text === 'Análise geral com IA'),
-  );
+  assert.equal(typeof legacy.props.value.openGeneral, 'function');
+  assert.equal(nodes(legacy).some((node) => node.props?.text === 'Análise geral com IA'), false);
   assert.ok(
     nodes(legacy).some((node) => node.type === 'RiskFactorAiNewRiskCandidates'),
   );

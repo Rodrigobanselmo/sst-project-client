@@ -80,6 +80,10 @@ const STablePagination: FC<{ children?: any } & STablePaginationProps> = ({
           </Typography>
           <FormControl size="small" variant="outlined" sx={{ minWidth: 72 }}>
             <Select
+              sx={{
+                borderRadius: '999px',
+                '& .MuiOutlinedInput-notchedOutline': { borderRadius: '999px' },
+              }}
               value={registersPerPage}
               onChange={(e: SelectChangeEvent<number>) => {
                 onRegistersPerPageChange(Number(e.target.value));

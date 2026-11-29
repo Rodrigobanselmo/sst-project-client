@@ -1,3 +1,8 @@
+import { assistantPageSx } from './assistant-presentation.styles';
+import { assistantDialogSx } from './assistant-presentation.styles';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import {
   Alert,
   Box,
@@ -23,7 +28,7 @@ import {
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
 import { SText } from '@v2/components/atoms/SText/SText';
-import { SAccordion } from '@v2/components/organisms/SAccordion/SAccordion';
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { useQueryParamsState } from '@v2/hooks/useQueryParamsState';
 import { useFetchBrowseAllWorkspaces } from '@v2/services/enterprise/workspace/browse-all-workspaces/hooks/useFetchBrowseAllWorkspaces';
 import { useFetchExposureGroupDiagnosis } from '@v2/services/security/exposure-group-assistant/hooks/useFetchExposureGroupDiagnosis';
@@ -468,7 +473,7 @@ export function ExposureGroupAssistantPageContent({
   };
 
   return (
-    <Box>
+    <Box sx={assistantPageSx}>
       <CharacterizationSummarySection />
       <CompanyFlowStickySubheader>
         <STabs
@@ -534,8 +539,8 @@ export function ExposureGroupAssistantPageContent({
         role="tabpanel"
         id={`exposure-group-assistant-panel-${mainView}`}
         aria-labelledby={`exposure-group-assistant-tab-${mainView}`}
-        spacing={2.5}
-        sx={{ px: { xs: 1, md: 0 }, pb: 4 }}
+        spacing={6}
+        sx={{ px: { xs: 1, md: 0 }, pb: 4, pt: 6 }}
       >
         {mainView === 'INVENTORY_IMPORT' ? (
           !workspaceId ? (
@@ -567,31 +572,13 @@ export function ExposureGroupAssistantPageContent({
 
         {mainView === 'DIAGNOSIS' ? (
         <>
-        <SAccordion
+        <RiskEditorSection
           title="Assistente de Grupos Similares de Exposição"
-          subtitle="Parecer estrutural para apoiar a formação e revisão dos Grupos Similares de Exposição."
-          fontWeight="600"
+          description={data
+            ? `${data.workspace.name} · Maturidade: ${maturityLabel(data.maturity)} · ${data.metrics.existingExposureGroups} agrupamentos`
+            : 'Parecer estrutural para apoiar a formação e revisão dos Grupos Similares de Exposição.'}
           expanded={summaryExpanded}
-          onChange={(_event, nextExpanded) => setSummaryExpanded(nextExpanded)}
-          accordionProps={{
-            disableGutters: true,
-            elevation: 0,
-            sx: {
-              bgcolor: 'transparent',
-              boxShadow: 'none',
-              '&::before': { display: 'none' },
-              '& .MuiAccordionSummary-root': {
-                px: 0,
-                minHeight: 0,
-                '& .MuiAccordionSummary-content': {
-                  my: 0.5,
-                },
-              },
-              '& .MuiAccordionDetails-root': {
-                px: 0,
-              },
-            },
-          }}
+          onExpandedChange={setSummaryExpanded}
         >
           <Stack spacing={2.5}>
             {!workspaceId ? (
@@ -682,20 +669,17 @@ export function ExposureGroupAssistantPageContent({
                   />
                 </Stack>
 
-                <Box>
-                  <Typography variant="subtitle2" gutterBottom>
-                    Princípios desta análise
-                  </Typography>
+                <RiskEditorSection title="Princípios desta análise" defaultExpanded>
                   {narrative.principles.map((p) => (
                     <Typography key={p} variant="body2" color="text.secondary">
                       • {p}
                     </Typography>
                   ))}
-                </Box>
+                </RiskEditorSection>
               </>
             ) : null}
           </Stack>
-        </SAccordion>
+        </RiskEditorSection>
 
         {data && narrative ? (
           <>
@@ -744,7 +728,7 @@ export function ExposureGroupAssistantPageContent({
             ) : null}
 
             <Box>
-              <Typography variant="h6" gutterBottom>
+              <Typography color="text.primary" variant="h6" gutterBottom>
                 Conclusões por dimensão
               </Typography>
               <SText fontSize={13} color="text.secondary" sx={{ mb: 1.5 }}>
@@ -765,8 +749,8 @@ export function ExposureGroupAssistantPageContent({
                     gap: 1.5,
                     gridTemplateColumns: {
                       xs: '1fr',
-                      md: '1fr 1fr',
-                      lg: '1fr 1fr 1fr',
+                      md: '1fr',
+                      lg: '1fr',
                     },
                   }}
                 >
@@ -776,35 +760,19 @@ export function ExposureGroupAssistantPageContent({
                         ? card.pendingCount ?? card.recommendationCount
                         : card.informationalCount ?? 0;
                     return (
-                      <Card
+                      <RiskEditorSection
                         key={card.category}
-                        variant="outlined"
-                        sx={{
-                          borderColor:
-                            filters.category === card.category
-                              ? 'primary.main'
-                              : undefined,
-                        }}
+                        title={card.title}
+                        description={`${STANCE_LABEL_PT[card.stance]} · ${count} ${operationalView === 'PENDING' ? 'pendência(s)' : 'informativo(s)'}`}
                       >
-                        <CardActionArea
-                          onClick={() =>
-                            setFilters((f) => ({
-                              ...f,
-                              category:
-                                f.category === card.category
-                                  ? 'ALL'
-                                  : card.category,
-                            }))
-                          }
-                        >
-                          <CardContent>
+
                             <Stack
                               direction="row"
                               justifyContent="space-between"
                               alignItems="flex-start"
                               spacing={1}
                             >
-                              <Typography variant="subtitle1">
+                              <Typography color="text.primary" variant="subtitle1">
                                 {card.title}
                               </Typography>
                               <Chip
@@ -812,7 +780,7 @@ export function ExposureGroupAssistantPageContent({
                                 label={STANCE_LABEL_PT[card.stance]}
                               />
                             </Stack>
-                            <Typography variant="body2" sx={{ mt: 1.25 }}>
+                            <Typography color="text.primary" variant="body2" sx={{ mt: 1.25 }}>
                               {card.conclusion}
                             </Typography>
                             <Typography
@@ -834,9 +802,18 @@ export function ExposureGroupAssistantPageContent({
                                 ? ` · prioridade máx.: ${ATTENTION_LEVEL_LABEL_PT[card.highestAttentionLevel]}`
                                 : ''}
                             </Typography>
-                          </CardContent>
-                        </CardActionArea>
-                      </Card>
+                            <Button
+                              size="small"
+                              variant={filters.category === card.category ? 'contained' : 'outlined'}
+                              sx={{ mt: 4 }}
+                              onClick={() => setFilters((f) => ({
+                                ...f,
+                                category: f.category === card.category ? 'ALL' : card.category,
+                              }))}
+                            >
+                              {filters.category === card.category ? 'Remover filtro desta dimensão' : 'Filtrar esta dimensão'}
+                            </Button>
+                      </RiskEditorSection>
                     );
                   })}
                 </Box>
@@ -844,7 +821,7 @@ export function ExposureGroupAssistantPageContent({
             </Box>
 
             <Box>
-              <Typography variant="h6" gutterBottom>
+              <Typography color="text.primary" variant="h6" gutterBottom>
                 {operationalView === 'PENDING'
                   ? 'Pendências para revisão'
                   : 'Considerações e informativos'}
@@ -939,7 +916,7 @@ export function ExposureGroupAssistantPageContent({
                 />
                 <FormControlLabel
                   control={
-                    <Checkbox
+                    <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                       checked={filters.existingGseOnly}
                       onChange={(e) =>
                         setFilters((f) => ({
@@ -981,7 +958,7 @@ export function ExposureGroupAssistantPageContent({
               ) : (
                 <Stack spacing={1}>
                   {filteredRecommendations.slice(0, 80).map((rec) => (
-                    <Card key={rec.id} variant="outlined">
+                    <Card key={rec.id} variant="outlined" sx={{ borderRadius: '32px' }}>
                       <CardActionArea onClick={() => setSelected(rec)}>
                         <CardContent sx={{ py: 1.5 }}>
                           <Stack
@@ -990,7 +967,7 @@ export function ExposureGroupAssistantPageContent({
                             spacing={1}
                           >
                             <Box>
-                              <Typography variant="subtitle2">
+                              <Typography color="text.primary" variant="subtitle2">
                                 {rec.title}
                               </Typography>
                               <Typography variant="body2" color="text.secondary">
@@ -1137,7 +1114,7 @@ export function ExposureGroupAssistantPageContent({
         }}
       />
 
-      <Dialog
+      <Dialog sx={assistantDialogSx}
         open={!!justifyTarget}
         onClose={() => !busyReview && setJustifyTarget(null)}
         maxWidth="sm"
@@ -1147,7 +1124,7 @@ export function ExposureGroupAssistantPageContent({
         <DialogContent dividers>
           {justifyTarget ? (
             <Stack spacing={1.5}>
-              <Typography fontWeight={700}>
+              <Typography color="text.primary" fontWeight={700}>
                 {justifyTarget.primaryEntityName || justifyTarget.listSummary}
               </Typography>
               <Typography variant="body2" color="text.secondary">
@@ -1183,7 +1160,7 @@ export function ExposureGroupAssistantPageContent({
         </DialogActions>
       </Dialog>
 
-      <Dialog
+      <Dialog sx={assistantDialogSx}
         open={bulkOpen}
         onClose={() => {
           if (busyReview) return;
@@ -1205,14 +1182,14 @@ export function ExposureGroupAssistantPageContent({
             ) : null}
             {bulkPreview ? (
               <>
-                <Typography>
+                <Typography color="text.primary">
                   Encontrados: <strong>{bulkPreview.foundCount}</strong>
                 </Typography>
-                <Typography>
+                <Typography color="text.primary">
                   Elegíveis para análise:{' '}
                   <strong>{bulkPreview.eligibleCount}</strong>
                 </Typography>
-                <Typography>
+                <Typography color="text.primary">
                   Não elegíveis: <strong>{bulkPreview.ignoredCount}</strong>
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -1225,7 +1202,7 @@ export function ExposureGroupAssistantPageContent({
                 {bulkPreview.ineligibilitySummary?.length ? (
                   <Alert severity="info">
                     {bulkPreview.ineligibilitySummary.map((g) => (
-                      <Typography key={g.code} variant="body2" component="div">
+                      <Typography color="text.primary" key={g.code} variant="body2" component="div">
                         {g.message}
                       </Typography>
                     ))}

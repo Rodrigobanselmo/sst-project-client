@@ -1,3 +1,4 @@
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import {
   riskEditorActionSx,
   riskEditorSearchSx,
@@ -449,85 +450,106 @@ export const CharacterizationTable = ({
 
   const tableChrome = (
     <>
-      <STableSearch
-        inputProps={{ subVariant: 'standard', sx: riskEditorSearchSx }}
-        search={queryParams.search}
-        onSearch={(search) => onFilterData({ search, page: 1 })}
-      >
-        <STableSearchContent>
-          {hasWorkspaceSelected && (
-            <>
-              <STableAddButton
-                polished
-                identityFill
-                onClick={handleCharacterizationAdd}
-              />
-              <STableButton
-                onClick={handleCharacterizationCopy}
-                text="Importar caracterização"
-                tooltip="Importe uma caracterização existente, trazendo seus dados, fotos e riscos para este estabelecimento."
-                icon={<ContentCopyOutlinedIcon sx={{ fontSize: 16 }} />}
-                {...tableOperationalButtonProps}
-                buttonProps={{ sx: riskEditorActionSx }}
-              />
-            </>
-          )}
-          <STableColumnsButton
-            showLabel
-            hiddenColumns={hiddenColumns}
-            setHiddenColumns={setHiddenColumns}
-            columns={characterizationColumns}
-            tableButtonProps={tableUtilityPillButtonProps}
-          />
-          <STableFilterButton tableButtonProps={tableUtilityPillButtonProps}>
-            <CharacterizationTableFilter
-              onFilterData={onFilterData}
-              selectedStages={selectedStages}
-              stages={stages}
+      <RiskEditorSection title="Elementos Caracterizados">
+        <Box sx={{ '& > div:first-of-type': { flexWrap: 'wrap', gap: 4 }, '& > div:first-of-type > div:last-child': { flexWrap: 'wrap', gap: 4, ml: 0 } }}>
+        <STableSearch
+          autoFocus={false}
+          mb={0}
+          inputProps={{ subVariant: 'standard', sx: { ...riskEditorSearchSx, width: { xs: '100%', sm: 280 }, maxWidth: '100%', flexShrink: 1 } }}
+          search={queryParams.search}
+          onSearch={(search) => onFilterData({ search, page: 1 })}
+        >
+          <STableSearchContent>
+            {hasWorkspaceSelected && (
+              <>
+                <STableAddButton
+                  polished
+                  identityFill
+                  onClick={handleCharacterizationAdd}
+                />
+                <STableButton
+                  onClick={handleCharacterizationCopy}
+                  text="Importar caracterização"
+                  tooltip="Importe uma caracterização existente, trazendo seus dados, fotos e riscos para este estabelecimento."
+                  icon={<ContentCopyOutlinedIcon sx={{ fontSize: 16 }} />}
+                  {...tableOperationalButtonProps}
+                  buttonProps={{ sx: riskEditorActionSx }}
+                />
+              </>
+            )}
+            <STableColumnsButton
+              showLabel
+              hiddenColumns={hiddenColumns}
+              setHiddenColumns={setHiddenColumns}
+              columns={characterizationColumns}
+              tableButtonProps={tableUtilityPillButtonProps}
             />
-          </STableFilterButton>
-          {hasWorkspaceSelected && (
-            <SSwitch
-              label="Exibir inativos"
-              value={queryParams.includeInactive === true}
-              fontSize="13px"
-              formControlProps={{ sx: { mx: 1, ml: 2, whiteSpace: 'nowrap' } }}
-              onChange={(e) =>
-                onFilterData({
-                  includeInactive: e.target.checked,
-                  page: 1,
-                })
-              }
-            />
-          )}
-          {hasWorkspaceSelected && (
-            <>
-              <STableButtonDivider />
-              <STableExportButton
-                onClick={handleCharacterizationExport}
-                tableButtonProps={tableUtilityPillButtonProps}
+            <STableFilterButton tableButtonProps={tableUtilityPillButtonProps}>
+              <CharacterizationTableFilter
+                onFilterData={onFilterData}
+                selectedStages={selectedStages}
+                stages={stages}
               />
-            </>
-          )}
-        </STableSearchContent>
-      </STableSearch>
-      {!hasWorkspaceSelected && (
-        <Box mb={2} mt={1} color="text.secondary" fontSize={13}>
-          Selecione um estabelecimento no header para carregar os elementos
-          caracterizados.
+            </STableFilterButton>
+            {hasWorkspaceSelected && (
+              <SSwitch
+                label="Exibir inativos"
+                color="text.primary"
+                switchProps={{
+                  sx: {
+                    mr: 2,
+                    '& .MuiSwitch-track': {
+                      border: '1px solid',
+                      borderColor: (theme) => theme.palette.mode === 'dark' ? 'primary.main' : 'text.primary',
+                    },
+                    '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                      borderColor: 'primary.main',
+                    },
+                  },
+                }}
+                value={queryParams.includeInactive === true}
+                fontSize="13px"
+                formControlProps={{ sx: { mx: 1, ml: 2, whiteSpace: 'nowrap' } }}
+                onChange={(e) =>
+                  onFilterData({
+                    includeInactive: e.target.checked,
+                    page: 1,
+                  })
+                }
+              />
+            )}
+            {hasWorkspaceSelected && (
+              <>
+                <STableButtonDivider />
+                <STableExportButton
+                  onClick={handleCharacterizationExport}
+                  tableButtonProps={tableUtilityPillButtonProps}
+                />
+              </>
+            )}
+          </STableSearchContent>
+        </STableSearch>
         </Box>
-      )}
+        {!hasWorkspaceSelected && (
+          <Box mb={2} mt={1} color="text.secondary" fontSize={13}>
+            Selecione um estabelecimento no header para carregar os elementos
+            caracterizados.
+          </Box>
+        )}
+        <STableInfoSection>
+          <STableFilterChipList onClean={onCleanData}>
+            {[...orderChipList, ...paramsChipList]?.map((chip) => (
+              <STableFilterChip
+                key={1}
+                leftLabel={chip.leftLabel}
+                label={chip.label}
+                onDelete={chip.onDelete}
+              />
+            ))}
+          </STableFilterChipList>
+        </STableInfoSection>
+      </RiskEditorSection>
       <STableInfoSection>
-        <STableFilterChipList onClean={onCleanData}>
-          {[...orderChipList, ...paramsChipList]?.map((chip) => (
-            <STableFilterChip
-              key={1}
-              leftLabel={chip.leftLabel}
-              label={chip.label}
-              onDelete={chip.onDelete}
-            />
-          ))}
-        </STableFilterChipList>
         <CharacterizationTableSelection
           onEditMany={handleCharacterizationEditMany}
           onDeleteMany={handleCharacterizationDeleteMany}
@@ -740,6 +762,9 @@ export const CharacterizationTable = ({
       <>
         <CompanyFlowV2StickySection
           belowModuleTabs={companyFlowBelowTabs}
+          shieldRows
+          dividerWidth={2}
+          dividerColor="text.primary"
           chrome={tableChrome}
           tableHeader={
             hasWorkspaceSelected ? (

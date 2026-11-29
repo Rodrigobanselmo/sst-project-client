@@ -1,3 +1,4 @@
+import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
 import { useAuthShow } from 'components/molecules/SAuthShow';
 import { PermissionEnum } from 'project/enum/permission.enum';
 import { api } from 'core/services/apiClient';
@@ -316,7 +317,7 @@ export const ModalCharacterizationContent = (
         gap={8}
         direction="column"
         mt={embedded ? 0 : 8}
-        sx={{ overflow: 'visible', pt: 1 }}
+        sx={{ ...hierarchyEditorFieldsSx, '& .MuiButton-root': { borderRadius: '999px' }, overflow: 'visible', pt: 1 }}
       >
         {/*
           Labels flutuantes (labelPosition=center) sobem ~16–20px acima do campo.
@@ -506,6 +507,7 @@ export const ModalCharacterizationContent = (
             }}
           >
             <STagButton
+              sx={{ borderRadius: '999px' }}
               tooltipTitle={
                 'Permite adicionar para um mesmo ambiente / atividade riscos especificos para cada cargo. (ex: um perfil com risco de ruído e probabilidade 5 e outro com risco de ruído e probabilidade 3)'
               }
@@ -523,6 +525,7 @@ export const ModalCharacterizationContent = (
             {profiles?.map((profile) => {
               return (
                 <STagButton
+              sx={{ borderRadius: '999px' }}
                   key={profile.id}
                   text={`${profile.profileName}`}
                   large
@@ -543,6 +546,7 @@ export const ModalCharacterizationContent = (
               notPrincipalProfile &&
               !characterizationData.id && (
                 <STagButton
+              sx={{ borderRadius: '999px' }}
                   active={true}
                   text={`${'Novo'} Perfil`}
                   large
@@ -551,6 +555,7 @@ export const ModalCharacterizationContent = (
                 />
               )}
             <STagButton
+              sx={{ borderRadius: '999px' }}
               tooltipTitle={'Adicionar perfil'}
               large
               icon={SAddIcon}

@@ -1,10 +1,9 @@
 import { Box, BoxProps } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
-import SText from 'components/atoms/SText';
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { SCompanyPermissions } from 'components/molecules/SCompanyPermissions/SCompanyPermissions';
 import { CompanyWorkspaceActionButton } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceActionButton';
 import {
-  companyFlowCompactPanelSx,
   COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP,
 } from 'components/organisms/main/CompanyFlow/company-flow-compact-shortcuts.styles';
 import { WorkspaceTable } from 'components/organisms/tables/WorkspaceTable';
@@ -29,15 +28,8 @@ export const CompanyStage = ({ companyStepMemo, ...props }: ICompanyStage) => {
           : []),
       ]}
     >
-      <Box sx={{ ...companyFlowCompactPanelSx, mt: 0, mb: 1.25 }}>
-        <SText
-          fontSize={11}
-          fontWeight={600}
-          color="text.secondary"
-          lineHeight={1.2}
-        >
-          Gestão da Empresa
-        </SText>
+      <Box sx={{ mt: 8, mb: 6 }}>
+        <RiskEditorSection title="Gestão da Empresa">
         <SFlex
           mt={0.75}
           gap={COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP}
@@ -50,15 +42,13 @@ export const CompanyStage = ({ companyStepMemo, ...props }: ICompanyStage) => {
             />
           ))}
         </SFlex>
+        </RiskEditorSection>
       </Box>
 
       {isMaster && (
-        <>
-          <SText mt={2} fontSize={11} fontWeight={600} color="text.secondary">
-            Permissões de uso
-          </SText>
+        <RiskEditorSection title="Permissões de uso">
           <SCompanyPermissions mt={1} ml={0} mb={1} />
-        </>
+        </RiskEditorSection>
       )}
 
       <WorkspaceTable hideModal />

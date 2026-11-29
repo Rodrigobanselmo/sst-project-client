@@ -1,3 +1,4 @@
+import { assistantDialogSx } from './assistant-presentation.styles';
 import {
   Alert,
   Box,
@@ -131,7 +132,7 @@ export function DevelopedRoleDeletionAnalysisDialog({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+    <Dialog sx={assistantDialogSx} open={open} onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle>
         {step === 'success'
           ? 'Exclusão concluída'
@@ -188,10 +189,10 @@ export function DevelopedRoleDeletionAnalysisDialog({
             </Alert>
             {detachPlan?.employees?.length ? (
               <Box>
-                <Typography variant="subtitle2" gutterBottom>
+                <Typography color="text.primary" variant="subtitle2" gutterBottom>
                   Empregados a desvincular do cargo desenvolvido
                 </Typography>
-                <Typography variant="body2" component="div">
+                <Typography color="text.primary" variant="body2" component="div">
                   {detachPlan.employees.map((e) => (
                     <div key={e.employeeId}>
                       {e.employeeName} → cargo principal preservado:{' '}
@@ -216,7 +217,7 @@ export function DevelopedRoleDeletionAnalysisDialog({
                 : ''}
               Deseja excluir definitivamente o cargo desenvolvido “{developedName}”?
             </Alert>
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">
               Elementos caracterizáveis relacionados (se houver) não serão
               excluídos nesta operação.
             </Typography>
@@ -226,10 +227,10 @@ export function DevelopedRoleDeletionAnalysisDialog({
         {step === 'analysis' && data ? (
           <Stack spacing={2.5}>
             <Box>
-              <Typography variant="subtitle2" gutterBottom>
+              <Typography color="text.primary" variant="subtitle2" gutterBottom>
                 Identificação
               </Typography>
-              <Typography variant="body2" component="div">
+              <Typography color="text.primary" variant="body2" component="div">
                 <div>Cargo desenvolvido: {developedName}</div>
                 <div>
                   Cargo principal preservado:{' '}
@@ -248,10 +249,10 @@ export function DevelopedRoleDeletionAnalysisDialog({
             />
 
             <Box>
-              <Typography variant="subtitle2" gutterBottom>
+              <Typography color="text.primary" variant="subtitle2" gutterBottom>
                 Impacto
               </Typography>
-              <Typography variant="body2" component="div">
+              <Typography color="text.primary" variant="body2" component="div">
                 <div>
                   Empregados associados ao recurso auxiliar:{' '}
                   {data.currentEmployeeCount}
@@ -285,10 +286,10 @@ export function DevelopedRoleDeletionAnalysisDialog({
 
             {data.relatedElements.length > 0 ? (
               <Box>
-                <Typography variant="subtitle2" gutterBottom>
+                <Typography color="text.primary" variant="subtitle2" gutterBottom>
                   Elementos relacionados (não serão excluídos automaticamente)
                 </Typography>
-                <Typography variant="body2" component="div">
+                <Typography color="text.primary" variant="body2" component="div">
                   {data.relatedElements.map((el) => (
                     <div key={el.id}>
                       {el.name} · {el.status}

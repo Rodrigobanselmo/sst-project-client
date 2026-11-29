@@ -94,12 +94,12 @@ export function SamplingResourcesFields({
           Semi-auditada — atividades autodeclaradas pelo trabalhador
         </MenuItem>
       </TextField>
-      <Typography variant="body2">
+      <Typography color="text.primary" variant="body2">
         <strong>Auditada:</strong> o técnico de segurança do trabalho ou outro
         profissional da área acompanha um único trabalhador avaliado, observa
         suas atividades e registra os acontecimentos na folha de campo.
       </Typography>
-      <Typography variant="body2">
+      <Typography color="text.primary" variant="body2">
         <strong>Semi-auditada:</strong> o profissional instala os equipamentos
         em vários trabalhadores e cada trabalhador registra suas próprias
         atividades na folha de campo, por autodeclaração. A modalidade descreve
@@ -110,7 +110,7 @@ export function SamplingResourcesFields({
         {quantity('pumps', 'Bombas de amostragem disponíveis')}
         {quantity('calibrators', 'Calibradores de vazão disponíveis')}
       </Stack>
-      <Typography variant="body2">
+      <Typography color="text.primary" variant="body2">
         Informe os recursos disponíveis ao mesmo tempo para esta campanha. Na
         modalidade auditada, cada profissional acompanha um trabalhador por vez.
         Calibradores compartilhados exigem organizar os horários de preparação e
@@ -153,7 +153,7 @@ export function SamplingResourcesFields({
       </TextField>
       {v.hasFlowSplitters && (
         <>
-          <Typography fontWeight={600}>
+          <Typography color="text.primary" fontWeight={600}>
             Quantidade de divisores por configuração
           </Typography>
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={8}>
@@ -167,7 +167,7 @@ export function SamplingResourcesFields({
               'Quádruplos — baixa vazão (4 saídas)',
             )}
           </Stack>
-          <Typography variant="body2">
+          <Typography color="text.primary" variant="body2">
             Para o planejamento: baixa vazão até 500 mL/min (0,5 L/min) por
             saída; acima disso, somente divisores duplos declarados compatíveis
             com alta vazão. Informe quantidades de divisores, não de saídas.
@@ -180,7 +180,7 @@ export function SamplingResourcesFields({
             de cada ramal conforme o fabricante. Um divisor triplo de baixa
             vazão não atende um ramal acima de 0,5 L/min.
           </Alert>
-          <Typography variant="body2">
+          <Typography color="text.primary" variant="body2">
             <a
               href="https://www.skcltd.com/images/pdfs/38041.pdf"
               target="_blank"
@@ -208,24 +208,24 @@ export function SamplingResourcesSummary({
 }) {
   return (
     <Stack spacing={4}>
-      <Typography fontWeight={700}>
+      <Typography color="text.primary" fontWeight={700}>
         Acompanhamento e recursos salvos na etapa 3.3
       </Typography>
-      <Typography>
+      <Typography color="text.primary">
         {v.supervision === 'audited'
           ? 'Auditada — acompanhamento individual pelo profissional'
           : 'Semi-auditada — atividades autodeclaradas pelo trabalhador'}
       </Typography>
-      <Typography variant="body2">
+      <Typography color="text.primary" variant="body2">
         Profissionais: {v.professionals} · Bombas: {v.pumps} · Calibradores:{' '}
         {v.calibrators}
       </Typography>
-      <Typography variant="body2">
+      <Typography color="text.primary" variant="body2">
         {v.hasFlowSplitters
           ? `Divisores: ${v.dualLowFlow} duplos de baixa vazão; ${v.dualHighFlow} duplos de alta vazão; ${v.tripleLowFlow} triplos de baixa vazão; ${v.quadrupleLowFlow} quádruplos de baixa vazão.`
           : 'Sem divisores de fluxo previstos.'}
       </Typography>
-      <Typography variant="body2">
+      <Typography color="text.primary" variant="body2">
         Recursos para organizar as coletas; a compatibilidade de ramais e a
         capacidade simultânea dependem do conjunto bomba/divisor/amostradores.
       </Typography>

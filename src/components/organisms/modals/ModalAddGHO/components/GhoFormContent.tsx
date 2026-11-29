@@ -1,3 +1,4 @@
+import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import {
   riskEditorActionSx,
@@ -197,7 +198,7 @@ export const GhoFormContent = ({
         </>
       }
     >
-      <Box sx={{ px: isPage ? 0 : 2, pt: 6, pb: 4 }}>
+      <Box sx={{ ...hierarchyEditorFieldsSx, px: isPage ? 0 : 2, pt: 6, pb: 4 }}>
         <SFlex gap={8} direction="column">
           <InputForm
             setValue={setValue}
@@ -266,7 +267,7 @@ export const GhoFormContent = ({
         </SFlex>
       </Box>
 
-      <Box sx={{ px: isPage ? 0 : 2, pt: 6, pb: 4 }}>
+      <Box sx={{ ...hierarchyEditorFieldsSx, px: isPage ? 0 : 2, pt: 6, pb: 4 }}>
         <HierarchyHomoTable
           onAdd={onAddHierarchy}
           loading={loadingQuery || hierarchyQuery.isLoading}

@@ -318,7 +318,7 @@ export function CharacterizationContentEditor({
         sx={{
           border: '1px solid',
           borderColor: 'divider',
-          borderRadius: 1,
+          borderRadius: '24px',
           backgroundColor: 'background.paper',
           overflow: 'hidden',
         }}
@@ -326,8 +326,9 @@ export function CharacterizationContentEditor({
         <Box
           sx={{
             display: 'flex',
+            flexWrap: 'wrap',
             gap: 0.25,
-            px: 0.5,
+            px: 6,
             py: 0.25,
             borderBottom: '1px solid',
             borderColor: 'divider',

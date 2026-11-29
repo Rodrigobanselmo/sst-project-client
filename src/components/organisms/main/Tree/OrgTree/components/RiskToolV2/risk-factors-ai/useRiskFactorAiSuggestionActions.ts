@@ -1,3 +1,10 @@
+import React from 'react';
+import {
+  AssistantCatalogueDialog,
+  AssistantCatalogueChoice,
+  AssistantCatalogueReview,
+} from './AssistantCatalogueDialog';
+import { resolveAssistantCatalogue } from './resolve-assistant-catalogue';
 import type { RiskByOccurrenceAiAdapter } from './by-risk-occurrence/risk-by-occurrence-ai-adapter.types';
 import type { AiRiskOccurrenceIdentity } from './by-risk-occurrence/ai-risk-occurrence.identity';
 import { useCallback, useMemo, useRef, useState, useLayoutEffect } from 'react';
@@ -40,6 +47,7 @@ const belongsToEntity = (
   (!riskData.homogeneousGroupId || riskData.homogeneousGroupId === entityId);
 
 export type RiskFactorAiSuggestionActions = {
+  catalogueDialog?: React.ReactNode;
   applyingKey: string | null;
   resolvedKeys?: ReadonlySet<string>;
   pendingFor: (params: {
@@ -80,18 +88,49 @@ export function useRiskFactorAiSuggestionActions(params: {
     byRiskOccurrence,
   } = params;
   const { showConfirmation: showConfirmationModal } = useConfirmationModal();
+  const [catalogueChoice, setCatalogueChoice] =
+    useState<AssistantCatalogueChoice | null>(null);
+  const choiceCancel = useRef<(() => void) | null>(null);
+  const chooseCatalogue = useCallback(
+    (original: string, review: AssistantCatalogueReview) =>
+      new Promise<string | null>((resolve) => {
+        const choose = (id: string | null) => {
+          choiceCancel.current = null;
+          setCatalogueChoice(null);
+          resolve(id);
+        };
+        choiceCancel.current = () => choose(null);
+        setCatalogueChoice({ original, review, choose });
+      }),
+    [],
+  );
+  const scopeKey = JSON.stringify([
+    companyId,
+    apiWorkspaceId,
+    riskGroupId,
+    entityId,
+  ]);
+  const currentScope = useRef(scopeKey);
+  currentScope.current = scopeKey;
+  const live = useRef(true);
+  useLayoutEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
   const pendingConfirmation = useRef<{ cancel: () => void } | null>(null);
   useLayoutEffect(
     () => () => {
+      choiceCancel.current?.();
       pendingConfirmation.current?.cancel();
       pendingConfirmation.current = null;
     },
-    [],
+    [scopeKey],
   );
   const showConfirmation = useCallback(
     async (options: Parameters<typeof showConfirmationModal>[0]) => {
       const result = showConfirmationModal(options);
-      if (!validateOccurrence) return result;
       const state = useModalState.getState();
       const modal = state.modals[state.modals.length - 1];
       if (modal?.key !== ModalKeyEnum.CONFIRMATION_MODAL) return result;
@@ -118,6 +157,7 @@ export function useRiskFactorAiSuggestionActions(params: {
   useLayoutEffect(
     () =>
       byRiskOccurrence?.subscribeInactive(() => {
+        choiceCancel.current?.();
         pendingConfirmation.current?.cancel();
         pendingConfirmation.current = null;
       }),
@@ -203,6 +243,8 @@ export function useRiskFactorAiSuggestionActions(params: {
       );
       if (byRiskOccurrence && !acceptance) return;
       const isActive = () =>
+        live.current &&
+        currentScope.current === scopeKey &&
         (!acceptance || acceptance.isActive()) &&
         (!validateOccurrence ||
           (validateOccurrence(riskData) &&
@@ -231,6 +273,19 @@ export function useRiskFactorAiSuggestionActions(params: {
 
         const result = await acceptPendingAiSuggestion({
           isActive,
+          resolveCatalogue: [
+            'accept-recommendation',
+            'confirm-existence',
+          ].includes(suggestion.action)
+            ? () =>
+                resolveAssistantCatalogue({
+                  suggestion,
+                  companyId,
+                  confirm: showConfirmation,
+                  isActive,
+                  choose: (review) => chooseCatalogue(suggestion.value, review),
+                })
+            : undefined,
           beforeWrite: acceptance?.beforeWrite,
           suggestion,
           riskData,
@@ -271,6 +326,7 @@ export function useRiskFactorAiSuggestionActions(params: {
     },
     [
       companyId,
+      chooseCatalogue,
       enqueueSnackbar,
       entityId,
       headerWorkspaceId,
@@ -278,6 +334,7 @@ export function useRiskFactorAiSuggestionActions(params: {
       markModularSuggestionApplied,
       refetch,
       riskGroupId,
+      scopeKey,
       showConfirmation,
       validateOccurrence,
       byRiskOccurrence,
@@ -305,13 +362,28 @@ export function useRiskFactorAiSuggestionActions(params: {
 
   return useMemo(
     () => ({
-      applyingKey, pendingFor, accept, dismiss,
+      catalogueDialog: catalogueChoice
+        ? React.createElement(AssistantCatalogueDialog, {
+            choice: catalogueChoice,
+          })
+        : null,
+      applyingKey,
+      pendingFor,
+      accept,
+      dismiss,
       resolvedKeys: new Set([
         ...appliedModularSuggestionKeysSet,
         ...dismissedModularSuggestionKeysSet,
       ]),
     }),
-    [accept, applyingKey, dismiss, pendingFor,
-      appliedModularSuggestionKeysSet, dismissedModularSuggestionKeysSet],
+    [
+      accept,
+      applyingKey,
+      dismiss,
+      pendingFor,
+      catalogueChoice,
+      appliedModularSuggestionKeysSet,
+      dismissedModularSuggestionKeysSet,
+    ],
   );
 }

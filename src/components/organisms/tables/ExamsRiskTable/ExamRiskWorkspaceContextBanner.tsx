@@ -37,10 +37,8 @@ export const ExamRiskWorkspaceContextBanner: FC<Props> = ({
         mb: 0.5,
         py: 0.75,
         alignItems: 'center',
-        bgcolor: (theme) =>
-          theme.palette.mode === 'dark' ? '#102A3A' : '#E8F4FD',
-        color: (theme) =>
-          theme.palette.mode === 'dark' ? '#D6EEFF' : '#123B54',
+        bgcolor: 'transparent',
+        borderRadius: '24px',
         border: '1px solid',
         borderColor: (theme) =>
           theme.palette.mode === 'dark' ? '#477B9B' : 'info.light',

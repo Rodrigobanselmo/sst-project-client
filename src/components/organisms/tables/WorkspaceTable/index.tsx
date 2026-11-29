@@ -1,6 +1,7 @@
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { BoxProps, useTheme } from '@mui/material';
+import { Box, BoxProps, useTheme } from '@mui/material';
 import FolderCopyOutlinedIcon from '@mui/icons-material/FolderCopyOutlined';
 import {
   brandIdentityGlyphDarkSx,
@@ -313,62 +314,8 @@ export const WorkspaceTable: FC<
 
   return (
     <>
-      <SFlex
-        mb={8}
-        mt={40}
-        align="center"
-        gap={6}
-        sx={{
-          '&&&& button': {
-            borderRadius: '999px',
-            minHeight: 32,
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-          },
-        }}
-      >
-        <SFlex
-          align="center"
-          sx={{ flex: 1, minWidth: 0, flexWrap: 'wrap', gap: 2 }}
-        >
-          <STableTitle mb={0} mt={0} mr={10} variant="h6" icon={SWorkspaceIcon}>
-            Estabelecimentos
-          </STableTitle>
-          <STableAddButton
-            sm
-            onAddClick={handleAddWorkspace}
-            addText={'Adicionar'}
-            identitySquareActions
-          />
-          <STableButton
-            sm
-            onClick={() => onOpenModal(ModalEnum.ESTABLISHMENT_GROUPS)}
-            text="Grupos de estabelecimentos"
-            icon={FolderCopyOutlinedIcon}
-            tooltip="Grupos de estabelecimentos"
-            variant="outlined"
-            color="transparent"
-            iconColor="grey.600"
-            boxProps={{ sx: { flexShrink: 0 } }}
-            sx={{
-              ...brandIdentityToolbarAddSx,
-              width: 'auto',
-              maxWidth: 'none',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-            }}
-          />
-        </SFlex>
-        {data?.id && (
-          <StructuralArchivedButton
-            companyId={data.id}
-            table="Workspace"
-            label="Consultar estabelecimentos encerrados"
-            iconOnly
-          />
-        )}
-      </SFlex>
+      <Box sx={{ mt: 6 }}>
+        <RiskEditorSection title="Estabelecimentos">
       <STableSearch
         key={searchInputKey}
         placeholder="Buscar por nome do estabelecimento..."
@@ -407,9 +354,68 @@ export const WorkspaceTable: FC<
           />
         }
       />
+      <SFlex
+        mb={0}
+        mt={4}
+        align="center"
+        gap={6}
+        sx={{
+          '&&&& button': {
+            borderRadius: '999px',
+            minHeight: 32,
+            borderColor: 'divider',
+            backgroundColor: 'background.paper',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
+          },
+        }}
+      >
+        <SFlex
+          align="center"
+          sx={{ flex: 1, minWidth: 0, flexWrap: 'wrap', gap: 2 }}
+        >
+
+          <STableAddButton
+            sm
+            onAddClick={handleAddWorkspace}
+            addText={'Adicionar'}
+            identitySquareActions
+          />
+          <STableButton
+            sm
+            onClick={() => onOpenModal(ModalEnum.ESTABLISHMENT_GROUPS)}
+            text="Grupos de estabelecimentos"
+            icon={FolderCopyOutlinedIcon}
+            tooltip="Grupos de estabelecimentos"
+            variant="outlined"
+            color="transparent"
+            iconColor="grey.600"
+            boxProps={{ sx: { flexShrink: 0 } }}
+            sx={{
+              ...brandIdentityToolbarAddSx,
+              width: 'auto',
+              maxWidth: 'none',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+          />
+        </SFlex>
+        {data?.id && (
+          <StructuralArchivedButton
+            companyId={data.id}
+            table="Workspace"
+            label="Consultar estabelecimentos encerrados"
+            iconOnly
+          />
+        )}
+      </SFlex>
+        </RiskEditorSection>
+      </Box>
       <STable loading={isLoading} rowsNumber={pageSize} columns={gridTemplate}>
         <STableHeader
-          sx={{ borderBottom: '1px solid', borderColor: 'divider' }}
+          sx={{
+            mt: 8, mb: 4, pb: 2, borderBottom: '2px solid', borderColor: 'text.primary',
+            '&& > div, && .MuiTypography-root': { color: 'text.primary', fontWeight: 700 },
+          }}
         >
           {visibleColumns.map((col) =>
             col.id === 'edit' ? (
@@ -445,6 +451,14 @@ export const WorkspaceTable: FC<
                 boxShadow: 'none',
                 minHeight: 48,
                 px: 5,
+                backgroundColor: 'transparent',
+                '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                transition: 'border-color 150ms ease',
+                '&:hover': {
+                  backgroundColor: 'transparent',
+                  borderColor: 'primary.border',
+                  '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                },
               }}
             >
               {visibleColumns.map((col) => renderCell(col, row))}

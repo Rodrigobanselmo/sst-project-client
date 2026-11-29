@@ -56,16 +56,15 @@ export const RiskToolGSEViewRow = React.memo<SideRowProps>(
           display: isToFilter ? 'none' : 'block',
           width: '100%',
           mb: 4,
-          border: 'none',
-          borderBottom: '1px solid',
+          border: '1px solid',
           borderColor: isBatchDestination
             ? 'primary.main'
             : isBatchSource
               ? 'warning.main'
               : borderColor,
-          borderRadius: 0,
+          borderRadius: expanded ? '24px' : '999px',
           '&& .item_box': {
-            borderRadius: 0,
+            borderRadius: expanded ? '24px 24px 0 0' : '999px',
             borderBottom: 'none',
             paddingLeft: '12px',
             paddingRight: '12px',

@@ -1,3 +1,5 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { restoreScenarioContacts } from './chemical-scenario-contact.util';
 import { HoMethodNioshLookup } from '../../ho-methods/components/HoMethodNioshLookup';
 import { useSystemRiskMatrixPresentation } from '@v2/services/security/risk-matrix/hooks/useSystemRiskMatrixPresentation';
@@ -428,7 +430,40 @@ export function ChemicalPrioritizationPanel({
   }
 
   return (
-    <Stack spacing={4} mt={4}>
+    <Stack
+      spacing={6}
+      mt={6}
+      sx={{
+        '& .MuiTableContainer-root': { border: 0, borderRadius: 0 },
+        '& .MuiTableContainer-root, & .MuiTable-root, & .MuiTableHead-root, & .MuiTableBody-root, & .MuiTableRow-root, & .MuiTableCell-root': {
+          backgroundColor: 'transparent',
+          backgroundImage: 'none',
+          boxShadow: 'none',
+        },
+        '& .MuiTableRow-root:hover': { backgroundColor: 'transparent' },
+        '& > .MuiAlert-root, & .prioritization-top .MuiAlert-root': {
+          borderRadius: '24px',
+          border: '1px solid currentColor',
+          boxShadow: 'none',
+          px: 8,
+          py: 4,
+          alignItems: 'center',
+          '& .MuiAlert-message': { minWidth: 0, overflowWrap: 'anywhere' },
+        },
+        '& .prioritization-top .MuiButton-root': {
+          borderRadius: '999px',
+          textTransform: 'none',
+          boxShadow: 'none',
+          px: 8,
+          minHeight: 36,
+        },
+      }}
+    >
+      <Box
+        className="prioritization-top"
+        sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'max-content minmax(0, 1fr)' }, gap: 6, alignItems: 'start' }}
+      >
+      <Box sx={{ display: 'contents', '& > .MuiAlert-root': { gridColumn: 1, gridRow: { md: 1 } }, '& > .MuiStack-root': { gridColumn: 1, gridRow: { md: 2 } } }}>
       {user?.id && workspaceId && (
         <ChemicalPrioritizationDraftBackup
           key={JSON.stringify(queryKey)}
@@ -445,12 +480,12 @@ export function ChemicalPrioritizationPanel({
           }
         />
       )}
-      {contactError && <Alert severity="error">{contactError}</Alert>}
-      <Alert severity="info">
+      </Box>
+      <Alert severity="info" sx={{ gridColumn: { xs: 1, md: 2 }, gridRow: { md: 1 } }}>
         Analise os cenários por fator de risco e GSE. A pontuação é uma triagem
         qualitativa. A avaliação quantitativa é uma decisão separada.
       </Alert>
-      <Box>
+      <Box sx={{ gridColumn: { xs: 1, md: 2 }, gridRow: { md: 2 }, display: 'flex', alignItems: 'flex-start' }}>
         <Button
           variant="contained"
           disabled={!workspaceId || !user?.id || loading}
@@ -463,6 +498,8 @@ export function ChemicalPrioritizationPanel({
               : 'Analisar cenários'}
         </Button>
       </Box>
+      </Box>
+      {contactError && <Alert severity="error">{contactError}</Alert>}
       {!workspaceId && (
         <Alert severity="info">
           Selecione um estabelecimento para analisar os cenários de uso.
@@ -526,10 +563,10 @@ export function ChemicalPrioritizationPanel({
               open
               sx={{
                 minWidth: 0,
-                border: 1,
-                borderColor: 'divider',
-                borderRadius: 2,
-                bgcolor: 'background.paper',
+                pt: 12,
+                border: 0,
+                borderRadius: 0,
+                bgcolor: 'transparent',
                 '&[open] .gse-expand-icon': { transform: 'rotate(90deg)' },
               }}
             >
@@ -540,8 +577,10 @@ export function ChemicalPrioritizationPanel({
                   listStyle: 'none',
                   px: 4,
                   py: 3,
-                  bgcolor: 'action.hover',
-                  borderRadius: 'inherit',
+                  bgcolor: 'transparent',
+                  borderRadius: 0,
+                  borderBottom: '2px solid',
+                  borderBottomColor: 'text.primary',
                   '&::-webkit-details-marker': { display: 'none' },
                   '&:focus-visible': {
                     outline: '2px solid',
@@ -599,6 +638,9 @@ export function ChemicalPrioritizationPanel({
                         sx={{
                           cursor: 'pointer',
                           listStyle: 'none',
+                          pb: 4,
+                          borderBottom: '1px solid',
+                          borderBottomColor: 'text.secondary',
                           '&::-webkit-details-marker': { display: 'none' },
                           '&:focus-visible': {
                             outline: '2px solid',
@@ -1222,8 +1264,7 @@ export function ChemicalPrioritizationPanel({
                                         mt: 10,
                                         ml: { xs: 2, sm: 6 },
                                         pl: { xs: 2, sm: 4 },
-                                        borderLeft: 2,
-                                        borderColor: 'divider',
+
                                         '&[open] > summary .factor-expand-icon':
                                           {
                                             transform: 'rotate(90deg)',
@@ -1307,9 +1348,8 @@ export function ChemicalPrioritizationPanel({
                                       </Box>
                                       <TableContainer
                                         sx={{
-                                          border: 1,
-                                          borderColor: 'divider',
-                                          borderRadius: 1,
+                                          border: 0,
+                                          borderRadius: 0,
                                         }}
                                       >
                                         <Table
@@ -1646,6 +1686,9 @@ export function ChemicalPrioritizationPanel({
             <FormControlLabel
               control={
                 <Checkbox
+                  icon={<RadioButtonUncheckedIcon />}
+                  checkedIcon={<CheckCircleIcon />}
+                  sx={{ color: 'text.secondary' }}
                   checked={reviewed}
                   onChange={({ target: { checked } }) =>
                     updateAnalysis((current) => ({
@@ -1655,6 +1698,7 @@ export function ChemicalPrioritizationPanel({
                   }
                 />
               }
+              sx={{ color: 'text.primary', '& .MuiFormControlLabel-label': { color: 'text.primary' }, alignItems: 'center' }}
               label="Confirmo o uso das justificativas de não priorização neste relatório"
             />
           )}
@@ -1666,6 +1710,7 @@ export function ChemicalPrioritizationPanel({
               variant="outlined"
               disabled={!report.length || exporting || loading}
               onClick={() => void download()}
+              sx={{ borderRadius: '999px', textTransform: 'none', boxShadow: 'none', px: 8, minHeight: 36 }}
             >
               {exporting
                 ? 'Gerando PDF…'

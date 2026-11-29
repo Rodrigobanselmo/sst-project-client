@@ -48,10 +48,10 @@ export const ExamRiskCoveragePendingSection: FC<Props> = ({
         mb: 2,
         p: 2,
         borderColor: 'warning.light',
-        bgcolor: '#FFFBF5',
+        bgcolor: 'transparent',
       }}
     >
-      <Typography variant="subtitle1" fontWeight={700}>
+      <Typography color="text.primary" variant="subtitle1" fontWeight={700}>
         Lista 1 — Riscos sem cobertura completa
       </Typography>
       <Typography variant="body2" color="text.secondary" display="block" mb={1.5}>

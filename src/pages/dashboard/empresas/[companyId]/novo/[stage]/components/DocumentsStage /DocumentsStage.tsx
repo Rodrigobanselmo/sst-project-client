@@ -1,3 +1,4 @@
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { Wizard } from 'react-use-wizard';
 
 import { Box, BoxProps } from '@mui/material';
@@ -7,7 +8,6 @@ import STableTitle from 'components/atoms/STable/components/STableTitle';
 import SText from 'components/atoms/SText';
 import SWizardBox from 'components/atoms/SWizardBox';
 import {
-  companyFlowCompactPanelSx,
   COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP,
   COMPANY_HOME_CARDS_GRID_GAP,
 } from 'components/organisms/main/CompanyFlow/company-flow-compact-shortcuts.styles';
@@ -91,7 +91,7 @@ export const DocumentsStage = ({
     <Box
       {...props}
       sx={[
-        { mt: -4 },
+        { mt: 0, pt: 8 },
         ...(props.sx
           ? Array.isArray(props.sx)
             ? props.sx
@@ -103,6 +103,7 @@ export const DocumentsStage = ({
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+          alignItems: 'start',
           gap: COMPANY_HOME_CARDS_GRID_GAP,
           mt: 0,
           mb: 1.25,
@@ -110,10 +111,7 @@ export const DocumentsStage = ({
           zIndex: 1,
         }}
       >
-        <Box sx={companyFlowCompactPanelSx}>
-          <SText fontSize={11} fontWeight={600} color="text.secondary" lineHeight={1.2}>
-            Controle de Vencimento
-          </SText>
+        <RiskEditorSection title="Controle de Vencimento">
           <SFlex
             mt={0.75}
             gap={COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP}
@@ -126,11 +124,8 @@ export const DocumentsStage = ({
               />
             ))}
           </SFlex>
-        </Box>
-        <Box sx={companyFlowCompactPanelSx}>
-          <SText fontSize={11} fontWeight={600} color="text.secondary" lineHeight={1.2}>
-            Modelos
-          </SText>
+        </RiskEditorSection>
+        <RiskEditorSection title="Modelos">
           <SFlex
             mt={0.75}
             gap={COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP}
@@ -143,7 +138,7 @@ export const DocumentsStage = ({
               />
             ))}
           </SFlex>
-        </Box>
+        </RiskEditorSection>
       </Box>
       {isLoadingAllWorkspaces && <SSkeleton height={280} />}
       {!isLoadingAllWorkspaces && !workspaces?.results?.length && (

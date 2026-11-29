@@ -1,19 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
-import { Box } from '@mui/material';
+import { Box, Chip, IconButton, Typography } from '@mui/material';
+import CloseRounded from '@mui/icons-material/CloseRounded';
+import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
 import SFlex from 'components/atoms/SFlex';
 import { InputForm } from 'components/molecules/form/input';
 import { RadioFormText } from 'components/molecules/form/radio-text';
 import SModal, {
   SModalButtons,
-  SModalHeader,
   SModalPaper,
 } from 'components/molecules/SModal';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
 import { MedTypeEnum } from 'project/enum/medType.enum';
-
-import SDeleteIcon from 'assets/icons/SDeleteIcon';
 
 import { ModalEnum } from 'core/enums/modal.enums';
 
@@ -54,19 +53,83 @@ export const ModalAddGenerateSource = () => {
       onClose={onCloseUnsaved}
     >
       <SModalPaper
-        p={8}
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit)}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="source-catalogue-title"
+        sx={{
+          width: '720px',
+          minWidth: '0 !important',
+          maxWidth: 'calc(100vw - 24px) !important',
+          maxHeight: 'calc(100dvh - 24px)',
+          overflowY: 'auto',
+          borderRadius: '24px',
+          p: { xs: 8, sm: 12 },
+          color: 'text.main',
+          '& .MuiButton-root, & button, & [role="button"], & .MuiChip-root': {
+            borderRadius: '999px',
+          },
+          '& .MuiButton-root': { textTransform: 'none', minHeight: '42px' },
+          '& .MuiOutlinedInput-root': {
+            borderRadius: '16px',
+            color: 'text.main',
+          },
+          '& .MuiInputLabel-root, & [data-field-label]': {
+            color: 'text.secondary',
+          },
+        }}
       >
-        <SModalHeader
-          tag={generateSourceData.edit ? 'edit' : 'add'}
-          onClose={onCloseUnsaved}
-          title={'Fonte geradora'}
-          secondIcon={generateSourceData?.edit ? SDeleteIcon : undefined}
-          secondIconClick={onRemove}
-        />
+        <Box
+          display="flex"
+          alignItems="flex-start"
+          justifyContent="space-between"
+          gap={6}
+        >
+          <Box>
+            <Chip
+              size="small"
+              label={
+                generateSourceData.edit ? 'Editar cadastro' : 'Novo cadastro'
+              }
+              sx={{ mb: 4, bgcolor: 'action.hover', fontWeight: 600 }}
+            />
+            <Typography
+              id="source-catalogue-title"
+              component="h2"
+              color="text.main"
+              fontSize={{ xs: 20, sm: 24 }}
+              fontWeight={600}
+            >
+              Fonte geradora
+            </Typography>
+            <Typography color="text.secondary" variant="body2" mt={3}>
+              Descreva a origem da exposição ao fator de risco.
+            </Typography>
+          </Box>
+          <Box display="flex">
+            {generateSourceData.edit && (
+              <IconButton
+                type="button"
+                aria-label="Excluir cadastro"
+                onClick={onRemove}
+                sx={{ color: 'text.main' }}
+              >
+                <DeleteOutlineRounded />
+              </IconButton>
+            )}
+            <IconButton
+              type="button"
+              aria-label="Fechar cadastro"
+              onClick={onCloseUnsaved}
+              sx={{ color: 'text.main' }}
+            >
+              <CloseRounded />
+            </IconButton>
+          </Box>
+        </Box>
         <SFlex
-          sx={{ minWidth: ['100%', 600] }}
+          sx={{ minWidth: 0, width: '100%' }}
           gap={8}
           direction="column"
           mt={8}
@@ -77,7 +140,7 @@ export const ModalAddGenerateSource = () => {
             multiline
             minRows={2}
             setValue={setValue}
-            maxRows={4}
+            maxRows={8}
             label="Fonte geradora"
             control={control}
             placeholder={'descrição da fonte geradora...'}
@@ -145,14 +208,30 @@ export const ModalAddGenerateSource = () => {
             </>
           )}
         </SFlex>
-        <EditGenerateSourceSelects
-          generateSourceData={generateSourceData}
-          setGenerateSourceData={setGenerateSourceData}
-        />
+        <Box
+          sx={{
+            '& > *': { flexWrap: 'wrap' },
+            '& button, & [role="button"], & .MuiBox-root': {
+              borderRadius: '999px',
+            },
+          }}
+        >
+          <EditGenerateSourceSelects
+            generateSourceData={generateSourceData}
+            setGenerateSourceData={setGenerateSourceData}
+          />
+        </Box>
         <SModalButtons
           loading={loading}
           onClose={onCloseUnsaved}
           buttons={buttons}
+          sx={{
+            pt: 8,
+            mt: 8,
+            borderTop: '1px solid',
+            borderColor: 'divider',
+            flexWrap: 'wrap',
+          }}
         />
       </SModalPaper>
     </SModal>

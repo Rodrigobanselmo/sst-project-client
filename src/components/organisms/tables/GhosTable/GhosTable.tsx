@@ -16,7 +16,7 @@ import {
 import IconButtonRow from 'components/atoms/STable/components/Rows/IconButtonRow';
 import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import STablePagination from 'components/atoms/STable/components/STablePagination';
-import STableTitle from 'components/atoms/STable/components/STableTitle';
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
 import { STableAddButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableAddButton/STableAddButton';
 import { STableButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/STableButton';
@@ -37,7 +37,6 @@ import { CharacterizationQuickCountCell } from '@v2/pages/companies/characteriza
 import { CharacterizationRisksQuickCell } from '@v2/pages/companies/characterizations/components/CharacterizationTable/quick-actions/CharacterizationRisksQuickCell';
 
 import EditIcon from 'assets/icons/SEditIcon';
-import { SGhoIcon } from 'assets/icons/SGhoIcon';
 
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useModal } from 'core/hooks/useModal';
@@ -163,11 +162,8 @@ export const GhosTable: FC<
   if (selectedData) header.unshift({ text: '', column: '15px' });
 
   const tableColumns = header.map(({ column }) => column).join(' ');
-  const tableChrome = (
+  const tableControls = (
     <>
-      {!isSelect && (
-        <STableTitle icon={SGhoIcon}>Grupo Similar de Exposição</STableTitle>
-      )}
       <STableSearchV2
         onSearch={handleSearchChange}
         search={search}
@@ -192,8 +188,17 @@ export const GhosTable: FC<
       </STableSearchV2>
     </>
   );
+  const tableChrome = isSelect ? tableControls : (
+    <RiskEditorSection title="Grupo Similar de Exposição">
+      {tableControls}
+    </RiskEditorSection>
+  );
   const tableHeader = (
-    <STableHeader>
+    <STableHeader sx={{
+      mt: 8, mb: companyFlowSticky ? 0 : 4, pb: 2,
+      borderBottom: companyFlowSticky ? 0 : '2px solid', borderColor: 'text.primary',
+      '&& > div, && .MuiTypography-root': { color: 'text.primary', fontWeight: 700 },
+    }}>
       {header.map(({ text, ...props }) => (
         <STableHRow key={text} {...props}>
           {text}
@@ -233,8 +238,14 @@ export const GhosTable: FC<
             boxShadow: 'none',
             WebkitBoxShadow: 'none',
             px: 10,
-            transition: 'background-color 150ms ease, border-color 150ms ease',
-            '&:hover': { borderColor: 'primary.border' },
+            backgroundColor: 'transparent',
+            '& .table-row-checkbox': { backgroundColor: 'transparent' },
+            transition: 'border-color 150ms ease',
+            '&:hover': {
+              backgroundColor: 'transparent',
+              borderColor: 'primary.border',
+              '& .table-row-checkbox': { backgroundColor: 'transparent' },
+            },
           }}
         >
           {selectedData && (
@@ -287,7 +298,7 @@ export const GhosTable: FC<
           )}
           <StatusSelect
             large={false}
-            sx={{ maxWidth: '90px' }}
+            sx={{ maxWidth: '90px', borderRadius: '999px', boxShadow: 'none' }}
             selected={'status' in row ? row.status : StatusEnum.ACTIVE}
             statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
             handleSelectMenu={(option) => handleEditStatus(option.value)}
@@ -322,6 +333,9 @@ export const GhosTable: FC<
   if (companyFlowSticky) {
     return (
       <CompanyFlowTableSection
+        shieldRows
+        dividerWidth={2}
+        dividerColor="text.primary"
         chrome={tableChrome}
         columns={tableColumns}
         loading={loadRisks}

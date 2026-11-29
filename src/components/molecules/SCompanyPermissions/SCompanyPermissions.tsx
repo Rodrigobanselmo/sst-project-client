@@ -92,7 +92,16 @@ export const CompanyPermissions = ({
                 label={label}
                 sx={{
                   mr: 4,
-                  ...(isLight ? brandIdentitySwitchLightSx : {}),
+                  ...(isLight ? brandIdentitySwitchLightSx : {
+                    '& .MuiSwitch-track': {
+                      border: '1px solid',
+                      borderColor: 'primary.main',
+                    },
+                    '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                      border: '1px solid',
+                      borderColor: 'text.secondary',
+                    },
+                  }),
                 }}
                 color="text.light"
               />

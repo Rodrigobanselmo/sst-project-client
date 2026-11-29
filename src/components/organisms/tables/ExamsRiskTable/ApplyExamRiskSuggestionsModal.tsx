@@ -1,3 +1,7 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
+import { examRiskPresentationSx } from './exam-risk-presentation.styles';
 import { FC, useEffect, useMemo, useState } from 'react';
 import { matrixRiskMap } from 'core/constants/maps/matriz-risk.constant';
 
@@ -281,7 +285,15 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
     selectedExamIds.length === allExamIds.length && allExamIds.length > 0;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth
+      sx={[
+        ...(Array.isArray(examRiskPresentationSx) ? examRiskPresentationSx : [examRiskPresentationSx]),
+        {
+          '& .MuiDialog-paper': { borderRadius: '24px', backgroundImage: 'none', color: 'text.primary' },
+          '& .MuiDialogTitle-root': { color: 'text.primary', fontWeight: 700 },
+        },
+      ]}
+    >
       <DialogTitle>
         {step === 'select' && 'Exames recomendados ausentes'}
         {step === 'preview' && 'Pré-visualização dos vínculos'}
@@ -295,12 +307,15 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
 
         {step === 'select' && (
           <Box>
-            <Typography variant="body2" sx={{ mb: 2 }}>
+            <Typography variant="body2" color="text.primary" sx={{ mb: 2 }}>
               Selecione os exames recomendados que deseja vincular a este risco.
             </Typography>
             <FormControlLabel
               control={
                 <Checkbox
+                  icon={<RadioButtonUncheckedIcon />}
+                  checkedIcon={<CheckCircleIcon />}
+                  indeterminateIcon={<RemoveCircleOutlineIcon />}
                   checked={allSelected}
                   indeterminate={selectedExamIds.length > 0 && !allSelected}
                   onChange={(event) => onToggleAll(event.target.checked)}
@@ -314,6 +329,9 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
                 key={exam.examId}
                 control={
                   <Checkbox
+                  icon={<RadioButtonUncheckedIcon />}
+                  checkedIcon={<CheckCircleIcon />}
+                  indeterminateIcon={<RemoveCircleOutlineIcon />}
                     checked={selectedExamIds.includes(exam.examId)}
                     onChange={() => onToggleExam(exam.examId)}
                   />

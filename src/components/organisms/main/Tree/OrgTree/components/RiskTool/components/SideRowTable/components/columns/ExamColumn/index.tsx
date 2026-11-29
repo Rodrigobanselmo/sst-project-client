@@ -2,6 +2,7 @@ import React, { FC } from 'react';
 
 import { Box } from '@mui/material';
 import { red, green } from '@mui/material/colors';
+import { alpha, useTheme } from '@mui/material/styles';
 import { STagButton } from 'components/atoms/STagButton';
 import { ExamSelect } from 'components/organisms/tagSelects/ExamSelect';
 import { ExamIncompatibilityAlert } from 'components/organisms/tagSelects/ExamSelect/ExamIncompatibilityAlert';
@@ -20,6 +21,29 @@ export const ExamColumn: FC<{ children?: any } & EpiColumnProps> = ({
   risk,
   hideStandard,
 }) => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
+  const standardColor = data?.standardExams
+    ? isDark
+      ? theme.palette.success.light
+      : theme.palette.success.dark
+    : data?.standardExams === undefined
+      ? undefined
+      : theme.palette.error.main;
+  const standardBackground =
+    data?.standardExams === undefined
+      ? undefined
+      : isDark
+        ? alpha(
+            data.standardExams
+              ? theme.palette.success.main
+              : theme.palette.error.main,
+            0.12,
+          )
+        : data.standardExams
+          ? green[50]
+          : red[50];
+
   const onAddExamsStandard = () => {
     handleSelect({ standardExams: !data?.standardExams }, {} as any);
   };
@@ -77,8 +101,8 @@ export const ExamColumn: FC<{ children?: any } & EpiColumnProps> = ({
         <Box
           sx={{
             border: '1px solid',
-            backgroundColor: 'gray.100',
-            borderColor: 'gray.300',
+            backgroundColor: isDark ? 'background.paper' : 'gray.100',
+            borderColor: isDark ? 'divider' : 'gray.300',
             px: 3,
             py: 3,
             borderRadius: 1,
@@ -100,11 +124,7 @@ export const ExamColumn: FC<{ children?: any } & EpiColumnProps> = ({
             onClick={onAddExamsStandard}
             textProps={{
               sx: {
-                color: !data?.standardExams
-                  ? data?.standardExams === undefined
-                    ? undefined
-                    : 'error.main'
-                  : 'success.dark',
+                color: standardColor,
               },
             }}
             text={
@@ -116,21 +136,9 @@ export const ExamColumn: FC<{ children?: any } & EpiColumnProps> = ({
             }
             mt={4}
             sx={{
-              borderColor: !data?.standardExams
-                ? data?.standardExams === undefined
-                  ? undefined
-                  : 'error.main'
-                : 'success.dark',
-              color: !data?.standardExams
-                ? data?.standardExams === undefined
-                  ? undefined
-                  : 'error.main'
-                : 'success.dark',
-              backgroundColor: !data?.standardExams
-                ? data?.standardExams === undefined
-                  ? undefined
-                  : red[50]
-                : green[50],
+              borderColor: standardColor,
+              color: standardColor,
+              backgroundColor: standardBackground,
             }}
           />
         </Box>

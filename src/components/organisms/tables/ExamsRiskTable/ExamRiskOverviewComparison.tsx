@@ -372,7 +372,7 @@ export function ExamRiskOverviewComparison({
         decisão da empresa · {data.missingCount} pendentes
       </Typography>
       {decisionMessage && (
-        <Typography variant="caption" display="block" role="status">
+        <Typography color="text.primary" variant="caption" display="block" role="status">
           {decisionMessage}
         </Typography>
       )}
@@ -389,7 +389,7 @@ export function ExamRiskOverviewComparison({
         </Typography>
       )}
       {!rows.length && (
-        <Typography variant="body2">
+        <Typography color="text.primary" variant="body2">
           Nenhum exame adotado ou recomendado.
         </Typography>
       )}
@@ -398,20 +398,20 @@ export function ExamRiskOverviewComparison({
           key={row.key}
           mb={2}
           sx={{
-            border: '1px solid',
+            borderTop: '1px solid',
+            borderBottom: '1px solid',
             borderColor: 'divider',
-            borderRadius: 1,
+            borderRadius: 0,
             overflow: 'hidden',
           }}
         >
-          <Typography
+          <Typography color="text.primary"
             variant="subtitle2"
             fontWeight={700}
             sx={{
               px: 2,
               py: 1,
-              bgcolor: (theme) =>
-                theme.palette.mode === 'dark' ? 'grey.700' : 'grey.300',
+              bgcolor: 'transparent',
             }}
           >
             {row.adopted.length === 1 && row.adopted[0].linkId != null ? (
@@ -502,10 +502,7 @@ export function ExamRiskOverviewComparison({
                     <TableRow
                       sx={{
                         '& th': {
-                          bgcolor: (theme) =>
-                            theme.palette.mode === 'dark'
-                              ? 'grey.800'
-                              : 'grey.100',
+                          bgcolor: 'transparent',
                           fontWeight: 700,
                         },
                       }}
@@ -670,7 +667,7 @@ export function ExamRiskOverviewComparison({
                         return (
                           <TableRow
                             key={attribute.label}
-                            sx={{ bgcolor: 'background.paper' }}
+                            sx={{ bgcolor: 'transparent' }}
                           >
                             {[0, 1].map((side) => (
                               <TableCell key={side}>
@@ -756,7 +753,7 @@ export function ExamRiskOverviewComparison({
                       return (
                         <TableRow
                           key={attribute.label}
-                          sx={{ bgcolor: 'background.paper' }}
+                          sx={{ bgcolor: 'transparent' }}
                         >
                           <TableCell
                             sx={libraryPeriodicityDeviation ? { color: 'error.main' } : undefined}

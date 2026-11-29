@@ -203,10 +203,11 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
 //   }))}
 // /> */}
 
-export function RiskToolActions({ companyId, riskGroupId, viewType, viewDataType, enableViewModes }: Pick<SideTopProps, 'companyId' | 'riskGroupId' | 'viewType' | 'viewDataType' | 'enableViewModes'>) {
+export function RiskToolActions({ companyId, riskGroupId, viewType, viewDataType, enableViewModes, importAction }: { importAction?: React.ReactNode } & Pick<SideTopProps, 'companyId' | 'riskGroupId' | 'viewType' | 'viewDataType' | 'enableViewModes'>) {
   return <SFlex align="center" flexWrap="wrap" gap={4} sx={{ ml: 'auto', maxWidth: '100%', justifyContent: 'flex-end' }}>
     <RiskGeneralAnalysisButton />
-    <SuggestCatalogRisksWithAiButton companyId={companyId} riskGroupId={riskGroupId} viewType={viewType} viewDataType={viewDataType} />
+    {importAction}
     <RiskToolTopButtonsSelectRisk companyId={companyId} riskGroupId={riskGroupId} viewType={viewType} enableViewModes={enableViewModes} />
+    <SuggestCatalogRisksWithAiButton companyId={companyId} riskGroupId={riskGroupId} viewType={viewType} viewDataType={viewDataType} />
   </SFlex>;
 }

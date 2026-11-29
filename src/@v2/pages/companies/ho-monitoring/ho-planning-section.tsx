@@ -16,7 +16,13 @@ export function HoPlanningSection({
       defaultExpanded={defaultExpanded}
       variant="outlined"
       disableGutters
-      sx={{ '&:before': { display: 'none' } }}
+      sx={{
+        '&&&': { borderRadius: '32px !important', bgcolor: 'transparent', boxShadow: 'none', borderColor: 'divider' },
+        '&&&.Mui-expanded': { border: 0, borderRadius: '0 !important' },
+        '&:hover:not(.Mui-expanded)': { borderColor: 'primary.main' },
+        '&:before': { display: 'none' },
+        '&.Mui-expanded .MuiAccordionSummary-root': { borderBottom: '2px solid', borderColor: 'divider', mb: 6 },
+      }}
     >
       <AccordionSummary
         expandIcon={<ChevronRightIcon />}
@@ -32,7 +38,7 @@ export function HoPlanningSection({
           },
         }}
       >
-        <Typography
+        <Typography color="text.primary"
           component="h3"
           sx={{ fontSize: { xs: '17px', md: '20px' }, fontWeight: 700 }}
         >

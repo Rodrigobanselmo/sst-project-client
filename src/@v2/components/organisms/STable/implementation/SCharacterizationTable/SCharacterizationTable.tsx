@@ -544,7 +544,7 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
       <STable
         table={tableRows}
         data={[]}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => <STableHeader sx={{ mt: 8, mb: 0, pb: 2, borderBottom: part === 'header' ? 0 : '2px solid', borderColor: 'text.primary', '&& > div, && .MuiTypography-root, && .table-row-text': { color: 'text.primary', fontWeight: 700 } }}>{headers}</STableHeader>}
         renderBody={() => null}
       />
     );
@@ -586,15 +586,19 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
                       outlineColor: 'primary.main',
                       outlineOffset: 2,
                     },
+                    '&:first-child': { mt: 4 },
                     borderRadius: '999px',
                     border: '1px solid',
                     borderColor: row.isInactive ? 'error.dark' : 'divider',
                     boxShadow: 'none',
                     WebkitBoxShadow: 'none',
                     px: 10,
-                    transition:
-                      'background-color 150ms ease, border-color 150ms ease',
+                    backgroundColor: 'transparent',
+                    '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                    transition: 'border-color 150ms ease',
                     '&:hover': {
+                      backgroundColor: 'transparent',
+                      '& .table-row-checkbox': { backgroundColor: 'transparent' },
                       borderColor: row.isInactive
                         ? 'error.dark'
                         : 'primary.border',
@@ -626,7 +630,7 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
         isLoadingMore={isLoading}
         table={tableRows}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => <STableHeader sx={{ mt: 8, mb: 0, pb: 2, borderBottom: '2px solid', borderColor: 'text.primary', '&& > div, && .MuiTypography-root, && .table-row-text': { color: 'text.primary', fontWeight: 700 } }}>{headers}</STableHeader>}
         renderBody={({ data: rowsData, rows }) => (
           <STableBody
             rows={rowsData}
@@ -656,15 +660,19 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
                       outlineColor: 'primary.main',
                       outlineOffset: 2,
                     },
+                    '&:first-child': { mt: 4 },
                     borderRadius: '999px',
                     border: '1px solid',
                     borderColor: row.isInactive ? 'error.dark' : 'divider',
                     boxShadow: 'none',
                     WebkitBoxShadow: 'none',
                     px: 10,
-                    transition:
-                      'background-color 150ms ease, border-color 150ms ease',
+                    backgroundColor: 'transparent',
+                    '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                    transition: 'border-color 150ms ease',
                     '&:hover': {
+                      backgroundColor: 'transparent',
+                      '& .table-row-checkbox': { backgroundColor: 'transparent' },
                       borderColor: row.isInactive
                         ? 'error.dark'
                         : 'primary.border',

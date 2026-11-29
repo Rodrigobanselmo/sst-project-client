@@ -42,11 +42,16 @@ export const companyBrowserTabSx = (theme: Theme) => ({
 
 export const companyGlassCardSx = (theme: Theme) => ({
   border: '1px solid',
-  ...companyBrowserTabSx(theme)['&[data-nav-active="false"]'],
+  borderColor: theme.palette.divider,
   borderRadius: '16px',
-  ...(theme.palette.mode === 'light' && {
-    backgroundColor: alpha('#dce5ee', 0.4),
-    backgroundImage: `linear-gradient(155deg, ${alpha('#ffffff', 0.84)} 0%, ${alpha('#ffffff', 0.58)} 28%, ${alpha('#b8c9dc', 0.12)} 55%, ${alpha('#ffffff', 0.66)} 100%)`,
-    boxShadow: `inset 0 1px 0 ${alpha('#ffffff', 0.9)}, inset 1px 0 0 ${alpha('#ffffff', 0.75)}, inset 0 -1px 0 ${alpha('#7e94ad', 0.08)}, 0 2px 6px ${alpha('#435b77', 0.05)}`,
-  }),
+  backgroundColor: 'transparent',
+  backgroundImage: 'none',
+  boxShadow: 'none',
+  backdropFilter: 'none',
+  WebkitBackdropFilter: 'none',
+  '&:hover': {
+    backgroundColor: 'transparent',
+    backgroundImage: 'none',
+    borderColor: theme.palette.primary.border,
+  },
 });

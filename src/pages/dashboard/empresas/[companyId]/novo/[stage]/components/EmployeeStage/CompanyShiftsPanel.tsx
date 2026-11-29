@@ -1,3 +1,4 @@
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { FC, useState } from 'react';
 
 import { Box, MenuItem, TextField } from '@mui/material';
@@ -116,10 +117,7 @@ export const CompanyShiftsPanel: FC<CompanyShiftsPanelProps> = ({
       mb={4}
       p={2}
       sx={{
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: '20px',
-        p: 5,
+
         '& .MuiOutlinedInput-root': {
           borderRadius: '999px',
           boxShadow: 'none',
@@ -129,9 +127,7 @@ export const CompanyShiftsPanel: FC<CompanyShiftsPanelProps> = ({
         '& button': { borderRadius: '999px', boxShadow: 'none' },
       }}
     >
-      <SText fontSize={16} fontWeight={600} mb={1}>
-        {title}
-      </SText>
+      <RiskEditorSection title={title}>
       <SText fontSize={12} color="text.secondary" mb={2}>
         Duração da jornada em minutos. Deixe em branco quando a jornada ainda
         não estiver estruturada.
@@ -165,7 +161,7 @@ export const CompanyShiftsPanel: FC<CompanyShiftsPanelProps> = ({
             label="Usar modelo"
             value={presetId}
             onChange={(event) => applyPreset(event.target.value)}
-            sx={{ minWidth: 280 }}
+            sx={{ minWidth: 280, '& .MuiFormHelperText-root': { color: 'text.secondary' } }}
             helperText="Opcional. Preenche os campos; nada é salvo até confirmar."
           >
             <MenuItem value="">
@@ -225,6 +221,7 @@ export const CompanyShiftsPanel: FC<CompanyShiftsPanelProps> = ({
           {error}
         </SText>
       ) : null}
+      </RiskEditorSection>
     </Box>
   );
 };

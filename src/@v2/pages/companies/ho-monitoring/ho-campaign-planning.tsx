@@ -1,3 +1,6 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import { methodAdaptation } from './ho-method-adaptation';
 import { HoExecutionPlanning } from './ho-execution-planning';
 import { PlanningReadiness } from './ho-planning-pending';
@@ -212,7 +215,7 @@ export function HoCampaignPlanning({
     client.setQueryData(['ho-planning', campaignId, next.revision], next);
   }
   if (query.isLoading)
-    return <Typography>Carregando planejamento...</Typography>;
+    return <Typography color="text.primary">Carregando planejamento...</Typography>;
   if (!data)
     return (
       <Alert severity="error">
@@ -258,7 +261,7 @@ export function HoCampaignPlanning({
         <Button variant="outlined" disabled={query.isFetching} onClick={() => query.refetch()}>
           Atualizar cálculos sem recarregar
         </Button>
-        <Typography variant="caption" component="div">
+        <Typography color="text.primary" variant="caption" component="div">
           Busca os cálculos atuais sem salvar nem recarregar a página.
         </Typography>
       </Box>
@@ -336,10 +339,10 @@ export function HoCampaignPlanning({
       <Box hidden={step >= 3}>
         {step === 1 ? (
           <>
-            <Typography variant="h6">
+            <Typography color="text.primary" variant="h6">
               3.1 Definir laboratórios parceiros
             </Typography>
-            <Typography>
+            <Typography color="text.primary">
               Selecione um ou mais laboratórios. A cobertura considera os
               métodos cadastrados para cada exposição; encaminhamentos a outros
               laboratórios precisam estar cadastrados.
@@ -367,7 +370,7 @@ export function HoCampaignPlanning({
                   <TableRow>
                     <TableCell
                       sx={{
-                        position: 'sticky',
+                        position: 'static',
                         left: 0,
                         zIndex: 4,
                         minWidth: 280,
@@ -385,7 +388,7 @@ export function HoCampaignPlanning({
                         <FormControlLabel
                           sx={{ m: 0 }}
                           control={
-                            <Checkbox
+                            <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
                               disabled={busy || !l.coverage}
                               checked={
                                 selections.filter(
@@ -423,7 +426,7 @@ export function HoCampaignPlanning({
                           }
                           label={l.name}
                         />
-                        <Typography variant="body2">
+                        <Typography color="text.primary" variant="body2">
                           {
                             selections.filter((s) => s.laboratoryId === l.id)
                               .length
@@ -441,17 +444,17 @@ export function HoCampaignPlanning({
                         component="th"
                         scope="row"
                         sx={{
-                          position: 'sticky',
+                          position: 'static',
                           left: 0,
                           zIndex: 1,
                           backgroundColor: 'background.paper',
                         }}
                       >
-                        <Typography fontWeight={600}>{e.name}</Typography>
-                        <Typography variant="caption">
+                        <Typography color="text.primary" fontWeight={600}>{e.name}</Typography>
+                        <Typography color="text.primary" variant="caption">
                           CAS {e.cas || 'não informado'}
                         </Typography>
-                        <Typography
+                        <Typography color="text.primary"
                           variant="body2"
                           sx={{ whiteSpace: 'pre-line' }}
                         >
@@ -505,7 +508,7 @@ export function HoCampaignPlanning({
               </Table>
             </TableContainer>
             {labs.length > 0 && (
-              <Typography fontWeight={600}>
+              <Typography color="text.primary" fontWeight={600}>
                 Cobertura conjunta dos laboratórios selecionados:{' '}
                 {data.exposures.length - uncovered.length} de{' '}
                 {data.exposures.length} exposições.
@@ -539,15 +542,15 @@ export function HoCampaignPlanning({
                 Salvar laboratórios e avançar para 3.2
               </Button>
               {!labsDirty && <Button disabled={busy} onClick={()=>setStep(2)}>Avançar para 3.2 — laboratórios salvos</Button>}
-              <Typography variant="caption" display="block">{labsDirty?'Há alterações nos laboratórios ainda não salvas.':'Laboratórios salvos. Nenhuma alteração pendente.'}</Typography>
+              <Typography color="text.primary" variant="caption" display="block">{labsDirty?'Há alterações nos laboratórios ainda não salvas.':'Laboratórios salvos. Nenhuma alteração pendente.'}</Typography>
             </Box>
           </>
         ) : (
           <>
-            <Typography variant="h6">
+            <Typography color="text.primary" variant="h6">
               3.2 Escolher método por exposição
             </Typography>
-            <Typography>
+            <Typography color="text.primary">
               Uma única opção é selecionada automaticamente. Compare as
               alternativas e confirme as escolhas. As faixas abaixo são
               referências do catálogo; os parâmetros adotados serão definidos na
@@ -571,8 +574,8 @@ export function HoCampaignPlanning({
               return (
                 <Paper key={e.exposureId} variant="outlined" sx={{ p: 8 }}>
                   <Stack spacing={5}>
-                    <Typography variant="h6">{e.name}</Typography>
-                    <Typography variant="body2">
+                    <Typography color="text.primary" variant="h6">{e.name}</Typography>
+                    <Typography color="text.primary" variant="body2">
                       CAS {e.cas || 'não informado'} · {e.origin}
                     </Typography>
                     {!options.length ? (
@@ -638,11 +641,11 @@ export function HoCampaignPlanning({
                                       />
                                     }
                                   />
-                                  <Typography variant="body2">
+                                  <Typography color="text.primary" variant="body2">
                                     {o.laboratoryName}
                                   </Typography>
                                   {options.length === 1 && (
-                                    <Typography variant="caption">
+                                    <Typography color="text.primary" variant="caption">
                                       Única opção cadastrada
                                     </Typography>
                                   )}
@@ -666,10 +669,10 @@ export function HoCampaignPlanning({
                                 </TableCell>
                                 <TableCell>
                                   {value(o.samplerName)}
-                                  <Typography variant="body2">
+                                  <Typography color="text.primary" variant="body2">
                                     Tipo: {value(o.samplerType)}
                                   </Typography>
-                                  <Typography variant="caption">
+                                  <Typography color="text.primary" variant="caption">
                                     {o.samplerDescription}
                                   </Typography>
                                 </TableCell>
@@ -682,7 +685,7 @@ export function HoCampaignPlanning({
                                       Ver condições e observações
                                     </summary>
                                     {o.hasLaboratoryOverrides && (
-                                      <Typography variant="body2">
+                                      <Typography color="text.primary" variant="body2">
                                         Faixas, amostrador ou solvente
                                         específicos do laboratório têm
                                         preferência sobre os dados gerais.
@@ -690,7 +693,7 @@ export function HoCampaignPlanning({
                                     )}
                                     {o.conditions.map((c, i) => (
                                       <Box key={i} sx={{ mt: 4 }}>
-                                        <Typography variant="body2">
+                                        <Typography color="text.primary" variant="body2">
                                           {c.evaluationType} · Vazão:{' '}
                                           {range(
                                             c.minimumFlowRate,
@@ -704,7 +707,7 @@ export function HoCampaignPlanning({
                                             c.volumeUnit,
                                           )}
                                         </Typography>
-                                        <Typography variant="body2">
+                                        <Typography color="text.primary" variant="body2">
                                           {c.notes}
                                         </Typography>
                                       </Box>
@@ -716,7 +719,7 @@ export function HoCampaignPlanning({
                                     ]
                                       .filter(Boolean)
                                       .map((n, i) => (
-                                        <Typography
+                                        <Typography color="text.primary"
                                           key={i}
                                           variant="body2"
                                           sx={{ whiteSpace: 'pre-line', mt: 4 }}
@@ -728,7 +731,7 @@ export function HoCampaignPlanning({
                                       !o.methodNotes &&
                                       !o.laboratoryNotes &&
                                       !o.analyticalNotes && (
-                                        <Typography variant="body2">
+                                        <Typography color="text.primary" variant="body2">
                                           Sem observações adicionais
                                           cadastradas.
                                         </Typography>
@@ -745,7 +748,7 @@ export function HoCampaignPlanning({
                 </Paper>
               );
             })}
-            <Typography>
+            <Typography color="text.primary">
               {choices.length} de {data.exposures.length} exposições com método
               escolhido.
             </Typography>
@@ -767,7 +770,7 @@ export function HoCampaignPlanning({
                 {!methodsDirty && data.planning?.step==='METHODS_CONFIRMED' ? 'Avançar para 3.3 — métodos confirmados' : methodsDirty ? 'Salvar métodos e avançar para 3.3' : 'Confirmar métodos e avançar para 3.3'}
               </Button>
             </Stack>
-            <Typography variant="caption">{methodsDirty ? 'Há alterações nos métodos ainda não salvas.' : data.planning?.step==='METHODS_CONFIRMED' ? 'Métodos confirmados. Nenhuma alteração pendente.' : 'Escolhas salvas. Confirme os métodos para concluir a etapa 3.2.'}</Typography>
+            <Typography color="text.primary" variant="caption">{methodsDirty ? 'Há alterações nos métodos ainda não salvas.' : data.planning?.step==='METHODS_CONFIRMED' ? 'Métodos confirmados. Nenhuma alteração pendente.' : 'Escolhas salvas. Confirme os métodos para concluir a etapa 3.2.'}</Typography>
           </>
         )}
       </Box>
@@ -908,35 +911,35 @@ function CoverageCell({
             '& .MuiTypography-root': { color: 'inherit' },
           }}
         >
-          <Typography variant="body2" fontWeight={600}>
+          <Typography color="text.primary" variant="body2" fontWeight={600}>
             {laboratory}
           </Typography>
           {attended ? (
             options.map((o) => (
               <Box key={o.id}>
-                <Typography variant="body2" fontWeight={600}>
+                <Typography color="text.primary" variant="body2" fontWeight={600}>
                   {o.institution} {o.methodCode}
                   {o.methodVersion ? ` · ${o.methodVersion}` : ''}
                 </Typography>
-                <Typography variant="body2">
+                <Typography color="text.primary" variant="body2">
                   Amostrador: {value(o.samplerName)}
                 </Typography>
                 {o.samplerType && (
-                  <Typography variant="body2">Tipo: {o.samplerType}</Typography>
+                  <Typography color="text.primary" variant="body2">Tipo: {o.samplerType}</Typography>
                 )}
-                {(preliminaryOptions.find(p=>p.optionId===o.id)?.rows??[]).map(row=><Typography key={row.evaluationType} variant="body2">
+                {(preliminaryOptions.find(p=>p.optionId===o.id)?.rows??[]).map(row=><Typography color="text.primary" key={row.evaluationType} variant="body2">
                   {row.evaluationType.replace('TWA_CMPT','TWA / CMPT').replace('CEILING','Teto')}: {methodAdaptation(row)?.deviations.join(' ') || (row.calculation.flowLMin!=null ? `Atende às faixas cadastradas em ${row.plannedMinutes} min.` : row.calculation.note)}
                   {!['TWA','TWA_CMPT','CMPT','STEL'].includes(row.evaluationType) ? ' Triagem em 15 min; confirmar duração do pico.' : ''}
                 </Typography>)}
                 {o.analyticalMethod && (
-                  <Typography variant="body2">
+                  <Typography color="text.primary" variant="body2">
                     Técnica: {o.analyticalMethod}
                   </Typography>
                 )}
               </Box>
             ))
           ) : (
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">
               Sem método com atendimento cadastrado para este fator de risco
               neste laboratório.
             </Typography>
@@ -947,7 +950,7 @@ function CoverageCell({
       <span>
         {attended ? (
           <Box>
-          <Checkbox
+          <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
             disabled={disabled}
             checked={selected}
             onChange={(_, checked) => onChange(checked)}
@@ -962,7 +965,7 @@ function CoverageCell({
           })}
           </Box>
         ) : (
-          <Typography
+          <Typography color="text.primary"
             component="span"
             aria-label={`${agent} — ${laboratory}: sem atendimento cadastrado`}
             sx={{ px: 6, color: 'text.secondary' }}

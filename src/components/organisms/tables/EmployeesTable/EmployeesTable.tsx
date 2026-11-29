@@ -1,6 +1,5 @@
 import { FC, useCallback, useMemo, useState } from 'react';
 
-import BadgeIcon from '@mui/icons-material/Badge';
 import { Box, BoxProps, useTheme } from '@mui/material';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import { SButton } from 'components/atoms/SButton';
@@ -20,7 +19,7 @@ import { FilterTagList } from 'components/atoms/STable/components/STableFilter/F
 import { useFilterTable } from 'components/atoms/STable/components/STableFilter/hooks/useFilterTable';
 import STablePagination from 'components/atoms/STable/components/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
-import STableTitle from 'components/atoms/STable/components/STableTitle';
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import SText from 'components/atoms/SText';
 import { ModalAddExcelEmployees } from 'components/organisms/modals/ModalAddExcelEmployees';
 import { initialEditEmployeeState } from 'components/organisms/modals/ModalEditEmployee/hooks/useEditEmployee';
@@ -419,7 +418,9 @@ export const EmployeesTable: FC<
 
     switch (col.id) {
       case 'employee':
-        return <TextEmployeeRow key="employee" employee={employee} />;
+        return <TextEmployeeRow key="employee" employee={employee} sx={{
+          '&&&& .table-row-text:first-of-type': { color: 'text.primary', fontWeight: 400 },
+        }} />;
       case 'company':
         return <TextCompanyRow key="company" company={employee.company} />;
       case 'setor':
@@ -520,7 +521,7 @@ export const EmployeesTable: FC<
 
   return (
     <Box {...props}>
-      <STableTitle icon={BadgeIcon}>Funcionários</STableTitle>
+      <RiskEditorSection title="Funcionários">
       <Box
         sx={{
           '&&&& button': {
@@ -588,6 +589,7 @@ export const EmployeesTable: FC<
         />
       </Box>
       <FilterTagList filterProps={filterProps} />
+      </RiskEditorSection>
       {selectedIds.length > 0 ? (
         <SFlex
           align="center"
@@ -637,10 +639,17 @@ export const EmployeesTable: FC<
         columns={gridTemplate}
       >
         <STableHeader
-          sx={{ borderBottom: '1px solid', borderColor: 'divider' }}
+          sx={{
+            mt: 8, mb: 4, pb: 2,
+            borderBottom: '2px solid', borderColor: 'text.primary',
+            '&& > div, && .MuiTypography-root, && button, && .table-row-text': {
+              color: 'text.primary', fontWeight: 700,
+            },
+          }}
         >
           <STableHRow>
             <TableCheckSelectAll
+              round
               isSelected={isAllPageSelected}
               onToggleAll={() => onToggleAll(pageIds)}
             />
@@ -682,11 +691,21 @@ export const EmployeesTable: FC<
                   boxShadow: 'none',
                   minHeight: 48,
                   px: 5,
+                  '&& .table-row-text, && .MuiTypography-root': { color: 'text.secondary' },
+                  backgroundColor: 'transparent',
+                  '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                  transition: 'border-color 150ms ease',
+                  '&:hover': {
+                    backgroundColor: 'transparent',
+                    borderColor: 'primary.border',
+                    '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                  },
                 }}
                 key={row.id}
               >
                 <Box onClick={(e) => e.stopPropagation()}>
                   <TableCheckSelect
+                    round
                     isSelected={onIsSelected(row.id)}
                     onToggleSelected={() => onToggleSelected(row.id)}
                   />

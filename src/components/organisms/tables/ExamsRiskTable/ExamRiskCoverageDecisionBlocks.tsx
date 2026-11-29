@@ -193,7 +193,7 @@ const ExpandedRisk: FC<{
           }}
           title={
             <Box>
-              <Typography
+              <Typography color="text.primary"
                 variant="body2"
                 mb={1}
                 sx={{ color: '#FFFFFF', fontWeight: 700, lineHeight: 1.5 }}
@@ -201,7 +201,7 @@ const ExpandedRisk: FC<{
                 Selecione vários exames recomendados pela Biblioteca para este
                 fator de risco e adote-os em uma única operação.
               </Typography>
-              <Typography
+              <Typography color="text.primary"
                 variant="body2"
                 mb={1.5}
                 sx={{ color: 'inherit', lineHeight: 1.55 }}
@@ -209,7 +209,7 @@ const ExpandedRisk: FC<{
                 Os vínculos serão criados no estabelecimento selecionado, com os
                 parâmetros das respectivas recomendações.
               </Typography>
-              <Typography
+              <Typography color="text.primary"
                 variant="body2"
                 sx={{ color: '#FFFFFF', fontWeight: 700 }}
               >
@@ -239,7 +239,7 @@ const ExpandedRisk: FC<{
                   ))}
                 </Box>
               </Box>
-              <Typography
+              <Typography color="text.primary"
                 variant="body2"
                 sx={{
                   color: 'inherit',
@@ -522,9 +522,7 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
           }}
         />
 
-        <Typography color="text.primary" variant="h6">
-          {copy.title}
-        </Typography>
+        <Typography color="text.primary" variant="h6">{copy.title}</Typography>
         <Typography variant="body2" color="text.secondary" mt={0.5}>
           {copy.description}
         </Typography>
@@ -532,9 +530,7 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
           {copy.guidance}
         </Typography>
         {isLoading ? (
-          <Typography color="text.primary" role="status">
-            Carregando riscos…
-          </Typography>
+          <Typography color="text.primary" role="status">Carregando riscos…</Typography>
         ) : isError ? (
           <Alert severity="warning">
             Não foi possível carregar os riscos. Use a ação de recarregar no
@@ -543,12 +539,14 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
         ) : (
           <TableContainer
             sx={{
-              border: '1px solid',
+              mt: '24px',
+              borderTop: '1px solid',
+              borderBottom: '1px solid',
               borderColor: 'divider',
-              borderRadius: 1,
+              borderRadius: 0,
             }}
           >
-            <Table size="small" aria-label={copy.title}>
+            <Table size="small" aria-label={copy.title} sx={{ borderCollapse: 'separate', borderSpacing: 0 }}>
               <TableHead>
                 <TableRow>
                   <TableCell
@@ -595,6 +593,9 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
                 </TableRow>
               </TableHead>
               <TableBody>
+                <TableRow aria-hidden="true">
+                  <TableCell colSpan={4} sx={{ height: '20px', p: 0, border: 0 }} />
+                </TableRow>
                 {!visibleItems.filter(
                   (item) => matchesPfro(item, pfro),
                 ).length && (
@@ -606,12 +607,37 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
                 )}
                 {visibleItems
                   .filter((item) => matchesPfro(item, pfro))
-                  .map((item) => {
+                  .map((item, index, items) => {
                     const expanded = expandedRiskIds.includes(item.riskId);
                     const aiCopy = examRiskAiModeCopy(item.hasAnyAdoptedExam);
                     return (
                       <Fragment key={item.riskId}>
-                        <TableRow hover>
+                        <TableRow hover sx={{
+                          '& > .MuiTableCell-root': {
+                            borderTop: expanded ? 0 : '1px solid',
+                            borderBottom: expanded ? '2px solid' : '1px solid',
+                            borderColor: 'divider',
+                            transition: 'border-color 180ms ease',
+                            '&:first-of-type': {
+                              '&&': { borderLeft: expanded ? 0 : '1px solid', borderLeftColor: 'divider' },
+                              borderTopLeftRadius: expanded ? 0 : '999px',
+                              borderBottomLeftRadius: expanded ? 0 : '999px',
+                            },
+                            '&:last-of-type': {
+                              '&&': { borderRight: expanded ? 0 : '1px solid', borderRightColor: 'divider' },
+                              borderTopRightRadius: expanded ? 0 : '999px',
+                              borderBottomRightRadius: expanded ? 0 : '999px',
+                            },
+                          },
+                          ...(!expanded && {
+                            '&:hover > .MuiTableCell-root, &:focus-within > .MuiTableCell-root': {
+                              borderColor: 'primary.main',
+                              '&:first-of-type, &:last-of-type': {
+                                '&&': { borderLeftColor: 'primary.main', borderRightColor: 'primary.main' },
+                              },
+                            },
+                          }),
+                        }}>
                           <TableCell>
                             <Box display="flex" alignItems="center" gap={1}>
                               <Box
@@ -716,11 +742,7 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
                                 </Box>
                               </Box>
                               <Box sx={{ minWidth: 0 }}>
-                                <Typography
-                                  color="text.primary"
-                                  variant="body2"
-                                  fontWeight={600}
-                                >
+                                <Typography color="text.primary" variant="body2" fontWeight={600}>
                                   <Chip
                                     size="small"
                                     variant="outlined"
@@ -772,6 +794,18 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
                                 />
                               </Box>
                             </TableCell>
+                          </TableRow>
+                        )}
+                        {index < items.length - 1 && (
+                          <TableRow aria-hidden="true">
+                            <TableCell
+                              colSpan={4}
+                              sx={{
+                                height: expanded ? '40px' : '24px',
+                                p: 0,
+                                border: 0,
+                              }}
+                            />
                           </TableRow>
                         )}
                       </Fragment>

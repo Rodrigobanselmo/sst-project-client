@@ -5,6 +5,7 @@ import { useSstAccess } from '@v2/features/sst-operational/access';
 import React, { FC, useMemo, useState } from 'react';
 
 import HistoryIcon from '@mui/icons-material/History';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Box, Icon, IconButton, Tooltip } from '@mui/material';
 import { STag } from 'components/atoms/STag';
@@ -388,43 +389,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
                   : 'Informações gerais'}
               </SText>
             </STooltip>
-            {companyId && riskData?.id && historyAccess.canRead && (
-              <Tooltip title={historyLabel}>
-                <IconButton
-                  aria-label={historyLabel}
-                  type="button"
-                  size="small"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setHistoryOpen(true);
-                  }}
-                  sx={{ flexShrink: 0, p: 0.5, color: 'text.secondary' }}
-                >
-                  <HistoryIcon sx={{ fontSize: 17 }} />
-                </IconButton>
-              </Tooltip>
-            )}
-            {hasData && !isRepresentAll && (
-              <Box
-                component={readOnly ? 'span' : 'button'}
-                type={readOnly ? undefined : 'button'}
-                title={readOnly ? 'Vigência da avaliação' : 'Editar vigência da avaliação'}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  if (!readOnly) onEditDate();
-                }}
-                sx={{ border: 0, background: 'transparent', color: 'text.secondary',
-                  font: 'inherit', fontSize: 11, p: 0, ml: 2,
-                  cursor: readOnly ? 'default' : 'pointer', flexShrink: 0,
-                  '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
-                }}
-              >
-                início: {assessmentPeriodCivilDate(riskData?.startDate)?.format('DD/MM/YYYY') || 'não informado'}
-                {' · '}
-                {riskData?.endDate ? `válido antes de: ${assessmentPeriodCivilDate(riskData.endDate)?.format('DD/MM/YYYY') || ''}` : 'fim: em aberto'}
-              </Box>
-            )}
+
           </Box>
           </>
           )}
@@ -513,6 +478,44 @@ export const RiskToolGSEViewRowRiskBox: FC<
               </SIconButton>
             </STooltip>
           )}
+          <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, gap: 1 }}>
+          {hasData && !isRepresentAll && (
+            <Tooltip
+              title={`Vigência da avaliação (eSocial) — início: ${assessmentPeriodCivilDate(riskData?.startDate)?.format('DD/MM/YYYY') || 'não informado'} · ${riskData?.endDate ? `válido antes de: ${assessmentPeriodCivilDate(riskData.endDate)?.format('DD/MM/YYYY') || ''}` : 'fim: em aberto'}`}
+            >
+              <IconButton
+                aria-label={readOnly ? 'Vigência da avaliação (eSocial)' : 'Editar vigência da avaliação (eSocial)'}
+                type="button"
+                size="small"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  if (!readOnly) onEditDate();
+                }}
+                sx={{ flexShrink: 0, color: 'text.secondary' }}
+              >
+                <CalendarMonthIcon sx={{ fontSize: 19 }} />
+              </IconButton>
+            </Tooltip>
+          )}
+            {companyId && riskData?.id && historyAccess.canRead && (
+              <Tooltip title={historyLabel}>
+                <IconButton
+                  aria-label={historyLabel}
+                  type="button"
+                  size="small"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setHistoryOpen(true);
+                  }}
+                  sx={{ flexShrink: 0, p: 0.5, color: 'text.secondary' }}
+                >
+                  <HistoryIcon sx={{ fontSize: 17 }} />
+                </IconButton>
+              </Tooltip>
+            )}
+
+          </Box>
           {showEditHere && (
             <GseEffectiveOriginActionButtons
               onEditHere={() => setEditHereOpen(true)}

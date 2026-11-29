@@ -111,7 +111,7 @@ export function ShortSamplingCriteria({
   const minimum = value.reference === 'fundacentro' ? 6 : 3;
   return (
     <Stack spacing={6}>
-      <Typography component="h4" fontSize="17px" fontWeight={700}>
+      <Typography color="text.primary" component="h4" fontSize="17px" fontWeight={700}>
         {type} — quantidade de avaliações
       </Typography>
       <TextField
@@ -140,7 +140,7 @@ export function ShortSamplingCriteria({
         </MenuItem>
       </TextField>
       {value.reference === 'canada' && (
-        <Typography variant="body2">
+        <Typography color="text.primary" variant="body2">
           {type === 'STEL'
             ? 'A seção 7.3 orienta no mínimo três amostras STEL de 15 minutos nos períodos de maior exposição.'
             : 'A seção 7.4 orienta a comparação individual com o teto, mas não fixa quantidade mínima. Três avaliações são uma recomendação própria do SimpleSST.'}{' '}
@@ -154,7 +154,7 @@ export function ShortSamplingCriteria({
         </Typography>
       )}
       {type === 'Teto' && (
-        <Typography variant="body2">
+        <Typography color="text.primary" variant="body2">
           Referência complementar para seleção do maior resultado e avaliação de
           confiança:{' '}
           <a href={nioshUrl} target="_blank" rel="noreferrer">
@@ -212,7 +212,7 @@ export function ShortSamplingCriteria({
         onChange={(e) => onChange({ ...value, justification: e.target.value })}
         inputProps={{ maxLength: 4000 }}
       />
-      <Typography variant="body2">
+      <Typography color="text.primary" variant="body2">
         Comparar cada resultado com seu limite e destacar o maior. Não usar
         média entre avaliações para compensar uma ultrapassagem. A média dentro
         do próprio período de integração STEL é um conceito distinto.
@@ -288,7 +288,7 @@ export function SamplingDistributionFields({
           Vários turnos — distribuir as avaliações entre eles
         </MenuItem>
       </TextField>
-      <Typography variant="body2">
+      <Typography color="text.primary" variant="body2">
         O cadastro atual de jornadas informa duração, mas não horários
         estruturados. Confirme os turnos desta campanha. Os horários não
         substituem a duração efetiva da jornada; podem atravessar a meia-noite.
@@ -456,7 +456,7 @@ export function SamplingDistributionFields({
           Dias independentes, conforme ocorrência das atividades críticas
         </MenuItem>
       </TextField>
-      <Typography variant="body2">
+      <Typography color="text.primary" variant="body2">
         A coincidência com o dia de TWA é uma preferência logística, não uma
         obrigação. As avaliações de curta duração devem acompanhar as condições
         críticas pertinentes.

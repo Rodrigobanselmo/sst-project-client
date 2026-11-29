@@ -7,6 +7,9 @@ type Props = {
   tableHeader?: ReactNode;
   children: ReactNode;
   belowModuleTabs?: boolean;
+  shieldRows?: boolean;
+  dividerWidth?: number;
+  dividerColor?: string;
 };
 
 /**
@@ -18,10 +21,13 @@ export function CompanyFlowV2StickySection({
   tableHeader,
   children,
   belowModuleTabs = false,
+  shieldRows = false,
+  dividerWidth,
+  dividerColor,
 }: Props): JSX.Element {
   return (
     <>
-      <CompanyFlowStickySubheader belowModuleTabs={belowModuleTabs}>
+      <CompanyFlowStickySubheader belowModuleTabs={belowModuleTabs} shieldRows={shieldRows} dividerWidth={dividerWidth} dividerColor={dividerColor}>
         {chrome}
         {tableHeader}
       </CompanyFlowStickySubheader>

@@ -42,11 +42,10 @@ export function ExamPeriodicityPanel({
       sx={{
         width: '100%',
         boxSizing: 'border-box',
-        maxWidth: 640,
-        p: 8,
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 1,
+        maxWidth: '100%',
+        p: 0,
+        border: 0,
+        borderRadius: '24px',
       }}
     >
       <TextField
@@ -115,11 +114,11 @@ export function ExamPeriodicityPanel({
 
       {showStandard && standard && (
         <>
-          <Typography variant="body2" fontWeight={600}>
+          <Typography color="text.primary" variant="body2" fontWeight={600}>
             Padrão do sistema · {standard.standardMonths} meses
           </Typography>
           {standard.references.map((reference, index) => (
-            <Typography key={index} variant="body2">
+            <Typography color="text.primary" key={index} variant="body2">
               {reference.source === 'NR_07'
                 ? `Indicador biológico ${reference.table === 'QUADRO_1' ? 'de exposição excessiva (IBE/EE)' : 'com significado clínico (IBE/SC)'} · NR-7 · Anexo I · ${reference.table?.replace('QUADRO_', 'Quadro ')}`
                 : 'Indicador biológico de exposição · ACGIH/BEI · recomendação SimpleSST'}
@@ -128,7 +127,7 @@ export function ExamPeriodicityPanel({
               {reference.version && ` · ${reference.version}`}
             </Typography>
           ))}
-          <Typography variant="body2">
+          <Typography color="text.primary" variant="body2">
             {examData.isPeriodic
               ? `Configuração da empresa · ${companyMonths ? `${companyMonths} meses` : 'intervalo não informado'}`
               : 'Configuração da empresa · periódico desmarcado'}

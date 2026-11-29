@@ -1,3 +1,5 @@
+import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
+import { examRiskPresentationSx } from './exam-risk-presentation.styles';
 import { coverageAiOpenOptions } from './exam-risk-ai-coverage-context.util';
 import { buildCoverageExamAdoptionSeed } from './exam-risk-adoption.util';
 import {
@@ -9,16 +11,12 @@ import {
   useState,
 } from 'react';
 
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import PlaylistAddIcon from '@mui/icons-material/PlaylistAdd';
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 import {
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
   Alert,
   Box,
   BoxProps,
@@ -669,10 +667,10 @@ export const ExamsRiskTable: FC<
       title: 'Selecione a Empresa que deseja copiar os exames',
       onSelect: (companySelected: ICompany) => {
         preventWarn(
-          <SText textAlign={'justify'}>
+          <SText color="text.primary" textAlign={'justify'}>
             Você tem certeza que deseja importar toda a relação de Exame e
             riscos da empresa <b>{getCompanyName(companySelected)}</b>
-            <SText fontSize={13} mt={6} textAlign={'justify'}>
+            <SText color="text.primary" fontSize={13} mt={6} textAlign={'justify'}>
               Exames que já estão presentes na tabela atual serão ignorados na
               importação (Caso já possua um exame de &quot;Audiometria&quot;
               vinculado ao Ruído, ele não será considerado na importação caso a
@@ -855,7 +853,7 @@ export const ExamsRiskTable: FC<
           subtitle={
             <>
               Aqui você pode relacionar exames a riscos especificos
-              <SText fontSize={11}>
+              <SText color="text.primary" fontSize={11}>
                 (Exemplo: Todos os cargos que possuirem o risco de Ruído e o
                 exame de Audiometria estiver vinculado, todos os empregados
                 terão que realizar tal exame)
@@ -903,7 +901,7 @@ export const ExamsRiskTable: FC<
         )}
       {showPcmsoStatus && coverageError && !isCoverageScopeLoading && (
         <Alert severity="warning" sx={{ mt: 1, mb: 1, py: 0.5 }}>
-          <SText fontSize={12}>
+          <SText color="text.primary" fontSize={12}>
             Não foi possível carregar a cobertura das recomendações por risco.
             Tente recarregar os dados no detalhamento dos vínculos de exames.
           </SText>
@@ -922,6 +920,12 @@ export const ExamsRiskTable: FC<
         </SText>
       )}
       <STableSearch
+        sx={{
+          '&&': { borderRadius: '999px' },
+          '&& .MuiOutlinedInput-root, && .MuiOutlinedInput-notchedOutline': {
+            borderRadius: '999px',
+          },
+        }}
         onAddClick={onAddExam}
         onExportClick={onImportExams}
         onChange={(e) => handleSearchChange(e.target.value)}
@@ -961,7 +965,7 @@ export const ExamsRiskTable: FC<
               <Box
                 ml={2}
                 display="flex"
-                gap={2}
+                gap={8}
                 flexWrap="wrap"
                 alignItems="center"
               >
@@ -976,7 +980,7 @@ export const ExamsRiskTable: FC<
                     />
                   }
                   label={
-                    <SText fontSize={12} whiteSpace="nowrap">
+                    <SText color="text.primary" fontSize={12} whiteSpace="nowrap">
                       Mostrar só pendências do vínculo
                     </SText>
                   }
@@ -993,7 +997,7 @@ export const ExamsRiskTable: FC<
                     />
                   }
                   label={
-                    <SText fontSize={12} whiteSpace="nowrap">
+                    <SText color="text.primary" fontSize={12} whiteSpace="nowrap">
                       Mostrar somente pendências de cobertura
                     </SText>
                   }
@@ -1014,14 +1018,14 @@ export const ExamsRiskTable: FC<
           }
           sx={{ mt: 1, mb: 1, py: 0.5 }}
         >
-          <SText fontSize={12}>
+          <SText color="text.primary" fontSize={12}>
             {buildExamRiskStatusBannerParts(pcmsoStatusData).join(' · ')}
           </SText>
         </Alert>
       )}
       {showPcmsoStatus && pcmsoStatusError && (
         <Alert severity="warning" sx={{ mt: 2, mb: 1, py: 0.5 }}>
-          <SText fontSize={12}>
+          <SText color="text.primary" fontSize={12}>
             Não foi possível carregar o status PCMSO desta página.
           </SText>
         </Alert>
@@ -1033,14 +1037,14 @@ export const ExamsRiskTable: FC<
           mt={2}
           mb={1}
           sx={{
-            backgroundColor: 'grey.100',
+            backgroundColor: 'transparent',
             borderRadius: 1,
             px: 6,
             py: 3,
             flexWrap: 'wrap',
           }}
         >
-          <SText fontSize={14} fontWeight={600}>
+          <SText color="text.primary" fontSize={14} fontWeight={600}>
             {selectedIds.length} selecionado(s)
           </SText>
           <SButton
@@ -1075,7 +1079,10 @@ export const ExamsRiskTable: FC<
   );
 
   const tableHeader = (
-    <STableHeader>
+    <STableHeader sx={{
+      borderBottom: '2px solid', borderColor: 'divider', py: 6,
+      '& .MuiTypography-root': { color: 'text.primary', fontWeight: 700 },
+    }}>
       {isBulkMode ? (
         <STableHRow>
           <TableCheckSelectAll
@@ -1163,7 +1170,7 @@ export const ExamsRiskTable: FC<
                   loading={loadPcmsoStatus}
                 />
               </Box>
-              <SText
+              <SText color="text.primary"
                 fontSize={12}
                 lineNumber={2}
                 className="table-row-text"
@@ -1283,7 +1290,13 @@ export const ExamsRiskTable: FC<
       }
       renderRow={(row) => {
         return (
-          <STableRow onClick={() => onSelectRow(row)} clickable key={row.id}>
+          <STableRow onClick={() => onSelectRow(row)} clickable key={row.id}
+            sx={{
+              '&&': { bgcolor: 'transparent', boxShadow: 'none', borderRadius: 0,
+                borderBottom: '1px solid', borderColor: 'divider', py: 6 },
+              '&&:hover, && .table-row-checkbox': { bgcolor: 'transparent' },
+            }}
+          >
             {isBulkMode ? (
               <Box onClick={(e) => e.stopPropagation()}>
                 {isRowEditable(row) ? (
@@ -1525,28 +1538,21 @@ export const ExamsRiskTable: FC<
   );
 
   return (
-    <>
+    <Box sx={examRiskPresentationSx}>
       {showPcmsoStatus && !isSelect ? (
         <>
           {pageIntro}
           {coverageDecisionSection}
-          <Accordion
-            defaultExpanded={false}
-            disableGutters
-            sx={{
-              mt: 2,
-              border: '1px solid',
-              borderColor: 'divider',
-              '&:before': { display: 'none' },
-            }}
-          >
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <SText fontWeight={700}>
-                Detalhamento dos vínculos de exames
-              </SText>
-            </AccordionSummary>
-            <AccordionDetails>{linkTable}</AccordionDetails>
-          </Accordion>
+          <Box mt={8}>
+            <RiskEditorSection
+              title="Detalhamento dos vínculos de exames"
+              description={loadExams
+                ? 'Carregando vínculos de exames…'
+                : `${count ?? exams.length} vínculo(s) de exames · Pesquisa, filtros e operações dos vínculos`}
+            >
+              {linkTable}
+            </RiskEditorSection>
+          </Box>
         </>
       ) : (
         linkTable
@@ -1556,6 +1562,6 @@ export const ExamsRiskTable: FC<
       {applySuggestionsModal}
       {aiSuggestionsModal}
       {coverageDetailDrawer}
-    </>
+    </Box>
   );
 };
