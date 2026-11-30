@@ -61,6 +61,13 @@ export const ModalImportExport = () => {
           center
           p={8}
           width={['100%', '100%', 600, 660]}
+          sx={{
+            '& .MuiButton-root': {
+              borderRadius: '999px',
+              boxShadow: 'none',
+              textTransform: 'none',
+            },
+          }}
         >
           <SModalHeader onClose={onClose} title={fileData.title} />
           <DndProvider backend={HTML5Backend}>

@@ -32,6 +32,7 @@ export const ModalImportExportButtons = ({
       <SFlex gap={8} mt={5} mb={10}>
         <STagButton
           text="Baixar planilha modelo"
+          sx={{ borderRadius: '999px', boxShadow: 'none' }}
           loading={isDownloadLoading}
           onClick={onDownload}
           width={'200px'}

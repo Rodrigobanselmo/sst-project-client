@@ -18,6 +18,11 @@ export function RiskImportTabs(props: {
     <Box
       sx={(theme) => ({
         color: theme.palette.mode === 'dark' ? '#e2e8f0' : 'text.primary',
+        '& .MuiButton-root': {
+          borderRadius: '999px',
+          boxShadow: 'none',
+          textTransform: 'none',
+        },
       })}
     >
       <Tabs

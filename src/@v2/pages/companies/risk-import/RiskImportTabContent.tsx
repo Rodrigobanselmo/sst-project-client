@@ -1,3 +1,5 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -24,6 +26,12 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from 'core/services/apiClient';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
+import {
+  incompatibleMappingLines,
+  incompatibleMappingGroups,
+} from './mapping-compatibility';
+import { AutomaticPreviewValidation } from './AutomaticPreviewValidation';
+import { CreateImportSector } from './CreateImportSector';
 import { PsychosocialComplement } from './PsychosocialComplement';
 
 type Option = { id: string; name: string; severity?: number };
@@ -42,6 +50,8 @@ type Row = {
   sectorName?: string;
   riskName?: string;
   status: string;
+  conflictingLines?: number[];
+  exclusionReason?: string;
   errors: string[];
 };
 type Preview = {
@@ -96,12 +106,15 @@ export function RiskImportTabContent({
   const [preview, setPreview] = useState<Preview>();
   const [sectors, setSectors] = useState<Record<string, string>>({});
   const [factors, setFactors] = useState<Record<string, string>>({});
+  const [excludedSectors, setExcludedSectors] = useState<string[]>([]);
+  const [excludedFactors, setExcludedFactors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [reports, setReports] = useState<ImportReport[]>();
+  const reviewFeedback = useRef<HTMLDivElement>(null);
   const generation = useRef(0);
   const input = useRef<HTMLInputElement>(null);
   const hasUnsavedPreview = !!preview;
@@ -120,6 +133,8 @@ export function RiskImportTabContent({
     setPreview(undefined);
     setSectors({});
     setFactors({});
+    setExcludedSectors([]);
+    setExcludedFactors([]);
     setError('');
     setSuccess('');
     setConfirmed(false);
@@ -138,6 +153,8 @@ export function RiskImportTabContent({
     setFile(undefined);
     setSectors({});
     setFactors({});
+    setExcludedSectors([]);
+    setExcludedFactors([]);
     setError('');
     setSuccess('');
     setConfirmed(false);
@@ -162,7 +179,7 @@ export function RiskImportTabContent({
     reader.readAsDataURL(selected);
   }
 
-  async function review() {
+  async function review(automatic = false) {
     if (!file || !workspaceId || !companyId) return;
     const current = ++generation.current;
     setBusy(true);
@@ -172,15 +189,29 @@ export function RiskImportTabContent({
     try {
       const { data } = await api.post<Preview>(
         `/risk-data/psychosocial-import/${companyId}/preview`,
-        { fileBase64: file.base64, workspaceId, sectors, factors },
+        {
+          fileBase64: file.base64,
+          workspaceId,
+          sectors,
+          factors,
+          excludedSectors,
+          excludedFactors,
+        },
       );
       if (current !== generation.current) return;
       setPreview(data);
       setDirty(false);
+      if (!automatic)
+        requestAnimationFrame(() =>
+          reviewFeedback.current?.scrollIntoView({
+            block: 'center',
+            behavior: 'smooth',
+          }),
+        );
     } catch (error) {
       if (current === generation.current) {
         setError(message(error));
-        setPreview(undefined);
+        setDirty(true);
       }
     } finally {
       if (current === generation.current) setBusy(false);
@@ -204,6 +235,7 @@ export function RiskImportTabContent({
       const { data } = await api.post<{
         imported: number;
         skipped: number;
+        excluded?: number;
         psychosocialImportReport?: ImportReport;
       }>(`/risk-data/psychosocial-import/${companyId}/commit`, {
         fileBase64: file.base64,
@@ -211,10 +243,12 @@ export function RiskImportTabContent({
         sectors,
         factors,
         previewHash: preview.previewHash,
+        excludedSectors,
+        excludedFactors,
       });
       if (current !== generation.current) return;
       setSuccess(
-        `${data.imported} avaliações importadas. ${data.skipped} já estavam importadas. A severidade e a matriz utilizadas são as do SimpleSST.`,
+        `${data.imported} avaliações importadas. ${data.skipped} já estavam importadas. ${data.excluded || 0} deixadas fora por sua escolha. A severidade e a matriz utilizadas são as do SimpleSST.`,
       );
       setPreview(undefined);
       setConfirmed(false);
@@ -277,6 +311,29 @@ export function RiskImportTabContent({
     }
   }
 
+  const currentRows =
+    preview?.rows.map((row) => ({
+      ...row,
+      sectorId: Object.prototype.hasOwnProperty.call(sectors, row.sector)
+        ? sectors[row.sector]
+        : row.sectorId,
+      riskId: Object.prototype.hasOwnProperty.call(factors, row.factor)
+        ? factors[row.factor]
+        : row.riskId,
+      excluded:
+        excludedSectors.includes(row.sector) ||
+        excludedFactors.includes(row.factor),
+    })) || [];
+  const conflictGroups = new Map<string, typeof currentRows>();
+  for (const row of currentRows) {
+    if (row.excluded || !row.sectorId || !row.riskId) continue;
+    const key = `${row.sectorId}:${row.riskId}`;
+    conflictGroups.set(key, [...(conflictGroups.get(key) || []), row]);
+  }
+  const conflicts = [...conflictGroups.values()].filter(
+    (rows) => rows.length > 1,
+  );
+
   const mapping = (kind: 'sector' | 'factor', source: string) => {
     if (!preview) return null;
     const options = kind === 'sector' ? preview.sectors : preview.factors;
@@ -289,51 +346,187 @@ export function RiskImportTabContent({
       : kind === 'sector'
         ? sample.sectorId
         : sample.riskId;
+    const excluded = (
+      kind === 'sector' ? excludedSectors : excludedFactors
+    ).includes(source);
+    const sourceRows = currentRows.filter(
+      (row) => (kind === 'sector' ? row.sector : row.factor) === source,
+    );
+    const incompatible = (candidateId: string) =>
+      incompatibleMappingLines(currentRows, kind, source, candidateId);
+    const incompatibilityText = (candidateId: string) => {
+      const groups = incompatibleMappingGroups(
+        currentRows,
+        kind,
+        source,
+        candidateId,
+      );
+      if (!groups.length) return '';
+      const details = groups
+        .map((rows) => {
+          const factorName =
+            preview.factors.find(
+              (option) =>
+                option.id ===
+                (kind === 'factor' ? candidateId : rows[0].riskId),
+            )?.name || 'Fator de destino';
+          return `${factorName}: ${rows.map((row) => `${row.sector} / ${row.factor} (linha ${row.line})`).join(' × ')}`;
+        })
+        .join('; ');
+      return `${kind === 'sector' ? 'Conflito entre setores: esta escolha juntaria resultados de setores diferentes no mesmo setor e fator.' : 'Conflito entre fatores: esta escolha juntaria dimensões diferentes no mesmo fator e setor.'} ${details}. Nenhum desses resultados foi gravado por esta prévia.`;
+    };
     return (
-      <Autocomplete
-        key={source}
-        fullWidth
-        disabled={busy}
-        options={options}
-        value={options.find((option) => option.id === id) || null}
-        getOptionLabel={(option) =>
-          `${option.name}${option.severity != null ? ` (severidade ${option.severity})` : ''}`
-        }
-        isOptionEqualToValue={(a, b) => a.id === b.id}
-        onChange={(_, value) => {
-          (kind === 'sector' ? setSectors : setFactors)((old) => ({
-            ...old,
-            [source]: value?.id || '',
-          }));
-          setDirty(true);
-          setConfirmed(false);
-        }}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            label={source}
-            error={!id}
-            helperText={
-              !id
-                ? kind === 'sector'
-                  ? 'Vínculo pendente: selecione o setor correspondente no estabelecimento.'
-                  : 'Vínculo pendente: selecione o fator psicossocial correspondente no cadastro.'
-                : kind === 'sector'
-                  ? 'Setor do estabelecimento selecionado'
-                  : 'Fator psicossocial do cadastro SimpleSST'
-            }
+      <Stack key={source} spacing={2}>
+        <Autocomplete
+          id={`import-${kind}-${source}`}
+          fullWidth
+          openOnFocus
+          disabled={busy || excluded}
+          options={options}
+          value={options.find((option) => option.id === id) || null}
+          getOptionLabel={(option) =>
+            `${option.name}${option.severity != null ? ` (severidade ${option.severity})` : ''}`
+          }
+          isOptionEqualToValue={(a, b) => a.id === b.id}
+          componentsProps={{
+            paper: {
+              sx: (theme) => ({
+                bgcolor: theme.palette.mode === 'dark' ? '#1b2330' : '#ffffff',
+                color: theme.palette.mode === 'dark' ? '#f1f5f9' : '#172033',
+                '& .MuiAutocomplete-option[aria-disabled="true"]': {
+                  opacity: 1,
+                  color: theme.palette.mode === 'dark' ? '#cbd5e1' : '#475569',
+                  cursor: 'not-allowed',
+                },
+                '& .MuiAutocomplete-option .MuiTypography-root': {
+                  color: 'inherit',
+                },
+                '& .MuiAutocomplete-option[aria-disabled="true"] .MuiTypography-body2':
+                  {
+                    color:
+                      theme.palette.mode === 'dark' ? '#e5c77b' : '#76520b',
+                  },
+              }),
+            },
+          }}
+          disabledItemsFocusable
+          getOptionDisabled={(option) => incompatible(option.id).length > 0}
+          renderOption={(props, option) => (
+            <li {...props}>
+              <Stack>
+                <Typography>
+                  {option.name}
+                  {option.severity != null
+                    ? ` (severidade ${option.severity})`
+                    : ''}
+                </Typography>
+                {!!incompatible(option.id).length && (
+                  <Typography variant="body2">
+                    {incompatibilityText(option.id)}
+                  </Typography>
+                )}
+              </Stack>
+            </li>
+          )}
+          onChange={(_, value) => {
+            if (value && incompatible(value.id).length) return;
+            (kind === 'sector' ? setSectors : setFactors)((old) => ({
+              ...old,
+              [source]: value?.id || '',
+            }));
+            setDirty(true);
+            setConfirmed(false);
+          }}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label={source}
+              error={!excluded && !id}
+              helperText={
+                excluded
+                  ? 'Fora desta importação por sua escolha.'
+                  : !id
+                    ? kind === 'sector'
+                      ? 'Vínculo pendente: selecione o setor correspondente no estabelecimento.'
+                      : 'Vínculo pendente: selecione o fator psicossocial correspondente no cadastro.'
+                    : kind === 'sector'
+                      ? 'Setor do estabelecimento selecionado'
+                      : 'Fator psicossocial do cadastro SimpleSST'
+              }
+            />
+          )}
+        />
+        {kind === 'sector' && companyId && workspaceId && (
+          <CreateImportSector
+            companyId={companyId}
+            workspaceId={workspaceId}
+            source={source}
+            disabled={busy || excluded}
+            onCreated={(option) => {
+              setPreview((old) =>
+                old ? { ...old, sectors: [...old.sectors, option] } : old,
+              );
+              setSectors((old) => ({ ...old, [source]: option.id }));
+              setDirty(true);
+              setConfirmed(false);
+            }}
           />
         )}
-      />
+        <FormControlLabel
+          control={
+            <Checkbox
+              icon={<RadioButtonUncheckedIcon />}
+              checkedIcon={<CheckCircleIcon />}
+              checked={excluded}
+              disabled={busy}
+              onChange={(event) => {
+                (kind === 'sector' ? setExcludedSectors : setExcludedFactors)(
+                  (old) =>
+                    event.target.checked
+                      ? [...old, source]
+                      : old.filter((name) => name !== source),
+                );
+                setDirty(true);
+                setConfirmed(false);
+              }}
+            />
+          }
+          label={`Deixar ${kind === 'sector' ? 'o setor' : 'o fator'} ${source} fora desta importação (${sourceRows.length} linhas)`}
+        />
+      </Stack>
     );
   };
 
   return (
     <Stack
-      spacing={12}
+      spacing={8}
       sx={(theme) => ({
         p: '24px',
         color: 'text.primary',
+        '& .MuiOutlinedInput-root': { borderRadius: '18px' },
+        '& section': { pt: 6, borderTop: '1px solid', borderColor: 'divider' },
+        '& section > .MuiTypography-h6': {
+          fontWeight: 700,
+          fontSize: '1.15rem',
+        },
+        '& .MuiTableContainer-root': {
+          border: 0,
+          boxShadow: 'none',
+          background: 'transparent',
+        },
+        '& .MuiTable-root, & .MuiTableBody-root, & .MuiTableRow-root, & .MuiTableCell-root':
+          { backgroundColor: 'transparent' },
+        '& .MuiTableHead-root .MuiTableCell-root': {
+          fontWeight: 700,
+          color: theme.palette.mode === 'dark' ? '#ffffff' : '#172033',
+          borderBottom: '2px solid',
+          borderColor: theme.palette.mode === 'dark' ? '#e2e8f0' : '#64748b',
+          py: 4,
+        },
+        '& .MuiTableBody-root .MuiTableCell-root': {
+          py: 3,
+          borderBottomColor: 'divider',
+        },
         ...(theme.palette.mode === 'dark' && {
           '& .MuiTypography-root, & .MuiTableCell-root': { color: '#e2e8f0' },
           '& .MuiInputLabel-root, & .MuiFormHelperText-root': {
@@ -346,19 +539,53 @@ export function RiskImportTabContent({
         }),
       })}
     >
+      {preview && (
+        <AutomaticPreviewValidation
+          revision={JSON.stringify([
+            companyId,
+            workspaceId,
+            sectors,
+            factors,
+            excludedSectors,
+            excludedFactors,
+          ])}
+          dirty={dirty}
+          busy={busy}
+          validate={() => void review(true)}
+        />
+      )}
       <Typography variant="h5">
         Importar fatores de riscos psicossociais
       </Typography>
       <Typography color="text.secondary">
-        Importe uma avaliação externa HSE-SIT por setor. O percentual favorável
-        determina a probabilidade. O nível de risco é calculado com a severidade
-        e a matriz do SimpleSST.
+        Importe uma avaliação externa por setor e informe o método utilizado. O
+        percentual favorável determina a probabilidade. O nível de risco é
+        calculado com a severidade e a matriz do SimpleSST.
       </Typography>
-      <Alert severity="info">
-        Faixas do relatório: 90 a 100 → P1; 75 a menos de 90 → P2; 60 a menos de
-        75 → P3; 40 a menos de 60 → P4; abaixo de 40 → P5. A importação registra
-        a origem e não cria respostas nem participantes de formulário.
-      </Alert>
+      <Accordion
+        disableGutters
+        sx={{
+          boxShadow: 'none',
+          background: 'transparent',
+          '&:before': { display: 'none' },
+        }}
+      >
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>
+            Como preparar a planilha e interpretar os resultados
+          </Typography>
+        </AccordionSummary>
+        <AccordionDetails>
+          <Typography variant="body2" color="text.secondary">
+            Informe percentual favorável de 0 a 100, com valores maiores
+            indicando condição mais favorável. Não informe médias, percentis ou
+            percentuais desfavoráveis. Faixas de conversão: 90 a 100 → P1; 75 a
+            menos de 90 → P2; 60 a menos de 75 → P3; 40 a menos de 60 → P4;
+            abaixo de 40 → P5. A importação registra a origem e não cria
+            respostas nem participantes de formulário.
+          </Typography>
+        </AccordionDetails>
+      </Accordion>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={8}>
         <Button
           variant="outlined"
@@ -406,6 +633,39 @@ export function RiskImportTabContent({
       {file && <Typography>{file.name}</Typography>}
       {error && <Alert severity="error">{error}</Alert>}
       {success && <Alert severity="success">{success}</Alert>}
+      {preview && !dirty && !busy && (
+        <Alert
+          ref={reviewFeedback}
+          role="status"
+          severity={preview.canImport ? 'success' : 'warning'}
+        >
+          <Typography component="div" fontWeight={600}>
+            {preview.canImport
+              ? `Prévia validada: ${preview.rows.filter((row) => row.status === 'ready').length} avaliações prontas; ${preview.rows.filter((row) => row.status === 'excluded').length} linhas deixadas fora. Confira os resultados antes de confirmar a importação.`
+              : `Prévia atualizada: ${preview.rows.filter((row) => row.errors.length).length} de ${preview.rows.length} linhas com pendências. Nenhuma avaliação foi importada.`}
+          </Typography>
+          {!preview.canImport && (
+            <>
+              <Typography component="div">
+                {Array.from(
+                  new Set(
+                    preview.rows
+                      .flatMap((row) => row.errors)
+                      .filter(
+                        (error) => !error.startsWith('Setor/fator duplicado'),
+                      ),
+                  ),
+                ).join(' ')}
+              </Typography>
+              <Typography component="div">
+                Resolva os vínculos pendentes ou as duplicidades indicadas
+                abaixo. A validação será refeita automaticamente após suas
+                alterações.
+              </Typography>
+            </>
+          )}
+        </Alert>
+      )}
       {reports && (
         <Stack spacing={8}>
           <Typography variant="h6">
@@ -458,7 +718,14 @@ export function RiskImportTabContent({
                 </Stack>
               </AccordionSummary>
               <AccordionDetails id={`import-report-${report.id}`}>
-                {companyId && workspaceId && <PsychosocialComplement key={`${companyId}:${workspaceId}:${report.id}`} companyId={companyId} workspaceId={workspaceId} reportId={report.id} />}
+                {companyId && workspaceId && (
+                  <PsychosocialComplement
+                    key={`${companyId}:${workspaceId}:${report.id}`}
+                    companyId={companyId}
+                    workspaceId={workspaceId}
+                    reportId={report.id}
+                  />
+                )}
                 <Stack spacing={8}>
                   <Box>
                     <Button
@@ -472,7 +739,6 @@ export function RiskImportTabContent({
                   <TableContainer sx={{ maxHeight: 480 }}>
                     <Table
                       size="small"
-                      stickyHeader
                       aria-label={`Avaliações da importação ${report.id}`}
                     >
                       <TableHead>
@@ -519,61 +785,235 @@ export function RiskImportTabContent({
       )}
       {preview && (
         <>
-          <Alert severity="warning">
-            Prévia ainda não importada. Atualizar prévia valida os vínculos;
-            somente Importar avaliações conferidas grava os resultados.
-            Recarregar esta página antes da confirmação descarta as escolhas
-            desta prévia.
-          </Alert>
-          <Typography variant="h6">
-            Confira os vínculos — {preview.workspace.name}
-          </Typography>
-          <Typography color="text.secondary">
-            {preview.rows.length} linhas. Avaliações existentes são preservadas.
-            Corrija todos os vínculos e atualize a prévia antes de importar.
-          </Typography>
-          <Alert severity="info">
-            Campos vermelhos indicam vínculos pendentes. À esquerda, escolha o
-            setor do estabelecimento. À direita, escolha o fator psicossocial
-            equivalente no cadastro SimpleSST. Nomes diferentes podem
-            corresponder ao mesmo cadastro; confira o significado antes de
-            vincular. Depois, clique em Atualizar prévia.
-          </Alert>
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-              gap: '24px',
-              alignItems: 'start',
-            }}
+          <Stack spacing={2}>
+            <Typography variant="h6" fontWeight={700}>
+              Revisão da importação — {preview.workspace.name}
+            </Typography>
+            <Typography color="text.secondary">
+              {preview.rows.length} linhas do Excel. Ajuste os vínculos abaixo;
+              a validação é automática. Os resultados só serão gravados na
+              confirmação final.
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              As escolhas desta prévia são descartadas se a página for
+              recarregada.
+            </Typography>
+          </Stack>
+          <Stack
+            component="section"
+            aria-label="Vínculos dos setores"
+            spacing={6}
           >
-            <Stack spacing={12}>
-              <Typography variant="subtitle1">Setores do relatório</Typography>
+            <Typography variant="h6">1. Relacione os setores</Typography>
+            <Typography color="text.secondary">
+              Cada escolha abaixo associa um setor do relatório ao
+              estabelecimento. Não representa um par com a lista de fatores.
+            </Typography>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+                gap: '24px',
+                alignItems: 'start',
+              }}
+            >
               {[...new Set(preview.rows.map((row) => row.sector))].map(
                 (source) => mapping('sector', source),
               )}
-            </Stack>
-            <Stack spacing={12}>
-              <Typography variant="subtitle1">Fatores do relatório</Typography>
+            </Box>
+          </Stack>
+          <Stack
+            component="section"
+            aria-label="Vínculos dos fatores"
+            spacing={6}
+          >
+            <Typography variant="h6">
+              2. Relacione os fatores de risco
+            </Typography>
+            <Typography color="text.secondary">
+              Associe cada dimensão do relatório a um fator equivalente do
+              cadastro. A escolha vale para os setores em que essa dimensão foi
+              avaliada.
+            </Typography>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+                gap: '24px',
+                alignItems: 'start',
+              }}
+            >
               {[...new Set(preview.rows.map((row) => row.factor))].map(
                 (source) => mapping('factor', source),
               )}
-            </Stack>
-          </Box>
-          {dirty && (
-            <Alert severity="warning">
-              Os vínculos foram alterados. Clique em Atualizar prévia para
-              recalcular e validar.
-            </Alert>
-          )}
-          <TableContainer
-            sx={{ maxHeight: 520, border: 1, borderColor: 'divider' }}
+            </Box>
+          </Stack>
+          <Stack
+            component="section"
+            aria-label="Conflitos por setor e fator"
+            spacing={4}
           >
-            <Table
-              size="small"
-              stickyHeader
-              aria-label="Prévia da importação psicossocial"
-            >
+            <Typography variant="h6">
+              3. Conflitos por setor e fator ({conflicts.length})
+            </Typography>
+            {!conflicts.length ? (
+              <Alert severity="info">
+                Nenhuma duplicidade entre os vínculos atuais. As alterações são
+                validadas automaticamente.
+              </Alert>
+            ) : (
+              <>
+                <Alert severity="warning">
+                  Os vínculos podem estar corretos individualmente, mas os
+                  registros abaixo apontam para o mesmo setor e fator. Resolva
+                  cada grupo. Os demais fatores desse setor não estão envolvidos
+                  nesse conflito.
+                </Alert>
+                {conflicts.map((rows) => {
+                  const sector = preview.sectors.find(
+                    (option) => option.id === rows[0].sectorId,
+                  )?.name;
+                  const factor = preview.factors.find(
+                    (option) => option.id === rows[0].riskId,
+                  )?.name;
+                  return (
+                    <Accordion
+                      key={`${rows[0].sectorId}:${rows[0].riskId}`}
+                      disableGutters
+                      sx={{
+                        border: 1,
+                        borderColor: 'warning.main',
+                        borderRadius: '16px',
+                        boxShadow: 'none',
+                        '&:before': { display: 'none' },
+                      }}
+                    >
+                      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                        <Stack spacing={1}>
+                          <Typography fontWeight={600}>
+                            Setor: {sector}
+                          </Typography>
+                          <Typography>Fator de destino: {factor}</Typography>
+                          <Typography variant="body2">
+                            {new Set(rows.map((row) => row.sector)).size > 1
+                              ? 'Conflito entre setores do relatório'
+                              : 'Conflito entre fatores do relatório'}
+                          </Typography>
+                          <Typography variant="body2">
+                            Linhas duplicadas:{' '}
+                            {rows.map((row) => row.line).join(', ')}
+                          </Typography>
+                        </Stack>
+                      </AccordionSummary>
+                      <AccordionDetails>
+                        <Stack spacing={5}>
+                          <Typography variant="body2">
+                            São resultados distintos para o mesmo destino.
+                            Troque apenas vínculos que tenham equivalência real.
+                            Deixar um setor ou fator fora afeta todas as suas
+                            linhas no arquivo.
+                          </Typography>
+                          {rows.map((row) => (
+                            <Stack
+                              key={row.line}
+                              spacing={2}
+                              sx={{
+                                p: 4,
+                                border: 1,
+                                borderColor: 'divider',
+                                borderRadius: '12px',
+                              }}
+                            >
+                              <Typography fontWeight={600}>
+                                Linha {row.line}: {row.sector} / {row.factor}
+                              </Typography>
+                              <Typography variant="body2">
+                                Favorável:{' '}
+                                {row.favorablePercent.toLocaleString('pt-BR')}%.
+                                Origem: {row.document}, p. {row.page}.
+                              </Typography>
+                              <Stack direction="row" flexWrap="wrap" gap={2}>
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    document
+                                      .getElementById(
+                                        `import-sector-${row.sector}`,
+                                      )
+                                      ?.focus()
+                                  }
+                                >
+                                  Trocar setor da linha {row.line}
+                                </Button>
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    document
+                                      .getElementById(
+                                        `import-factor-${row.factor}`,
+                                      )
+                                      ?.focus()
+                                  }
+                                >
+                                  Trocar fator da linha {row.line}
+                                </Button>
+                                <Button
+                                  size="small"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    setExcludedSectors((old) =>
+                                      old.includes(row.sector)
+                                        ? old
+                                        : [...old, row.sector],
+                                    );
+                                    setDirty(true);
+                                    setConfirmed(false);
+                                  }}
+                                >
+                                  Deixar setor {row.sector} fora
+                                </Button>
+                                <Button
+                                  size="small"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    setExcludedFactors((old) =>
+                                      old.includes(row.factor)
+                                        ? old
+                                        : [...old, row.factor],
+                                    );
+                                    setDirty(true);
+                                    setConfirmed(false);
+                                  }}
+                                >
+                                  Deixar fator {row.factor} fora
+                                </Button>
+                              </Stack>
+                            </Stack>
+                          ))}
+                        </Stack>
+                      </AccordionDetails>
+                    </Accordion>
+                  );
+                })}
+              </>
+            )}
+          </Stack>
+
+          <Stack component="section" spacing={2}>
+            <Typography variant="h6">
+              4. Confira os resultados da planilha
+            </Typography>
+            <Typography color="text.secondary">
+              Prévia do Excel com os vínculos e cálculos do SimpleSST. A coluna
+              Conferência indica o que será importado ou deixado fora.
+            </Typography>
+          </Stack>
+          <TableContainer>
+            <Table size="small" aria-label="Prévia da importação psicossocial">
               <TableHead>
                 <TableRow>
                   {[
@@ -612,19 +1052,81 @@ export function RiskImportTabContent({
                         minWidth: 180,
                       }}
                     >
-                      {row.errors.join(' ') ||
-                        (row.status === 'already_imported'
-                          ? 'Já importado'
-                          : 'Pronto')}
+                      {row.status === 'excluded'
+                        ? row.exclusionReason || 'Fora desta importação'
+                        : row.errors.join(' ') ||
+                          (row.status === 'already_imported'
+                            ? 'Já importado'
+                            : 'Pronto')}
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </TableContainer>
+          <Stack component="section" spacing={2}>
+            <Typography variant="h6">5. Confirme a importação</Typography>
+            <Typography color="text.secondary">
+              Confira o resumo e autorize a gravação das avaliações
+              selecionadas.
+            </Typography>
+          </Stack>
+          <Alert
+            severity={
+              busy || dirty || !preview.canImport ? 'warning' : 'success'
+            }
+          >
+            {busy ? (
+              'Aguarde a operação em andamento. A conferência será liberada após a validação.'
+            ) : dirty ? (
+              <Stack spacing={2}>
+                <Typography>
+                  {error
+                    ? 'A validação não foi concluída. Tente novamente pelo botão abaixo.'
+                    : 'Validando suas alterações automaticamente. A conferência será liberada quando não houver pendências.'}
+                </Typography>
+                <Button variant="outlined" onClick={() => void review()}>
+                  Tentar validar novamente
+                </Button>
+              </Stack>
+            ) : !preview.canImport ? (
+              <Stack spacing={2}>
+                <Typography>
+                  Conferência bloqueada:{' '}
+                  {preview.rows.filter((row) => row.errors.length).length}{' '}
+                  linhas com pendências; {conflicts.length} grupos de
+                  duplicidades.
+                </Typography>
+                {Array.from(
+                  new Set(preview.rows.flatMap((row) => row.errors)),
+                ).map((reason) => (
+                  <Typography key={reason} variant="body2">
+                    {reason}
+                  </Typography>
+                ))}
+                {!preview.rows.some(
+                  (row) =>
+                    row.status === 'ready' || row.status === 'already_imported',
+                ) && (
+                  <Typography>
+                    Nenhuma avaliação disponível para importar. Inclua pelo
+                    menos uma linha com vínculos válidos.
+                  </Typography>
+                )}
+                <Typography>
+                  Resolva as pendências nos vínculos ou deixe os registros fora.
+                  A prévia será validada automaticamente.
+                </Typography>
+              </Stack>
+            ) : (
+              `Conferência liberada: ${preview.rows.filter((row) => row.status === 'ready').length} avaliações prontas e ${preview.rows.filter((row) => row.status === 'excluded').length} linhas deixadas fora. Marque a caixa abaixo para habilitar a importação.`
+            )}
+          </Alert>
           <FormControlLabel
             control={
               <Checkbox
+                icon={<RadioButtonUncheckedIcon />}
+                checkedIcon={<CheckCircleIcon />}
                 disabled={busy || dirty || !preview.canImport}
                 checked={confirmed}
                 onChange={(event) => setConfirmed(event.target.checked)}
