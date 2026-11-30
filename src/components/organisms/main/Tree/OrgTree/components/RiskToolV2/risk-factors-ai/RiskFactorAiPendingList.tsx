@@ -119,7 +119,7 @@ export function RiskFactorAiPendingList({
             ) : null}
             {!readOnly && (
               <Box
-                sx={{ display: 'flex', gap: 0.5, mt: 0.75, flexWrap: 'wrap' }}
+                sx={{ display: 'flex', gap: 0.5, mt: 0.75, flexWrap: 'wrap', alignItems: 'flex-start', '& > *': { minWidth: 0, maxWidth: '100%' } }}
               >
                 <SButton
                   text={actionLabel(item.action, item.value)}
@@ -141,7 +141,8 @@ export function RiskFactorAiPendingList({
                       handleSelect,
                     });
                   }}
-                  buttonProps={{ sx: { minWidth: 'auto' } }}
+                  textProps={{ sx: { whiteSpace: 'normal', overflowWrap: 'anywhere', lineHeight: 1.3 } }}
+                  buttonProps={{ sx: { minWidth: 'auto', maxWidth: '100%', height: 'auto', minHeight: '24px', py: '4px', px: '8px' } }}
                 />
                 <SButton
                   text="Descartar"
@@ -156,7 +157,8 @@ export function RiskFactorAiPendingList({
                     event.stopPropagation();
                     actions.dismiss({ suggestion: item, riskData });
                   }}
-                  buttonProps={{ sx: { minWidth: 'auto' } }}
+                  textProps={{ sx: { whiteSpace: 'normal', overflowWrap: 'anywhere', lineHeight: 1.3 } }}
+                  buttonProps={{ sx: { minWidth: 'auto', maxWidth: '100%', height: 'auto', minHeight: '24px', py: '4px', px: '8px' } }}
                 />
               </Box>
             )}

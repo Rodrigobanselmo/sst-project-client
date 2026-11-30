@@ -1,3 +1,6 @@
+import { useAppSelector } from 'core/hooks/useAppSelector';
+import { selectUserRoles } from 'store/reducers/user/userSlice';
+import { RoleEnum } from 'project/enum/roles.enums';
 import React from 'react';
 import {
   AssistantCatalogueDialog,
@@ -88,6 +91,8 @@ export function useRiskFactorAiSuggestionActions(params: {
     byRiskOccurrence,
   } = params;
   const { showConfirmation: showConfirmationModal } = useConfirmationModal();
+  const roles = useAppSelector(selectUserRoles);
+  const canUpdateCatalogue = (roles ?? []).includes(RoleEnum.MASTER);
   const [catalogueChoice, setCatalogueChoice] =
     useState<AssistantCatalogueChoice | null>(null);
   const choiceCancel = useRef<(() => void) | null>(null);
@@ -100,9 +105,9 @@ export function useRiskFactorAiSuggestionActions(params: {
           resolve(id);
         };
         choiceCancel.current = () => choose(null);
-        setCatalogueChoice({ original, review, choose });
+        setCatalogueChoice({ original, review, choose, canUpdateCatalogue });
       }),
-    [],
+    [canUpdateCatalogue],
   );
   const scopeKey = JSON.stringify([
     companyId,
@@ -276,10 +281,11 @@ export function useRiskFactorAiSuggestionActions(params: {
           resolveCatalogue: [
             'accept-recommendation',
             'confirm-existence',
-          ].includes(suggestion.action)
+          ].includes(suggestion.action) || suggestion.field === 'generateSource'
             ? () =>
                 resolveAssistantCatalogue({
                   suggestion,
+                  canUpdateCatalogue,
                   companyId,
                   confirm: showConfirmation,
                   isActive,
@@ -382,6 +388,7 @@ export function useRiskFactorAiSuggestionActions(params: {
       dismiss,
       pendingFor,
       catalogueChoice,
+      canUpdateCatalogue,
       appliedModularSuggestionKeysSet,
       dismissedModularSuggestionKeysSet,
     ],

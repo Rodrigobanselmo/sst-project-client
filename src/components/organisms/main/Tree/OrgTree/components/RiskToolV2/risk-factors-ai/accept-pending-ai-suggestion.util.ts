@@ -1,4 +1,4 @@
-import type { IRecMed } from 'core/interfaces/api/IRiskFactors';
+import type { IRecMed, IGenerateSource } from 'core/interfaces/api/IRiskFactors';
 import type { IUpsertRiskData } from 'core/services/hooks/mutations/checklist/riskData/useMutUpsertRiskData';
 
 import {
@@ -20,7 +20,7 @@ export type AcceptPendingAiSuggestionResult =
  * e só então a marcação como aplicada. Qualquer falha mantém a sugestão pendente.
  */
 export async function acceptPendingAiSuggestion(params: {
-  resolveCatalogue?: () => Promise<IRecMed | null>;
+  resolveCatalogue?: () => Promise<IRecMed | IGenerateSource | null>;
   isActive?: () => boolean;
   beforeWrite?: () => Promise<boolean>;
   suggestion: RiskFactorAiPendingSuggestion;
@@ -61,7 +61,7 @@ export async function acceptPendingAiSuggestion(params: {
   }
 
   if (params.isActive && !params.isActive()) return 'cancelled';
-  let selected: IRecMed | null = null;
+  let selected: IRecMed | IGenerateSource | null = null;
   if (params.resolveCatalogue) {
     try {
       selected = await params.resolveCatalogue();
@@ -80,10 +80,12 @@ export async function acceptPendingAiSuggestion(params: {
   if (!payload) return 'invalid';
   if (selected) {
     // Retain the column's normal residual calculation and attach one role by ID.
+    delete payload.generateSourcesAddOnly;
     delete payload.recAddOnly;
     delete payload.admsAddOnly;
     delete payload.engsAddOnly;
-    if (suggestion.action === 'accept-recommendation')
+    if (suggestion.field === 'generateSource') payload.generateSources = [selected.id];
+    else if (suggestion.action === 'accept-recommendation')
       payload.recs = [selected.id];
     else if (suggestion.field === 'existingEngineeringMeasures')
       payload.engs = [{ recMedId: selected.id }];
@@ -99,7 +101,7 @@ export async function acceptPendingAiSuggestion(params: {
     if (
       !saved ||
       !(selected
-        ? (suggestion.action === 'accept-recommendation'
+        ? (suggestion.field === 'generateSource' ? saved.generateSources : suggestion.action === 'accept-recommendation'
             ? saved.recs
             : suggestion.field === 'existingEngineeringMeasures'
               ? saved.engs

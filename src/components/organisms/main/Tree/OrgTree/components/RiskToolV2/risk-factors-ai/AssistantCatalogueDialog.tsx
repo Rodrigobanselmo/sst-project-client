@@ -24,6 +24,7 @@ export type AssistantCatalogueReview = {
 };
 export type AssistantCatalogueChoice = {
   original: string;
+  canUpdateCatalogue?: boolean;
   review: AssistantCatalogueReview;
   choose: (id: string | null) => void;
 };
@@ -126,6 +127,12 @@ export function AssistantCatalogueDialog({
             >
               Usar este cadastro
             </Button>
+            {choice.canUpdateCatalogue && option.label.trim() !== choice.original.trim() && (
+              <Button variant="outlined" sx={{ mt: 5, ml: 3 }}
+                onClick={() => choice.choose(`update:${option.id}`)}>
+                Atualizar com a sugestão da IA e usar
+              </Button>
+            )}
           </Box>
         ))}
         {!showNew && (

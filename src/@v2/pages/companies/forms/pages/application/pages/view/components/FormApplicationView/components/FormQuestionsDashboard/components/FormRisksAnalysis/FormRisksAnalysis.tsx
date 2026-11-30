@@ -1475,6 +1475,20 @@ export const FormRisksAnalysis = ({
     [risksWithData, occupationalLevelsByRiskId, selectedOccupationalLevels],
   );
 
+  const getVisibleEntitiesWithRisk = useCallback(
+    (riskId: string) => getEntitiesWithRisk(riskId).filter((entityId) =>
+      frpsPassesOccupationalFilter({
+        levels: collectDistinctFrpsOccupationalLevels({
+          severity: riskMap[riskId]?.severity,
+          groupProbabilities: [],
+          ungroupedProbabilities: [getEffectiveProbability(entityId, riskId)],
+        }),
+        selectedLevels: selectedOccupationalLevels,
+      }),
+    ),
+    [getEntitiesWithRisk, riskMap, getEffectiveProbability, selectedOccupationalLevels],
+  );
+
   const clearAiRiskOptions = useMemo(
     () =>
       risksWithData.map((riskId) => ({
@@ -2215,6 +2229,26 @@ export const FormRisksAnalysis = ({
   };
 
   const handleAnalyzeButtonClick = async (riskBand: 'PRIORITY' | 'HIGH' | 'VERY_HIGH' | 'MODERATE' | 'LOW' | 'VERY_LOW') => {
+    const bands = {
+      PRIORITY: { levels: [4, 5], label: 'Alto e Muito alto' },
+      HIGH: { levels: [4], label: 'Alto' },
+      VERY_HIGH: { levels: [5], label: 'Muito alto' },
+      MODERATE: { levels: [3], label: 'Moderado' },
+      LOW: { levels: [2], label: 'Baixo' },
+      VERY_LOW: { levels: [1], label: 'Muito baixo' },
+    };
+    const band = bands[riskBand];
+    const hasRiskInBand = risksWithData.some((riskId) =>
+      (occupationalLevelsByRiskId.get(riskId) ?? []).some((level) => band.levels.includes(level)),
+    );
+    if (!hasRiskInBand) {
+      enqueueSnackbar(
+        `Nenhum risco ocupacional na faixa ${band.label} neste recorte. Não há análises para gerar nessa faixa. Selecione outra faixa de risco.`,
+        { variant: 'info' },
+      );
+      return;
+    }
+
     if (hasPreviousAiRun) {
       const confirmed = await showConfirmation(REANALYSIS_CONFIRMATION);
       if (!confirmed) return;
@@ -3284,7 +3318,7 @@ export const FormRisksAnalysis = ({
           {organization === 'sector' && <FrpsSectorView
             isRiskProtected={(riskId, id) => formQuestionsAnswersRisks.aiEligibilityByEntity?.[id]?.[riskId]?.eligible === false}
             riskIds={visibleRiskIds}
-            getEntitiesWithRisk={getEntitiesWithRisk}
+            getEntitiesWithRisk={getVisibleEntitiesWithRisk}
             entityMap={entityMap}
             hierarchyGroups={hierarchyGroups}
             establishmentMap={entityEstablishmentMap}
@@ -3298,9 +3332,9 @@ export const FormRisksAnalysis = ({
           {organization === 'risk' && visibleRiskIds.map((riskId) => <RiskFactorDisclosure key={riskId}>{(isExpanded, toggleExpanded) => {
             const risk = riskMap[riskId];
             const collapsedLevels =
-              occupationalLevelsByRiskId.get(riskId) ?? [];
+              (occupationalLevelsByRiskId.get(riskId) ?? []).filter((level) => selectedOccupationalLevels.has(level));
 
-            const entitiesWithRisk = getEntitiesWithRisk(riskId);
+            const entitiesWithRisk = getVisibleEntitiesWithRisk(riskId);
             const riskPartitions = buildRiskAnalysisDisplayPartitions({
               entityIds: entitiesWithRisk,
               hierarchyGroups,
