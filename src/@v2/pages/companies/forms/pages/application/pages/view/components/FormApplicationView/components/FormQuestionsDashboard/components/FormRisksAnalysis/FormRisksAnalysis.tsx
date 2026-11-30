@@ -1,3 +1,4 @@
+import { planVisibleRiskAiTargets } from '../../helpers/plan-visible-risk-ai-targets';
 import { ManualRiskContentSections } from './ManualRiskContentSections';
 import { CatalogAnalysisItemButton } from './CatalogAnalysisItemButton';
 import { RiskFactorDisclosure } from './RiskFactorDisclosure';
@@ -246,7 +247,11 @@ export const FormRisksAnalysis = ({
     Set<string>
   >(() => new Set());
   const [applyingItemKey, setApplyingItemKey] = useState<string | null>(null);
+  const [applyingAnalysisKey, setApplyingAnalysisKey] = useState<string | null>(null);
+  const inventoryApplyInFlight = useRef(false);
   const [aiConfigDialogOpen, setAiConfigDialogOpen] = useState(false);
+  const [analyzingRiskId, setAnalyzingRiskId] = useState<string | null>(null);
+  const riskAiDispatchInFlight = useRef(false);
   const frpsExplainabilityApiRef = useRef<FrpsExplainabilityApi | null>(null);
   const [aiMasterConfig, setAiMasterConfig] = useState<SystemAiMasterConfig>(
     {},
@@ -262,7 +267,7 @@ export const FormRisksAnalysis = ({
   const { mutate: mutateAssignRisksFormApplication } =
     useMutateAssignRisksFormApplication();
 
-  const { mutate: mutateAiAnalyzeFormQuestionsRisks, isPending: isAnalyzing } =
+  const { mutate: mutateAiAnalyzeFormQuestionsRisks, mutateAsync: analyzeTargetAsync, isPending: isAnalyzing } =
     useMutateAiAnalyzeFormQuestionsRisks();
 
   const { enqueueSnackbar } = useSnackbar();
@@ -732,6 +737,8 @@ export const FormRisksAnalysis = ({
         return;
       }
 
+      if (inventoryApplyInFlight.current) return;
+      inventoryApplyInFlight.current = true;
       const key = buildApplyingItemKey(analysis.id, itemType, itemIndex);
       setApplyingItemKey(key);
       try {
@@ -767,6 +774,7 @@ export const FormRisksAnalysis = ({
       } catch {
         // Erros exibidos pelos hooks de mutação
       } finally {
+        inventoryApplyInFlight.current = false;
         setApplyingItemKey(null);
       }
     },
@@ -986,24 +994,7 @@ export const FormRisksAnalysis = ({
                         {item.nome}
                       </SText>
                     </Tooltip>
-                    <AnalysisItemStatusBadges itemStatus={itemStatus} />
-                    <ExplainFrpsItemButton
-                      analysisId={analysisId}
-                      listItemType={itemType}
-                      itemName={item.nome}
-                      itemKey={
-                        item.catalogId || itemStatus?.catalogId
-                          ? buildCatalogFrpsItemKey(
-                              mapAnalysisListItemTypeToExplanationItemType(
-                                itemType,
-                              ),
-                              (item.catalogId ||
-                                itemStatus?.catalogId) as string,
-                            )
-                          : undefined
-                      }
-                      riskFactorName={analysis?.analysis?.frps}
-                    />
+
                   </SFlex>
                 </Box>
                 <SFlex
@@ -1014,6 +1005,24 @@ export const FormRisksAnalysis = ({
                   flexWrap="wrap"
                   onClick={(event) => event.stopPropagation()}
                 >
+                  <AnalysisItemStatusBadges itemStatus={itemStatus} />
+                  <ExplainFrpsItemButton
+                    analysisId={analysisId}
+                    listItemType={itemType}
+                    itemName={item.nome}
+                    itemKey={
+                      item.catalogId || itemStatus?.catalogId
+                        ? buildCatalogFrpsItemKey(
+                            mapAnalysisListItemTypeToExplanationItemType(
+                              itemType,
+                            ),
+                            (item.catalogId ||
+                              itemStatus?.catalogId) as string,
+                          )
+                        : undefined
+                    }
+                    riskFactorName={analysis?.analysis?.frps}
+                  />
                   <FrpsAnalysisItemReviewActions
                     companyId={accessCompanyId}
                     applicationId={formApplication.id}
@@ -1220,6 +1229,9 @@ export const FormRisksAnalysis = ({
       return;
     }
 
+    if (inventoryApplyInFlight.current) return;
+    inventoryApplyInFlight.current = true;
+    setApplyingAnalysisKey(`${analysis.riskId}:${analysis.hierarchyId}`);
     try {
       await applyAnalysisItemsToInventory(
         analysis,
@@ -1260,6 +1272,9 @@ export const FormRisksAnalysis = ({
       void refetch();
     } catch {
       // Erros exibidos pelos hooks de mutação
+    } finally {
+      inventoryApplyInFlight.current = false;
+      setApplyingAnalysisKey(null);
     }
   };
 
@@ -2198,6 +2213,10 @@ export const FormRisksAnalysis = ({
     hierarchyId?: string;
     successMessage?: string;
   }) => {
+    if (riskAiDispatchInFlight.current) {
+      enqueueSnackbar('Aguarde o envio das análises deste fator terminar.', { variant: 'info' });
+      return;
+    }
     batchFailureNotifiedRef.current = false;
     const masterOverrides = buildMasterAiRequestOverrides(
       isMaster,
@@ -2281,6 +2300,66 @@ export const FormRisksAnalysis = ({
         ? 'Análise de IA deste setor reiniciada.'
         : 'Análise de IA deste setor iniciada.',
     });
+  };
+
+  const handleVisibleRiskAnalyze = async (riskId: string) => {
+    if (riskAiDispatchInFlight.current || isAnalyzing) return;
+    const visibleIds = getVisibleEntitiesWithRisk(riskId);
+    const plan = planVisibleRiskAiTargets(visibleIds.map((hierarchyId) => {
+      const level = getMatrizRisk(riskMap[riskId]?.severity, getEffectiveProbability(hierarchyId, riskId))?.level;
+      return {
+        hierarchyId,
+        level,
+        allowed: !!level && (level >= 4 || isMaster ||
+          (!loadingGenerationSettings && !generationSettingsError &&
+            !!generationSettings.aiGenerationAdditionalLevels?.includes(level))),
+        eligible: formQuestionsAnswersRisks.aiEligibilityByEntity?.[hierarchyId]?.[riskId]?.eligible !== false,
+        processing: isTargetAnalysisProcessing(riskId, hierarchyId),
+        groupId: hierarchyGroups.find((group) => group.hierarchyIds.includes(hierarchyId))?.id,
+      };
+    }));
+    const levelLabels: Record<number, string> = { 1: 'Muito baixo', 2: 'Baixo', 3: 'Moderado', 4: 'Alto', 5: 'Muito alto' };
+    const exclusions = [
+      plan.deniedLevels.length ? `Faixas não autorizadas, sem geração: ${plan.deniedLevels.map((level) => levelLabels[level]).join(', ')}.` : '',
+      plan.protectedCount ? `${plan.protectedCount} setor(es) sem elegibilidade de privacidade foram ignorados.` : '',
+      plan.processingCount ? `${plan.processingCount} setor(es) já em processamento foram ignorados.` : '',
+    ].filter(Boolean).join(' ');
+    if (exclusions) enqueueSnackbar(exclusions, { variant: 'info' });
+    if (!plan.targets.length) {
+      enqueueSnackbar('Nenhuma análise elegível e autorizada para este fator no recorte visível.', { variant: 'info' });
+      return;
+    }
+    riskAiDispatchInFlight.current = true;
+    setAnalyzingRiskId(riskId);
+    let submitted = 0;
+    try {
+      if (plan.targets.some((ids) => ids.some((id) => hasOwnAnalysisForPair(riskId, id)))) {
+        if (!await showConfirmation(TARGET_REANALYSIS_CONFIRMATION)) return;
+      }
+      batchFailureNotifiedRef.current = false;
+      const overrides = buildMasterAiRequestOverrides(isMaster, aiMasterConfig);
+      const hierarchyIds = plan.targets.flat();
+      const bands = [...new Set(hierarchyIds.map((id) => riskBandForTarget(riskId, id)))].filter(
+        (band): band is 'HIGH' | 'VERY_HIGH' | 'MODERATE' | 'LOW' | 'VERY_LOW' => band !== 'PRIORITY',
+      );
+      const result = await analyzeTargetAsync({
+        companyId: accessCompanyId,
+        formApplicationId: formApplication.id,
+        mode: AiAnalyzeFormQuestionsRisksModeEnum.FULL_INCREMENTAL,
+        riskId,
+        hierarchyIds,
+        riskBands: bands,
+        ...overrides,
+      });
+      submitted = result.metadata.analysesQueued ?? result.totalAnalyses;
+      enqueueSnackbar(`${submitted} análise(s) de IA iniciada(s) para este fator no recorte visível.`, { variant: 'success' });
+    } catch {
+      // The API validates and admits all targets in one batch before any generation starts.
+    } finally {
+      riskAiDispatchInFlight.current = false;
+      setAnalyzingRiskId(null);
+      void refetch();
+    }
   };
 
   const handleGroupTargetAnalyze = async (
@@ -2708,9 +2787,13 @@ export const FormRisksAnalysis = ({
                                                   textProps={{ fontSize: 11 }}
                                                   size="s"
                                                   text={
-                                                    'Aceitar e adicionar todos deste risco/setor'
+                                                    applyingAnalysisKey === `${riskId}:${entityId}`
+                                                      ? 'Adicionando itens deste risco/setor...'
+                                                      : 'Aceitar e adicionar todos deste risco/setor'
                                                   }
                                                   tooltip="Aceitar e adicionar todas as fontes e recomendações deste risco, somente neste setor"
+                                                  loading={applyingAnalysisKey === `${riskId}:${entityId}`}
+                                                  disabled={applyingAnalysisKey !== null || applyingItemKey !== null}
                                                   onClick={() =>
                                                     handleAddAnalysisAsRiskData(
                                                       analysis,
@@ -3388,6 +3471,20 @@ export const FormRisksAnalysis = ({
                     >
                       {risk.name}
                     </Typography>
+                    <Box onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+                      <AiActionButtonGroup
+                        variant="s-button-shade"
+                        configureIconOnly
+                        executeIconOnly
+                        label={`Gerar análise de IA deste fator nos setores do recorte visível: ${risk.name}`}
+                        loading={analyzingRiskId === riskId}
+                        disabled={analyzingRiskId !== null || isAnalyzing}
+                        onExecute={() => void handleVisibleRiskAnalyze(riskId)}
+                        onConfigure={() => setAiConfigDialogOpen(true)}
+                        isMaster={isMaster}
+                        sButtonProps={{ color: 'primary' }}
+                      />
+                    </Box>
                   </SFlex>
                 }
               >

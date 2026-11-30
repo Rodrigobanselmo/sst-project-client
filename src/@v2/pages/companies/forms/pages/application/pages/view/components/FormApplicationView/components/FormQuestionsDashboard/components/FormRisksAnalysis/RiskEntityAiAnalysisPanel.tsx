@@ -264,23 +264,7 @@ function EditableAnalysisItem({
                     {item.nome}
                   </SText>
                 </Tooltip>
-                <AnalysisItemStatusBadges itemStatus={itemStatus} />
-                <ExplainFrpsItemButton
-                  analysisId={analysisId}
-                  listItemType={itemType}
-                  itemName={item.nome}
-                  itemKey={
-                    item.catalogId || itemStatus?.catalogId
-                      ? buildCatalogFrpsItemKey(
-                          mapAnalysisListItemTypeToExplanationItemType(
-                            itemType,
-                          ),
-                          (item.catalogId || itemStatus?.catalogId) as string,
-                        )
-                      : undefined
-                  }
-                  riskFactorName={analysis.analysis?.frps}
-                />
+
               </SFlex>
             </Box>
             <SFlex
@@ -291,6 +275,23 @@ function EditableAnalysisItem({
               flexWrap="wrap"
               onClick={(event) => event.stopPropagation()}
             >
+              <AnalysisItemStatusBadges itemStatus={itemStatus} />
+              <ExplainFrpsItemButton
+                analysisId={analysisId}
+                listItemType={itemType}
+                itemName={item.nome}
+                itemKey={
+                  item.catalogId || itemStatus?.catalogId
+                    ? buildCatalogFrpsItemKey(
+                        mapAnalysisListItemTypeToExplanationItemType(
+                          itemType,
+                        ),
+                        (item.catalogId || itemStatus?.catalogId) as string,
+                      )
+                    : undefined
+                }
+                riskFactorName={analysis.analysis?.frps}
+              />
               <FrpsAnalysisItemReviewActions
                 companyId={reviewCompanyId || analysis.companyId}
                 applicationId={analysis.formApplicationId}

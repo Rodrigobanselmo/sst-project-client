@@ -13,6 +13,8 @@ export interface AiAnalyzeFormQuestionsRisksParams {
   mode?: AiAnalyzeFormQuestionsRisksModeEnum;
   riskId?: string;
   hierarchyId?: string;
+  hierarchyIds?: string[];
+  riskBands?: Array<'HIGH' | 'VERY_HIGH' | 'MODERATE' | 'LOW' | 'VERY_LOW'>;
   customPrompt?: string;
   model?: string;
 }

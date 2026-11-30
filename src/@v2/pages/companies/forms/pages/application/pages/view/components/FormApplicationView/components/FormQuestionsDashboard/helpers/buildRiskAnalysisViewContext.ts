@@ -121,10 +121,10 @@ export function buildRiskAnalysisViewContext(params: {
 
     if (entityEstablishmentMap.has(entityId)) continue;
 
-    const establishment =
-      structure.workspaceName?.trim() || FORM_PARTICIPANT_NO_ESTABLISHMENT_LABEL;
-
-    entityEstablishmentMap.set(entityId, establishment);
+    const establishment = structure.workspaceName?.trim();
+    if (establishment && establishment !== FORM_PARTICIPANT_NO_ESTABLISHMENT_LABEL) {
+      entityEstablishmentMap.set(entityId, establishment);
+    }
   }
 
   if (hierarchyIdToWorkspaceName) {
@@ -151,6 +151,13 @@ export function buildRiskAnalysisViewContext(params: {
       if (matchedLabel) {
         entityEstablishmentMap.set(entityId, matchedLabel);
       }
+    }
+  }
+
+  for (const structure of structuresForEstablishmentLabel) {
+    const entityId = resolveEntityIdForParticipant(structure, entityMap);
+    if (entityId && !entityEstablishmentMap.has(entityId)) {
+      entityEstablishmentMap.set(entityId, FORM_PARTICIPANT_NO_ESTABLISHMENT_LABEL);
     }
   }
 
