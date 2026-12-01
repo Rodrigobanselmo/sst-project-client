@@ -1,3 +1,4 @@
+import { singleWorkspaceIdToSelect } from 'core/utils/single-workspace-selection';
 import { HO_MONITORING_PATHNAME } from 'core/constants/company-primary-navigation.constants';
 import type { ParsedUrlQuery } from 'querystring';
 import { useEffect } from 'react';
@@ -123,6 +124,28 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
   );
 
   const workspaceCount = workspaces?.results?.length ?? 0;
+  // A single establishment is still a concrete write scope, not “all”.
+  useEffect(() => {
+    if (
+      !router.isReady || !companyId || !needsWorkspaceSelector ||
+      isHierarchyOrganogramPage || routeHasWorkspace
+    ) return;
+    const id = singleWorkspaceIdToSelect({
+      workspaceIds: workspaces?.results?.map((workspace) => workspace.id) ?? [],
+      selectedWorkspaceId: tabWorkspaceId || workspaceRouteId,
+      isLoading: isLoadingAllWorkspaces,
+    });
+    if (!id) return;
+    void router.replace(
+      { pathname, query: { ...query, tabWorkspaceId: id } },
+      undefined,
+      { shallow: true },
+    );
+  }, [
+    companyId, needsWorkspaceSelector, isHierarchyOrganogramPage,
+    routeHasWorkspace, tabWorkspaceId, workspaceRouteId,
+    isLoadingAllWorkspaces, workspaces, router, pathname, query,
+  ]);
 
   if (!companyId || !needsWorkspaceSelector) return null;
 
@@ -133,7 +156,7 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
   if (
     !isHierarchyOrganogramPage &&
     !isLoadingAllWorkspaces &&
-    workspaceCount <= 1
+    workspaceCount === 0
   ) {
     return null;
   }
@@ -194,11 +217,13 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
               );
             }}
             allowEmptyWorkspace={
-              isCharacterizationRootPage ||
-              showSstWorkspaceSelector ||
-              isGseCharacterizationPage ||
-              isChemicalProductsPage ||
-              isAssistenteGsePage
+              workspaceCount > 1 && (
+                isCharacterizationRootPage ||
+                showSstWorkspaceSelector ||
+                isGseCharacterizationPage ||
+                isChemicalProductsPage ||
+                isAssistenteGsePage
+              )
             }
             compact
             suppressWhenNotMultiple={false}

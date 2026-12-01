@@ -1,3 +1,4 @@
+import { singleWorkspaceIdToSelect } from 'core/utils/single-workspace-selection';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { WorkspaceStatusEnum } from '@v2/models/enterprise/enums/workspace-status.enum';
@@ -81,6 +82,21 @@ export function useEnsureCharacterizationTabWorkspace({
       return;
     }
 
+    if (isLoadingAllWorkspaces || !workspaces) return;
+
+    const onlyWorkspaceId = singleWorkspaceIdToSelect({
+      workspaceIds: [...availableIds],
+      selectedWorkspaceId: urlWorkspaceId,
+      isLoading: isLoadingAllWorkspaces,
+    });
+    if (onlyWorkspaceId) {
+      saveCharacterizationAllEstablishmentsChoice(companyId, false);
+      saveLastCharacterizationTabWorkspaceId(companyId, onlyWorkspaceId);
+      setBootstrapped(onlyWorkspaceId);
+      setWorkspaceId(onlyWorkspaceId);
+      return;
+    }
+
     if (loadCharacterizationAllEstablishmentsChoice(companyId)) {
       previousUrlWorkspaceIdRef.current = undefined;
       setBootstrapped(ALL);
@@ -114,6 +130,7 @@ export function useEnsureCharacterizationTabWorkspace({
     router.isReady,
     setWorkspaceId,
     urlWorkspaceId,
+    workspaces,
   ]);
 
   // Após bootstrap: acompanhar troca de estabelecimento / “Todos” no header.
