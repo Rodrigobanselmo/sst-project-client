@@ -128,16 +128,26 @@ export function AssistantCatalogueDialog({
         <Typography color="text.main" fontWeight={600}>
           Cadastros existentes
         </Typography>
-        <Typography
-          color="text.secondary"
-          variant="body2"
-          sx={{ mt: 3, mb: 5 }}
-        >
-          Compare as descrições e as diferenças antes de usar um cadastro
-          existente.
-        </Typography>
-        {!choice.review.existingOptions.length && (
-          <Typography color="text.secondary" variant="body2">
+        {choice.review.existingOptions.length > 0 ? (
+          <Typography
+            color="text.secondary"
+            variant="body2"
+            sx={{ mt: 3, mb: 5 }}
+          >
+            Compare as descrições e as diferenças antes de usar um cadastro
+            existente.
+          </Typography>
+        ) : (
+          <Typography
+            variant="body2"
+            sx={{
+              mt: 3,
+              mb: 5,
+              fontWeight: 600,
+              color: (theme) =>
+                theme.palette.mode === 'dark' ? '#FADD39' : '#1565C0',
+            }}
+          >
             Nenhum cadastro suficientemente compatível foi encontrado.
           </Typography>
         )}

@@ -27,14 +27,14 @@ assert.equal(matches?.canApplySuggestion, false);
 
 const differs = residualSuggestionMessage({ hasRecommendations: true, residual: 2, suggested: moeveSuggested });
 assert.equal(differs?.kind, 'differs');
-assert.equal(differs?.text, 'Valor adotado: P2 · Sugestão do sistema: P1');
-assert.equal(differs?.color, 'warning.dark');
+assert.equal(differs?.text, 'Valor em uso: P2 — definido manualmente\nSugestão automática do sistema: P1');
+assert.equal(differs?.color, 'text.main');
 assert.equal(differs?.canApplySuggestion, true);
 
 // Refinaria: P4, sugestão P2, residual 3.
 const refinariaSuggested = calculateSuggestedResidualProbability(4, fourAdm);
 const refinaria = residualSuggestionMessage({ hasRecommendations: true, residual: 3, suggested: refinariaSuggested });
-assert.equal(refinaria?.text, 'Valor adotado: P3 · Sugestão do sistema: P2');
+assert.equal(refinaria?.text, 'Valor em uso: P3 — definido manualmente\nSugestão automática do sistema: P2');
 
 // Sem probabilidade real válida não há sugestão inventada.
 const noReal = calculateSuggestedResidualProbability(undefined, fourAdm);
@@ -54,9 +54,9 @@ assert.equal(residualSuggestionMessage({ hasRecommendations: true, residual: 0, 
 // Sem recomendações o residual não se aplica.
 assert.equal(residualSuggestionMessage({ hasRecommendations: false, residual: 2, suggested: 1 }), null);
 
-// Nenhum texto atribui autoria ao valor.
+// Não atribui a escolha ao usuário conectado.
 for (const message of [matches, differs, refinaria, insufficient, empty]) {
-  assert.doesNotMatch(message?.text ?? '', /manual|escolh|sistema escolheu|usuário/i);
+  assert.doesNotMatch(message?.text ?? '', /por você|sistema escolheu|usuário/i);
 }
 
 for (const version of ['RiskTool', 'RiskToolV2']) {

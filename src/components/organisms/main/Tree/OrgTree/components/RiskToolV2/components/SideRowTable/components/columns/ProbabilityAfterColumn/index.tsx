@@ -1,3 +1,4 @@
+import { ResidualSuggestionNotice } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/components/ResidualSuggestionNotice';
 import { useTheme } from '@mui/material';
 import React, { FC, useEffect, useMemo, useRef } from 'react';
 
@@ -28,7 +29,6 @@ export const ProbabilityAfterColumn: FC<
   { children?: any } & ProbabilityColumnProps
 > = ({ handleSelect, data }) => {
   const isDark = useTheme().palette.mode === 'dark';
-  const infoTextColor = isDark ? '#90CAF9' : 'info.main';
   const warningTextColor = isDark ? 'warning.main' : '#8A5A00';
   const hasRecommendations = (data?.recs ?? []).some(isActiveRecommendation);
   const disabled = !data?.probability;
@@ -127,33 +127,12 @@ export const ProbabilityAfterColumn: FC<
         }
       />
       {suggestionMessage && (
-        <SText
-          fontSize={11}
-          color={
-            suggestionMessage.color === 'info.main'
-              ? infoTextColor
-              : suggestionMessage.color === 'warning.dark'
-                ? warningTextColor
-                : suggestionMessage.color
-          }
-          sx={{
-            cursor: suggestionMessage.canApplySuggestion
-              ? 'pointer'
-              : 'default',
-            lineHeight: 1.3,
-            maxWidth: 170,
-          }}
-          onClick={
-            suggestionMessage.canApplySuggestion && suggested != null
-              ? () =>
-                  handleSelect({
-                    probabilityAfter: suggested,
-                  })
-              : undefined
-          }
-        >
-          {suggestionMessage.text}
-        </SText>
+        <ResidualSuggestionNotice
+          message={suggestionMessage}
+          onApply={suggestionMessage.canApplySuggestion && suggested != null
+            ? () => handleSelect({ probabilityAfter: suggested })
+            : undefined}
+        />
       )}
       {hasRecommendations && hasMissingRecType && (
         <SText

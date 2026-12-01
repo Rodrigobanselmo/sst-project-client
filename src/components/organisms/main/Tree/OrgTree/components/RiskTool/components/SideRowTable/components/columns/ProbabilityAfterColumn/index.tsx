@@ -1,3 +1,4 @@
+import { ResidualSuggestionNotice } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/components/ResidualSuggestionNotice';
 import React, { FC, useEffect, useMemo, useRef } from 'react';
 
 import SFlex from 'components/atoms/SFlex';
@@ -118,25 +119,12 @@ export const ProbabilityAfterColumn: FC<
         }
       />
       {suggestionMessage && (
-        <SText
-          fontSize={11}
-          color={suggestionMessage.color}
-          sx={{
-            cursor: suggestionMessage.canApplySuggestion ? 'pointer' : 'default',
-            lineHeight: 1.3,
-            maxWidth: 170,
-          }}
-          onClick={
-            suggestionMessage.canApplySuggestion && suggested != null
-              ? () =>
-                  handleSelect({
-                    probabilityAfter: suggested,
-                  })
-              : undefined
-          }
-        >
-          {suggestionMessage.text}
-        </SText>
+        <ResidualSuggestionNotice
+          message={suggestionMessage}
+          onApply={suggestionMessage.canApplySuggestion && suggested != null
+            ? () => handleSelect({ probabilityAfter: suggested })
+            : undefined}
+        />
       )}
       {hasRecommendations && hasMissingRecType && (
         <SText
