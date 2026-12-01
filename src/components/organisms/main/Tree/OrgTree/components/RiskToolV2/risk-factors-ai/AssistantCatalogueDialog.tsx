@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { alpha, Theme } from '@mui/material/styles';
 import {
   Alert,
   Box,
@@ -30,6 +31,19 @@ export type AssistantCatalogueChoice = {
   canUpdateCatalogue?: boolean;
   review: AssistantCatalogueReview;
   choose: (decision: AssistantCatalogueDecision | null) => void;
+};
+const glassButtonSx = {
+  color: 'text.main',
+  border: '1px solid',
+  borderColor: 'divider',
+  background: (theme: Theme) =>
+    `linear-gradient(135deg, ${alpha(theme.palette.common.white, theme.palette.mode === 'dark' ? 0.1 : 0.8)}, ${alpha(theme.palette.common.white, 0.03)})`,
+  backdropFilter: 'blur(12px)',
+  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16), 0 2px 8px rgba(0,0,0,0.06)',
+  px: 6,
+  py: 4,
+  lineHeight: 1.4,
+  '&:hover': { bgcolor: 'action.hover', borderColor: 'text.secondary' },
 };
 export function AssistantCatalogueDialog({
   choice,
@@ -78,19 +92,6 @@ export function AssistantCatalogueDialog({
         Conferir sugestão no catálogo
       </DialogTitle>
       <DialogContent dividers sx={{ p: 10, borderColor: 'divider' }}>
-        {choice.original.trim() !== (choice.review.suggestion || '').trim() && (
-          <Box sx={{ mb: 6 }}>
-            <Typography color="text.secondary" variant="caption">
-              Sugestão original da IA
-            </Typography>
-            <Typography
-              color="text.main"
-              sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
-            >
-              {choice.original}
-            </Typography>
-          </Box>
-        )}
         <TextField
           label="Texto para criar ou atualizar o cadastro"
           value={text}
@@ -102,8 +103,14 @@ export function AssistantCatalogueDialog({
           helperText={
             !validText
               ? 'Informe entre 1 e 3.000 caracteres.'
-              : 'Você pode ajustar o texto. Usar um cadastro existente mantém a descrição dele.'
+              : 'O texto acima será usado ao criar um novo cadastro ou atualizar um existente. “Usar sem atualizar” mantém o texto já salvo no catálogo.'
           }
+          FormHelperTextProps={{
+            sx: {
+              color: 'text.secondary',
+              '&.Mui-error': { color: 'error.main' },
+            },
+          }}
           sx={{
             mb: 8,
             '& .MuiOutlinedInput-root, & .MuiOutlinedInput-notchedOutline': {
@@ -152,6 +159,7 @@ export function AssistantCatalogueDialog({
             </Typography>
             <Typography
               color="text.main"
+              fontWeight={600}
               sx={{ my: 4, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
             >
               {option.label}
@@ -159,33 +167,42 @@ export function AssistantCatalogueDialog({
             <Typography color="text.secondary" variant="body2">
               {option.reason}
             </Typography>
-            <Button
-              variant="outlined"
-              sx={{ mt: 5, color: 'text.main', borderColor: 'divider' }}
-              onClick={() => choose(option.id)}
-            >
-              {control ? 'Usar e confirmar que existe' : 'Usar este cadastro'}
-            </Button>
-            {choice.canUpdateCatalogue &&
-              option.label.trim() !== text.trim() && (
-                <Button
-                  variant="outlined"
-                  sx={{ mt: 5, ml: 3 }}
-                  disabled={!validText}
-                  onClick={() => choose(`update:${option.id}`)}
-                >
-                  Atualizar com o texto revisado e usar
-                </Button>
-              )}
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 4, mt: 5 }}>
+              <Button
+                variant="outlined"
+                sx={glassButtonSx}
+                onClick={() => choose(option.id)}
+              >
+                Usar sem atualizar
+              </Button>
+              {choice.canUpdateCatalogue &&
+                option.label.trim() !== text.trim() && (
+                  <Button
+                    variant="outlined"
+                    sx={{
+                      ...glassButtonSx,
+                      borderColor: 'primary.border',
+                      '&:hover': {
+                        bgcolor: 'action.hover',
+                        borderColor: 'primary.border',
+                      },
+                    }}
+                    disabled={!validText}
+                    onClick={() => choose(`update:${option.id}`)}
+                  >
+                    Atualizar texto e usar
+                  </Button>
+                )}
+            </Box>
           </Box>
         ))}
         {!showNew && (
           <Button
-            variant="text"
-            sx={{ mt: 6, color: 'text.main' }}
+            variant="outlined"
+            sx={{ ...glassButtonSx, mt: 6 }}
             onClick={() => setShowNew(true)}
           >
-            Nenhuma opção atende ao cenário
+            Criar novo cadastro com o texto revisado
           </Button>
         )}
         {showNew && (

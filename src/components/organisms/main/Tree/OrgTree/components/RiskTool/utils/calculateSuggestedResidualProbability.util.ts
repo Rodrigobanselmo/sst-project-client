@@ -193,7 +193,8 @@ export const decideResidualAutoApply = (params: {
 /**
  * Resolve o `probabilityAfter` a persistir após adicionar/remover recomendações.
  * - Sem recs restantes → probabilidade real (redução zero)
- * - Auto-aplicável → nova sugestão (ou `0` se não houver real válida)
+ * - Sem probabilidade real válida → omitir residual, preservando a avaliação
+ * - Auto-aplicável → nova sugestão
  * - Manual → `undefined` (não sobrescrever; omitir no payload)
  */
 export const resolveResidualProbabilityAfterRecChange = (params: {
@@ -209,8 +210,12 @@ export const resolveResidualProbabilityAfterRecChange = (params: {
     nextRecommendations,
   } = params;
 
+  // Vincular uma recomendação não cria nem apaga uma avaliação de risco.
+  // A API exige uma probabilidade vigente para aceitar qualquer residual.
+  if (!isValidRealProbability(realProbability)) return undefined;
+
   const nextActive = (nextRecommendations ?? []).filter(isActiveRecommendation);
-  if (!nextActive.length) return isValidRealProbability(realProbability) ? realProbability : 0;
+  if (!nextActive.length) return realProbability;
 
   const previousSuggested = calculateSuggestedResidualProbability(
     realProbability,
@@ -220,7 +225,5 @@ export const resolveResidualProbabilityAfterRecChange = (params: {
     return undefined;
   }
 
-  return (
-    calculateSuggestedResidualProbability(realProbability, nextActive) ?? 0
-  );
+  return calculateSuggestedResidualProbability(realProbability, nextActive);
 };

@@ -142,6 +142,8 @@ const params: any = {
   const row: any = {
     id: 'row',
     riskId: 'risk',
+    probability: null,
+    probabilityAuthority: null,
     recs: [],
     adms: [],
     engs: [],
@@ -191,6 +193,11 @@ const params: any = {
     assert.equal(payload.recAddOnly, undefined);
     assert.equal(payload.engsAddOnly, undefined);
     assert.equal(payload.admsAddOnly, undefined);
+    assert.equal(
+      'probabilityAfter' in payload,
+      false,
+      'A catalogue link without baseline probability must not write a residual',
+    );
     assert.deepEqual(
       Object.keys(payload).filter((key) => key !== 'probabilityAfter'),
       [rec ? 'recs' : field.includes('Engineering') ? 'engs' : 'adms'],

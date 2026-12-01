@@ -19,6 +19,29 @@ import {
 const adm = (id: string) => ({ id, recType: RecTypeEnum.ADM });
 const eng = (id: string) => ({ id, recType: RecTypeEnum.ENG });
 
+// A recommendation can be linked before the initial risk assessment exists.
+// Never synthesize zero or clear an existing residual when the baseline is absent.
+for (const realProbability of [null, undefined, 0, NaN]) {
+  for (const currentResidual of [null, 3]) {
+    const attached = buildRecsAttachPayload({
+      recsToAdd: [eng('new-rec')],
+      currentRecs: [],
+      realProbability,
+      currentResidual,
+    });
+    assert.deepEqual(attached, { recs: ['new-rec'] });
+    assert.equal(
+      resolveResidualProbabilityAfterRecChange({
+        realProbability,
+        currentResidual,
+        previousRecommendations: [eng('old-rec')],
+        nextRecommendations: [],
+      }),
+      undefined,
+    );
+  }
+}
+
 const autoMultiple = buildRecsAttachPayload({
   recsToAdd: [adm('a'), adm('b')],
   currentRecs: [],
