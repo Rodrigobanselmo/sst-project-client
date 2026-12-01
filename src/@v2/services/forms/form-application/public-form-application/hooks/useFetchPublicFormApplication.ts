@@ -7,6 +7,7 @@ import { getPublicFormApplicationQueryKey } from './get-public-form-application-
 
 export const useFetchPublicFormApplication = (
   params: PublicFormApplicationParams,
+  config: { enabled?: boolean } = {},
 ) => {
   const { data, ...response } = useFetch({
     queryFn: async () => {
@@ -17,6 +18,7 @@ export const useFetchPublicFormApplication = (
       params.encrypt,
     ),
     refetchOnMount: true,
+    enabled: config.enabled,
   });
 
   return {

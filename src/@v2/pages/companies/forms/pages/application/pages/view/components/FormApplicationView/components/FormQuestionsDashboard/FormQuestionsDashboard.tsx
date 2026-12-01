@@ -1,3 +1,4 @@
+import { FormSimulation } from '../FormSimulation/FormSimulation';
 import { resultPrivacyDecision } from '@v2/models/form/helpers/result-privacy-policy';
 import { PsychosocialCampaignReports } from '../PsychosocialCampaignReports/PsychosocialCampaignReports';
 import { CampaignReports } from '../CampaignReports/CampaignReports';
@@ -758,7 +759,7 @@ export const FormQuestionsDashboard = ({
       const stored = window.sessionStorage.getItem(tabStorageKey);
       const value = stored === null ? null : Number(stored);
       setTabSelection(
-        value !== null && Number.isInteger(value) && value >= 1 && value <= 7
+        value !== null && Number.isInteger(value) && value >= 1 && value <= 8
           ? { key: tabStorageKey, value }
           : null,
       );
@@ -1331,67 +1332,6 @@ export const FormQuestionsDashboard = ({
     );
   }
 
-  if (
-    isShareableLink &&
-    !canViewParticipants &&
-    identifierQuestions.length === 0 &&
-    !hasGeneralQuestionsForAnyParticipantGroup &&
-    !isCanceled
-  ) {
-    return (
-      <SFlex
-        direction="column"
-        alignItems="center"
-        justifyContent="center"
-        width="100%"
-      >
-        <SPaper
-          className="polished-form-panel"
-          sx={{
-            p: 6,
-            width: '100%',
-            borderRadius: 3,
-            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
-            border: '1px solid rgba(0, 0, 0, 0.06)',
-            textAlign: 'center',
-            backgroundColor: 'background.paper',
-          }}
-        >
-          <InsertChartIcon
-            sx={{
-              fontSize: 64,
-              color: 'text.secondary',
-              mb: 3,
-            }}
-          />
-          <SText
-            sx={{
-              fontSize: 18,
-              fontWeight: 500,
-              color: 'text.primary',
-              mb: 2,
-              textAlign: 'center',
-              lineHeight: 1.5,
-            }}
-          >
-            Nenhuma resposta encontrada para exibir gráficos
-          </SText>
-          <SText
-            sx={{
-              fontSize: 14,
-              color: 'text.secondary',
-              textAlign: 'center',
-              lineHeight: 1.4,
-            }}
-          >
-            Para visualizar gráficos, certifique-se de que seu formulário tenha
-            sido compartilhado com sua empresa.
-          </SText>
-        </SPaper>
-      </SFlex>
-    );
-  }
-
   const isTextAnswersTab = tabTableIndex === 3;
   const isRisksAnalysisTab = canAnalyzeRisks && tabTableIndex === 4;
   const isHierarchyGroupsTab = tabTableIndex === 5;
@@ -1628,7 +1568,7 @@ export const FormQuestionsDashboard = ({
       {/* General Questions Section */}
       {(hasGeneralQuestionsForAnyParticipantGroup ||
         canViewParticipants ||
-        isCanceled) && (
+        isCanceled || !!formApplication.id) && (
         <Box sx={{ p: 3 }}>
           <Box
             sx={{
@@ -1688,6 +1628,7 @@ export const FormQuestionsDashboard = ({
                 ...(canViewResults && (!isPsychosocialForm || isDone)
                   ? [{ label: 'Relatórios', value: 7 }]
                   : []),
+                { label: 'Simulado', value: 8 },
               ]}
               value={tabTableIndex}
               onChange={(_, value) => {
@@ -2089,6 +2030,7 @@ export const FormQuestionsDashboard = ({
 
           <SPaper
             className={
+              tabTableIndex === 8 ||
               isReportsTab ||
               isParticipantsTab ||
               isGraphsTab ||
@@ -2099,6 +2041,7 @@ export const FormQuestionsDashboard = ({
                 : 'polished-form-panel'
             }
             sx={
+              tabTableIndex === 8 ||
               isReportsTab ||
               isParticipantsTab ||
               isTextAnswersTab ||
@@ -2121,7 +2064,9 @@ export const FormQuestionsDashboard = ({
                 : {}
             }
           >
-            {isReportsTab && isPsychosocialForm ? (
+            {tabTableIndex === 8 ? (
+              <FormSimulation key={`${accessCompanyId}:${formApplication.id}`} companyId={accessCompanyId} application={formApplication} />
+            ) : isReportsTab && isPsychosocialForm ? (
             <PsychosocialCampaignReports companyId={accessCompanyId} applicationId={formApplication.id} />
           ) : isReportsTab ? (
               <CampaignReports

@@ -1,3 +1,4 @@
+import type { FormSimulationExperience } from './form-simulation.types';
 import { Box, Typography } from '@mui/material';
 import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
@@ -130,11 +131,13 @@ const transformSectorHierarchies = (
 
 export const PublicFormAnswerPage = ({
   testingOnly,
+  simulation,
 }: {
   testingOnly?: boolean;
+  simulation?: FormSimulationExperience;
 }) => {
   const router = useRouter();
-  const applicationId = router.query.id as string;
+  const applicationId = simulation?.data.id || (router.query.id as string);
   const [currentStep, setCurrentStep] = useState(0);
   const [isFormSubmitted, setIsFormSubmitted] = useState(false);
   const [lastSavedTime, setLastSavedTime] = useState<Date | null>(null);
@@ -146,6 +149,13 @@ export const PublicFormAnswerPage = ({
     autoStart: true,
   });
 
+  const publicQuery = useFetchPublicFormApplication(
+    {
+      applicationId,
+      encrypt: router.query?.encrypt as string,
+    },
+    { enabled: !simulation },
+  );
   const {
     publicFormApplication,
     options,
@@ -155,15 +165,24 @@ export const PublicFormAnswerPage = ({
     employeeId,
     isLoading,
     hasAlreadyAnswered,
-  } = useFetchPublicFormApplication({
-    applicationId: applicationId,
-    encrypt: router.query?.encrypt as string,
-  });
+  } = simulation
+    ? {
+        publicFormApplication: simulation.data,
+        options: simulation.options,
+        isPublic: true,
+        isTesting: false,
+        hierarchyId: undefined,
+        employeeId: undefined,
+        isLoading: false,
+        hasAlreadyAnswered: false,
+      }
+    : publicQuery;
   const restoredIdentityRef = useRef<string | null>(null);
   const participantIdentity = `${applicationId}::${employeeId ?? 'anonymous'}`;
   const isIdentifiedSession = Boolean(router.query?.encrypt);
 
   const getCanAccess = () => {
+    if (simulation) return true;
     if (testingOnly) {
       return isTesting;
     }
@@ -177,7 +196,7 @@ export const PublicFormAnswerPage = ({
   });
 
   const saveFormState = useCallback(() => {
-    if (!applicationId) return;
+    if (simulation || !applicationId) return;
     if (
       !canPersistPublicFormDraft({
         employeeId,
@@ -203,10 +222,17 @@ export const PublicFormAnswerPage = ({
     } catch (error) {
       console.warn('Failed to save form state to localStorage:', error);
     }
-  }, [applicationId, currentStep, employeeId, form, isIdentifiedSession]);
+  }, [
+    simulation,
+    applicationId,
+    currentStep,
+    employeeId,
+    form,
+    isIdentifiedSession,
+  ]);
 
   const restoreFormState = useCallback(() => {
-    if (!applicationId) return;
+    if (simulation || !applicationId) return;
 
     try {
       const identityKey = getPublicFormDraftStorageKey(
@@ -233,10 +259,10 @@ export const PublicFormAnswerPage = ({
     } catch (error) {
       console.warn('Failed to restore form state from localStorage:', error);
     }
-  }, [applicationId, employeeId, form]);
+  }, [simulation, applicationId, employeeId, form]);
 
   const clearFormState = useCallback(() => {
-    if (!applicationId) return;
+    if (simulation || !applicationId) return;
     if (
       !canPersistPublicFormDraft({
         employeeId,
@@ -253,7 +279,7 @@ export const PublicFormAnswerPage = ({
     } catch (error) {
       console.warn('Failed to clear form state from localStorage:', error);
     }
-  }, [applicationId, employeeId, isIdentifiedSession]);
+  }, [simulation, applicationId, employeeId, isIdentifiedSession]);
 
   useEffect(() => {
     if (!publicFormApplication || !applicationId) {
@@ -296,7 +322,7 @@ export const PublicFormAnswerPage = ({
   // for shared devices. Never runs unless isFormSubmitted is true (set only after
   // successful submitMutation.mutateAsync).
   useEffect(() => {
-    if (!isFormSubmitted || !applicationId) {
+    if (simulation || !isFormSubmitted || !applicationId) {
       return;
     }
 
@@ -313,7 +339,14 @@ export const PublicFormAnswerPage = ({
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [isFormSubmitted, applicationId, router, testingOnly, router.query.encrypt]);
+  }, [
+    simulation,
+    isFormSubmitted,
+    applicationId,
+    router,
+    testingOnly,
+    router.query.encrypt,
+  ]);
 
   useEffect(() => {
     if (hierarchyId && publicFormApplication?.groups && options?.hierarchies) {
@@ -477,6 +510,14 @@ export const PublicFormAnswerPage = ({
 
     // If this is the last step, submit the form
     if (currentStep === totalSteps - 1) {
+      if (simulation) {
+        const activeSeconds = timeTracker.getActiveTimeInSeconds();
+        timeTracker.stop();
+        simulation.onComplete(activeSeconds);
+        setIsFormSubmitted(true);
+        scrollToTop();
+        return;
+      }
       const answersArray = Object.entries(data).map<FormAnswerData>(
         ([questionId, value]) => {
           const question = allQuestions?.find((q) => q.id === questionId);
@@ -553,7 +594,7 @@ export const PublicFormAnswerPage = ({
     return (
       <Box
         sx={{
-          height: '100vh',
+          height: simulation ? 'min(78vh, 900px)' : '100vh',
           width: '100vw',
           display: 'flex',
           justifyContent: 'center',
@@ -570,12 +611,16 @@ export const PublicFormAnswerPage = ({
   if (hasAlreadyAnswered) {
     return (
       <Box
-        sx={{ backgroundColor: 'gray.100', height: '100vh', overflow: 'auto' }}
+        sx={{
+          backgroundColor: simulation ? 'background.default' : 'gray.100',
+          height: simulation ? 'min(78vh, 900px)' : '100vh',
+          overflow: 'auto',
+        }}
       >
         <Box style={{ maxWidth: '800px', margin: '0 auto', padding: '20px' }}>
           <Box
             sx={{
-              backgroundColor: '#ffffff',
+              backgroundColor: simulation ? 'background.paper' : '#ffffff',
               padding: 12,
               borderRadius: 1,
               marginBottom: 2,
@@ -598,7 +643,7 @@ export const PublicFormAnswerPage = ({
                 variant="h1"
                 fontSize={28}
                 sx={{
-                  color: '#333',
+                  color: simulation ? 'text.main' : '#333',
                   fontWeight: 600,
                   marginBottom: 8,
                 }}
@@ -608,7 +653,7 @@ export const PublicFormAnswerPage = ({
               <SText
                 fontSize={16}
                 sx={{
-                  color: '#666',
+                  color: simulation ? 'text.medium' : '#666',
                   marginBottom: 12,
                   lineHeight: 1.6,
                 }}
@@ -619,7 +664,7 @@ export const PublicFormAnswerPage = ({
               <SText
                 fontSize={14}
                 sx={{
-                  color: '#888',
+                  color: simulation ? 'text.light' : '#888',
                   fontStyle: 'italic',
                 }}
               >
@@ -649,12 +694,16 @@ export const PublicFormAnswerPage = ({
   if (isFormSubmitted) {
     return (
       <Box
-        sx={{ backgroundColor: 'gray.100', height: '100vh', overflow: 'auto' }}
+        sx={{
+          backgroundColor: simulation ? 'background.default' : 'gray.100',
+          height: simulation ? 'min(78vh, 900px)' : '100vh',
+          overflow: 'auto',
+        }}
       >
         <Box style={{ maxWidth: '800px', margin: '0 auto', padding: '20px' }}>
           <Box
             sx={{
-              backgroundColor: '#ffffff',
+              backgroundColor: simulation ? 'background.paper' : '#ffffff',
               padding: 12,
               borderRadius: 1,
               marginBottom: 2,
@@ -677,7 +726,7 @@ export const PublicFormAnswerPage = ({
                 variant="h1"
                 fontSize={28}
                 sx={{
-                  color: '#333',
+                  color: simulation ? 'text.main' : '#333',
                   fontWeight: 600,
                   marginBottom: 8,
                 }}
@@ -687,23 +736,25 @@ export const PublicFormAnswerPage = ({
               <SText
                 fontSize={16}
                 sx={{
-                  color: '#666',
+                  color: simulation ? 'text.medium' : '#666',
                   marginBottom: 12,
                   lineHeight: 1.6,
                 }}
               >
-                Seu formulário foi enviado com sucesso. Agradecemos por dedicar
-                seu tempo para responder às nossas perguntas.
+                {simulation
+                  ? 'Simulado concluído. Nenhuma resposta foi enviada ou registrada na campanha.'
+                  : 'Seu formulário foi enviado com sucesso. Agradecemos por dedicar seu tempo para responder às nossas perguntas.'}
               </SText>
               <SText
                 fontSize={14}
                 sx={{
-                  color: '#666',
+                  color: simulation ? 'text.medium' : '#666',
                   lineHeight: 1.6,
                 }}
               >
-                Você não precisa fazer mais nada. O sistema retornará
-                automaticamente à tela inicial.
+                {simulation
+                  ? 'Confira o tempo do simulado acima. Você pode reiniciar para experimentar o formulário novamente.'
+                  : 'Você não precisa fazer mais nada. O sistema retornará automaticamente à tela inicial.'}
               </SText>
             </Box>
           </Box>
@@ -721,9 +772,12 @@ export const PublicFormAnswerPage = ({
     <Box
       ref={scrollContainerRef}
       sx={{
-        backgroundColor: 'gray.100',
-        height: '100vh',
+        backgroundColor: simulation ? 'background.default' : 'gray.100',
+        height: simulation ? 'min(78vh, 900px)' : '100vh',
         overflow: 'auto',
+        ...(simulation && {
+          '& .MuiFormControlLabel-label': { color: 'text.main' },
+        }),
         // Safari-specific scroll improvements
         WebkitOverflowScrolling: 'touch',
         scrollBehavior: 'smooth',
@@ -736,7 +790,7 @@ export const PublicFormAnswerPage = ({
             {currentGroup && (
               <Box
                 sx={{
-                  backgroundColor: '#ffffff',
+                  backgroundColor: simulation ? 'background.paper' : '#ffffff',
                   padding: 12,
                   borderRadius: 1,
                   marginBottom: 2,
@@ -766,7 +820,7 @@ export const PublicFormAnswerPage = ({
                   variant="h1"
                   fontSize={24}
                   sx={{
-                    color: '#333',
+                    color: simulation ? 'text.main' : '#333',
                     fontWeight: 600,
                     marginBottom: 12,
                   }}
@@ -775,6 +829,7 @@ export const PublicFormAnswerPage = ({
                 </SText>
                 {currentGroup.description && (
                   <HtmlContentRenderer
+                    useThemeTextColor={!!simulation}
                     content={currentGroup.description}
                     fontSize={14}
                   />
@@ -799,7 +854,7 @@ export const PublicFormAnswerPage = ({
                   key={question.id}
                   id={`question-${question.id}`}
                   sx={{
-                    backgroundColor: '#ffffff',
+                    backgroundColor: simulation ? 'background.paper' : '#ffffff',
                     padding: 12,
                     borderRadius: 2,
                     position: 'relative',
@@ -826,6 +881,7 @@ export const PublicFormAnswerPage = ({
                   </Box>
                   <Box sx={{ pr: 10 }}>
                     <HtmlContentRenderer
+                      useThemeTextColor={!!simulation}
                       content={question.details.text}
                       mb={6}
                     />
@@ -843,7 +899,7 @@ export const PublicFormAnswerPage = ({
             {form.formState.errors.root && (
               <Box
                 sx={{
-                  backgroundColor: '#ffebee',
+                  backgroundColor: simulation ? 'background.paper' : '#ffebee',
                   border: '1px solid #f44336',
                   borderRadius: 1,
                   padding: 3,
@@ -883,7 +939,11 @@ export const PublicFormAnswerPage = ({
                 loading={submitMutation.isPending}
                 disabled={submitMutation.isPending}
                 text={
-                  currentStep === totalSteps - 1 ? 'Enviar Resposta' : 'Próximo'
+                  currentStep === totalSteps - 1
+                    ? simulation
+                      ? 'Concluir simulado'
+                      : 'Enviar Resposta'
+                    : 'Próximo'
                 }
                 color="primary"
                 minWidth={120}

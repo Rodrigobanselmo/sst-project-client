@@ -20,8 +20,14 @@ interface LoginFormData {
   birthday: Date;
 }
 
-export const PublicFormLoginPage = ({ testingOnly }: { testingOnly?: boolean }) => {
-   const router = useAppRouter();
+export const PublicFormLoginPage = ({
+  testingOnly,
+  simulation,
+}: {
+  testingOnly?: boolean;
+  simulation?: { onContinue: () => void };
+}) => {
+  const router = useAppRouter();
   const applicationId = router.params.id as string;
 
   const loginMutation = useMutatePublicFormApplicationLogin();
@@ -32,7 +38,6 @@ export const PublicFormLoginPage = ({ testingOnly }: { testingOnly?: boolean }) 
       birthday: undefined,
     },
   });
-
 
   // Convert DD/MM/YYYY to YYYY-MM-DD
   const convertDateToISO = (date?: Date) => {
@@ -63,6 +68,11 @@ export const PublicFormLoginPage = ({ testingOnly }: { testingOnly?: boolean }) 
       return;
     }
 
+    if (simulation) {
+      simulation.onContinue();
+      return;
+    }
+
     try {
       const result = await loginMutation.mutateAsync({
         applicationId: applicationId as string,
@@ -71,9 +81,12 @@ export const PublicFormLoginPage = ({ testingOnly }: { testingOnly?: boolean }) 
       });
 
       // Redirect to form with encrypted token
-      router.push(PageRoutes.FORMS.PUBLIC_FORM_ANSWER.NORMAL + `?encrypt=${result.token}`, {
+      router.push(
+        PageRoutes.FORMS.PUBLIC_FORM_ANSWER.NORMAL + `?encrypt=${result.token}`,
+        {
           pathParams: { id: applicationId },
-      });
+        },
+      );
     } catch (error) {
       console.error('Error during login:', error);
       form.setError('root', {
@@ -85,20 +98,27 @@ export const PublicFormLoginPage = ({ testingOnly }: { testingOnly?: boolean }) 
   return (
     <Box
       sx={{
-        backgroundColor: 'gray.100',
-        height: '100vh',
+        backgroundColor: simulation ? 'background.default' : 'gray.100',
+        height: simulation ? 'min(78vh, 900px)' : '100vh',
         overflow: 'auto',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Box style={{ maxWidth: '500px', width: '100%', margin: '0 auto', padding: '20px' }}>
+      <Box
+        style={{
+          maxWidth: '500px',
+          width: '100%',
+          margin: '0 auto',
+          padding: '20px',
+        }}
+      >
         <SForm form={form}>
           <SFlex direction="column" gap={10}>
             <Box
               sx={{
-                backgroundColor: '#ffffff',
+                backgroundColor: simulation ? 'background.paper' : '#ffffff',
                 padding: 12,
                 borderRadius: 1,
                 borderTop: '4px solid #1976d2',
@@ -109,18 +129,18 @@ export const PublicFormLoginPage = ({ testingOnly }: { testingOnly?: boolean }) 
                 variant="h1"
                 fontSize={28}
                 sx={{
-                  color: '#333',
+                  color: simulation ? 'text.main' : '#333',
                   fontWeight: 600,
                   marginBottom: 4,
                 }}
               >
                 Acesso ao Formulário
               </SText>
-              
+
               <SText
                 fontSize={14}
                 sx={{
-                  color: '#888',
+                  color: simulation ? 'text.light' : '#888',
                   marginBottom: 16,
                 }}
               >
@@ -128,10 +148,32 @@ export const PublicFormLoginPage = ({ testingOnly }: { testingOnly?: boolean }) 
               </SText>
             </Box>
 
+            {simulation && (
+              <Box
+                sx={{
+                  background: '#fff3cd',
+                  color: '#332701',
+                  p: 6,
+                  borderRadius: '16px',
+                }}
+              >
+                <SText color="#332701">
+                  Simulado: use dados fictícios. Nenhuma consulta de CPF ou
+                  autenticação real será feita.
+                </SText>
+                <SButton
+                  text="Preencher identificação fictícia"
+                  onClick={() => {
+                    form.setValue('cpf', '000.000.000-00');
+                    form.setValue('birthday', new Date(2000, 0, 1));
+                  }}
+                />
+              </Box>
+            )}
             {/* Login Form Fields */}
             <Box
               sx={{
-                backgroundColor: '#ffffff',
+                backgroundColor: simulation ? 'background.paper' : '#ffffff',
                 padding: 12,
                 borderRadius: 2,
               }}
@@ -160,7 +202,7 @@ export const PublicFormLoginPage = ({ testingOnly }: { testingOnly?: boolean }) 
             {form.formState.errors.root && (
               <Box
                 sx={{
-                  backgroundColor: '#ffebee',
+                  backgroundColor: simulation ? 'background.paper' : '#ffebee',
                   border: '1px solid #f44336',
                   borderRadius: 1,
                   padding: 3,
@@ -193,11 +235,12 @@ export const PublicFormLoginPage = ({ testingOnly }: { testingOnly?: boolean }) 
               <SText
                 fontSize={12}
                 sx={{
-                  color: '#888',
+                  color: simulation ? 'text.light' : '#888',
                   fontStyle: 'italic',
                 }}
               >
-                Se você não conseguir acessar, entre em contato com o administrador
+                Se você não conseguir acessar, entre em contato com o
+                administrador
               </SText>
             </Box>
           </SFlex>

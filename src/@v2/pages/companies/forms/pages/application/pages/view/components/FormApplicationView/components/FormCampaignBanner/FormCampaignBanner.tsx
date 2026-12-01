@@ -1,3 +1,4 @@
+import { FormTypeEnum } from '@v2/models/form/enums/form-type.enum';
 import { useCallback, useState } from 'react';
 import { CircularProgress } from '@mui/material';
 import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
@@ -6,8 +7,10 @@ import { IVisualIdentityModel } from '@v2/services/enterprise/visual-identity/re
 import { readVisualIdentity } from '@v2/services/enterprise/visual-identity/read-visual-identity/service/read-visual-identity.service';
 import { readForm } from '@v2/services/forms/form/read-form-model/service/read-form-model.service';
 import { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
-import { FormTypeEnum } from '@v2/models/form/enums/form-type.enum';
-import { defaultBannerTexts, bannerPrivacyText, campaignBannerIntro } from './campaignBannerContent';
+import {
+  resolvedCampaignBannerTexts,
+  bannerPrivacyText,
+} from './campaignBannerContent';
 import { exportCampaignBannerPdf } from './exportCampaignBannerPdf';
 
 const DEFAULT_PRIMARY = '#F27329';
@@ -105,15 +108,6 @@ interface BuildBannerHtmlParams {
   modelQuestionCount: number | null | undefined;
 }
 
-const DEFAULT_INTRO_TEXT = (companyName: string) =>
-  `O Programa de Gerenciamento de Riscos (PGR) está em andamento na ${companyName}, com ações voltadas para identificar os Fatores de Riscos Psicossociais (FRPS) no ambiente laboral.`;
-
-const DEFAULT_WHY_TEXT =
-  'Estamos aplicando o Copenhagen Psychosocial Questionnaire (COPSOQ III), um instrumento internacionalmente reconhecido e desenvolvido pelo Danish National Institute for Occupational Health. O questionário é anônimo e individual, garantindo total sigilo nas respostas. Ele nos ajudará a compreender os desafios psicossociais no trabalho e a planejar soluções eficazes para promover saúde mental e bem-estar.';
-
-const DEFAULT_CONTACT_TEXT =
-  'Entre em contato com o setor de RH da sua empresa ou diretamente com a SimpleSST: (51) 98348-5050';
-
 export function buildBannerHtml({
   formApplication,
   publicUrl,
@@ -138,13 +132,11 @@ export function buildBannerHtml({
   const formName = escapeHtml(formApplication.name);
 
   const psychosocial = formApplication.form.type === FormTypeEnum.PSYCHOSOCIAL;
-  const defaults = defaultBannerTexts(formApplication);
-  const introText =
-    formApplication.bannerIntroText?.trim() || !psychosocial
-      ? campaignBannerIntro(formApplication)
-      : DEFAULT_INTRO_TEXT(companyName);
-  const whyText = formApplication.bannerWhyText?.trim() || (psychosocial ? DEFAULT_WHY_TEXT : defaults.why);
-  const contactText = formApplication.bannerContactText?.trim() || (psychosocial ? DEFAULT_CONTACT_TEXT : defaults.contact);
+  const {
+    intro: introText,
+    why: whyText,
+    contact: contactText,
+  } = resolvedCampaignBannerTexts(formApplication, companyName);
 
   const avgTime = formApplication.averageTimeSpent;
   const hasRealAverage = avgTime !== null && avgTime > 0;
@@ -227,7 +219,7 @@ export function buildBannerHtml({
   <div class="header">
     <div class="header-logo">${logoHtml}</div>
     <div class="header-title">
-      <h1>${psychosocial ? "FATORES DE RISCOS<br/>PSICOSSOCIAIS" : formName}</h1>
+      <h1>${psychosocial ? 'FATORES DE RISCOS<br/>PSICOSSOCIAIS' : formName}</h1>
       <h2>${escapeHtml(companyName.toUpperCase())}</h2>
     </div>
   </div>
@@ -251,7 +243,7 @@ export function buildBannerHtml({
       </div>
       <div class="section">
         <h4>Orientação</h4>
-        <p>${psychosocial ? "Responda com sinceridade e tranquilidade. Não existem respostas certas ou erradas. Suas percepções são valiosas para construir um ambiente de trabalho mais saudável." : "Leia as perguntas com atenção e responda com sinceridade e tranquilidade, considerando sua experiência e as orientações da pesquisa."}</p>
+        <p>${psychosocial ? 'Responda com sinceridade e tranquilidade. Não existem respostas certas ou erradas. Suas percepções são valiosas para construir um ambiente de trabalho mais saudável.' : 'Leia as perguntas com atenção e responda com sinceridade e tranquilidade, considerando sua experiência e as orientações da pesquisa.'}</p>
       </div>
     </div>
 
@@ -270,7 +262,7 @@ export function buildBannerHtml({
     </div>
 
     <div class="cta-bottom">
-      <p>${psychosocial ? "Um ambiente de trabalho melhor é construído com a participação de todos." : "Sua participação faz a diferença nesta pesquisa."}</p>
+      <p>${psychosocial ? 'Um ambiente de trabalho melhor é construído com a participação de todos.' : 'Sua participação faz a diferença nesta pesquisa.'}</p>
       <p class="highlight">Contamos com Você!</p>
     </div>
   </div>
@@ -283,7 +275,7 @@ export function buildBannerHtml({
   </div>
 
   <div class="footer">
-    ${formName} &bull; ${escapeHtml(companyName)} ${psychosocial ? "&bull; Programa de Gerenciamento de Riscos" : ""}
+    ${formName} &bull; ${escapeHtml(companyName)} ${psychosocial ? '&bull; Programa de Gerenciamento de Riscos' : ''}
   </div>
 
 </div>
