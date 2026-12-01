@@ -142,13 +142,21 @@ export function RiskCatalogueCardList({
 }) {
   const [expanded, setExpanded] = useState(false);
   const items = Children.toArray(children);
+  const remaining = items.length - 1;
+  const singularLabel: Record<string, string> = {
+    fontes: 'fonte',
+    controles: 'controle',
+    recomendações: 'recomendação',
+    sugestões: 'sugestão',
+  };
   return (
     <Box sx={{ minWidth: 0 }}>
-      {expanded ? items : items.slice(0, 2)}
-      {items.length > 2 && (
+      {expanded ? items : items.slice(0, 1)}
+      {remaining > 0 && (
         <Button
           size="small"
           variant="text"
+          aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
           sx={{
             mt: 3,
@@ -157,7 +165,9 @@ export function RiskCatalogueCardList({
             fontSize: 11,
           }}
         >
-          {expanded ? 'Mostrar menos' : `Ver mais ${items.length - 2} ${label}`}
+          {expanded
+            ? 'Mostrar menos'
+            : `Ver mais ${remaining} ${remaining === 1 ? singularLabel[label] || label : label}`}
         </Button>
       )}
     </Box>
