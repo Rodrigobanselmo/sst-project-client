@@ -1,0 +1,165 @@
+import React, {
+  Children,
+  ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { Box, Button, Typography } from '@mui/material';
+
+/** Shared reading surface for linked catalogue entries and pending suggestions. */
+export function RiskCatalogueCard({
+  text,
+  header,
+  actions,
+  compactActions = false,
+}: {
+  text: string;
+  header?: ReactNode;
+  actions?: ReactNode;
+  compactActions?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [clipped, setClipped] = useState(false);
+  const ref = useRef<HTMLParagraphElement>(null);
+  const id = useId();
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const check = () => {
+      if (!expanded)
+        setClipped(element.scrollHeight > element.clientHeight + 1);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [text, expanded]);
+  return (
+    <Box
+      sx={{
+        mt: 4,
+        width: '100%',
+        minWidth: 0,
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: '12px',
+        bgcolor: 'background.paper',
+        color: 'text.main',
+        overflow: 'hidden',
+      }}
+    >
+      <Box sx={{ p: 5 }}>
+        {header && <Box sx={{ mb: 3 }}>{header}</Box>}
+        <Typography
+          ref={ref}
+          id={id}
+          sx={{
+            fontSize: 12,
+            lineHeight: 1.5,
+            color: 'text.main',
+            whiteSpace: 'pre-wrap',
+            overflowWrap: 'anywhere',
+            ...(!expanded
+              ? {
+                  display: '-webkit-box',
+                  WebkitBoxOrient: 'vertical',
+                  WebkitLineClamp: 3,
+                  overflow: 'hidden',
+                }
+              : {}),
+          }}
+        >
+          {text}
+        </Typography>
+        {(clipped || expanded) && (
+          <Button
+            size="small"
+            variant="text"
+            aria-expanded={expanded}
+            aria-controls={id}
+            onClick={(event) => {
+              event.stopPropagation();
+              setExpanded(!expanded);
+            }}
+            sx={{
+              mt: 2,
+              p: 0,
+              minWidth: 0,
+              textTransform: 'none',
+              fontSize: 11,
+              color: (theme) =>
+                theme.palette.mode === 'dark' ? '#90CAF9' : '#1565C0',
+            }}
+          >
+            {expanded ? 'Recolher texto' : 'Ver texto completo'}
+          </Button>
+        )}
+      </Box>
+      {actions && (
+        <Box
+          onClick={(event) => event.stopPropagation()}
+          onMouseDown={(event) => event.stopPropagation()}
+          sx={{
+            px: 5,
+            pt: 0,
+            pb: 2,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
+            flexWrap: 'wrap',
+            '& button': { maxWidth: '100%' },
+            ...(compactActions
+              ? {
+                  gap: 2,
+                  '& .MuiIconButton-root': {
+                    width: '24px',
+                    height: '24px',
+                    minWidth: 0,
+                    p: '4px',
+                  },
+                  '& .MuiIconButton-root .MuiSvgIcon-root': {
+                    fontSize: '12.8px !important',
+                  },
+                }
+              : {}),
+          }}
+        >
+          {actions}
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+export function RiskCatalogueCardList({
+  children,
+  label,
+}: {
+  children: ReactNode;
+  label: string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const items = Children.toArray(children);
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      {expanded ? items : items.slice(0, 2)}
+      {items.length > 2 && (
+        <Button
+          size="small"
+          variant="text"
+          onClick={() => setExpanded(!expanded)}
+          sx={{
+            mt: 3,
+            color: 'text.main',
+            textTransform: 'none',
+            fontSize: 11,
+          }}
+        >
+          {expanded ? 'Mostrar menos' : `Ver mais ${items.length - 2} ${label}`}
+        </Button>
+      )}
+    </Box>
+  );
+}

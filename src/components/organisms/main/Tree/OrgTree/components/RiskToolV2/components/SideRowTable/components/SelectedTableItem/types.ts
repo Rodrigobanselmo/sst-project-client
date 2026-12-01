@@ -7,6 +7,7 @@ import { StatusEnum } from 'project/enum/status.enum';
 
 export interface SelectedTableItemProps {
   name: string;
+  card?: boolean;
   tooltip?: string;
   handleRemove?: () => void;
   handleEdit?: () => void;

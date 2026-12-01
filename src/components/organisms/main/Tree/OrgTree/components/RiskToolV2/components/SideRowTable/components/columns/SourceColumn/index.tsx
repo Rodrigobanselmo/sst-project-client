@@ -1,3 +1,11 @@
+import { useAuthShow } from 'components/molecules/SAuthShow';
+import { initialAddGenerateSourceState } from 'components/organisms/modals/ModalAddGenerateSource/hooks/useAddGenerateSource';
+import { ModalEnum } from 'core/enums/modal.enums';
+import { useModal } from 'core/hooks/useModal';
+import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
+import { PermissionEnum } from 'project/enum/permission.enum';
+import { canEditSourceCard } from './source-card-edit-access';
+import { RiskCatalogueCardList } from '../../../../RiskCatalogueCard';
 import { RiskColumnAddButton } from '../RiskColumnAddButton';
 import React, { FC, useMemo } from 'react';
 
@@ -24,6 +32,13 @@ export const SourceColumn: FC<{ children?: any } & SourceColumnProps> = ({
   risk,
   readOnly,
 }) => {
+  const { onStackOpenModal } = useModal();
+  const { isAuthSuccess, isMasterAdmin } = useAuthShow();
+  const { companyId, userCompanyId } = useGetCompanyId();
+  const canUpdateSource = isAuthSuccess({
+    permissions: [PermissionEnum.GS],
+    cruds: 'u',
+  });
   const batchItems = useMemo((): RiskCatalogDndDragItem[] => {
     return (data?.generateSources ?? [])
       .filter((gs) => !!gs && typeof gs.id === 'string' && !!gs.id && !!gs.name)
@@ -43,13 +58,23 @@ export const SourceColumn: FC<{ children?: any } & SourceColumnProps> = ({
       handleSelect={handleSelect}
     >
       <Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <GenerateSourceSelect
             disabled={!risk?.id}
             onlyFromActualRisks
             text={'adicionar'}
             renderButton={({ onClick }) => (
-              <RiskColumnAddButton onClick={onClick} disabled={!risk?.id} label="Adicionar fonte geradora" />
+              <RiskColumnAddButton
+                onClick={onClick}
+                disabled={!risk?.id}
+                label="Adicionar fonte geradora"
+              />
             )}
             tooltipTitle=""
             multiple
@@ -97,30 +122,59 @@ export const SourceColumn: FC<{ children?: any } & SourceColumnProps> = ({
             items={batchItems}
           />
         </Box>
-        {data &&
-          (data.generateSources ?? [])
-            .filter((gs) => !!gs && typeof gs.id === 'string' && !!gs.id)
-            .map((gs) => (
-              <RiskCatalogDraggableItem
-                key={gs.id}
-                item={{
-                  kind: 'generateSource',
-                  sourceRiskId: risk?.id || '',
-                  name: gs.name || '',
-                  catalogId: gs.id,
-                }}
-                disabled={!risk?.id || !gs.name}
-              >
-                <SelectedTableItem
-                  name={gs.name || 'Fonte geradora'}
-                  handleRemove={() =>
-                    handleRemove({
-                      generateSources: [gs.id],
-                    })
-                  }
-                />
-              </RiskCatalogDraggableItem>
-            ))}
+        <RiskCatalogueCardList label="fontes">
+          {data &&
+            (data.generateSources ?? [])
+              .filter((gs) => !!gs && typeof gs.id === 'string' && !!gs.id)
+              .map((gs) => (
+                <RiskCatalogDraggableItem
+                  key={gs.id}
+                  item={{
+                    kind: 'generateSource',
+                    sourceRiskId: risk?.id || '',
+                    name: gs.name || '',
+                    catalogId: gs.id,
+                  }}
+                  disabled={!risk?.id || !gs.name}
+                >
+                  <SelectedTableItem
+                    card
+                    name={gs.name || 'Fonte geradora'}
+                    handleEdit={
+                      risk?.id &&
+                      canEditSourceCard({
+                        readOnly,
+                        isMaster: isMasterAdmin,
+                        canUpdate: canUpdateSource,
+                        system: gs.system,
+                        sourceCompanyId: gs.companyId,
+                        companyId,
+                        userCompanyId,
+                      })
+                        ? () => {
+                            onStackOpenModal<
+                              Partial<typeof initialAddGenerateSourceState>
+                            >(ModalEnum.GENERATE_SOURCE_ADD, {
+                              edit: true,
+                              id: gs.id,
+                              name: gs.name,
+                              status: gs.status,
+                              companyId: gs.companyId,
+                              risk: { ...risk!, id: gs.riskId || risk!.id },
+                              riskIds: [gs.riskId || risk!.id],
+                            });
+                          }
+                        : undefined
+                    }
+                    handleRemove={() =>
+                      handleRemove({
+                        generateSources: [gs.id],
+                      })
+                    }
+                  />
+                </RiskCatalogDraggableItem>
+              ))}
+        </RiskCatalogueCardList>
         <RiskFactorAiPendingList
           column="source"
           riskId={risk?.id}

@@ -1,3 +1,4 @@
+import { RiskCatalogueCardList } from '../../../../RiskCatalogueCard';
 import { RiskColumnAddButton } from '../RiskColumnAddButton';
 import React, { FC, useMemo } from 'react';
 
@@ -68,12 +69,22 @@ export const EngColumn: FC<{ children?: any } & EngColumnProps> = ({
       handleSelect={handleSelect}
     >
       <Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <MedSelect
             disabled={!risk?.id}
             text={'adicionar'}
             renderButton={({ onClick }) => (
-              <RiskColumnAddButton onClick={onClick} disabled={!risk?.id} label="Adicionar EPC / engenharia" />
+              <RiskColumnAddButton
+                onClick={onClick}
+                disabled={!risk?.id}
+                label="Adicionar EPC / engenharia"
+              />
             )}
             onlyInput="eng"
             onlyFromActualRisks
@@ -131,81 +142,84 @@ export const EngColumn: FC<{ children?: any } & EngColumnProps> = ({
             items={batchItems}
           />
         </Box>
-        {data &&
-          filterImplementedControls({
-            controls: data.engs ?? [],
-            getId: (eng) => eng?.id,
-            derivedLinks: data.riskFactorDataRecDerivedMeasures,
-            workspaceId: planWorkspaceId,
-          })
-            .filter(
-              (eng): eng is IRecMed =>
-                !!eng && typeof eng.id === 'string' && !!eng.id,
-            )
-            .map((eng) => {
-              const measureName = catalogControlDisplayName(eng, 'measure');
-              const planStatus = getDerivedMeasurePlanStatus(
-                data as IRiskData,
-                eng.id,
-                planWorkspaceId,
-              );
-              const planTooltipStatus = getDerivedMeasureTooltipPlanStatus(
-                data as IRiskData,
-                eng.id,
-                planWorkspaceId,
-              );
-              return (
-                <RiskCatalogDraggableItem
-                  key={eng.id}
-                  item={{
-                    kind: 'eng',
-                    sourceRiskId: risk?.id || '',
-                    name: measureName,
-                    catalogId: eng.id,
-                    medType: eng.medType || MedTypeEnum.ENG,
-                  }}
-                  disabled={!risk?.id || !measureName}
-                >
-                  <SelectedTableItem
-                    name={measureName}
-                    recType={
-                      eng.medType === MedTypeEnum.ADM ||
-                      eng.medType === MedTypeEnum.ENG
-                        ? eng.medType
-                        : undefined
-                    }
-                    planStatus={planStatus}
-                    planTooltipStatus={planTooltipStatus}
-                    itemTintSx={getCharacterizationPlanItemTintSx(
-                      planTooltipStatus ?? planStatus,
-                    )}
-                    handleEdit={() =>
-                      !isNaRecMed(eng.medName) && handleEdit(eng)
-                    }
-                    handleRemove={() =>
-                      handleRemove({
-                        engs: [eng.engsRiskData || eng],
-                      })
-                    }
-                    trailingAction={
-                      <ControlCorrespondenceRowAction
-                        kind="eng"
-                        control={eng}
-                        recs={data?.recs}
-                        dataRecs={data?.dataRecs}
-                        derivedMeasures={
-                          data?.riskFactorDataRecDerivedMeasures
-                        }
-                        workspaceId={planWorkspaceId}
-                        companyId={companyId}
-                        onLink={handleSelect}
-                        onUndo={handleRemove}
-                      />
-                    }
-                  />
-                </RiskCatalogDraggableItem>
-              );
-            })}
+        <RiskCatalogueCardList label="controles">
+          {data &&
+            filterImplementedControls({
+              controls: data.engs ?? [],
+              getId: (eng) => eng?.id,
+              derivedLinks: data.riskFactorDataRecDerivedMeasures,
+              workspaceId: planWorkspaceId,
+            })
+              .filter(
+                (eng): eng is IRecMed =>
+                  !!eng && typeof eng.id === 'string' && !!eng.id,
+              )
+              .map((eng) => {
+                const measureName = catalogControlDisplayName(eng, 'measure');
+                const planStatus = getDerivedMeasurePlanStatus(
+                  data as IRiskData,
+                  eng.id,
+                  planWorkspaceId,
+                );
+                const planTooltipStatus = getDerivedMeasureTooltipPlanStatus(
+                  data as IRiskData,
+                  eng.id,
+                  planWorkspaceId,
+                );
+                return (
+                  <RiskCatalogDraggableItem
+                    key={eng.id}
+                    item={{
+                      kind: 'eng',
+                      sourceRiskId: risk?.id || '',
+                      name: measureName,
+                      catalogId: eng.id,
+                      medType: eng.medType || MedTypeEnum.ENG,
+                    }}
+                    disabled={!risk?.id || !measureName}
+                  >
+                    <SelectedTableItem
+                      card
+                      name={measureName}
+                      recType={
+                        eng.medType === MedTypeEnum.ADM ||
+                        eng.medType === MedTypeEnum.ENG
+                          ? eng.medType
+                          : undefined
+                      }
+                      planStatus={planStatus}
+                      planTooltipStatus={planTooltipStatus}
+                      itemTintSx={getCharacterizationPlanItemTintSx(
+                        planTooltipStatus ?? planStatus,
+                      )}
+                      handleEdit={() =>
+                        !isNaRecMed(eng.medName) && handleEdit(eng)
+                      }
+                      handleRemove={() =>
+                        handleRemove({
+                          engs: [eng.engsRiskData || eng],
+                        })
+                      }
+                      trailingAction={
+                        <ControlCorrespondenceRowAction
+                          kind="eng"
+                          control={eng}
+                          recs={data?.recs}
+                          dataRecs={data?.dataRecs}
+                          derivedMeasures={
+                            data?.riskFactorDataRecDerivedMeasures
+                          }
+                          workspaceId={planWorkspaceId}
+                          companyId={companyId}
+                          onLink={handleSelect}
+                          onUndo={handleRemove}
+                        />
+                      }
+                    />
+                  </RiskCatalogDraggableItem>
+                );
+              })}
+        </RiskCatalogueCardList>
         <RiskFactorAiPendingList
           column="eng"
           riskId={risk?.id}

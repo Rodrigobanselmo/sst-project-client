@@ -1,3 +1,5 @@
+import { RiskCatalogueCard } from '../../../RiskCatalogueCard';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import React, { FC, useMemo, useState } from 'react';
 
 import { Box, Icon, Typography } from '@mui/material';
@@ -27,6 +29,7 @@ export const SelectedTableItem: FC<
   { children?: any } & SelectedTableItemProps
 > = ({
   name,
+  card,
   tooltip,
   handleRemove,
   isExpired,
@@ -148,10 +151,12 @@ export const SelectedTableItem: FC<
           >
             {statusExtras.statusLabel}
           </Box>
-          {(showPlanDerivedTransformedNote !== undefined
-            ? !!statusExtras.showTransformedNote &&
-              showPlanDerivedTransformedNote
-            : statusExtras.showTransformedNote) ? (
+          {(
+            showPlanDerivedTransformedNote !== undefined
+              ? !!statusExtras.showTransformedNote &&
+                showPlanDerivedTransformedNote
+              : statusExtras.showTransformedNote
+          ) ? (
             <Typography
               variant="caption"
               component="div"
@@ -189,6 +194,90 @@ export const SelectedTableItem: FC<
     showPlanDerivedTransformedNote,
     tooltip,
   ]);
+
+  if (card)
+    return (
+      <RiskCatalogueCard
+        compactActions
+        text={name}
+        header={
+          <>
+            {recTypeVisual?.kind === 'classified' && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 2,
+                  color: 'text.secondary',
+                  fontSize: 10,
+                }}
+              >
+                <RecTypeCategoryIcon
+                  recType={recTypeVisual.recType}
+                  fontSize={14}
+                />
+                {recTypeVisual.tooltip}
+              </Box>
+            )}
+            {(planTooltipStatus ?? planStatus) && (
+              <STooltip title={tooltipTitle}>
+                <Typography sx={{ fontSize: 10, color: 'text.secondary' }}>
+                  Plano:{' '}
+                  {
+                    getPlanStatusTooltipDetails(planTooltipStatus ?? planStatus)
+                      ?.statusLabel
+                  }
+                </Typography>
+              </STooltip>
+            )}
+            {showMissingTypeWarning && (
+              <Typography sx={{ fontSize: 10, color: 'warning.main' }}>
+                Classificação pendente
+              </Typography>
+            )}
+            {planDeleteBlockedHint && (
+              <Typography sx={{ fontSize: 10, color: 'text.secondary' }}>
+                {planDeleteBlockedHint}
+              </Typography>
+            )}
+          </>
+        }
+        actions={
+          <>
+            {showMissingTypeWarning && onQuickClassifyRecType && (
+              <MissingRecTypeClassifyPopover
+                onClassify={onQuickClassifyRecType}
+                loading={quickClassifyLoading}
+                tooltipFallback={missingTypeTooltip}
+                onOpenChange={setClassifyPopoverOpen}
+              />
+            )}
+            {handleEdit && (
+              <STooltip title="Editar cadastro">
+                <SIconButton aria-label="Editar cadastro" onClick={handleEdit}>
+                  <EditOutlinedIcon sx={{ fontSize: 16 }} />
+                </SIconButton>
+              </STooltip>
+            )}
+            {handleRemove && (
+              <STooltip title="Remover vínculo">
+                <SIconButton
+                  aria-label="Remover vínculo"
+                  onClick={handleRemove}
+                >
+                  <Icon component={SDeleteIcon} sx={{ fontSize: 16 }} />
+                </SIconButton>
+              </STooltip>
+            )}
+            {trailingAction && (
+              <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center' }}>
+                {trailingAction}
+              </Box>
+            )}
+          </>
+        }
+      />
+    );
 
   return (
     <STooltip
@@ -301,7 +390,10 @@ export const SelectedTableItem: FC<
           >
             {recTypeVisual?.kind === 'classified' && (
               <Box title={recTypeVisual.tooltip} sx={{ lineHeight: 0 }}>
-                <RecTypeCategoryIcon recType={recTypeVisual.recType} fontSize={14} />
+                <RecTypeCategoryIcon
+                  recType={recTypeVisual.recType}
+                  fontSize={14}
+                />
               </Box>
             )}
             {trailingAction}

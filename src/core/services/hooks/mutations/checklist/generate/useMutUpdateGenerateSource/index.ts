@@ -50,6 +50,7 @@ export function useMutUpdateGenerateSource() {
     {
       onSuccess: async (newGenerateSource) => {
         queryClient.invalidateQueries([QueryEnum.GENERATE_SOURCE]);
+        queryClient.invalidateQueries([QueryEnum.RISK_DATA]);
 
         enqueueSnackbar('Fonte geradora editado com sucesso', {
           variant: 'success',

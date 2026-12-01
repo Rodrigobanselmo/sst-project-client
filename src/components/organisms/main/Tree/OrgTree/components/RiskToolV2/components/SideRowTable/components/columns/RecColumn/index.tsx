@@ -1,3 +1,4 @@
+import { RiskCatalogueCardList } from '../../../../RiskCatalogueCard';
 import { RiskColumnAddButton } from '../RiskColumnAddButton';
 import { RecommendationGuidance } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/components/RecommendationGuidance';
 import React, { FC, useMemo, useState } from 'react';
@@ -175,13 +176,23 @@ export const RecColumn: FC<{ children?: any } & RecColumnProps> = ({
       handleSelect={handleSelect}
     >
       <Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <RecSelect
             disabled={!risk?.id}
             onlyInput="rec"
             text={'adicionar'}
             renderButton={({ onClick }) => (
-              <RiskColumnAddButton onClick={onClick} disabled={!risk?.id} label="Adicionar recomendação" />
+              <RiskColumnAddButton
+                onClick={onClick}
+                disabled={!risk?.id}
+                label="Adicionar recomendação"
+              />
             )}
             onlyFromActualRisks
             tooltipTitle=""
@@ -239,103 +250,109 @@ export const RecColumn: FC<{ children?: any } & RecColumnProps> = ({
             items={batchItems}
           />
         </Box>
-        <RecommendationGuidance level={occupationalRiskLevel} recommendations={data?.recs} />
-        {displayedRecs.map((rec) => {
-          const planStatus = getRecommendationPlanStatus(
-            data as IRiskData,
-            rec.id,
-            planWorkspaceId,
-          );
-          const planTooltipStatus = getRecommendationPlanTooltipStatus(
-            data as IRiskData,
-            rec.id,
-            planWorkspaceId,
-          );
-          const canRemoveRec = isRecommendationDeletionAllowed(
-            data as IRiskData,
-            rec.id,
-            planWorkspaceId,
-          );
-          const showDerivedNote =
-            planTooltipStatus === StatusEnum.DONE &&
-            recommendationHasDerivedMeasureLink(
+        <RecommendationGuidance
+          level={occupationalRiskLevel}
+          recommendations={data?.recs}
+        />
+        <RiskCatalogueCardList label="recomendações">
+          {displayedRecs.map((rec) => {
+            const planStatus = getRecommendationPlanStatus(
               data as IRiskData,
               rec.id,
               planWorkspaceId,
             );
-          const missingType = isRecommendationRecTypeMissing(rec.recType);
-          const recommendationName = catalogControlDisplayName(
-            rec,
-            'recommendation',
-          );
-          const link = resolveInformativeRecommendationLink({
-            rec,
-            controls: [...(data?.adms ?? []), ...(data?.engs ?? [])],
-            dataRecs: data?.dataRecs,
-            derivedMeasures: data?.riskFactorDataRecDerivedMeasures,
-            workspaceId: planWorkspaceId,
-          });
-          return (
-            <RiskCatalogDraggableItem
-              key={rec.id}
-              item={{
-                kind: 'rec',
-                sourceRiskId: risk?.id || '',
-                name: recommendationName,
-                catalogId: rec.id,
-                recType: rec.recType || undefined,
-              }}
-              disabled={!risk?.id || !recommendationName}
-            >
-              <SelectedTableItem
-                name={recommendationName}
-                recType={rec.recType ?? null}
-                planStatus={planStatus}
-                planTooltipStatus={planTooltipStatus}
-                showPlanDerivedTransformedNote={showDerivedNote}
-                planDeleteBlockedHint={
-                  canRemoveRec ||
-                  isRecMedRemovableFromActionPlanStatus(planStatus)
-                    ? undefined
-                    : REC_DELETE_BLOCKED_HINT
-                }
-                itemTintSx={getCharacterizationPlanItemTintSx(
-                  planTooltipStatus,
-                )}
-                showMissingTypeWarning={missingType}
-                missingTypeTooltip={MISSING_REC_TYPE_TOOLTIP}
-                onQuickClassifyRecType={
-                  missingType
-                    ? (recType) => handleQuickClassify(rec, recType)
-                    : undefined
-                }
-                quickClassifyLoading={classifyingRecId === rec.id}
-                handleEdit={() => handleEditRec(rec)}
-                handleRemove={
-                  canRemoveRec
-                    ? () => handleRemove(buildRemovePayload(rec.id))
-                    : undefined
-                }
-                trailingAction={
-                  <InformativeControlLinkAction
-                    kind={link.kind}
-                    medType={'medType' in link ? link.medType : undefined}
-                    onLink={(medType) =>
-                      handleSelect(
-                        buildInformativeControlLinkPayload(rec.id, medType),
-                      )
-                    }
-                    onUndo={
-                      link.kind === 'linked'
-                        ? () => handleSelect(link.undo)
-                        : undefined
-                    }
-                  />
-                }
-              />
-            </RiskCatalogDraggableItem>
-          );
-        })}
+            const planTooltipStatus = getRecommendationPlanTooltipStatus(
+              data as IRiskData,
+              rec.id,
+              planWorkspaceId,
+            );
+            const canRemoveRec = isRecommendationDeletionAllowed(
+              data as IRiskData,
+              rec.id,
+              planWorkspaceId,
+            );
+            const showDerivedNote =
+              planTooltipStatus === StatusEnum.DONE &&
+              recommendationHasDerivedMeasureLink(
+                data as IRiskData,
+                rec.id,
+                planWorkspaceId,
+              );
+            const missingType = isRecommendationRecTypeMissing(rec.recType);
+            const recommendationName = catalogControlDisplayName(
+              rec,
+              'recommendation',
+            );
+            const link = resolveInformativeRecommendationLink({
+              rec,
+              controls: [...(data?.adms ?? []), ...(data?.engs ?? [])],
+              dataRecs: data?.dataRecs,
+              derivedMeasures: data?.riskFactorDataRecDerivedMeasures,
+              workspaceId: planWorkspaceId,
+            });
+            return (
+              <RiskCatalogDraggableItem
+                key={rec.id}
+                item={{
+                  kind: 'rec',
+                  sourceRiskId: risk?.id || '',
+                  name: recommendationName,
+                  catalogId: rec.id,
+                  recType: rec.recType || undefined,
+                }}
+                disabled={!risk?.id || !recommendationName}
+              >
+                <SelectedTableItem
+                  card
+                  name={recommendationName}
+                  recType={rec.recType ?? null}
+                  planStatus={planStatus}
+                  planTooltipStatus={planTooltipStatus}
+                  showPlanDerivedTransformedNote={showDerivedNote}
+                  planDeleteBlockedHint={
+                    canRemoveRec ||
+                    isRecMedRemovableFromActionPlanStatus(planStatus)
+                      ? undefined
+                      : REC_DELETE_BLOCKED_HINT
+                  }
+                  itemTintSx={getCharacterizationPlanItemTintSx(
+                    planTooltipStatus,
+                  )}
+                  showMissingTypeWarning={missingType}
+                  missingTypeTooltip={MISSING_REC_TYPE_TOOLTIP}
+                  onQuickClassifyRecType={
+                    missingType
+                      ? (recType) => handleQuickClassify(rec, recType)
+                      : undefined
+                  }
+                  quickClassifyLoading={classifyingRecId === rec.id}
+                  handleEdit={() => handleEditRec(rec)}
+                  handleRemove={
+                    canRemoveRec
+                      ? () => handleRemove(buildRemovePayload(rec.id))
+                      : undefined
+                  }
+                  trailingAction={
+                    <InformativeControlLinkAction
+                      kind={link.kind}
+                      medType={'medType' in link ? link.medType : undefined}
+                      onLink={(medType) =>
+                        handleSelect(
+                          buildInformativeControlLinkPayload(rec.id, medType),
+                        )
+                      }
+                      onUndo={
+                        link.kind === 'linked'
+                          ? () => handleSelect(link.undo)
+                          : undefined
+                      }
+                    />
+                  }
+                />
+              </RiskCatalogDraggableItem>
+            );
+          })}
+        </RiskCatalogueCardList>
         <RiskFactorAiPendingList
           column="rec"
           riskId={risk?.id}
