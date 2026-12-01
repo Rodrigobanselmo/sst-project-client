@@ -1,4 +1,7 @@
-import type { IRecMed, IGenerateSource } from 'core/interfaces/api/IRiskFactors';
+import type {
+  IRecMed,
+  IGenerateSource,
+} from 'core/interfaces/api/IRiskFactors';
 import type { IUpsertRiskData } from 'core/services/hooks/mutations/checklist/riskData/useMutUpsertRiskData';
 
 import {
@@ -55,7 +58,7 @@ export async function acceptPendingAiSuggestion(params: {
     return 'already-registered';
   }
 
-  if (isExistingControl) {
+  if (isExistingControl && !params.resolveCatalogue) {
     const confirmed = await params.confirmExistence(suggestion.value);
     if (!confirmed) return 'cancelled';
   }
@@ -84,7 +87,8 @@ export async function acceptPendingAiSuggestion(params: {
     delete payload.recAddOnly;
     delete payload.admsAddOnly;
     delete payload.engsAddOnly;
-    if (suggestion.field === 'generateSource') payload.generateSources = [selected.id];
+    if (suggestion.field === 'generateSource')
+      payload.generateSources = [selected.id];
     else if (suggestion.action === 'accept-recommendation')
       payload.recs = [selected.id];
     else if (suggestion.field === 'existingEngineeringMeasures')
@@ -101,11 +105,13 @@ export async function acceptPendingAiSuggestion(params: {
     if (
       !saved ||
       !(selected
-        ? (suggestion.field === 'generateSource' ? saved.generateSources : suggestion.action === 'accept-recommendation'
-            ? saved.recs
-            : suggestion.field === 'existingEngineeringMeasures'
-              ? saved.engs
-              : saved.adms
+        ? (suggestion.field === 'generateSource'
+            ? saved.generateSources
+            : suggestion.action === 'accept-recommendation'
+              ? saved.recs
+              : suggestion.field === 'existingEngineeringMeasures'
+                ? saved.engs
+                : saved.adms
           )?.some((item) => item.id === selected!.id)
         : riskDataAlreadyContainsFieldValue(
             suggestion.field,

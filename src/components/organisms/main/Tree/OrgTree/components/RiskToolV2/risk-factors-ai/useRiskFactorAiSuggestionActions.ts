@@ -5,6 +5,7 @@ import React from 'react';
 import {
   AssistantCatalogueDialog,
   AssistantCatalogueChoice,
+  AssistantCatalogueDecision,
   AssistantCatalogueReview,
 } from './AssistantCatalogueDialog';
 import { resolveAssistantCatalogue } from './resolve-assistant-catalogue';
@@ -97,15 +98,25 @@ export function useRiskFactorAiSuggestionActions(params: {
     useState<AssistantCatalogueChoice | null>(null);
   const choiceCancel = useRef<(() => void) | null>(null);
   const chooseCatalogue = useCallback(
-    (original: string, review: AssistantCatalogueReview) =>
-      new Promise<string | null>((resolve) => {
-        const choose = (id: string | null) => {
+    (
+      original: string,
+      review: AssistantCatalogueReview,
+      kind: AssistantCatalogueChoice['kind'],
+    ) =>
+      new Promise<AssistantCatalogueDecision | null>((resolve) => {
+        const choose = (id: AssistantCatalogueDecision | null) => {
           choiceCancel.current = null;
           setCatalogueChoice(null);
           resolve(id);
         };
         choiceCancel.current = () => choose(null);
-        setCatalogueChoice({ original, review, choose, canUpdateCatalogue });
+        setCatalogueChoice({
+          original,
+          review,
+          choose,
+          canUpdateCatalogue,
+          kind,
+        });
       }),
     [canUpdateCatalogue],
   );
@@ -278,20 +289,29 @@ export function useRiskFactorAiSuggestionActions(params: {
 
         const result = await acceptPendingAiSuggestion({
           isActive,
-          resolveCatalogue: [
-            'accept-recommendation',
-            'confirm-existence',
-          ].includes(suggestion.action) || suggestion.field === 'generateSource'
-            ? () =>
-                resolveAssistantCatalogue({
-                  suggestion,
-                  canUpdateCatalogue,
-                  companyId,
-                  confirm: showConfirmation,
-                  isActive,
-                  choose: (review) => chooseCatalogue(suggestion.value, review),
-                })
-            : undefined,
+          resolveCatalogue:
+            ['accept-recommendation', 'confirm-existence'].includes(
+              suggestion.action,
+            ) || suggestion.field === 'generateSource'
+              ? () =>
+                  resolveAssistantCatalogue({
+                    suggestion,
+                    canUpdateCatalogue,
+                    companyId,
+                    confirm: showConfirmation,
+                    isActive,
+                    choose: (review) =>
+                      chooseCatalogue(
+                        suggestion.value,
+                        review,
+                        suggestion.field === 'generateSource'
+                          ? 'source'
+                          : suggestion.action === 'accept-recommendation'
+                            ? 'recommendation'
+                            : 'control',
+                      ),
+                  })
+              : undefined,
           beforeWrite: acceptance?.beforeWrite,
           suggestion,
           riskData,

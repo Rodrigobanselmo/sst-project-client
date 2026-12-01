@@ -1,6 +1,12 @@
-import type { AssistantCatalogueReview } from './AssistantCatalogueDialog';
+import type {
+  AssistantCatalogueReview,
+  AssistantCatalogueDecision,
+} from './AssistantCatalogueDialog';
 import { api } from 'core/services/apiClient';
-import type { IRecMed, IGenerateSource } from 'core/interfaces/api/IRiskFactors';
+import type {
+  IRecMed,
+  IGenerateSource,
+} from 'core/interfaces/api/IRiskFactors';
 import type { RiskFactorAiPendingSuggestion } from './risk-factor-ai-pending.util';
 
 type Confirm = (options: {
@@ -17,37 +23,57 @@ export async function resolveAssistantCatalogue(params: {
   canUpdateCatalogue?: boolean;
   companyId: string;
   confirm: Confirm;
-  choose: (review: AssistantCatalogueReview) => Promise<string | null>;
+  choose: (
+    review: AssistantCatalogueReview,
+  ) => Promise<AssistantCatalogueDecision | null>;
   isActive: () => boolean;
 }): Promise<IRecMed | IGenerateSource | null> {
   const { suggestion, isActive, confirm } = params;
   const source = suggestion.field === 'generateSource';
   const endpoint = source ? '/generate-source' : '/rec-med';
-  const role = source ? 'source' :
-    suggestion.action === 'accept-recommendation'
+  const role = source
+    ? 'source'
+    : suggestion.action === 'accept-recommendation'
       ? 'recommendation'
       : 'control';
-  const classification = source ? 'Fonte geradora' : suggestion.field.includes('Engineering')
-    ? 'ENG'
-    : 'ADM';
+  const classification = source
+    ? 'Fonte geradora'
+    : suggestion.field.includes('Engineering')
+      ? 'ENG'
+      : 'ADM';
   // A concrete risk carries a null subtype; only general catalogue roots use a
   // subtype qualifier. The server validates the scope against current records.
-  const context = source ? {
-    companyId: params.companyId, riskId: suggestion.riskId,
-  } : {
-    companyId: params.companyId, role, classification,
-    riskScopes: [{ riskId: suggestion.riskId, riskSubTypeId: null }],
-  };
+  const context = source
+    ? {
+        companyId: params.companyId,
+        riskId: suggestion.riskId,
+      }
+    : {
+        companyId: params.companyId,
+        role,
+        classification,
+        riskScopes: [{ riskId: suggestion.riskId, riskSubTypeId: null }],
+      };
   const validateSelection = (item: IRecMed | IGenerateSource) => {
     if (source) {
       const value = item as IGenerateSource;
-      if (!value || typeof value.id !== 'string' || !value.id.trim() || typeof value.name !== 'string' || !value.name.trim() || value.name.length > 3000 || value.riskId !== suggestion.riskId || value.status !== 'ACTIVE')
+      if (
+        !value ||
+        typeof value.id !== 'string' ||
+        !value.id.trim() ||
+        typeof value.name !== 'string' ||
+        !value.name.trim() ||
+        value.name.length > 3000 ||
+        value.riskId !== suggestion.riskId ||
+        value.status !== 'ACTIVE'
+      )
         throw new Error('Fonte retornada inválida para o fator de risco.');
       return value;
     }
     const recMed = item as IRecMed;
     const label = role === 'recommendation' ? recMed?.recName : recMed?.medName;
-    const opposite = role === 'recommendation' ? recMed?.medName : recMed?.recName;
+    const opposite =
+      role === 'recommendation' ? recMed?.medName : recMed?.recName;
     const type = role === 'recommendation' ? recMed?.recType : recMed?.medType;
     if (
       !item ||
@@ -100,11 +126,20 @@ export async function resolveAssistantCatalogue(params: {
     review.suggestion.length > 3000
   )
     throw new Error('Descrição neutra inválida.');
-  const choice = await params.choose(review);
-  if (!choice || !isActive()) return null;
+  const decision = await params.choose(review);
+  if (!decision || !isActive()) return null;
+  const choice = decision.id;
+  const editedText =
+    typeof decision.text === 'string' ? decision.text.trim() : '';
+  if (
+    (choice === 'new' || choice.startsWith('update:')) &&
+    (!editedText || editedText.length > 3000)
+  )
+    throw new Error('Informe uma descrição entre 1 e 3.000 caracteres.');
   if (choice !== 'new') {
     const update = choice.startsWith('update:');
-    if (update && !params.canUpdateCatalogue) throw new Error('Apenas o MASTER do sistema pode atualizar o catálogo.');
+    if (update && !params.canUpdateCatalogue)
+      throw new Error('Apenas o MASTER do sistema pode atualizar o catálogo.');
     const chosenId = update ? choice.slice('update:'.length) : choice;
     const option = review.existingOptions.find(
       (option: any) => option.id === chosenId,
@@ -113,39 +148,47 @@ export async function resolveAssistantCatalogue(params: {
     if (update) {
       const confirmed = await confirm({
         title: 'Atualizar o cadastro e usar?',
-        message: `Texto atual: ${option.label}\n\nNovo texto (sugestão original da IA): ${suggestion.value}\n\n${option.system ? 'Este cadastro é GLOBAL. A alteração afeta todas as empresas que utilizam este item.' : 'A alteração afeta todos os locais que utilizam este cadastro.'} O mesmo ID e os vínculos serão mantidos. Confira se o novo texto continua adequado a todos esses usos.`,
-        confirmText: 'Atualizar cadastro e usar', cancelText: 'Cancelar', variant: 'warning',
+        message: `Texto atual: ${option.label}\n\nNovo texto revisado: ${editedText}\n\n${option.system ? 'Este cadastro é GLOBAL. A alteração afeta todas as empresas que utilizam este item.' : 'A alteração afeta todos os locais que utilizam este cadastro.'} O mesmo ID e os vínculos serão mantidos. Confira se o novo texto continua adequado a todos esses usos.`,
+        confirmText: 'Atualizar cadastro e usar',
+        cancelText: 'Cancelar',
+        variant: 'warning',
       });
       if (!confirmed || !isActive()) return null;
-      const { data } = await api.post<IRecMed | IGenerateSource>(`${endpoint}/catalogue-update`, {
-        ...context, id: option.id, expectedLabel: option.label, text: suggestion.value, confirmed: true,
-      });
+      const { data } = await api.post<IRecMed | IGenerateSource>(
+        `${endpoint}/catalogue-update`,
+        {
+          ...context,
+          id: option.id,
+          expectedLabel: option.label,
+          text: editedText,
+          confirmed: true,
+        },
+      );
       if (!isActive()) return null;
-      if (data.id !== option.id) throw new Error('Identidade de catálogo inválida.');
+      if (data.id !== option.id)
+        throw new Error('Identidade de catálogo inválida.');
       return validateSelection(data);
     }
-    const { data } = await api.post<IRecMed | IGenerateSource>(`${endpoint}/existing-selection`, {
-      ...context,
-      id: option.id,
-      expectedLabel: option.label,
-    });
+    const { data } = await api.post<IRecMed | IGenerateSource>(
+      `${endpoint}/existing-selection`,
+      {
+        ...context,
+        id: option.id,
+        expectedLabel: option.label,
+      },
+    );
     if (!isActive()) return null;
     if (data.id !== option.id)
       throw new Error('Identidade de catálogo inválida.');
     return validateSelection(data);
   }
-  const confirmed = await confirm({
-    title: 'Confirmar novo cadastro?',
-    message: `Texto original: ${suggestion.value}\n\nProposta em linguagem neutra: ${review.suggestion}\n\n${review.note}\n\nConfira equipamentos, condições, frequências, números e referências. ${source ? 'A fonte geradora será disponibilizada no catálogo e vinculada a este fator de risco.' : `O par será disponibilizado no catálogo com IDs distintos. Somente ${role === 'recommendation' ? 'a recomendação será adicionada à empresa; o controle não será marcado como implantado' : 'o controle confirmado como existente será adicionado à empresa'}.`}`,
-    confirmText: 'Confirmar novo cadastro',
-    cancelText: 'Cancelar',
-    variant: 'warning',
-  });
-  if (!confirmed || !isActive()) return null;
-  const { data } = await api.post<IRecMed | IGenerateSource>(`${endpoint}/suggestion-confirmation`, {
-    ...context,
-    text: review.suggestion,
-    confirmed: true,
-  });
+  const { data } = await api.post<IRecMed | IGenerateSource>(
+    `${endpoint}/suggestion-confirmation`,
+    {
+      ...context,
+      text: editedText,
+      confirmed: true,
+    },
+  );
   return isActive() ? validateSelection(data) : null;
 }

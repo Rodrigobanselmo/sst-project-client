@@ -8,6 +8,7 @@ import {
   DialogContent,
   DialogTitle,
   Typography,
+  TextField,
 } from '@mui/material';
 export type AssistantCatalogueReview = {
   status: 'REVISED' | 'UNCHANGED' | 'NEEDS_CONTEXT';
@@ -22,11 +23,13 @@ export type AssistantCatalogueReview = {
     classification: string;
   }[];
 };
+export type AssistantCatalogueDecision = { id: string; text: string };
 export type AssistantCatalogueChoice = {
+  kind: 'source' | 'recommendation' | 'control';
   original: string;
   canUpdateCatalogue?: boolean;
   review: AssistantCatalogueReview;
-  choose: (id: string | null) => void;
+  choose: (decision: AssistantCatalogueDecision | null) => void;
 };
 export function AssistantCatalogueDialog({
   choice,
@@ -34,6 +37,16 @@ export function AssistantCatalogueDialog({
   choice: AssistantCatalogueChoice;
 }) {
   const [showNew, setShowNew] = useState(!choice.review.existingOptions.length);
+  const [text, setText] = useState(choice.review.suggestion || choice.original);
+  const validText = text.trim().length > 0 && text.trim().length <= 3000;
+  const control = choice.kind === 'control';
+  const noun =
+    choice.kind === 'source'
+      ? 'fonte geradora'
+      : control
+        ? 'controle'
+        : 'recomendação';
+  const choose = (id: string) => choice.choose({ id, text: text.trim() });
   return (
     <Dialog
       open
@@ -65,20 +78,46 @@ export function AssistantCatalogueDialog({
         Conferir sugestão no catálogo
       </DialogTitle>
       <DialogContent dividers sx={{ p: 10, borderColor: 'divider' }}>
-        <Typography color="text.secondary" variant="caption">
-          Sugestão original
-        </Typography>
-        <Typography
-          color="text.main"
+        {choice.original.trim() !== (choice.review.suggestion || '').trim() && (
+          <Box sx={{ mb: 6 }}>
+            <Typography color="text.secondary" variant="caption">
+              Sugestão original da IA
+            </Typography>
+            <Typography
+              color="text.main"
+              sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+            >
+              {choice.original}
+            </Typography>
+          </Box>
+        )}
+        <TextField
+          label="Texto para criar ou atualizar o cadastro"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          multiline
+          minRows={3}
+          fullWidth
+          error={!validText}
+          helperText={
+            !validText
+              ? 'Informe entre 1 e 3.000 caracteres.'
+              : 'Você pode ajustar o texto. Usar um cadastro existente mantém a descrição dele.'
+          }
           sx={{
-            whiteSpace: 'pre-wrap',
-            overflowWrap: 'anywhere',
-            mt: 2,
             mb: 8,
+            '& .MuiOutlinedInput-root, & .MuiOutlinedInput-notchedOutline': {
+              borderRadius: '16px !important',
+            },
           }}
-        >
-          {choice.original}
-        </Typography>
+        />
+        {control && (
+          <Alert severity="warning" sx={{ mb: 6, borderRadius: '12px' }}>
+            Ao usar ou criar este controle, você confirma que ele está
+            implantado neste estabelecimento. Se ainda precisa ser implantado,
+            registre como recomendação.
+          </Alert>
+        )}
         <Typography color="text.main" fontWeight={600}>
           Cadastros existentes
         </Typography>
@@ -87,8 +126,8 @@ export function AssistantCatalogueDialog({
           variant="body2"
           sx={{ mt: 3, mb: 5 }}
         >
-          Confira o significado completo e as diferenças antes de reutilizar um
-          ID.
+          Compare as descrições e as diferenças antes de usar um cadastro
+          existente.
         </Typography>
         {!choice.review.existingOptions.length && (
           <Typography color="text.secondary" variant="body2">
@@ -123,16 +162,21 @@ export function AssistantCatalogueDialog({
             <Button
               variant="outlined"
               sx={{ mt: 5, color: 'text.main', borderColor: 'divider' }}
-              onClick={() => choice.choose(option.id)}
+              onClick={() => choose(option.id)}
             >
-              Usar este cadastro
+              {control ? 'Usar e confirmar que existe' : 'Usar este cadastro'}
             </Button>
-            {choice.canUpdateCatalogue && option.label.trim() !== choice.original.trim() && (
-              <Button variant="outlined" sx={{ mt: 5, ml: 3 }}
-                onClick={() => choice.choose(`update:${option.id}`)}>
-                Atualizar com a sugestão da IA e usar
-              </Button>
-            )}
+            {choice.canUpdateCatalogue &&
+              option.label.trim() !== text.trim() && (
+                <Button
+                  variant="outlined"
+                  sx={{ mt: 5, ml: 3 }}
+                  disabled={!validText}
+                  onClick={() => choose(`update:${option.id}`)}
+                >
+                  Atualizar com o texto revisado e usar
+                </Button>
+              )}
           </Box>
         ))}
         {!showNew && (
@@ -157,12 +201,6 @@ export function AssistantCatalogueDialog({
             <Typography color="text.main" fontWeight={600}>
               Proposta de novo cadastro
             </Typography>
-            <Typography
-              color="text.main"
-              sx={{ my: 4, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
-            >
-              {choice.review.suggestion}
-            </Typography>
             <Typography color="text.secondary" variant="body2">
               {choice.review.note}
             </Typography>
@@ -176,16 +214,23 @@ export function AssistantCatalogueDialog({
                 color: 'text.main',
               }}
             >
-              O par fica disponível no catálogo com IDs distintos. Somente o
-              papel escolhido será adicionado à empresa. Uma recomendação não
-              registra seu controle como implantado.
+              Será criada uma nova{' '}
+              {noun === 'controle' ? 'medida de controle' : noun} no catálogo
+              com o texto revisado e vinculada a este fator de risco.
+              {choice.kind === 'recommendation' &&
+                ' Isso não registra o controle como implantado.'}
             </Alert>
             <Button
               variant="contained"
               sx={{ mt: 6 }}
-              onClick={() => choice.choose('new')}
+              disabled={!validText}
+              onClick={() => choose('new')}
             >
-              Conferir novo cadastro
+              {control
+                ? 'Criar controle e confirmar que existe'
+                : choice.kind === 'source'
+                  ? 'Criar fonte e vincular'
+                  : 'Criar recomendação e vincular'}
             </Button>
           </Box>
         )}
