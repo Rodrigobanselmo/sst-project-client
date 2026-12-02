@@ -1,3 +1,4 @@
+import type { IRiskData } from 'core/interfaces/api/IRiskData';
 import { useAppSelector } from 'core/hooks/useAppSelector';
 import { selectUserRoles } from 'store/reducers/user/userSlice';
 import { RoleEnum } from 'project/enum/roles.enums';
@@ -65,6 +66,7 @@ export type RiskFactorAiSuggestionActions = {
     handleSelect: (
       values: Partial<IUpsertRiskData>,
       context?: { occurrence: AiRiskOccurrenceIdentity },
+      onSaved?: (row: IRiskData) => void,
     ) => Promise<void> | void;
   }) => Promise<void>;
   dismiss: (params: {
@@ -319,10 +321,18 @@ export function useRiskFactorAiSuggestionActions(params: {
           headerWorkspaceId,
           confirmExistence: (value) =>
             showConfirmation(existenceConfirmationCopy(value)),
-          write: (payload) =>
-            byRiskOccurrence
-              ? handleSelect(payload, { occurrence: byRiskOccurrence.identity })
-              : handleSelect(payload),
+          write: async (payload) => {
+            let receipt: IRiskData | undefined;
+            await handleSelect(
+              payload,
+              byRiskOccurrence ? { occurrence: byRiskOccurrence.identity } : undefined,
+              (saved) => { receipt = saved; },
+            );
+            // Only the completed server mutation supplies this receipt. By-risk
+            // occurrences retain their fresh scoped read and authority checks.
+            return !byRiskOccurrence && riskData.id && receipt?.id === riskData.id &&
+              receipt.riskId === suggestion.riskId ? receipt : undefined;
+          },
           readSavedRow: async () => {
             if (byRiskOccurrence) return byRiskOccurrence.readSavedRow();
             const refreshed = await refetch();

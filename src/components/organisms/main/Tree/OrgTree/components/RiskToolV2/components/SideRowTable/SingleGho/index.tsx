@@ -60,7 +60,11 @@ export const SideRowTable: FC<{ children?: any } & SideTableProps> = ({
 
   const isHierarchy = 'childrenIds' in gho;
 
-  const handleSelect = async (values: Partial<IUpsertRiskData>) => {
+  const handleSelect = async (
+    values: Partial<IUpsertRiskData>,
+    _context?: unknown,
+    onSaved?: (row: IRiskData) => void,
+  ) => {
     if (!risk?.id) return;
 
     if (riskData?.isQuantity && values.probability) {
@@ -99,7 +103,8 @@ export const SideRowTable: FC<{ children?: any } & SideTableProps> = ({
       return;
     }
 
-    await onHandleSelectSave({ ...prepared.values }, riskData);
+    const saved = await onHandleSelectSave({ ...prepared.values }, riskData);
+    if (saved) onSaved?.(saved);
   };
 
   const handleHelp = async (data: Partial<IUpsertRiskData>) => {

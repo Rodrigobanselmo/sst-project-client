@@ -19,7 +19,7 @@ export type AcceptPendingAiSuggestionResult =
   | 'failed';
 
 /**
- * Ordem obrigatória: confirmação humana, gravação pela linha, releitura do cadastro
+ * Ordem obrigatória: confirmação humana, gravação pela linha, confirmação do cadastro
  * e só então a marcação como aplicada. Qualquer falha mantém a sugestão pendente.
  */
 export async function acceptPendingAiSuggestion(params: {
@@ -31,7 +31,7 @@ export async function acceptPendingAiSuggestion(params: {
   companyId: string;
   headerWorkspaceId?: string | null;
   confirmExistence: (value: string) => Promise<boolean>;
-  write: (payload: Partial<IUpsertRiskData>) => Promise<void> | void;
+  write: (payload: Partial<IUpsertRiskData>) => Promise<RiskFactorAiPendingRiskData | void> | void;
   readSavedRow: () => Promise<RiskFactorAiPendingRiskData | null | undefined>;
   markApplied: (key: string) => void;
   onExistenceConfirmed?: () => Promise<void> | void;
@@ -99,8 +99,8 @@ export async function acceptPendingAiSuggestion(params: {
   try {
     if (params.beforeWrite && !(await params.beforeWrite())) return 'cancelled';
     if (params.isActive && !params.isActive()) return 'cancelled';
-    await params.write(payload);
-    const saved = await params.readSavedRow();
+    const receipt = await params.write(payload);
+    const saved = receipt || await params.readSavedRow();
     if (params.isActive && !params.isActive()) return 'cancelled';
     if (
       !saved ||

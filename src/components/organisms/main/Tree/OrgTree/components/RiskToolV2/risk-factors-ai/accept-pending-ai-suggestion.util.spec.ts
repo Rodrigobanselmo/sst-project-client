@@ -80,6 +80,34 @@ const harness = (options: {
 };
 
 const run = async () => {
+  // A completed server receipt avoids the whole-GSE read, but still verifies the link.
+  for (const linked of [true, false]) {
+    const h = harness({});
+    const result = await acceptPendingAiSuggestion({
+      ...h.deps, suggestion: item({}), riskData: row,
+      write: async () => ({ ...row, adms: linked ? [{ id: 'adm-1', medName: 'rodizio' } as never] : [] }),
+    });
+    assert.equal(result, linked ? 'applied' : 'failed');
+    assert.equal(h.calls.includes('refetch'), false);
+    assert.equal(h.applied.length, linked ? 1 : 0);
+  }
+
+  // Same text with a different ID is not proof that the chosen catalogue item was linked.
+  for (const source of [true, false]) for (const exactId of [true, false]) {
+    const h = harness({});
+    const suggestion = item(source
+      ? { field: 'generateSource', action: 'add', value: 'Fonte' }
+      : { field: 'recommendedEngineeringMeasures', action: 'accept-recommendation', value: 'Barreira', recType: RecTypeEnum.ENG });
+    const savedItem = { id: exactId ? 'selected' : 'other', name: 'Fonte', recName: 'Barreira' } as never;
+    const result = await acceptPendingAiSuggestion({
+      ...h.deps, suggestion, riskData: row,
+      resolveCatalogue: async () => ({ id: 'selected' } as never),
+      write: async () => ({ ...row, ...(source ? { generateSources: [savedItem] } : { recs: [savedItem] }) }),
+    });
+    assert.equal(result, exactId ? 'applied' : 'failed');
+    assert.equal(h.calls.includes('refetch'), false);
+  }
+
   // Cancelar a confirmação: nada é gravado e a sugestão continua pendente.
   {
     const h = harness({ confirm: false });

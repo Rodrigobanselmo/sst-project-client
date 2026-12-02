@@ -70,6 +70,7 @@ export function RiskFactorAiPendingList({
           return (
             <RiskCatalogueCard
               key={item.key}
+              pending
               text={
                 item.action === 'approve-probability'
                   ? `Probabilidade sugerida pela IA: ${item.value}`

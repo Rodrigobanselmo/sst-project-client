@@ -100,7 +100,7 @@ export const useColumnAction = () => {
         { removeById: 'examId' },
       );
 
-    await upsertRiskData.mutateAsync({
+    return upsertRiskData.mutateAsync({
       ...submitData,
       keepEmpty,
     });

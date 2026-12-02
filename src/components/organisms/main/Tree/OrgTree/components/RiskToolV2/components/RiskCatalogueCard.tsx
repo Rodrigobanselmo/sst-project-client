@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Box, Button, Typography } from '@mui/material';
+import { alpha, Box, Button, Typography } from '@mui/material';
 
 /** Shared reading surface for linked catalogue entries and pending suggestions. */
 export function RiskCatalogueCard({
@@ -14,11 +14,13 @@ export function RiskCatalogueCard({
   header,
   actions,
   compactActions = false,
+  pending = false,
 }: {
   text: string;
   header?: ReactNode;
   actions?: ReactNode;
   compactActions?: boolean;
+  pending?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [clipped, setClipped] = useState(false);
@@ -48,6 +50,11 @@ export function RiskCatalogueCard({
         bgcolor: 'background.paper',
         color: 'text.main',
         overflow: 'hidden',
+        ...(pending ? {
+          bgcolor: (theme) => alpha(theme.palette.info.main, theme.palette.mode === 'dark' ? 0.10 : 0.05),
+          borderColor: (theme) => alpha(theme.palette.mode === 'dark' ? '#90caf9' : theme.palette.info.main, 0.55),
+          borderStyle: 'dashed',
+        } : {}),
       }}
     >
       <Box sx={{ p: 5, ...(compactActions && actions ? { pb: 1 } : {}) }}>
