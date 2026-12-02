@@ -144,6 +144,7 @@ let companyId = 'company',
 let detailType = 'ACTIVITIES';
 const rows: any[] = [row('owner-a', 'rfd-a'), row('owner-b', 'rfd-b')];
 let freshRows = rows;
+let occurrenceReads = 0;
 const calls: any[] = [];
 const deferred: Array<(value: any) => void> = [];
 let wrongValidationIdentity = false;
@@ -193,7 +194,7 @@ const scopeModule = load(base + 'by-risk-occurrence/RiskByRiskAiScope.tsx', {
   },
   'core/services/hooks/queries/useQueryRiskData': {
     useRiskDataOperationWorkspaceId: () => workspaceId,
-    queryRiskData: async () => freshRows,
+    queryRiskData: async () => { occurrenceReads++; return freshRows; },
   },
   '@v2/services/security/homogeneous-group/ai-analyze-gse/service/ai-analyze-gse.service':
     { aiAnalyzeGse: api },
@@ -402,8 +403,13 @@ async function main() {
     rows[1],
   );
   assert.ok(acceptance);
+  const readsBeforeCatalogueAccept = occurrenceReads;
   assert.equal(await acceptance.beforeWrite(), true);
+  assert.equal(occurrenceReads, readsBeforeCatalogueAccept, 'catalogue acceptance avoids a redundant full occurrence read');
   assert.ok(calls.at(-1).validateOnly);
+  assert.equal(providers[1].props.byRiskOccurrence.validate({ ...rows[1], recs: [{ id: 'saved' }] }), true);
+  assert.equal(providers[1].props.byRiskOccurrence.validate({ ...rows[1], homogeneousGroupId: 'foreign' }), false);
+  assert.equal(providers[1].props.byRiskOccurrence.validate({ ...rows[1], companyId: 'foreign' }), false);
   assert.equal(calls.at(-1).occurrence.riskFactorDataId, 'rfd-b');
   wrongValidationIdentity = true;
   assert.equal(await acceptance.beforeWrite(), false);

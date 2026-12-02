@@ -414,7 +414,11 @@ function OccurrenceProvider({
             validate(latest.current.row),
           beforeWrite: () =>
             modal.controller.canAccept(lease, async () => {
-              const fresh = await load();
+              // Catalogue links are freshly authorized by validateOnly below,
+              // and again by the authenticated upsert. Avoid loading every
+              // occurrence first. Probability keeps its fresh authority check.
+              const fresh = suggestion.field === 'probability'
+                ? await load() : latest.current.rows;
               const matching = fresh.filter(
                 (item) => item.id === identity.riskFactorDataId,
               );

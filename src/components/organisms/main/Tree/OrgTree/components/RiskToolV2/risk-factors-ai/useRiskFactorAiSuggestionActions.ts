@@ -328,10 +328,12 @@ export function useRiskFactorAiSuggestionActions(params: {
               byRiskOccurrence ? { occurrence: byRiskOccurrence.identity } : undefined,
               (saved) => { receipt = saved; },
             );
-            // Only the completed server mutation supplies this receipt. By-risk
-            // occurrences retain their fresh scoped read and authority checks.
-            return !byRiskOccurrence && riskData.id && receipt?.id === riskData.id &&
-              receipt.riskId === suggestion.riskId ? receipt : undefined;
+            // Only a completed server mutation can supply this receipt. Scoped
+            // occurrences also validate its owner, company and assessment identity.
+            return riskData.id && receipt?.id === riskData.id &&
+              receipt.riskId === suggestion.riskId &&
+              (!byRiskOccurrence || byRiskOccurrence.validate(receipt))
+                ? receipt : undefined;
           },
           readSavedRow: async () => {
             if (byRiskOccurrence) return byRiskOccurrence.readSavedRow();

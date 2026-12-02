@@ -1,3 +1,4 @@
+import type { IRiskData } from 'core/interfaces/api/IRiskData';
 import type { AiRiskOccurrenceIdentity } from '../../../risk-factors-ai/by-risk-occurrence/ai-risk-occurrence.identity';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { FC, useMemo } from 'react';
@@ -70,7 +71,7 @@ export const RiskToolSingleRiskRow: FC<
     upsertRiskData,
   } = useColumnAction();
 
-  const handleSelect = async (values: Partial<IUpsertRiskData>, context?: { occurrence: AiRiskOccurrenceIdentity }) => {
+  const handleSelect = async (values: Partial<IUpsertRiskData>, context?: { occurrence: AiRiskOccurrenceIdentity }, onSaved?: (row: IRiskData) => void) => {
     if (!isOriginEdit && (readOnly || riskData?.canEditOnThisEntity === false)) {
       return;
     }
@@ -131,7 +132,8 @@ export const RiskToolSingleRiskRow: FC<
       return;
     }
 
-    await onHandleSelectSave({ ...prepared.values }, riskData, { keepEmpty: true });
+    const saved = await onHandleSelectSave({ ...prepared.values }, riskData, { keepEmpty: true });
+    if (saved) onSaved?.(saved);
   };
 
   const handleHelp = async (data: Partial<IUpsertRiskData>) => {
