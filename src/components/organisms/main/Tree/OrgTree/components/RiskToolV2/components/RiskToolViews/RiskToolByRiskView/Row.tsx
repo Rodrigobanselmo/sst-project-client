@@ -66,6 +66,7 @@ export const RiskToolByRiskRow = React.memo<RiskToolByRiskRowProps>(
     return (
       <RiskByRiskAiOccurrence
         gho={row.gho}
+        hierarchy={row.hierarchy}
         row={riskData}
         rows={occurrences}
         riskId={risk.id}

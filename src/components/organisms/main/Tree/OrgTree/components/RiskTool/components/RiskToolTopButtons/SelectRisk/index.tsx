@@ -117,7 +117,13 @@ export const RiskToolTopButtonsSelectRisk: FC<
           : null
       }
       id={IdsEnum.RISK_SELECT}
-      sx={{ minWidth: 230, mr: 5, overflow: 'hidden' }}
+      sx={{
+        minWidth: 0,
+        width: { xs: '100%', sm: 320 },
+        mr: 5,
+        overflow: 'hidden',
+        borderRadius: '999px',
+      }}
       large
       disabled={isViewTypeGroup && !selectedGho}
       active={!!selectedRisk?.type || !!(isViewTypeGroup && selectedGho)}

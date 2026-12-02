@@ -48,18 +48,24 @@ export function RiskFactorFieldAiButton({
 export function RiskFactorRiskAiButton({
   riskId,
   riskName,
+  originName,
 }: {
   riskId?: string;
   riskName?: string;
+  originName?: string;
 }) {
   const ai = useRiskFactorsAiOptional();
   if (!ai || !riskId) return null;
 
+  const label = originName
+    ? `Gerar sugestões de IA para toda a linha de ${originName}`
+    : 'Analisar este fator de risco com IA';
+
   return (
     <SIconButton
       size="small"
-      tooltip="Analisar este fator de risco com IA"
-      aria-label="Analisar este fator de risco com IA"
+      tooltip={label}
+      aria-label={label}
       sx={{ p: 0.25 }}
       onClick={(event) => {
         event.stopPropagation();

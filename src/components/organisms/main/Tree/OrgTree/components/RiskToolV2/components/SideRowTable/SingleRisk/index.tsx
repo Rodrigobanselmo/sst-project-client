@@ -107,7 +107,9 @@ export const RiskToolSingleRiskRow: FC<
       riskFactorGroupDataId: riskGroupId as string,
       ...buildRiskDataUpsertWorkspaceFields({
         isHierarchy,
-        hierarchyWorkspaceId: selectedParts[1],
+        hierarchyWorkspaceId: selectedParts[1] ||
+          (targetGho?.type === 'HIERARCHY' && headerWorkspaceId && targetGho.workspaceIds?.includes(headerWorkspaceId)
+            ? headerWorkspaceId : undefined),
         explicitWorkspaceId: values.workspaceId,
         routeWorkspaceId: query.workspaceId,
         tabWorkspaceId: query.tabWorkspaceId,

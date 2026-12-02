@@ -117,7 +117,7 @@ export const RiskOriginsBulkRemoveMenu: FC<Props> = ({
           setAnchorEl(e.currentTarget);
         }}
         buttonProps={{
-          sx: { width: 'fit-content', mb: 2 },
+          sx: { width: 'fit-content', mb: 2, borderRadius: '999px', px: 6 },
         }}
       />
       <Menu

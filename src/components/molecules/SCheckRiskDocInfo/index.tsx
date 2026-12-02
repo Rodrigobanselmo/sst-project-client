@@ -1,3 +1,5 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { FC, useRef } from 'react';
 import { RiCloseFill } from 'react-icons/ri';
 
@@ -12,6 +14,7 @@ import { UnmountBox } from '../form/unmount-box';
 import { ISCheckRiskDocInfo } from './types';
 
 export const SCheckRiskDocInfo: FC<{ children?: any } & ISCheckRiskDocInfo> = ({
+  rounded = false,
   riskDocInfo,
   onUnmount,
   onSelectCheck,
@@ -61,6 +64,12 @@ export const SCheckRiskDocInfo: FC<{ children?: any } & ISCheckRiskDocInfo> = ({
       {...props}
     >
       <SCheckBox
+        {...(rounded
+          ? {
+              icon: <RadioButtonUncheckedIcon />,
+              checkedIcon: <CheckCircleIcon />,
+            }
+          : {})}
         label="PGR"
         defaultChecked={riskDocInfo?.isPGR ?? true}
         onChange={(e) => {
@@ -69,6 +78,12 @@ export const SCheckRiskDocInfo: FC<{ children?: any } & ISCheckRiskDocInfo> = ({
         }}
       />
       <SCheckBox
+        {...(rounded
+          ? {
+              icon: <RadioButtonUncheckedIcon />,
+              checkedIcon: <CheckCircleIcon />,
+            }
+          : {})}
         label="PPP"
         defaultChecked={riskDocInfo?.isPPP ?? true}
         onChange={(e) => {
@@ -77,6 +92,12 @@ export const SCheckRiskDocInfo: FC<{ children?: any } & ISCheckRiskDocInfo> = ({
         }}
       />
       <SCheckBox
+        {...(rounded
+          ? {
+              icon: <RadioButtonUncheckedIcon />,
+              checkedIcon: <CheckCircleIcon />,
+            }
+          : {})}
         label="PCMSO"
         defaultChecked={riskDocInfo?.isPCMSO ?? true}
         onChange={(e) => {
@@ -85,6 +106,12 @@ export const SCheckRiskDocInfo: FC<{ children?: any } & ISCheckRiskDocInfo> = ({
         }}
       />
       <SCheckBox
+        {...(rounded
+          ? {
+              icon: <RadioButtonUncheckedIcon />,
+              checkedIcon: <CheckCircleIcon />,
+            }
+          : {})}
         label="ASO"
         defaultChecked={riskDocInfo?.isAso ?? true}
         onChange={(e) => {

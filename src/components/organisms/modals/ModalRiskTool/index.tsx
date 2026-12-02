@@ -38,6 +38,18 @@ export const ModalRiskTool = () => {
       {...registerModal(modalName)}
       keepMounted={false}
       onClose={onCloseUnsaved}
+      sx={{
+        '& .MuiButton-root': { borderRadius: '999px' },
+        '& .MuiOutlinedInput-root': { borderRadius: '24px' },
+        '& [data-risktool-wide]': {
+          bgcolor: 'background.paper',
+          borderRadius: '24px',
+          width: { xs: 'calc(100vw - 16px)', md: 'calc(100vw - 48px)' },
+          maxHeight: 'calc(100dvh - 32px)',
+          m: 0,
+          p: { xs: 6, md: 10 },
+        },
+      }}
     >
       <RiskTool riskGroupId={data.riskGroupId} byRiskV2={data.byRiskV2} />
     </SModal>

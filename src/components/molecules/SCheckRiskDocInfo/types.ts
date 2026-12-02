@@ -3,6 +3,7 @@ import { BoxProps } from '@mui/material';
 import { IRiskDocInfo } from 'core/interfaces/api/IRiskFactors';
 
 export interface ISCheckRiskDocInfo extends BoxProps {
+  rounded?: boolean;
   riskDocInfo?: {
     isAso?: boolean;
     isPGR?: boolean;

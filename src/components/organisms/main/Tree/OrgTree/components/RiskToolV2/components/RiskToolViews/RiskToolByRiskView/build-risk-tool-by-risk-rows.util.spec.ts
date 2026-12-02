@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 
 import { ViewsDataEnum as V1ViewsDataEnum } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/utils/view-data-type.constant';
 import { HomoTypeEnum } from 'core/enums/homo-type.enum';
+import { IHierarchy } from 'core/interfaces/api/IHierarchy';
 import { IGho } from 'core/interfaces/api/IGho';
 import { IRiskData } from 'core/interfaces/api/IRiskData';
 
@@ -146,3 +147,49 @@ const riskDataList = [
 }
 
 console.log('build-risk-tool-by-risk-rows.util.spec.ts ok');
+
+// Hierarchy rows preserve concrete owners, history and establishment isolation.
+{
+  const hierarchy = {
+    id: 'sector',
+    name: 'Produção',
+    companyId: 'c',
+    status: 'ACTIVE',
+    type: 'SECTOR',
+    workspaceIds: [REFINARIA],
+    description: 'descrição',
+  } as IHierarchy;
+  const riskDataList = [
+    rd({ id: 'current', homogeneousGroupId: 'sector' }),
+    rd({
+      id: 'closed',
+      homogeneousGroupId: 'sector',
+      endDate: new Date('2024-01-01'),
+    }),
+  ];
+  const params = {
+    ghos: [],
+    hierarchies: [hierarchy],
+    riskDataList,
+    viewData: V1ViewsDataEnum.HIERARCHY,
+  };
+  const rows = buildRiskToolByRiskRows({ ...params, workspaceId: REFINARIA });
+  assert.equal(rows.active[0].gho.id, hierarchy.id);
+  assert.equal(rows.active[0].gho.type, HomoTypeEnum.HIERARCHY);
+  assert.equal(rows.active[0].hierarchy?.type, 'SECTOR');
+  assert.equal(rows.active[0].ghoName, hierarchy.name);
+  assert.equal(rows.active[0].readOnly, false);
+  assert.equal(rows.historical[0].readOnly, true);
+  assert.equal(
+    buildRiskToolByRiskRows({ ...params, workspaceId: TERMINAL }).active.length,
+    0,
+  );
+  assert.equal(buildRiskToolByRiskRows(params).active[0].readOnly, true);
+  assert.equal(
+    buildRiskToolByRiskRows({
+      ...params,
+      hierarchies: [{ ...hierarchy, status: 'INACTIVE' as never }],
+    }).active.length,
+    0,
+  );
+}

@@ -19,6 +19,7 @@ const TREE = 'src/components/organisms/main/Tree/OrgTree/components';
   const byRisk = V1ViewTypeEnum.SIMPLE_BY_RISK;
   for (const viewData of [
     V1ViewsDataEnum.GSE,
+    V1ViewsDataEnum.HIERARCHY,
     V1ViewsDataEnum.ENVIRONMENT,
     V1ViewsDataEnum.CHARACTERIZATION,
   ]) {
@@ -32,11 +33,7 @@ const TREE = 'src/components/organisms/main/Tree/OrgTree/components';
       false,
     );
   }
-  // Hierarquia e empregado continuam na V1
-  assert.equal(
-    shouldUseRiskToolV2ByRiskView({ byRiskV2: true, viewType: byRisk, viewData: V1ViewsDataEnum.HIERARCHY }),
-    false,
-  );
+  // Empregado continua na V1
   assert.equal(
     shouldUseRiskToolV2ByRiskView({ byRiskV2: true, viewType: byRisk, viewData: V1ViewsDataEnum.EMPLOYEE }),
     false,
@@ -71,7 +68,7 @@ const TREE = 'src/components/organisms/main/Tree/OrgTree/components';
   assert.equal((table.match(/byRiskV2: openRiskToolByRiskV2/g) || []).length, 1);
 
   const stage = read(
-    'src/pages/dashboard/empresas/[companyId]/novo/[stage]/components/CharacterizationStage/CharacterizationStage.tsx',
+    'src/@v2/pages/companies/risk-import/RiskAreaTabs.tsx',
   );
   assert.match(stage, /openRiskToolByRiskV2/);
 
@@ -118,7 +115,7 @@ const TREE = 'src/components/organisms/main/Tree/OrgTree/components';
   }
 
   const view = read(`${TREE}/RiskToolV2/components/RiskToolViews/RiskToolByRiskView/index.tsx`);
-  assert.match(view, /expandCtx\.allExpanded \? expandCtx\.collapseAll\(\) : expandCtx\.expandAll\(\)/);
+  assert.match(view, /expandCtx\.allExpanded\s*\? expandCtx\.collapseAll\(\)\s*: expandCtx\.expandAll\(\)/);
   assert.match(view, /'Recolher todos' : 'Expandir todos'/);
   assert.match(view, /wideCtx\.toggleWideView\(\)/);
   assert.match(view, /Registros encerrados \(somente leitura\)/);

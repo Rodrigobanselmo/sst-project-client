@@ -3,6 +3,7 @@ import { ViewTypeEnum as V1ViewTypeEnum } from 'components/organisms/main/Tree/O
 
 const BY_RISK_V2_VIEW_DATA: string[] = [
   V1ViewsDataEnum.GSE,
+  V1ViewsDataEnum.HIERARCHY,
   V1ViewsDataEnum.ENVIRONMENT,
   V1ViewsDataEnum.CHARACTERIZATION,
 ];
@@ -10,7 +11,7 @@ const BY_RISK_V2_VIEW_DATA: string[] = [
 /**
  * A visualização por risco V2 só substitui a V1 quando a abertura foi marcada
  * (Caracterização > Riscos > Editar risco) e o modo é "Por risco" de GSE,
- * ambiente ou caracterização. Simples, Avançado e hierarquia continuam na V1.
+ * ambiente, caracterização ou hierarquia. Simples e Avançado continuam na V1.
  * Valores da V1 (`state.riskAdd`), que diferem dos enums da V2.
  */
 export function shouldUseRiskToolV2ByRiskView(params: {

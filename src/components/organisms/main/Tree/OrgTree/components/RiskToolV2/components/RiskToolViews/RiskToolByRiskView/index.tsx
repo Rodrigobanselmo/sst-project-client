@@ -8,6 +8,7 @@ import SText from 'components/atoms/SText';
 import STooltip from 'components/atoms/STooltip';
 
 import { tableUtilityPillSx } from 'configs/theme/brand-identity-fill';
+import { useQueryHierarchies } from 'core/services/hooks/queries/useQueryHierarchies';
 import { useQueryGHOAll } from 'core/services/hooks/queries/useQueryGHOAll';
 import {
   useQueryRiskData,
@@ -51,7 +52,18 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
   const workspaceId = useRiskDataOperationWorkspaceId();
   const [search, setSearch] = useState('');
 
-  const { data: ghos, isLoading: isGhoLoading } = useQueryGHOAll();
+  const isHierarchy = viewData === V1ViewsDataEnum.HIERARCHY;
+  const {
+    data: hierarchies,
+    isLoading: isHierarchyLoading,
+    isError: isHierarchyError,
+    refetch: refetchHierarchies,
+  } = useQueryHierarchies(undefined, { enabled: isHierarchy });
+  const { data: ghos, isLoading: isGhoLoading } = useQueryGHOAll(
+    undefined,
+    undefined,
+    { enabled: !isHierarchy },
+  );
   const {
     data: riskDataList,
     isLoading: isRiskDataLoading,
@@ -63,11 +75,12 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
     () =>
       buildRiskToolByRiskRows({
         ghos,
+        hierarchies: Object.values(hierarchies),
         riskDataList: coerceRiskDataList(riskDataList),
         viewData,
         workspaceId,
       }),
-    [ghos, riskDataList, viewData, workspaceId],
+    [ghos, hierarchies, riskDataList, viewData, workspaceId],
   );
 
   const knownRowIds = useMemo(() => riskToolByRiskRowIds(rows), [rows]);
@@ -82,13 +95,16 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
   const groupLabel =
     viewData === V1ViewsDataEnum.GSE
       ? 'GSE'
-      : viewData === V1ViewsDataEnum.ENVIRONMENT
-        ? 'ambiente'
-        : 'elemento caracterizado';
+      : isHierarchy
+        ? 'setor ou cargo'
+        : viewData === V1ViewsDataEnum.ENVIRONMENT
+          ? 'ambiente'
+          : 'elemento caracterizado';
 
-  if (isRiskDataLoading || isGhoLoading) return <LinearProgress />;
+  if (isRiskDataLoading || (isHierarchy ? isHierarchyLoading : isGhoLoading))
+    return <LinearProgress />;
 
-  if (isRiskDataError) {
+  if (isRiskDataError || (isHierarchy && isHierarchyError)) {
     return (
       <Box
         sx={{
@@ -104,7 +120,10 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
           variant="outlined"
           size="small"
           sx={{ alignSelf: 'flex-start' }}
-          onClick={() => void refetch()}
+          onClick={() => {
+            void refetch();
+            if (isHierarchy) void refetchHierarchies();
+          }}
         >
           Tentar novamente
         </Button>
@@ -120,7 +139,11 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={`Pesquisar ${groupLabel}`}
-          sx={{ minWidth: 260 }}
+          sx={{
+            minWidth: 0,
+            width: { xs: '100%', sm: 320 },
+            '& .MuiOutlinedInput-root': { borderRadius: '999px' },
+          }}
           inputProps={{ 'aria-label': `Pesquisar ${groupLabel}` }}
         />
       </SFlex>
@@ -180,7 +203,10 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
                 }}
                 onClick={() => wideCtx.toggleWideView()}
               >
-                <SText color={wideCtx.wideView ? 'common.black' : 'inherit'} sx={{ mr: 5 }}>
+                <SText
+                  color={wideCtx.wideView ? 'common.black' : 'inherit'}
+                  sx={{ mr: 5 }}
+                >
                   {wideCtx.wideView
                     ? 'Sair da visualização ampla'
                     : 'Visualização ampla'}

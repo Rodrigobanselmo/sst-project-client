@@ -288,20 +288,25 @@ export const RiskToolGSEViewRowRiskBox: FC<
           sx={{ minWidth: 0, flex: { xs: '1 1 calc(100% - 40px)', md: 1 } }}
         >
           {headerTitle ? (
-            <STooltip
-              minLength={20}
-              placement="top"
-              enterDelay={800}
-              title={headerTitle}
-            >
-              <SText
-                fontSize={14}
-                fontWeight={600}
-                sx={{ wordBreak: 'break-word', lineHeight: 1.35, minWidth: 0 }}
+            <>
+              {!readOnly && !hideRiskAiButton && !isRepresentAll && riskData?.canEditOnThisEntity !== false && (
+                <RiskFactorRiskAiButton riskId={data.id} riskName={riskName} originName={headerTitle} />
+              )}
+              <STooltip
+                minLength={20}
+                placement="top"
+                enterDelay={800}
+                title={headerTitle}
               >
-                {headerTitle}
-              </SText>
-            </STooltip>
+                <SText
+                  fontSize={14}
+                  fontWeight={600}
+                  sx={{ wordBreak: 'break-word', lineHeight: 1.35, minWidth: 0 }}
+                >
+                  {headerTitle}
+                </SText>
+              </STooltip>
+            </>
           ) : (
           <>
           <STooltip title={riskChipTooltip} placement="top" arrow>

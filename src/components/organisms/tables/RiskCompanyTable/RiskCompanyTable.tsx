@@ -661,13 +661,17 @@ export const RiskCompanyTable: FC<
                           <SText
                             component="span"
                             sx={{
-                              borderRadius: '4px',
+                              borderRadius: '999px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              minHeight: '28px',
+                              cursor: 'pointer',
                               mr: 1,
                               backgroundColor: 'background.box',
                               px: 3,
                               py: '1px',
                               border: '1px solid',
-                              borderColor: 'grey.400',
+                              borderColor: 'divider',
                               '&:hover': {
                                 textDecoration: 'underline',
                               },
@@ -721,13 +725,14 @@ export const RiskCompanyTable: FC<
                               : '#334155',
                         },
                         padding: '5px 10px 0px',
-                        borderRadius: 1,
+                        borderRadius: '20px',
                       }}
                     >
                       <SText fontSize={13} mb={-2}>
                         Empresa
                       </SText>
                       <SCheckRiskDocInfo
+                        rounded
                         onUnmount={upsertRiskDocInfo.isError}
                         onSelectCheck={(docInfo) =>
                           onChangeRiskDocInfo({
@@ -760,13 +765,14 @@ export const RiskCompanyTable: FC<
                                   : '#334155',
                             },
                             padding: '5px 10px 0px',
-                            borderRadius: 1,
+                            borderRadius: '20px',
                           }}
                         >
                           <SText fontSize={13} mb={-2}>
                             (Cargo) {docInfo?.hierarchy?.name}
                           </SText>
                           <SCheckRiskDocInfo
+                        rounded
                             onUnmount={upsertRiskDocInfo.isError}
                             onSelectCheck={(docInfo) =>
                               onChangeRiskDocInfo({

@@ -104,7 +104,7 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
 
   return (
     <SFlex direction="column">
-      <SFlex align="center" gap="1" mb={2}>
+      <SFlex align="center" gap="1" mb={2} flexWrap="wrap">
         {companyId && documentId && isOnHierarchyPage && (
           <STooltip withWrapper title="Voltar para documento PGR">
             <SIconButton onClick={handleGoBackDocument} size="small">
@@ -117,12 +117,12 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
         </SIconButton>
 
         {riskInit && (
-          <SFlex center sx={{ ml: 'auto' }}>
+          <SFlex center sx={{ ml: 'auto', flexWrap: 'wrap', gap: 4 }}>
             <SText fontSize={15} color="text.light" mr={2}>
               Severidade
             </SText>
             <STag
-              sx={{ px: 4, mr: 15, fontWeight: 'bold' }}
+              sx={{ borderRadius: '999px', px: 4, mr: 15, fontWeight: 'bold' }}
               text={severity ? String(severity) : '0'}
               action={String(severity) as any}
               chipColors={
@@ -159,6 +159,10 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
                 Visualização:
               </SText>
               <SPageMenu
+                sx={{
+                  flexWrap: 'wrap',
+                  '& > .MuiBox-root': { borderRadius: '999px', px: 6 },
+                }}
                 active={viewType}
                 options={[
                   ViewsRiskEnum.SIMPLE_BY_GROUP,
@@ -202,11 +206,15 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
         )}
       </SFlex>
       {/* <Divider sx={{ mb: 5, mt: 3 }} /> */}
-      <SFlex align="center">
+      <SFlex align="center" flexWrap="wrap">
         <SText ml={4} fontSize={15} color="text.light" mr={5}>
           Adicionar Risco por:
         </SText>
         <SPageMenu
+          sx={{
+            flexWrap: 'wrap',
+            '& > .MuiBox-root': { borderRadius: '999px', px: 6 },
+          }}
           active={viewDataType}
           options={[
             ViewsDataEnum.GSE,
