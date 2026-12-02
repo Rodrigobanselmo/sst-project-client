@@ -72,6 +72,7 @@ export const RiskToolByRiskRow = React.memo<RiskToolByRiskRowProps>(
         riskId={risk.id}
         riskGroupId={riskGroupId}
         disabled={readOnly || isRepresentAll}
+        authorizeCatalogueAtWrite
       >
         <RiskFactorAiOccurrenceBoundary
           riskData={riskData}

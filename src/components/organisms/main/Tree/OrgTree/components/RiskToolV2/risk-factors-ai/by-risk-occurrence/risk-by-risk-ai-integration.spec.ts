@@ -262,7 +262,7 @@ function expand(node: any, path = 'root'): any {
     },
   };
 }
-function draw(currentRows = rows, type: string | null = null): any[] {
+function draw(currentRows = rows, type: string | null = null, authorizeCatalogueAtWrite = false): any[] {
   used = new Set();
   const children = currentRows.map((item) =>
     react.createElement(scopeModule.RiskByRiskAiOccurrence, {
@@ -278,6 +278,8 @@ function draw(currentRows = rows, type: string | null = null): any[] {
       rows: currentRows,
       riskId: 'risk',
       riskGroupId: 'group',
+      authorizeCatalogueAtWrite,
+      ...(type === 'HIERARCHY' ? { hierarchy: { id: item.homogeneousGroupId, companyId, status: 'ACTIVE', type: 'OFFICE', workspaceIds: ['ws-a', 'ws-b'] } } : {}),
       children: 'columns',
     }),
   );
@@ -657,6 +659,41 @@ async function main() {
     workspaceId = 'ws-a';
     assert.equal(drawEditor('HIERARCHY', workspaceId, 'owner-a', 'INVALID').length, 0);
     freshRows = [{ ...freshRows[0], isDirect: false }]; assert.equal(drawEditor('HIERARCHY').length, 0);
+  }
+  // By-risk view alone reproduces catalogue -> write, with no standalone preflight.
+  companyId = 'company'; workspaceId = 'ws-a'; detailWorkspace = 'ws-a'; detailType = 'ACTIVITIES';
+  for (const type of [null, 'ACTIVITIES', 'HIERARCHY']) {
+    const currentRows = [row('owner-a', 'direct-catalog')]; freshRows = currentRows;
+    let directProviders = draw(currentRows, type, true); directProviders = draw(currentRows, type, true);
+    const adapter = directProviders[0].props.byRiskOccurrence; adapter.activate();
+    const suggestion: any = { key: 'direct-source', riskId: 'risk', riskFactorDataId: 'direct-catalog', field: 'generateSource', action: 'add', value: 'Máquina' };
+    const lease = adapter.prepareAcceptance(suggestion, currentRows[0]); assert.ok(lease);
+    const requestsBefore = calls.length, readsBefore = occurrenceReads;
+    assert.equal(await lease.beforeWrite(), true);
+    assert.equal(calls.length, requestsBefore, 'only view opt-in avoids a preflight HTTP request');
+    assert.equal(occurrenceReads, readsBefore);
+    let applied = 0, writes = 0;
+    const deps: any = { suggestion, riskData: currentRows[0], companyId: 'company', isActive: lease.isActive, beforeWrite: lease.beforeWrite,
+      resolveCatalogue: async () => ({ id: 'selected', name: 'Máquina' }), confirmExistence: async () => true,
+      readSavedRow: async () => { throw Error('Receipt should confirm the write'); }, markApplied: () => { applied++; } };
+    assert.equal(await acceptPendingAiSuggestion({ ...deps, write: async () => { throw Error('Server rejected current authorization'); } }), 'failed');
+    assert.equal(applied, 0, 'authorization failure at the server never marks applied');
+    assert.equal(await acceptPendingAiSuggestion({ ...deps, write: async () => { writes++; return { ...currentRows[0], generateSources: [{ id: 'selected', name: 'Máquina' }] }; } }), 'applied');
+    assert.equal(writes, 1); assert.equal(applied, 1);
+    const pSuggestion: any = { ...suggestion, field: 'probability', action: 'approve-probability', value: '3' };
+    const probabilityLease = adapter.prepareAcceptance(pSuggestion, currentRows[0]); assert.ok(probabilityLease);
+    await probabilityLease.beforeWrite(); assert.equal(calls.at(-1).validateOnly, true, 'probability retains existing authority preflight');
+    // Already registered has no write boundary, so retain fresh validation there.
+    const registered = [{ ...currentRows[0], generateSources: [{ id: 'selected', name: 'Máquina' }] }]; freshRows = registered;
+    directProviders = draw(registered, type, true);
+    const registeredAdapter = directProviders[0].props.byRiskOccurrence; registeredAdapter.activate();
+    const registeredLease = registeredAdapter.prepareAcceptance(suggestion, registered[0]); assert.ok(registeredLease);
+    const beforeRegistered = calls.length; await registeredLease.beforeWrite();
+    assert.equal(calls.length, beforeRegistered + 1, 'already registered keeps fresh validation before marking');
+    workspaceId = 'ws-b'; draw(registered, type, true);
+    assert.equal(lease.isActive(), false, 'switching establishment cancels the direct-write acceptance');
+    assert.equal(await lease.beforeWrite(), false);
+    workspaceId = 'ws-a';
   }
   // Employee selection uses its existing SUB_OFFICE owner; no employee id or technical GSE is substituted.
   const toolSource = readFileSync(base + '../RiskTool.tsx', 'utf8');

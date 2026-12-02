@@ -647,15 +647,39 @@ export const RiskCompanyTable: FC<
                 </Box>
               )}
               {isOpen && (
-                <Box gridColumn="1 / -1" mb={6} mt={-1}>
+                <Box
+                  gridColumn="1 / -1"
+                  mb={6}
+                  mt={-1}
+                  sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}
+                >
                   {row?.riskFactorData?.map((riskData) => {
                     return (
                       <SFlex
                         direction="row"
                         align="center"
                         key={riskData.id}
-                        gap={2}
+                        gap="8px"
                       >
+                        <STag
+                          action={
+                            String(
+                              riskData.level,
+                            ) as unknown as ITagActionColors
+                          }
+                          minHeight="22px"
+                          display="inline-block"
+                          text={''}
+                          minWidth="22px"
+                          sx={{
+                            p: 0,
+                            m: 0,
+                            width: '22px',
+                            height: '22px',
+                            borderRadius: '50%',
+                            flexShrink: 0,
+                          }}
+                        />
                         <SText lineHeight="1.4rem" fontSize={11} mt={0}>
                           <b>Origem:</b>{' '}
                           <SText
@@ -664,12 +688,14 @@ export const RiskCompanyTable: FC<
                               borderRadius: '999px',
                               display: 'inline-flex',
                               alignItems: 'center',
-                              minHeight: '28px',
+                              minHeight: '22px',
                               cursor: 'pointer',
                               mr: 1,
                               backgroundColor: 'background.box',
-                              px: 3,
-                              py: '1px',
+                              px: 2,
+                              py: 0,
+                              lineHeight: '18px',
+                              boxSizing: 'border-box',
                               border: '1px solid',
                               borderColor: 'divider',
                               '&:hover': {
@@ -690,18 +716,6 @@ export const RiskCompanyTable: FC<
                             {riskData.origin || ''}
                           </SText>
                         </SText>
-                        <STag
-                          action={
-                            String(
-                              riskData.level,
-                            ) as unknown as ITagActionColors
-                          }
-                          minHeight={10}
-                          display="inline-block"
-                          text={''}
-                          minWidth={10}
-                          sx={{ p: 0, m: 0 }}
-                        />
                       </SFlex>
                     );
                   })}

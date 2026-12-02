@@ -33,7 +33,7 @@ import {
   RiskFactorsAiProvider,
   RiskFactorsAiDisabled,
 } from '../RiskFactorsAiProvider';
-import { buildAiAnalyzeScopePayload } from '../risk-factors-ai-scope.util';
+import { buildAiAnalyzeScopePayload, riskDataAlreadyContainsFieldValue } from '../risk-factors-ai-scope.util';
 import {
   createRiskByOccurrenceAiSession,
   RiskByOccurrenceAiSession,
@@ -159,6 +159,8 @@ type OccurrenceProps = {
   disabled?: boolean;
   probabilityFallback?: RiskFactorAiSuggestionActions;
   hierarchy?: AiRiskOccurrenceOwner['hierarchy'];
+  /** Only the by-risk view: catalogue writes authorize at the authenticated upsert boundary. */
+  authorizeCatalogueAtWrite?: boolean;
   children: React.ReactNode;
 };
 export function RiskByRiskAiOccurrence(props: OccurrenceProps) {
@@ -280,6 +282,7 @@ function OccurrenceProvider({
   rows,
   children,
   probabilityFallback,
+  authorizeCatalogueAtWrite = false,
 }: OccurrenceProps & {
   identity: AiRiskOccurrenceIdentity;
   owner: AiRiskOccurrenceOwner;
@@ -407,6 +410,10 @@ function OccurrenceProvider({
         activate();
         const lease = modal.controller.captureAcceptance(identity, suggestion);
         if (!lease) return null;
+        const writesCatalogueLink = authorizeCatalogueAtWrite &&
+          ['generateSource', 'existingEngineeringMeasures', 'existingAdministrativeMeasures',
+            'recommendedEngineeringMeasures', 'recommendedAdministrativeMeasures'].includes(suggestion.field) &&
+          !riskDataAlreadyContainsFieldValue(suggestion.field, suggestion.value, candidate as IRiskData);
         return {
           isActive: () =>
             modal.live.current &&
@@ -414,6 +421,12 @@ function OccurrenceProvider({
             validate(latest.current.row),
           beforeWrite: () =>
             modal.controller.canAccept(lease, async () => {
+              // The shared GSE acceptance performs catalogue confirmation then
+              // the existing write. Reproduce that sequence only in this view.
+              // The write still sends occurrence identity, so the authenticated
+              // API rechecks authorization/currentness before persistence.
+              if (writesCatalogueLink) return validate(latest.current.row)
+                ? { eligible: true, identity } : { eligible: false };
               // Catalogue links are freshly authorized by validateOnly below,
               // and again by the authenticated upsert. Avoid loading every
               // occurrence first. Probability keeps its fresh authority check.
@@ -464,7 +477,7 @@ function OccurrenceProvider({
           : undefined;
       },
     };
-  }, [identity, modal.controller, modal.companyId, modal.canEdit, modal.live]);
+  }, [identity, modal.controller, modal.companyId, modal.canEdit, modal.live, authorizeCatalogueAtWrite]);
   // Supply the latest rendered row to the shared summary without changing the adapter callbacks.
   adapter.row = row;
   useLayoutEffect(
