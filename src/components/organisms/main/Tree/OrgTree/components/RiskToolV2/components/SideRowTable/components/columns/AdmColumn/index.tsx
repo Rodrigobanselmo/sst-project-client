@@ -1,3 +1,11 @@
+import { useAuthShow } from 'components/molecules/SAuthShow';
+import { initialAddRecMedState } from 'components/organisms/modals/ModalAddRecMed/hooks/useAddRecMed';
+import { useModal } from 'core/hooks/useModal';
+import { ModalEnum } from 'core/enums/modal.enums';
+import { PermissionEnum } from 'project/enum/permission.enum';
+import { isNaRecMed } from 'project/utils/isNa';
+import { canEditSourceCard as canEditCatalogueCard } from '../SourceColumn/source-card-edit-access';
+import { CatalogueCounterpartAction } from '../../../../CatalogueCounterpartAction';
 import { RiskCatalogueCardList } from '../../../../RiskCatalogueCard';
 import { RiskColumnAddButton } from '../RiskColumnAddButton';
 import React, { FC, useMemo } from 'react';
@@ -10,8 +18,6 @@ import { IdsEnum } from 'core/enums/ids.enums';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { IRiskData } from 'core/interfaces/api/IRiskData';
 import { IRecMed } from 'core/interfaces/api/IRiskFactors';
-
-import { ControlCorrespondenceRowAction } from '../../../../ExistingControlCorrespondenceAction';
 
 import { RiskCatalogBulkAddButton } from '../../../../../risk-catalog-bulk-add/RiskCatalogBulkAddButton';
 import { resolveNewCatalogIds } from '../../../../../risk-catalog-bulk-add/resolve-risk-catalog-multi-select.util';
@@ -40,7 +46,13 @@ export const AdmColumn: FC<{ children?: any } & AdmColumnProps> = ({
   planWorkspaceId,
   readOnly,
 }) => {
-  const { companyId } = useGetCompanyId();
+  const { companyId, userCompanyId } = useGetCompanyId();
+  const { onStackOpenModal } = useModal();
+  const { isAuthSuccess, isMasterAdmin } = useAuthShow();
+  const canUpdate = isAuthSuccess({
+    permissions: [PermissionEnum.REC_MED],
+    cruds: 'u',
+  });
   const batchItems = useMemo((): RiskCatalogDndDragItem[] => {
     return (data?.adms ?? [])
       .filter(
@@ -75,6 +87,7 @@ export const AdmColumn: FC<{ children?: any } & AdmColumnProps> = ({
           }}
         >
           <MedSelect
+            menuProps={{ catalogueLayout: true }}
             disabled={!risk?.id}
             onlyFromActualRisks
             text={'adicionar'}
@@ -176,6 +189,7 @@ export const AdmColumn: FC<{ children?: any } & AdmColumnProps> = ({
                   >
                     <SelectedTableItem
                       card
+                      catalogueOrigin={{ item: adm, kind: 'control', readOnly }}
                       name={measureName}
                       recType={
                         adm.medType === MedTypeEnum.ADM ||
@@ -188,24 +202,48 @@ export const AdmColumn: FC<{ children?: any } & AdmColumnProps> = ({
                       itemTintSx={getCharacterizationPlanItemTintSx(
                         planTooltipStatus ?? planStatus,
                       )}
+                      handleEdit={
+                        risk?.id &&
+                        !isNaRecMed(measureName) &&
+                        canEditCatalogueCard({
+                          readOnly,
+                          isMaster: isMasterAdmin,
+                          canUpdate,
+                          system: adm.system,
+                          sourceCompanyId: adm.companyId,
+                          companyId,
+                          userCompanyId,
+                        })
+                          ? () =>
+                              onStackOpenModal<
+                                Partial<typeof initialAddRecMedState>
+                              >(ModalEnum.ENG_MED_ADD, {
+                                edit: true,
+                                id: adm.id,
+                                companyId: adm.companyId,
+                                medName: adm.medName || '',
+                                recName: adm.recName || '',
+                                status: adm.status,
+                                medType: adm.medType || MedTypeEnum.ADM,
+                                recType: adm.recType || null,
+                                risk: { ...risk, id: adm.riskId || risk.id },
+                                riskIds: [adm.riskId || risk.id],
+                                riskSubTypeId: adm.riskSubTypeId ?? null,
+                                riskScopes: adm.riskScopes ?? [],
+                                onlyInput: 'adm',
+                              })
+                          : undefined
+                      }
                       handleRemove={() =>
                         handleRemove({
                           adms: [adm.id],
                         })
                       }
                       trailingAction={
-                        <ControlCorrespondenceRowAction
-                          kind="adm"
-                          control={adm}
-                          recs={data?.recs}
-                          dataRecs={data?.dataRecs}
-                          derivedMeasures={
-                            data?.riskFactorDataRecDerivedMeasures
-                          }
-                          workspaceId={planWorkspaceId}
-                          companyId={companyId}
-                          onLink={handleSelect}
-                          onUndo={handleRemove}
+                        <CatalogueCounterpartAction
+                          id={adm.id}
+                          role="control"
+                          readOnly={readOnly}
                         />
                       }
                     />

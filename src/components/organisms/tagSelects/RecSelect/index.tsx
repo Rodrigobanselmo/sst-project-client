@@ -5,6 +5,7 @@ import SIconButton from 'components/atoms/SIconButton';
 import STooltip from 'components/atoms/STooltip';
 import { initialAddRecMedState } from 'components/organisms/modals/ModalAddRecMed/hooks/useAddRecMed';
 import sortArray from 'sort-array';
+import { collapseBlockedCatalogueOptions } from '../collapse-blocked-catalogue-options';
 
 import EditIcon from 'assets/icons/SEditIcon';
 import SMeasureControlIcon from 'assets/icons/SMeasureControlIcon';
@@ -191,7 +192,7 @@ export const RecSelect: FC<{ children?: any } & IRecMedSelectProps> = ({
   const options = useMemo(() => {
     const recMedList = recMed ?? [];
 
-    const sorted = sortArray(recMedList, {
+    const decorated = sortArray(recMedList, {
       by: ['all', 'recName'],
       order: ['desc', 'asc'],
       computed: {
@@ -207,6 +208,11 @@ export const RecSelect: FC<{ children?: any } & IRecMedSelectProps> = ({
       return { ...option, locked: true, lockedLabel: message };
     });
 
+    const sorted = collapseBlockedCatalogueOptions(
+      decorated,
+      'recommendation',
+      selectedRec,
+    );
     if (!enableRecTypeQuickClassify) return sorted;
     return sortRecsBySelectorHierarchy(
       intersectRecTypeAndTextFilter(sorted, recTypeFilter, recSearch),

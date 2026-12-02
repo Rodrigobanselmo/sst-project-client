@@ -29,6 +29,7 @@ export type AssistantCatalogueChoice = {
   kind: 'source' | 'recommendation' | 'control';
   original: string;
   canUpdateCatalogue?: boolean;
+  promotion?: boolean;
   review: AssistantCatalogueReview;
   choose: (decision: AssistantCatalogueDecision | null) => void;
 };
@@ -89,11 +90,17 @@ export function AssistantCatalogueDialog({
           fontSize: { xs: 20, sm: 24 },
         }}
       >
-        Conferir sugestão no catálogo
+        {choice.promotion
+          ? 'Mover para a base do sistema'
+          : 'Conferir sugestão no catálogo'}
       </DialogTitle>
       <DialogContent dividers sx={{ p: 10, borderColor: 'divider' }}>
         <TextField
-          label="Texto para criar ou atualizar o cadastro"
+          label={
+            choice.promotion
+              ? 'Texto revisado do cadastro'
+              : 'Texto para criar ou atualizar o cadastro'
+          }
           value={text}
           onChange={(event) => setText(event.target.value)}
           multiline
@@ -103,7 +110,9 @@ export function AssistantCatalogueDialog({
           helperText={
             !validText
               ? 'Informe entre 1 e 3.000 caracteres.'
-              : 'O texto acima será usado ao criar um novo cadastro ou atualizar um existente. “Usar sem atualizar” mantém o texto já salvo no catálogo.'
+              : choice.promotion
+                ? 'Ao mover, o próprio cadastro receberá o texto revisado. Ao atualizar um existente, o texto revisado será aplicado ao cadastro global escolhido. “Usar sem atualizar” mantém o texto desse cadastro global.'
+                : 'O texto acima será usado ao criar um novo cadastro ou atualizar um existente. “Usar sem atualizar” mantém o texto já salvo no catálogo.'
           }
           FormHelperTextProps={{
             sx: {
@@ -118,7 +127,17 @@ export function AssistantCatalogueDialog({
             },
           }}
         />
-        {control && (
+        {choice.promotion && (
+          <Alert severity="info" sx={{ mb: 6, borderRadius: '12px' }}>
+            Ao mover, este mesmo cadastro passa da base da empresa para a base
+            do sistema, mantendo o mesmo ID e os vínculos atuais. A empresa
+            continua utilizando o item, que passa a ficar disponível aos demais
+            usuários. Ao escolher um cadastro global existente, o registro local
+            é mantido como referência histórica associada a ele. O plano de ação
+            e os valores de risco são preservados.
+          </Alert>
+        )}
+        {control && !choice.promotion && (
           <Alert severity="warning" sx={{ mb: 6, borderRadius: '12px' }}>
             Ao usar ou criar este controle, você confirma que ele está
             implantado neste estabelecimento. Se ainda precisa ser implantado,
@@ -212,7 +231,9 @@ export function AssistantCatalogueDialog({
             sx={{ ...glassButtonSx, mt: 6 }}
             onClick={() => setShowNew(true)}
           >
-            Criar novo cadastro com o texto revisado
+            {choice.promotion
+              ? 'Mover este cadastro para a base do sistema'
+              : 'Criar novo cadastro com o texto revisado'}
           </Button>
         )}
         {showNew && (
@@ -226,7 +247,9 @@ export function AssistantCatalogueDialog({
             }}
           >
             <Typography color="text.main" fontWeight={600}>
-              Proposta de novo cadastro
+              {choice.promotion
+                ? 'Movimentação do cadastro atual'
+                : 'Proposta de novo cadastro'}
             </Typography>
             <Typography color="text.secondary" variant="body2">
               {choice.review.note}
@@ -241,9 +264,9 @@ export function AssistantCatalogueDialog({
                 color: 'text.main',
               }}
             >
-              Será criada uma nova{' '}
-              {noun === 'controle' ? 'medida de controle' : noun} no catálogo
-              com o texto revisado e vinculada a este fator de risco.
+              {choice.promotion
+                ? `Este mesmo cadastro de ${noun === 'controle' ? 'medida de controle' : noun} será movido da base da empresa para a base do sistema, com o texto revisado, mantendo seu ID e os vínculos atuais. Não será criada uma cópia independente deste item.`
+                : `Será criada uma nova ${noun === 'controle' ? 'medida de controle' : noun} no catálogo com o texto revisado e vinculada a este fator de risco.`}
               {choice.kind === 'recommendation' &&
                 ' Isso não registra o controle como implantado.'}
             </Alert>
@@ -253,11 +276,13 @@ export function AssistantCatalogueDialog({
               disabled={!validText}
               onClick={() => choose('new')}
             >
-              {control
-                ? 'Criar controle e confirmar que existe'
-                : choice.kind === 'source'
-                  ? 'Criar fonte e vincular'
-                  : 'Criar recomendação e vincular'}
+              {choice.promotion
+                ? 'Mover para a base do sistema'
+                : control
+                  ? 'Criar controle e confirmar que existe'
+                  : choice.kind === 'source'
+                    ? 'Criar fonte e vincular'
+                    : 'Criar recomendação e vincular'}
             </Button>
           </Box>
         )}

@@ -1,6 +1,7 @@
 import { FC, MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 import AddIcon from '@mui/icons-material/Add';
+import CloseIcon from '@mui/icons-material/Close';
 import { Box, CircularProgress, Icon, LinearProgress } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import SIconButton from 'components/atoms/SIconButton';
@@ -22,6 +23,7 @@ import { IMenuSearchOption, SMenuSearchProps } from './types';
 
 export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
   isOpen,
+  catalogueLayout = false,
   close,
   anchorEl,
   handleSelect,
@@ -167,12 +169,67 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
       onClose={(e) => onClose(e)}
       onClick={(e) => e.stopPropagation()}
       {...props}
+      {...(catalogueLayout
+        ? {
+            anchorReference: 'none' as const,
+            sx: {
+              maxWidth: 'none',
+              mt: 0,
+              '& .MuiPaper-root': {
+                position: 'fixed',
+                top: '16px !important',
+                left: '50% !important',
+                transform: 'translateX(-50%) !important',
+                width: 'min(960px, calc(100vw - 32px))',
+                height: 'calc(100dvh - 32px)',
+                maxHeight: 'calc(100dvh - 32px)',
+                maxWidth: 'calc(100vw - 32px)',
+                borderRadius: '20px',
+                overflow: 'hidden',
+              },
+              '& .MuiMenu-list': {
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+              },
+              '& .MuiMenuItem-root': {
+                borderRadius: '12px',
+                mx: 3,
+                my: 1,
+                flexShrink: 0,
+              },
+            },
+          }
+        : {})}
     >
+      {catalogueLayout && (
+        <SFlex
+          alignItems="center"
+          justifyContent="space-between"
+          sx={{ px: 8, pt: 6, pb: 3, flexShrink: 0 }}
+        >
+          <Box component="span" sx={{ fontSize: 18, fontWeight: 600 }}>
+            Selecionar no catálogo
+          </Box>
+          <SIconButton aria-label="Fechar seleção" onClick={onClose}>
+            <CloseIcon fontSize="small" />
+          </SIconButton>
+        </SFlex>
+      )}
       <Box
         sx={{
           borderBottom: '1px solid',
           borderColor: 'background.divider',
           pb: renderFilter ? 2 : 0,
+          ...(catalogueLayout
+            ? {
+                position: 'relative',
+                flexShrink: 0,
+                mx: 6,
+                mb: 3,
+                pr: additionalButton ? '44px' : 0,
+              }
+            : {}),
         }}
       >
         <span
@@ -185,7 +242,7 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
           inputProps={{ id: IdsEnum.INPUT_MENU_SEARCH, tabIndex: -1 }}
           onChange={(e) => handleSearchChange(e.target.value)}
           placeholder={placeholder}
-          sx={{ width: '100%', minWidth: width }}
+          sx={{ width: '100%', minWidth: catalogueLayout ? 0 : width }}
           firstLetterCapitalize
           unstyled
           autoFocus
@@ -212,6 +269,22 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
             }
           }}
         />
+        {catalogueLayout && additionalButton && (
+          <SIconButton
+            aria-label="Adicionar cadastro"
+            bg="success.dark"
+            onClick={additionalButton}
+            sx={{
+              position: 'absolute',
+              top: '4px',
+              right: 0,
+              height: '30px',
+              width: '30px',
+            }}
+          >
+            <AddIcon sx={{ color: 'common.white' }} />
+          </SIconButton>
+        )}
         {renderFilter && renderFilter()}
       </Box>
       {isLoading && <LinearProgress />}
@@ -252,7 +325,11 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
           )
             setScroll((scroll) => scroll + 1);
         }}
-        sx={{ maxHeight: listMaxHeight, overflow: 'auto' }}
+        sx={
+          catalogueLayout
+            ? { flex: 1, minHeight: 0, overflow: 'auto', pb: 3 }
+            : { maxHeight: listMaxHeight, overflow: 'auto' }
+        }
       >
         <SMenuSearchItems
           options={results}
@@ -270,7 +347,7 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
           setScroll={setScroll}
           renderContent={renderContent}
         />
-        {additionalButton && (
+        {!catalogueLayout && additionalButton && (
           <SIconButton
             bg="success.dark"
             onClick={additionalButton}
@@ -282,7 +359,7 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
                   ? '10px'
                   : '10px',
               bottom: renderFilter ? 10 : '',
-              right: results.length === 0 ? '10px' : '10px',
+              right: '10px',
               height: '30px',
               width: '30px',
             }}
@@ -298,7 +375,25 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
         )}
       </Box>
       {multiple && (
-        <STagButton large text={'CONFIRMAR'} onClick={commitSelection} />
+        <Box
+          sx={
+            catalogueLayout
+              ? {
+                  p: 6,
+                  flexShrink: 0,
+                  borderTop: '1px solid',
+                  borderColor: 'divider',
+                }
+              : {}
+          }
+        >
+          <STagButton
+            large
+            text={'CONFIRMAR'}
+            onClick={commitSelection}
+            sx={catalogueLayout ? { width: '100%', borderRadius: '999px' } : {}}
+          />
+        </Box>
       )}
     </STMenu>
   );

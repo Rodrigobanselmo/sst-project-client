@@ -1,3 +1,4 @@
+import { neutralRiskTagSx } from '../../../../../risk-tool-neutral-tag.styles';
 import { FC, useRef } from 'react';
 
 import SText from 'components/atoms/SText';
@@ -20,15 +21,11 @@ export const SelectExposure: FC<ISelectExposureProps> = ({
     <>
       <STagButton
         ref={anchorEl}
-        active={!!exposure}
         onClick={toggle}
         text={exposure ? ExposureTypeMap[exposure].name : 'Tipo de exposição'}
         mt={4}
         textProps={{ sx: { color: 'text.main' } }}
-        borderActive={
-          exposure ? ExposureTypeMap[exposure].colorSchema : undefined
-        }
-        bg={exposure ? 'grey.100' : undefined}
+        sx={neutralRiskTagSx}
       />
       <SPopperArrow
         anchorEl={anchorEl}

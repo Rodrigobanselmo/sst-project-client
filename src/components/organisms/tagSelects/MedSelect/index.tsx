@@ -8,6 +8,7 @@ import { initialEngsRiskDataState } from 'components/organisms/modals/ModalEditM
 import { MedTypeEnum } from 'project/enum/medType.enum';
 import { isNaRecMed } from 'project/utils/isNa';
 import sortArray from 'sort-array';
+import { collapseBlockedCatalogueOptions } from '../collapse-blocked-catalogue-options';
 
 import EditIcon from 'assets/icons/SEditIcon';
 import SMeasureControlIcon from 'assets/icons/SMeasureControlIcon';
@@ -185,7 +186,7 @@ export const MedSelect: FC<{ children?: any } & IRecMedSelectProps> = ({
   const options = useMemo(() => {
     const recMedList = recMed ?? [];
 
-    return sortArray(recMedList, {
+    const sorted = sortArray(recMedList, {
       by: ['primary', 'all', 'medName'],
       order: ['desc', 'desc', 'asc'],
       computed: {
@@ -204,7 +205,9 @@ export const MedSelect: FC<{ children?: any } & IRecMedSelectProps> = ({
       if (!message) return option;
       return { ...option, locked: true, lockedLabel: message };
     });
+    return collapseBlockedCatalogueOptions(sorted, 'measure', selectedMed);
   }, [
+    selectedMed,
     recMed,
     factorRecs,
     factorDataRecs,

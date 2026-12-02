@@ -1,3 +1,4 @@
+import { CatalogueCounterpartAction } from '../../../../CatalogueCounterpartAction';
 import { RiskCatalogueCardList } from '../../../../RiskCatalogueCard';
 import { RiskColumnAddButton } from '../RiskColumnAddButton';
 import React, { FC, useMemo } from 'react';
@@ -11,8 +12,6 @@ import { IdsEnum } from 'core/enums/ids.enums';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { IRiskData } from 'core/interfaces/api/IRiskData';
 import { IRecMed } from 'core/interfaces/api/IRiskFactors';
-
-import { ControlCorrespondenceRowAction } from '../../../../ExistingControlCorrespondenceAction';
 
 import { RiskCatalogBulkAddButton } from '../../../../../risk-catalog-bulk-add/RiskCatalogBulkAddButton';
 import { resolveNewCatalogIds } from '../../../../../risk-catalog-bulk-add/resolve-risk-catalog-multi-select.util';
@@ -77,6 +76,7 @@ export const EngColumn: FC<{ children?: any } & EngColumnProps> = ({
           }}
         >
           <MedSelect
+            menuProps={{ catalogueLayout: true }}
             disabled={!risk?.id}
             text={'adicionar'}
             renderButton={({ onClick }) => (
@@ -180,6 +180,7 @@ export const EngColumn: FC<{ children?: any } & EngColumnProps> = ({
                   >
                     <SelectedTableItem
                       card
+                      catalogueOrigin={{ item: eng, kind: 'control', readOnly }}
                       name={measureName}
                       recType={
                         eng.medType === MedTypeEnum.ADM ||
@@ -201,18 +202,10 @@ export const EngColumn: FC<{ children?: any } & EngColumnProps> = ({
                         })
                       }
                       trailingAction={
-                        <ControlCorrespondenceRowAction
-                          kind="eng"
-                          control={eng}
-                          recs={data?.recs}
-                          dataRecs={data?.dataRecs}
-                          derivedMeasures={
-                            data?.riskFactorDataRecDerivedMeasures
-                          }
-                          workspaceId={planWorkspaceId}
-                          companyId={companyId}
-                          onLink={handleSelect}
-                          onUndo={handleRemove}
+                        <CatalogueCounterpartAction
+                          id={eng.id}
+                          role="control"
+                          readOnly={readOnly}
                         />
                       }
                     />

@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ElementType, MouseEvent, ReactNode } from 'react';
 
-import { BoxProps, MenuProps } from '@mui/material';
+import { BoxProps } from '@mui/material';
 import { ISTagButtonProps } from 'components/atoms/STagButton/types';
 import Fuse from 'fuse.js';
 
-import { IMenuSearchOption } from '../SMenuSearch/types';
+import { IMenuSearchOption, SMenuSearchProps } from '../SMenuSearch/types';
 
 export type IAnchorEvent = (EventTarget & HTMLDivElement) | null;
 
@@ -61,5 +61,5 @@ export interface ISTagSearchSelectProps
     onClick: (e: MouseEvent<HTMLDivElement>) => void;
   }) => ReactNode;
   /** Encaminhado ao SMenuSearch/MUI Menu deste seletor. Não altera o padrão global. */
-  menuProps?: Partial<Omit<MenuProps, 'open' | 'onClose' | 'anchorEl'>>;
+  menuProps?: Partial<Omit<SMenuSearchProps, 'isOpen' | 'close' | 'anchorEl'>>;
 }

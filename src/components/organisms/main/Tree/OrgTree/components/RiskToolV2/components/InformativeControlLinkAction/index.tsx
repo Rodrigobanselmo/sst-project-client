@@ -5,34 +5,25 @@ import { Box, Icon, Menu, MenuItem } from '@mui/material';
 import SIconButton from 'components/atoms/SIconButton';
 import STooltip from 'components/atoms/STooltip';
 
-import {
-  INCORPORATED_IN_OPEN_WORKSPACE_LABEL,
-  INFORMATIVE_LINK_CREATE_TOOLTIP,
-  INFORMATIVE_LINK_UNDO_TOOLTIP,
-} from '../../utils/existing-control-correspondence.util';
+import { INFORMATIVE_LINK_CREATE_TOOLTIP } from '../../utils/existing-control-correspondence.util';
 
 export const InformativeControlLinkAction: FC<{
   kind: 'hidden' | 'link' | 'linked' | 'derived';
   medType?: 'ADM' | 'ENG' | null;
   onLink?: (medType: 'ADM' | 'ENG') => void;
   onUndo?: () => void;
-}> = ({ kind, medType, onLink, onUndo }) => {
+}> = ({ kind, medType, onLink }) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  if (kind === 'hidden') return null;
+  if (kind !== 'link') return null;
 
-  const tooltip =
-    kind === 'derived'
-      ? INCORPORATED_IN_OPEN_WORKSPACE_LABEL
-      : kind === 'linked'
-        ? INFORMATIVE_LINK_UNDO_TOOLTIP
-        : INFORMATIVE_LINK_CREATE_TOOLTIP;
+  const tooltip = INFORMATIVE_LINK_CREATE_TOOLTIP;
 
   const icon = (
     <Icon
       component={LinkOutlinedIcon}
       sx={{
         fontSize: 14,
-        color: kind === 'link' ? 'schema.red' : 'text.secondary',
+        color: 'schema.red',
       }}
     />
   );
@@ -51,27 +42,19 @@ export const InformativeControlLinkAction: FC<{
           onMouseDown={(event) => event.stopPropagation()}
           onMouseOver={(event) => event.stopPropagation()}
         >
-          {kind === 'derived' ? (
-            icon
-          ) : (
-            <SIconButton
-              sx={{ maxWidth: 10, maxHeight: 10, p: 0 }}
-              onClick={(event) => {
-                event.stopPropagation();
-                if (kind === 'linked') {
-                  onUndo?.();
-                  return;
-                }
-                if (medType) {
-                  onLink?.(medType);
-                  return;
-                }
-                setAnchor(event.currentTarget);
-              }}
-            >
-              {icon}
-            </SIconButton>
-          )}
+          <SIconButton
+            sx={{ maxWidth: 10, maxHeight: 10, p: 0 }}
+            onClick={(event) => {
+              event.stopPropagation();
+              if (medType) {
+                onLink?.(medType);
+                return;
+              }
+              setAnchor(event.currentTarget);
+            }}
+          >
+            {icon}
+          </SIconButton>
         </Box>
       </STooltip>
       <Menu

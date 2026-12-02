@@ -4,6 +4,7 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { Button } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
+import SIconButton from 'components/atoms/SIconButton';
 
 const actionButtonSx = {
   minWidth: 0,
@@ -36,19 +37,18 @@ export const GseEffectiveOriginActionButtons: FC<{
         </Button>
       )}
       {onEditHere && (
-        <Button
-          variant="outlined"
+        <SIconButton
+          tooltip="Editar este risco neste GSE"
+          aria-label="Editar este risco neste GSE"
           size="small"
-          color="primary"
-          startIcon={<EditOutlinedIcon sx={{ fontSize: '1rem' }} />}
-          sx={actionButtonSx}
+          sx={{ color: 'text.secondary', p: '4px' }}
           onClick={(event) => {
             event.stopPropagation();
             onEditHere();
           }}
         >
-          Editar aqui
-        </Button>
+          <EditOutlinedIcon sx={{ fontSize: '1rem' }} />
+        </SIconButton>
       )}
     </SFlex>
   );

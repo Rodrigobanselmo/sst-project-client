@@ -29,7 +29,7 @@ export interface IRecMed {
   riskSubTypeId?: number | null;
   riskScopes?: { riskId: string; riskSubTypeId: number | null }[] | null;
   companyId: string;
-  system: true;
+  system: boolean;
   status: StatusEnum;
   medType?: MedTypeEnum;
   recType?: RecTypeEnum;
@@ -60,7 +60,7 @@ export interface IAdmMeasures {
   name: string;
   riskId: string;
   companyId: string;
-  system: true;
+  system: boolean;
   status: StatusEnum;
   created_at: string;
 }
@@ -70,7 +70,7 @@ export interface IGenerateSource {
   name: string;
   riskId: string;
   companyId: string;
-  system: true;
+  system: boolean;
   status: StatusEnum;
   created_at: string;
   recMeds?: IRecMed[];

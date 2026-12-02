@@ -1,3 +1,4 @@
+import { OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH } from 'components/organisms/main/Tree/OrgTree/components/OccupationalRiskResultPill';
 import { isActiveRecommendation } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/utils/calculateSuggestedResidualProbability.util';
 import { HistoryView } from '@v2/features/sst-operational/HistoryView';
 import { assessmentPeriodCivilDate } from '@v2/features/sst-operational/civil-date';
@@ -458,9 +459,19 @@ export const RiskToolGSEViewRowRiskBox: FC<
                   systemPresentation: presentation,
                 })}
                 sx={{
-                  px: 3,
-                  py: 0.5,
-                  fontSize: 12,
+                  minWidth: OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
+                  width: OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
+                  height: 24,
+                  maxHeight: 24,
+                  boxSizing: 'border-box',
+                  flexShrink: 0,
+                  px: 1,
+                  py: 0,
+                  '& .MuiTypography-root': {
+                    fontSize: 10,
+                    fontWeight: 600,
+                    lineHeight: 1.1,
+                  },
                   whiteSpace: 'nowrap',
                   borderRadius: '999px',
                 }}

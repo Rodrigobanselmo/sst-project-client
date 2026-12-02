@@ -1,3 +1,4 @@
+import { CatalogueCounterpartAction } from '../../../../CatalogueCounterpartAction';
 import { RiskCatalogueCardList } from '../../../../RiskCatalogueCard';
 import { RiskColumnAddButton } from '../RiskColumnAddButton';
 import { RecommendationGuidance } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/components/RecommendationGuidance';
@@ -28,12 +29,7 @@ import { RecTypeEnum } from 'project/enum/recType.enum';
 import { StatusEnum } from 'project/enum/status.enum';
 
 import { catalogControlDisplayName } from '../../../../../catalog-control-display-name.util';
-import { InformativeControlLinkAction } from '../../../../InformativeControlLinkAction';
-import {
-  buildInformativeControlLinkPayload,
-  openFactorCorrespondenceRecIds,
-  resolveInformativeRecommendationLink,
-} from '../../../../../utils/existing-control-correspondence.util';
+import { openFactorCorrespondenceRecIds } from '../../../../../utils/existing-control-correspondence.util';
 import { SelectedTableItem } from '../../SelectedTableItem';
 import { RecColumnProps } from './types';
 
@@ -184,6 +180,7 @@ export const RecColumn: FC<{ children?: any } & RecColumnProps> = ({
           }}
         >
           <RecSelect
+            menuProps={{ catalogueLayout: true }}
             disabled={!risk?.id}
             onlyInput="rec"
             text={'adicionar'}
@@ -283,13 +280,6 @@ export const RecColumn: FC<{ children?: any } & RecColumnProps> = ({
               rec,
               'recommendation',
             );
-            const link = resolveInformativeRecommendationLink({
-              rec,
-              controls: [...(data?.adms ?? []), ...(data?.engs ?? [])],
-              dataRecs: data?.dataRecs,
-              derivedMeasures: data?.riskFactorDataRecDerivedMeasures,
-              workspaceId: planWorkspaceId,
-            });
             return (
               <RiskCatalogDraggableItem
                 key={rec.id}
@@ -304,6 +294,11 @@ export const RecColumn: FC<{ children?: any } & RecColumnProps> = ({
               >
                 <SelectedTableItem
                   card
+                  catalogueOrigin={{
+                    item: rec,
+                    kind: 'recommendation',
+                    readOnly,
+                  }}
                   name={recommendationName}
                   recType={rec.recType ?? null}
                   planStatus={planStatus}
@@ -333,19 +328,10 @@ export const RecColumn: FC<{ children?: any } & RecColumnProps> = ({
                       : undefined
                   }
                   trailingAction={
-                    <InformativeControlLinkAction
-                      kind={link.kind}
-                      medType={'medType' in link ? link.medType : undefined}
-                      onLink={(medType) =>
-                        handleSelect(
-                          buildInformativeControlLinkPayload(rec.id, medType),
-                        )
-                      }
-                      onUndo={
-                        link.kind === 'linked'
-                          ? () => handleSelect(link.undo)
-                          : undefined
-                      }
+                    <CatalogueCounterpartAction
+                      id={rec.id}
+                      role="recommendation"
+                      readOnly={readOnly}
                     />
                   }
                 />

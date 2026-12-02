@@ -66,6 +66,7 @@ export const SourceColumn: FC<{ children?: any } & SourceColumnProps> = ({
           }}
         >
           <GenerateSourceSelect
+            menuProps={{ catalogueLayout: true }}
             disabled={!risk?.id}
             onlyFromActualRisks
             text={'adicionar'}
@@ -139,6 +140,7 @@ export const SourceColumn: FC<{ children?: any } & SourceColumnProps> = ({
                 >
                   <SelectedTableItem
                     card
+                    catalogueOrigin={{ item: gs, kind: 'source', readOnly }}
                     name={gs.name || 'Fonte geradora'}
                     handleEdit={
                       risk?.id &&

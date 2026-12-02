@@ -50,7 +50,7 @@ export function RiskCatalogueCard({
         overflow: 'hidden',
       }}
     >
-      <Box sx={{ p: 5 }}>
+      <Box sx={{ p: 5, ...(compactActions && actions ? { pb: 1 } : {}) }}>
         {header && <Box sx={{ mb: 3 }}>{header}</Box>}
         <Typography
           ref={ref}
@@ -113,6 +113,7 @@ export function RiskCatalogueCard({
             ...(compactActions
               ? {
                   gap: 2,
+                  pb: 1,
                   '& .MuiIconButton-root': {
                     width: '24px',
                     height: '24px',

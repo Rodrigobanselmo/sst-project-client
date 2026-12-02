@@ -12,8 +12,6 @@ import { IUpsertRiskData } from 'core/services/hooks/mutations/checklist/riskDat
 import {
   EXISTING_CONTROL_CORRESPONDENCE_LABEL,
   EXISTING_CONTROL_LINK_CREATE_TOOLTIP,
-  EXISTING_CONTROL_LINK_UNDO_TOOLTIP,
-  INCORPORATED_IN_OPEN_WORKSPACE_LABEL,
   resolveControlCorrespondencePresentation,
 } from '../../utils/existing-control-correspondence.util';
 
@@ -45,35 +43,10 @@ export const ExistingControlCorrespondenceAction: FC<{
   incorporated?: boolean;
   onLink?: () => void;
   onUndo?: () => void;
-}> = ({ linked, incorporated, onLink, onUndo }) => {
-  if (incorporated) {
-    return (
-      <STooltip
-        title={INCORPORATED_IN_OPEN_WORKSPACE_LABEL}
-        componentsProps={{
-          tooltip: { sx: { maxWidth: 280, whiteSpace: 'pre-line' } },
-        }}
-      >
-        <Box
-          component="span"
-          sx={{ display: 'inline-flex', lineHeight: 0 }}
-          onMouseDown={(event) => event.stopPropagation()}
-          onMouseOver={(event) => event.stopPropagation()}
-        >
-          <Icon
-            component={LinkOutlinedIcon}
-            sx={{ fontSize: 14, color: 'text.secondary' }}
-          />
-        </Box>
-      </STooltip>
-    );
-  }
+}> = ({ linked, incorporated, onLink }) => {
+  if (linked || incorporated || !onLink) return null;
 
-  if (!linked && !onLink) return null;
-
-  const tooltip = linked
-    ? EXISTING_CONTROL_LINK_UNDO_TOOLTIP
-    : EXISTING_CONTROL_LINK_CREATE_TOOLTIP;
+  const tooltip = EXISTING_CONTROL_LINK_CREATE_TOOLTIP;
 
   return (
     <STooltip
@@ -92,10 +65,6 @@ export const ExistingControlCorrespondenceAction: FC<{
           sx={{ maxWidth: 10, maxHeight: 10, p: 0 }}
           onClick={(event) => {
             event.stopPropagation();
-            if (linked) {
-              onUndo?.();
-              return;
-            }
             onLink?.();
           }}
         >
@@ -103,7 +72,7 @@ export const ExistingControlCorrespondenceAction: FC<{
             component={LinkOutlinedIcon}
             sx={{
               fontSize: 14,
-              color: linked ? 'text.secondary' : 'schema.red',
+              color: 'schema.red',
             }}
           />
         </SIconButton>

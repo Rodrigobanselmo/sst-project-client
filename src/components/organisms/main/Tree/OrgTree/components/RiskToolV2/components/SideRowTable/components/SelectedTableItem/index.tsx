@@ -1,3 +1,4 @@
+import { CatalogueOriginAction } from '../../../CatalogueOriginAction';
 import { RiskCatalogueCard } from '../../../RiskCatalogueCard';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import React, { FC, useMemo, useState } from 'react';
@@ -30,6 +31,7 @@ export const SelectedTableItem: FC<
 > = ({
   name,
   card,
+  catalogueOrigin,
   tooltip,
   handleRemove,
   isExpired,
@@ -269,9 +271,12 @@ export const SelectedTableItem: FC<
                 </SIconButton>
               </STooltip>
             )}
-            {trailingAction && (
+            {(trailingAction || catalogueOrigin) && (
               <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center' }}>
                 {trailingAction}
+                {catalogueOrigin && (
+                  <CatalogueOriginAction {...catalogueOrigin} />
+                )}
               </Box>
             )}
           </>

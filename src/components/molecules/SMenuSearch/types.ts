@@ -22,6 +22,8 @@ export interface IMenuSearchOption extends Record<string, any> {
 
 export interface SMenuSearchProps extends Omit<MenuProps, 'open' | 'onClose'> {
   isOpen: boolean;
+  /** Janela ampla para seleção de itens do catálogo no inventário. */
+  catalogueLayout?: boolean;
   isLoading?: boolean;
   width?: (string | number)[] | string | number;
   keys?: Fuse.FuseOptionKey<any>[];
