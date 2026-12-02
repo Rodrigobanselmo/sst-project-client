@@ -899,6 +899,7 @@ export const FormParticipantsTable = (props:{companyId:string;applicationId:stri
   const [clinicalView,setClinicalView]=useState(true);
   if(access.isError) return <Alert severity="error">Não foi possível verificar a autorização de privacidade. Atualize a página para tentar novamente.</Alert>;
   if(!access.data) return <Alert severity="info">Verificando acesso aos participantes…</Alert>;
+  if(props.formApplication?.isShareableLink) return <RestrictedParticipantView {...props}/>;
   if(access.data.canViewIndividualAnswers) return <Box>
     <Box sx={{display:'flex',gap:4,mb:6}}><Button variant={clinicalView?'contained':'outlined'} onClick={()=>setClinicalView(true)}>Painel individual</Button><Button variant={!clinicalView?'contained':'outlined'} onClick={()=>setClinicalView(false)}>Participação e gestão</Button></Box>
     {clinicalView?<ClinicalParticipantsTable companyId={props.companyId} applicationId={props.applicationId}/>:access.data.canViewIdentity?<AuthorizedFormParticipantsTable {...props} canViewIndividualAnswers answerCompanyIds={access.data.answerCompanyIds}/>:<RestrictedParticipantView {...props}/>}

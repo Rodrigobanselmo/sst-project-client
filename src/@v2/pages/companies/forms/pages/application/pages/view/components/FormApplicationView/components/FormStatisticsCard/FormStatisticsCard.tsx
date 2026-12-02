@@ -1,6 +1,5 @@
 import React from 'react';
 
-import AssessmentIcon from '@mui/icons-material/Assessment';
 import GroupIcon from '@mui/icons-material/Group';
 import InsertChartIcon from '@mui/icons-material/InsertChart';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
@@ -8,13 +7,13 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
 import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
-import { Box, CircularProgress } from '@mui/material';
-import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
+import { Box, CircularProgress, Tooltip } from '@mui/material';
 
 interface StatisticsCardProps {
   totalAnswers: number;
   respondedParticipantsCount?: number;
   totalParticipants: number;
+  estimatedParticipants?: number | null;
   averageTimeSpent: number | null;
   participationGoal?: number;
   isShareableLink: boolean;
@@ -24,6 +23,7 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
   totalAnswers,
   respondedParticipantsCount,
   totalParticipants,
+  estimatedParticipants,
   averageTimeSpent,
   participationGoal,
   isShareableLink,
@@ -35,7 +35,6 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
   const goalCountLabel = isShareableLink
     ? 'respostas da meta'
     : 'respondentes da meta';
-  const { companyId } = useGetCompanyId();
 
   const formatTime = (seconds: number | null): string => {
     if (seconds === null || seconds === 0) return '-';
@@ -53,8 +52,9 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
     }
   };
 
-  const isSefaz = companyId === '4a9538bf-be7a-4cc2-9f34-09fe0d486305';
-  const participants = isSefaz ? 1780 : totalParticipants;
+  const participants = isShareableLink
+    ? (estimatedParticipants ?? 0)
+    : totalParticipants;
 
   const calculateGoalParticipants = () => {
     if (!participationGoal || participants === 0) return 0;
@@ -73,26 +73,22 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
     goalParticipants - campaignRespondedCount,
   );
 
+  const cardSx = {
+    px: 6,
+    py: 3,
+    minHeight: 48,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center',
+  };
+
   return (
     <SFlex direction="column" gap={4}>
-      <SFlex gap={3} flexWrap="wrap">
-        <SPaper
-          className="polished-form-panel"
-          sx={{
-            borderRadius: 2,
-            minWidth: 200,
-            textAlign: 'center',
-            overflow: 'hidden',
-          }}
-        >
-          <SFlex
-            direction="row"
-            gap={4}
-            px={2}
-            align="center"
-            sx={{ p: 3, px: 5 }}
-          >
-            <InsertChartIcon sx={{ fontSize: 32, color: 'primary.main' }} />
+      <SFlex gap={3} flexWrap="wrap" align="center">
+        <SPaper className="polished-form-panel" sx={cardSx}>
+          <SFlex direction="row" gap={4} px={2} align="center">
+            <InsertChartIcon sx={{ fontSize: 26, color: 'primary.main' }} />
             <SFlex direction="row" gap={2} align="center">
               <SText
                 sx={{ fontSize: 18, fontWeight: 500, color: 'text.primary' }}
@@ -106,111 +102,91 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
           </SFlex>
         </SPaper>
 
-        <SPaper
-          className="polished-form-panel"
-          sx={{
-            p: 3,
-            borderRadius: 2,
-            minWidth: 200,
-            textAlign: 'center',
-          }}
-        >
+        <SPaper className="polished-form-panel" sx={cardSx}>
           <SFlex direction="row" gap={4} px={2} align="center">
-            <GroupIcon sx={{ fontSize: 32, color: '#1976d2' }} />
+            <GroupIcon sx={{ fontSize: 26, color: '#1976d2' }} />
             <SFlex direction="row" gap={2} align="center">
               <SText
                 sx={{ fontSize: 18, fontWeight: 500, color: 'text.primary' }}
               >
-                {isSefaz ? 1780 : totalParticipants}
+                {isShareableLink && !estimatedParticipants ? '—' : participants}
               </SText>
               <SText sx={{ fontSize: 14, color: 'text.primary' }}>
-                Participantes
+                {isShareableLink ? 'Participantes previstos' : 'Participantes'}
               </SText>
             </SFlex>
           </SFlex>
         </SPaper>
 
-        {participationGoal && (
-          <SPaper
-            className="polished-form-panel"
-            sx={{
-              p: 3,
-              borderRadius: 2,
-              minWidth: 220,
-              textAlign: 'center',
-            }}
-          >
-            <SFlex
-              direction="row"
-              gap={3}
-              px={1}
-              align="center"
-              justify="center"
+        {!!participationGoal &&
+          (!isShareableLink || !!estimatedParticipants) && (
+            <Tooltip
+              arrow
+              describeChild
+              title={
+                <Box>
+                  <Box>
+                    {campaignRespondedCount}/{goalParticipants} {goalCountLabel}
+                  </Box>
+                  <Box>
+                    Faltam {remainingForGoal} para atingir {participationGoal}%
+                  </Box>
+                </Box>
+              }
             >
-              <Box
-                sx={{
-                  position: 'relative',
-                  display: 'inline-flex',
-                  flexShrink: 0,
-                }}
-              >
-                <CircularProgress
-                  variant="determinate"
-                  value={100}
-                  size={22}
-                  thickness={8}
-                  sx={{
-                    color: 'rgba(0, 0, 0, 0.1)',
-                    position: 'absolute',
-                  }}
-                />
-                <CircularProgress
-                  variant="determinate"
-                  value={progressPercentage}
-                  size={22}
-                  thickness={8}
-                  sx={{
-                    color: '#4caf50',
-                  }}
-                />
-              </Box>
-              <SText
-                sx={{
-                  fontSize: 18,
-                  fontWeight: 500,
-                  color: 'text.primary',
-                  textAlign: 'left',
-                }}
-              >
-                {Math.round(progressPercentage)}% da meta
-              </SText>
-            </SFlex>
-            <SFlex direction="column" gap={0.5} mt={1.5} align="center">
-              <SText
-                sx={{ fontSize: 12, color: 'text.secondary', lineHeight: 1.35 }}
-              >
-                {campaignRespondedCount}/{goalParticipants} {goalCountLabel}
-              </SText>
-              <SText
-                sx={{ fontSize: 12, color: 'text.secondary', lineHeight: 1.35 }}
-              >
-                faltam {remainingForGoal} para atingir {participationGoal}%
-              </SText>
-            </SFlex>
-          </SPaper>
-        )}
+              <SPaper className="polished-form-panel" sx={cardSx} tabIndex={0}>
+                <SFlex
+                  direction="row"
+                  gap={3}
+                  px={1}
+                  align="center"
+                  justify="center"
+                >
+                  <Box
+                    sx={{
+                      position: 'relative',
+                      display: 'inline-flex',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <CircularProgress
+                      variant="determinate"
+                      value={100}
+                      size={22}
+                      thickness={8}
+                      sx={{
+                        color: 'action.selected',
+                        position: 'absolute',
+                      }}
+                    />
+                    <CircularProgress
+                      variant="determinate"
+                      value={progressPercentage}
+                      size={22}
+                      thickness={8}
+                      sx={{
+                        color: '#4caf50',
+                      }}
+                    />
+                  </Box>
+                  <SText
+                    sx={{
+                      fontSize: 18,
+                      fontWeight: 500,
+                      color: 'text.primary',
+                      textAlign: 'left',
+                    }}
+                  >
+                    {Math.round(progressPercentage)}% da meta
+                  </SText>
+                </SFlex>
+              </SPaper>
+            </Tooltip>
+          )}
 
-        <SPaper
-          className="polished-form-panel"
-          sx={{
-            p: 3,
-            borderRadius: 2,
-            minWidth: 200,
-            textAlign: 'center',
-          }}
-        >
+        <SPaper className="polished-form-panel" sx={cardSx}>
           <SFlex direction="row" gap={4} px={2} align="center">
-            <AccessTimeIcon sx={{ fontSize: 32, color: 'tag.edit' }} />
+            <AccessTimeIcon sx={{ fontSize: 26, color: 'tag.edit' }} />
             <SFlex direction="row" gap={2} align="center">
               <SText
                 sx={{ fontSize: 18, fontWeight: 500, color: 'text.primary' }}

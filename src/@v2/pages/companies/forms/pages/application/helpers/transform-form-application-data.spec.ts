@@ -33,6 +33,7 @@ const data = {
   anonymous: true,
   shareableLink: { value: 'true', label: 'Link' },
   participationGoal: 80,
+  estimatedParticipants: 1780,
   form: { id: 'form-1', name: 'Modelo' },
   workspaceIds: [{ id: 'w1' }],
   sections: [
@@ -80,6 +81,7 @@ run('started application omits identifier, formId and participant ids', () => {
   assert.equal('hierarchyIds' in payload, false);
   assert.equal(payload.name, 'Aplicação');
   assert.equal(payload.participationGoal, 80);
+  assert.equal(payload.estimatedParticipants, 1780);
 });
 
 run('inactive with startedAt is not structure-locked', () => {

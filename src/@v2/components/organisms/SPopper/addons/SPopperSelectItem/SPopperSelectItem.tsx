@@ -42,11 +42,15 @@ export const SPopperSelectItem = React.memo<ISPopperSelectItemProps>(
           mb: 1,
           userSelect: 'none',
           minHeight: 35,
+          color: 'text.primary',
           '&:hover': {
-            backgroundColor: 'grey.200',
+            backgroundColor: 'action.hover',
+          },
+          '&.Mui-focusVisible': {
+            backgroundColor: 'action.hover',
           },
           '&:active': {
-            backgroundColor: 'grey.300',
+            backgroundColor: 'action.selected',
           },
           ...(disabled && {
             pointerEvents: 'none',

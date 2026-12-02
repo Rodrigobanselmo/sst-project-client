@@ -74,6 +74,7 @@ export function buildEditFormApplicationMutationPayload(params: {
     shareableLink: params.data.shareableLink.value === 'true',
     anonymous: params.data.anonymous,
     participationGoal: params.data.participationGoal,
+    estimatedParticipants: params.data.estimatedParticipants,
     bannerIntroText: params.data.bannerIntroText?.trim() || '',
     bannerWhyText: params.data.bannerWhyText?.trim() || '',
     bannerContactText: params.data.bannerContactText?.trim() || '',

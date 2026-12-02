@@ -7,6 +7,7 @@ import {
   FormLabel,
   FormHelperText,
   Box,
+  Typography,
 } from '@mui/material';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 
@@ -19,6 +20,7 @@ export function SRadio<T>({
   value,
   onChange,
   getOptionLabel,
+  getOptionDescription,
   getOptionValue,
   error,
   errorMessage,
@@ -64,7 +66,32 @@ export function SRadio<T>({
                   }}
                 />
               }
-              label={getOptionLabel(option)}
+              label={
+                getOptionDescription ? (
+                  <>
+                    <Typography
+                      component="span"
+                      display="block"
+                      fontSize={14}
+                      fontWeight={700}
+                      color={props.disabled ? 'text.disabled' : 'text.primary'}
+                    >
+                      {getOptionLabel(option)}
+                    </Typography>
+                    <Typography
+                      component="span"
+                      display="block"
+                      fontSize={13}
+                      color="text.secondary"
+                      sx={{ mt: 1, mb: 3 }}
+                    >
+                      {getOptionDescription(option)}
+                    </Typography>
+                  </>
+                ) : (
+                  getOptionLabel(option)
+                )
+              }
               sx={{
                 '& .MuiFormControlLabel-label': {
                   fontSize: 14,

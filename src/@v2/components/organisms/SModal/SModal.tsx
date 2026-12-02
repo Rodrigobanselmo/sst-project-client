@@ -22,7 +22,8 @@ export const SModal = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              ...(key === ModalKeyEnum.EMPLOYEE_EDIT && {
+              ...((key === ModalKeyEnum.EMPLOYEE_EDIT ||
+                key === ModalKeyEnum.FORM_APPLICATION_DELETE_CONFIRM) && {
                 '& > div:not(.MuiBackdrop-root)': {
                   borderRadius: '24px',
                   '&:focus': { outline: 'none' },

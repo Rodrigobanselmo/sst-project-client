@@ -54,7 +54,14 @@ export const FormApplicationDeleteConfirmModal = ({
         color: 'text.primary',
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: '12px',
+        borderRadius: '24px',
+        backgroundImage: 'none',
+        '& .MuiButton-root': {
+          borderRadius: '999px',
+          minWidth: '96px',
+          minHeight: '36px',
+          px: 6,
+        },
       }}
     >
       <SModalHeader

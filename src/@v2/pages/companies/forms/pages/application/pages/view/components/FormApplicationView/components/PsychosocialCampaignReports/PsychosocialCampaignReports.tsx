@@ -1,7 +1,8 @@
+import { createTheme, ThemeProvider, useTheme } from '@mui/material/styles';
 import { SectorGroupingPlanner } from './SectorGroupingPlanner';
 import { useSystemRiskMatrixPresentation } from '@v2/services/security/risk-matrix/hooks/useSystemRiskMatrixPresentation';
 import { resolveSystemOccupationalChipColors } from '@v2/services/security/risk-matrix/presentation/system-risk-matrix-presentation.util';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Alert,
   Box,
@@ -296,7 +297,7 @@ function Section({
       }}
     >
       <ReportDisclosure
-        presentation={true}
+        presentation={presentation}
         title={`${index + 1}. ${HEADINGS[index]}`}
         heading="h2"
       >
@@ -316,6 +317,21 @@ export function PsychosocialCampaignReports({
   const [dimensionScales, setDimensionScales] = useState<string[]>(['all']);
   const [unit, setUnit] = useState<string | undefined>();
   const [presentation, setPresentation] = useState(true);
+  const theme = useTheme();
+  const documentTheme = useMemo(
+    () =>
+      presentation
+        ? theme
+        : createTheme(theme, {
+            palette: {
+              mode: 'light',
+              background: { paper: '#ffffff', default: '#ffffff' },
+              text: { primary: '#17212f', secondary: '#526174' },
+              divider: '#cbd5e1',
+            },
+          }),
+    [presentation, theme],
+  );
   const [documentType, setDocumentType] = useState('psychosocial');
   const [version, setVersion] = useState('current');
   const [archived, setArchived] = useState<PsychReport | null>(null);
@@ -749,948 +765,1023 @@ export function PsychosocialCampaignReports({
           Atualizando o recorte… A exportação será liberada ao concluir.
         </Alert>
       )}
-      <Box
-        component="article"
-        ref={report}
-        aria-label={
-          documentType === 'psychosocial'
-            ? 'Relatório técnico psicossocial'
-            : 'Evolução entre campanhas'
-        }
-        sx={{
-          position: 'relative',
-          minWidth: 0,
-          fontSize: presentation ? '1.05rem' : '1rem',
-          '& table': { fontSize: '0.92em' },
-        }}
-      >
+      <ThemeProvider theme={documentTheme}>
         <Box
-          component="header"
+          component="article"
+          data-report-layout={presentation ? 'presentation' : 'technical-a4'}
+          ref={report}
+          aria-label={
+            documentType === 'psychosocial'
+              ? 'Relatório técnico psicossocial'
+              : 'Evolução entre campanhas'
+          }
           sx={{
-            bgcolor: 'background.paper',
-            p: { xs: '28px', md: '56px' },
-            borderRadius: '24px',
-            borderBottom: '3px solid',
-            borderColor: 'primary.main',
+            position: 'relative',
+            minWidth: 0,
+            fontSize: presentation ? '1.05rem' : '1rem',
+            '& table': { fontSize: '0.92em' },
+            ...(!presentation
+              ? {
+                  boxSizing: 'border-box',
+                  width: '210mm',
+                  maxWidth: '100%',
+                  minHeight: '297mm',
+                  mx: 'auto',
+                  p: { xs: '20px', sm: '18mm 16mm' },
+                  bgcolor: '#fff',
+                  color: '#17212f',
+                  fontFamily: 'Arial, sans-serif',
+                  fontSize: '10pt',
+                  boxShadow: '0 4px 24px rgba(0,0,0,0.22)',
+                  border: '1px solid #dce2ea',
+                  '& > header': {
+                    backgroundColor: 'transparent',
+                    borderRadius: 0,
+                    p: 0,
+                    pb: '10mm',
+                    mb: '8mm',
+                    borderColor: '#cbd5e1',
+                  },
+                  '& [data-report-controls]': { display: 'none' },
+                  '& .MuiTypography-root': { fontFamily: 'Arial, sans-serif' },
+                  overflowWrap: 'anywhere',
+                  '& > header h1': { fontSize: '24pt', lineHeight: 1.2 },
+                  '& section': {
+                    backgroundColor: 'transparent',
+                    borderRadius: 0,
+                    p: 0,
+                    my: '8mm',
+                  },
+                  '&& h2': { fontSize: '16pt', lineHeight: 1.3 },
+                  '&& h3': { fontSize: '13pt', lineHeight: 1.3 },
+                  '&& p': { fontSize: '10pt', lineHeight: 1.5 },
+                  '&&&& [data-report-table-preview] [data-table-viewport] tbody tr':
+                    {
+                      display: 'table-row !important',
+                      opacity: '1 !important',
+                    },
+                  '&&&& [data-table-expand]': { display: 'none !important' },
+                  '& [data-report-table-preview] summary': {
+                    listStyle: 'none',
+                    pointerEvents: 'none',
+                    cursor: 'default',
+                    '&::-webkit-details-marker': { display: 'none' },
+                  },
+                  '@media print': {
+                    width: 'auto',
+                    maxWidth: 'none',
+                    minHeight: 0,
+                    p: 0,
+                    m: 0,
+                    border: 0,
+                    boxShadow: 'none',
+                  },
+                }
+              : {}),
           }}
         >
-          <Typography color="text.primary" variant="overline">
-            SIMPLESST · RELATÓRIO TÉCNICO PSICOSSOCIAL
-          </Typography>
-          <Typography
-            color="text.primary"
-            component="h1"
+          <Box
+            component="header"
             sx={{
-              fontSize: { xs: '2rem', md: '3.1rem' },
-              my: '24px',
-              fontWeight: 700,
+              bgcolor: 'background.paper',
+              p: { xs: '28px', md: '56px' },
+              borderRadius: '24px',
+              borderBottom: '3px solid',
+              borderColor: 'primary.main',
             }}
           >
-            {documentType === 'psychosocial'
-              ? 'Relatório da campanha'
-              : 'Evolução entre campanhas'}
-          </Typography>
-          <Typography color="text.primary" variant="h5">
-            {s.unit.name}
-          </Typography>
-          {paragraph(s.title)}
-          {paragraph(
-            `Período de coleta: ${date(s.startedAt)} a ${date(s.endedAt)} · ${s.cycleNumber ? `Ciclo ${s.cycleNumber}` : 'Campanha inicial · série registrada ao criar o próximo ciclo'}`,
-          )}
-          <Typography color="text.secondary">
-            {version === 'current'
-              ? 'Prévia dos dados atuais'
-              : 'Versão preservada'}{' '}
-            · Base consultada em {new Date(s.asOf).toLocaleString('pt-BR')} ·
-            Resultados objetivos, sem geração por IA.
-          </Typography>
-        </Box>
-        {s.warnings.map((w) => (
-          <Alert key={w} severity="warning" sx={{ my: '20px' }}>
-            {w}
-          </Alert>
-        ))}
-        {documentType !== 'psychosocial' ? (
-          <Box
-            component="section"
-            id="campaign-report-psychosocial-evolution-0"
-            sx={{ p: '32px' }}
-          >
-            <h2>Evolução entre campanhas</h2>
-            {!comparison.available ? (
-              paragraph(comparison.reason ?? 'Sem base anterior compatível.')
-            ) : (
-              <>
-                <h3>{comparison.beforeTitle}</h3>
-                {paragraph(
-                  'Diferenças em pontos na escala de 0 a 100. O sinal da diferença exige interpretação conforme o sentido de cada item; não representa diagnóstico ou causalidade.',
-                )}
-                <Table
-                  headers={[
-                    'Escala / dimensão',
-                    'Anterior',
-                    'Atual',
-                    'Diferença (pontos)',
-                  ]}
-                  rows={[
-                    ...(comparison.scales ?? []),
-                    ...(comparison.dimensions ?? []),
-                  ].map((r) => [
-                    r.name,
-                    number(r.before),
-                    number(r.after),
-                    number(r.delta),
-                  ])}
-                />
-                <h3>Riscos ocupacionais por setor e fator</h3>
-                <Table
-                  headers={[
-                    'Setor',
-                    'Fator',
-                    'Classificação anterior',
-                    'Classificação atual',
-                    'Probabilidade anterior / atual',
-                    'Leitura',
-                  ]}
-                  rows={(comparison.risks ?? []).map((r) => [
-                    r.entity,
-                    r.name,
-                    r.before == null ? 'Não disponível' : riskLabels[r.before],
-                    r.after == null ? 'Não disponível' : riskLabels[r.after],
-                    `${number(r.beforeProbability)} / ${number(r.afterProbability)}`,
-                    r.severityChanged
-                      ? 'Severidade alterada — revisar a comparabilidade'
-                      : r.status,
-                  ])}
-                />
-                {paragraph(
-                  `Adesão anterior: ${number(comparison.adherence?.before, '%')}; atual: ${number(comparison.adherence?.after, '%')}.`,
-                )}
-              </>
-            )}
+            <Typography color="text.primary" variant="overline">
+              SIMPLESST · RELATÓRIO TÉCNICO PSICOSSOCIAL
+            </Typography>
+            <Typography
+              color="text.primary"
+              component="h1"
+              sx={{
+                fontSize: { xs: '2rem', md: '3.1rem' },
+                my: '24px',
+                fontWeight: 700,
+              }}
+            >
+              {documentType === 'psychosocial'
+                ? 'Relatório da campanha'
+                : 'Evolução entre campanhas'}
+            </Typography>
+            <Typography color="text.primary" variant="h5">
+              {s.unit.name}
+            </Typography>
+            {paragraph(s.title)}
             {paragraph(
-              'A comparação utiliza versões preservadas de ciclos da mesma série, do mesmo estabelecimento e com estrutura e método compatíveis. Mudanças de quadro, composição e participação precisam acompanhar a leitura das diferenças.',
+              `Período de coleta: ${date(s.startedAt)} a ${date(s.endedAt)} · ${s.cycleNumber ? `Ciclo ${s.cycleNumber}` : 'Campanha inicial · série registrada ao criar o próximo ciclo'}`,
             )}
+            <Typography color="text.secondary">
+              {version === 'current'
+                ? 'Prévia dos dados atuais'
+                : 'Versão preservada'}{' '}
+              · Base consultada em {new Date(s.asOf).toLocaleString('pt-BR')} ·
+              Resultados objetivos, sem geração por IA.
+            </Typography>
           </Box>
-        ) : (
-          <>
-            <Section
-              documentType={documentType}
-              presentation={presentation}
-              index={0}
+          {s.warnings.map((w) => (
+            <Alert key={w} severity="warning" sx={{ my: '20px' }}>
+              {w}
+            </Alert>
+          ))}
+          {documentType !== 'psychosocial' ? (
+            <Box
+              component="section"
+              id="campaign-report-psychosocial-evolution-0"
+              sx={{ p: '32px' }}
             >
-              {paragraph(
-                `Instrumento aplicado: ${s.formName}. Este documento reúne aplicação, participação, resultados do questionário e classificação dos fatores de risco no recorte “${s.unit.name}”.`,
-              )}
-              <Table
-                headers={['Informação', 'Registro']}
-                rows={[
-                  ['Situação da campanha', 'Concluída'],
-                  ['Estabelecimento', s.unit.name],
-                  ['Público elegível', number(s.performance.total)],
-                  ['Pessoas que responderam', number(s.performance.responded)],
-                  [
-                    'Submissões com respostas no recorte',
-                    number(s.submissions),
-                  ],
-                  [
-                    'Perguntas objetivas',
-                    number(
-                      s.groups.reduce((n, g) => n + g.questions.length, 0),
-                    ),
-                  ],
-                  [
-                    'Escalas / dimensões',
-                    `${s.scales.length} / ${s.dimensions.length}`,
-                  ],
-                  ['Meta de adesão', number(s.participationGoal, '%')],
-                ]}
-              />
-              {paragraph(
-                'O consolidado conta pessoas distintas. Resultados por estabelecimento usam a estrutura organizacional vinculada às respostas; eles não devem ser somados indiscriminadamente quando houver vínculos sobrepostos. Nenhuma identificação pessoal integra este relatório.',
-              )}
-            </Section>
-            <Section
-              documentType={documentType}
-              presentation={presentation}
-              index={1}
-            >
-              <ReportDisclosure
-                presentation={true}
-                title="2.1 Participação no recorte"
-                heading="h3"
-              >
-                <Bars
-                  rows={[
-                    { name: 'Responderam', value: s.performance.responded },
-                    { name: 'Não responderam', value: s.performance.pending },
-                  ]}
-                  percent={false}
-                />
-                {paragraph(
-                  `Adesão: ${number(s.performance.adherence, '%')}. Denominador: ${number(s.performance.total)} pessoas elegíveis; numerador: ${number(s.performance.responded)} pessoas com resposta válida no escopo operacional da campanha.`,
-                )}
-              </ReportDisclosure>
-              <ReportDisclosure
-                presentation={true}
-                title="2.2 Evolução da adesão"
-                heading="h3"
-              >
-                <AdherenceChart
-                  series={s.evolution}
-                  total={s.performance.total}
-                />
-                <Table
-                  title="Evolução diária das respostas e da adesão"
-                  headers={[
-                    'Data',
-                    'Novas respostas',
-                    'Respostas acumuladas',
-                    'Adesão acumulada',
-                  ]}
-                  rows={s.evolution.map((p, i) => [
-                    date(p.date + 'T12:00:00'),
-                    number(p.newResponses),
-                    number(cumulative[i].value),
-                    number(
-                      s.performance.total
-                        ? (cumulative[i].value / s.performance.total) * 100
-                        : null,
-                      '%',
-                    ),
-                  ])}
-                />
-              </ReportDisclosure>
-              <ReportDisclosure
-                presentation={true}
-                title="2.3 Desempenho por setor"
-                heading="h3"
-              >
-                <Table
-                  headers={[
-                    'Setor',
-                    'Elegíveis',
-                    'Responderam',
-                    'Não responderam',
-                    'Adesão',
-                  ]}
-                  rows={s.sectors.map((r) => [
-                    r.name,
-                    number(r.total),
-                    number(r.responded),
-                    number(r.pending),
-                    number(r.adherence, '%'),
-                  ])}
-                />
-              </ReportDisclosure>
-              <ReportDisclosure
-                presentation={true}
-                title="2.4 Desempenho nas demais hierarquias"
-                heading="h3"
-              >
-                <Table
-                  headers={[
-                    'Nível',
-                    'Unidade organizacional',
-                    'Elegíveis',
-                    'Responderam',
-                    'Não responderam',
-                    'Adesão',
-                  ]}
-                  rows={(s.organizationalPerformance ?? []).map((r) => [
-                    (
-                      {
-                        DIRECTORY: 'Diretoria',
-                        MANAGEMENT: 'Gerência',
-                        SUB_SECTOR: 'Subsetor',
-                      } as Record<string, string>
-                    )[r.type] ?? r.type,
-                    r.name,
-                    number(r.total),
-                    number(r.responded),
-                    number(r.pending),
-                    number(r.adherence, '%'),
-                  ])}
-                />
-              </ReportDisclosure>
-              <ReportDisclosure
-                presentation={true}
-                title="2.5 Perfil agregado dos respondentes"
-                heading="h3"
-              >
-                {paragraph(
-                  'Distribuições de idade e sexo, quando cadastradas, sem identificação individual. Campos pessoais, texto livre e combinações de atributos não são exibidos. Células pequenas são protegidas.',
-                )}
-                {(s.profile ?? []).map((p) => (
-                  <Box key={p.id} sx={{ my: '24px' }}>
-                    <h3>{p.text}</h3>
-                    {p.distributionProtected ? (
-                      <Typography color="text.primary">
-                        Distribuição protegida.
-                      </Typography>
-                    ) : (
-                      <Bars
-                        rows={p.options.map((o) => ({
-                          name: o.text,
-                          value: o.percentage,
-                          detail: `${number(o.count)} respostas`,
-                        }))}
-                      />
-                    )}
-                  </Box>
-                ))}
-              </ReportDisclosure>
-              {paragraph(
-                'A ausência de resposta não permite inferir a percepção ou a condição de saúde de quem não participou. Diferenças de adesão entre setores devem orientar a leitura da representatividade.',
-              )}
-            </Section>
-            <Section
-              documentType={documentType}
-              presentation={presentation}
-              index={2}
-            >
-              {paragraph(
-                'O COPSOQ organiza perguntas sobre o ambiente psicossocial de trabalho em construtos. No cadastro desta aplicação, “escala” identifica o bloco temático mais amplo e “dimensão” identifica o aspecto específico dentro dele. Essa nomenclatura descreve a organização adotada no sistema; versões do instrumento podem usar escalas e dimensões de outra forma.',
-              )}
-              <Table
-                headers={['Camada', 'O que informa', 'Como utilizar']}
-                rows={[
-                  [
-                    'Pergunta',
-                    'Frequência ou intensidade declarada em cada item',
-                    'Ler a distribuição completa das alternativas',
-                  ],
-                  [
-                    'Dimensão',
-                    'Síntese das perguntas de um aspecto específico',
-                    'Localizar os aspectos que merecem investigação',
-                  ],
-                  [
-                    'Escala',
-                    'Síntese do bloco temático configurado',
-                    'Orientar a leitura executiva sem substituir as dimensões',
-                  ],
-                  [
-                    'Fator de risco',
-                    'Vínculo entre perguntas e fatores cadastrados',
-                    'Examinar a exposição por setor e sua classificação ocupacional',
-                  ],
-                ]}
-              />
-              {paragraph(
-                'Os indicadores reproduzem a pontuação cadastrada nas alternativas, incluindo os itens com codificação invertida. A pontuação de 0 a 100 não é percentual de pessoas doentes, probabilidade clínica ou nível de risco ocupacional. A interpretação deve acompanhar o conteúdo e o sentido dos itens.',
-              )}
-              <Typography color="text.primary" component="p">
-                Referência conceitual:{' '}
-                <a
-                  href="https://www.copsoq-network.org/licence-guidelines-and-questionnaire"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Diretrizes e questionário da rede internacional COPSOQ
-                </a>
-                . A composição efetiva abaixo é a versão aplicada nesta
-                campanha.
-              </Typography>
-            </Section>
-            <Section
-              documentType={documentType}
-              presentation={presentation}
-              index={3}
-            >
-              {paragraph(
-                'Visão sintética por bloco temático, calculada sobre as seleções pontuáveis de suas perguntas. A média agregada pondera a quantidade de seleções válidas; não é uma média de médias das dimensões.',
-              )}
-              <Radar rows={s.scales} />
-              <Bars
-                rows={s.scales.map((r) => ({ name: r.name, value: r.score }))}
-              />
-              <IndicatorTable rows={s.scales} />
-            </Section>
-            <Section
-              documentType={documentType}
-              presentation={presentation}
-              index={4}
-            >
-              {paragraph(
-                'As dimensões detalham os blocos e permitem distinguir aspectos que poderiam ficar ocultos na síntese da escala. Bases pequenas ou sem seleções válidas são protegidas, sem substituição por zero.',
-              )}
-              <h3>Radar das dimensões</h3>
-              <Box
-                data-report-controls
-                sx={{ my: 8, '@media print': { display: 'none' } }}
-              >
-                <TextField
-                  select
-                  label="Escalas das dimensões"
-                  size="small"
-                  value={dimensionScales}
-                  sx={{ width: '100%', maxWidth: 480 }}
-                  SelectProps={{
-                    multiple: true,
-                    renderValue: () =>
-                      allDimensionScales
-                        ? 'Exibir todas as dimensões'
-                        : selectedDimensionScales
-                            .map((scale) =>
-                              scale.name.replace(/^Escala — /, ''),
-                            )
-                            .join(', '),
-                    MenuProps: {
-                      PaperProps: {
-                        sx: {
-                          bgcolor: 'background.paper',
-                          color: 'text.primary',
-                          '& .MuiMenuItem-root, & .MuiListItemText-primary': {
-                            color: 'text.primary',
-                          },
-                          '& .MuiMenuItem-root.Mui-selected': {
-                            bgcolor: 'action.selected',
-                          },
-                          '& .MuiCheckbox-root': {
-                            color: 'text.secondary',
-                            '&.Mui-checked': { color: 'primary.main' },
-                          },
-                        },
-                      },
-                    },
-                  }}
-                  onChange={(event) => {
-                    const value = event.target.value as unknown as
-                      | string
-                      | string[];
-                    const next =
-                      typeof value === 'string' ? value.split(',') : value;
-                    setDimensionScales(
-                      next.includes('all') && !allDimensionScales
-                        ? ['all']
-                        : next.filter((id) => id !== 'all'),
-                    );
-                  }}
-                >
-                  <MenuItem value="all">
-                    <Checkbox checked={allDimensionScales} />
-                    <ListItemText primary="Exibir todas as dimensões" />
-                  </MenuItem>
-                  {s.scales.map((scale) => (
-                    <MenuItem key={scale.id} value={scale.id}>
-                      <Checkbox
-                        checked={
-                          !allDimensionScales &&
-                          dimensionScales.includes(scale.id)
-                        }
-                      />
-                      <ListItemText
-                        primary={scale.name.replace(/^Escala — /, '')}
-                      />
-                    </MenuItem>
-                  ))}
-                </TextField>
-              </Box>
-              {!allDimensionScales && (
-                <Typography color="text.primary" sx={{ mb: 6 }}>
-                  Escalas exibidas:{' '}
-                  {selectedDimensionScales
-                    .map((scale) => scale.name.replace(/^Escala — /, ''))
-                    .join(', ') || 'Nenhuma escala selecionada'}
-                  . A exportação acompanha esta seleção.
-                </Typography>
-              )}
-              <Radar
-                rows={visibleDimensions}
-                axisNumbers={visibleDimensions.map(
-                  (dimension) => dimensionNumbers.get(dimension.id)!,
-                )}
-                series={
-                  selectedDimensionScales.length > 1 && !allDimensionScales
-                    ? selectedDimensionScales.map((scale) => ({
-                        name: scale.name,
-                        rows: visibleDimensions.filter(
-                          (dimension) => dimension.scaleId === scale.id,
-                        ),
-                      }))
-                    : undefined
-                }
-                title="Radar das dimensões, pontuação de 0 a 100"
-                numberedAxes
-              />
-              <Bars
-                rows={visibleDimensions.map((r) => ({
-                  name: `${dimensionNumbers.get(r.id)}. ${r.name}`,
-                  value: r.score,
-                }))}
-              />
-              <IndicatorTable rows={visibleDimensions} />
-              <ReportDisclosure
-                presentation={true}
-                title="5.1 Dimensões por setor"
-                heading="h3"
-              >
-                {s.sectors.map((sector, i) => (
-                  <ReportDisclosure
-                    key={sector.id}
-                    presentation={presentation}
-                    title={`5.1.${i + 1} ${sector.name}`}
-                    heading="h3"
-                  >
-                    <Table
-                      headers={['Dimensão', 'Pontuação (0–100)', 'Base válida']}
-                      rows={sector.dimensionScores
-                        .filter((d) =>
-                          visibleDimensions.some(
-                            (dimension) => dimension.key === d.key,
-                          ),
-                        )
-                        .map((d) => [
-                          d.name,
-                          d.protected ? 'Dados protegidos' : number(d.score),
-                          number(d.respondents),
-                        ])}
-                    />
-                  </ReportDisclosure>
-                ))}
-              </ReportDisclosure>
-            </Section>
-            <Section
-              documentType={documentType}
-              presentation={presentation}
-              index={5}
-            >
-              {paragraph(
-                'Frequência e percentual das alternativas em cada pergunta. O denominador é o número de submissões que responderam ao item. Alternativas sem valor pontuável aparecem na distribuição, mas não entram no indicador. Distribuições com células pequenas são protegidas integralmente para impedir a dedução por diferença.',
-              )}
-              {s.groups.map((group, i) => (
-                <Box key={group.id} className="campaign-report-theme">
-                  <ReportDisclosure
-                    presentation={true}
-                    title={`6.${i + 1} ${group.name}`}
-                    heading="h3"
-                  >
-                    {group.questions.map((q, j) => (
-                      <Box
-                        key={q.id}
-                        className="campaign-report-question"
-                        sx={{
-                          my: '32px',
-                          p: { xs: '12px', md: '24px' },
-                          border: '1px solid',
-                          borderColor: 'divider',
-                          borderRadius: '16px',
-                        }}
-                      >
-                        <ReportDisclosure
-                          presentation={true}
-                          title={`6.${i + 1}.${j + 1} ${q.text}`}
-                          heading="h3"
-                        >
-                          {paragraph(
-                            `Pontuação: ${number(q.score)} / 100 · ${number(q.respondents)} respondentes com seleção pontuável.`,
-                          )}
-                          {q.distributionProtected ? (
-                            <Typography color="text.secondary">
-                              Distribuição protegida por base insuficiente ou
-                              célula com menos de três respostas.
-                            </Typography>
-                          ) : (
-                            <>
-                              <Bars
-                                rows={q.options.map((o) => ({
-                                  name: o.text,
-                                  value: o.percentage,
-                                  detail: `${number(o.count)} seleções`,
-                                }))}
-                              />
-                              <Table
-                                headers={[
-                                  'Alternativa',
-                                  'Valor cadastrado',
-                                  'Seleções',
-                                  '% das respostas',
-                                ]}
-                                rows={q.options.map((o) => [
-                                  o.text,
-                                  o.value ?? 'Não pontuável',
-                                  number(o.count),
-                                  number(o.percentage, '%'),
-                                ])}
-                              />
-                            </>
-                          )}
-                        </ReportDisclosure>
-                      </Box>
-                    ))}
-                  </ReportDisclosure>
-                </Box>
-              ))}
-            </Section>
-            <Section
-              documentType={documentType}
-              presentation={presentation}
-              index={6}
-            >
-              {paragraph(
-                'A leitura passa dos construtos do questionário para os fatores associados no cadastro do sistema. A probabilidade por fator e setor vem do motor de análise existente; a classificação ocupacional combina probabilidade e severidade pela matriz qualitativa do sistema. Esse resultado demanda validação técnica do contexto de trabalho e das medidas existentes.',
-              )}
-              <ReportDisclosure
-                presentation={true}
-                title="7.1 Como as perguntas chegam aos fatores de risco"
-                heading="h3"
-              >
-                <Table
-                  headers={[
-                    'Fator psicossocial',
-                    'Dimensões relacionadas',
-                    'Perguntas vinculadas',
-                  ]}
-                  rows={(s.factorLinks ?? []).map((f) => [
-                    f.name,
-                    f.dimensions.join('; '),
-                    f.questions.join(' · '),
-                  ])}
-                />
-                <Typography color="text.primary">
-                  Consulta da matriz qualitativa: linhas = probabilidade;
-                  colunas = severidade. A classe resulta da célula da matriz,
-                  não da multiplicação aritmética de P por S.
-                </Typography>
-                <Table
-                  headers={['P / S', '1', '2', '3', '4', '5']}
-                  rows={(s.matrix ?? []).map((r) => [
-                    String(r.probability),
-                    ...r.cells.map((c) => (
-                      <Box
-                        component="span"
-                        sx={{
-                          display: 'inline-block',
-                          borderLeft: '5px solid',
-                          borderColor: riskColors[c.level],
-                          pl: '8px',
-                        }}
-                      >
-                        {riskLabels[c.level]}
-                      </Box>
-                    )),
-                  ])}
-                />
-              </ReportDisclosure>
-              <ReportDisclosure
-                presentation={true}
-                title="7.2 Distribuição da classificação ocupacional"
-                heading="h3"
-              >
-                <Bars
-                  percent={false}
-                  rows={riskLabels.slice(1).map((name, i) => ({
-                    name,
-                    value: classified.filter((f) => f.level === i + 1).length,
-                    color: riskColors[i + 1],
-                  }))}
-                />
-                {paragraph(
-                  `Unidade de contagem: par setor × fator, e não pessoa. ${number(classified.length)} pares classificados; ${number(factors.filter((f) => f.protected).length)} pares com resultados protegidos.`,
-                )}
-              </ReportDisclosure>
-              <ReportDisclosure
-                presentation={true}
-                title="7.3 Avaliação dos setores com diagnóstico disponível"
-                heading="h3"
-              >
-                {availableSectors.map(({ id, title }, i) => (
-                  <ReportDisclosure
-                    key={id}
-                    presentation={presentation}
-                    title={`7.3.${i + 1} ${title}`}
-                    heading="h3"
-                  >
-                    <SectorRiskDistribution
-                      factors={factors.filter(
-                        (factor) => factor.entityId === id,
-                      )}
-                    />
-                    <Table
-                      headers={[
-                        'Fator psicossocial',
-                        'Probabilidade',
-                        'Severidade',
-                        'Risco ocupacional',
-                        'Inventário',
-                      ]}
-                      rows={factors
-                        .filter((f) => f.entityId === id)
-                        .map((f) => [
-                          f.name,
-                          f.protected ? 'Protegido' : number(f.probability),
-                          f.protected
-                            ? 'Protegido'
-                            : f.severity == null
-                              ? 'Não informada'
-                              : number(f.severity),
-                          f.protected
-                            ? 'Dados protegidos'
-                            : riskLabels[f.level ?? 0],
-                          f.inInventory
-                            ? 'Vinculado'
-                            : 'Sem vínculo identificado',
-                        ])}
-                    />
-                  </ReportDisclosure>
-                ))}
-              </ReportDisclosure>
-              <ReportDisclosure
-                presentation={true}
-                title="7.4 Setores com resultados protegidos ou sem base válida"
-                heading="h3"
-              >
-                <Box
-                  sx={{
-                    p: 8,
-                    my: 8,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: '16px',
-                    color: 'text.primary',
-                  }}
-                >
-                  <Typography
-                    component="h4"
-                    fontWeight={700}
-                    color="text.primary"
-                  >
-                    Cobertura do diagnóstico e decisões de agrupamento
-                  </Typography>
+              <h2>Evolução entre campanhas</h2>
+              {!comparison.available ? (
+                paragraph(comparison.reason ?? 'Sem base anterior compatível.')
+              ) : (
+                <>
+                  <h3>{comparison.beforeTitle}</h3>
                   {paragraph(
-                    `${number(unavailableSectors.length)} setores com resultados protegidos ou sem base válida. Com identidade protegida, são necessários pelo menos dois empregados no grupo e uma resposta válida para cálculo. Sem essa proteção, vale o mínimo de respondentes configurado pela empresa. Grupos com um único empregado permanecem protegidos.`,
+                    'Diferenças em pontos na escala de 0 a 100. O sinal da diferença exige interpretação conforme o sentido de cada item; não representa diagnóstico ou causalidade.',
                   )}
-                  {unavailableSectors.length ? (
-                    <>
-                      <Typography
-                        component="p"
-                        color="text.primary"
-                        sx={{ my: '16px', lineHeight: 1.75 }}
-                      >
-                        <Box
-                          component="strong"
-                          sx={{
-                            fontWeight: 800,
-                            color: (theme) =>
-                              theme.palette.mode === 'dark'
-                                ? theme.palette.primary.main
-                                : theme.palette.text.primary,
-                          }}
-                        >
-                          Setores a revisar:
-                        </Box>{' '}
-                        {unavailableSectors
-                          .map((sector) =>
-                            s.unit.key === 'all' && sector.establishment
-                              ? `${sector.name} (${sector.establishment})`
-                              : sector.name,
-                          )
-                          .join('; ')}
-                        .
-                      </Typography>
-                      {paragraph(
-                        'Estes setores não atenderam aos critérios de população, privacidade ou respostas válidas para diagnóstico individual. Avalie um agrupamento tecnicamente compatível para obter uma base coletiva suficiente. A ausência de diagnóstico não significa ausência de risco. Indicadores de saúde não são fatores de risco e não entram na classificação ocupacional.',
-                      )}
-                      {paragraph(
-                        'Para RH e SESMT: revisar primeiro o estabelecimento e o contexto de trabalho; avaliar agrupamentos apenas entre setores com atividades, exposições e organização do trabalho comparáveis. Nomes semelhantes são pistas para revisão, não evidência suficiente de equivalência. Confirmar a composição e a base válida no cadastro de agrupamentos e recalcular pelo motor de análise. Não somar médias nem respostas manualmente.',
-                      )}
-                      {paragraph(
-                        'O relatório não dispõe da composição detalhada dos agrupamentos nem da descrição das atividades para recomendar combinações específicas com segurança. Os agrupamentos já cadastrados aparecem no item 7.5; sua existência não comprova cobertura destes setores nem elegibilidade para o diagnóstico.',
-                      )}
-                    </>
-                  ) : (
-                    paragraph(
-                      'Nenhum setor deste recorte está abaixo do mínimo configurado de respondentes.',
-                    )
-                  )}
-                </Box>
-                {!!unavailableSectors.length && (
-                  <SectorGroupingPlanner
-                    key={`${s.applicationId}:${s.unit.key}`}
-                    sectors={unavailableSectors}
-                    existingGroupMemberIds={[...groupedMembers]}
-                    companyId={companyId}
-                    applicationId={applicationId}
-                    consolidated={s.unit.key === 'all'}
-                  />
-                )}
-                {!!unavailableSectors.length && (
                   <Table
-                    title="Setores que precisam de revisão para disponibilizar o diagnóstico"
                     headers={[
-                      'Estabelecimento',
-                      'Setor',
-                      'Respondentes',
-                      'Mínimo configurado',
-                      'Encaminhamento',
+                      'Escala / dimensão',
+                      'Anterior',
+                      'Atual',
+                      'Diferença (pontos)',
                     ]}
-                    rows={unavailableSectors.map((sector) => [
-                      sector.establishment,
-                      sector.name,
-                      number(sector.responded),
-                      number(sector.anonymityMinimum),
-                      'Avaliar agrupamento com contexto de trabalho e exposições comparáveis',
+                    rows={[
+                      ...(comparison.scales ?? []),
+                      ...(comparison.dimensions ?? []),
+                    ].map((r) => [
+                      r.name,
+                      number(r.before),
+                      number(r.after),
+                      number(r.delta),
                     ])}
                   />
-                )}
-              </ReportDisclosure>
-              <ReportDisclosure
-                presentation={true}
-                title="7.5 Agrupamentos organizacionais"
-                heading="h3"
-              >
-                {s.hierarchyGroups.length ? (
+                  <h3>Riscos ocupacionais por setor e fator</h3>
                   <Table
                     headers={[
-                      'Agrupamento',
-                      'Setores vinculados',
+                      'Setor',
+                      'Fator',
+                      'Classificação anterior',
+                      'Classificação atual',
+                      'Probabilidade anterior / atual',
+                      'Leitura',
+                    ]}
+                    rows={(comparison.risks ?? []).map((r) => [
+                      r.entity,
+                      r.name,
+                      r.before == null
+                        ? 'Não disponível'
+                        : riskLabels[r.before],
+                      r.after == null ? 'Não disponível' : riskLabels[r.after],
+                      `${number(r.beforeProbability)} / ${number(r.afterProbability)}`,
+                      r.severityChanged
+                        ? 'Severidade alterada — revisar a comparabilidade'
+                        : r.status,
+                    ])}
+                  />
+                  {paragraph(
+                    `Adesão anterior: ${number(comparison.adherence?.before, '%')}; atual: ${number(comparison.adherence?.after, '%')}.`,
+                  )}
+                </>
+              )}
+              {paragraph(
+                'A comparação utiliza versões preservadas de ciclos da mesma série, do mesmo estabelecimento e com estrutura e método compatíveis. Mudanças de quadro, composição e participação precisam acompanhar a leitura das diferenças.',
+              )}
+            </Box>
+          ) : (
+            <>
+              <Section
+                documentType={documentType}
+                presentation={presentation}
+                index={0}
+              >
+                {paragraph(
+                  `Instrumento aplicado: ${s.formName}. Este documento reúne aplicação, participação, resultados do questionário e classificação dos fatores de risco no recorte “${s.unit.name}”.`,
+                )}
+                <Table
+                  headers={['Informação', 'Registro']}
+                  rows={[
+                    ['Situação da campanha', 'Concluída'],
+                    ['Estabelecimento', s.unit.name],
+                    ['Público elegível', number(s.performance.total)],
+                    [
+                      'Pessoas que responderam',
+                      number(s.performance.responded),
+                    ],
+                    [
+                      'Submissões com respostas no recorte',
+                      number(s.submissions),
+                    ],
+                    [
+                      'Perguntas objetivas',
+                      number(
+                        s.groups.reduce((n, g) => n + g.questions.length, 0),
+                      ),
+                    ],
+                    [
+                      'Escalas / dimensões',
+                      `${s.scales.length} / ${s.dimensions.length}`,
+                    ],
+                    ['Meta de adesão', number(s.participationGoal, '%')],
+                  ]}
+                />
+                {paragraph(
+                  'O consolidado conta pessoas distintas. Resultados por estabelecimento usam a estrutura organizacional vinculada às respostas; eles não devem ser somados indiscriminadamente quando houver vínculos sobrepostos. Nenhuma identificação pessoal integra este relatório.',
+                )}
+              </Section>
+              <Section
+                documentType={documentType}
+                presentation={presentation}
+                index={1}
+              >
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="2.1 Participação no recorte"
+                  heading="h3"
+                >
+                  <Bars
+                    rows={[
+                      { name: 'Responderam', value: s.performance.responded },
+                      { name: 'Não responderam', value: s.performance.pending },
+                    ]}
+                    percent={false}
+                  />
+                  {paragraph(
+                    `Adesão: ${number(s.performance.adherence, '%')}. Denominador: ${number(s.performance.total)} pessoas elegíveis; numerador: ${number(s.performance.responded)} pessoas com resposta válida no escopo operacional da campanha.`,
+                  )}
+                </ReportDisclosure>
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="2.2 Evolução da adesão"
+                  heading="h3"
+                >
+                  <AdherenceChart
+                    series={s.evolution}
+                    total={s.performance.total}
+                  />
+                  <Table
+                    title="Evolução diária das respostas e da adesão"
+                    headers={[
+                      'Data',
+                      'Novas respostas',
+                      'Respostas acumuladas',
+                      'Adesão acumulada',
+                    ]}
+                    rows={s.evolution.map((p, i) => [
+                      date(p.date + 'T12:00:00'),
+                      number(p.newResponses),
+                      number(cumulative[i].value),
+                      number(
+                        s.performance.total
+                          ? (cumulative[i].value / s.performance.total) * 100
+                          : null,
+                        '%',
+                      ),
+                    ])}
+                  />
+                </ReportDisclosure>
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="2.3 Desempenho por setor"
+                  heading="h3"
+                >
+                  <Table
+                    headers={[
+                      'Setor',
                       'Elegíveis',
                       'Responderam',
+                      'Não responderam',
                       'Adesão',
                     ]}
-                    rows={s.hierarchyGroups.map((g) => [
-                      g.name,
-                      number(g.sectorCount),
-                      number(g.total),
-                      number(g.responded),
-                      number(g.adherence, '%'),
+                    rows={s.sectors.map((r) => [
+                      r.name,
+                      number(r.total),
+                      number(r.responded),
+                      number(r.pending),
+                      number(r.adherence, '%'),
                     ])}
                   />
-                ) : (
-                  paragraph(
-                    'Não há agrupamentos inteiramente contidos neste estabelecimento. A tabela mantém os resultados por setor para evitar misturar recortes ou contar novamente os mesmos fatores.',
-                  )
-                )}
-                {paragraph(
-                  'A classificação exibida é a do motor de fatores psicossociais da campanha. O vínculo com o inventário não equivale à aprovação deste relatório, nem comprova implantação de medidas ou encerramento de um plano de ação.',
-                )}
-              </ReportDisclosure>
-              <ReportDisclosure
-                presentation={true}
-                title="7.6 Fontes geradoras e medidas já validadas"
-                heading="h3"
-              >
-                {paragraph(
-                  'Itens já registrados e aceitos na análise dos setores ou agrupamentos inteiramente contidos no recorte, sem nova geração por IA. Os nomes dos revisores e seus comentários não integram o documento. A aceitação do item não comprova implantação da medida.',
-                )}
-                <Table
-                  headers={[
-                    'Setor',
-                    'Fator',
-                    'Tipo',
-                    'Item aceito',
-                    'Origem do registro',
-                  ]}
-                  rows={(s.registeredMeasures ?? [])
-                    .filter((r) => r.accepted)
-                    .map((r) => [
-                      r.sector,
-                      r.risk,
+                </ReportDisclosure>
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="2.4 Desempenho nas demais hierarquias"
+                  heading="h3"
+                >
+                  <Table
+                    headers={[
+                      'Nível',
+                      'Unidade organizacional',
+                      'Elegíveis',
+                      'Responderam',
+                      'Não responderam',
+                      'Adesão',
+                    ]}
+                    rows={(s.organizationalPerformance ?? []).map((r) => [
                       (
                         {
-                          fontesGeradoras: 'Fonte geradora',
-                          medidasEngenhariaRecomendadas: 'Medida de engenharia',
-                          medidasAdministrativasRecomendadas:
-                            'Medida administrativa',
+                          DIRECTORY: 'Diretoria',
+                          MANAGEMENT: 'Gerência',
+                          SUB_SECTOR: 'Subsetor',
                         } as Record<string, string>
                       )[r.type] ?? r.type,
                       r.name,
-                      r.origin,
+                      number(r.total),
+                      number(r.responded),
+                      number(r.pending),
+                      number(r.adherence, '%'),
                     ])}
+                  />
+                </ReportDisclosure>
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="2.5 Perfil agregado dos respondentes"
+                  heading="h3"
+                >
+                  {paragraph(
+                    'Distribuições de idade e sexo, quando cadastradas, sem identificação individual. Campos pessoais, texto livre e combinações de atributos não são exibidos. Células pequenas são protegidas.',
+                  )}
+                  {(s.profile ?? []).map((p) => (
+                    <Box key={p.id} sx={{ my: '24px' }}>
+                      <h3>{p.text}</h3>
+                      {p.distributionProtected ? (
+                        <Typography color="text.primary">
+                          Distribuição protegida.
+                        </Typography>
+                      ) : (
+                        <Bars
+                          rows={p.options.map((o) => ({
+                            name: o.text,
+                            value: o.percentage,
+                            detail: `${number(o.count)} respostas`,
+                          }))}
+                        />
+                      )}
+                    </Box>
+                  ))}
+                </ReportDisclosure>
+                {paragraph(
+                  'A ausência de resposta não permite inferir a percepção ou a condição de saúde de quem não participou. Diferenças de adesão entre setores devem orientar a leitura da representatividade.',
+                )}
+              </Section>
+              <Section
+                documentType={documentType}
+                presentation={presentation}
+                index={2}
+              >
+                {paragraph(
+                  'O COPSOQ organiza perguntas sobre o ambiente psicossocial de trabalho em construtos. No cadastro desta aplicação, “escala” identifica o bloco temático mais amplo e “dimensão” identifica o aspecto específico dentro dele. Essa nomenclatura descreve a organização adotada no sistema; versões do instrumento podem usar escalas e dimensões de outra forma.',
+                )}
+                <Table
+                  headers={['Camada', 'O que informa', 'Como utilizar']}
+                  rows={[
+                    [
+                      'Pergunta',
+                      'Frequência ou intensidade declarada em cada item',
+                      'Ler a distribuição completa das alternativas',
+                    ],
+                    [
+                      'Dimensão',
+                      'Síntese das perguntas de um aspecto específico',
+                      'Localizar os aspectos que merecem investigação',
+                    ],
+                    [
+                      'Escala',
+                      'Síntese do bloco temático configurado',
+                      'Orientar a leitura executiva sem substituir as dimensões',
+                    ],
+                    [
+                      'Fator de risco',
+                      'Vínculo entre perguntas e fatores cadastrados',
+                      'Examinar a exposição por setor e sua classificação ocupacional',
+                    ],
+                  ]}
                 />
                 {paragraph(
-                  `${(s.registeredMeasures ?? []).filter((r) => !r.accepted).length} itens ainda sem aceite registrado não foram reproduzidos. Cópias da mesma análise de agrupamento são reunidas; esta lista não declara ausência de fontes ou medidas.`,
+                  'Os indicadores reproduzem a pontuação cadastrada nas alternativas, incluindo os itens com codificação invertida. A pontuação de 0 a 100 não é percentual de pessoas doentes, probabilidade clínica ou nível de risco ocupacional. A interpretação deve acompanhar o conteúdo e o sentido dos itens.',
                 )}
-              </ReportDisclosure>
-            </Section>
-            <Section
-              documentType={documentType}
-              presentation={presentation}
-              index={7}
-            >
-              {paragraph(
-                'Para a diretoria e os gestores: examine primeiro a cobertura da campanha e as diferenças entre setores. Use os blocos e dimensões para localizar os temas e consulte as distribuições antes de estabelecer prioridades. Evite ordenar estabelecimentos por uma média global isolada.',
-              )}
-              <Table
-                headers={[
-                  'Destinatário',
-                  'Uso recomendado',
-                  'Registro a completar',
-                ]}
-                rows={[
-                  [
-                    'Gestores e diretoria',
-                    'Priorizar a verificação dos fatores classificados como altos e muito altos, considerando a cobertura do setor',
-                    'Responsável, prazo e recursos necessários',
-                  ],
-                  [
-                    'Engenharia de segurança / SESMT',
-                    'Confrontar os fatores com a atividade real, a organização do trabalho e as medidas existentes',
-                    'Validação da exposição, medidas e integração com inventário/plano de ação',
-                  ],
-                  [
-                    'Medicina do trabalho',
-                    'Utilizar os achados coletivos como subsídio contextual, preservando a confidencialidade clínica',
-                    'Avaliação profissional pertinente, sem inferir diagnósticos individuais do questionário',
-                  ],
-                ]}
-              />
-              {paragraph(
-                'Estas orientações são fixas e não foram produzidas por IA. Ações, responsáveis e prazos precisam ser definidos e validados pela equipe competente; o documento não inventa medidas aprovadas nem conclusões clínicas.',
-              )}
-            </Section>
-            <Section
-              documentType={documentType}
-              presentation={presentation}
-              index={8}
-            >
-              {comparison.available
-                ? paragraph(
-                    'Existe uma base anterior compatível. Selecione “Evolução entre campanhas” para consultar as diferenças.',
-                  )
-                : paragraph(
-                    comparison.reason ?? 'Sem base anterior compatível.',
+                <Typography color="text.primary" component="p">
+                  Referência conceitual:{' '}
+                  <a
+                    href="https://www.copsoq-network.org/licence-guidelines-and-questionnaire"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Diretrizes e questionário da rede internacional COPSOQ
+                  </a>
+                  . A composição efetiva abaixo é a versão aplicada nesta
+                  campanha.
+                </Typography>
+              </Section>
+              <Section
+                documentType={documentType}
+                presentation={presentation}
+                index={3}
+              >
+                {paragraph(
+                  'Visão sintética por bloco temático, calculada sobre as seleções pontuáveis de suas perguntas. A média agregada pondera a quantidade de seleções válidas; não é uma média de médias das dimensões.',
+                )}
+                <Radar rows={s.scales} />
+                <Bars
+                  rows={s.scales.map((r) => ({ name: r.name, value: r.score }))}
+                />
+                <IndicatorTable rows={s.scales} />
+              </Section>
+              <Section
+                documentType={documentType}
+                presentation={presentation}
+                index={4}
+              >
+                {paragraph(
+                  'As dimensões detalham os blocos e permitem distinguir aspectos que poderiam ficar ocultos na síntese da escala. Bases pequenas ou sem seleções válidas são protegidas, sem substituição por zero.',
+                )}
+                <h3>Radar das dimensões</h3>
+                <Box
+                  data-report-controls
+                  sx={{ my: 8, '@media print': { display: 'none' } }}
+                >
+                  <TextField
+                    select
+                    label="Escalas das dimensões"
+                    size="small"
+                    value={dimensionScales}
+                    sx={{ width: '100%', maxWidth: 480 }}
+                    SelectProps={{
+                      multiple: true,
+                      renderValue: () =>
+                        allDimensionScales
+                          ? 'Exibir todas as dimensões'
+                          : selectedDimensionScales
+                              .map((scale) =>
+                                scale.name.replace(/^Escala — /, ''),
+                              )
+                              .join(', '),
+                      MenuProps: {
+                        PaperProps: {
+                          sx: {
+                            bgcolor: 'background.paper',
+                            color: 'text.primary',
+                            '& .MuiMenuItem-root, & .MuiListItemText-primary': {
+                              color: 'text.primary',
+                            },
+                            '& .MuiMenuItem-root.Mui-selected': {
+                              bgcolor: 'action.selected',
+                            },
+                            '& .MuiCheckbox-root': {
+                              color: 'text.secondary',
+                              '&.Mui-checked': { color: 'primary.main' },
+                            },
+                          },
+                        },
+                      },
+                    }}
+                    onChange={(event) => {
+                      const value = event.target.value as unknown as
+                        | string
+                        | string[];
+                      const next =
+                        typeof value === 'string' ? value.split(',') : value;
+                      setDimensionScales(
+                        next.includes('all') && !allDimensionScales
+                          ? ['all']
+                          : next.filter((id) => id !== 'all'),
+                      );
+                    }}
+                  >
+                    <MenuItem value="all">
+                      <Checkbox checked={allDimensionScales} />
+                      <ListItemText primary="Exibir todas as dimensões" />
+                    </MenuItem>
+                    {s.scales.map((scale) => (
+                      <MenuItem key={scale.id} value={scale.id}>
+                        <Checkbox
+                          checked={
+                            !allDimensionScales &&
+                            dimensionScales.includes(scale.id)
+                          }
+                        />
+                        <ListItemText
+                          primary={scale.name.replace(/^Escala — /, '')}
+                        />
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Box>
+                {!allDimensionScales && (
+                  <Typography color="text.primary" sx={{ mb: 6 }}>
+                    Escalas exibidas:{' '}
+                    {selectedDimensionScales
+                      .map((scale) => scale.name.replace(/^Escala — /, ''))
+                      .join(', ') || 'Nenhuma escala selecionada'}
+                    . A exportação acompanha esta seleção.
+                  </Typography>
+                )}
+                <Radar
+                  rows={visibleDimensions}
+                  axisNumbers={visibleDimensions.map(
+                    (dimension) => dimensionNumbers.get(dimension.id)!,
                   )}
-              {paragraph(
-                'Preserve esta versão nas configurações do relatório. Na próxima campanha, a comparação mantém o estabelecimento e confronta apenas ciclos da mesma série, estrutura e método. Serão exibidas diferenças por escala e dimensão, acompanhadas da adesão; bases protegidas permanecem sem resultado. Não se atribui causalidade às variações.',
-              )}
-            </Section>
-            <Section
-              documentType={documentType}
-              presentation={presentation}
-              index={9}
-            >
-              {paragraph(
-                'Indicadores: soma de (5 − valor cadastrado da alternativa), equivalente à inversão (6 − valor) seguida da normalização (valor invertido − 1), dividida por quatro vezes a quantidade de seleções válidas, multiplicada por 100 e arredondada como nas abas do sistema. São pontuáveis os valores cadastrados de 1 a 5. Questões sem seleção válida não recebem pontuação zero. Não há ponderação clínica ou benchmark externo acrescentado por este relatório.',
-              )}
-              {paragraph(
-                'Privacidade: nenhuma lista nominal, CPF, e-mail, resposta individual ou identificador de pessoa integra a tela do relatório ou seus arquivos exportados. Indicadores exigem ao menos três respondentes válidos; a análise de fatores respeita também o limite configurado no sistema. Distribuições com células pequenas são suprimidas integralmente. Não foram geradas análises de texto livre.',
-              )}
-              <Table
-                headers={['Rastreabilidade', 'Valor']}
-                rows={[
-                  ['Método', s.method],
-                  ['Aplicação', s.applicationId],
-                  ['Recorte', s.unit.name],
-                  ['Coleta', `${date(s.startedAt)} a ${date(s.endedAt)}`],
-                  ['Base consultada', new Date(s.asOf).toLocaleString('pt-BR')],
-                  ['Estrutura do questionário', s.questionnaireDigest],
-                  [
-                    'Série / ciclo',
-                    s.seriesId
-                      ? `${s.seriesId} / ${s.cycleNumber}`
-                      : 'Não vinculada a uma série de campanhas',
-                  ],
-                ]}
-              />
-              {paragraph(
-                'A participação pode sofrer viés de não resposta. O universo elegível e o vínculo organizacional refletem a base operacional consultada; alterações cadastrais posteriores podem modificar uma nova prévia. Versões preservadas mantêm os agregados registrados na emissão. O questionário e a matriz não substituem a análise profissional do trabalho nem constituem diagnóstico individual.',
-              )}
-            </Section>
-          </>
-        )}
-      </Box>
+                  series={
+                    selectedDimensionScales.length > 1 && !allDimensionScales
+                      ? selectedDimensionScales.map((scale) => ({
+                          name: scale.name,
+                          rows: visibleDimensions.filter(
+                            (dimension) => dimension.scaleId === scale.id,
+                          ),
+                        }))
+                      : undefined
+                  }
+                  title="Radar das dimensões, pontuação de 0 a 100"
+                  numberedAxes
+                />
+                <Bars
+                  rows={visibleDimensions.map((r) => ({
+                    name: `${dimensionNumbers.get(r.id)}. ${r.name}`,
+                    value: r.score,
+                  }))}
+                />
+                <IndicatorTable rows={visibleDimensions} />
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="5.1 Dimensões por setor"
+                  heading="h3"
+                >
+                  {s.sectors.map((sector, i) => (
+                    <ReportDisclosure
+                      key={sector.id}
+                      presentation={presentation}
+                      title={`5.1.${i + 1} ${sector.name}`}
+                      heading="h3"
+                    >
+                      <Table
+                        headers={[
+                          'Dimensão',
+                          'Pontuação (0–100)',
+                          'Base válida',
+                        ]}
+                        rows={sector.dimensionScores
+                          .filter((d) =>
+                            visibleDimensions.some(
+                              (dimension) => dimension.key === d.key,
+                            ),
+                          )
+                          .map((d) => [
+                            d.name,
+                            d.protected ? 'Dados protegidos' : number(d.score),
+                            number(d.respondents),
+                          ])}
+                      />
+                    </ReportDisclosure>
+                  ))}
+                </ReportDisclosure>
+              </Section>
+              <Section
+                documentType={documentType}
+                presentation={presentation}
+                index={5}
+              >
+                {paragraph(
+                  'Frequência e percentual das alternativas em cada pergunta. O denominador é o número de submissões que responderam ao item. Alternativas sem valor pontuável aparecem na distribuição, mas não entram no indicador. Distribuições com células pequenas são protegidas integralmente para impedir a dedução por diferença.',
+                )}
+                {s.groups.map((group, i) => (
+                  <Box key={group.id} className="campaign-report-theme">
+                    <ReportDisclosure
+                      presentation={presentation}
+                      title={`6.${i + 1} ${group.name}`}
+                      heading="h3"
+                    >
+                      {group.questions.map((q, j) => (
+                        <Box
+                          key={q.id}
+                          className="campaign-report-question"
+                          sx={{
+                            my: '32px',
+                            p: { xs: '12px', md: '24px' },
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            borderRadius: '16px',
+                          }}
+                        >
+                          <ReportDisclosure
+                            presentation={presentation}
+                            title={`6.${i + 1}.${j + 1} ${q.text}`}
+                            heading="h3"
+                          >
+                            {paragraph(
+                              `Pontuação: ${number(q.score)} / 100 · ${number(q.respondents)} respondentes com seleção pontuável.`,
+                            )}
+                            {q.distributionProtected ? (
+                              <Typography color="text.secondary">
+                                Distribuição protegida por base insuficiente ou
+                                célula com menos de três respostas.
+                              </Typography>
+                            ) : (
+                              <>
+                                <Bars
+                                  rows={q.options.map((o) => ({
+                                    name: o.text,
+                                    value: o.percentage,
+                                    detail: `${number(o.count)} seleções`,
+                                  }))}
+                                />
+                                <Table
+                                  headers={[
+                                    'Alternativa',
+                                    'Valor cadastrado',
+                                    'Seleções',
+                                    '% das respostas',
+                                  ]}
+                                  rows={q.options.map((o) => [
+                                    o.text,
+                                    o.value ?? 'Não pontuável',
+                                    number(o.count),
+                                    number(o.percentage, '%'),
+                                  ])}
+                                />
+                              </>
+                            )}
+                          </ReportDisclosure>
+                        </Box>
+                      ))}
+                    </ReportDisclosure>
+                  </Box>
+                ))}
+              </Section>
+              <Section
+                documentType={documentType}
+                presentation={presentation}
+                index={6}
+              >
+                {paragraph(
+                  'A leitura passa dos construtos do questionário para os fatores associados no cadastro do sistema. A probabilidade por fator e setor vem do motor de análise existente; a classificação ocupacional combina probabilidade e severidade pela matriz qualitativa do sistema. Esse resultado demanda validação técnica do contexto de trabalho e das medidas existentes.',
+                )}
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="7.1 Como as perguntas chegam aos fatores de risco"
+                  heading="h3"
+                >
+                  <Table
+                    headers={[
+                      'Fator psicossocial',
+                      'Dimensões relacionadas',
+                      'Perguntas vinculadas',
+                    ]}
+                    rows={(s.factorLinks ?? []).map((f) => [
+                      f.name,
+                      f.dimensions.join('; '),
+                      f.questions.join(' · '),
+                    ])}
+                  />
+                  <Typography color="text.primary">
+                    Consulta da matriz qualitativa: linhas = probabilidade;
+                    colunas = severidade. A classe resulta da célula da matriz,
+                    não da multiplicação aritmética de P por S.
+                  </Typography>
+                  <Table
+                    headers={['P / S', '1', '2', '3', '4', '5']}
+                    rows={(s.matrix ?? []).map((r) => [
+                      String(r.probability),
+                      ...r.cells.map((c, cellIndex) => (
+                        <Box
+                          key={`${r.probability}-${cellIndex}`}
+                          component="span"
+                          sx={{
+                            display: 'inline-block',
+                            borderLeft: '5px solid',
+                            borderColor: riskColors[c.level],
+                            pl: '8px',
+                          }}
+                        >
+                          {riskLabels[c.level]}
+                        </Box>
+                      )),
+                    ])}
+                  />
+                </ReportDisclosure>
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="7.2 Distribuição da classificação ocupacional"
+                  heading="h3"
+                >
+                  <Bars
+                    percent={false}
+                    rows={riskLabels.slice(1).map((name, i) => ({
+                      name,
+                      value: classified.filter((f) => f.level === i + 1).length,
+                      color: riskColors[i + 1],
+                    }))}
+                  />
+                  {paragraph(
+                    `Unidade de contagem: par setor × fator, e não pessoa. ${number(classified.length)} pares classificados; ${number(factors.filter((f) => f.protected).length)} pares com resultados protegidos.`,
+                  )}
+                </ReportDisclosure>
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="7.3 Avaliação dos setores com diagnóstico disponível"
+                  heading="h3"
+                >
+                  {availableSectors.map(({ id, title }, i) => (
+                    <ReportDisclosure
+                      key={id}
+                      presentation={presentation}
+                      title={`7.3.${i + 1} ${title}`}
+                      heading="h3"
+                    >
+                      <SectorRiskDistribution
+                        factors={factors.filter(
+                          (factor) => factor.entityId === id,
+                        )}
+                      />
+                      <Table
+                        headers={[
+                          'Fator psicossocial',
+                          'Probabilidade',
+                          'Severidade',
+                          'Risco ocupacional',
+                          'Inventário',
+                        ]}
+                        rows={factors
+                          .filter((f) => f.entityId === id)
+                          .map((f) => [
+                            f.name,
+                            f.protected ? 'Protegido' : number(f.probability),
+                            f.protected
+                              ? 'Protegido'
+                              : f.severity == null
+                                ? 'Não informada'
+                                : number(f.severity),
+                            f.protected
+                              ? 'Dados protegidos'
+                              : riskLabels[f.level ?? 0],
+                            f.inInventory
+                              ? 'Vinculado'
+                              : 'Sem vínculo identificado',
+                          ])}
+                      />
+                    </ReportDisclosure>
+                  ))}
+                </ReportDisclosure>
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="7.4 Setores com resultados protegidos ou sem base válida"
+                  heading="h3"
+                >
+                  <Box
+                    sx={{
+                      p: 8,
+                      my: 8,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      borderRadius: '16px',
+                      color: 'text.primary',
+                    }}
+                  >
+                    <Typography
+                      component="h4"
+                      fontWeight={700}
+                      color="text.primary"
+                    >
+                      Cobertura do diagnóstico e decisões de agrupamento
+                    </Typography>
+                    {paragraph(
+                      `${number(unavailableSectors.length)} setores com resultados protegidos ou sem base válida. Com identidade protegida, são necessários pelo menos dois empregados no grupo e uma resposta válida para cálculo. Sem essa proteção, vale o mínimo de respondentes configurado pela empresa. Grupos com um único empregado permanecem protegidos.`,
+                    )}
+                    {unavailableSectors.length ? (
+                      <>
+                        <Typography
+                          component="p"
+                          color="text.primary"
+                          sx={{ my: '16px', lineHeight: 1.75 }}
+                        >
+                          <Box
+                            component="strong"
+                            sx={{
+                              fontWeight: 800,
+                              color: (theme) =>
+                                theme.palette.mode === 'dark'
+                                  ? theme.palette.primary.main
+                                  : theme.palette.text.primary,
+                            }}
+                          >
+                            Setores a revisar:
+                          </Box>{' '}
+                          {unavailableSectors
+                            .map((sector) =>
+                              s.unit.key === 'all' && sector.establishment
+                                ? `${sector.name} (${sector.establishment})`
+                                : sector.name,
+                            )
+                            .join('; ')}
+                          .
+                        </Typography>
+                        {paragraph(
+                          'Estes setores não atenderam aos critérios de população, privacidade ou respostas válidas para diagnóstico individual. Avalie um agrupamento tecnicamente compatível para obter uma base coletiva suficiente. A ausência de diagnóstico não significa ausência de risco. Indicadores de saúde não são fatores de risco e não entram na classificação ocupacional.',
+                        )}
+                        {paragraph(
+                          'Para RH e SESMT: revisar primeiro o estabelecimento e o contexto de trabalho; avaliar agrupamentos apenas entre setores com atividades, exposições e organização do trabalho comparáveis. Nomes semelhantes são pistas para revisão, não evidência suficiente de equivalência. Confirmar a composição e a base válida no cadastro de agrupamentos e recalcular pelo motor de análise. Não somar médias nem respostas manualmente.',
+                        )}
+                        {paragraph(
+                          'O relatório não dispõe da composição detalhada dos agrupamentos nem da descrição das atividades para recomendar combinações específicas com segurança. Os agrupamentos já cadastrados aparecem no item 7.5; sua existência não comprova cobertura destes setores nem elegibilidade para o diagnóstico.',
+                        )}
+                      </>
+                    ) : (
+                      paragraph(
+                        'Nenhum setor deste recorte está abaixo do mínimo configurado de respondentes.',
+                      )
+                    )}
+                  </Box>
+                  {!!unavailableSectors.length && (
+                    <SectorGroupingPlanner
+                      key={`${s.applicationId}:${s.unit.key}`}
+                      sectors={unavailableSectors}
+                      existingGroupMemberIds={[...groupedMembers]}
+                      companyId={companyId}
+                      applicationId={applicationId}
+                      consolidated={s.unit.key === 'all'}
+                    />
+                  )}
+                  {!!unavailableSectors.length && (
+                    <Table
+                      title="Setores que precisam de revisão para disponibilizar o diagnóstico"
+                      headers={[
+                        'Estabelecimento',
+                        'Setor',
+                        'Respondentes',
+                        'Mínimo configurado',
+                        'Encaminhamento',
+                      ]}
+                      rows={unavailableSectors.map((sector) => [
+                        sector.establishment,
+                        sector.name,
+                        number(sector.responded),
+                        number(sector.anonymityMinimum),
+                        'Avaliar agrupamento com contexto de trabalho e exposições comparáveis',
+                      ])}
+                    />
+                  )}
+                </ReportDisclosure>
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="7.5 Agrupamentos organizacionais"
+                  heading="h3"
+                >
+                  {s.hierarchyGroups.length ? (
+                    <Table
+                      headers={[
+                        'Agrupamento',
+                        'Setores vinculados',
+                        'Elegíveis',
+                        'Responderam',
+                        'Adesão',
+                      ]}
+                      rows={s.hierarchyGroups.map((g) => [
+                        g.name,
+                        number(g.sectorCount),
+                        number(g.total),
+                        number(g.responded),
+                        number(g.adherence, '%'),
+                      ])}
+                    />
+                  ) : (
+                    paragraph(
+                      'Não há agrupamentos inteiramente contidos neste estabelecimento. A tabela mantém os resultados por setor para evitar misturar recortes ou contar novamente os mesmos fatores.',
+                    )
+                  )}
+                  {paragraph(
+                    'A classificação exibida é a do motor de fatores psicossociais da campanha. O vínculo com o inventário não equivale à aprovação deste relatório, nem comprova implantação de medidas ou encerramento de um plano de ação.',
+                  )}
+                </ReportDisclosure>
+                <ReportDisclosure
+                  presentation={presentation}
+                  title="7.6 Fontes geradoras e medidas já validadas"
+                  heading="h3"
+                >
+                  {paragraph(
+                    'Itens já registrados e aceitos na análise dos setores ou agrupamentos inteiramente contidos no recorte, sem nova geração por IA. Os nomes dos revisores e seus comentários não integram o documento. A aceitação do item não comprova implantação da medida.',
+                  )}
+                  <Table
+                    headers={[
+                      'Setor',
+                      'Fator',
+                      'Tipo',
+                      'Item aceito',
+                      'Origem do registro',
+                    ]}
+                    rows={(s.registeredMeasures ?? [])
+                      .filter((r) => r.accepted)
+                      .map((r) => [
+                        r.sector,
+                        r.risk,
+                        (
+                          {
+                            fontesGeradoras: 'Fonte geradora',
+                            medidasEngenhariaRecomendadas:
+                              'Medida de engenharia',
+                            medidasAdministrativasRecomendadas:
+                              'Medida administrativa',
+                          } as Record<string, string>
+                        )[r.type] ?? r.type,
+                        r.name,
+                        r.origin,
+                      ])}
+                  />
+                  {paragraph(
+                    `${(s.registeredMeasures ?? []).filter((r) => !r.accepted).length} itens ainda sem aceite registrado não foram reproduzidos. Cópias da mesma análise de agrupamento são reunidas; esta lista não declara ausência de fontes ou medidas.`,
+                  )}
+                </ReportDisclosure>
+              </Section>
+              <Section
+                documentType={documentType}
+                presentation={presentation}
+                index={7}
+              >
+                {paragraph(
+                  'Para a diretoria e os gestores: examine primeiro a cobertura da campanha e as diferenças entre setores. Use os blocos e dimensões para localizar os temas e consulte as distribuições antes de estabelecer prioridades. Evite ordenar estabelecimentos por uma média global isolada.',
+                )}
+                <Table
+                  headers={[
+                    'Destinatário',
+                    'Uso recomendado',
+                    'Registro a completar',
+                  ]}
+                  rows={[
+                    [
+                      'Gestores e diretoria',
+                      'Priorizar a verificação dos fatores classificados como altos e muito altos, considerando a cobertura do setor',
+                      'Responsável, prazo e recursos necessários',
+                    ],
+                    [
+                      'Engenharia de segurança / SESMT',
+                      'Confrontar os fatores com a atividade real, a organização do trabalho e as medidas existentes',
+                      'Validação da exposição, medidas e integração com inventário/plano de ação',
+                    ],
+                    [
+                      'Medicina do trabalho',
+                      'Utilizar os achados coletivos como subsídio contextual, preservando a confidencialidade clínica',
+                      'Avaliação profissional pertinente, sem inferir diagnósticos individuais do questionário',
+                    ],
+                  ]}
+                />
+                {paragraph(
+                  'Estas orientações são fixas e não foram produzidas por IA. Ações, responsáveis e prazos precisam ser definidos e validados pela equipe competente; o documento não inventa medidas aprovadas nem conclusões clínicas.',
+                )}
+              </Section>
+              <Section
+                documentType={documentType}
+                presentation={presentation}
+                index={8}
+              >
+                {comparison.available
+                  ? paragraph(
+                      'Existe uma base anterior compatível. Selecione “Evolução entre campanhas” para consultar as diferenças.',
+                    )
+                  : paragraph(
+                      comparison.reason ?? 'Sem base anterior compatível.',
+                    )}
+                {paragraph(
+                  'Preserve esta versão nas configurações do relatório. Na próxima campanha, a comparação mantém o estabelecimento e confronta apenas ciclos da mesma série, estrutura e método. Serão exibidas diferenças por escala e dimensão, acompanhadas da adesão; bases protegidas permanecem sem resultado. Não se atribui causalidade às variações.',
+                )}
+              </Section>
+              <Section
+                documentType={documentType}
+                presentation={presentation}
+                index={9}
+              >
+                {paragraph(
+                  'Indicadores: soma de (5 − valor cadastrado da alternativa), equivalente à inversão (6 − valor) seguida da normalização (valor invertido − 1), dividida por quatro vezes a quantidade de seleções válidas, multiplicada por 100 e arredondada como nas abas do sistema. São pontuáveis os valores cadastrados de 1 a 5. Questões sem seleção válida não recebem pontuação zero. Não há ponderação clínica ou benchmark externo acrescentado por este relatório.',
+                )}
+                {paragraph(
+                  'Privacidade: nenhuma lista nominal, CPF, e-mail, resposta individual ou identificador de pessoa integra a tela do relatório ou seus arquivos exportados. Indicadores exigem ao menos três respondentes válidos; a análise de fatores respeita também o limite configurado no sistema. Distribuições com células pequenas são suprimidas integralmente. Não foram geradas análises de texto livre.',
+                )}
+                <Table
+                  headers={['Rastreabilidade', 'Valor']}
+                  rows={[
+                    ['Método', s.method],
+                    ['Aplicação', s.applicationId],
+                    ['Recorte', s.unit.name],
+                    ['Coleta', `${date(s.startedAt)} a ${date(s.endedAt)}`],
+                    [
+                      'Base consultada',
+                      new Date(s.asOf).toLocaleString('pt-BR'),
+                    ],
+                    ['Estrutura do questionário', s.questionnaireDigest],
+                    [
+                      'Série / ciclo',
+                      s.seriesId
+                        ? `${s.seriesId} / ${s.cycleNumber}`
+                        : 'Não vinculada a uma série de campanhas',
+                    ],
+                  ]}
+                />
+                {paragraph(
+                  'A participação pode sofrer viés de não resposta. O universo elegível e o vínculo organizacional refletem a base operacional consultada; alterações cadastrais posteriores podem modificar uma nova prévia. Versões preservadas mantêm os agregados registrados na emissão. O questionário e a matriz não substituem a análise profissional do trabalho nem constituem diagnóstico individual.',
+                )}
+              </Section>
+            </>
+          )}
+        </Box>
+      </ThemeProvider>
       <ReportFloatingNavigation
         documentType={documentType}
         headings={

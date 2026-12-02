@@ -26,6 +26,7 @@ export const InputWorkspaceSelectMultiple = ({
 
   return (
     <SSearchSelectMultiple
+      chipBorderRadius="999px"
       value={value || []}
       errorMessage={errorMessage}
       boxProps={{ flex: 1 }}

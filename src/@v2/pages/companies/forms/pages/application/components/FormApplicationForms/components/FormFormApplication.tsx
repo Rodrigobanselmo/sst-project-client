@@ -1,3 +1,5 @@
+import { isOrganizationalClimateForm } from '../../../pages/view/components/FormApplicationView/components/FormCampaignBanner/campaignBannerContent';
+import { Typography } from '@mui/material';
 import { SInputForm } from '@v2/components/forms/controlled/SInputForm/SInputForm';
 import { SInputMultilineForm } from '@v2/components/forms/controlled/SInputMultilineForm/SInputMultilineForm';
 import { SInputMarkdownForm } from '@v2/components/forms/controlled/SInputMarkdownForm/SInputMarkdownForm';
@@ -34,6 +36,11 @@ export const FormFormApplication = ({ companyId, disabled }: Props) => {
     control: form.control,
   });
 
+  const shareableLink = useWatch({
+    name: 'shareableLink',
+    control: form.control,
+  });
+
   const scopeType = useWatch({
     name: 'scopeType',
     control: form.control,
@@ -42,10 +49,11 @@ export const FormFormApplication = ({ companyId, disabled }: Props) => {
   const resolvedScopeType = resolveFormApplicationScopeType(scopeType);
 
   const isBusinessGroupScope =
-    resolvedScopeType ===
-    FormApplicationScopeTypeEnum.BUSINESS_GROUP_COMPANIES;
+    resolvedScopeType === FormApplicationScopeTypeEnum.BUSINESS_GROUP_COMPANIES;
 
-  const isPsychosocial = formModel?.type === FormTypeEnum.PSYCHOSOCIAL;
+  const hasBannerTexts =
+    formModel?.type === FormTypeEnum.PSYCHOSOCIAL ||
+    isOrganizationalClimateForm(formModel?.name);
 
   useEffect(() => {
     if (resolvedScopeType === FormApplicationScopeTypeEnum.COMPANY_WORKSPACES) {
@@ -73,16 +81,10 @@ export const FormFormApplication = ({ companyId, disabled }: Props) => {
         onSelectValue={(value) => {
           if (!value) return;
 
-          form.setValue(
-            'shareableLink',
-            value.shareableLink
-              ? { value: 'true', label: 'Link único compartilhável' }
-              : { value: 'false', label: 'Link por funcionário' },
-          );
           form.setValue('anonymous', value.anonymous);
         }}
       />
-      <SPaper sx={{ p: 6, borderRadius: 1 }}>
+      <SPaper shadow={false} sx={{ p: 8, borderRadius: '24px' }}>
         <SRadioForm
           disabled={disabled}
           label="Aplicação para"
@@ -103,6 +105,17 @@ export const FormFormApplication = ({ companyId, disabled }: Props) => {
           name="workspaceIds"
         />
       )}
+      {shareableLink?.value === 'true' && (
+        <SInputNumberLimitedForm
+          label="Estimativa de participantes"
+          placeholder="Ex.: 1780"
+          fullWidth
+          name="estimatedParticipants"
+          min={1}
+          max={2147483647}
+          helperText="Público previsto desta campanha. Usado para calcular a meta e a taxa geral de respostas, independentemente do cadastro de empregados."
+        />
+      )}
       <SInputNumberLimitedForm
         label="Meta de Participação (%)"
         placeholder="Ex: 50"
@@ -120,28 +133,82 @@ export const FormFormApplication = ({ companyId, disabled }: Props) => {
       />
       {Boolean(formModel?.id) && (
         <>
-          <SPaper sx={{ p: 6, borderRadius: 1 }}>
+          <SPaper shadow={false} sx={{ p: 8, borderRadius: '24px' }}>
             <SRadioForm
               disabled={disabled}
-              label="Tipo de Link"
+              label="Forma de acesso"
               name="shareableLink"
               options={[
-                { value: 'true', label: 'Link único compartilhável' },
-                { value: 'false', label: 'Link por funcionário' },
+                {
+                  value: 'false',
+                  label: 'Com identificação',
+                  description:
+                    'Divulgue um único link ou QR Code para todos. Antes de responder, o funcionário se identifica na tela de acesso. Também é possível enviar um link individual por funcionário (e-mail e WhatsApp), que abre diretamente o questionário, sem necessidade de se identificar na tela de acesso.',
+                },
+                {
+                  value: 'true',
+                  label: 'Sem identificação',
+                  description: (
+                    <>
+                      Divulgue um único link ou QR Code para todos. O
+                      participante acessa o formulário diretamente, sem precisar
+                      se identificar na tela de acesso. É obrigatório selecionar
+                      o setor ao qual pertence entre os setores da empresa
+                      cadastrados no sistema. Essa escolha é o único vínculo
+                      informado pelo participante com a estrutura da empresa e
+                      permite agrupar e calcular os resultados por setor.
+                      <Typography
+                        component="strong"
+                        display="block"
+                        fontSize="inherit"
+                        fontWeight={700}
+                        color="text.primary"
+                        sx={{ mt: 3 }}
+                      >
+                        <Typography
+                          component="span"
+                          fontSize="inherit"
+                          fontWeight="inherit"
+                          sx={{
+                            color: (theme) =>
+                              theme.palette.mode === 'dark'
+                                ? 'warning.light'
+                                : 'error.dark',
+                          }}
+                        >
+                          Atenção:
+                        </Typography>{' '}
+                        qualquer pessoa com acesso ao link ou QR Code poderá
+                        responder, e o sistema não consegue garantir que ela
+                        pertença ao público-alvo da empresa.
+                      </Typography>
+                    </>
+                  ),
+                },
               ]}
               getOptionLabel={(option) => option.label}
+              getOptionDescription={(option) => option.description}
               getOptionValue={(option) => option.value}
             />
+            <SText color="text.secondary" fontSize={13} mt={3}>
+              A identificação no acesso é diferente do anonimato das respostas,
+              que segue a configuração do modelo selecionado.
+            </SText>
           </SPaper>
           <SFlex>
             <SSwitchForm label="Anônimo" name="anonymous" disabled />
           </SFlex>
         </>
       )}
-      {isPsychosocial && (
-        <SPaper sx={{ p: 6, borderRadius: 1, mt: 4 }}>
+      {hasBannerTexts && (
+        <SPaper shadow={false} sx={{ p: 8, borderRadius: '24px', mt: 4 }}>
           <SText color="text.primary" fontSize={16} fontWeight={600} mb={6}>
             Textos do Banner de Campanha
+          </SText>
+          <SText color="text.secondary" fontSize={13} mb={6}>
+            Os textos padrão já estão sugeridos abaixo. Edite se quiser
+            personalizar o banner. Campos deixados em branco usam o texto padrão
+            do sistema.
           </SText>
           <SFlex direction="column" gap={6}>
             <SInputMarkdownForm

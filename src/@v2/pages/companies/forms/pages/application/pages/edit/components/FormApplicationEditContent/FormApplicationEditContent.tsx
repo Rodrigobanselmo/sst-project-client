@@ -6,7 +6,7 @@ import { useAppRouter } from '@v2/hooks/useAppRouter';
 import { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
 import { FormIdentifierTypeTranslate } from '@v2/models/form/translations/form-identifier-type.translation';
 import { FormQuestionsButtons } from '@v2/pages/companies/forms/components/FormQuestionsButtons/FormQuestionsButtons';
-import { SFormQuestionSection } from '@v2/pages/companies/forms/components/SFormSection/SFormSection';
+import { FormApplicationQuestionSection } from '../../../../components/FormApplicationForms/components/FormApplicationQuestionSection';
 import { useMutateEditFormApplication } from '@v2/services/forms/form-application/edit-form-application/hooks/useMutateEditFormApplication';
 import {
   FormPreliminaryLibraryBlockDetailApi,
@@ -90,7 +90,8 @@ export const FormApplicationEditContent = ({
   const [libraryDialogOpen, setLibraryDialogOpen] = useState(false);
   const [libraryBlockDialogOpen, setLibraryBlockDialogOpen] = useState(false);
 
-  const hasAnswers = formApplication.totalAnswers > 0 || !!formApplication.isCycle;
+  const hasAnswers =
+    formApplication.totalAnswers > 0 || !!formApplication.isCycle;
 
   const form = useForm<IFormApplicationFormFields>({
     resolver: yupResolver(schemaFormApplicationForm),
@@ -107,10 +108,11 @@ export const FormApplicationEditContent = ({
         type: formApplication.form.type,
       },
       shareableLink: formApplication.isShareableLink
-        ? { value: 'true', label: 'Link único compartilhável' }
-        : { value: 'false', label: 'Link por funcionário' },
+        ? { value: 'true', label: 'Sem identificação' }
+        : { value: 'false', label: 'Com identificação' },
       anonymous: formApplication.isAnonymous,
       participationGoal: formApplication.participationGoal,
+      estimatedParticipants: formApplication.estimatedParticipants,
       ...buildFormApplicationScopeFormDefaults({
         scopeType: formApplication.scopeType,
         companyGroupId: formApplication.companyGroupId,
@@ -219,7 +221,7 @@ export const FormApplicationEditContent = ({
           data,
           status: formApplication.status,
           startedAt: formApplication.startedAt,
-        isCycle: formApplication.isCycle,
+          isCycle: formApplication.isCycle,
         }),
       );
       baselineRef.current = getFormApplicationEditorSnapshot(form.getValues());
@@ -260,7 +262,7 @@ export const FormApplicationEditContent = ({
         <FormFormApplication companyId={companyId} disabled={true} />
       </SFormSection>
 
-      <SFormQuestionSection
+      <FormApplicationQuestionSection
         companyId={companyId}
         questionTypeOptions={questionsTypeOptions}
         sectionIndex={0}

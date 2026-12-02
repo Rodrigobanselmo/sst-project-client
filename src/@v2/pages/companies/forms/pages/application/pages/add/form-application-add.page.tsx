@@ -5,6 +5,7 @@ import { SPageHeader } from '@v2/components/molecules/SPageHeader/SPageHeader';
 import { useRouter } from 'next/router';
 import { FormApplicationAddContent } from './components/FormApplicationAddContent/FormApplicationAddContent';
 import { Box } from '@mui/material';
+import { formApplicationFieldsSx } from '../../components/FormApplicationForms/form-application.styles';
 
 export const FormApplicationAddPage = () => {
   const router = useRouter();
@@ -16,6 +17,7 @@ export const FormApplicationAddPage = () => {
       <SContainer>
         <Box
           sx={{
+            ...formApplicationFieldsSx,
             maxWidth: 800,
             mx: 'auto',
           }}

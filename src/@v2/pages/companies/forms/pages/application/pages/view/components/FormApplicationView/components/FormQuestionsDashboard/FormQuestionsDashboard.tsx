@@ -732,8 +732,9 @@ export const FormQuestionsDashboard = ({
         name: `${formApplication.name} — resultados parciais`,
       })
     : formApplication;
-  const canViewParticipants =
-    !isShareableLink || formApplication.totalParticipants > 0;
+  // Participation remains available without an audience estimate.
+  // Identity permissions are enforced inside FormParticipantsTable.
+  const canViewParticipants = true;
   const showParticipantSetup =
     canViewParticipants && formApplication.totalAnswers === 0;
   const canViewResults =

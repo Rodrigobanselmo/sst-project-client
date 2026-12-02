@@ -1,4 +1,5 @@
 import { FormControlProps } from '@mui/material';
+import type { ReactNode } from 'react';
 
 export interface SRadioProps<T = any>
   extends Omit<FormControlProps, 'onChange' | 'error' | 'size'> {
@@ -7,6 +8,7 @@ export interface SRadioProps<T = any>
   value?: T | null;
   onChange?: (value: T | null) => void;
   getOptionLabel: (option: T) => string;
+  getOptionDescription?: (option: T) => ReactNode;
   getOptionValue: (option: T) => string | number | boolean;
   error?: boolean | string;
   errorMessage?: string;

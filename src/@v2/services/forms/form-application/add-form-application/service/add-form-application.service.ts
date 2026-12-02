@@ -33,6 +33,10 @@ export interface AddFormApplicationParams {
   name: string;
   description?: string;
   participationGoal?: number;
+  estimatedParticipants?: number;
+  bannerIntroText?: string;
+  bannerWhyText?: string;
+  bannerContactText?: string;
   companyId: string;
   formId: string;
   workspaceIds: string[];

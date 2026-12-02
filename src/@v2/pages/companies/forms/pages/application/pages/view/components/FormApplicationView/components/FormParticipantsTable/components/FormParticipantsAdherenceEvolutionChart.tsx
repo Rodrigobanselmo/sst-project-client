@@ -1,8 +1,6 @@
 import type { IFormParticipantsAdherenceEvolutionModel } from '@v2/models/form/models/form-participants/form-participants-adherence-evolution.model';
 import { getResponseRateBarColor } from '@v2/models/form/helpers/form-participants-response-rate-colors';
-import {
-  groupAdherenceEmailMarkersOnSeries,
-} from '@v2/models/form/helpers/form-participants-adherence-evolution-reminder-markers';
+import { groupAdherenceEmailMarkersOnSeries } from '@v2/models/form/helpers/form-participants-adherence-evolution-reminder-markers';
 import { alpha, Box, useTheme } from '@mui/material';
 import {
   BarController,
@@ -101,7 +99,9 @@ export const FormParticipantsAdherenceEvolutionChart = ({
         label: 'Novas respostas',
         data: series.map((point) => point.newResponses),
         yAxisID: 'yCount',
-        backgroundColor: isDark ? 'rgba(100, 181, 246, 0.55)' : 'rgba(25, 118, 210, 0.42)',
+        backgroundColor: isDark
+          ? 'rgba(100, 181, 246, 0.55)'
+          : 'rgba(25, 118, 210, 0.42)',
         borderColor: isDark ? '#90caf9' : 'rgba(25, 118, 210, 0.85)',
         borderWidth: 1,
         borderRadius: 3,
@@ -123,7 +123,9 @@ export const FormParticipantsAdherenceEvolutionChart = ({
       },
     ];
 
-    if (goal != null) {
+    if (evolution.totalParticipants === 0) datasets.splice(1);
+
+    if (goal != null && evolution.totalParticipants > 0) {
       datasets.push({
         type: 'line',
         label: `Meta (${formatPercent(goal)}%)`,
@@ -140,7 +142,7 @@ export const FormParticipantsAdherenceEvolutionChart = ({
     }
 
     return { labels, datasets };
-  }, [goal, goalColor, isDark, lineColor, series]);
+  }, [goal, goalColor, isDark, lineColor, series, evolution.totalParticipants]);
 
   const options = useMemo<ChartOptions<'bar' | 'line'>>(
     () => ({
@@ -160,7 +162,8 @@ export const FormParticipantsAdherenceEvolutionChart = ({
         },
         tooltip: {
           displayColors: false,
-          filter: (item: TooltipItem<'bar' | 'line'>) => item.datasetIndex === 0,
+          filter: (item: TooltipItem<'bar' | 'line'>) =>
+            item.datasetIndex === 0,
           callbacks: {
             title: (items: TooltipItem<'bar' | 'line'>[]) => {
               const label = items[0]?.label;
@@ -177,7 +180,9 @@ export const FormParticipantsAdherenceEvolutionChart = ({
                 `Respostas acumuladas: ${point.cumulativeResponses}`,
                 `Adesão acumulada: ${formatPercent(point.cumulativePercent)}%`,
               ];
-              if (goal != null) {
+              if (evolution.totalParticipants === 0) lines.pop();
+
+              if (goal != null && evolution.totalParticipants > 0) {
                 lines.push(`Meta: ${formatPercent(goal)}%`);
               }
               const labels = reminderGroups.find(
@@ -197,7 +202,8 @@ export const FormParticipantsAdherenceEvolutionChart = ({
           ticks: {
             color: textColor,
             autoSkip: true,
-            maxTicksLimit: series.length > 60 ? 8 : series.length > 21 ? 10 : 12,
+            maxTicksLimit:
+              series.length > 60 ? 8 : series.length > 21 ? 10 : 12,
             maxRotation: 0,
             minRotation: 0,
             font: { size: 11 },
@@ -227,6 +233,7 @@ export const FormParticipantsAdherenceEvolutionChart = ({
           grid: { color: gridColor },
         },
         yPercent: {
+          display: evolution.totalParticipants > 0,
           type: 'linear',
           border: { color: gridColor },
           position: 'right',
@@ -247,7 +254,14 @@ export const FormParticipantsAdherenceEvolutionChart = ({
         },
       },
     }),
-    [goal, gridColor, reminderGroups, series, textColor],
+    [
+      goal,
+      gridColor,
+      reminderGroups,
+      series,
+      textColor,
+      evolution.totalParticipants,
+    ],
   );
 
   const plugins = useMemo(() => [reminderPlugin], [reminderPlugin]);

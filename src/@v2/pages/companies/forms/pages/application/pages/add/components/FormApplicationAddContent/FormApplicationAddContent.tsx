@@ -1,3 +1,8 @@
+import { useQueryCompany } from 'core/services/hooks/queries/useQueryCompany';
+import {
+  defaultCampaignBannerTexts,
+  isOrganizationalClimateForm,
+} from '../../../view/components/FormApplicationView/components/FormCampaignBanner/campaignBannerContent';
 import { Box, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { ContinueCampaign } from '@v2/pages/companies/forms/pages/application/components/CampaignCycles/ContinueCampaign';
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
@@ -8,13 +13,13 @@ import { useAppRouter } from '@v2/hooks/useAppRouter';
 import { FormIdentifierTypeEnum } from '@v2/models/form/enums/form-identifier-type.enum';
 import { FormTypeEnum } from '@v2/models/form/enums/form-type.enum';
 import { FormQuestionsButtons } from '@v2/pages/companies/forms/components/FormQuestionsButtons/FormQuestionsButtons';
-import { SFormQuestionSection } from '@v2/pages/companies/forms/components/SFormSection/SFormSection';
+import { FormApplicationQuestionSection } from '../../../../components/FormApplicationForms/components/FormApplicationQuestionSection';
 import { useMutateAddFormApplication } from '@v2/services/forms/form-application/add-form-application/hooks/useMutateAddFormApplication';
 import {
   FormPreliminaryLibraryBlockDetailApi,
   FormPreliminaryLibraryQuestionListItemApi,
 } from '@v2/services/forms/form-preliminary-library/types/form-preliminary-library-api.types';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { AddLibraryBlockDialog } from '../../../../components/AddLibraryBlockDialog/AddLibraryBlockDialog';
 import { AddLibraryQuestionDialog } from '../../../../components/AddLibraryQuestionDialog/AddLibraryQuestionDialog';
@@ -46,6 +51,39 @@ const IndependentFormApplicationAddContent = ({
   });
 
   const formModel = useWatch({ name: 'form', control: form.control });
+  const { data: company } = useQueryCompany(companyId);
+  const companyName = company.fantasy || company.name || 'empresa';
+  const previousBannerDefaults = useRef<Record<string, string> | null>(null);
+
+  useEffect(() => {
+    if (
+      formModel?.type !== FormTypeEnum.PSYCHOSOCIAL &&
+      !isOrganizationalClimateForm(formModel?.name)
+    )
+      return;
+    const defaults = defaultCampaignBannerTexts(
+      {
+        name: formModel.name || '',
+        description: '',
+        form: { name: formModel.name },
+      },
+      companyName,
+    );
+    const next = {
+      bannerIntroText: defaults.intro,
+      bannerWhyText: defaults.why,
+      bannerContactText: defaults.contact,
+    };
+    for (const field of Object.keys(next) as (keyof typeof next)[]) {
+      const current = form.getValues(field);
+      const previous = previousBannerDefaults.current;
+      // Update generated suggestions when the company name arrives, preserving edits.
+      if (previous ? current === previous[field] : !current) {
+        form.setValue(field, next[field]);
+      }
+    }
+    previousBannerDefaults.current = next;
+  }, [companyName, formModel?.type, formModel?.name, form]);
 
   const [libraryDialogOpen, setLibraryDialogOpen] = useState(false);
   const [libraryBlockDialogOpen, setLibraryBlockDialogOpen] = useState(false);
@@ -56,10 +94,7 @@ const IndependentFormApplicationAddContent = ({
     (libraryQuestion: FormPreliminaryLibraryQuestionListItemApi) => {
       const mapped = mapLibraryQuestionToFormIdentifierItem(libraryQuestion);
       const items = form.getValues('sections.0.items') ?? [];
-      const insertAt = getInsertIndexForLibraryQuestion(
-        items,
-        formModel?.type,
-      );
+      const insertAt = getInsertIndexForLibraryQuestion(items, formModel?.type);
       const next = [...items];
       next.splice(insertAt, 0, mapped);
       form.setValue('sections.0.items', next);
@@ -72,10 +107,7 @@ const IndependentFormApplicationAddContent = ({
     (block: FormPreliminaryLibraryBlockDetailApi) => {
       const mappedItems = mapLibraryBlockToFormIdentifierItems(block);
       const items = form.getValues('sections.0.items') ?? [];
-      const insertAt = getInsertIndexForLibraryQuestion(
-        items,
-        formModel?.type,
-      );
+      const insertAt = getInsertIndexForLibraryQuestion(items, formModel?.type);
       const next = [...items];
       next.splice(insertAt, 0, ...mappedItems);
       form.setValue('sections.0.items', next);
@@ -106,6 +138,10 @@ const IndependentFormApplicationAddContent = ({
       name: data.name,
       description: data.description,
       participationGoal: data.participationGoal,
+      estimatedParticipants: data.estimatedParticipants,
+      bannerIntroText: data.bannerIntroText?.trim() || '',
+      bannerWhyText: data.bannerWhyText?.trim() || '',
+      bannerContactText: data.bannerContactText?.trim() || '',
       formId: data.form.id,
       hierarchyIds: [],
       shareableLink: data.shareableLink.value === 'true',
@@ -210,7 +246,7 @@ const IndependentFormApplicationAddContent = ({
       </SFormSection>
 
       {!!formModel?.id && (
-        <SFormQuestionSection
+        <FormApplicationQuestionSection
           questionTypeOptions={questionsTypeOptions}
           sectionIndex={0}
           sectionNumber={1}
@@ -249,13 +285,64 @@ const IndependentFormApplicationAddContent = ({
   );
 };
 
-export const FormApplicationAddContent = ({companyId}: {companyId:string}) => {
-  const [mode,setMode] = useState('independent');
-  return <Box>
-    <ToggleButtonGroup exclusive value={mode} onChange={(_,value)=>value && setMode(value)} sx={{mb:'20px'}}>
-      <ToggleButton value="independent">Nova pesquisa independente</ToggleButton>
-      <ToggleButton value="cycle">Novo ciclo de pesquisa existente</ToggleButton>
-    </ToggleButtonGroup>
-    {mode === 'cycle' ? <ContinueCampaign companyId={companyId} /> : <IndependentFormApplicationAddContent companyId={companyId} />}
-  </Box>;
+export const FormApplicationAddContent = ({
+  companyId,
+}: {
+  companyId: string;
+}) => {
+  const [mode, setMode] = useState('independent');
+  return (
+    <Box>
+      <ToggleButtonGroup
+        exclusive
+        value={mode}
+        onChange={(_, value) => value && setMode(value)}
+        aria-label="Tipo de criação da pesquisa"
+        sx={{
+          mb: '20px',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '8px',
+          '& .MuiToggleButtonGroup-grouped': {
+            m: 0,
+            px: 8,
+            py: 4,
+            flex: { xs: '1 1 100%', sm: '0 1 auto' },
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: '999px !important',
+            textTransform: 'none',
+            color: 'text.primary',
+            backgroundColor: 'background.paper',
+            '&:hover': { backgroundColor: 'action.hover' },
+            '&.Mui-selected': {
+              color: 'primary.identityOn',
+              backgroundColor: 'primary.identityBackground',
+              borderColor: 'primary.border',
+              '&:hover': {
+                backgroundColor: 'primary.identityBackgroundHover',
+              },
+            },
+            '&.Mui-focusVisible': {
+              outline: '2px solid',
+              outlineColor: 'primary.main',
+              outlineOffset: 2,
+            },
+          },
+        }}
+      >
+        <ToggleButton value="independent">
+          Nova pesquisa independente
+        </ToggleButton>
+        <ToggleButton value="cycle">
+          Novo ciclo de pesquisa existente
+        </ToggleButton>
+      </ToggleButtonGroup>
+      {mode === 'cycle' ? (
+        <ContinueCampaign companyId={companyId} />
+      ) : (
+        <IndependentFormApplicationAddContent companyId={companyId} />
+      )}
+    </Box>
+  );
 };

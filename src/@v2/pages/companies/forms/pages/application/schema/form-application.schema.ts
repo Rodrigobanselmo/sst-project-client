@@ -56,7 +56,10 @@ export function buildFormApplicationScopeFormDefaults(params: {
 }
 
 export function resolveFormApplicationScopeType(
-  scopeType?: FormApplicationScopeTypeOption | FormApplicationScopeTypeEnum | null,
+  scopeType?:
+    | FormApplicationScopeTypeOption
+    | FormApplicationScopeTypeEnum
+    | null,
 ): FormApplicationScopeTypeEnum {
   if (!scopeType) {
     return FormApplicationScopeTypeEnum.COMPANY_WORKSPACES;
@@ -70,13 +73,19 @@ export function resolveFormApplicationScopeType(
 }
 
 const isBusinessGroupScopeType = (
-  scopeType?: FormApplicationScopeTypeOption | FormApplicationScopeTypeEnum | null,
+  scopeType?:
+    | FormApplicationScopeTypeOption
+    | FormApplicationScopeTypeEnum
+    | null,
 ) =>
   resolveFormApplicationScopeType(scopeType) ===
   FormApplicationScopeTypeEnum.BUSINESS_GROUP_COMPANIES;
 
 const isCompanyWorkspacesScopeType = (
-  scopeType?: FormApplicationScopeTypeOption | FormApplicationScopeTypeEnum | null,
+  scopeType?:
+    | FormApplicationScopeTypeOption
+    | FormApplicationScopeTypeEnum
+    | null,
 ) =>
   resolveFormApplicationScopeType(scopeType) ===
   FormApplicationScopeTypeEnum.COMPANY_WORKSPACES;
@@ -115,6 +124,7 @@ export interface IFormApplicationFormFields {
   name: string;
   description?: string;
   participationGoal?: number;
+  estimatedParticipants?: number;
   shareableLink: {
     value: string;
     label: string;
@@ -134,6 +144,21 @@ export interface IFormApplicationFormFields {
 export const schemaFormApplicationForm = yup.object({
   name: yup.string().required('Nome é obrigatório'),
   description: yup.string().optional(),
+  estimatedParticipants: yup
+    .number()
+    .transform((value, original) =>
+      original === '' || original == null ? undefined : value,
+    )
+    .typeError('Informe um número inteiro')
+    .integer('Informe um número inteiro')
+    .min(1, 'Informe pelo menos 1 participante')
+    .max(2147483647, 'Quantidade acima do limite')
+    .when('shareableLink', {
+      is: (value: { value?: string }) => value?.value === 'true',
+      then: (schema) =>
+        schema.required('Informe a estimativa de participantes'),
+      otherwise: (schema) => schema.optional(),
+    }),
   participationGoal: yup
     .number()
     .optional()
@@ -195,7 +220,10 @@ export const schemaFormApplicationForm = yup.object({
         name: 'workspace-ids',
         message: 'Campo obrigatório',
         test: function (value) {
-          if (!this.parent.form?.shareableLink && (!value || value.length === 0))
+          if (
+            this.parent.shareableLink?.value !== 'true' &&
+            (!value || value.length === 0)
+          )
             return false;
           return true;
         },
@@ -315,9 +343,11 @@ export const getFormApplicationInitialValuesRisk = ({
 });
 
 export const formApplicationFormInitialValues = {
+  shareableLink: { value: 'false', label: 'Com identificação' },
   name: '',
   description: '',
   participationGoal: undefined,
+  estimatedParticipants: undefined,
   bannerIntroText: '',
   bannerWhyText: '',
   bannerContactText: '',

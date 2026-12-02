@@ -39,6 +39,7 @@ export interface EditFormApplicationParams {
   formId?: string;
   shareableLink?: boolean;
   participationGoal?: number;
+  estimatedParticipants?: number;
   anonymous?: boolean;
   status?: FormApplicationStatusEnum;
   workspaceIds?: string[];

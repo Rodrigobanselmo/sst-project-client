@@ -111,6 +111,7 @@ export const FormApplicationView = ({
                 formApplication.respondedParticipantsCount
               }
               totalParticipants={formApplication.totalParticipants}
+              estimatedParticipants={formApplication.estimatedParticipants}
               averageTimeSpent={formApplication.averageTimeSpent}
               participationGoal={formApplication.participationGoal}
               isShareableLink={formApplication.isShareableLink}

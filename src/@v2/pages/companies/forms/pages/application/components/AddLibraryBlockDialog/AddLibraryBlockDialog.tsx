@@ -1,3 +1,5 @@
+import { preliminaryLibraryDialogSx } from '../preliminary-library-dialog.styles';
+import { riskEditorActionSx } from 'configs/theme/risk-editor-action';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { useFetchBrowseFormPreliminaryLibraryBlocks } from '@v2/services/forms/form-preliminary-library/browse-form-preliminary-library-blocks/hooks/useFetchBrowseFormPreliminaryLibraryBlocks';
 import { readFormPreliminaryLibraryBlock } from '@v2/services/forms/form-preliminary-library/read-form-preliminary-library-block/service/read-form-preliminary-library-block.service';
@@ -15,6 +17,7 @@ import {
   InputAdornment,
   Table,
   TableBody,
+  TableContainer,
   TableCell,
   TableHead,
   TablePagination,
@@ -71,18 +74,24 @@ export const AddLibraryBlockDialog = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>Adicionar bloco da biblioteca</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+      PaperProps={{ sx: preliminaryLibraryDialogSx }}
+    >
+      <DialogTitle>Adicionar conjunto de perguntas da biblioteca</DialogTitle>
       <DialogContent>
-        <SFlex direction="column" gap={2} sx={{ pt: 1 }}>
+        <SFlex direction="column" gap={8} sx={{ pt: 2 }}>
           <Typography variant="body2" color="text.secondary">
-            Escolha um bloco para copiar todas as perguntas para o questionário,
-            na ordem definida na biblioteca.
+            Escolha um conjunto para copiar todas as perguntas para o
+            questionário, na ordem definida na biblioteca.
           </Typography>
           <TextField
             size="small"
             fullWidth
-            placeholder="Buscar blocos"
+            placeholder="Buscar conjuntos de perguntas"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -97,71 +106,80 @@ export const AddLibraryBlockDialog = ({
             }}
           />
 
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Nome</TableCell>
-                <TableCell>Descrição</TableCell>
-                <TableCell>Origem</TableCell>
-                <TableCell align="right" width={120}>
-                  Ação
-                </TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {isLoading && (
+          <TableContainer>
+            <Table size="small">
+              <TableHead>
                 <TableRow>
-                  <TableCell colSpan={4}>
-                    <Typography color="text.secondary">Carregando…</Typography>
+                  <TableCell>Nome</TableCell>
+                  <TableCell>Descrição</TableCell>
+                  <TableCell>Origem</TableCell>
+                  <TableCell align="right" width={120}>
+                    Ação
                   </TableCell>
                 </TableRow>
-              )}
-              {!isLoading && (browseResult?.data?.length ?? 0) === 0 && (
-                <TableRow>
-                  <TableCell colSpan={4}>
-                    <Typography color="text.secondary">
-                      Nenhum bloco encontrado.
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              )}
-              {!isLoading &&
-                browseResult?.data?.map((row) => (
-                  <TableRow key={row.id} hover>
-                    <TableCell>{row.name}</TableCell>
-                    <TableCell sx={{ maxWidth: 280 }}>
-                      <Typography noWrap title={row.description ?? ''}>
-                        {row.description ?? '—'}
+              </TableHead>
+              <TableBody>
+                {isLoading && (
+                  <TableRow>
+                    <TableCell colSpan={4}>
+                      <Typography color="text.secondary">
+                        Carregando…
                       </Typography>
                     </TableCell>
-                    <TableCell>
-                      <Chip
-                        size="small"
-                        label={row.system ? 'Sistema' : 'Empresa'}
-                        variant="outlined"
-                      />
-                    </TableCell>
-                    <TableCell align="right">
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        disabled={loadingBlockId !== null}
-                        startIcon={
-                          loadingBlockId === row.id ? (
-                            <CircularProgress size={16} />
-                          ) : (
-                            <AddCircleOutlineIcon />
-                          )
-                        }
-                        onClick={() => handleAdd(row.id)}
-                      >
-                        Adicionar
-                      </Button>
+                  </TableRow>
+                )}
+                {!isLoading && (browseResult?.data?.length ?? 0) === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={4}>
+                      <Typography color="text.secondary">
+                        Nenhum conjunto de perguntas encontrado.
+                      </Typography>
                     </TableCell>
                   </TableRow>
-                ))}
-            </TableBody>
-          </Table>
+                )}
+                {!isLoading &&
+                  browseResult?.data?.map((row) => (
+                    <TableRow key={row.id} hover>
+                      <TableCell>{row.name}</TableCell>
+                      <TableCell sx={{ maxWidth: 280 }}>
+                        <Typography
+                          color="text.secondary"
+                          noWrap
+                          title={row.description ?? ''}
+                        >
+                          {row.description ?? '—'}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          size="small"
+                          label={row.system ? 'Sistema' : 'Empresa'}
+                          variant="outlined"
+                        />
+                      </TableCell>
+                      <TableCell align="right">
+                        <Button
+                          size="small"
+                          sx={riskEditorActionSx}
+                          variant="outlined"
+                          disabled={loadingBlockId !== null}
+                          startIcon={
+                            loadingBlockId === row.id ? (
+                              <CircularProgress size={16} />
+                            ) : (
+                              <AddCircleOutlineIcon />
+                            )
+                          }
+                          onClick={() => handleAdd(row.id)}
+                        >
+                          Adicionar
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
           <TablePagination
             component="div"
             count={count}
@@ -171,11 +189,19 @@ export const AddLibraryBlockDialog = ({
             rowsPerPageOptions={[PAGE_SIZE]}
             onRowsPerPageChange={() => undefined}
             labelRowsPerPage="Linhas"
+            labelDisplayedRows={({ from, to, count }) =>
+              `${from}–${to} de ${count}`
+            }
+            getItemAriaLabel={(type) =>
+              type === 'next' ? 'Próxima página' : 'Página anterior'
+            }
           />
         </SFlex>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Fechar</Button>
+        <Button sx={riskEditorActionSx} variant="outlined" onClick={onClose}>
+          Fechar
+        </Button>
       </DialogActions>
     </Dialog>
   );

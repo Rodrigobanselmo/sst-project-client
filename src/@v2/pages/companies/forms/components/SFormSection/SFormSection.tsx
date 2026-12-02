@@ -1,7 +1,7 @@
 import LibraryBooksOutlinedIcon from '@mui/icons-material/LibraryBooksOutlined';
 import ViewWeekOutlinedIcon from '@mui/icons-material/ViewWeekOutlined';
 import { Alert, Box, Button, Stack } from '@mui/material';
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useFieldArray, useFormContext } from 'react-hook-form';
 import { v4 } from 'uuid';
 import { FormQuestionOption } from '../SFormQuestionAccordion/components/SFormQuestionAccordionBody/SFormQuestionAccordionBody';
@@ -13,9 +13,11 @@ interface SFormSectionProps {
   sectionIndex: number;
   sectionNumber: number;
   sectionMetadata?: ReactNode;
+  questionsHeader?: ReactNode;
   arrangedQuestions?: ReactNode;
   questionScaleName?: string;
   questionMetadata?: (index: number) => ReactNode;
+  renderQuestionOverride?: (index: number) => ReactNode | undefined;
   questionGroupLabels?: ReadonlyMap<string, { id: string; name: string }>;
   defaultQuestionGroup?: { id: string; name: string };
   onRenameQuestionGroup?: (id: string, name: string) => void;
@@ -49,9 +51,11 @@ export const SFormQuestionSection = ({
   sectionIndex,
   sectionNumber,
   sectionMetadata,
+  questionsHeader,
   arrangedQuestions,
   questionScaleName,
   questionMetadata,
+  renderQuestionOverride,
   questionGroupLabels,
   defaultQuestionGroup,
   onRenameQuestionGroup,
@@ -151,6 +155,14 @@ export const SFormQuestionSection = ({
     }
   };
 
+  const questionOverrides = fields.map((_, index) =>
+    renderQuestionOverride?.(index),
+  );
+  let visibleQuestionCount = 0;
+  const questionNumbers = questionOverrides.map((override) =>
+    override === null ? null : ++visibleQuestionCount,
+  );
+
   const questionRuns: {
     group?: { id: string; name: string };
     indexes: number[];
@@ -182,6 +194,7 @@ export const SFormQuestionSection = ({
       sectionIndex={sectionIndex}
       sectionNumber={sectionNumber}
       sectionMetadata={sectionMetadata}
+      questionsHeader={questionsHeader}
       labelSectionFields={
         !!questionScaleName || arrangedQuestions !== undefined
       }
@@ -228,7 +241,7 @@ export const SFormQuestionSection = ({
                   startIcon={<LibraryBooksOutlinedIcon />}
                   onClick={libraryFromLibrary}
                 >
-                  Adicionar da biblioteca
+                  Adicionar pergunta da biblioteca
                 </Button>
               )}
               {blockFromLibrary && (
@@ -239,7 +252,7 @@ export const SFormQuestionSection = ({
                   startIcon={<ViewWeekOutlinedIcon />}
                   onClick={blockFromLibrary}
                 >
-                  Adicionar bloco da biblioteca
+                  Adicionar conjunto de perguntas da biblioteca
                 </Button>
               )}
             </Box>
@@ -247,76 +260,91 @@ export const SFormQuestionSection = ({
           {renderQuestionsInScale(
             questionRuns.map(({ group, indexes }) => {
               const renderQuestions = () =>
-                indexes.map((questionIndex) => (
-                  <div
-                    key={fields[questionIndex].id}
-                    onClick={() => handleQuestionClick(questionIndex)}
-                  >
-                    <Box
-                      sx={{
-                        transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                        transform: 'translateY(0)',
-                        opacity: 1,
-                        animation:
-                          'questionSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards',
-                        '@keyframes questionSlideIn': {
-                          '0%': {
-                            maxHeight: 0,
-                            opacity: 0,
-                            transform: 'translateY(-30px)',
-                          },
-                          '100%': {
-                            maxHeight: '1000px',
-                            opacity: 1,
-                            transform: 'translateY(0)',
-                          },
-                        },
-                      }}
+                indexes.map((questionIndex) => {
+                  const override = questionOverrides[questionIndex];
+                  if (override !== undefined) {
+                    return (
+                      <Fragment key={fields[questionIndex].id}>
+                        {override}
+                      </Fragment>
+                    );
+                  }
+                  return (
+                    <div
+                      key={fields[questionIndex].id}
+                      onClick={() => handleQuestionClick(questionIndex)}
                     >
-                      {questionMetadata?.(questionIndex)}
-                      <SFormQuestionAccordion
-                        companyId={companyId}
-                        sectionIndex={sectionIndex}
-                        questionIndex={questionIndex}
-                        questionNumber={questionIndex + 1}
-                        typeOptions={questionTypeOptions}
-                        isFocused={focusedQuestionIndex === questionIndex}
-                        onMoveQuestionUp={
-                          !structureFrozen && questionIndex > 0
-                            ? () => handleMoveQuestion(questionIndex, 'up')
-                            : undefined
-                        }
-                        onMoveQuestionDown={
-                          !structureFrozen && questionIndex < fields.length - 1
-                            ? () => handleMoveQuestion(questionIndex, 'down')
-                            : undefined
-                        }
-                        onCopy={
-                          structureFrozen
-                            ? undefined
-                            : () => handleCopyQuestion(questionIndex)
-                        }
-                        onDelete={
-                          structureFrozen
-                            ? undefined
-                            : () => handleDeleteQuestion(questionIndex)
-                        }
-                        onAddNewSection={
-                          onAddNewSection
-                            ? () => onAddNewSection(questionIndex)
-                            : undefined
-                        }
-                        onAddNewQuestion={() =>
-                          handleInsertNewQuestionFromQuestion(questionIndex)
-                        }
-                        disableQuestionDuplication={effectiveDisableDuplication}
-                        disableQuestionCreation={effectiveDisableCreation}
-                        disableRequiredSwitch={effectiveDisableRequired}
-                        structureFrozen={structureFrozen}
-                      />
-                    </Box>
-                  </div>
-                ));
+                      <Box
+                        sx={{
+                          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                          transform: 'translateY(0)',
+                          opacity: 1,
+                          animation:
+                            'questionSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards',
+                          '@keyframes questionSlideIn': {
+                            '0%': {
+                              maxHeight: 0,
+                              opacity: 0,
+                              transform: 'translateY(-30px)',
+                            },
+                            '100%': {
+                              maxHeight: '1000px',
+                              opacity: 1,
+                              transform: 'translateY(0)',
+                            },
+                          },
+                        }}
+                      >
+                        {questionMetadata?.(questionIndex)}
+                        <SFormQuestionAccordion
+                          companyId={companyId}
+                          sectionIndex={sectionIndex}
+                          questionIndex={questionIndex}
+                          questionNumber={
+                            questionNumbers[questionIndex] ?? questionIndex + 1
+                          }
+                          typeOptions={questionTypeOptions}
+                          isFocused={focusedQuestionIndex === questionIndex}
+                          onMoveQuestionUp={
+                            !structureFrozen && questionIndex > 0
+                              ? () => handleMoveQuestion(questionIndex, 'up')
+                              : undefined
+                          }
+                          onMoveQuestionDown={
+                            !structureFrozen &&
+                            questionIndex < fields.length - 1
+                              ? () => handleMoveQuestion(questionIndex, 'down')
+                              : undefined
+                          }
+                          onCopy={
+                            structureFrozen
+                              ? undefined
+                              : () => handleCopyQuestion(questionIndex)
+                          }
+                          onDelete={
+                            structureFrozen
+                              ? undefined
+                              : () => handleDeleteQuestion(questionIndex)
+                          }
+                          onAddNewSection={
+                            onAddNewSection
+                              ? () => onAddNewSection(questionIndex)
+                              : undefined
+                          }
+                          onAddNewQuestion={() =>
+                            handleInsertNewQuestionFromQuestion(questionIndex)
+                          }
+                          disableQuestionDuplication={
+                            effectiveDisableDuplication
+                          }
+                          disableQuestionCreation={effectiveDisableCreation}
+                          disableRequiredSwitch={effectiveDisableRequired}
+                          structureFrozen={structureFrozen}
+                        />
+                      </Box>
+                    </div>
+                  );
+                });
               if (!group) return renderQuestions();
 
               return (

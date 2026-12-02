@@ -22,6 +22,7 @@ interface SFormSectionProps {
   sectionNumber: number;
   children: React.ReactNode;
   sectionMetadata?: React.ReactNode;
+  questionsHeader?: React.ReactNode;
   labelSectionFields?: boolean;
   onDeleteSection?: () => void;
   onMoveSectionUp?: () => void;
@@ -49,6 +50,7 @@ export const SFormSectionHeader = ({
   isMinimized = false,
   children,
   sectionMetadata,
+  questionsHeader,
   labelSectionFields = false,
   title,
   hideInputTitle = false,
@@ -99,7 +101,12 @@ export const SFormSectionHeader = ({
         onChange={() => {}}
         endComponent={
           <Box
-            sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto' }}
+            sx={{
+              display: questionsHeader ? 'none' : 'flex',
+              alignItems: 'center',
+              gap: 1,
+              ml: 'auto',
+            }}
           >
             {onMoveSectionUp && (
               <SIconButton
@@ -173,7 +180,35 @@ export const SFormSectionHeader = ({
       </SAccordion>
 
       {/* Questions */}
-      {isMinimized ? null : children}
+      {isMinimized ? null : questionsHeader ? (
+        <Box
+          sx={{
+            p: 8,
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: '24px',
+            bgcolor: 'background.paper',
+          }}
+        >
+          <Box
+            sx={{ display: 'flex', alignItems: 'flex-start', gap: 4, mb: 8 }}
+          >
+            <Box sx={{ flex: 1, minWidth: 0 }}>{questionsHeader}</Box>
+            <SIconButton
+              iconButtonProps={{
+                ref: anchorRef,
+                'aria-label': 'Opções das perguntas de perfil',
+              }}
+              onClick={handleTogglePopper}
+            >
+              <SMoreOptionsIcon sx={{ color: 'text.secondary' }} />
+            </SIconButton>
+          </Box>
+          {children}
+        </Box>
+      ) : (
+        children
+      )}
 
       {/* Popper Menu */}
       <SPopperArrow
@@ -192,7 +227,7 @@ export const SFormSectionHeader = ({
           )}
           {onAddFromLibrary && (
             <SPopperMenuItem
-              text="Adicionar da biblioteca"
+              text="Adicionar pergunta da biblioteca"
               onClick={() => {
                 onAddFromLibrary();
                 handleClosePopper();
@@ -204,7 +239,7 @@ export const SFormSectionHeader = ({
           )}
           {onAddBlockFromLibrary && (
             <SPopperMenuItem
-              text="Adicionar bloco da biblioteca"
+              text="Adicionar conjunto de perguntas da biblioteca"
               onClick={() => {
                 onAddBlockFromLibrary();
                 handleClosePopper();

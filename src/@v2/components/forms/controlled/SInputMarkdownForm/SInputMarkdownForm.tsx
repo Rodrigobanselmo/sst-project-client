@@ -140,7 +140,7 @@ export function SInputMarkdownForm({
   }, [setValue, name]);
 
   return (
-    <Box>
+    <Box data-form-markdown>
       <Box sx={toolbarSx}>
         <Tooltip title="Negrito" arrow>
           <IconButton size="small" onClick={handleBold} aria-label="Negrito">

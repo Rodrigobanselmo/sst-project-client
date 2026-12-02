@@ -11,6 +11,8 @@ import {
   Radio,
   RadioGroup,
   Typography,
+  TextField,
+  Autocomplete,
 } from '@mui/material';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -37,29 +39,46 @@ export function OrganizeParticipantsView({
   onChange,
   showEstablishment,
   hierarchyOnly = false,
+  sectorResponses = false,
+  questionGrouping,
 }: {
   value: ParticipantsViewMode;
   onChange: (mode: ParticipantsViewMode) => void;
   showEstablishment: boolean;
   hierarchyOnly?: boolean;
+  sectorResponses?: boolean;
+  questionGrouping?: {
+    value: string;
+    options: { id: string; label: string }[];
+    onChange: (id: string) => void;
+  };
 }) {
   const labels = useHierarchyTypeLabels();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState('list');
+  const [questionId, setQuestionId] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
   const [includeSectors, setIncludeSectors] = useState(false);
   const isCustom =
     value === 'grouped_hierarchy_group' ||
     value === 'grouped_sector_hierarchy_group';
   const start = () => {
+    setQuestionId(
+      questionGrouping?.value ||
+        questionId ||
+        questionGrouping?.options[0]?.id ||
+        '',
+    );
     setMode(
-      hierarchyOnly
-        ? 'hierarchy'
-        : value === 'list'
-          ? 'list'
-          : isCustom
-            ? 'custom'
-            : 'hierarchy',
+      questionGrouping?.value
+        ? 'question'
+        : hierarchyOnly
+          ? 'hierarchy'
+          : value === 'list'
+            ? 'list'
+            : isCustom
+              ? 'custom'
+              : 'hierarchy',
     );
     setSelected(
       value === 'grouped'
@@ -90,7 +109,10 @@ export function OrganizeParticipantsView({
         : slug === 'sector'
           ? 'grouped'
           : `grouped_${slug}`;
-  const valid = isParticipantsViewMode(candidate);
+  const valid =
+    mode === 'question'
+      ? !!questionGrouping?.options.some((q) => q.id === questionId)
+      : isParticipantsViewMode(candidate);
   return (
     <>
       <Box sx={{ position: 'relative', width: '100%' }}>
@@ -143,7 +165,9 @@ export function OrganizeParticipantsView({
                 whiteSpace: 'nowrap',
               }}
             >
-              {getParticipantsViewModeSelectLabel(value, labels)}
+              {questionGrouping?.value
+                ? `Por pergunta: ${questionGrouping.options.find((q) => q.id === questionGrouping.value)?.label || 'Pergunta'}`
+                : getParticipantsViewModeSelectLabel(value, labels)}
             </Typography>
           </Box>
         </Button>
@@ -163,6 +187,58 @@ export function OrganizeParticipantsView({
       >
         <DialogTitle>Organizar visualização</DialogTitle>
         <DialogContent>
+          {questionGrouping && (
+            <RadioGroup
+              value={mode}
+              onChange={(event) => setMode(event.target.value)}
+            >
+              <FormControlLabel
+                value="hierarchy"
+                control={<Radio />}
+                label="Por estrutura"
+              />
+              <FormControlLabel
+                value="question"
+                control={<Radio />}
+                label="Por pergunta do formulário"
+                disabled={!questionGrouping.options.length}
+              />
+            </RadioGroup>
+          )}
+          {mode === 'question' && questionGrouping && (
+            <Autocomplete
+              options={questionGrouping.options}
+              value={
+                questionGrouping.options.find(
+                  (question) => question.id === questionId,
+                ) ?? null
+              }
+              getOptionLabel={(question) => question.label}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={(_, question) => setQuestionId(question?.id ?? '')}
+              noOptionsText="Nenhuma pergunta encontrada"
+              ListboxProps={{
+                sx: {
+                  maxHeight: 280,
+                  '& .MuiAutocomplete-option': {
+                    overflowWrap: 'anywhere',
+                    whiteSpace: 'normal',
+                  },
+                },
+              }}
+              sx={{
+                mt: 4,
+                '& .MuiOutlinedInput-root': { borderRadius: '24px' },
+              }}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Pergunta do formulário"
+                  size="small"
+                />
+              )}
+            />
+          )}
           {!hierarchyOnly && (
             <RadioGroup
               value={mode}
@@ -188,7 +264,15 @@ export function OrganizeParticipantsView({
               </Typography>
               {levels
                 .filter(
-                  (level) => level.id !== 'establishment' || showEstablishment,
+                  (level) =>
+                    (level.id !== 'establishment' || showEstablishment) &&
+                    (!sectorResponses ||
+                      [
+                        'establishment',
+                        'directory',
+                        'management',
+                        'sector',
+                      ].includes(level.id)),
                 )
                 .map((level) => (
                   <FormControlLabel
@@ -253,7 +337,13 @@ export function OrganizeParticipantsView({
             variant="outlined"
             disabled={!valid}
             onClick={() => {
+              if (mode === 'question' && valid) {
+                questionGrouping?.onChange(questionId);
+                setOpen(false);
+                return;
+              }
               if (isParticipantsViewMode(candidate)) {
+                questionGrouping?.onChange('');
                 onChange(candidate);
                 setOpen(false);
               }

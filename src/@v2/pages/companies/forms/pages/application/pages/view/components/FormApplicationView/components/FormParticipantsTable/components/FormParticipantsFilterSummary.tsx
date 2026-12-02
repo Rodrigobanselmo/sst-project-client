@@ -41,7 +41,7 @@ export const FormParticipantsFilterSummary = ({
     !evolutionError &&
     !!evolution &&
     evolution.series.length > 0 &&
-    evolution.totalParticipants > 0;
+    (evolution.totalParticipants > 0 || !!summary.hasUnidentifiedResponses);
 
   return (
     <SPaper
@@ -66,11 +66,32 @@ export const FormParticipantsFilterSummary = ({
       >
         Resumo do recorte filtrado
       </Typography>
-      {summary.hasUnidentifiedResponses && <SText color="text.secondary" sx={{ mb: 2 }}>
-        Link compartilhado: o acompanhamento inclui envios sem identificação. A taxa compara respostas recebidas ao público previsto; não identifica funcionários nem garante respondentes únicos. O saldo indica respostas para atingir o público previsto.
-      </SText>}
-      {summary.responseTrackingUnavailable ? <SText color="text.secondary">As respostas sem identificação não podem ser atribuídas a este filtro. Remova os filtros para acompanhar o total da campanha.</SText> : isLoading ? (
+      {summary.hasUnidentifiedResponses && (
+        <SText color="text.secondary" sx={{ mb: 2 }}>
+          Link compartilhado: o acompanhamento inclui envios sem identificação.
+          A taxa compara respostas recebidas ao público previsto; não identifica
+          funcionários nem garante respondentes únicos. O saldo indica respostas
+          para atingir o público previsto.
+        </SText>
+      )}
+      {summary.responseTrackingUnavailable ? (
+        <SText color="text.secondary">
+          As respostas sem identificação não podem ser atribuídas a este filtro.
+          Remova os filtros para acompanhar o total da campanha.
+        </SText>
+      ) : isLoading ? (
         <SText color="text.secondary">Carregando indicadores…</SText>
+      ) : summary.hasUnidentifiedResponses &&
+        summary.totalParticipants === 0 ? (
+        <Box textAlign="center">
+          <Typography variant="h5" color="text.primary">
+            {summary.respondedCount} respostas recebidas
+          </Typography>
+          <SText color="text.secondary">
+            Sem estimativa de público para este recorte. A estimativa geral pode
+            ser definida na edição da campanha.
+          </SText>
+        </Box>
       ) : (
         <Box maxWidth={760} mx="auto">
           <Typography
@@ -118,8 +139,14 @@ export const FormParticipantsFilterSummary = ({
               color="text.secondary"
               mt={0.5}
             >
-              Total: {summary.totalParticipants} participantes | {summary.hasUnidentifiedResponses ? 'Respostas recebidas:' : 'Responderam:'}{' '}
-              {summary.respondedCount} | {summary.hasUnidentifiedResponses ? 'Saldo para o público previsto:' : 'Não responderam:'}{' '}
+              Total: {summary.totalParticipants} participantes |{' '}
+              {summary.hasUnidentifiedResponses
+                ? 'Respostas recebidas:'
+                : 'Responderam:'}{' '}
+              {summary.respondedCount} |{' '}
+              {summary.hasUnidentifiedResponses
+                ? 'Saldo para o público previsto:'
+                : 'Não responderam:'}{' '}
               {summary.notRespondedCount}
             </Typography>
           </Box>
@@ -134,7 +161,9 @@ export const FormParticipantsFilterSummary = ({
             </Box>
             <Box textAlign="center">
               <SText fontSize={11} color="text.secondary">
-                {summary.hasUnidentifiedResponses ? 'Respostas recebidas' : 'Responderam'}
+                {summary.hasUnidentifiedResponses
+                  ? 'Respostas recebidas'
+                  : 'Responderam'}
               </SText>
               <Typography variant="h6" component="span" color="success.main">
                 {summary.respondedCount}
@@ -142,7 +171,9 @@ export const FormParticipantsFilterSummary = ({
             </Box>
             <Box textAlign="center">
               <SText fontSize={11} color="text.secondary">
-                {summary.hasUnidentifiedResponses ? 'Saldo para o público previsto' : 'Não responderam'}
+                {summary.hasUnidentifiedResponses
+                  ? 'Saldo para o público previsto'
+                  : 'Não responderam'}
               </SText>
               <Typography variant="h6" component="span" color="text.secondary">
                 {summary.notRespondedCount}
@@ -163,7 +194,10 @@ export const FormParticipantsFilterSummary = ({
           Evolução da adesão
         </Typography>
         {evolution?.responseTrackingUnavailable ? (
-          <SText color="text.secondary" textAlign="center">Evolução indisponível neste filtro: os envios não identificam o respondente.</SText>
+          <SText color="text.secondary" textAlign="center">
+            Evolução indisponível neste filtro: os envios não identificam o
+            respondente.
+          </SText>
         ) : hideEvolutionForGroupFilter ? (
           <SText color="text.secondary" textAlign="center">
             {RECORTE_DIAGNOSTIC_FILTER_EVOLUTION_UNAVAILABLE_MESSAGE}
@@ -176,7 +210,9 @@ export const FormParticipantsFilterSummary = ({
           <SText color="text.secondary" textAlign="center">
             Não foi possível carregar a evolução da adesão.
           </SText>
-        ) : evolution && evolution.totalParticipants === 0 ? (
+        ) : evolution &&
+          evolution.totalParticipants === 0 &&
+          !summary.hasUnidentifiedResponses ? (
           <SText color="text.secondary" textAlign="center">
             Nenhum participante no recorte atual.
           </SText>
@@ -190,7 +226,9 @@ export const FormParticipantsFilterSummary = ({
               textAlign="center"
               mt={0.75}
             >
-              Evolução calculada com base nos participantes atuais do recorte.
+              {summary.hasUnidentifiedResponses
+                ? 'Evolução das respostas recebidas. A taxa geral utiliza a estimativa informada na campanha.'
+                : 'Evolução calculada com base nos participantes atuais do recorte.'}
             </Typography>
           </>
         ) : (

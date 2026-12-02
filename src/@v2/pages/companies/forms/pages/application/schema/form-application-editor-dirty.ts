@@ -16,6 +16,7 @@ export function getFormApplicationEditorSnapshot(
     anonymous: !!values.anonymous,
     shareableLink: values.shareableLink?.value || '',
     participationGoal: values.participationGoal ?? null,
+    estimatedParticipants: values.estimatedParticipants ?? null,
     formId: values.form?.id || '',
     scopeType: values.scopeType?.value || '',
     companyGroupId: values.companyGroup?.id ?? null,

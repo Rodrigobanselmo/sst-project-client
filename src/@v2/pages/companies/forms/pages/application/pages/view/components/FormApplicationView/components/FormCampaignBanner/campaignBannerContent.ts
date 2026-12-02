@@ -1,4 +1,3 @@
-import { FormTypeEnum } from '@v2/models/form/enums/form-type.enum';
 import type { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
 
 export type BannerTexts = { intro: string; why: string; contact: string };
@@ -67,22 +66,70 @@ const DEFAULT_WHY_TEXT =
 const DEFAULT_CONTACT_TEXT =
   'Entre em contato com o setor de RH da sua empresa ou diretamente com a SimpleSST: (51) 98348-5050';
 
+export function defaultPsychosocialBannerTexts(
+  companyName: string,
+): BannerTexts {
+  return {
+    intro: DEFAULT_INTRO_TEXT(companyName),
+    why: DEFAULT_WHY_TEXT,
+    contact: DEFAULT_CONTACT_TEXT,
+  };
+}
+
+export function isOrganizationalClimateForm(name?: string): boolean {
+  return (name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .includes('CLIMAORGANIZACIONAL');
+}
+
+/** Defaults follow the named instrument, not just the psychosocial category.
+ * ABFM copy follows the methodology in essential technical report models 31/33.
+ */
+export function defaultCampaignBannerTexts(
+  application: Pick<FormApplicationReadModel, 'name' | 'description'> & {
+    form: { name?: string };
+  },
+  companyName: string,
+): BannerTexts {
+  const modelName = (application.form.name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+  if (isOrganizationalClimateForm(application.form.name)) {
+    return {
+      intro: `Participe da Pesquisa de Clima Organizacional da ${companyName}. Queremos conhecer sua percepção sobre o ambiente de trabalho e os diferentes aspectos da vida na organização.`,
+      why: 'Sua participação ajuda a compreender a cultura e a comunicação organizacional, a saúde e o bem-estar, a segurança no trabalho e as práticas de diversidade, equidade e inclusão. As respostas e sugestões apoiarão ações de gestão de pessoas e melhorias no ambiente de trabalho.',
+      contact:
+        'Em caso de dúvidas, procure a equipe responsável pela pesquisa de clima organizacional ou o setor de gestão de pessoas.',
+    };
+  }
+  if (/COPSOQ(?:III|3)/.test(modelName)) {
+    return defaultPsychosocialBannerTexts(companyName);
+  }
+  if (/ABFM.*F1/.test(modelName)) {
+    return {
+      intro: `Estamos realizando uma pesquisa sobre o ambiente de trabalho na ${companyName}, com o questionário simplificado ABFM F1, de 27 perguntas, para apoiar o mapeamento de fatores psicossociais relacionados ao trabalho.`,
+      why: 'Suas respostas ajudam a compreender a organização do trabalho, comunicação, apoio, liderança, reconhecimento, relações interpessoais e equilíbrio entre trabalho e vida pessoal. Os resultados são analisados de forma agregada para orientar a avaliação técnica dos fatores psicossociais e as ações de prevenção e melhoria do ambiente de trabalho.',
+      contact: DEFAULT_CONTACT_TEXT,
+    };
+  }
+  return defaultBannerTexts(application);
+}
+
 export function resolvedCampaignBannerTexts(
   application: FormApplicationReadModel,
   companyName = 'SimpleSST',
 ): BannerTexts {
-  const defaults = defaultBannerTexts(application);
-  const psychosocial = application.form.type === FormTypeEnum.PSYCHOSOCIAL;
+  const defaults = defaultCampaignBannerTexts(application, companyName);
   return {
-    intro:
-      application.bannerIntroText?.trim() || !psychosocial
-        ? campaignBannerIntro(application)
-        : DEFAULT_INTRO_TEXT(companyName),
-    why:
-      application.bannerWhyText?.trim() ||
-      (psychosocial ? DEFAULT_WHY_TEXT : defaults.why),
-    contact:
-      application.bannerContactText?.trim() ||
-      (psychosocial ? DEFAULT_CONTACT_TEXT : defaults.contact),
+    intro: application.bannerIntroText?.trim()
+      ? campaignBannerIntro(application)
+      : defaults.intro,
+    why: application.bannerWhyText?.trim() || defaults.why,
+    contact: application.bannerContactText?.trim() || defaults.contact,
   };
 }

@@ -123,9 +123,9 @@ export const QuestionOptionsManager = ({
   return (
     <SFlex flexDirection="column" gap={5}>
       <SFlex alignItems="center" justifyContent="space-between" mb={5}>
-        <span style={{ fontSize: '14px', fontWeight: 500, color: '#666' }}>
+        <SText fontSize={14} fontWeight={500} color="text.secondary">
           Opções de resposta
-        </span>
+        </SText>
       </SFlex>
 
       {fields.map((field, index) => (

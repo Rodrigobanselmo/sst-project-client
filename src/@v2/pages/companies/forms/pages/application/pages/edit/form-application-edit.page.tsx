@@ -1,3 +1,4 @@
+import { formApplicationFieldsSx } from '../../components/FormApplicationForms/form-application.styles';
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 
@@ -23,12 +24,10 @@ export const FormApplicationEditPage = () => {
       <SContainer>
         <Box
           sx={{
+            ...formApplicationFieldsSx,
             maxWidth: '880px',
             width: '100%',
             color: 'text.primary',
-            '& .MuiInputBase-input.Mui-disabled': {
-              WebkitTextFillColor: (theme) => theme.palette.text.secondary,
-            },
             mx: 'auto',
           }}
         >

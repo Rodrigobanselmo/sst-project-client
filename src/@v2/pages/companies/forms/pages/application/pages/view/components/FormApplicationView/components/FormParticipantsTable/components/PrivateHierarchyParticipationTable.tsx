@@ -1,3 +1,8 @@
+import {
+  QuestionParticipationTable,
+  type ParticipationQuestionGroup,
+} from './QuestionParticipationTable';
+import { stripHtmlForDisplay } from '../../FormQuestionsDashboard/components/FormRisksAnalysis/frps-explainability/strip-html-for-display.util';
 import { OrganizeParticipantsView } from './OrganizeParticipantsView';
 import type { ParticipantsViewMode } from '@v2/models/form/helpers/form-participants-hierarchy-grouping.config';
 import { Fragment, useMemo, useState } from 'react';
@@ -41,8 +46,18 @@ type Node = {
 };
 export function PrivateHierarchyParticipationTable({
   data,
+  sectorId = '',
+  questionGroups = [],
+  questionId = '',
+  onQuestionChange,
+  responseTotal = 0,
 }: {
-  data?: { complete: boolean; rows: Aggregate[] };
+  data?: { complete: boolean; rows: Aggregate[]; responseBased?: boolean };
+  sectorId?: string;
+  questionGroups?: ParticipationQuestionGroup[];
+  questionId?: string;
+  onQuestionChange?: (id: string) => void;
+  responseTotal?: number;
 }) {
   const labels = useHierarchyTypeLabels();
   const [mode, setMode] = useState<ParticipantsViewMode>('grouped');
@@ -71,10 +86,20 @@ export function PrivateHierarchyParticipationTable({
     ],
     [],
   );
-  const kinds = options.find((o) => o.id === mode)?.kinds || ['SECTOR'];
+  const kinds = useMemo(
+    () => options.find((o) => o.id === mode)?.kinds || ['SECTOR'],
+    [options, mode],
+  );
   const groups = useMemo(() => {
     const root: Node[] = [];
     for (const row of data?.rows || []) {
+      if (
+        sectorId &&
+        !row.levels.some(
+          (level) => level.kind === 'SECTOR' && level.key === sectorId,
+        )
+      )
+        continue;
       const path = kinds.map((kind) => {
         const level = row.levels.find((l) => l.kind === kind);
         return {
@@ -124,7 +149,7 @@ export function PrivateHierarchyParticipationTable({
     };
     sort(root);
     return root;
-  }, [data, kinds.join(','), search, labels]);
+  }, [data, kinds, search, labels, sectorId]);
   const allKeys = (nodes: Node[]): string[] =>
     nodes.flatMap((n) => [n.key, ...allKeys(n.children)]);
   const flat = kinds.length === 1;
@@ -156,16 +181,26 @@ export function PrivateHierarchyParticipationTable({
             </Typography>
           </Box>
         </TableCell>
-        <TableCell align="center">{node.total}</TableCell>
+        {!data?.responseBased && (
+          <TableCell align="center">{node.total}</TableCell>
+        )}
         <TableCell align="center">{node.responded ?? 'Protegido'}</TableCell>
-        <TableCell align="center">
-          {node.responded === null ? 'Protegido' : node.total - node.responded}
-        </TableCell>
-        <TableCell align="center">
-          {node.responded === null
-            ? 'Protegido'
-            : `${((100 * node.responded) / node.total).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`}
-        </TableCell>
+        {!data?.responseBased && (
+          <TableCell align="center">
+            {node.responded === null
+              ? 'Protegido'
+              : Math.max(0, node.total - node.responded)}
+          </TableCell>
+        )}
+        {!data?.responseBased && (
+          <TableCell align="center">
+            {node.responded === null
+              ? 'Protegido'
+              : node.total === 0
+                ? '—'
+                : `${((100 * node.responded) / node.total).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`}
+          </TableCell>
+        )}
       </TableRow>
       {!collapsed.has(node.key) && node.children.map(renderNode)}
     </Fragment>
@@ -174,7 +209,7 @@ export function PrivateHierarchyParticipationTable({
     return (
       <Alert severity="info">Carregando agrupamentos de participação…</Alert>
     );
-  if (!data.complete)
+  if (!data.complete && !questionId)
     return (
       <Alert severity="info">
         O recorte excede o limite de leitura completa. Os agrupamentos foram
@@ -196,7 +231,20 @@ export function PrivateHierarchyParticipationTable({
           <OrganizeParticipantsView
             value={mode}
             showEstablishment
+            sectorResponses={data.responseBased}
             hierarchyOnly
+            questionGrouping={
+              onQuestionChange
+                ? {
+                    value: questionId,
+                    options: questionGroups.map((group) => ({
+                      id: group.id,
+                      label: stripHtmlForDisplay(group.label),
+                    })),
+                    onChange: onQuestionChange,
+                  }
+                : undefined
+            }
             onChange={(value) => {
               setMode(value);
               setCollapsed(new Set());
@@ -218,7 +266,7 @@ export function PrivateHierarchyParticipationTable({
             '& .MuiOutlinedInput-root': { borderRadius: '999px' },
           }}
         />
-        {!flat && (
+        {!questionId && !flat && (
           <>
             <Button
               sx={{ borderRadius: '999px' }}
@@ -235,109 +283,132 @@ export function PrivateHierarchyParticipationTable({
           </>
         )}
       </Box>
-      <Box sx={{ overflowX: 'auto' }}>
-        <Table
-          size="small"
-          sx={[
-            groupedParticipantsTableSx as any,
-            {
-              minWidth: 650,
-              '& .MuiTableHead-root .MuiTableCell-root': { fontWeight: 700 },
-              ...(flat
-                ? {
-                    borderCollapse: 'separate',
-                    borderSpacing: '0 8px',
-                    '&& .MuiTableBody-root .MuiTableRow-root[data-hierarchy-leaf="true"] > .MuiTableCell-root':
-                      {
-                        borderTop: '1px solid',
-                        borderBottom: '1px solid',
-                        borderColor: 'divider',
-                      },
-                    '&& .MuiTableBody-root .MuiTableCell-root:first-child': {
-                      borderLeft: '1px solid',
-                      borderLeftColor: 'divider',
-                    },
-                    '&& .MuiTableBody-root .MuiTableCell-root:last-child': {
-                      borderRight: '1px solid',
-                      borderRightColor: 'divider',
-                    },
-                    '&& .MuiTableBody-root .MuiTableRow-root:hover > .MuiTableCell-root':
-                      { borderColor: 'primary.main' },
-                  }
-                : {}),
-            },
-          ]}
-        >
-          <TableHead>
-            <TableRow>
-              <TableCell>
-                {kinds
-                  .map((k) =>
-                    resolveCombinedLevelLabel(
-                      k as CombinedHierarchyLevelKind,
-                      labels,
-                    ),
-                  )
-                  .join(' / ')}
-              </TableCell>
-              <TableCell align="center">Participantes</TableCell>
-              <TableCell align="center">Responderam</TableCell>
-              <TableCell align="center">Não responderam</TableCell>
-              <TableCell align="center">Adesão</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {groups
-              .slice((page - 1) * pageSize, page * pageSize)
-              .map(renderNode)}
-            {!groups.length && (
-              <TableRow>
-                <TableCell colSpan={5}>
-                  Nenhum agrupamento encontrado.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Box>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 4,
-          flexWrap: 'wrap',
-          mt: 4,
-        }}
-      >
-        <Typography variant="body2">{groups.length} agrupamento(s)</Typography>
-        <FormControl size="small">
-          <InputLabel>Por página</InputLabel>
-          <Select
-            label="Por página"
-            value={pageSize}
-            onChange={(e) => {
-              setPageSize(Number(e.target.value));
-              setPage(1);
+      {questionId && questionGroups.some((group) => group.id === questionId) ? (
+        <QuestionParticipationTable
+          group={questionGroups.find((group) => group.id === questionId)!}
+          total={responseTotal}
+          search={search}
+        />
+      ) : (
+        <>
+          <Box sx={{ overflowX: 'auto' }}>
+            <Table
+              size="small"
+              sx={[
+                groupedParticipantsTableSx as any,
+                {
+                  minWidth: 650,
+                  '& .MuiTableHead-root .MuiTableCell-root': {
+                    fontWeight: 700,
+                  },
+                  ...(flat
+                    ? {
+                        borderCollapse: 'separate',
+                        borderSpacing: '0 8px',
+                        '&& .MuiTableBody-root .MuiTableRow-root[data-hierarchy-leaf="true"] > .MuiTableCell-root':
+                          {
+                            borderTop: '1px solid',
+                            borderBottom: '1px solid',
+                            borderColor: 'divider',
+                          },
+                        '&& .MuiTableBody-root .MuiTableCell-root:first-child':
+                          {
+                            borderLeft: '1px solid',
+                            borderLeftColor: 'divider',
+                          },
+                        '&& .MuiTableBody-root .MuiTableCell-root:last-child': {
+                          borderRight: '1px solid',
+                          borderRightColor: 'divider',
+                        },
+                        '&& .MuiTableBody-root .MuiTableRow-root:hover > .MuiTableCell-root':
+                          { borderColor: 'primary.main' },
+                      }
+                    : {}),
+                },
+              ]}
+            >
+              <TableHead>
+                <TableRow>
+                  <TableCell>
+                    {kinds
+                      .map((k) =>
+                        resolveCombinedLevelLabel(
+                          k as CombinedHierarchyLevelKind,
+                          labels,
+                        ),
+                      )
+                      .join(' / ')}
+                  </TableCell>
+                  {!data.responseBased && (
+                    <TableCell align="center">Participantes</TableCell>
+                  )}
+                  <TableCell align="center">
+                    {data.responseBased ? 'Respostas' : 'Responderam'}
+                  </TableCell>
+                  {!data.responseBased && (
+                    <TableCell align="center">Não responderam</TableCell>
+                  )}
+                  {!data.responseBased && (
+                    <TableCell align="center">Adesão</TableCell>
+                  )}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {groups
+                  .slice((page - 1) * pageSize, page * pageSize)
+                  .map(renderNode)}
+                {!groups.length && (
+                  <TableRow>
+                    <TableCell colSpan={5}>
+                      Nenhum agrupamento encontrado.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </Box>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 4,
+              flexWrap: 'wrap',
+              mt: 4,
             }}
           >
-            {[15, 25, 50, 100].map((n) => (
-              <MenuItem key={n} value={n}>
-                {n}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <Button disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
-          Anterior
-        </Button>
-        <Typography>{page}</Typography>
-        <Button
-          disabled={page * pageSize >= groups.length}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          Próxima
-        </Button>
-      </Box>
+            <Typography variant="body2">
+              {groups.length} agrupamento(s)
+            </Typography>
+            <FormControl size="small">
+              <InputLabel>Por página</InputLabel>
+              <Select
+                label="Por página"
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+              >
+                {[15, 25, 50, 100].map((n) => (
+                  <MenuItem key={n} value={n}>
+                    {n}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <Button disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+              Anterior
+            </Button>
+            <Typography>{page}</Typography>
+            <Button
+              disabled={page * pageSize >= groups.length}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Próxima
+            </Button>
+          </Box>
+        </>
+      )}
     </Box>
   );
 }
