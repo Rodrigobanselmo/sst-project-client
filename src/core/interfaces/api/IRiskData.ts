@@ -99,6 +99,8 @@ export interface IRiskData {
   activities?: IRiskDataActivities;
   riskFactor?: IRiskFactors;
   origin?: string;
+  applicableJobs?: Array<{ id: string; name: string }>;
+  appliesToEntireGse?: boolean;
   originKind?: 'GSE' | 'CHARACTERIZATION' | 'HIERARCHY';
   originId?: string;
   originName?: string;

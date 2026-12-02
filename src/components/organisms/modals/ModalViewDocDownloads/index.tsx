@@ -25,9 +25,19 @@ export const ModalViewDocDownload = () => {
         keepMounted={false}
         onClose={onClose}
       >
-        <SModalPaper p={8} center>
+        <SModalPaper p={8} center sx={{
+          borderRadius: '24px',
+          maxHeight: 'calc(100dvh - 32px)',
+          my: '16px',
+          '& .MuiOutlinedInput-root, & .MuiOutlinedInput-notchedOutline': { borderRadius: '999px' },
+          '& button': { borderRadius: '999px' },
+        }}>
           <SModalHeader
             tag={'edit'}
+            sx={{
+              '& > div:first-of-type': { flexWrap: 'wrap', rowGap: 3, minWidth: 0 },
+              '& > div:first-of-type > div:first-of-type': { borderRadius: '999px', py: 1, flexShrink: 0 },
+            }}
             onClose={onClose}
             title={'Baixar Arquivos'}
           />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { InventoryAlignmentControls, InventoryAlignment } from './InventoryAlignmentControls';
 
 import {
   Alert,
@@ -64,6 +65,7 @@ export function RiskInventoryColumnsDialog({
   columnPreferenceSource,
   onClose,
 }: RiskInventoryColumnsDialogProps) {
+  const [alignmentDraft, setAlignmentDraft] = useState<Record<string, InventoryAlignment>>({});
   const mutation = useMutateRiskInventoryColumns();
   const systemMutation = useMutateSystemRiskInventoryColumns();
   const { showSnackBar } = useSystemSnackbar();
@@ -85,6 +87,7 @@ export function RiskInventoryColumnsDialog({
 
   useEffect(() => {
     if (!open) return;
+    setAlignmentDraft(Object.fromEntries((columnPreference?.columns ?? []).map(({ key, alignment, headerAlignment, verticalAlignment, headerVerticalAlignment }) => [key, { alignment, headerAlignment, verticalAlignment, headerVerticalAlignment }])));
     setVisibleDraft(visibleDraftFrom(columnPreference));
     setDocxDraft(docxDraftFrom(columnPreference));
     setDraft(draftFrom(columnPreference));
@@ -113,6 +116,7 @@ export function RiskInventoryColumnsDialog({
       );
       return {
         ...setting,
+        ...alignmentDraft[column.key],
         ...(inventoryColumnCanHide(column.key) ? { visible: visibleDraft[column.key] } : {}),
         includeInDocx: docxDraft[column.key],
       };
@@ -155,7 +159,37 @@ export function RiskInventoryColumnsDialog({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="lg"
+      PaperProps={{
+        sx: {
+          borderRadius: '24px',
+          color: 'text.main',
+          m: '16px',
+          width: 'calc(100% - 32px)',
+          maxHeight: 'calc(100dvh - 32px)',
+          '& .MuiTypography-root, & .MuiFormControlLabel-label': { color: 'text.main' },
+          '& .MuiOutlinedInput-root, & .MuiOutlinedInput-notchedOutline': { borderRadius: '999px' },
+          '& .MuiInputBase-input, & .MuiSelect-select': { color: 'text.main' },
+          '& .MuiInputBase-input::placeholder': { color: 'text.secondary', opacity: 1 },
+          '& .MuiRadio-root': { color: 'text.secondary', '&.Mui-checked': { color: 'primary.main' } },
+          '& .MuiSwitch-root': { overflow: 'visible', flexShrink: 0 },
+          '& .MuiSwitch-switchBase.Mui-checked': { color: 'primary.contrastText' },
+          '& .MuiSwitch-switchBase.Mui-checked .MuiSwitch-thumb': {
+            boxShadow: (theme) => `0 0 0 2px ${theme.palette.primary.main}`,
+          },
+          '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+            outline: '1px solid',
+            outlineColor: 'primary.main',
+            outlineOffset: '2px',
+          },
+          '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
+        },
+      }}
+    >
       <DialogTitle>Configurar colunas</DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -165,7 +199,7 @@ export function RiskInventoryColumnsDialog({
           oculta na tela até ser marcada. Fonte geradora, EPI, EPC/ENG., ADM, Recomendações e a probabilidade
           residual podem sair da tela; as demais colunas permanecem na tabela. Tela e Word são decisões
           independentes. A largura é um peso relativo; o percentual ao lado fecha nas colunas que serão
-          exibidas na tela. Salvar aplica a escolha abaixo somente neste estabelecimento.
+          exibidas na tela. Alinhamento e posição na célula podem ser definidos separadamente para título e conteúdo. O ícone de restauração em cada grupo recupera o comportamento original daquela opção. As escolhas valem para a tela e para o próximo Word gerado. Salvar aplica a escolha abaixo somente neste estabelecimento.
         </Typography>
         {columnPreferenceSource === 'workspace' ? (
           <Alert severity="info" sx={{ mb: 2 }}>
@@ -182,9 +216,9 @@ export function RiskInventoryColumnsDialog({
             {systemNotice}
           </Alert>
         ) : null}
-        <Stack spacing={1.25}>
+        <Stack spacing={4}>
           {INVENTORY_DIALOG_COLUMNS.map((column) => (
-            <Stack key={column.key} spacing={0.5}>
+            <Stack key={column.key} spacing={4} sx={{ p: 5, border: '1px solid', borderColor: 'divider', borderRadius: '20px' }}>
               <Stack
                 direction="row"
                 spacing={2}
@@ -303,12 +337,14 @@ export function RiskInventoryColumnsDialog({
                   }))
                 }
               />
+              <InventoryAlignmentControls label={column.label} value={alignmentDraft[column.key] ?? {}}
+                onChange={(value) => setAlignmentDraft((current) => ({ ...current, [column.key]: value }))} />
             </Stack>
           ))}
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2, justifyContent: 'space-between' }}>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      <DialogActions sx={{ p: 5, gap: 4, flexWrap: 'wrap', justifyContent: 'space-between', borderTop: '1px solid', borderColor: 'divider' }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
           <Button color="inherit" disabled={busy} onClick={() => save(null)}>
             Restaurar padrão
           </Button>

@@ -82,6 +82,7 @@ export const EditGhoSelects: FC<{ children?: any } & IEditGhoSelects> = ({
           options={workspaces}
           loading={isLoading}
           label="Estabelecimentos"
+          chipBorderRadius="999px"
           placeholder="Selecionar estabelecimentos..."
           errorMessage={workspaceError}
           getOptionLabel={(option) => option.name}
@@ -93,6 +94,7 @@ export const EditGhoSelects: FC<{ children?: any } & IEditGhoSelects> = ({
         />
       </Box>
       <StatusSelect
+        sx={{ borderRadius: '999px' }}
         selected={ghoData.status}
         statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
         handleSelectMenu={(option: any) => {

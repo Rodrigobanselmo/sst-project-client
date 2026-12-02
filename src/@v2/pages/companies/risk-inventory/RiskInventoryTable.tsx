@@ -1,3 +1,4 @@
+import { inventoryScreenAlignmentSetting } from './risk-inventory.presentation';
 import { inventoryRecommendationsText } from './risk-inventory.presentation';
 import { riskScreenColors } from '../risks/risk-screen-colors';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -141,14 +142,16 @@ function VerticalText({
   stackPx,
   align = 'center',
   contentAlignY = 'bottom',
+  textAlignment,
 }: {
   text: string;
   title?: string;
   tone?: { bgcolor: string; color: string };
   linePx?: number;
   stackPx: number;
-  align?: 'left' | 'center';
+  align?: 'left' | 'center' | 'right' | 'justify';
   contentAlignY?: 'bottom' | 'top';
+  textAlignment?: 'left' | 'center' | 'right' | 'justify';
 }) {
   return (
     <Box
@@ -189,7 +192,8 @@ function VerticalText({
           // After rotate(-90deg) the cross axis is the column width. flex-start is the same
           // edge the block header uses, so it lands on the left. center keeps the RO badge
           // in the middle. flex-end on the long axis still maps to the top of the row.
-          textAlign: 'left',
+          textAlign: textAlignment ?? 'left',
+          ...(textAlignment ? { display: 'block' } : {}),
         }}
       >
         {tone ? (
@@ -221,12 +225,14 @@ function RiskPill({
   stackPx,
   align = 'center',
   contentAlignY = 'bottom',
+  textAlignment,
 }: {
   presentation: RiskInventoryPresentation | null;
   compact?: boolean;
   stackPx: number;
-  align?: 'left' | 'center';
+  align?: 'left' | 'center' | 'right' | 'justify';
   contentAlignY?: 'bottom' | 'top';
+  textAlignment?: 'left' | 'center' | 'right' | 'justify';
 }) {
   const fullLabel = inventoryPresentationText(presentation);
   const label = compact ? inventoryVerticalRiskText(presentation) : fullLabel;
@@ -244,6 +250,7 @@ function RiskPill({
         stackPx={stackPx}
         align={align}
         contentAlignY={contentAlignY}
+        textAlignment={textAlignment}
         tone={{ bgcolor, color: color ? textOn(color) : 'text.primary' }}
       />
     );
@@ -325,6 +332,12 @@ function InventoryRow({
   slots: readonly InventorySlot[];
   columnPreference: RiskInventoryColumnsPreference | null;
 }) {
+  const setting = (id: InventoryColumnId) => inventoryScreenAlignmentSetting(columnPreference, id);
+  const textAlignment = (id: InventoryColumnId) => setting(id)?.alignment?.toLowerCase() as 'left' | 'center' | 'right' | 'justify' | undefined;
+  const cellPosition = (id: InventoryColumnId) => {
+    const position = setting(id)?.verticalAlignment;
+    return position === 'CENTER' ? 'middle' : position?.toLowerCase() as 'top' | 'bottom' | undefined;
+  };
   const probabilityHint = inventoryProbabilityHint(row);
   const vertical = (columnId: InventoryColumnId) =>
     inventoryScreenColumnOrientation(columnPreference, columnId) === 'VERTICAL';
@@ -345,6 +358,7 @@ function InventoryRow({
         stackPx={layout(columnId).stackPx}
         align={columnId === 'type' ? 'left' : layout(columnId).align}
         contentAlignY={columnId === 'type' ? 'top' : 'bottom'}
+        textAlignment={textAlignment(columnId)}
       />
     );
   };
@@ -367,6 +381,7 @@ function InventoryRow({
           stackPx={layout('real').stackPx}
           align={layout('real').align}
           contentAlignY="top"
+        textAlignment={textAlignment('real')}
         />
       );
     }
@@ -379,6 +394,7 @@ function InventoryRow({
         stackPx={layout('residual').stackPx}
         align={layout('residual').align}
         contentAlignY="top"
+        textAlignment={textAlignment('residual')}
       />
     );
   };
@@ -432,7 +448,7 @@ function InventoryRow({
         return (
           <TableCell
             key={slot.id}
-            align={slot.id === 'type' ? 'left' : layout(slot.id).align}
+            align={textAlignment(slot.id) ?? (slot.id === 'type' ? 'left' : layout(slot.id).align)}
             sx={{
               ...cellSx,
               ...pad(slot.id),
@@ -445,6 +461,7 @@ function InventoryRow({
                 : {}),
               ...(slot.dividerBefore ? residualDividerSx : {}),
               ...(slot.screenOnly ? screenOnlySx : {}),
+              ...(cellPosition(slot.id) ? { verticalAlign: cellPosition(slot.id) } : {}),
             }}
           >
             {content(slot.id)}
@@ -780,16 +797,20 @@ export function RiskInventoryTable({
                       const layout = columnLayout(columnPreference, slot.id);
                       const title = headerLabel(slot.id, slot.label);
                       const isHeaderVertical = headerVertical(slot.id);
+                      const alignmentSetting = inventoryScreenAlignmentSetting(columnPreference, slot.id);
+                      const headerAlign = alignmentSetting?.headerAlignment?.toLowerCase() as 'left' | 'center' | 'right' | 'justify' | undefined;
+                      const headerPosition = alignmentSetting?.headerVerticalAlignment;
+
                       return (
                         <TableCell
                           key={slot.id}
-                          align={slot.id === 'type' ? 'left' : layout.align}
+                          align={headerAlign ?? (slot.id === 'type' ? 'left' : layout.align)}
                           title={screenOnly ? INVENTORY_SCREEN_ONLY_HINT : undefined}
                           aria-label={screenOnly ? `${title}. ${INVENTORY_SCREEN_ONLY_HINT}` : title}
                           sx={{
                             top: INVENTORY_GROUP_HEADER_PX,
                             zIndex: 3,
-                            verticalAlign: 'bottom',
+                            verticalAlign: headerPosition === 'CENTER' ? 'middle' : headerPosition?.toLowerCase() ?? 'bottom',
                             ...(layout.role === 'text' ? {} : { px: 0.5 }),
                             fontWeight: 700,
                             fontSize: 12,
@@ -806,7 +827,8 @@ export function RiskInventoryTable({
                                 text={title}
                                 linePx={inventoryVerticalHeaderBoxPx(title)}
                                 stackPx={layout.stackPx}
-                                align={slot.id === 'type' ? 'left' : layout.align}
+                                textAlignment={headerAlign}
+                                align={headerAlign ?? (slot.id === 'type' ? 'left' : layout.align)}
                               />
                             ) : (
                               title

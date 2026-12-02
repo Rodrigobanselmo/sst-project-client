@@ -80,6 +80,11 @@ export const GseInheritedOriginGroupHeader: FC<{
           <SText fontSize={15} fontWeight={600} sx={{ wordBreak: 'break-word' }}>
             {originName || 'Origem sem nome'}
           </SText>
+          {!!sample?.applicableJobs?.length && (
+            <SText fontSize={12} color="text.secondary" sx={{ mt: 1, wordBreak: 'break-word' }}>
+              {sample.appliesToEntireGse ? 'Cargos abrangidos' : 'Aplicável somente aos cargos'}: {sample.applicableJobs.map((job) => job.name).join(', ')}
+            </SText>
+          )}
         </Box>
         <GseEffectiveOriginActionButtons
           onOpenOrigin={originAction ? onOpenOrigin : undefined}

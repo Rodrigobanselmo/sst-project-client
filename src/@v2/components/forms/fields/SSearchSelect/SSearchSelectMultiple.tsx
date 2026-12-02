@@ -38,6 +38,7 @@ export interface SSearchSelectMultipleProps<Value> {
   }) => React.ReactNode;
   /** Cor de texto/borda/ícone dos chips. Default: `primary.main`. */
   chipColor?: string;
+  chipBorderRadius?: string;
 }
 
 export function SSearchSelectMultiple<T>({
@@ -60,6 +61,7 @@ export function SSearchSelectMultiple<T>({
   popperStartCompoent,
   onScrollEnd,
   chipColor = 'primary.main',
+  chipBorderRadius = '4px',
 }: SSearchSelectMultipleProps<T>) {
   const [shrink, setShrink] = React.useState(false);
 
@@ -140,7 +142,7 @@ export function SSearchSelectMultiple<T>({
                     px={4}
                     border="1px solid"
                     borderColor={chipColor}
-                    borderRadius={'4px'}
+                    borderRadius={chipBorderRadius}
                     maxWidth={350}
                   >
                     <SText

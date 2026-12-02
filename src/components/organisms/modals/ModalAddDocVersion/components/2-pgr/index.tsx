@@ -103,6 +103,8 @@ export const ComplementaryModalStep = (props: IUsePGRHandleModal) => {
           </Box>
           <SFlex width={['100%']} gap={8} direction="column" mt={8}>
             <SDisplaySimpleArray
+        className="document-version-professionals"
+        addButtonSx={{ borderRadius: '999px' }}
               values={data.json?.complementaryDocs || []}
               onAdd={(value) =>
                 onAddArray(value as string, 'complementaryDocs')
@@ -114,6 +116,8 @@ export const ComplementaryModalStep = (props: IUsePGRHandleModal) => {
               modalLabel={'Adicionar Documento'}
             />
             <SDisplaySimpleArray
+        className="document-version-professionals"
+        addButtonSx={{ borderRadius: '999px' }}
               values={data.json?.complementarySystems || []}
               onAdd={(value) =>
                 onAddArray(value as string, 'complementarySystems')

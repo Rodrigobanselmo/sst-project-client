@@ -159,7 +159,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
     return filtered.length ? filtered.join(' · ') : '';
   }, [data?.subTypes, isPsicologico]);
 
-  const displayNextToChip = useMemo(() => {
+  const riskChipTooltip = useMemo(() => {
     if (!isRepresentAll && isPsicologico) {
       return subCategoryLabels
         ? `Ergonômico · ${subCategoryLabels}`
@@ -304,6 +304,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
             </STooltip>
           ) : (
           <>
+          <STooltip title={riskChipTooltip} placement="top" arrow>
           <Box
             sx={{
               flexShrink: 0,
@@ -345,16 +346,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
                 : riskTypeLabel
               : 'PADRÃO'}
           </Box>
-          {!!displayNextToChip && (
-            <SText
-              component="span"
-              fontSize={12}
-              color="text.secondary"
-              sx={{ lineHeight: 1.3, wordBreak: 'break-word' }}
-            >
-              {displayNextToChip}
-            </SText>
-          )}
+          </STooltip>
           <Box
             sx={{
               display: 'flex',

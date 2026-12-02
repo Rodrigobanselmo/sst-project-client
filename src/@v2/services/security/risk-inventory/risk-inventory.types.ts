@@ -109,6 +109,11 @@ export type RiskInventoryColumnKey = RiskInventoryConfigurableColumnKey | 'ORIGI
 export type RiskInventoryColumnOrientation = 'HORIZONTAL' | 'VERTICAL';
 
 export type RiskInventoryColumnSetting = {
+  alignment?: 'LEFT' | 'CENTER' | 'RIGHT' | 'JUSTIFY';
+  headerAlignment?: 'LEFT' | 'CENTER' | 'RIGHT' | 'JUSTIFY';
+  verticalAlignment?: 'TOP' | 'CENTER' | 'BOTTOM';
+  headerVerticalAlignment?: 'TOP' | 'CENTER' | 'BOTTOM';
+
   key: RiskInventoryColumnKey;
   orientation: RiskInventoryColumnOrientation;
   headerOrientation?: RiskInventoryColumnOrientation;

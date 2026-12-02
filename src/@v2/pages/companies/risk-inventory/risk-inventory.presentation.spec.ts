@@ -1,4 +1,4 @@
-import { inventoryRecommendationsText } from './risk-inventory.presentation';
+import { inventoryScreenAlignmentSetting, inventoryNativeColumnSettings, inventoryRecommendationsText } from './risk-inventory.presentation';
 /**
  * Executar:
  * npx tsx src/@v2/pages/companies/risk-inventory/risk-inventory.presentation.spec.ts
@@ -164,8 +164,8 @@ assert.equal(tableSource.includes('totalWeight * INVENTORY_WIDTH_FLOOR_PX'), fal
 assert.equal(tableSource.includes("verticalAlign: 'middle'"), false);
 assert.equal(tableSource.includes('lineHeight: 1.15'), true);
 assert.equal(tableSource.includes('contentAlignY="top"'), true);
-assert.equal(tableSource.includes("align={slot.id === 'type' ? 'left' : layout.align}"), true);
-assert.equal(tableSource.includes("align={slot.id === 'type' ? 'left' : layout(slot.id).align}"), true);
+assert.equal(tableSource.includes("align={headerAlign ?? (slot.id === 'type' ? 'left' : layout.align)}"), true);
+assert.equal(tableSource.includes("align={textAlignment(slot.id) ?? (slot.id === 'type' ? 'left' : layout(slot.id).align)}"), true);
 assert.equal(tableSource.includes("columnId === 'type' ? 'left'"), true);
 assert.equal(
   tableSource.includes("alignItems:\n            contentAlignY === 'top' ? (align === 'left' ? 'flex-start' : 'center') : undefined"),
@@ -173,7 +173,7 @@ assert.equal(
 );
 assert.equal(tableSource.includes("justifyContent: contentAlignY === 'top' ? 'flex-end' : undefined"), true);
 assert.equal(tableSource.includes("verticalAlign: 'top'"), true);
-assert.equal(tableSource.includes("verticalAlign: 'bottom'"), true);
+assert.equal(tableSource.includes("headerPosition?.toLowerCase() ?? 'bottom'"), true);
 assert.equal(tableSource.includes("display: 'inline-block'"), true);
 assert.equal(tableSource.includes('layout(slot.id).align'), true);
 assert.equal(tableSource.includes('minWidth: 1480'), false);
@@ -1153,7 +1153,7 @@ assert.equal(tableSourceForScreenOnly.includes('HeaderCellWithWordMark'), false)
 assert.equal(tableSourceForScreenOnly.includes('HEADER_WORD_MARK_SLOT_PX'), false);
 assert.equal(tableSourceForScreenOnly.includes('Coluna ativa no Word'), false);
 assert.equal(tableSourceForScreenOnly.includes('Coluna inativa no Word'), false);
-assert.equal(tableSourceForScreenOnly.includes("verticalAlign: 'bottom'"), true);
+assert.equal(tableSourceForScreenOnly.includes("headerPosition?.toLowerCase() ?? 'bottom'"), true);
 
 console.log('risk-inventory.presentation.spec.ts OK');
 
@@ -1168,3 +1168,8 @@ for (const level of [1, 2, 3, 4, 5, 6]) {
   assert.deepEqual(emptyRow.recommendations, []);
   assert.equal(inventoryRecommendationsText({ ...emptyRow, recommendations: ['Medida cadastrada'] }), 'Medida cadastrada');
 }
+
+const alignedPreference = { version: 1 as const, columns: [{ key: 'TYPE' as const, orientation: 'VERTICAL' as const, alignment: 'CENTER' as const, headerAlignment: 'RIGHT' as const, verticalAlignment: 'BOTTOM' as const, headerVerticalAlignment: 'TOP' as const }] };
+assert.equal(inventoryScreenAlignmentSetting(alignedPreference, 'type')?.alignment, 'CENTER');
+assert.equal(inventoryScreenAlignmentSetting(null, 'type'), undefined);
+assert.equal(inventoryNativeColumnSettings(alignedPreference).find((column) => column.key === 'TYPE')?.headerAlignment, 'RIGHT');

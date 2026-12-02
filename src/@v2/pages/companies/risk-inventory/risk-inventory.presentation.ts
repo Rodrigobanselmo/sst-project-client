@@ -700,6 +700,7 @@ export function inventoryNativeColumnSettings(
     const headerLabel = inventoryColumnDraftHeaderLabel(preference, column.key).trim();
     const widthWeight = inventoryColumnWidthWeight(preference, column.key);
     const setting = {
+      ...preference?.columns.find((item) => item.key === column.key),
       key: column.key,
       orientation,
       widthWeight,
@@ -942,4 +943,11 @@ export function inventoryRecommendationsText(row: Pick<RiskInventoryRow, 'realRi
   if (row.realRisk.level === 3) return MODERATE_RISK_INVENTORY_NOTE;
   if (row.realRisk.level === 4 || row.realRisk.level === 5) return HIGH_RISK_INVENTORY_NOTE;
   return INVENTORY_EMPTY;
+}
+
+export function inventoryScreenAlignmentSetting(
+  preference: RiskInventoryColumnsPreference | null | undefined,
+  columnId: keyof typeof SCREEN_COLUMN_KEY,
+) {
+  return preference?.columns.find((column) => column.key === SCREEN_COLUMN_KEY[columnId]);
 }

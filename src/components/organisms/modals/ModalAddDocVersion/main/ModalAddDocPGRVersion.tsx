@@ -8,6 +8,8 @@ import WizardTabs from 'components/organisms/main/Wizard/components/WizardTabs/W
 import { documentDataSchema } from 'core/utils/schemas/docuementData.schema';
 import { pgrComplementarySchema } from 'core/utils/schemas/pgrComplementary.schema';
 
+import { documentVersionPaperSx, documentVersionHeaderSx } from '../constants/document-version-presentation';
+
 import { documentVersionWizardDefaultValues } from '../constants/wizard-defaults';
 import { initialPgrDocState } from '../hooks/usePGRHandleActions';
 
@@ -34,9 +36,10 @@ export const ModalAddDocPGRVersion = () => {
       keepMounted={false}
       onClose={props.onCloseUnsaved}
     >
-      <SModalPaper width={['100%', '100%', '100%', 900]} p={8} center>
+      <SModalPaper width={['100%', '100%', '100%', 900]} p={8} center sx={documentVersionPaperSx}>
         <SModalHeader
           tag={'version'}
+          sx={documentVersionHeaderSx}
           onClose={props.onCloseUnsaved}
           title={`Documento PGR - ${props?.data?.workspaceName}${
             props?.data?.regenerateVersionId ? ' - Editar revisão' : ''

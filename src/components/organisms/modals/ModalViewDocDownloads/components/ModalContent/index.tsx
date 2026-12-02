@@ -1,6 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useMemo, useState } from 'react';
 
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+
 import { Box, Checkbox, FormControlLabel } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import { SInput } from 'components/atoms/SInput';
@@ -135,6 +138,11 @@ export const ModalContentDoc = ({
       <STagButton
         key={option.id}
         text={option.label}
+        sx={{
+          borderRadius: '20px', height: 'auto', minHeight: '48px', maxHeight: 'none', py: 4,
+          '& .text_main': { whiteSpace: 'normal', textAlign: 'center' },
+          '& > p, & > .MuiTypography-root': { whiteSpace: 'normal', overflow: 'visible', textOverflow: 'clip' },
+        }}
         topText={option.badge}
         subText={option.description}
         loading={isDownloading(option.url)}
@@ -161,6 +169,7 @@ export const ModalContentDoc = ({
     <>
       <STagButton
         text={params.toggleLabel}
+        sx={{ borderRadius: '999px', height: 'auto', minHeight: '40px', maxHeight: 'none', py: 3, '& .text_main': { whiteSpace: 'normal', textAlign: 'center' } }}
         onClick={params.onToggleExpand}
         width={'100%'}
         large
@@ -179,16 +188,25 @@ export const ModalContentDoc = ({
                   {params.groupTitles[groupId]}
                 </SText>
                 {groupOptions.map((item) => (
-                  <Box key={item.id} mb={1}>
+                  <Box key={item.id} mb={3} sx={{
+                    border: '1px solid',
+                    borderColor: params.selectedIds.includes(item.id) ? 'primary.main' : 'background.divider',
+                    borderRadius: '20px',
+                    p: 3,
+                    bgcolor: params.selectedIds.includes(item.id) ? 'action.selected' : 'background.paper',
+                  }}>
                     <FormControlLabel
                       control={
                         <Checkbox
                           size="small"
+                          icon={<RadioButtonUncheckedIcon fontSize="small" />}
+                          checkedIcon={<CheckCircleIcon fontSize="small" />}
                           checked={params.selectedIds.includes(item.id)}
                           onChange={() => params.onTogglePart(item.id)}
                         />
                       }
                       label={item.label}
+                      sx={{ m: 0, width: '100%', color: 'text.main', '& .MuiFormControlLabel-label': { color: 'text.main', fontSize: 14 } }}
                     />
                     {item.description && (
                       <SText ml={4} mb={0} fontSize={12} color="text.light">
@@ -203,6 +221,7 @@ export const ModalContentDoc = ({
           <Box mt={4}>
             <STagButton
               text={params.downloadLabel}
+              sx={{ borderRadius: '999px', height: 'auto', minHeight: '40px', maxHeight: 'none', py: 3, '& .text_main': { whiteSpace: 'normal', textAlign: 'center' } }}
               loading={
                 !!params.downloadUrl && isDownloading(params.downloadUrl)
               }

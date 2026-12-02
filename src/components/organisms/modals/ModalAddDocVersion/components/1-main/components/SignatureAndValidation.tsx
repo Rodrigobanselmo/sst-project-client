@@ -96,6 +96,8 @@ export const SignatureAndValidation = (props: IUseMainStep) => {
         A data inicial da vigência é sempre a Data de Criação do documento.
       </SText>
       <SDisplaySimpleArray
+        className="document-version-professionals"
+        addButtonSx={{ borderRadius: '999px' }}
         values={professionals}
         valueField="name"
         onAdd={(_, user) => user && onAddArray(user, 'professionals')}

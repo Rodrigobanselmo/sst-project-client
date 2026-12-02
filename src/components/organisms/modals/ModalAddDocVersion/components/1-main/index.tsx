@@ -294,7 +294,7 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
             sx={{
               gap: 10,
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(20rem, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))',
             }}
           >
             <InputForm
