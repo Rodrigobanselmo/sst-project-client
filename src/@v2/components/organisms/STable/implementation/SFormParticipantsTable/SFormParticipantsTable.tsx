@@ -30,6 +30,7 @@ import { SIconEmail } from '@v2/assets/icons/SIconEmail/SIconEmail';
 import STooltip from '@v2/components/atoms/STooltip/STooltip';
 
 export const SFormParticipantsTable: FC<IFormParticipantsTableTableProps> = ({
+  unidentifiedResponses,
   data = [],
   filters,
   setFilters,
@@ -225,7 +226,7 @@ export const SFormParticipantsTable: FC<IFormParticipantsTableTableProps> = ({
           }
         />
       ),
-      row: (row) => <SBooleanRow round checked={row.hasResponded} />,
+      row: (row) => unidentifiedResponses && !row.hasResponded ? <STextRow text="Não identificável" /> : <SBooleanRow round checked={row.hasResponded} />,
     },
 
     ...(onViewAnswers ? [{

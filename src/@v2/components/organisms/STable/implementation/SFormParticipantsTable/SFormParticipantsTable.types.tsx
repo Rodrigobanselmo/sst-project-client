@@ -29,6 +29,7 @@ export interface IFormParticipantsFilterProps {
 }
 
 export interface IFormParticipantsTableTableProps {
+  unidentifiedResponses?: boolean;
   data?: FormParticipantsBrowseResultModel[];
   hiddenColumns: Record<FormParticipantsColumnsEnum, boolean>;
   filterColumns: Partial<Record<FormParticipantsColumnsEnum, ReactNode>>;

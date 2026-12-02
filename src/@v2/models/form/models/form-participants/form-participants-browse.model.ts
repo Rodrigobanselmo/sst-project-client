@@ -8,6 +8,8 @@ import {
 } from './form-participants-browse-result.model';
 
 export type IFormParticipantsFilterSummary = {
+  hasUnidentifiedResponses?: boolean;
+  responseTrackingUnavailable?: boolean;
   totalParticipants: number;
   respondedCount: number;
   notRespondedCount: number;
@@ -37,6 +39,8 @@ export class FormParticipantsBrowseModel {
     const total = this.pagination.total;
     this.filterSummary = fs
       ? {
+          hasUnidentifiedResponses: fs.hasUnidentifiedResponses,
+          responseTrackingUnavailable: fs.responseTrackingUnavailable,
           totalParticipants: fs.totalParticipants,
           respondedCount: fs.respondedCount,
           notRespondedCount: fs.notRespondedCount,

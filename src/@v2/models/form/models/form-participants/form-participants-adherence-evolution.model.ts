@@ -17,6 +17,8 @@ export type IFormParticipantsAdherenceEvolutionInitialEmail = {
 };
 
 export type IFormParticipantsAdherenceEvolutionModel = {
+  hasUnidentifiedResponses?: boolean;
+  responseTrackingUnavailable?: boolean;
   startedAt: string;
   endedAt: string | null;
   asOf: string;
@@ -102,6 +104,8 @@ export function normalizeAdherenceEvolutionPayload(
   const endedAt = asIsoString(d.endedAt) ?? asIsoString(d.ended_at);
 
   return {
+    hasUnidentifiedResponses: d.hasUnidentifiedResponses === true,
+    responseTrackingUnavailable: d.responseTrackingUnavailable === true,
     startedAt,
     endedAt,
     asOf: asIsoString(d.asOf) ?? asIsoString(d.as_of) ?? new Date().toISOString(),

@@ -50,6 +50,8 @@ export type NormalizedBrowseParticipantsPayload = {
   results: unknown[];
   pagination: { total: number; page: number; limit: number };
   filterSummary: {
+    hasUnidentifiedResponses?: boolean;
+    responseTrackingUnavailable?: boolean;
     totalParticipants: number;
     respondedCount: number;
     notRespondedCount: number;
@@ -119,6 +121,8 @@ export function normalizeBrowseParticipantsApiPayload(
     results,
     pagination: { total: totalParticipants, page, limit },
     filterSummary: {
+      hasUnidentifiedResponses: fs?.hasUnidentifiedResponses === true,
+      responseTrackingUnavailable: fs?.responseTrackingUnavailable === true,
       totalParticipants,
       respondedCount,
       notRespondedCount,

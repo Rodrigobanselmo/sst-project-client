@@ -427,6 +427,10 @@ const AuthorizedFormParticipantsTable = ({
     [formParticipants?.filterSummary],
   );
 
+  useEffect(() => {
+    if (apiFilterSummary.hasUnidentifiedResponses) setViewMode('list');
+  }, [apiFilterSummary.hasUnidentifiedResponses]);
+
   const groupedOrderBy = useMemo(
     () => [
       {
@@ -560,7 +564,7 @@ const AuthorizedFormParticipantsTable = ({
     groupedRowsCount < recorteTotalParticipants;
 
   const filterSummaryForUi = useMemo(() => {
-    if (!diagnosticFiltersActive) return apiFilterSummary;
+    if (!diagnosticFiltersActive || apiFilterSummary.hasUnidentifiedResponses) return apiFilterSummary;
     return deriveDiagnosticSummaryFromLeaves(
       collectFilteredDiagnosticLeaves({
         viewMode,
@@ -791,7 +795,7 @@ const AuthorizedFormParticipantsTable = ({
         }}
       >
         <Box sx={{ minWidth: 280, maxWidth: 420, flex: '1 1 280px' }}>
-        <OrganizeParticipantsView value={viewMode} onChange={selectViewMode} showEstablishment={showEstablishmentViewModeOptions} />
+        {!apiFilterSummary.hasUnidentifiedResponses && <OrganizeParticipantsView value={viewMode} onChange={selectViewMode} showEstablishment={showEstablishmentViewModeOptions} />}
         </Box>
         <Tooltip
           title={
@@ -871,6 +875,7 @@ const AuthorizedFormParticipantsTable = ({
           }
           hiddenColumns={hiddenColumns}
           onViewAnswers={canViewIndividualAnswers ? row=>setAnswersEmployee({id:row.id,name:row.name}) : undefined}
+          unidentifiedResponses={apiFilterSummary.hasUnidentifiedResponses}
           canViewAnswers={row=>answerCompanyIds.includes(row.companyId || companyId)}
           onSelectRow={(row) => onFormParticipantClick(row)}
           data={formParticipants?.results ?? []}

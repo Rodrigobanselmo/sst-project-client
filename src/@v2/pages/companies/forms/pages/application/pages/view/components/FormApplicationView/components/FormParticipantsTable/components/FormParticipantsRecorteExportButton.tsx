@@ -496,7 +496,7 @@ export const FormParticipantsRecorteExportButton = ({
         diagnosticFilter ?? INACTIVE_RECORTE_DIAGNOSTIC_FILTER;
       const diagnosticFiltersActive =
         isGroupedFetch && isRecorteDiagnosticFilterActive(activeDiagnosticFilter);
-      const displaySummary = diagnosticFiltersActive
+      const displaySummary = diagnosticFiltersActive && !fs.hasUnidentifiedResponses
         ? deriveDiagnosticSummaryFromLeaves(
             collectFilteredDiagnosticLeaves({
               viewMode,
@@ -582,7 +582,7 @@ export const FormParticipantsRecorteExportButton = ({
         .join('');
 
       const titleMain = getGroupedPdfTitle(viewMode, typeLabels);
-      const evolutionHtml = diagnosticFiltersActive
+      const evolutionHtml = diagnosticFiltersActive || displaySummary.responseTrackingUnavailable
         ? ''
         : buildAdherenceEvolutionPdfSection(evolution);
 
@@ -594,12 +594,13 @@ export const FormParticipantsRecorteExportButton = ({
         <strong>Gerado em:</strong> ${escapeHtml(generatedAt)}<br/>
         <strong>Filtros (hierarquia):</strong> ${escapeHtml(hierarchyLabels || 'Nenhum filtro de hierarquia')}</div>
         <p class="section-title">Taxa de resposta no recorte</p>
-        <div class="pct">${pctLabel}%</div>
-        <div class="bar-wrap"><div class="bar"><div></div></div></div>
-        <div class="sub">Total: ${displaySummary.totalParticipants} participantes | Responderam: ${displaySummary.respondedCount} | Não responderam: ${displaySummary.notRespondedCount}</div>
+        <div class="pct">${displaySummary.responseTrackingUnavailable ? 'Indisponível neste filtro' : pctLabel + '%'}</div>
+        ${displaySummary.responseTrackingUnavailable ? '' : '<div class="bar-wrap"><div class="bar"><div></div></div></div>'}
+        <div class="sub">${displaySummary.responseTrackingUnavailable ? 'Remova os filtros para acompanhar o total da campanha sem identificação.' : `Total: ${displaySummary.totalParticipants} participantes | ${displaySummary.hasUnidentifiedResponses ? 'Respostas recebidas' : 'Responderam'}: ${displaySummary.respondedCount} | ${displaySummary.hasUnidentifiedResponses ? 'Saldo para o público previsto' : 'Não responderam'}: ${displaySummary.notRespondedCount}`}</div>
+        ${displaySummary.hasUnidentifiedResponses ? '<p class="note">Link compartilhado: inclui envios sem identificação. A taxa compara respostas recebidas ao público previsto; não identifica funcionários nem garante respondentes únicos. O saldo não representa pessoas identificadas que não responderam.</p>' : ''}
         </div>
         ${evolutionHtml}
-        ${tableSection}
+        ${displaySummary.hasUnidentifiedResponses ? '' : tableSection}
         ${diagnosticNotesHtml}
         ${noteHtml}
         </body></html>`;
