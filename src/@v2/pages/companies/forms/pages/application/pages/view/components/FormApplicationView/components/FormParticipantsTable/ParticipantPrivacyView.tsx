@@ -179,6 +179,19 @@ export function RestrictedParticipantView({
       evolution={!evolutionLoading && !evolutionError ? evolution : undefined}
     />
   );
+  if (report.isLoading)
+    return (
+      <Alert severity="info">
+        Carregando participação e agrupamentos da campanha…
+      </Alert>
+    );
+  if (report.isError && !report.data)
+    return (
+      <Alert severity="error">
+        Não foi possível carregar a participação. Atualize a página para tentar
+        novamente.
+      </Alert>
+    );
   if (exportOnly)
     return (
       <Box sx={{ mb: 6 }}>
@@ -200,7 +213,7 @@ export function RestrictedParticipantView({
           ? 'Este formulário não exige identificação. As respostas podem ser agrupadas pela estrutura informada ou por perguntas do formulário, sem vínculo com empregados. Os números representam respostas recebidas; não é possível identificar quem respondeu.'
           : 'A empresa restringiu a identificação dos participantes. Seu acesso permite acompanhar a adesão e os resultados agregados. Nomes, dados de contato e status individuais não são exibidos.'}
       </Alert>
-      {withoutIdentification && !questionId && (
+      {withoutIdentification && !report.isLoading && !questionId && (
         <TextField
           select
           label="Setor das respostas"
