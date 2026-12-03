@@ -1,27 +1,11 @@
+import { alpha, useTheme } from '@mui/material';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
+import {
+  populationPriorityColors,
+  populationPriorityLabels,
+} from '../../helpers/population-priority-presentation';
 import { PopulationPriorityEnum } from '../../helpers/compute-population-priority.helper';
-
-const priorityStyles: Record<
-  PopulationPriorityEnum,
-  { bgcolor: string; borderColor: string; color: string }
-> = {
-  [PopulationPriorityEnum.HIGH]: {
-    bgcolor: 'error.50',
-    borderColor: 'error.main',
-    color: 'error.dark',
-  },
-  [PopulationPriorityEnum.MEDIUM]: {
-    bgcolor: 'warning.50',
-    borderColor: 'warning.main',
-    color: 'warning.dark',
-  },
-  [PopulationPriorityEnum.LOW]: {
-    bgcolor: 'grey.50',
-    borderColor: 'grey.300',
-    color: 'text.secondary',
-  },
-};
 
 export const ActionPlanExposedWorkersBadge = ({
   count,
@@ -30,29 +14,33 @@ export const ActionPlanExposedWorkersBadge = ({
   count: number;
   priority?: PopulationPriorityEnum | null;
 }) => {
-  const styles = priority ? priorityStyles[priority] : null;
+  const theme = useTheme();
+  const { color, borderColor } = populationPriorityColors(theme, priority);
 
   return (
     <SFlex
       center
-      borderRadius="4px"
-      p="2px 6px"
+      borderRadius="999px"
+      p="1px 6px"
       border="1px solid"
-      borderColor={styles?.borderColor ?? 'grey.300'}
-      bgcolor={styles?.bgcolor ?? 'transparent'}
-      flexDirection="column"
-      gap={0}
+      borderColor={borderColor}
+      bgcolor={alpha(color, 0.06)}
+      flexDirection="row"
+      flexWrap="nowrap"
+      gap="5px"
+      minHeight="22px"
+      sx={{ whiteSpace: 'nowrap', boxSizing: 'border-box' }}
     >
       <SText
-        fontSize={13}
+        fontSize={12}
         fontWeight={priority === PopulationPriorityEnum.HIGH ? 700 : 500}
-        color={styles?.color ?? 'text.main'}
+        color={color}
       >
         {count}
       </SText>
-      {priority === PopulationPriorityEnum.HIGH && (
-        <SText fontSize={9} fontWeight={600} color="error.dark">
-          Prioridade
+      {priority && (
+        <SText fontSize={11} fontWeight={600} color={color}>
+          {populationPriorityLabels[priority]}
         </SText>
       )}
     </SFlex>

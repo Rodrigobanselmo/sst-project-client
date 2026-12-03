@@ -24,25 +24,30 @@ export function ActionPlanRecommendationNameCell({
       alignItems="flex-start"
       width="100%"
       minWidth={0}
-      gap={0.25}
+      gap={4}
+      sx={{
+        '&:hover .recommendation-edit, &:focus-within .recommendation-edit': {
+          opacity: 1,
+        },
+      }}
     >
+      <ActionPlanRecommendationTypeBadge
+        type={row.recommendation.type}
+        variant="text"
+      />
       <Box flex={1} minWidth={0}>
         <STextRow
-          fontSize={13}
+          fontSize={12}
+          textProps={{ fontWeight: 700 }}
           tooltipMinLength={30}
           lineNumber={2}
           text={row.recommendation.name}
-          startAddon={
-            <ActionPlanRecommendationTypeBadge
-              type={row.recommendation.type}
-              variant="dot"
-            />
-          }
         />
       </Box>
       {canRename && (
         <STooltip title="Editar texto da recomendação" minLength={0}>
           <IconButton
+            className="recommendation-edit"
             size="small"
             aria-label="Editar texto da recomendação"
             onClick={(event) => {
@@ -52,7 +57,9 @@ export function ActionPlanRecommendationNameCell({
             sx={{
               mt: '1px',
               p: 0.25,
-              color: 'text.disabled',
+              color: 'text.secondary',
+              opacity: 0,
+              '@media (hover: none), (pointer: coarse)': { opacity: 1 },
               '&:hover': { color: 'text.secondary' },
             }}
           >

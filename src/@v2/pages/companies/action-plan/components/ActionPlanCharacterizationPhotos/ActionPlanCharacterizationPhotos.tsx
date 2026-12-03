@@ -72,7 +72,12 @@ export const ActionPlanCharacterizationPhotos = ({
   return (
     <Box>
       <SFlex justify="space-between">
-        <SText color="grey.600" fontSize={18}>
+        <SText
+          data-detail-heading
+          color="text.primary"
+          fontSize={15}
+          fontWeight={700}
+        >
           Fotos da caracterização do risco
         </SText>
         {canEditVisibility && (
@@ -94,7 +99,7 @@ export const ActionPlanCharacterizationPhotos = ({
           </SFlex>
         )}
       </SFlex>
-      <SDivider sx={{ mt: 3, mb: 8 }} />
+      <SDivider data-detail-heading sx={{ mt: 3, mb: 8 }} />
       {hasPhotos ? (
         <ActionPlanSliderPhotos
           photos={actionPlan.characterizationPhotos}

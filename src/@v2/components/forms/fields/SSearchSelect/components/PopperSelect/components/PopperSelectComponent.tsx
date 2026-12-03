@@ -15,11 +15,12 @@ import { SPopperSelect } from '@v2/components/organisms/SPopper/addons/SPopperSe
 import { SPopperSelectItem } from '@v2/components/organisms/SPopper/addons/SPopperSelectItem/SPopperSelectItem';
 import { SPopperArrow } from '@v2/components/organisms/SPopper/SPopper';
 import { useDisclosure } from '@v2/hooks/useDisclosure';
-import { memo, ReactNode, useEffect, useRef } from 'react';
+import { memo, ReactNode, useEffect, useRef, useState } from 'react';
 
 export interface PopperSelectBaseProps<Value> {
   children: ReactNode;
   disabled?: boolean;
+  rounded?: boolean;
   startCompoent?: ReactNode;
   hideSearchInput?: boolean;
   getOptionLabel: (option: Value) => ReactNode | string;
@@ -90,9 +91,11 @@ export function PopperSelectComponent<T>({
   disabled,
   hideSearchInput,
   getOptionIsDisabled,
+  rounded = false,
 }: PopperSelectProps<T>) {
   const selectSate = useDisclosure();
   const anchorEl = useRef<null | HTMLDivElement>(null);
+  const [anchorWidth, setAnchorWidth] = useState<number>();
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -159,7 +162,11 @@ export function PopperSelectComponent<T>({
     >
       <div
         ref={anchorEl}
-        onClick={(e) => (disabled ? null : selectSate.open())}
+        onClick={(event) => {
+          if (disabled) return;
+          setAnchorWidth(event.currentTarget.offsetWidth);
+          selectSate.open();
+        }}
       >
         {children}
       </div>
@@ -172,6 +179,21 @@ export function PopperSelectComponent<T>({
         color="paper"
         position="relative"
         sx={{
+          ...(rounded && {
+            borderRadius: '20px',
+            border: '1px solid',
+            borderColor: 'divider',
+            color: 'text.primary',
+            maxWidth: 'calc(100vw - 24px)',
+            '& .MuiMenuItem-root': {
+              borderRadius: '999px',
+              mx: '6px',
+              my: '3px',
+              whiteSpace: 'normal',
+            },
+            '& .MuiInputBase-root': { color: 'text.primary' },
+            '& input::placeholder': { color: 'text.secondary', opacity: 1 },
+          }),
           height: 'auto',
           maxHeight: 'min(420px, calc(100vh - 24px))',
           overflow: 'hidden',
@@ -183,7 +205,7 @@ export function PopperSelectComponent<T>({
         <SFlex
           direction="column"
           minWidth={'fit-content'}
-          width={anchorEl.current?.offsetWidth}
+          width={anchorWidth}
           gap={0}
           pt={2}
           sx={{

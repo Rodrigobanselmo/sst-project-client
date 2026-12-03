@@ -1,3 +1,6 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import { FC, useRef } from 'react';
 
 import { Box } from '@mui/material';
@@ -16,6 +19,7 @@ import { SCheckBox } from '@v2/components/forms/fields/SCheckBox/SCheckBox';
 
 export function STableColumnsButton<T extends string>({
   onClick,
+  rounded = false,
   text,
   popperTile = 'Colunas',
   columns,
@@ -57,11 +61,54 @@ export function STableColumnsButton<T extends string>({
         isOpen={isOpen}
         close={close}
         color="paper"
+        popperProps={
+          rounded
+            ? {
+                modifiers: [
+                  {
+                    name: 'flip',
+                    enabled: true,
+                    options: { rootBoundary: 'viewport', padding: 12 },
+                  },
+                  {
+                    name: 'preventOverflow',
+                    enabled: true,
+                    options: {
+                      rootBoundary: 'viewport',
+                      boundary: 'viewport',
+                      altAxis: true,
+                      tether: false,
+                      padding: 12,
+                    },
+                  },
+                ],
+              }
+            : undefined
+        }
+        sx={
+          rounded
+            ? {
+                borderRadius: '24px',
+                border: '1px solid',
+                borderColor: 'divider',
+                color: 'text.primary',
+                maxWidth: 'calc(100vw - 24px)',
+                maxHeight: 'calc(100dvh - 24px)',
+                overflowY: 'auto',
+                overflowX: 'hidden',
+              }
+            : undefined
+        }
       >
         {popperTile && (
           <SFlex align="center" mb={3} px={5} pt={5}>
-            <SIconColumn color="text.main" fontSize="18px" />
-            <SText color="text.main">{popperTile}</SText>
+            <SIconColumn
+              color={rounded ? 'text.secondary' : 'text.main'}
+              fontSize="18px"
+            />
+            <SText color={rounded ? 'text.primary' : 'text.main'}>
+              {popperTile}
+            </SText>
           </SFlex>
         )}
         <SDivider sx={{ mb: 6 }} />
@@ -71,6 +118,7 @@ export function STableColumnsButton<T extends string>({
           direction={'column'}
           minWidth={200}
           minHeight={200}
+          gap={rounded ? 2 : 0}
         >
           {columns.map((column) => {
             const checked =
@@ -80,15 +128,39 @@ export function STableColumnsButton<T extends string>({
             return (
               <SCheckBox
                 label={column.label}
+                {...(rounded && {
+                  icon: <RadioButtonUncheckedIcon />,
+                  checkedIcon: <CheckCircleIcon />,
+                  indeterminateIcon: <RemoveCircleOutlineIcon />,
+                })}
                 checked={checked}
                 key={column.value}
                 onChange={() => handleSelect(column, checked)}
                 sx={{
-                  color: 'text.main',
-                  '.MuiFormControlLabel-label': { color: 'text.main' },
+                  ...(rounded && {
+                    m: 0,
+                    pr: '12px',
+                    border: '1px solid transparent',
+                    borderRadius: '999px',
+                    '&:hover, &:focus-within': {
+                      borderColor: 'primary.border',
+                      backgroundColor: 'action.hover',
+                    },
+                  }),
+                  color: rounded ? 'text.primary' : 'text.main',
+                  '.MuiFormControlLabel-label': {
+                    color: rounded ? 'text.primary' : 'text.main',
+                  },
                   '.MuiCheckbox-root': {
                     color: 'text.secondary',
-                    '&.Mui-checked': { color: 'text.main' },
+                    '&.Mui-checked': {
+                      color: (theme) =>
+                        rounded
+                          ? theme.palette.mode === 'dark'
+                            ? theme.palette.primary.main
+                            : theme.palette.text.primary
+                          : theme.palette.text.main,
+                    },
                   },
                 }}
               />

@@ -15,6 +15,8 @@ export const ActionPlanValidDateSelect = ({
 
   return (
     <SDatePickerRow
+      borderRadius="999px"
+      textColor="text.primary"
       loading={isLoading}
       emptyDate="SEM PRAZO"
       date={row.validDate}

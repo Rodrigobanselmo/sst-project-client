@@ -25,7 +25,7 @@ export const ActionPlanTableSelection = ({
   };
 
   return (
-    <STableSelection table={table}>
+    <STableSelection rounded table={table}>
       <ActionPlanTableStatusSelection getIds={getIds} companyId={companyId} />
       <ActionPlanTableResponsibleSelection
         getIds={getIds}

@@ -14,11 +14,50 @@ export const ActionPlanRecommendationTypeBadge = ({
 }: {
   type: RecommendationTypeEnum;
   /** dot: marcador mínimo na tabela; badge: rótulo textual no modal */
-  variant?: 'dot' | 'badge';
+  variant?: 'dot' | 'badge' | 'text';
   size?: 'sm' | 'md';
 }) => {
   const display = getRecommendationTypeDisplay(type);
   const tooltip = recommendationTypeHierarchyTooltip[type];
+
+  if (variant === 'text') {
+    const abbreviation =
+      type === RecommendationTypeEnum.ENG
+        ? 'ENG'
+        : type === RecommendationTypeEnum.EPI
+          ? 'EPI'
+          : type === RecommendationTypeEnum.ADM
+            ? 'ADM'
+            : '—';
+    const description = tooltip || 'Tipo de medida não informado';
+    return (
+      <STooltip title={description} placement="top" minLength={0}>
+        <Box
+          component="span"
+          tabIndex={0}
+          aria-label={description}
+          sx={{
+            fontSize: 10,
+            fontWeight: 600,
+            color: 'text.secondary',
+            flexShrink: 0,
+            alignSelf: 'center',
+            writingMode: 'vertical-rl',
+            transform: 'rotate(180deg)',
+            whiteSpace: 'nowrap',
+            lineHeight: 1,
+            '&:focus-visible': {
+              outline: '2px solid',
+              outlineColor: 'primary.main',
+              outlineOffset: 2,
+            },
+          }}
+        >
+          {abbreviation}
+        </Box>
+      </STooltip>
+    );
+  }
 
   if (variant === 'dot') {
     const dotSize = size === 'sm' ? 8 : 10;

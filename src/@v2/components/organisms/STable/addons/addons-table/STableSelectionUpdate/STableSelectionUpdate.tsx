@@ -13,10 +13,15 @@ import { STableButtonDivider } from '../STableSearch/components/STableButtonDivi
 
 export interface STableSelectionProps {
   children: ReactNode;
+  rounded?: boolean;
   table: TablesSelectEnum;
 }
 
-export const STableSelection = ({ children, table }: STableSelectionProps) => {
+export const STableSelection = ({
+  children,
+  table,
+  rounded = false,
+}: STableSelectionProps) => {
   useTableSelect((state) => state.versions[table]);
   const selectedIds = useTableSelect((state) => state.getIds)(table)();
   const clear = useTableSelect((state) => state.clear)(table);
@@ -34,7 +39,27 @@ export const STableSelection = ({ children, table }: STableSelectionProps) => {
       mb={2}
       flexWrap={'wrap'}
       bgcolor={'background.paper'}
-      borderRadius={1}
+      borderRadius={rounded ? '24px' : 1}
+      sx={
+        rounded
+          ? {
+              border: '1px solid',
+              borderColor: 'divider',
+              '& .MuiButton-root': {
+                borderRadius: '999px',
+                borderColor: 'divider',
+                backgroundColor: 'transparent',
+                color: 'text.primary',
+              },
+              '& .MuiButton-root:hover': {
+                backgroundColor: 'action.hover',
+                borderColor: 'text.secondary',
+              },
+              '& .MuiButton-root .MuiTypography-root, & .MuiButton-root svg, & .MuiButton-root .MuiBox-root':
+                { color: 'inherit' },
+            }
+          : undefined
+      }
       align="center"
       px={6}
       py={6}

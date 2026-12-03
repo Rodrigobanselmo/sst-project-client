@@ -5,19 +5,21 @@ import { STableCleanChip } from '../STableFilterChip/STableCleanChip';
 
 export interface STableFilterChipListProps {
   children: ReactNode;
+  rounded?: boolean;
   onClean: () => void;
 }
 
 export const STableFilterChipList = ({
   children,
   onClean,
+  rounded,
 }: STableFilterChipListProps) => {
   if (Array.isArray(children) && !children?.length) return null;
 
   return (
     <SFlex gap={4} mb={2} flexWrap={'wrap'}>
       {children}
-      <STableCleanChip onClick={onClean} />
+      <STableCleanChip rounded={rounded} onClick={onClean} />
     </SFlex>
   );
 };

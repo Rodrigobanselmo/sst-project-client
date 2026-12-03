@@ -1,149 +1,155 @@
+import { Box, Chip, Typography } from '@mui/material';
 import { CommentTextTypeEnum } from '@v2/models/security/enums/comment-text-type.enum';
 import { CommentTypeEnum } from '@v2/models/security/enums/comment-type.enum';
 import { ActionPlanBrowseCommentResultModel } from '@v2/models/security/models/action-plan/action-plan-browse-comment-result.model';
-import React from 'react';
-
 import { CommnetTextTypeMap } from '@v2/pages/companies/action-plan/components/ActionPlanForms/ActionPlanCommentForm/maps/comment-text-type-map';
 import { commentTypeTranslation } from '@v2/models/security/translations/comment-type.translation';
 
-interface TimelineProps {
+const statusColor: Record<CommentTypeEnum, string> = {
+  [CommentTypeEnum.POSTPONED]: 'warning.main',
+  [CommentTypeEnum.CANCELED]: 'error.main',
+  [CommentTypeEnum.DONE]: 'success.main',
+  [CommentTypeEnum.PROGRESS]: 'info.main',
+};
+const getTextTypeLabel = (type: CommentTextTypeEnum) =>
+  CommnetTextTypeMap[type]?.label || 'Sem tipo';
+
+export const TimelineCard = ({
+  comment,
+}: {
   comment: ActionPlanBrowseCommentResultModel;
-}
-
-const getStatusColor = (type: CommentTypeEnum) => {
-  switch (type) {
-    case CommentTypeEnum.POSTPONED:
-      return '#cf940a';
-    case CommentTypeEnum.CANCELED:
-      return '#b13a41';
-    case CommentTypeEnum.DONE:
-      return '#64c6a2';
-    case CommentTypeEnum.PROGRESS:
-      return '#4466ff';
-    default:
-      return '#666666';
-  }
-};
-
-const getTextTypeLabel = (textType: CommentTextTypeEnum | null) => {
-  if (!textType) {
-    return 'Sem tipo';
-  }
-  return CommnetTextTypeMap[textType].label;
-};
-
-export const TimelineCard: React.FC<TimelineProps> = ({ comment }) => {
-  return (
-    <div
-      key={comment.id}
-      style={{
+}) => (
+  <Box
+    component="article"
+    sx={{
+      border: '1px solid',
+      borderColor: comment.isApproved === false ? 'error.main' : 'divider',
+      bgcolor: 'background.paper',
+      borderRadius: '16px',
+      p: { xs: '14px', sm: '16px 20px' },
+      color: 'text.primary',
+      minWidth: 0,
+    }}
+  >
+    <Box
+      sx={{
         display: 'flex',
-        marginBottom: '20px',
-        position: 'relative',
+        alignItems: 'center',
+        gap: '10px',
+        flexWrap: 'wrap',
       }}
     >
-      <div
-        style={{
-          border:
-            comment.isApproved === false
-              ? '1px solid #b13a41'
-              : '1px solid #b0b0b0',
-          background:
-            comment.isApproved === null
-              ? '#fff'
-              : comment.isApproved
-                ? '#fff'
-                : '#b13a4115',
-          padding: '10px 20px',
-          borderRadius: '8px',
-          flex: 1,
+      <Box
+        aria-hidden
+        sx={{
+          bgcolor: statusColor[comment.type] || 'text.secondary',
+          width: 10,
+          height: 10,
+          borderRadius: '50%',
+          flexShrink: 0,
+        }}
+      />
+      <Typography
+        component="h3"
+        sx={{ m: 0, fontSize: 14, fontWeight: 700, color: 'text.primary' }}
+      >
+        {comment.text?.startsWith('Eficácia revisada pelo assistente do grupo,')
+          ? 'Verificação de eficácia individual'
+          : comment.text?.startsWith('Copiado do item ')
+            ? 'Comentário copiado'
+            : comment.text?.startsWith('Status replicado do item ')
+              ? 'Status replicado'
+              : comment.text?.startsWith(
+                    'Planejamento aplicado pelo assistente do grupo ',
+                  )
+                ? 'Planejamento do grupo'
+                : comment.text?.startsWith('Aplicação mantida separada') ||
+                    comment.text?.startsWith('Aplicação reintegrada')
+                  ? 'Agrupamento da aplicação'
+                  : commentTypeTranslation[comment.type]}
+      </Typography>
+      <Typography
+        component="time"
+        dateTime={new Date(comment.createdAt).toISOString()}
+        sx={{ fontSize: 12, color: 'text.secondary', ml: { sm: 'auto' } }}
+      >
+        {comment.formatedCreatedAt}
+      </Typography>
+    </Box>
+    {(comment.text || comment.textType || comment.isApproved != null) && (
+      <Box
+        sx={{
+          mt: '12px',
+          pl: { sm: '20px' },
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-          }}
-        >
-          <div
-            className="status-dot"
-            style={{
-              backgroundColor: getStatusColor(comment.type),
-              width: '12px',
-              height: '12px',
-              borderRadius: '50%',
+        {comment.text && (
+          <Typography
+            sx={{
+              fontSize: 14,
+              lineHeight: 1.6,
+              color: 'text.primary',
+              whiteSpace: 'pre-wrap',
+              overflowWrap: 'anywhere',
+            }}
+          >
+            {comment.text}
+          </Typography>
+        )}
+        {comment.textType && (
+          <Chip
+            size="small"
+            label={getTextTypeLabel(comment.textType)}
+            sx={{
+              alignSelf: 'flex-start',
+              bgcolor: 'action.hover',
+              color: 'text.secondary',
+              border: '1px solid',
+              borderColor: 'divider',
+              fontSize: 12,
             }}
           />
-          <h3>{commentTypeTranslation[comment.type]}</h3>
-          <span className="date">{comment.formatedCreatedAt}</span>
-        </div>
-
-        <div
-          style={{
-            marginLeft: '22px',
-            marginBottom: '10px',
-          }}
-        >
-          {comment.text && (
-            <p
-              style={{
-                margin: '0 0 20px 0',
-                color: '#333',
+        )}
+        {comment.isApproved != null && (
+          <Box
+            sx={{ borderTop: '1px solid', borderColor: 'divider', pt: '10px' }}
+          >
+            <Typography
+              sx={{
+                fontSize: 12,
+                fontWeight: 600,
+                color: (theme) =>
+                  comment.isApproved
+                    ? theme.palette.mode === 'dark'
+                      ? theme.palette.success.light
+                      : theme.palette.success.dark
+                    : theme.palette.mode === 'dark'
+                      ? theme.palette.error.light
+                      : theme.palette.error.dark,
               }}
             >
-              {comment.text}
-            </p>
-          )}
-
-          {comment.textType && (
-            <span
-              style={{
-                display: 'inline-block',
-                padding: '4px 8px',
-                background: '#f0f0f0',
-                borderRadius: '4px',
-                fontSize: '0.85em',
-                marginBottom: '10px',
-              }}
-            >
-              {getTextTypeLabel(comment.textType)}
-            </span>
-          )}
-
-          {comment.isApproved !== null && (
-            <div
-              style={{
-                fontSize: '0.9em',
-                color:
-                  comment.isApproved === null
-                    ? '#666'
-                    : comment.isApproved
-                      ? '#64c6a2'
-                      : '#b13a41',
-              }}
-            >
-              Status:{' '}
-              {comment.isApproved === null
-                ? 'Pendente'
-                : comment.isApproved
-                  ? 'Aprovado'
-                  : 'Reprovado'}
-              {comment.approvedComment && (
-                <p
-                  style={{
-                    margin: '5px 0 0 0',
-                    color: '#888',
-                    fontStyle: 'italic',
-                  }}
-                >
-                  considerações: {comment.approvedComment}
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
+              Status: {comment.isApproved ? 'Aprovado' : 'Reprovado'}
+            </Typography>
+            {comment.approvedComment && (
+              <Typography
+                sx={{
+                  mt: '6px',
+                  fontSize: 13,
+                  lineHeight: 1.5,
+                  color: 'text.secondary',
+                  whiteSpace: 'pre-wrap',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                Considerações: {comment.approvedComment}
+              </Typography>
+            )}
+          </Box>
+        )}
+      </Box>
+    )}
+  </Box>
+);

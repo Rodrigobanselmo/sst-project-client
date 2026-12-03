@@ -1,3 +1,8 @@
+import { Box } from '@mui/material';
+import {
+  ACTION_PLAN_GROUPED_COLUMN_ORDER,
+  ACTION_PLAN_LINKS_COLUMN_ORDER,
+} from '@v2/components/organisms/STable/implementation/SActionPlanTable/maps/action-plan-column-order';
 import { useRouter } from 'next/router';
 
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
@@ -13,7 +18,7 @@ import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
 import { TablesSelectEnum } from '@v2/components/organisms/STable/hooks/useTableSelect';
 import { useTableState } from '@v2/components/organisms/STable/hooks/useTableState';
 import { ActionPlanColumnsEnum } from '@v2/components/organisms/STable/implementation/SActionPlanTable/enums/action-plan-columns.enum';
-import { actionPlanColumns } from '@v2/components/organisms/STable/implementation/SActionPlanTable/maps/action-plan-column-map';
+import { getActionPlanColumns } from '@v2/components/organisms/STable/implementation/SActionPlanTable/maps/action-plan-column-map';
 import { SActionPlanTable } from '@v2/components/organisms/STable/implementation/SActionPlanTable/SActionPlanTable';
 import { IActionPlanFilterProps } from '@v2/components/organisms/STable/implementation/SActionPlanTable/SActionPlanTable.types';
 import { useOrderBy } from '@v2/hooks/useOrderBy';
@@ -129,8 +134,11 @@ export const ActionPlanTable = ({
     getLeftLabel: ({ field }) => ordenByActionPlanTranslation[field],
   });
 
-  const { onCleanData: resetFromTableState, onFilterData, paramsChipList } =
-    useTableState({
+  const {
+    onCleanData: resetFromTableState,
+    onFilterData,
+    paramsChipList,
+  } = useTableState({
     data: queryParams,
     setData: setQueryParams,
     chipMap: {
@@ -246,7 +254,7 @@ export const ActionPlanTable = ({
       view: ActionPlanBrowseViewEnum.LINKS,
       operationalGrouping: null,
     },
-    });
+  });
 
   const onCleanData = useCallback(() => {
     resetPersistedLimit();
@@ -296,13 +304,7 @@ export const ActionPlanTable = ({
         },
       ],
     });
-  }, [
-    companyId,
-    workspaceId,
-    queryParams,
-    userId,
-    exportMutation,
-  ]);
+  }, [companyId, workspaceId, queryParams, userId, exportMutation]);
 
   const handleWordExport = useCallback(
     async (format: ActionPlanDocumentFormat) => {
@@ -321,85 +323,123 @@ export const ActionPlanTable = ({
 
   return (
     <>
-      <STableSearch
-        search={queryParams.search}
-        onSearch={(search) => onFilterData({ search })}
+      <Box
+        sx={{
+          '& > div': {
+            flexWrap: { xs: 'wrap', sm: 'nowrap' },
+            gap: { xs: 6, sm: 0 },
+          },
+          '& > div > div:last-child': {
+            flexBasis: { xs: '100%', sm: 'auto' },
+            ml: { xs: 0, sm: 2 },
+            flexWrap: { xs: 'wrap', sm: 'nowrap' },
+            justifyContent: 'flex-start',
+          },
+        }}
       >
-        <STableSearchContent>
-          <ActionPlanViewToggle
-            value={view}
-            onChange={(nextView) =>
-              onFilterData({
-                view: nextView,
-                page: 1,
-                ...(nextView === ActionPlanBrowseViewEnum.GROUPED
-                  ? { operationalGrouping: null }
-                  : {}),
-              })
-            }
-          />
-          <STableColumnsButton
-            showLabel
-            hiddenColumns={hiddenColumns}
-            setHiddenColumns={setHiddenColumns}
-            columns={
-              view === ActionPlanBrowseViewEnum.GROUPED
-                ? actionPlanColumns.filter(
-                    (column) =>
-                      column.value !== ActionPlanColumnsEnum.OPERATIONAL_GROUP,
-                  )
-                : actionPlanColumns
-            }
-            tableButtonProps={tableUtilityPillButtonProps}
-          />
-          <STableFilterButton tableButtonProps={tableUtilityPillButtonProps}>
-            <ActionPlanTableFilter
-              modelFilters={data?.filters}
-              onFilterData={onFilterData}
-              filters={{ ...queryParams, view }}
-              companyId={companyId}
-              workspaceId={workspaceId}
+        <STableSearch
+          inputProps={{
+            inputProps: {
+              'aria-label': 'Pesquisar no plano de ação',
+              style: { height: '13px', minWidth: '200px', fontSize: '14px' },
+            },
+            sx: {
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '999px',
+                minHeight: 36,
+                backgroundColor: 'transparent',
+                boxShadow: 'none',
+                color: 'text.primary',
+                '& fieldset': { borderColor: 'divider' },
+                '&:hover fieldset, &.Mui-focused fieldset': {
+                  borderColor: 'primary.main',
+                },
+              },
+              '& input::placeholder': { color: 'text.secondary', opacity: 1 },
+              '& .MuiInputAdornment-root': { color: 'text.secondary' },
+            },
+          }}
+          search={queryParams.search}
+          onSearch={(search) => onFilterData({ search })}
+        >
+          <STableSearchContent>
+            <ActionPlanViewToggle
+              value={view}
+              onChange={(nextView) =>
+                onFilterData({
+                  view: nextView,
+                  page: 1,
+                  ...(nextView === ActionPlanBrowseViewEnum.GROUPED
+                    ? { operationalGrouping: null }
+                    : {}),
+                })
+              }
             />
-          </STableFilterButton>
-          <STableButtonDivider />
-          <STableExportButton
-            disabled={isExporting}
-            tableButtonProps={tableUtilityPillButtonProps}
-            menuItems={[
-              {
-                id: 'excel',
-                label: 'Excel',
-                onClick: handleExport,
-              },
-              {
-                id: 'word-detailed',
-                label: 'Word · Plano de Ação Detalhado',
-                onClick: () => handleWordExport('detailed'),
-              },
-              {
-                id: 'word-grouped',
-                label: 'Word · Plano de Ação Agrupado',
-                onClick: () => handleWordExport('grouped'),
-              },
-              {
-                id: 'word-managerial',
-                label: 'Word · Plano de Ação Gerencial',
-                onClick: () => handleWordExport('managerial'),
-              },
-            ]}
-          />
-        </STableSearchContent>
-      </STableSearch>
+            <STableColumnsButton
+              rounded
+              showLabel
+              hiddenColumns={hiddenColumns}
+              setHiddenColumns={setHiddenColumns}
+              columns={getActionPlanColumns(
+                view === ActionPlanBrowseViewEnum.GROUPED
+                  ? ACTION_PLAN_GROUPED_COLUMN_ORDER
+                  : ACTION_PLAN_LINKS_COLUMN_ORDER,
+              )}
+              tableButtonProps={tableUtilityPillButtonProps}
+            />
+            <STableFilterButton
+              rounded
+              tableButtonProps={tableUtilityPillButtonProps}
+            >
+              <ActionPlanTableFilter
+                modelFilters={data?.filters}
+                onFilterData={onFilterData}
+                filters={{ ...queryParams, view }}
+                companyId={companyId}
+                workspaceId={workspaceId}
+              />
+            </STableFilterButton>
+            <STableButtonDivider />
+            <STableExportButton
+              disabled={isExporting}
+              tableButtonProps={tableUtilityPillButtonProps}
+              menuItems={[
+                {
+                  id: 'excel',
+                  label: 'Excel',
+                  onClick: handleExport,
+                },
+                {
+                  id: 'word-detailed',
+                  label: 'Word · Plano de Ação Detalhado',
+                  onClick: () => handleWordExport('detailed'),
+                },
+                {
+                  id: 'word-grouped',
+                  label: 'Word · Plano de Ação Agrupado',
+                  onClick: () => handleWordExport('grouped'),
+                },
+                {
+                  id: 'word-managerial',
+                  label: 'Word · Plano de Ação Gerencial',
+                  onClick: () => handleWordExport('managerial'),
+                },
+              ]}
+            />
+          </STableSearchContent>
+        </STableSearch>
+      </Box>
       <ActionPlanEquivalentSuggestions
         companyId={companyId}
         workspaceId={workspaceId}
         view={view}
       />
       <STableInfoSection>
-        <STableFilterChipList onClean={onCleanData}>
+        <STableFilterChipList rounded onClean={onCleanData}>
           {[...orderChipList, ...paramsChipList]?.map((chip) => (
             <STableFilterChip
-              key={1}
+              rounded
+              key={`${chip.leftLabel}-${chip.label}`}
               leftLabel={chip.leftLabel}
               label={chip.label}
               onDelete={chip.onDelete}

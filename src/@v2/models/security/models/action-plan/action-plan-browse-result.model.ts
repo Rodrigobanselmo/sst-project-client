@@ -60,6 +60,7 @@ export type IActionPlanBrowseResultModel = {
   planning?: IActionPlanPlanningModel;
   effectiveness?: IActionPlanEffectivenessModel;
   exposedWorkersCount?: number;
+  populationPriority?: 'HIGH' | 'MEDIUM' | 'LOW' | null;
   operationalActionId?: string;
   operationalGroupLabel?: string | null;
   operationalScope?: ActionPlanOperationalScopeEnum | null;
@@ -105,6 +106,7 @@ export class ActionPlanBrowseResultModel {
   planning: ActionPlanPlanningModel;
   effectiveness: ActionPlanEffectivenessModel;
   exposedWorkersCount: number;
+  populationPriority: 'HIGH' | 'MEDIUM' | 'LOW' | null;
   operationalActionId: string;
   operationalGroupLabel: string | null;
   operationalScope: ActionPlanOperationalScopeEnum | null;
@@ -125,7 +127,8 @@ export class ActionPlanBrowseResultModel {
     this.matrixEvaluatedAt = params.matrixEvaluatedAt ?? null;
     this.resolvedLabel = params.resolvedLabel ?? null;
     this.resolvedColor = params.resolvedColor ?? null;
-    this.classificationPresentationColor = params.classificationPresentationColor ?? null;
+    this.classificationPresentationColor =
+      params.classificationPresentationColor ?? null;
     this.resolvedLegacyBand = params.resolvedLegacyBand ?? null;
     this.status = params.status;
     this.validDate = params.validDate ? new Date(params.validDate) : null;
@@ -152,6 +155,7 @@ export class ActionPlanBrowseResultModel {
       },
     );
     this.exposedWorkersCount = params.exposedWorkersCount ?? 0;
+    this.populationPriority = params.populationPriority ?? null;
     this.operationalActionId =
       params.operationalActionId ?? params.uuid.recommendationId;
     this.operationalGroupLabel = params.operationalGroupLabel ?? null;

@@ -65,7 +65,12 @@ export const ActionPlanRecommendationsPhotos = ({
   return (
     <Box mb={16} {...boxProps}>
       <SFlex justify="space-between">
-        <SText color="grey.600" fontSize={18}>
+        <SText
+          data-detail-heading
+          color="text.primary"
+          fontSize={15}
+          fontWeight={700}
+        >
           Fotos da implementação da recomendação
         </SText>
         <SButton
@@ -74,7 +79,7 @@ export const ActionPlanRecommendationsPhotos = ({
           onClick={handleAddPhoto}
         />
       </SFlex>
-      <SDivider sx={{ mt: 3, mb: 8 }} />
+      <SDivider data-detail-heading sx={{ mt: 3, mb: 8 }} />
       {actionPlan?.recommendationPhotos?.length > 0 ? (
         <ActionPlanSliderPhotos
           isLoadingDelete={deletePhoto.isPending}

@@ -27,7 +27,26 @@ export const ActionPlanTableFilter = ({
   modelFilters,
 }: ActionPlanTableFilterProps) => {
   return (
-    <SFlex direction="column" gap={4} width={400} pb={10}>
+    <SFlex
+      direction="column"
+      gap={7}
+      width={400}
+      pb={3}
+      sx={{
+        maxWidth: 'calc(100vw - 64px)',
+        '& .MuiInputLabel-root': { color: 'text.secondary' },
+        '& .MuiInputLabel-root.Mui-focused': { color: 'text.primary' },
+        '& .MuiOutlinedInput-root': {
+          borderRadius: '999px',
+          color: 'text.primary',
+        },
+        '& .MuiOutlinedInput-notchedOutline': {
+          borderRadius: '999px',
+          borderColor: 'divider',
+        },
+        '& input::placeholder': { color: 'text.secondary', opacity: 1 },
+      }}
+    >
       <ActionPlanTableFilterStatus
         filters={filters}
         onFilterData={onFilterData}
@@ -66,9 +85,21 @@ export const ActionPlanTableFilter = ({
         />
       )}
       <SSwitch
+        color="text.primary"
         label="Filtrar somente itens Expirados"
         value={!!filters.isExpired}
-        formControlProps={{ sx: { mx: 1, mt: 2 } }}
+        formControlProps={{
+          sx: {
+            m: 0,
+            mt: 2,
+            gap: '6px',
+            alignItems: 'center',
+            '& .MuiFormControlLabel-label': {
+              lineHeight: 1.5,
+              color: 'text.primary',
+            },
+          },
+        }}
         onChange={(e) => onFilterData({ isExpired: e.target.checked })}
       />
     </SFlex>

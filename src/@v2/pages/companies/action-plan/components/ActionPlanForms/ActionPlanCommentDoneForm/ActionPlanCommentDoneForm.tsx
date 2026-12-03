@@ -1,3 +1,4 @@
+import { ActionPlanStatusFormContent } from '../ActionPlanStatusFormContent';
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
 import { SForm } from '@v2/components/forms/providers/SFormProvide';
 import { SModalWrapper } from '@v2/components/organisms/SModal/components/SModalWrapper/SModalWrapper';
@@ -43,16 +44,19 @@ export const ActionPlanCommentDoneForm = ({
 
   return (
     <SModalWrapper
+      rounded
       modalKey={ModalKeyEnum.ACTION_PLAN_COMMENT}
       title="Comentário"
       minWidthDesk={600}
       onSubmit={form.handleSubmit(onSubmit)}
     >
-      <SForm form={form}>
-        <FormActionPlanCommentDone />
+      <ActionPlanStatusFormContent>
+        <SForm form={form}>
+          <FormActionPlanCommentDone />
 
-        {!!uuid && <ActionPlanCommentPhotos uuid={uuid} />}
-      </SForm>
+          {!!uuid && <ActionPlanCommentPhotos uuid={uuid} />}
+        </SForm>
+      </ActionPlanStatusFormContent>
     </SModalWrapper>
   );
 };

@@ -30,6 +30,7 @@ export const ActionPlanTableFilterRiskTypes = ({
 
   return (
     <SSearchSelectMultiple
+      rounded
       label="Tipo de Risco"
       value={values}
       getOptionLabel={(option) => option.name}

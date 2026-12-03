@@ -13,6 +13,8 @@ export const SDatePickerRow: FC<SDatePickerRowProps> = ({
   onClear,
   emptyDate,
   loading,
+  borderRadius,
+  textColor,
 }) => {
   return (
     <div onClick={(e) => e.stopPropagation()}>
@@ -33,11 +35,13 @@ export const SDatePickerRow: FC<SDatePickerRowProps> = ({
           }
           textProps={{
             sx: {
-              filter: 'brightness(0.5)',
+              filter: textColor ? 'none' : 'brightness(0.5)',
+              ...(textColor && { color: textColor }),
             },
           }}
           boxProps={{
             width: '100%',
+            ...(borderRadius && { sx: { borderRadius } }),
           }}
           icon={<SIconDate fontSize={12} color={'text.main'} />}
         />

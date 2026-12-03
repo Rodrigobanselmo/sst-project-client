@@ -1,3 +1,4 @@
+import { Box } from '@mui/material';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
 import { useFetchReadActionPlan } from '@v2/services/security/action-plan/action-plan/read-action-plan/hooks/useFetchReadActionPlan';
 import { ActionPlanRecommendationsPhotos } from '../../../ActionPlanRecommendationsPhotos/ActionPlanRecommendationsPhotos';
@@ -26,10 +27,12 @@ export const ActionPlanCommentPhotos = ({
       {isLoading || !actionPlan ? (
         <SSkeleton height={30} width={300} />
       ) : (
-        <ActionPlanRecommendationsPhotos
-          boxProps={{ mt: 16, mb: 0 }}
-          actionPlan={actionPlan}
-        />
+        <Box data-status-photo-section>
+          <ActionPlanRecommendationsPhotos
+            boxProps={{ mt: 12, mb: 0 }}
+            actionPlan={actionPlan}
+          />
+        </Box>
       )}
     </>
   );

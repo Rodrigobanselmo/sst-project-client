@@ -9,6 +9,7 @@ export interface ITableData<T> {
 }
 
 export interface STableProps<T> {
+  sx?: BoxProps['sx'];
   limit?: number;
   isLoading?: boolean;
   isLoadingMore?: boolean;

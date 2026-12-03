@@ -5,6 +5,7 @@ import { SText } from '@v2/components/atoms/SText/SText';
 
 export interface STableFilterChipProps {
   label: string;
+  rounded?: boolean;
   leftLabel?: string;
   /** Destaca o rótulo do tipo (ex.: Setor, Cargo) sem alterar o valor. */
   leftLabelBold?: boolean;
@@ -13,6 +14,7 @@ export interface STableFilterChipProps {
 
 export const STableFilterChip = ({
   onDelete,
+  rounded = false,
   label,
   leftLabel,
   leftLabelBold,
@@ -23,9 +25,9 @@ export const STableFilterChip = ({
       pl={5}
       pr={2}
       sx={{
-        borderRadius: '20px',
-        borderColor: 'gray.400',
-        backgroundColor: 'grey.200',
+        borderRadius: '999px',
+        borderColor: rounded ? 'divider' : 'gray.400',
+        backgroundColor: rounded ? 'background.paper' : 'grey.200',
         borderWidth: '1px',
         userSelect: 'none',
         borderStyle: 'solid',
@@ -33,18 +35,27 @@ export const STableFilterChip = ({
     >
       {leftLabel && (
         <SText
-          color={'text.label'}
+          color={rounded ? 'text.secondary' : 'text.label'}
           fontSize={13}
           sx={leftLabelBold ? { fontWeight: 600, mr: 0.5 } : { mr: 0.5 }}
         >
           {leftLabel}
         </SText>
       )}
-      <SText color={'text.medium'} fontSize={14}>
+      <SText color={rounded ? 'text.primary' : 'text.medium'} fontSize={14}>
         {label}
       </SText>
-      <IconButton size="small" onClick={onDelete}>
-        <CancelOutlinedIcon sx={{ fontSize: 15, color: 'text.medium' }} />
+      <IconButton
+        size="small"
+        onClick={onDelete}
+        aria-label={`Remover filtro ${leftLabel || ''} ${label}`}
+      >
+        <CancelOutlinedIcon
+          sx={{
+            fontSize: 15,
+            color: rounded ? 'text.secondary' : 'text.medium',
+          }}
+        />
       </IconButton>
     </SFlex>
   );

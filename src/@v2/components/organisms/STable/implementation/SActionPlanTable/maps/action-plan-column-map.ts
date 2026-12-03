@@ -13,7 +13,7 @@ export const ActionPlanColumnMap: Record<
 > = {
   [ActionPlanColumnsEnum.CHECK_BOX]: { label: '', alwaysVisible: true },
   [ActionPlanColumnsEnum.ID]: { label: 'ID', alwaysVisible: true },
-  [ActionPlanColumnsEnum.ORIGIN]: { label: 'Origem', alwaysVisible: true },
+  [ActionPlanColumnsEnum.ORIGIN]: { label: 'Origem', startHidden: true },
   [ActionPlanColumnsEnum.RISK]: { label: 'Risco' },
   [ActionPlanColumnsEnum.GENERATE_SOURCE]: {
     label: 'Fonte de Geração',
@@ -35,13 +35,15 @@ export const ActionPlanColumnMap: Record<
     startHidden: true,
   },
   [ActionPlanColumnsEnum.VALID_DATE]: { label: 'Prazo' },
-  [ActionPlanColumnsEnum.COMMENT]: { label: 'Comentários' },
+  [ActionPlanColumnsEnum.COMMENT]: { label: 'Notas' },
 };
 
-export const actionPlanColumns = Object.entries(ActionPlanColumnMap)
-  .filter(([, { alwaysVisible }]) => !alwaysVisible)
-  .map<STableColumnsProps>(([value, { label, startHidden }]) => ({
-    value,
-    label,
-    startHidden,
-  }));
+// Usa a mesma sequência da tabela, incluindo a posição das colunas ocultas.
+export const getActionPlanColumns = (order: readonly ActionPlanColumnsEnum[]) =>
+  order
+    .filter((value) => !ActionPlanColumnMap[value].alwaysVisible)
+    .map<STableColumnsProps>((value) => ({
+      value,
+      label: ActionPlanColumnMap[value].label,
+      startHidden: ActionPlanColumnMap[value].startHidden,
+    }));

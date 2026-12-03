@@ -1,3 +1,4 @@
+import { Box } from '@mui/material';
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
 import { SForm } from '@v2/components/forms/providers/SFormProvide';
 import { SModalWrapper } from '@v2/components/organisms/SModal/components/SModalWrapper/SModalWrapper';
@@ -70,13 +71,46 @@ export const AddTaskForms = ({ companyId, projectId, actionPlan }: Props) => {
   return (
     <SModalWrapper
       modalKey={ModalKeyEnum.TASK_ADD}
-      title="Tarefa"
+      title="Adicionar tarefa"
+      rounded
       minWidthDesk={600}
+      maxWidthDesk={720}
       onSubmit={form.handleSubmit(onSubmit)}
     >
-      <SForm form={form}>
-        <FormAddTask companyId={companyId} />
-      </SForm>
+      <Box
+        sx={{
+          minHeight: 0,
+          maxHeight: '65dvh',
+          overflowY: 'auto',
+          px: '2px',
+          py: '8px',
+          '& .MuiOutlinedInput-root': {
+            borderRadius: '999px',
+            color: 'text.primary',
+            backgroundColor: 'transparent',
+            '& fieldset': { borderColor: 'divider' },
+            '&:hover fieldset': { borderColor: 'text.secondary' },
+          },
+          '& .MuiOutlinedInput-root.MuiInputBase-multiline': {
+            borderRadius: '20px',
+          },
+          '& .MuiInputLabel-root': { color: 'text.secondary' },
+          '& .MuiInputLabel-root.Mui-focused': { color: 'text.primary' },
+          '& .MuiInputLabel-root.Mui-error, & .MuiFormHelperText-root.Mui-error':
+            { color: 'error.main' },
+          '& input::placeholder, & textarea::placeholder': {
+            color: 'text.secondary',
+            opacity: 1,
+          },
+          '& .MuiInputBase-input.Mui-disabled': {
+            WebkitTextFillColor: 'text.secondary',
+          },
+        }}
+      >
+        <SForm form={form}>
+          <FormAddTask companyId={companyId} />
+        </SForm>
+      </Box>
     </SModalWrapper>
   );
 };

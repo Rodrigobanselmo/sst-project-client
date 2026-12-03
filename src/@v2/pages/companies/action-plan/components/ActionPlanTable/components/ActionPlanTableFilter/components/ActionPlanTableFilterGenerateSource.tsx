@@ -41,6 +41,7 @@ export const ActionPlanTableFilterGenerateSource = ({
 
   return (
     <SSearchSelectMultiple
+      rounded
       value={
         (filters.generateSources as GenerateSourceBrowseResultModel[]) || []
       }

@@ -14,9 +14,9 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 const ImageGalleryModalDynamic = dynamic(
   async () => {
     const mod = await import(
-      '@v2/components/organisms/SModal/implementations/ImageGalleryModal/ImageGalleryModal'
+      '@v2/components/organisms/SModal/implementations/ImageGalleryModal/EvidencePhotoGallery'
     );
-    return mod.ImageGalleryModal;
+    return mod.EvidencePhotoGallery;
   },
   { ssr: false },
 );
@@ -51,7 +51,10 @@ export const ActionPlanSliderPhotos = ({
   const handleOpenGallery = async (photo: ActionPlanReadPhotoModel) => {
     openModal(
       ModalKeyEnum.ACTION_PLAN_VIEW_PHOTO_GALLERY,
-      <ImageGalleryModalDynamic startImageId={photo.id} images={photos} />,
+      <ImageGalleryModalDynamic
+        startImageId={photo.id}
+        images={photos.filter((item) => showInvisible || item.isVisible)}
+      />,
     );
   };
 
@@ -59,7 +62,6 @@ export const ActionPlanSliderPhotos = ({
     <ScrollContainer horizontal={true} vertical={false} hideScrollbars={true}>
       <Box sx={{ display: 'flex', flexDirection: 'row' }}>
         {photos.map((photo, index) => {
-          const random = Math.random().toString();
           if (!showInvisible && !photo.isVisible) {
             return null;
           }

@@ -39,6 +39,8 @@ export interface SSearchSelectMultipleProps<Value> {
   /** Cor de texto/borda/ícone dos chips. Default: `primary.main`. */
   chipColor?: string;
   chipBorderRadius?: string;
+  /** Acabamento visual opcional; preserva seleção e pesquisa. */
+  rounded?: boolean;
 }
 
 export function SSearchSelectMultiple<T>({
@@ -60,8 +62,9 @@ export function SSearchSelectMultiple<T>({
   popperItemProps,
   popperStartCompoent,
   onScrollEnd,
+  rounded = false,
   chipColor = 'primary.main',
-  chipBorderRadius = '4px',
+  chipBorderRadius = rounded ? '999px' : '4px',
 }: SSearchSelectMultipleProps<T>) {
   const [shrink, setShrink] = React.useState(false);
 
@@ -84,6 +87,7 @@ export function SSearchSelectMultiple<T>({
   return (
     <Box {...boxProps}>
       <PopperSelect
+        rounded={rounded}
         startCompoent={popperStartCompoent}
         renderItem={renderItem}
         onScrollEnd={onScrollEnd}
@@ -143,7 +147,7 @@ export function SSearchSelectMultiple<T>({
                     border="1px solid"
                     borderColor={chipColor}
                     borderRadius={chipBorderRadius}
-                    maxWidth={350}
+                    maxWidth={rounded ? 'min(350px, calc(100vw - 110px))' : 350}
                   >
                     <SText
                       color={chipColor}
@@ -152,7 +156,8 @@ export function SSearchSelectMultiple<T>({
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
-                        maxWidth: 300,
+                        maxWidth: rounded ? '100%' : 300,
+                        ...(rounded && { minWidth: 0 }),
                       }}
                       title={getOptionLabel(option) || ''}
                     >

@@ -11,9 +11,10 @@ import { TaskPriorityList } from '../../../../../maps/task-priority-map';
 
 interface Props {
   companyId: string;
+  compact?: boolean;
 }
 
-export const FormTask = ({ companyId }: Props) => {
+export const FormTask = ({ companyId, compact = false }: Props) => {
   const [search, setSearch] = useState('');
 
   const {
@@ -42,14 +43,31 @@ export const FormTask = ({ companyId }: Props) => {
     <>
       <SInputMultilineForm
         label="Descrição"
-        placeholder="descrição"
+        placeholder={compact ? 'Descreva a atividade a realizar' : 'descrição'}
         fullWidth
         autoFocus
-        inputProps={{ minRows: 46, autoFocus: true }}
+        inputProps={{
+          minRows: compact ? 4 : 46,
+          ...(compact && { maxRows: 8 }),
+          autoFocus: true,
+        }}
         name="description"
       />
 
-      <SFormRow>
+      <SFormRow
+        sx={
+          compact
+            ? {
+                display: 'grid',
+                gridTemplateColumns: {
+                  xs: '1fr',
+                  sm: 'repeat(3, minmax(0, 1fr))',
+                },
+                '& > *': { minWidth: 0 },
+              }
+            : undefined
+        }
+      >
         <SSearchSelectForm
           boxProps={{ flex: 1 }}
           label="Prioridade"

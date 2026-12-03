@@ -58,6 +58,7 @@ export const ActionPlanTableFilterHierarchy = ({
   return (
     <>
       <SSearchSelectMultiple
+        rounded
         value={filters.hierarchies || []}
         onScrollEnd={() => fetchNextPage()}
         boxProps={{ flex: 1 }}
@@ -78,10 +79,10 @@ export const ActionPlanTableFilterHierarchy = ({
           const fontSize = isOffice ? 14 : 11;
           return (
             <SFlex sx={{ position: 'sticky', alignItems: 'center' }}>
-              <SText fontSize={11} color="grey.600">
+              <SText fontSize={11} color="text.secondary">
                 {hierarchyTypeLevel[0]}
               </SText>
-              <SText fontSize={11} color="grey.600">
+              <SText fontSize={11} color="text.secondary">
                 {hierarchyTypeTranslation[type]}:{' '}
               </SText>
               <SText fontSize={fontSize}>{option.name}</SText>

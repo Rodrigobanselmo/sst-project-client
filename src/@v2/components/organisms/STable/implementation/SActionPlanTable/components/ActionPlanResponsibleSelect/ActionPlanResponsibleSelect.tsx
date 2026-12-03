@@ -42,6 +42,8 @@ export const ActionPlanResponsibleSelect = ({
 
   return (
     <SSearchSelectButtonRow
+      borderRadius="999px"
+      textColor={disabled ? 'text.secondary' : 'text.primary'}
       disabled={disabled}
       loading={isFetching || isLoadingEdit}
       onSearch={setSearch}

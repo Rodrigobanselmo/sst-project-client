@@ -49,8 +49,7 @@ export const ActionPlanTableFilterOperationalGrouping = ({
         sx={{
           width: '100%',
           flexWrap: 'wrap',
-          columnGap: 2,
-          rowGap: 0,
+          gap: '8px',
         }}
       >
         {OPTIONS.map((option) => (
@@ -60,11 +59,21 @@ export const ActionPlanTableFilterOperationalGrouping = ({
             control={<Radio size="small" />}
             label={option.label}
             sx={{
-              mr: 0,
+              m: 0,
+              pr: '12px',
+              border: '1px solid',
+              borderColor:
+                value === option.value ? 'primary.border' : 'divider',
+              borderRadius: '999px',
               alignItems: 'center',
+              '&:focus-within': {
+                outline: '2px solid',
+                outlineColor: 'primary.border',
+                outlineOffset: '2px',
+              },
               '& .MuiFormControlLabel-label': {
                 fontSize: 13,
-                color: 'text.secondary',
+                color: 'text.primary',
                 whiteSpace: 'nowrap',
               },
             }}

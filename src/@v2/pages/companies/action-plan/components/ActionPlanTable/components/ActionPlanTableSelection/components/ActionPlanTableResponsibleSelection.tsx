@@ -1,3 +1,4 @@
+import { cloneElement, ReactElement } from 'react';
 import { SIconUser } from '@v2/assets/icons/SIconUser/SIconUser';
 import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SSearchSelect } from '@v2/components/forms/fields/SSearchSelect/SSearchSelect';
@@ -12,11 +13,13 @@ import { useState } from 'react';
 interface ActionPlanTableSelectionProps {
   getIds: () => IActionPlanUUIDParams[];
   companyId: string;
+  trigger?: ReactElement<{ disabled?: boolean; 'aria-busy'?: boolean }>;
 }
 
 export const ActionPlanTableResponsibleSelection = ({
   getIds,
   companyId,
+  trigger,
 }: ActionPlanTableSelectionProps) => {
   const [search, setSearch] = useState('');
   const { onEditManyActionPlanResponsible, isLoading: isLoadingEdit } =
@@ -62,14 +65,20 @@ export const ActionPlanTableResponsibleSelection = ({
           uuids: getIds(),
         });
       }}
-      component={() => (
-        <SButton
-          icon={<SIconUser />}
-          color="paper"
-          variant="outlined"
-          text="Atualizar Responsável"
-        />
-      )}
+      component={() =>
+        (trigger &&
+          cloneElement(trigger, {
+            disabled: isLoadingEdit,
+            'aria-busy': isLoadingEdit,
+          })) || (
+          <SButton
+            icon={<SIconUser />}
+            color="paper"
+            variant="outlined"
+            text="Atualizar Responsável"
+          />
+        )
+      }
     />
   );
 };

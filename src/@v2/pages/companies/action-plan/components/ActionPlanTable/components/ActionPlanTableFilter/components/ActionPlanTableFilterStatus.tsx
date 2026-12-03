@@ -24,6 +24,7 @@ export const ActionPlanTableFilterStatus = ({
 
   return (
     <SSearchSelectMultiple
+      rounded
       label="Status"
       value={values}
       getOptionLabel={(option) => option.label}

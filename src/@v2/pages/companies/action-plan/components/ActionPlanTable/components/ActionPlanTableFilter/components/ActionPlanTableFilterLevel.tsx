@@ -21,6 +21,7 @@ export const ActionPlanTableFilterLevel = ({
 
   return (
     <SSearchSelectMultiple
+      rounded
       label="Risco ocupacional"
       value={values}
       getOptionLabel={(option) => option.label}

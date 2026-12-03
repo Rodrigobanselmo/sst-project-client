@@ -1,3 +1,4 @@
+import { cloneElement, ReactElement } from 'react';
 import { SIconStatus } from '@v2/assets/icons/SIconStatus/SIconStatus';
 import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
@@ -12,11 +13,13 @@ import {
 interface ActionPlanTableSelectionProps {
   getIds: () => IActionPlanUUIDParams[];
   companyId: string;
+  trigger?: ReactElement<{ disabled?: boolean; 'aria-busy'?: boolean }>;
 }
 
 export const ActionPlanTableStatusSelection = ({
   getIds,
   companyId,
+  trigger,
 }: ActionPlanTableSelectionProps) => {
   const { onEditManyActionPlanStatus, isLoading: isLoadingStatus } =
     useActionPlanStatusActions({ companyId });
@@ -36,14 +39,20 @@ export const ActionPlanTableStatusSelection = ({
             uuids: getIds(),
           });
       }}
-      component={() => (
-        <SButton
-          icon={<SIconStatus />}
-          color="paper"
-          variant="outlined"
-          text="Atualizar Status"
-        />
-      )}
+      component={() =>
+        (trigger &&
+          cloneElement(trigger, {
+            disabled: isLoadingStatus,
+            'aria-busy': isLoadingStatus,
+          })) || (
+          <SButton
+            icon={<SIconStatus />}
+            color="paper"
+            variant="outlined"
+            text="Atualizar Status"
+          />
+        )
+      }
       renderItem={({ label, option }) => (
         <SFlex gap={6} align="center">
           {option.startAddon}

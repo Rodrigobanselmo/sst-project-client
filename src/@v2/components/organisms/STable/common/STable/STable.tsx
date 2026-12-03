@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 
 export function STable<T>({
   rowGap = '10px',
+  sx,
   isLoading,
   isLoadingMore,
   data,
@@ -27,7 +28,7 @@ export function STable<T>({
   return (
     <Box position="relative">
       {!isLoading && (
-        <STSTable rowGap={rowGap} columns={columns.join(' ')}>
+        <STSTable rowGap={rowGap} columns={columns.join(' ')} sx={sx}>
           {renderHeader(headers)}
           {!isLoadingMore && renderBody({ data, rows })}
         </STSTable>

@@ -9,12 +9,14 @@ import { SStartAddonIcon } from './addons/start-addons/SStartAddonIcon';
 import { SSelectButton, SSelectButtonProps } from './components/SSelectButton';
 export interface SSelectButtonRowProps<T> {
   label: string;
+  extraActions?: { label: string; onClick: () => void }[];
   options: { label: string; value: T; startAddon?: ReactNode }[];
   onSelect: (value: T) => void;
   onClear?: () => void;
   schema?: SSelectButtonProps['schema'];
   minWidth?: number | number[] | string | string[];
   loading?: boolean;
+  borderRadius?: SSelectButtonProps['borderRadius'];
 }
 
 export function SSelectButtonRow<T>({
@@ -25,6 +27,8 @@ export function SSelectButtonRow<T>({
   onClear,
   minWidth,
   loading,
+  borderRadius,
+  extraActions,
 }: SSelectButtonRowProps<T>) {
   const anchorEl = useRef<null | HTMLDivElement>(null);
   const { isOpen, toggle, close } = useDisclosure();
@@ -38,6 +42,7 @@ export function SSelectButtonRow<T>({
     <div onClick={(e) => e.stopPropagation()}>
       <SSelectButton
         loading={loading}
+        borderRadius={borderRadius}
         schema={schema}
         minWidth={minWidth}
         onClick={toggle}
@@ -59,6 +64,17 @@ export function SSelectButtonRow<T>({
               startAddon={option.startAddon}
               text={option.label}
               onClick={() => handleSelect(option.value)}
+            />
+          ))}
+          {extraActions?.length ? <SDivider /> : null}
+          {extraActions?.map((action) => (
+            <SPopperSelectItem
+              key={action.label}
+              text={action.label}
+              onClick={() => {
+                close();
+                action.onClick();
+              }}
             />
           ))}
           {onClear && (

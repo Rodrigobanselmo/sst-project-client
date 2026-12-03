@@ -1,31 +1,33 @@
+import { Box, Typography } from '@mui/material';
 import { ActionPlanBrowseCommentResultModel } from '@v2/models/security/models/action-plan/action-plan-browse-comment-result.model';
-import React, { Fragment } from 'react';
-
-import { commentTypeTranslation } from '@v2/models/security/translations/comment-type.translation';
 import { TimelineCard } from '../TimelineCard/TimelineCard';
-import { TimelineResponseCard } from '../TimelineResponseCard/TimelineResponseCard';
 
-interface TimelineProps {
+export const Timeline = ({
+  comments,
+}: {
   comments: ActionPlanBrowseCommentResultModel[];
-}
-
-export const Timeline: React.FC<TimelineProps> = ({ comments }) => {
+}) => {
   const sortedComments = [...comments].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
-
   return (
-    <div
-      style={{
-        margin: '0 auto',
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px',
         width: '100%',
+        minWidth: 0,
       }}
     >
       {sortedComments.map((comment) => (
-        <Fragment key={comment.id}>
-          <TimelineCard comment={comment} />
-        </Fragment>
+        <TimelineCard key={comment.id} comment={comment} />
       ))}
-    </div>
+      {!sortedComments.length && (
+        <Typography sx={{ color: 'text.secondary', fontSize: 14, py: '16px' }}>
+          Nenhum comentário registrado.
+        </Typography>
+      )}
+    </Box>
   );
 };

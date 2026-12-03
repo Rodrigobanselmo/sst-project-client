@@ -13,6 +13,7 @@ import {
 } from './action-plan-planning.model';
 
 export type IActionPlanReadModel = {
+  groupingExcluded?: boolean;
   uuid: {
     id?: string;
     riskDataId: string;
@@ -41,6 +42,7 @@ export type IActionPlanReadModel = {
 };
 
 export class ActionPlanReadModel {
+  groupingExcluded: boolean;
   uuid: {
     id?: string;
     riskDataId: string;
@@ -68,6 +70,7 @@ export class ActionPlanReadModel {
   exposedWorkersCount: number;
 
   constructor(params: IActionPlanReadModel) {
+    this.groupingExcluded = params.groupingExcluded ?? false;
     this.uuid = params.uuid;
     this.name = params.name;
     this.type = params.type;

@@ -7,6 +7,7 @@ export type STableColumnsProps = {
 };
 
 export type STableColumnsButtonProps<T extends string> = {
+  rounded?: boolean;
   onClick?: () => void;
   text?: string;
   popperTile?: string;

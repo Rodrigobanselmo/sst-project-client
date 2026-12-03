@@ -4,6 +4,7 @@ import { CommentTextTypeEnum } from '@v2/models/security/enums/comment-text-type
 export interface EditManyActionPlanParams {
   companyId: string;
   ids: {
+    grouped?: boolean;
     recommendationId: string;
     riskDataId: string;
     workspaceId: string;

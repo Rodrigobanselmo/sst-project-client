@@ -1,7 +1,7 @@
+import { getActionPlanTabIndex } from './action-plan-tab-index';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
 import { SText } from '@v2/components/atoms/SText/SText';
-import { STabs } from '@v2/components/organisms/STabs/STabs';
 import { useQueryParamsState } from '@v2/hooks/useQueryParamsState';
 import { useFetchBrowseAllWorkspaces } from '@v2/services/enterprise/workspace/browse-all-workspaces/hooks/useFetchBrowseAllWorkspaces';
 import { ActionPlanInfo } from '@v2/pages/companies/action-plan/components/ActionPlanInfo/ActionPlanInfo';
@@ -13,20 +13,20 @@ import { StackModalViewUsers } from 'components/organisms/modals/ModalPdfView/Mo
 export const ActionPlanContent = ({ companyId }: { companyId: string }) => {
   const { queryParams, setQueryParams } = useQueryParamsState<{
     tabWorkspaceId?: string;
-    tabTableIndex?: number;
+    tabTableIndex?: number | string;
   }>();
 
   const workspaceId = queryParams.tabWorkspaceId;
-  const tabTableIndex = queryParams.tabTableIndex || 1;
+  const tabTableIndex = getActionPlanTabIndex(queryParams.tabTableIndex);
   const { workspaces, isLoadingAllWorkspaces } = useFetchBrowseAllWorkspaces({
     companyId,
   });
 
   const sortedFirstId = useMemo(() => {
     if (!workspaces?.results?.length) return undefined;
-    return [...workspaces.results]
-      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' }))
-      [0]?.id;
+    return [...workspaces.results].sort((a, b) =>
+      a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' }),
+    )[0]?.id;
   }, [workspaces?.results]);
 
   useEffect(() => {
@@ -51,7 +51,13 @@ export const ActionPlanContent = ({ companyId }: { companyId: string }) => {
 
   if (!workspaces?.results?.length) {
     return (
-      <SFlex flex={1} center py={8} bgcolor="grey.100" borderRadius={1}>
+      <SFlex
+        flex={1}
+        center
+        py={8}
+        bgcolor="background.paper"
+        borderRadius="24px"
+      >
         <SText>Cadastre um estabelecimento antes</SText>
       </SFlex>
     );
@@ -63,35 +69,18 @@ export const ActionPlanContent = ({ companyId }: { companyId: string }) => {
       <StackModalViewUsers />
       {/* -//! remove */}
       {workspaceId && (
-        <ActionPlanInfo mb={[14]} companyId={companyId} workspaceId={workspaceId} />
+        <ActionPlanInfo
+          mb={[14]}
+          companyId={companyId}
+          workspaceId={workspaceId}
+        />
       )}
-      <STabs
-        value={tabTableIndex}
-        loading={!workspaceId}
-        onChange={(_, value) =>
-          setQueryParams(
-            { tabTableIndex: value, tabWorkspaceId: workspaceId },
-            { reset: true },
-          )
-        }
-        shadow
-        options={[
-          {
-            label: 'Plano de ação',
-            value: 1,
-            component: workspaceId ? (
-              <ActionPlanTable companyId={companyId} workspaceId={workspaceId} />
-            ) : null,
-          },
-          {
-            label: 'Revisão e Aprovação',
-            value: 2,
-            component: (
-              <CommentsTable companyId={companyId} workspaceId={workspaceId} />
-            ),
-          },
-        ]}
-      />
+      {workspaceId &&
+        (tabTableIndex === 2 ? (
+          <CommentsTable companyId={companyId} workspaceId={workspaceId} />
+        ) : (
+          <ActionPlanTable companyId={companyId} workspaceId={workspaceId} />
+        ))}
     </>
   );
 };

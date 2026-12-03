@@ -5,10 +5,14 @@ import { SText } from '@v2/components/atoms/SText/SText';
 import { ReactNode } from 'react';
 
 export interface STableCleanChipProps {
+  rounded?: boolean;
   onClick?: () => void;
 }
 
-export const STableCleanChip = ({ onClick }: STableCleanChipProps) => {
+export const STableCleanChip = ({
+  onClick,
+  rounded = false,
+}: STableCleanChipProps) => {
   return (
     <SFlex
       center
@@ -16,14 +20,14 @@ export const STableCleanChip = ({ onClick }: STableCleanChipProps) => {
       onClick={onClick}
       sx={{
         borderRadius: '20px',
-        borderColor: 'grey.400',
+        borderColor: rounded ? 'divider' : 'grey.400',
         backgroundColor: 'transparent',
         borderWidth: '1px',
         userSelect: 'none',
         borderStyle: 'solid',
         cursor: 'pointer',
         '&:hover': {
-          backgroundColor: 'grey.300',
+          backgroundColor: rounded ? 'action.hover' : 'grey.300',
         },
         '&:active': {
           opacity: 0.8,
@@ -31,7 +35,7 @@ export const STableCleanChip = ({ onClick }: STableCleanChipProps) => {
       }}
     >
       {' '}
-      <SText color={'text.label'} fontSize={11}>
+      <SText color={rounded ? 'text.primary' : 'text.label'} fontSize={11}>
         Limpar
       </SText>
     </SFlex>

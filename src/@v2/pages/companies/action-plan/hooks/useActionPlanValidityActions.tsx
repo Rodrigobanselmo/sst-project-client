@@ -94,6 +94,6 @@ export const useActionPlanValidityActions = ({
   return {
     onEditActionPlanValidy,
     onEditManyActionPlanValidy,
-    isLoading: editActionPlan.isPending,
+    isLoading: editActionPlan.isPending || editManyActionPlan.isPending,
   };
 };

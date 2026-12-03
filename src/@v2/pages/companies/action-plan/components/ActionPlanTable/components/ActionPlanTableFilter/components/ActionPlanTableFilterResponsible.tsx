@@ -58,6 +58,7 @@ export const ActionPlanTableFilterResponsible = ({
 
   return (
     <SSearchSelectMultiple
+      rounded
       value={filters.responsibles || []}
       onScrollEnd={() => fetchNextPage()}
       boxProps={{ flex: 1 }}

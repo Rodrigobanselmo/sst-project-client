@@ -9,6 +9,7 @@ export const ActionPlanEmptyPhotos = ({
 }) => {
   return (
     <Box
+      data-empty-photos
       sx={{
         display: 'flex',
         flexDirection: 'column',

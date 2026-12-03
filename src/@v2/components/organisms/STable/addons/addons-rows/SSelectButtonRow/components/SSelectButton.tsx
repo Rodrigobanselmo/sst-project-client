@@ -18,6 +18,7 @@ export interface SSelectButtonProps {
   onClick: () => void;
   minWidth?: number | number[] | string | string[];
   loading?: boolean;
+  borderRadius?: string;
   schema?: {
     color: string;
     borderColor: string;
@@ -32,6 +33,7 @@ export const SSelectButton = ({
   anchorEl,
   minWidth,
   loading,
+  borderRadius = '5px',
   schema = {
     color: theme.palette.text.medium,
     borderColor: theme.palette.grey[400],
@@ -54,7 +56,7 @@ export const SSelectButton = ({
       color={schema.color}
       sx={{
         opacity: loading ? 0.5 : 1,
-        borderRadius: '5px',
+        borderRadius,
         borderColor: schema.borderColor,
         cursor: loading ? 'not-allowed' : 'pointer',
         backgroundColor: schema.backgroundColor,

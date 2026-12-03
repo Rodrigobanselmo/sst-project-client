@@ -8,7 +8,7 @@ type Props = {
 export const FormAddTask = ({ companyId }: Props) => {
   return (
     <SFormSection>
-      <FormTask companyId={companyId} />
+      <FormTask companyId={companyId} compact />
     </SFormSection>
   );
 };

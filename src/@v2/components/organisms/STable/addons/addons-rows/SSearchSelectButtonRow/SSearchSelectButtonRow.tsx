@@ -13,6 +13,8 @@ export interface SSearchSelectButtonRowProps<T> {
   onSearch?: (value: string) => void;
   disabled?: boolean;
   onScrollEnd?: () => void;
+  borderRadius?: string;
+  textColor?: string;
 }
 
 export function SSearchSelectButtonRow<T>({
@@ -25,6 +27,8 @@ export function SSearchSelectButtonRow<T>({
   onSearch,
   disabled,
   onScrollEnd,
+  borderRadius,
+  textColor,
 }: SSearchSelectButtonRowProps<T>) {
   return (
     <SSearchSelect
@@ -45,13 +49,15 @@ export function SSearchSelectButtonRow<T>({
               disabled={disabled}
               loading={loading}
               label={label}
+              color={textColor}
               textProps={{
                 sx: {
-                  filter: 'brightness(0.5)',
+                  filter: textColor ? 'none' : 'brightness(0.5)',
                 },
               }}
               boxProps={{
                 width: '100%',
+                ...(borderRadius && { sx: { borderRadius } }),
               }}
             />
           </STooltip>

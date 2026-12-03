@@ -1,7 +1,11 @@
+import { groupActionPlanApplicationsByRisk } from './helpers/group-action-plan-applications-by-risk';
+import { actionPlanRowSx } from './helpers/action-plan-row-sx';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { FC, useMemo, useState } from 'react';
 
 import { SIconComments } from '@v2/assets/icons';
-import { SRiskChip } from '@v2/components/molecules/SRiskChip/SRiskChip';
+import { ActionPlanRiskTypeLabel } from './components/ActionPlanRiskTypeLabel/ActionPlanRiskTypeLabel';
 import { OccupationalRiskTag } from '@v2/components/organisms/STable/implementation/SActionPlanTable/components/OccupationalRiskTag/OccupationalRiskTag';
 import { ActionPlanBrowseGroupModel } from '@v2/models/security/models/action-plan/action-plan-browse-group.model';
 import { ActionPlanBrowseResultModel } from '@v2/models/security/models/action-plan/action-plan-browse-result.model';
@@ -11,7 +15,7 @@ import { SSelectHRow } from '../../addons/addons-rows/SCheckSelectFullRow/SCheck
 import { SSelectRow } from '../../addons/addons-rows/SCheckSelectFullRow/SCheckSelectRow';
 import { SIconButtonBadgeRow } from '../../addons/addons-rows/SIconButtonRow/addons/SIconButtonBadgeRow/SIconButtonBadgeRow';
 import { SIconButtonRow } from '../../addons/addons-rows/SIconButtonRow/SIconButtonRow';
-import { STextCopyRow } from '../../addons/addons-rows/STextCopyRow/STextCopyRow';
+import { ActionPlanIdSummary } from './components/ActionPlanIdSummary';
 import { STextRow } from '../../addons/addons-rows/STextRow/STextRow';
 import { STablePagination } from '../../addons/addons-table/STablePagination/STablePagination';
 import { STable } from '../../common/STable/STable';
@@ -44,7 +48,15 @@ import {
   ACTION_PLAN_LINKS_COLUMN_ORDER,
 } from './maps/action-plan-column-order';
 import { IActionPlanTableTableProps } from './SActionPlanTable.types';
-import { Box } from '@mui/material';
+import { Box, Typography, ButtonBase, Collapse, Tooltip } from '@mui/material';
+import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import { useId } from 'react';
+import { useSystemRiskMatrixPresentation } from '@v2/services/security/risk-matrix/hooks/useSystemRiskMatrixPresentation';
+import { resolveActionPlanRiskAppearance } from './helpers/resolve-action-plan-risk-appearance';
+import {
+  populationPriorityColors,
+  populationPriorityLabels,
+} from './helpers/population-priority-presentation';
 import { TasksSubActionPlanTable } from '../STaskTable/implementation/TaskTable/TasksSubActionPlanTable';
 
 export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
@@ -68,13 +80,28 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
   pageSizeOptions,
   onPageSizeChange,
 }) => {
+  const [priorityExpanded, setPriorityExpanded] = useState(false);
+  const priorityDetailsId = useId();
+  const riskPresentation = useSystemRiskMatrixPresentation();
   const isGrouped = view === ActionPlanBrowseViewEnum.GROUPED;
   const { isMasterAdmin } = usePermissionsAccess();
-  const [renameRow, setRenameRow] = useState<ActionPlanBrowseResultModel | null>(
-    null,
-  );
-  const [expandedGroupIds, setExpandedGroupIds] = useState<Record<string, boolean>>(
-    {},
+  const [renameRow, setRenameRow] =
+    useState<ActionPlanBrowseResultModel | null>(null);
+  const [expandedGroupIds, setExpandedGroupIds] = useState<
+    Record<string, boolean>
+  >({});
+  const [expandedRiskIds, setExpandedRiskIds] = useState<
+    Record<string, boolean>
+  >({});
+  const riskGroupsByAction = useMemo(
+    () =>
+      Object.fromEntries(
+        groups.map((group) => [
+          group.id,
+          groupActionPlanApplicationsByRisk(group),
+        ]),
+      ),
+    [groups],
   );
   const canRenameRecommendation = isMasterAdmin && !isGrouped;
   const orderByMap = mapOrderByTable(filters.orderBy);
@@ -84,10 +111,24 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
     [data, groups, isGrouped],
   );
   const populationPriorityMap = useMemo(
-    () => computePopulationPriorityMap(applicationRows),
-    [applicationRows],
+    () =>
+      isGrouped
+        ? computePopulationPriorityMap(applicationRows)
+        : Object.fromEntries(
+            applicationRows.map((row) => [
+              row.id,
+              row.populationPriority
+                ? PopulationPriorityEnum[row.populationPriority]
+                : null,
+            ]),
+          ),
+    [applicationRows, isGrouped],
   );
   const selectIds = applicationRows.map((row) => row.id);
+  const selectionAppearance = {
+    icon: <RadioButtonUncheckedIcon sx={{ color: 'grey.400' }} />,
+    checkedIcon: <CheckCircleIcon />,
+  };
   const groupedTotalLabel =
     isGrouped && totals
       ? `${totals.acoes} ações · ${totals.vinculos} aplicações`
@@ -100,8 +141,12 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
     [columnsEnum.CHECK_BOX]: {
       column: '20px',
       hidden: getHiddenColumn(hiddenColumns, columnsEnum.CHECK_BOX),
-      header: <SSelectHRow table={table} ids={selectIds} />,
-      row: (row) => <SSelectRow table={table} id={row.id} />,
+      header: (
+        <SSelectHRow table={table} ids={selectIds} {...selectionAppearance} />
+      ),
+      row: (row) => (
+        <SSelectRow table={table} id={row.id} {...selectionAppearance} />
+      ),
     },
     [columnsEnum.ID]: {
       column: '35px',
@@ -112,13 +157,7 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
           text={columnMap[columnsEnum.ID].label}
         />
       ),
-      row: (row) => (
-        <STextCopyRow
-          fontSize={13}
-          lineNumber={1}
-          text={String(row.sequentialId)}
-        />
-      ),
+      row: (row) => <ActionPlanIdSummary row={row} />,
     },
     [columnsEnum.ORIGIN]: {
       column: 'minmax(200px, 1fr)',
@@ -133,7 +172,7 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
       ),
       row: (row) => (
         <STextRow
-          fontSize={13}
+          fontSize={12}
           tooltipMinLength={20}
           lineNumber={1}
           text={row.origin.name}
@@ -154,13 +193,21 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
         />
       ),
       row: (row) => (
-        <STextRow
-          text={row.risk.name}
-          tooltipMinLength={20}
-          startAddon={
-            <SRiskChip type={row.risk.type} subTypes={row.risk.subTypes} />
-          }
-        />
+        <Box
+          sx={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}
+        >
+          <ActionPlanRiskTypeLabel
+            type={row.risk.type}
+            subTypes={row.risk.subTypes}
+          />
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <STextRow
+              fontSize={12}
+              text={row.risk.name}
+              tooltipMinLength={20}
+            />
+          </Box>
+        </Box>
       ),
     },
     [columnsEnum.GENERATE_SOURCE]: {
@@ -284,7 +331,21 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
           text={columnMap[columnsEnum.STATUS].label}
         />
       ),
-      row: (row) => <ActionPlanStatusSelect companyId={companyId} row={row} />,
+      row: (row) => (
+        <ActionPlanStatusSelect
+          companyId={companyId}
+          row={row}
+          applications={
+            isGrouped
+              ? groups.find((group) =>
+                  group.applications.some(
+                    (application) => application.id === row.id,
+                  ),
+                )?.applications
+              : undefined
+          }
+        />
+      ),
     },
     [columnsEnum.EFFECTIVENESS]: {
       column: '130px',
@@ -370,50 +431,219 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
       ),
     },
     [columnsEnum.COMMENT]: {
-      column: '100px',
+      column: '72px',
       hidden: getHiddenColumn(hiddenColumns, columnsEnum.COMMENT),
       header: (
-        <ActionPlanHeaderRow
-          orderByMap={orderByMap}
-          onHidden={() => setHiddenColumns({ [columnsEnum.COMMENT]: true })}
-          text={columnMap[columnsEnum.COMMENT].label}
-        />
+        <Tooltip
+          title="Comentários e histórico da medida. Clique no ícone para consultar; o número indica a quantidade de comentários registrados."
+          arrow
+          describeChild
+        >
+          <Box
+            tabIndex={0}
+            aria-label="Notas: comentários e histórico da medida"
+          >
+            <ActionPlanHeaderRow
+              justify="center"
+              orderByMap={orderByMap}
+              onHidden={() => setHiddenColumns({ [columnsEnum.COMMENT]: true })}
+              text={columnMap[columnsEnum.COMMENT].label}
+            />
+          </Box>
+        </Tooltip>
       ),
       row: (row) => (
-        <SIconButtonRow
-          disabled={!row.comments.length}
-          onClick={() => onViewComment(row)}
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            width: '100%',
+          }}
         >
-          <SIconButtonBadgeRow content={row.comments.length}>
-            <SIconComments />
-          </SIconButtonBadgeRow>
-        </SIconButtonRow>
+          <SIconButtonRow
+            disabled={!row.comments.length}
+            tooltip={
+              row.comments.length ? 'Ver comentários' : 'Nenhum comentário'
+            }
+            iconButtonProps={{
+              sx: {
+                color: 'text.primary',
+                '&.Mui-disabled': { color: 'text.secondary', opacity: 1 },
+              },
+            }}
+            onClick={() => onViewComment(row)}
+          >
+            <SIconButtonBadgeRow content={row.comments.length}>
+              <SIconComments />
+            </SIconButtonBadgeRow>
+          </SIconButtonRow>
+        </Box>
       ),
     },
   };
 
   const tableRows = (
-    isGrouped ? ACTION_PLAN_GROUPED_COLUMN_ORDER : ACTION_PLAN_LINKS_COLUMN_ORDER
+    isGrouped
+      ? ACTION_PLAN_GROUPED_COLUMN_ORDER
+      : ACTION_PLAN_LINKS_COLUMN_ORDER
   ).map((column) => columnDefs[column]);
+
+  const visibleTableColumns = tableRows.filter(({ hidden }) => !hidden);
+  const headerMinWidth = visibleTableColumns.reduce(
+    (width, { column }) => width + Number(column.match(/(\d+)px/)?.[1] ?? 0),
+    Math.max(0, visibleTableColumns.length - 1) * 10 + 24,
+  );
 
   return (
     <>
+      {!isGrouped && (
+        <Box
+          component="aside"
+          aria-label="Legenda de priorização"
+          sx={{
+            mb: '16px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '6px',
+            maxWidth: '100%',
+          }}
+        >
+          <ButtonBase
+            onClick={() => setPriorityExpanded((value) => !value)}
+            aria-expanded={priorityExpanded}
+            aria-controls={priorityDetailsId}
+            sx={{
+              alignSelf: 'flex-start',
+              borderRadius: '999px',
+              px: 4,
+              py: 3,
+              gap: 3,
+              color: 'text.secondary',
+              fontSize: 13,
+              '&:hover': { color: 'text.primary' },
+              '&.Mui-focusVisible': {
+                outline: '2px solid',
+                outlineColor: 'primary.main',
+              },
+            }}
+          >
+            <ArrowRightIcon
+              sx={{
+                fontSize: 20,
+                transform: priorityExpanded ? 'rotate(90deg)' : 'none',
+              }}
+            />
+            Como funciona a prioridade
+          </ButtonBase>
+          <Collapse in={priorityExpanded} id={priorityDetailsId}>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '6px',
+                px: 4,
+                py: 3,
+              }}
+            >
+              <Typography variant="body2" color="text.primary">
+                <strong>1º Risco ocupacional:</strong> arco esquerdo acompanha a
+                cor do risco. <strong>2º Quantidade de expostos:</strong> arco
+                direito indica a prioridade dentro do mesmo nível de risco.
+              </Typography>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '12px',
+                  alignItems: 'center',
+                }}
+              >
+                {Object.values(PopulationPriorityEnum).map((priority) => (
+                  <Box
+                    key={priority}
+                    sx={{
+                      display: 'flex',
+                      gap: '5px',
+                      alignItems: 'center',
+                      color: (theme) =>
+                        populationPriorityColors(theme, priority).color,
+                    }}
+                  >
+                    <Box
+                      aria-hidden
+                      sx={{
+                        width: 12,
+                        height: 12,
+                        border: '2px solid',
+                        borderRadius: '50%',
+                        borderColor: (theme) =>
+                          populationPriorityColors(theme, priority).borderColor,
+                      }}
+                    />
+                    <Typography variant="body2" color="inherit">
+                      {populationPriorityLabels[priority]}
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+              <Typography variant="caption" color="text.secondary">
+                Expostos: alta = maior quantidade; média = faixa intermediária;
+                baixa = menores quantidades. Comparação sobre todo o resultado
+                filtrado, independente da página. Sem expostos: sem prioridade.
+              </Typography>
+            </Box>
+          </Collapse>
+        </Box>
+      )}
       <STable
         isLoadingMore={isLoading}
         table={tableRows}
+        sx={{ overflow: 'visible' }}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader
+            sx={{
+              position: 'sticky',
+              top: 0,
+              zIndex: 2,
+              backgroundColor: 'background.default',
+              minWidth: headerMinWidth,
+              borderBottom: '2px solid',
+              borderBottomColor: (theme) =>
+                theme.palette.mode === 'dark'
+                  ? theme.palette.common.white
+                  : theme.palette.text.primary,
+              '& > div': { fontWeight: 700 },
+            }}
+          >
+            {headers}
+          </STableHeader>
+        )}
         renderBody={({ data: bodyData, rows }) => (
           <STableBody
-            rows={isGrouped ? (groups as unknown as ActionPlanBrowseResultModel[]) : bodyData}
+            rows={
+              isGrouped
+                ? (groups as unknown as ActionPlanBrowseResultModel[])
+                : bodyData
+            }
             renderRow={(row) => {
               if (isGrouped) {
                 const group = row as unknown as ActionPlanBrowseGroupModel;
                 const expanded = !!expandedGroupIds[group.id];
 
                 return (
-                  <Box key={group.id}>
+                  <Box
+                    key={group.id}
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
+                    }}
+                  >
                     <ActionPlanGroupTableRow
+                      companyId={companyId}
+                      disabledResponsible={disabledResponisble}
                       group={group}
                       expanded={expanded}
                       hiddenColumns={hiddenColumns}
@@ -425,39 +655,83 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
                       }
                     />
                     {expanded &&
-                      group.applications.map((application) => (
-                        <Box key={application.id} pl={1}>
-                          <STableRow
-                            clickable
-                            onClick={() => onSelectRow(application)}
-                            minHeight={35}
-                            sx={
-                              populationPriorityMap[application.id] ===
-                              PopulationPriorityEnum.HIGH
-                                ? {
-                                    boxShadow: (theme) =>
-                                      `inset 3px 0 0 ${theme.palette.error.main}`,
-                                  }
-                                : undefined
-                            }
+                      (riskGroupsByAction[group.id] ?? []).map((riskGroup) => {
+                        const nested =
+                          (riskGroupsByAction[group.id]?.length ?? 0) > 1;
+                        const riskExpanded =
+                          !nested || !!expandedRiskIds[riskGroup.id];
+                        return (
+                          <Box
+                            key={riskGroup.id}
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '6px',
+                              pl: nested ? '8px' : 0,
+                            }}
                           >
-                            {rows.map((render) => render(application))}
-                          </STableRow>
-                          {application.uuid.id && (
-                            <Box mx={-1}>
-                              <TasksSubActionPlanTable
+                            {nested && (
+                              <ActionPlanGroupTableRow
                                 companyId={companyId}
-                                actionPlanId={application.uuid.id}
+                                disabledResponsible={disabledResponisble}
+                                group={riskGroup}
+                                riskSubgroup
+                                expanded={riskExpanded}
+                                hiddenColumns={hiddenColumns}
+                                onToggle={() =>
+                                  setExpandedRiskIds((current) => ({
+                                    ...current,
+                                    [riskGroup.id]: !current[riskGroup.id],
+                                  }))
+                                }
                               />
-                            </Box>
-                          )}
-                        </Box>
-                      ))}
+                            )}
+                            {riskExpanded &&
+                              riskGroup.applications.map((application) => (
+                                <Box key={application.id} pl="8px">
+                                  <STableRow
+                                    clickable
+                                    onClick={() => onSelectRow(application)}
+                                    minHeight={35}
+                                    sx={actionPlanRowSx(
+                                      resolveActionPlanRiskAppearance(
+                                        {
+                                          ...application,
+                                          level: application.ocupationalRisk,
+                                        },
+                                        riskPresentation,
+                                      ).borderColor,
+                                      populationPriorityMap[application.id],
+                                    )}
+                                  >
+                                    {rows.map((render) => render(application))}
+                                  </STableRow>
+                                  {application.uuid.id && (
+                                    <Box mx={-1}>
+                                      <TasksSubActionPlanTable
+                                        companyId={companyId}
+                                        actionPlanId={application.uuid.id}
+                                      />
+                                    </Box>
+                                  )}
+                                </Box>
+                              ))}
+                          </Box>
+                        );
+                      })}
                   </Box>
                 );
               }
 
               const linkRow = row as ActionPlanBrowseResultModel;
+              const riskAppearance = resolveActionPlanRiskAppearance(
+                {
+                  ...linkRow,
+                  level: linkRow.ocupationalRisk,
+                },
+                riskPresentation,
+              );
+              const populationPriority = populationPriorityMap[linkRow.id];
 
               return (
                 <Box key={linkRow.id}>
@@ -465,15 +739,10 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
                     clickable
                     onClick={() => onSelectRow(linkRow)}
                     minHeight={35}
-                    sx={
-                      populationPriorityMap[linkRow.id] ===
-                      PopulationPriorityEnum.HIGH
-                        ? {
-                            boxShadow: (theme) =>
-                              `inset 3px 0 0 ${theme.palette.error.main}`,
-                          }
-                        : undefined
-                    }
+                    sx={actionPlanRowSx(
+                      riskAppearance.borderColor,
+                      populationPriority,
+                    )}
                   >
                     {rows.map((render) => render(linkRow))}
                   </STableRow>

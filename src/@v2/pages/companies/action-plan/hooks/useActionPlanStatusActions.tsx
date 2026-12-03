@@ -7,6 +7,7 @@ import { useMutateEditManyActionPlan } from '@v2/services/security/action-plan/a
 import dynamic from 'next/dynamic';
 
 export interface IActionPlanUUIDParams {
+  grouped?: boolean;
   riskDataId: string;
   recommendationId: string;
   workspaceId: string;
