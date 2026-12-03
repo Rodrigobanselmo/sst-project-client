@@ -61,14 +61,31 @@ import {
 } from '@v2/services/forms/form-participants/browse-form-participants/service/browse-form-participants.types';
 import { IOrderByParams } from '@v2/types/order-by-params.type';
 import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
-import { Button, CircularProgress } from '@mui/material';
-import { useCallback, useState } from 'react';
+import {
+  Alert,
+  Button,
+  CircularProgress,
+  Snackbar,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+} from '@mui/material';
+import { useCallback, useRef, useState } from 'react';
 
 const EXPORT_ROW_CAP_LIST = 10_000;
 
 export type { FormParticipantsPdfViewMode };
 
+export type AggregateRecorte = {
+  summary: Awaited<ReturnType<typeof browseFormParticipants>>['filterSummary'];
+  tableHtml: string;
+  title: string;
+};
+
 type Props = {
+  aggregate?: AggregateRecorte;
+  disabled?: boolean;
   companyId: string;
   applicationId: string;
   formApplication?: FormApplicationReadModel;
@@ -96,7 +113,6 @@ const GROUPED_ORDER_BY: IOrderByParams<FormParticipantsOrderByEnum>[] = [
   { field: FormParticipantsOrderByEnum.NAME, order: 'asc' },
 ];
 
-
 type AggregatePdfRow = {
   label: string;
   total: number;
@@ -116,8 +132,7 @@ function renderAggregatePdfTableRow(
     minimumFractionDigits: 0,
     maximumFractionDigits: 1,
   });
-  const indentStyle =
-    indentPx > 0 ? ` style="padding-left:${indentPx}px"` : '';
+  const indentStyle = indentPx > 0 ? ` style="padding-left:${indentPx}px"` : '';
   return `<tr class="${rowClass}">
     <td${indentStyle}>${escapeHtml(g.label)}</td>
     <td class="num">${g.total}</td>
@@ -146,11 +161,7 @@ function renderCombinedHierarchyNestedPdfRows(
 
     group.leaves.forEach((leaf) => {
       rows.push(
-        renderAggregatePdfTableRow(
-          leaf,
-          'sector-row',
-          24 + group.depth * 16,
-        ),
+        renderAggregatePdfTableRow(leaf, 'sector-row', 24 + group.depth * 16),
       );
     });
   };
@@ -174,9 +185,7 @@ function renderFlatHierarchyPdfSection(
     diagnosticFilter ?? INACTIVE_RECORTE_DIAGNOSTIC_FILTER,
   );
   const tableRows = aggregates
-    .map((g) =>
-      renderAggregatePdfTableRow({ label: g.groupLabel, ...g }, ''),
-    )
+    .map((g) => renderAggregatePdfTableRow({ label: g.groupLabel, ...g }, ''))
     .join('');
 
   return `<h2 style="font-size:15px;margin:20px 0 8px">${escapeHtml(getGroupedPdfSectionTitle(config.viewMode, typeLabels))}</h2>
@@ -210,7 +219,9 @@ function renderCombinedHierarchyPdfSection(
 
 function renderEstablishmentHierarchyPdfSection(
   rows: FormParticipantsBrowseResultModel[],
-  config: NonNullable<ReturnType<typeof getEstablishmentHierarchyGroupingConfig>>,
+  config: NonNullable<
+    ReturnType<typeof getEstablishmentHierarchyGroupingConfig>
+  >,
   typeLabels?: unknown,
   diagnosticFilter?: RecorteDiagnosticFilterParams,
 ): string {
@@ -357,10 +368,7 @@ function buildGroupedTableSection(
     );
     const tableRows = aggregates
       .map((g) =>
-        renderAggregatePdfTableRow(
-          { label: g.establishmentLabel, ...g },
-          '',
-        ),
+        renderAggregatePdfTableRow({ label: g.establishmentLabel, ...g }, ''),
       )
       .join('');
 
@@ -450,35 +458,50 @@ export const FormParticipantsRecorteExportButton = ({
   hierarchyGroups: hierarchyGroupsProp,
   diagnosticFilter,
   evolution,
+  aggregate,
+  disabled = false,
 }: Props) => {
   const [loading, setLoading] = useState(false);
+  const [exportError, setExportError] = useState<string>();
+  const [reportHtml, setReportHtml] = useState('');
+  const reportFrame = useRef<HTMLIFrameElement>(null);
 
   const onExport = useCallback(async () => {
+    setExportError(undefined);
     setLoading(true);
     try {
-      const isGroupedFetch = isGroupedViewMode(viewMode);
+      const isGroupedFetch = !aggregate && isGroupedViewMode(viewMode);
 
-      const bundle = isGroupedFetch
-        ? await browseAllFilteredFormParticipants({
-            companyId,
-            applicationId,
-            filters,
-            orderBy: GROUPED_ORDER_BY,
-          })
-        : await browseFormParticipants({
-            companyId,
-            applicationId,
-            filters,
-            orderBy,
-            pagination: { page: 1, limit: EXPORT_ROW_CAP_LIST },
-          });
+      const bundle = aggregate
+        ? { filterSummary: aggregate.summary, results: [] }
+        : isGroupedFetch
+          ? await browseAllFilteredFormParticipants({
+              companyId,
+              applicationId,
+              filters,
+              orderBy: GROUPED_ORDER_BY,
+            })
+          : await browseFormParticipants({
+              companyId,
+              applicationId,
+              filters,
+              orderBy,
+              pagination: { page: 1, limit: EXPORT_ROW_CAP_LIST },
+            });
 
       const fs = bundle.filterSummary;
       const rows = bundle.results ?? [];
 
       let hierarchyGroups = hierarchyGroupsProp ?? [];
-      if (isHierarchyGroupViewMode(viewMode) && hierarchyGroups.length === 0) {
-        const fetched = await browseHierarchyGroups({ companyId, applicationId });
+      if (
+        !aggregate &&
+        isHierarchyGroupViewMode(viewMode) &&
+        hierarchyGroups.length === 0
+      ) {
+        const fetched = await browseHierarchyGroups({
+          companyId,
+          applicationId,
+        });
         hierarchyGroups = fetched.map((g) => ({
           id: g.id,
           name: g.name,
@@ -495,26 +518,36 @@ export const FormParticipantsRecorteExportButton = ({
       const activeDiagnosticFilter =
         diagnosticFilter ?? INACTIVE_RECORTE_DIAGNOSTIC_FILTER;
       const diagnosticFiltersActive =
-        isGroupedFetch && isRecorteDiagnosticFilterActive(activeDiagnosticFilter);
-      const displaySummary = diagnosticFiltersActive && !fs.hasUnidentifiedResponses
-        ? deriveDiagnosticSummaryFromLeaves(
-            collectFilteredDiagnosticLeaves({
-              viewMode,
-              rows,
-              filter: activeDiagnosticFilter,
-              typeLabels,
-              hierarchyGroups,
-            }),
-          )
-        : fs;
+        isGroupedFetch &&
+        isRecorteDiagnosticFilterActive(activeDiagnosticFilter);
+      const displaySummary =
+        diagnosticFiltersActive && !fs.hasUnidentifiedResponses
+          ? deriveDiagnosticSummaryFromLeaves(
+              collectFilteredDiagnosticLeaves({
+                viewMode,
+                rows,
+                filter: activeDiagnosticFilter,
+                typeLabels,
+                hierarchyGroups,
+              }),
+            )
+          : fs;
 
-      const barColor = getResponseRateBarColor(displaySummary.responseRatePercent);
-      const barW = Math.min(100, Math.max(0, displaySummary.responseRatePercent));
+      const barColor = getResponseRateBarColor(
+        displaySummary.responseRatePercent,
+      );
+      const barW = Math.min(
+        100,
+        Math.max(0, displaySummary.responseRatePercent),
+      );
 
-      const pctLabel = displaySummary.responseRatePercent.toLocaleString('pt-BR', {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 1,
-      });
+      const pctLabel = displaySummary.responseRatePercent.toLocaleString(
+        'pt-BR',
+        {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 1,
+        },
+      );
 
       const sharedStyles = `
           body{font-family:system-ui,sans-serif;padding:24px;color:#222}
@@ -554,13 +587,15 @@ export const FormParticipantsRecorteExportButton = ({
           }
       `;
 
-      const tableSection = buildGroupedTableSection(
-        viewMode,
-        rows,
-        hierarchyGroups,
-        typeLabels,
-        activeDiagnosticFilter,
-      );
+      const tableSection =
+        aggregate?.tableHtml ??
+        buildGroupedTableSection(
+          viewMode,
+          rows,
+          hierarchyGroups,
+          typeLabels,
+          activeDiagnosticFilter,
+        );
 
       let noteHtml = '';
       if (isGroupedFetch) {
@@ -569,8 +604,9 @@ export const FormParticipantsRecorteExportButton = ({
           : '';
         noteHtml = capNote ? `<p class="note">${escapeHtml(capNote)}</p>` : '';
       } else if (
-        fs.totalParticipants > EXPORT_ROW_CAP_LIST ||
-        rows.length < fs.totalParticipants
+        !aggregate &&
+        (fs.totalParticipants > EXPORT_ROW_CAP_LIST ||
+          rows.length < fs.totalParticipants)
       ) {
         noteHtml = `<p class="note">${fs.totalParticipants > EXPORT_ROW_CAP_LIST ? `Listagem limitada a ${EXPORT_ROW_CAP_LIST} linhas. ` : ''}Total no recorte: ${fs.totalParticipants} participantes.</p>`;
       }
@@ -581,10 +617,12 @@ export const FormParticipantsRecorteExportButton = ({
         .map((line) => `<p class="note">${escapeHtml(line)}</p>`)
         .join('');
 
-      const titleMain = getGroupedPdfTitle(viewMode, typeLabels);
-      const evolutionHtml = diagnosticFiltersActive || displaySummary.responseTrackingUnavailable
-        ? ''
-        : buildAdherenceEvolutionPdfSection(evolution);
+      const titleMain =
+        aggregate?.title ?? getGroupedPdfTitle(viewMode, typeLabels);
+      const evolutionHtml =
+        diagnosticFiltersActive || displaySummary.responseTrackingUnavailable
+          ? ''
+          : buildAdherenceEvolutionPdfSection(evolution);
 
       const html = `<!DOCTYPE html><html><head><meta charset="utf-8"/><title>Recorte — ${escapeHtml(appName)}</title>
         <style>${sharedStyles}</style></head><body>
@@ -596,25 +634,25 @@ export const FormParticipantsRecorteExportButton = ({
         <p class="section-title">Taxa de resposta no recorte</p>
         <div class="pct">${displaySummary.responseTrackingUnavailable ? 'Indisponível neste filtro' : pctLabel + '%'}</div>
         ${displaySummary.responseTrackingUnavailable ? '' : '<div class="bar-wrap"><div class="bar"><div></div></div></div>'}
-        <div class="sub">${displaySummary.responseTrackingUnavailable ? 'Remova os filtros para acompanhar o total da campanha sem identificação.' : `Total: ${displaySummary.totalParticipants} participantes | ${displaySummary.hasUnidentifiedResponses ? 'Respostas recebidas' : 'Responderam'}: ${displaySummary.respondedCount} | ${displaySummary.hasUnidentifiedResponses ? 'Saldo para o público previsto' : 'Não responderam'}: ${displaySummary.notRespondedCount}`}</div>
+        <div class="sub">${displaySummary.responseTrackingUnavailable ? (aggregate ? 'Taxa indisponível para este recorte; os dados protegidos permanecem ocultos.' : 'Remova os filtros para acompanhar o total da campanha sem identificação.') : `Total: ${displaySummary.totalParticipants} participantes | ${displaySummary.hasUnidentifiedResponses ? 'Respostas recebidas' : 'Responderam'}: ${displaySummary.respondedCount} | ${displaySummary.hasUnidentifiedResponses ? 'Saldo para o público previsto' : 'Não responderam'}: ${displaySummary.notRespondedCount}`}</div>
         ${displaySummary.hasUnidentifiedResponses ? '<p class="note">Link compartilhado: inclui envios sem identificação. A taxa compara respostas recebidas ao público previsto; não identifica funcionários nem garante respondentes únicos. O saldo não representa pessoas identificadas que não responderam.</p>' : ''}
         </div>
         ${evolutionHtml}
-        ${displaySummary.hasUnidentifiedResponses ? '' : tableSection}
+        ${aggregate || !displaySummary.hasUnidentifiedResponses ? tableSection : ''}
         ${diagnosticNotesHtml}
         ${noteHtml}
         </body></html>`;
 
-      const w = window.open('', '_blank');
-      if (!w) return;
-      w.document.write(html);
-      w.document.close();
-      w.focus();
-      w.print();
+      setReportHtml(html);
+    } catch {
+      setExportError(
+        'Não foi possível gerar o relatório do recorte. Tente novamente.',
+      );
     } finally {
       setLoading(false);
     }
   }, [
+    aggregate,
     applicationId,
     companyId,
     filters,
@@ -629,35 +667,86 @@ export const FormParticipantsRecorteExportButton = ({
   ]);
 
   return (
-    <Button
-      variant="contained"
-      color="primary"
-      size="small"
-      startIcon={
-        loading ? (
-          <CircularProgress color="inherit" size={16} />
-        ) : (
-          <PictureAsPdfOutlinedIcon sx={{ fontSize: 18 }} />
-        )
-      }
-      onClick={() => void onExport()}
-      disabled={loading}
-      sx={{
-        textTransform: 'uppercase',
-        fontWeight: 600,
-        whiteSpace: 'nowrap',
-        boxShadow: 'none',
-        '&:hover': {
+    <>
+      <Dialog
+        open={!!reportHtml}
+        onClose={() => setReportHtml('')}
+        fullWidth
+        maxWidth="xl"
+        PaperProps={{ sx: { borderRadius: '28px' } }}
+      >
+        <DialogTitle sx={{ color: 'text.primary' }}>
+          Recorte de participação
+        </DialogTitle>
+        <DialogContent>
+          <iframe
+            ref={reportFrame}
+            title="Prévia do recorte de participação"
+            srcDoc={reportHtml}
+            style={{
+              width: '100%',
+              height: '70vh',
+              border: 0,
+              background: '#fff',
+              borderRadius: '16px',
+            }}
+          />
+        </DialogContent>
+        <DialogActions sx={{ p: 6, gap: 4 }}>
+          <Button
+            variant="outlined"
+            sx={{ borderRadius: '999px', textTransform: 'none' }}
+            onClick={() => setReportHtml('')}
+          >
+            Fechar
+          </Button>
+          <Button
+            variant="contained"
+            sx={{ borderRadius: '999px', textTransform: 'none' }}
+            onClick={() => {
+              reportFrame.current?.contentWindow?.focus();
+              reportFrame.current?.contentWindow?.print();
+            }}
+          >
+            Imprimir / salvar PDF
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <Snackbar open={!!exportError} onClose={() => setExportError(undefined)}>
+        <Alert severity="error" onClose={() => setExportError(undefined)}>
+          {exportError}
+        </Alert>
+      </Snackbar>
+      <Button
+        variant="contained"
+        color="primary"
+        size="small"
+        startIcon={
+          loading ? (
+            <CircularProgress color="inherit" size={16} />
+          ) : (
+            <PictureAsPdfOutlinedIcon sx={{ fontSize: 18 }} />
+          )
+        }
+        onClick={() => void onExport()}
+        disabled={loading || disabled}
+        sx={{
+          textTransform: 'uppercase',
+          fontWeight: 600,
+          whiteSpace: 'nowrap',
           boxShadow: 'none',
-        },
-        '&:focus-visible': {
-          outline: '2px solid',
-          outlineColor: 'primary.dark',
-          outlineOffset: 2,
-        },
-      }}
-    >
-      Recorte (PDF)
-    </Button>
+          '&:hover': {
+            boxShadow: 'none',
+          },
+          '&:focus-visible': {
+            outline: '2px solid',
+            outlineColor: 'primary.dark',
+            outlineOffset: 2,
+          },
+        }}
+      >
+        Recorte (PDF)
+      </Button>
+    </>
   );
 };

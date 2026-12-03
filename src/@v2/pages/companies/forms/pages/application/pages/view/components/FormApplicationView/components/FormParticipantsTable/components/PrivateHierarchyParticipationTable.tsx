@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import {
   QuestionParticipationTable,
   type ParticipationQuestionGroup,
@@ -51,6 +52,8 @@ export function PrivateHierarchyParticipationTable({
   questionId = '',
   onQuestionChange,
   responseTotal = 0,
+  renderExport: renderExportContent,
+  exportContainer,
 }: {
   data?: { complete: boolean; rows: Aggregate[]; responseBased?: boolean };
   sectorId?: string;
@@ -58,7 +61,25 @@ export function PrivateHierarchyParticipationTable({
   questionId?: string;
   onQuestionChange?: (id: string) => void;
   responseTotal?: number;
+  exportContainer?: HTMLElement | null;
+  renderExport?: (
+    rows: {
+      label: string;
+      total: number;
+      responded: number | null;
+      depth: number;
+    }[],
+    title: string,
+    search: string,
+  ) => React.ReactNode;
 }) {
+  const renderExport = (
+    ...args: Parameters<NonNullable<typeof renderExportContent>>
+  ) => {
+    if (!renderExportContent) return null;
+    const button = renderExportContent(...args);
+    return exportContainer ? createPortal(button, exportContainer) : null;
+  };
   const labels = useHierarchyTypeLabels();
   const [mode, setMode] = useState<ParticipantsViewMode>('grouped');
   const [search, setSearch] = useState('');
@@ -207,14 +228,20 @@ export function PrivateHierarchyParticipationTable({
   );
   if (!data)
     return (
-      <Alert severity="info">Carregando agrupamentos de participação…</Alert>
+      <Box>
+        {renderExport?.([], 'Participação', search)}
+        <Alert severity="info">Carregando agrupamentos de participação…</Alert>
+      </Box>
     );
   if (!data.complete && !questionId)
     return (
-      <Alert severity="info">
-        O recorte excede o limite de leitura completa. Os agrupamentos foram
-        ocultados para evitar totais parciais.
-      </Alert>
+      <Box>
+        {renderExport?.([], 'Participação', search)}
+        <Alert severity="info">
+          O recorte excede o limite de leitura completa. Os agrupamentos foram
+          ocultados para evitar totais parciais.
+        </Alert>
+      </Box>
     );
   return (
     <Box sx={{ mt: 6 }}>
@@ -227,6 +254,20 @@ export function PrivateHierarchyParticipationTable({
           alignItems: 'center',
         }}
       >
+        {renderExport?.(
+          (function flatten(nodes: Node[]): Node[] {
+            return nodes.flatMap((node) => [node, ...flatten(node.children)]);
+          })(groups),
+          kinds
+            .map((kind) =>
+              resolveCombinedLevelLabel(
+                kind as CombinedHierarchyLevelKind,
+                labels,
+              ),
+            )
+            .join(' / '),
+          search,
+        )}
         <Box sx={{ minWidth: 280, flex: 1 }}>
           <OrganizeParticipantsView
             value={mode}

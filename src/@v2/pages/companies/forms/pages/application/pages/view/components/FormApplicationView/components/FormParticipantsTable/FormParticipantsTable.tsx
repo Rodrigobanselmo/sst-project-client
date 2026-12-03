@@ -1,8 +1,13 @@
+import { ParticipationStatusReports } from './components/ParticipationStatusReports';
 import { ParticipantCampaignEmailActions } from './components/ParticipantCampaignEmailActions';
 import { OrganizeParticipantsView } from './components/OrganizeParticipantsView';
 import { Button } from '@mui/material';
 import { ClinicalParticipantsTable } from '../../../../../clinical/ClinicalParticipantsTable';
-import { useParticipantAccess, RestrictedParticipantView, ParticipantAnswersDialog } from './ParticipantPrivacyView';
+import {
+  useParticipantAccess,
+  RestrictedParticipantView,
+  ParticipantAnswersDialog,
+} from './ParticipantPrivacyView';
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
 import { STableFilterChipList } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChipList/STableFilterChipList';
 import { STableInfoSection } from '@v2/components/organisms/STable/addons/addons-table/STableInfoSection/STableInfoSection';
@@ -135,18 +140,20 @@ const AuthorizedFormParticipantsTable = ({
   canViewIndividualAnswers: boolean;
   answerCompanyIds: string[];
 }) => {
-  const [answersEmployee,setAnswersEmployee] = useState<{id:number;name:string}|null>(null);
+  const [answersEmployee, setAnswersEmployee] = useState<{
+    id: number;
+    name: string;
+  } | null>(null);
   const typeLabels = useHierarchyTypeLabels();
   const { data: frpsPrivacySettings } = useQueryFrpsPrivacySettings(companyId);
   const [hiddenColumns, setHiddenColumns] = usePersistedState<
     Record<FormParticipantsColumnsEnum, boolean>
   >(persistKeys.COLUMNS_FORMS_PARTICIPANTS, {} as any);
 
-  const { onFormParticipantClick } =
-    useFormParticipantsActions({
-      companyId,
-      applicationId,
-    });
+  const { onFormParticipantClick } = useFormParticipantsActions({
+    companyId,
+    applicationId,
+  });
 
   const { queryParams, setQueryParams } =
     useQueryParamsState<IFormParticipantsFilterProps>();
@@ -412,9 +419,8 @@ const AuthorizedFormParticipantsTable = ({
     ],
   );
 
-  const diagnosticFiltersActive = isRecorteDiagnosticFilterActive(
-    diagnosticFilter,
-  );
+  const diagnosticFiltersActive =
+    isRecorteDiagnosticFilterActive(diagnosticFilter);
 
   const apiFilterSummary = useMemo(
     () =>
@@ -445,10 +451,12 @@ const AuthorizedFormParticipantsTable = ({
     [],
   );
 
-  const { hierarchyGroups: hierarchyGroupsRaw } = useFetchBrowseHierarchyGroups({
-    companyId,
-    applicationId,
-  });
+  const { hierarchyGroups: hierarchyGroupsRaw } = useFetchBrowseHierarchyGroups(
+    {
+      companyId,
+      applicationId,
+    },
+  );
 
   const hierarchyGroupsForGrouping = useMemo(
     () =>
@@ -473,8 +481,7 @@ const AuthorizedFormParticipantsTable = ({
   });
 
   const groupedRows = groupedParticipants?.results ?? [];
-  const groupedTableLoading =
-    groupedLoading && groupedParticipants == null;
+  const groupedTableLoading = groupedLoading && groupedParticipants == null;
   const showGroupedLoadError =
     groupedLoadError && !groupedLoading && groupedParticipants == null;
 
@@ -564,7 +571,8 @@ const AuthorizedFormParticipantsTable = ({
     groupedRowsCount < recorteTotalParticipants;
 
   const filterSummaryForUi = useMemo(() => {
-    if (!diagnosticFiltersActive || apiFilterSummary.hasUnidentifiedResponses) return apiFilterSummary;
+    if (!diagnosticFiltersActive || apiFilterSummary.hasUnidentifiedResponses)
+      return apiFilterSummary;
     return deriveDiagnosticSummaryFromLeaves(
       collectFilteredDiagnosticLeaves({
         viewMode,
@@ -611,85 +619,93 @@ const AuthorizedFormParticipantsTable = ({
           <Alert severity="warning" sx={{ mb: 2 }}>
             O recorte tem mais de {FORM_PARTICIPANTS_GROUPED_FETCH_CAP}{' '}
             participantes. O agrupamento usa apenas os primeiros{' '}
-            {FORM_PARTICIPANTS_GROUPED_FETCH_CAP} registros carregados; os totais
-            podem estar incompletos. O resumo do topo continua refletindo o recorte
-            completo.
+            {FORM_PARTICIPANTS_GROUPED_FETCH_CAP} registros carregados; os
+            totais podem estar incompletos. O resumo do topo continua refletindo
+            o recorte completo.
           </Alert>
         ) : null}
         {isGroupedIncompleteFetch ? (
           <Alert severity="warning" sx={{ mb: 2 }}>
             Foram carregados {groupedRowsCount} de {recorteTotalParticipants}{' '}
-            participantes do recorte para o agrupamento. Atualize a página ou use a
-            lista detalhada se os totais parecerem incompletos. O resumo do topo
-            continua refletindo o recorte completo ({recorteTotalParticipants}{' '}
-            participantes).
+            participantes do recorte para o agrupamento. Atualize a página ou
+            use a lista detalhada se os totais parecerem incompletos. O resumo
+            do topo continua refletindo o recorte completo (
+            {recorteTotalParticipants} participantes).
           </Alert>
         ) : null}
         {(() => {
           switch (viewMode) {
-      case 'grouped_establishment':
-        return <FormParticipantsGroupedByEstablishment {...groupedTableProps} />;
-      case 'grouped_establishment_sector':
-        return (
-          <FormParticipantsGroupedByEstablishmentSector {...groupedTableProps} />
-        );
-      case 'grouped':
-        return <FormParticipantsGroupedBySector {...groupedTableProps} />;
-      case 'grouped_hierarchy_group':
-      case 'grouped_sector_hierarchy_group': {
-        const hierarchyGroupConfig = getHierarchyGroupGroupingConfig(viewMode);
-        if (!hierarchyGroupConfig) return null;
-        if (viewMode === 'grouped_hierarchy_group') {
-          return (
-            <FormParticipantsGroupedByHierarchyGroup
-              {...groupedTableProps}
-              hierarchyGroups={hierarchyGroupsForGrouping}
-              config={hierarchyGroupConfig}
-            />
-          );
-        }
-        return (
-          <FormParticipantsGroupedBySectorWithHierarchyGroup
-            {...groupedTableProps}
-            hierarchyGroups={hierarchyGroupsForGrouping}
-            config={hierarchyGroupConfig}
-          />
-        );
-      }
-      case 'grouped_directory':
-      case 'grouped_management':
-      case 'grouped_sub_sector': {
-        const config = getFlatHierarchyGroupingConfig(viewMode);
-        if (!config) return null;
-        return (
-          <FormParticipantsGroupedByHierarchyType
-            {...groupedTableProps}
-            config={config}
-          />
-        );
-      }
-      case 'grouped_establishment_directory':
-      case 'grouped_establishment_management':
-      case 'grouped_establishment_sub_sector': {
-        const config = getEstablishmentHierarchyGroupingConfig(viewMode);
-        if (!config) return null;
-        return (
-          <FormParticipantsGroupedByEstablishmentHierarchy
-            {...groupedTableProps}
-            config={config}
-          />
-        );
-      }
-      default: {
-        const combinedConfig = getCombinedHierarchyGroupingConfig(viewMode);
-        if (!combinedConfig) return null;
-        return (
-          <FormParticipantsGroupedByCombinedHierarchy
-            {...groupedTableProps}
-            config={combinedConfig}
-          />
-        );
-      }
+            case 'grouped_establishment':
+              return (
+                <FormParticipantsGroupedByEstablishment
+                  {...groupedTableProps}
+                />
+              );
+            case 'grouped_establishment_sector':
+              return (
+                <FormParticipantsGroupedByEstablishmentSector
+                  {...groupedTableProps}
+                />
+              );
+            case 'grouped':
+              return <FormParticipantsGroupedBySector {...groupedTableProps} />;
+            case 'grouped_hierarchy_group':
+            case 'grouped_sector_hierarchy_group': {
+              const hierarchyGroupConfig =
+                getHierarchyGroupGroupingConfig(viewMode);
+              if (!hierarchyGroupConfig) return null;
+              if (viewMode === 'grouped_hierarchy_group') {
+                return (
+                  <FormParticipantsGroupedByHierarchyGroup
+                    {...groupedTableProps}
+                    hierarchyGroups={hierarchyGroupsForGrouping}
+                    config={hierarchyGroupConfig}
+                  />
+                );
+              }
+              return (
+                <FormParticipantsGroupedBySectorWithHierarchyGroup
+                  {...groupedTableProps}
+                  hierarchyGroups={hierarchyGroupsForGrouping}
+                  config={hierarchyGroupConfig}
+                />
+              );
+            }
+            case 'grouped_directory':
+            case 'grouped_management':
+            case 'grouped_sub_sector': {
+              const config = getFlatHierarchyGroupingConfig(viewMode);
+              if (!config) return null;
+              return (
+                <FormParticipantsGroupedByHierarchyType
+                  {...groupedTableProps}
+                  config={config}
+                />
+              );
+            }
+            case 'grouped_establishment_directory':
+            case 'grouped_establishment_management':
+            case 'grouped_establishment_sub_sector': {
+              const config = getEstablishmentHierarchyGroupingConfig(viewMode);
+              if (!config) return null;
+              return (
+                <FormParticipantsGroupedByEstablishmentHierarchy
+                  {...groupedTableProps}
+                  config={config}
+                />
+              );
+            }
+            default: {
+              const combinedConfig =
+                getCombinedHierarchyGroupingConfig(viewMode);
+              if (!combinedConfig) return null;
+              return (
+                <FormParticipantsGroupedByCombinedHierarchy
+                  {...groupedTableProps}
+                  config={combinedConfig}
+                />
+              );
+            }
           }
         })()}
       </>
@@ -698,7 +714,14 @@ const AuthorizedFormParticipantsTable = ({
 
   return (
     <>
-      {canViewIndividualAnswers && <ParticipantAnswersDialog companyId={companyId} applicationId={applicationId} employee={answersEmployee} onClose={()=>setAnswersEmployee(null)} />}
+      {canViewIndividualAnswers && (
+        <ParticipantAnswersDialog
+          companyId={companyId}
+          applicationId={applicationId}
+          employee={answersEmployee}
+          onClose={() => setAnswersEmployee(null)}
+        />
+      )}
       <FormParticipantsFilterSummary
         summary={filterSummaryForUi}
         isLoading={diagnosticFiltersActive ? groupedTableLoading : isLoading}
@@ -728,29 +751,29 @@ const AuthorizedFormParticipantsTable = ({
             mb={0}
             inputProps={{ placeholder: 'Nome, CPF, e-mail ou telefone...' }}
           >
-          <FormParticipantsRecorteExportButton
-            companyId={companyId}
-            applicationId={applicationId}
-            formApplication={formApplication}
-            filters={browseFilters}
-            orderBy={orderByForExport}
-            hierarchyLabels={hierarchyFilterDescription}
-            viewMode={viewMode}
-            typeLabels={typeLabels}
-            hierarchyGroups={
-              isHierarchyGroupViewMode(viewMode)
-                ? hierarchyGroupsForGrouping
-                : undefined
-            }
-            diagnosticFilter={diagnosticFilter}
-            evolution={
-              diagnosticFiltersActive
-                ? undefined
-                : !isEvolutionError && !isEvolutionLoading
-                  ? evolution
+            <FormParticipantsRecorteExportButton
+              companyId={companyId}
+              applicationId={applicationId}
+              formApplication={formApplication}
+              filters={browseFilters}
+              orderBy={orderByForExport}
+              hierarchyLabels={hierarchyFilterDescription}
+              viewMode={viewMode}
+              typeLabels={typeLabels}
+              hierarchyGroups={
+                isHierarchyGroupViewMode(viewMode)
+                  ? hierarchyGroupsForGrouping
                   : undefined
-            }
-          />
+              }
+              diagnosticFilter={diagnosticFilter}
+              evolution={
+                diagnosticFiltersActive
+                  ? undefined
+                  : !isEvolutionError && !isEvolutionLoading
+                    ? evolution
+                    : undefined
+              }
+            />
           </STableSearch>
         </Box>
         <Box sx={{ justifySelf: 'end', ml: 'auto' }}>
@@ -758,7 +781,11 @@ const AuthorizedFormParticipantsTable = ({
             rounded
             tableButtonProps={{
               minWidth: 110,
-              schema: { color: 'text.primary', borderColor: 'divider', backgroundColor: 'background.paper' },
+              schema: {
+                color: 'text.primary',
+                borderColor: 'divider',
+                backgroundColor: 'background.paper',
+              },
               buttonProps: { sx: { px: 6, borderRadius: '999px' } },
             }}
           >
@@ -795,7 +822,13 @@ const AuthorizedFormParticipantsTable = ({
         }}
       >
         <Box sx={{ minWidth: 280, maxWidth: 420, flex: '1 1 280px' }}>
-        {!apiFilterSummary.hasUnidentifiedResponses && <OrganizeParticipantsView value={viewMode} onChange={selectViewMode} showEstablishment={showEstablishmentViewModeOptions} />}
+          {!apiFilterSummary.hasUnidentifiedResponses && (
+            <OrganizeParticipantsView
+              value={viewMode}
+              onChange={selectViewMode}
+              showEstablishment={showEstablishmentViewModeOptions}
+            />
+          )}
         </Box>
         <Tooltip
           title={
@@ -863,7 +896,24 @@ const AuthorizedFormParticipantsTable = ({
             </FormControl>
           </span>
         </Tooltip>
-        <ParticipantCampaignEmailActions companyId={companyId} applicationId={applicationId} formApplication={formApplication} />
+      </Box>
+      <ParticipationStatusReports
+        companyId={companyId}
+        applicationId={applicationId}
+      />
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          flexWrap: 'wrap',
+          mb: '16px',
+        }}
+      >
+        <ParticipantCampaignEmailActions
+          companyId={companyId}
+          applicationId={applicationId}
+          formApplication={formApplication}
+        />
       </Box>
       {viewMode === 'list' ? (
         <SFormParticipantsTable
@@ -874,9 +924,15 @@ const AuthorizedFormParticipantsTable = ({
             setHiddenColumns({ ...hiddenColumns, ...hidden })
           }
           hiddenColumns={hiddenColumns}
-          onViewAnswers={canViewIndividualAnswers ? row=>setAnswersEmployee({id:row.id,name:row.name}) : undefined}
+          onViewAnswers={
+            canViewIndividualAnswers
+              ? (row) => setAnswersEmployee({ id: row.id, name: row.name })
+              : undefined
+          }
           unidentifiedResponses={apiFilterSummary.hasUnidentifiedResponses}
-          canViewAnswers={row=>answerCompanyIds.includes(row.companyId || companyId)}
+          canViewAnswers={(row) =>
+            answerCompanyIds.includes(row.companyId || companyId)
+          }
           onSelectRow={(row) => onFormParticipantClick(row)}
           data={formParticipants?.results ?? []}
           isLoading={isLoading}
@@ -894,16 +950,71 @@ const AuthorizedFormParticipantsTable = ({
   );
 };
 
-export const FormParticipantsTable = (props:{companyId:string;applicationId:string;formApplication?:FormApplicationReadModel}) => {
-  const access=useParticipantAccess(props.companyId,props.applicationId);
-  const [clinicalView,setClinicalView]=useState(true);
-  if(access.isError) return <Alert severity="error">Não foi possível verificar a autorização de privacidade. Atualize a página para tentar novamente.</Alert>;
-  if(!access.data) return <Alert severity="info">Verificando acesso aos participantes…</Alert>;
-  if(props.formApplication?.isShareableLink) return <RestrictedParticipantView {...props}/>;
-  if(access.data.canViewIndividualAnswers) return <Box>
-    <Box sx={{display:'flex',gap:4,mb:6}}><Button variant={clinicalView?'contained':'outlined'} onClick={()=>setClinicalView(true)}>Painel individual</Button><Button variant={!clinicalView?'contained':'outlined'} onClick={()=>setClinicalView(false)}>Participação e gestão</Button></Box>
-    {clinicalView?<ClinicalParticipantsTable companyId={props.companyId} applicationId={props.applicationId}/>:access.data.canViewIdentity?<AuthorizedFormParticipantsTable {...props} canViewIndividualAnswers answerCompanyIds={access.data.answerCompanyIds}/>:<RestrictedParticipantView {...props}/>}
-  </Box>;
-  if(!access.data.canViewIdentity) return <RestrictedParticipantView {...props}/>;
-  return <AuthorizedFormParticipantsTable {...props} canViewIndividualAnswers={access.data.canViewIndividualAnswers} answerCompanyIds={access.data.answerCompanyIds}/>;
+export const FormParticipantsTable = (props: {
+  companyId: string;
+  applicationId: string;
+  formApplication?: FormApplicationReadModel;
+}) => {
+  const access = useParticipantAccess(props.companyId, props.applicationId);
+  const [clinicalView, setClinicalView] = useState(true);
+  if (access.isError)
+    return (
+      <Alert severity="error">
+        Não foi possível verificar a autorização de privacidade. Atualize a
+        página para tentar novamente.
+      </Alert>
+    );
+  if (!access.data)
+    return <Alert severity="info">Verificando acesso aos participantes…</Alert>;
+  if (props.formApplication?.isShareableLink)
+    return <RestrictedParticipantView {...props} />;
+  if (access.data.canViewIndividualAnswers)
+    return (
+      <Box>
+        <Box sx={{ display: 'flex', gap: 4, mb: 6 }}>
+          <Button
+            variant={clinicalView ? 'contained' : 'outlined'}
+            onClick={() => setClinicalView(true)}
+          >
+            Painel individual
+          </Button>
+          <Button
+            variant={!clinicalView ? 'contained' : 'outlined'}
+            onClick={() => setClinicalView(false)}
+          >
+            Participação e gestão
+          </Button>
+        </Box>
+        {clinicalView ? (
+          <>
+            <RestrictedParticipantView {...props} exportOnly />
+            <ClinicalParticipantsTable
+              companyId={props.companyId}
+              applicationId={props.applicationId}
+            />
+            <ParticipationStatusReports
+              companyId={props.companyId}
+              applicationId={props.applicationId}
+            />
+          </>
+        ) : access.data.canViewIdentity ? (
+          <AuthorizedFormParticipantsTable
+            {...props}
+            canViewIndividualAnswers
+            answerCompanyIds={access.data.answerCompanyIds}
+          />
+        ) : (
+          <RestrictedParticipantView {...props} />
+        )}
+      </Box>
+    );
+  if (!access.data.canViewIdentity)
+    return <RestrictedParticipantView {...props} />;
+  return (
+    <AuthorizedFormParticipantsTable
+      {...props}
+      canViewIndividualAnswers={access.data.canViewIndividualAnswers}
+      answerCompanyIds={access.data.answerCompanyIds}
+    />
+  );
 };

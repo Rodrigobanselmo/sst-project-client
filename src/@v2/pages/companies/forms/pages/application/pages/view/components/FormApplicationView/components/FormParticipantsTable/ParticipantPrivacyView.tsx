@@ -1,3 +1,5 @@
+import { PrivateParticipationRecorteExport } from './components/PrivateParticipationRecorteExport';
+import { ParticipationStatusReports } from './components/ParticipationStatusReports';
 import type { ParticipationQuestionGroup } from './components/QuestionParticipationTable';
 import { Fragment, useState } from 'react';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
@@ -64,12 +66,17 @@ export function RestrictedParticipantView({
   companyId,
   applicationId,
   formApplication,
+  exportOnly = false,
 }: {
   companyId: string;
   applicationId: string;
   formApplication?: FormApplicationReadModel;
+  exportOnly?: boolean;
 }) {
   const [sectorId, setSectorId] = useState('');
+  const [exportContainer, setExportContainer] = useState<HTMLDivElement | null>(
+    null,
+  );
   const [chosenQuestionId, setChosenQuestionId] = useState<string | null>(null);
   const withoutIdentification = !!formApplication?.isShareableLink;
   const report = useQuery(
@@ -134,6 +141,58 @@ export function RestrictedParticipantView({
         )
       : (summary?.respondents ?? 0);
 
+  const exportRecorte = (
+    rows: {
+      label: string;
+      total: number;
+      responded: number | null;
+      depth: number;
+    }[],
+    title: string,
+    search = '',
+  ) => (
+    <PrivateParticipationRecorteExport
+      disabled={
+        report.isLoading ||
+        report.isError ||
+        (!report.data?.hierarchyAggregates?.complete && !questionId)
+      }
+      companyId={companyId}
+      applicationId={applicationId}
+      formApplication={formApplication}
+      summary={{
+        totalParticipants: eligible,
+        respondedCount: responses,
+        notRespondedCount: Math.max(0, eligible - responses),
+        responseRatePercent: eligible ? (100 * responses) / eligible : 0,
+        hasUnidentifiedResponses: withoutIdentification,
+        responseTrackingUnavailable:
+          !!summary?.shouldHideData ||
+          (withoutIdentification && !questionId && !!sectorId),
+      }}
+      rows={rows}
+      title={title}
+      search={search}
+      responseBased={!!report.data?.hierarchyAggregates?.responseBased}
+      question={questionGroups.find((group) => group.id === questionId)}
+      responseTotal={summary?.respondents ?? 0}
+      evolution={!evolutionLoading && !evolutionError ? evolution : undefined}
+    />
+  );
+  if (exportOnly)
+    return (
+      <Box sx={{ mb: 6 }}>
+        {exportRecorte(
+          (report.data?.hierarchyAggregates?.rows ?? []).map((row: any) => ({
+            label: row.levels.map((level: any) => level.label).join(' / '),
+            total: row.eligibleTotal,
+            responded: row.respondents,
+            depth: 0,
+          })),
+          'Estrutura organizacional',
+        )}
+      </Box>
+    );
   return (
     <Box>
       <Alert severity="info" sx={{ mb: 6 }}>
@@ -187,17 +246,42 @@ export function RestrictedParticipantView({
           evolutionError={evolutionError}
         />
       )}
-      <Box sx={{ my: 6 }}>
-        <ParticipantCampaignEmailActions
-          companyId={companyId}
-          applicationId={applicationId}
-          formApplication={formApplication}
-        />
+      <Box
+        sx={{
+          my: 6,
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 4,
+        }}
+      >
+        <div ref={setExportContainer} />
+        <Box sx={{ ml: 'auto' }}>
+          <ParticipantCampaignEmailActions
+            companyId={companyId}
+            applicationId={applicationId}
+            formApplication={formApplication}
+          />
+          {!withoutIdentification && (
+            <Typography
+              color="text.secondary"
+              sx={{ mt: 4, textAlign: 'right' }}
+            >
+              O reforço é direcionado pelo sistema, sem revelar os
+              destinatários.
+            </Typography>
+          )}
+        </Box>
       </Box>
-      <Typography color="text.secondary">
-        O reforço é direcionado pelo sistema, sem revelar os destinatários.
-      </Typography>
+      <ParticipationStatusReports
+        companyId={companyId}
+        applicationId={applicationId}
+        questionId={questionId}
+      />
       <PrivateHierarchyParticipationTable
+        renderExport={exportRecorte}
+        exportContainer={exportContainer}
         data={report.data?.hierarchyAggregates}
         sectorId={questionId ? '' : sectorId}
         questionGroups={questionGroups}

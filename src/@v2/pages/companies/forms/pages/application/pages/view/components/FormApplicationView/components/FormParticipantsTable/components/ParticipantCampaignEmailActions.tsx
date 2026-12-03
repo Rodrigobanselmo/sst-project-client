@@ -84,6 +84,8 @@ export function ParticipantCampaignEmailActions({
     reminderLimit,
   ]);
 
+  if (formApplication?.isShareableLink) return null;
+
   return (
     <Box
       sx={{
