@@ -1,3 +1,4 @@
+import { catLengthErrors, CAT_TEXT_LIMITS } from '../../CatLimitedInput/limits';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
@@ -123,6 +124,19 @@ export const useLocationData = (props: IUseAddCat) => {
     } = getValues();
 
     let error = false;
+    for (const field of catLengthErrors(getValues(), [
+      'dscLocal',
+      'dscLograd',
+      'nrLograd',
+      'complemento',
+      'bairro',
+      'codPostal',
+    ])) {
+      setError(field, {
+        message: `Use no máximo ${CAT_TEXT_LIMITS[field]} ${field === 'durTrat' ? 'dígitos' : 'caracteres'}.`,
+      });
+      error = true;
+    }
     if (!catData.tpLocal) {
       setError('tpLocal', { message: 'Campo obrigatório' });
       error = true;

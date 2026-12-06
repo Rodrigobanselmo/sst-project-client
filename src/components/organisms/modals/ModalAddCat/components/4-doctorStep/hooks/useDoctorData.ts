@@ -1,3 +1,4 @@
+import { catLengthErrors, CAT_TEXT_LIMITS } from '../../CatLimitedInput/limits';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
@@ -40,6 +41,17 @@ export const useDoctorData = (props: IUseAddCat) => {
     const { observacao, diagProvavel, dscCompLesao, durTrat } = getValues();
 
     let error = false;
+    for (const field of catLengthErrors(getValues(), [
+      'dscCompLesao',
+      'diagProvavel',
+      'observacao',
+      'durTrat',
+    ])) {
+      setError(field, {
+        message: `Use no máximo ${CAT_TEXT_LIMITS[field]} ${field === 'durTrat' ? 'dígitos' : 'caracteres'}.`,
+      });
+      error = true;
+    }
     if (!catData.dtAtendimento) {
       setError('dtAtendimento', { message: 'Campo obrigatório' });
       error = true;

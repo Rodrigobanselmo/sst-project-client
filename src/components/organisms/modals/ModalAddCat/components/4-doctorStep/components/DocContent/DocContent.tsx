@@ -1,4 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { CatLimitedInput } from '../../../CatLimitedInput/CatLimitedInput';
+import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
+
 import React from 'react';
 
 import { Box } from '@mui/material';
@@ -6,7 +9,6 @@ import SCheckBox from 'components/atoms/SCheckBox';
 import SFlex from 'components/atoms/SFlex';
 import { DatePickerForm } from 'components/molecules/form/date-picker/DatePicker';
 import { DateTimeForm } from 'components/molecules/form/date-time/DateTimeForm';
-import { InputForm } from 'components/molecules/form/input';
 import { CidInputSelect } from 'components/organisms/inputSelect/CidSelect/CidSelect';
 import { Esocial17InjurySelect } from 'components/organisms/inputSelect/Esocial17InjurySelect/Esocial17InjurySelect';
 import { ProfessionalInputSelect } from 'components/organisms/inputSelect/ProfessionalSelect/ProfessionalSelect';
@@ -50,7 +52,13 @@ export const DocContent = (props: IUseDoctorData) => {
             name="hrAtendimento"
             unmountOnChangeDefault
             control={control}
-            onChange={(e) => setCatData({ ...catData, hrAtendimento: e })}
+            onChange={(value) =>
+              setCatData((current) => ({ ...current, hrAtendimento: value }))
+            }
+            onInputChange={(event, value) => {
+              if (event)
+                setCatData((current) => ({ ...current, hrAtendimento: value }));
+            }}
             setValue={(v) => setValue('hrAtendimento', String(v))}
             defaultValue={catData.hrAtendimento || ''}
             label="Hora*"
@@ -59,7 +67,7 @@ export const DocContent = (props: IUseDoctorData) => {
         </Box>
 
         <Box minWidth={300}>
-          <InputForm
+          <CatLimitedInput
             defaultValue={String(catData.durTrat || '') || ''}
             setValue={setValue}
             name="durTrat"
@@ -77,6 +85,8 @@ export const DocContent = (props: IUseDoctorData) => {
       <SFlex flexWrap="wrap" mb={5} gap={5} align="end">
         <Box>
           <SCheckBox
+            icon={<RadioButtonUnchecked />}
+            checkedIcon={<CheckCircleOutline />}
             label="Indicativo de internação?"
             checked={catData.isIndInternacao}
             onChange={(e) => {
@@ -89,6 +99,8 @@ export const DocContent = (props: IUseDoctorData) => {
         </Box>
         <Box>
           <SCheckBox
+            icon={<RadioButtonUnchecked />}
+            checkedIcon={<CheckCircleOutline />}
             label="Deverá afastar durante o tratamento?"
             checked={catData.isIndAfast}
             onChange={(e) => {
@@ -115,6 +127,9 @@ export const DocContent = (props: IUseDoctorData) => {
           simpleAdd
           unmountOnChangeDefault
           defaultValue={catData?.doc}
+          value={catData.doc || null}
+          onGetValue={(professional) => professional?.id ?? ''}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
           name="doc"
           docOnly
           label="Médico*"
@@ -129,13 +144,28 @@ export const DocContent = (props: IUseDoctorData) => {
           }}
           inputProps={{
             labelPosition: 'top',
-            placeholder: 'selecione o CID...',
+            placeholder: 'Digite o código ou a descrição do CID...',
           }}
           defaultValue={catData.cid}
+          value={catData.cid || null}
+          onGetValue={(cid) => cid?.cid ?? ''}
+          isOptionEqualToValue={(option, value) => option.cid === value.cid}
+          getOptionLabel={(option) =>
+            typeof option === 'string'
+              ? option
+              : `${option.cid} - ${option.description}`
+          }
           name="cid"
           label="CID*"
           control={control}
         />
+        <Box
+          component="p"
+          sx={{ color: 'text.secondary', fontSize: 12, mt: 2, mb: 0 }}
+        >
+          Pesquise pelo código ou pela descrição, ou role a lista para explorar
+          o catálogo.
+        </Box>
       </Box>
 
       <Box mb={5}>
@@ -149,13 +179,16 @@ export const DocContent = (props: IUseDoctorData) => {
           }}
           unmountOnChangeDefault
           defaultValue={catData?.esocialLesao}
+          value={catData.esocialLesao || null}
+          onGetValue={(injury) => injury?.code ?? ''}
+          isOptionEqualToValue={(option, value) => option.code === value.code}
           name="esocialLesao"
           label="Natureza da lesão*"
           control={control}
         />
       </Box>
 
-      <InputForm
+      <CatLimitedInput
         defaultValue={catData?.dscCompLesao}
         name="dscCompLesao"
         label="Descrição complementar da lesão (opcional)"
@@ -167,7 +200,7 @@ export const DocContent = (props: IUseDoctorData) => {
         maxRows={4}
         multiline
       />
-      <InputForm
+      <CatLimitedInput
         defaultValue={catData?.diagProvavel}
         name="diagProvavel"
         label="Diagnóstico provável (opcional)"
@@ -179,7 +212,7 @@ export const DocContent = (props: IUseDoctorData) => {
         maxRows={4}
         multiline
       />
-      <InputForm
+      <CatLimitedInput
         defaultValue={catData?.observacao}
         name="observacao"
         label="Observação (opcional)"

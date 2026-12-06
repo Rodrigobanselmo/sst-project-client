@@ -1,4 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
+
 import React from 'react';
 
 import SModal, { SModalHeader, SModalPaper } from 'components/molecules/SModal';
@@ -31,9 +32,32 @@ export const ModalAddCat = () => {
       keepMounted={false}
       onClose={() => onCloseUnsaved()}
     >
-      <SModalPaper width={['100%', 1000]} center p={8} component="form">
+      <SModalPaper
+        sx={{
+          ...hierarchyEditorFieldsSx,
+          borderRadius: '28px',
+          '& .MuiFormControl-root:not(:has(.Mui-error)) > .MuiTypography-root:not(.MuiFormHelperText-root)':
+            { color: 'text.secondary' },
+          '& .MuiFormControlLabel-label': { color: 'text.primary' },
+          '& [data-field-label]': { color: 'text.primary' },
+          '&& .MuiSelect-nativeInput': {
+            borderRadius: '999px !important',
+            backgroundColor: 'transparent !important',
+          },
+          '& .MuiSelect-select': {
+            borderRadius: 'inherit',
+            color: 'text.primary',
+          },
+          '& .MuiInputLabel-root:not(.Mui-error)': { color: 'text.secondary' },
+        }}
+        width={['100%', 1000]}
+        center
+        p={8}
+        component="form"
+      >
         <SModalHeader
           tag={isEdit ? 'edit' : 'add'}
+          tagSx={{ borderRadius: '999px' }}
           onClose={onCloseUnsaved}
           title={'CAT'}
           // secondIcon={catData?.id ? SDeleteIcon : undefined}

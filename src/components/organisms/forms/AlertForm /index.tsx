@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Cron } from 'react-js-cron';
 
 import { Box, BoxProps, Icon } from '@mui/material';
-import { SButton } from 'components/atoms/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import SCheckBox from 'components/atoms/SCheckBox';
 import SFlex from 'components/atoms/SFlex';
 import SIconButton from 'components/atoms/SIconButton';
@@ -56,6 +56,7 @@ export const AlertForm = (props: BoxProps) => {
       </SFlex>
       {!company.isClinic && (
         <SPageMenu
+          sx={{ '& > *': { borderRadius: '999px' }, flexWrap: 'wrap' }}
           active={alertType}
           options={alertFilterOptionsList}
           onChange={(option) => setAlertType(option as any)}
@@ -116,16 +117,23 @@ export const AlertForm = (props: BoxProps) => {
                   minWidth: 250,
                   flex: 1,
                   p: 10,
-                  borderRadius: 1,
-                  backgroundColor: 'gray.50',
+                  borderRadius: '24px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  backgroundColor: 'background.paper',
                 }}
               >
                 <SFlex>
                   <Box flex={1}>
-                    <SText fontWeight={'600'} fontSize={17} mb={2}>
+                    <SText
+                      color="text.primary"
+                      fontWeight={'400'}
+                      fontSize={17}
+                      mb={2}
+                    >
                       {alert.label}
                     </SText>
-                    <SText color="text.light" fontSize={15}>
+                    <SText color="text.secondary" fontSize={15}>
                       {alert.description}
                     </SText>
                   </Box>
@@ -144,7 +152,7 @@ export const AlertForm = (props: BoxProps) => {
                   </SIconButton>
                 </SFlex>
                 <SFlex align={'center'} mt={5}>
-                  <SText color="text.light" fontSize={14} width={55}>
+                  <SText color="text.secondary" fontSize={14} width={55}>
                     A cada
                   </SText>
 
@@ -182,7 +190,7 @@ export const AlertForm = (props: BoxProps) => {
                     />
                   </Box>
 
-                  <SText color="text.light" fontSize={14} width={140}>
+                  <SText color="text.secondary" fontSize={14} width={140}>
                     semanas nos dias:
                   </SText>
 
@@ -227,7 +235,7 @@ export const AlertForm = (props: BoxProps) => {
                     })}
                   </SFlex>
 
-                  <SText color="text.light" fontSize={14} width={30}>
+                  <SText color="text.secondary" fontSize={14} width={30}>
                     ás:
                   </SText>
 
@@ -263,7 +271,7 @@ export const AlertForm = (props: BoxProps) => {
                   </Box>
                 </SFlex>
                 {alertValue?.nextAlert && (
-                  <SText mb={6} mt={2} color="text.light" fontSize={12}>
+                  <SText mb={6} mt={2} color="text.secondary" fontSize={12}>
                     (Proximo alerta no dia {dateToString(alertValue?.nextAlert)}{' '}
                     às {dateToTimeString(alertValue?.nextAlert)})
                   </SText>
@@ -273,14 +281,11 @@ export const AlertForm = (props: BoxProps) => {
                     return (
                       <Box mt={8} key={sendType.name}>
                         <SFlex gap={5} mb={4}>
-                          <SText color="text.main" fontSize={14}>
+                          <SText color="text.primary" fontSize={14}>
                             {sendType.name}
                           </SText>
-                          <SButton
-                            xsmall
-                            variant={'contained'}
+                          <SActionButton
                             size="small"
-                            color="success"
                             onClick={() =>
                               onAddSave({
                                 companyId: company.id,
@@ -290,14 +295,17 @@ export const AlertForm = (props: BoxProps) => {
                             }
                           >
                             +
-                          </SButton>
+                          </SActionButton>
                         </SFlex>
                         <SFlex mt={0} gap={5}>
                           {sendType.systemTags?.map((tag) => {
                             return (
                               <FilterTag
                                 maxWidth={220}
-                                sx={{ backgroundColor: 'grey.300' }}
+                                sx={{
+                                  backgroundColor: 'action.selected',
+                                  color: 'text.primary',
+                                }}
                                 borderColor="grey.600"
                                 key={tag.id}
                                 py={0}
@@ -348,7 +356,7 @@ export const AlertForm = (props: BoxProps) => {
           );
         })}
       </SFlex>
-      {/* <SButton sx={{ mb: 20 }} onClick={onCopy}>
+      {/* <SActionButton sx={{ mb: 20 }} onClick={onCopy}>
         <Icon
           component={SOsIcon}
           sx={{
@@ -358,7 +366,7 @@ export const AlertForm = (props: BoxProps) => {
           }}
         />
         Gerar OS para Funcionário
-      </SButton> */}
+      </SActionButton> */}
       {/* <EmployeeSelect
         maxWidth="320px"
         bg="info.main"

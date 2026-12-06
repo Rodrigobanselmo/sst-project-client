@@ -1,4 +1,5 @@
 export enum CompanyActionEnum {
+  ALERTS = 'ALERTS',
   WORKSPACE = 'WORKSPACE',
   EMPLOYEE = 'EMPLOYEE',
   USERS = 'USERS',

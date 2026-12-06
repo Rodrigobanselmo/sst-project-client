@@ -141,27 +141,33 @@ export function Location(): JSX.Element {
               : showCharacterizationSubareaMenu &&
                   prevIndex === characterizationBreadcrumbIndex
                 ? 'section'
-                : route.value.startsWith('absenteeism-page-')
-                  ? 'absenteeism'
-                  : route.value.startsWith('gse-page-')
-                    ? 'gse'
-                    : route.value === 'chemical-products-view'
-                      ? 'chemical-products'
-                    : route.value === 'risk-linkage-view'
-                      ? 'risk-linkage'
-                      : route.value.startsWith('risk-view-')
-                        ? 'risk-view'
-                        : route.value === 'risk-family'
-                          ? 'risk-family'
-                          : route.value.startsWith('risk-page-')
-                            ? 'risk'
-                            : showDocumentsSubareaMenu &&
-                                prevIndex === documentsBreadcrumbIndex
-                              ? 'documents'
-                              : showFormsSubareaMenu &&
-                                  prevIndex === formsBreadcrumbIndex
-                                ? 'forms'
-                                : null;
+                : route.value.startsWith('company-settings-page-')
+                  ? 'company-settings'
+                  : route.value.startsWith('esocial-event-')
+                    ? 'esocial-event'
+                    : route.value.startsWith('esocial-page-')
+                      ? 'esocial'
+                      : route.value.startsWith('absenteeism-page-')
+                        ? 'absenteeism'
+                        : route.value.startsWith('gse-page-')
+                          ? 'gse'
+                          : route.value === 'chemical-products-view'
+                            ? 'chemical-products'
+                            : route.value === 'risk-linkage-view'
+                              ? 'risk-linkage'
+                              : route.value.startsWith('risk-view-')
+                                ? 'risk-view'
+                                : route.value === 'risk-family'
+                                  ? 'risk-family'
+                                  : route.value.startsWith('risk-page-')
+                                    ? 'risk'
+                                    : showDocumentsSubareaMenu &&
+                                        prevIndex === documentsBreadcrumbIndex
+                                      ? 'documents'
+                                      : showFormsSubareaMenu &&
+                                          prevIndex === formsBreadcrumbIndex
+                                        ? 'forms'
+                                        : null;
           const separator =
             index > 0 ? (
               showCompanyAreaMenu && prevIndex === companyBreadcrumbIndex ? (

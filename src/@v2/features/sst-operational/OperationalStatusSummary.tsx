@@ -1,13 +1,15 @@
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
+import { esocialDialogSx } from './esocial-presentation.styles';
 import { sstRefetchInterval, hasSstQueryError } from './sst-query-state';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from 'react-query';
 import {
   Alert,
   Box,
-  Button,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Stack,
@@ -90,16 +92,20 @@ export function OperationalStatusSummary({ companyId }: { companyId: string }) {
         p: '16px',
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: 1,
+        borderRadius: '24px',
       }}
     >
       <Stack spacing={8} useFlexGap>
-        <Typography color="text.primary" variant="subtitle1">Conferência dos envios</Typography>
+        <Typography color="text.primary" variant="subtitle1">
+          Conferência dos envios
+        </Typography>
         {hasSstQueryError(status) && (
           <Alert severity="warning">
             Não foi possível atualizar este resumo. Os resultados individuais
             continuam disponíveis abaixo.{' '}
-            <Button onClick={() => status.refetch()}>Atualizar resumo</Button>
+            <SActionButton onClick={() => status.refetch()}>
+              Atualizar resumo
+            </SActionButton>
           </Alert>
         )}
         {status.data && (
@@ -153,17 +159,18 @@ export function OperationalStatusSummary({ companyId }: { companyId: string }) {
         )}
         {message && <Alert severity="info">{message}</Alert>}
         {access.canReconcileOperations && (
-          <Button
-            variant="outlined"
+          <SActionButton
+            sx={{ alignSelf: 'flex-end' }}
             onClick={() => {
               setOpen(true);
               setError('');
             }}
           >
             Atualizar pendências
-          </Button>
+          </SActionButton>
         )}
         <Dialog
+          PaperProps={{ sx: esocialDialogSx }}
           open={open}
           onClose={() => !busy && setOpen(false)}
           fullWidth
@@ -181,6 +188,7 @@ export function OperationalStatusSummary({ companyId }: { companyId: string }) {
                 incertos.
               </Alert>
               <TextField
+                size="small"
                 label="Motivo da conferência"
                 fullWidth
                 multiline
@@ -192,21 +200,30 @@ export function OperationalStatusSummary({ companyId }: { companyId: string }) {
               {error && <Alert severity="error">{error}</Alert>}
             </Stack>
           </DialogContent>
-          <DialogActions
-            disableSpacing
-            sx={{ p: '24px', gap: '16px', flexWrap: 'wrap' }}
-          >
-            <Button disabled={busy} onClick={() => setOpen(false)}>
+          <SModalButtons sx={{ p: '24px', gap: '16px', flexWrap: 'wrap' }}>
+            <SActionButton
+              appearance={modalActionAppearance({
+                text: 'Voltar',
+                primary: false,
+                arrowBack: true,
+              })}
+              disabled={busy}
+              onClick={() => setOpen(false)}
+            >
               Voltar
-            </Button>
-            <Button
-              variant="contained"
+            </SActionButton>
+            <SActionButton
+              appearance={modalActionAppearance({
+                text: 'Solicitar conferência',
+                primary: true,
+                arrowBack: false,
+              })}
               disabled={busy || !reason.trim()}
               onClick={() => void reconcile()}
             >
               Solicitar conferência
-            </Button>
-          </DialogActions>
+            </SActionButton>
+          </SModalButtons>
         </Dialog>
       </Stack>
     </Box>

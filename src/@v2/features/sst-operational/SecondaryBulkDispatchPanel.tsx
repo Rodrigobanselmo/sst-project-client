@@ -1,3 +1,7 @@
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
+import { esocialDialogSx } from './esocial-presentation.styles';
 import { sstRefetchInterval, hasSstQueryError } from './sst-query-state';
 import { useId, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from 'react-query';
@@ -7,7 +11,6 @@ import {
   Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -204,13 +207,15 @@ function BatchDraft({
       sx={{
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: '8px',
+        borderRadius: '24px',
         p: '20px',
         my: '16px',
       }}
     >
       <Stack spacing={8} useFlexGap>
-        <Typography color="text.primary" variant="h6">Envio em massa · {type}</Typography>
+        <Typography color="text.primary" variant="h6">
+          Envio em massa · {type}
+        </Typography>
         <Typography color="text.primary">
           {exclusions
             ? 'Envia somente as exclusões que você já preparou e conferiu pelo recibo. Nunca seleciona todos os eventos aceitos para excluir.'
@@ -225,12 +230,14 @@ function BatchDraft({
         {hasSstQueryError(history) && (
           <Alert severity="error">
             Não foi possível carregar as execuções.{' '}
-            <Button onClick={() => history.refetch()}>Tentar novamente</Button>
+            <SActionButton onClick={() => history.refetch()}>
+              Tentar novamente
+            </SActionButton>
           </Alert>
         )}
         {access.canSendDeclaration && (
-          <Button
-            variant="contained"
+          <SActionButton
+            appearance="brand-heavy"
             disabled={
               busy || !enabled || (!exclusions && !employerRegistration)
             }
@@ -239,7 +246,7 @@ function BatchDraft({
             {exclusions
               ? 'Enviar exclusões já preparadas'
               : `Enviar pendências ${type} em massa`}
-          </Button>
+          </SActionButton>
         )}
         {!enabled && (
           <Alert severity="info">
@@ -248,6 +255,7 @@ function BatchDraft({
         )}
         {!!historyRows.length && (
           <TextField
+            size="small"
             select
             id={`secondary-bulk-${uid}`}
             label="Execução desta família"
@@ -270,19 +278,19 @@ function BatchDraft({
           </TextField>
         )}
         {history.hasNextPage && (
-          <Button
+          <SActionButton
             disabled={history.isFetchingNextPage}
             onClick={() => history.fetchNextPage()}
           >
             Carregar execuções anteriores
-          </Button>
+          </SActionButton>
         )}
         {hasSstQueryError(detail) && (
           <Alert severity="error">
             Falha ao consultar esta execução.{' '}
-            <Button onClick={() => detail.refetch()}>
+            <SActionButton onClick={() => detail.refetch()}>
               Consultar novamente
-            </Button>
+            </SActionButton>
           </Alert>
         )}
         {run && (
@@ -290,7 +298,11 @@ function BatchDraft({
             <Typography color="text.primary" variant="subtitle1">
               {bulkDispatchStateLabel(run.state)}
             </Typography>
-            <Typography color="text.primary" variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+            <Typography
+              color="text.primary"
+              variant="body2"
+              sx={{ overflowWrap: 'anywhere' }}
+            >
               Execução {run.id}
             </Typography>
             <LinearProgress
@@ -317,14 +329,14 @@ function BatchDraft({
               resultado incerto não conta como concluído.
             </Typography>
             <Stack direction="row" gap="12px" flexWrap="wrap">
-              <Button onClick={() => refresh()}>
+              <SActionButton onClick={() => refresh()}>
                 Atualizar acompanhamento
-              </Button>
+              </SActionButton>
               {access.canSendInEnvironment(run.environment) &&
                 run.canResume && (
-                  <Button onClick={() => confirm('resume')}>
+                  <SActionButton onClick={() => confirm('resume')}>
                     Retomar preparações impedidas
-                  </Button>
+                  </SActionButton>
                 )}
               {access.canSendInEnvironment(run.environment) &&
                 run.canCancel && (
@@ -334,6 +346,7 @@ function BatchDraft({
                 )}
             </Stack>
             <TextField
+              size="small"
               select
               id={`secondary-filter-${uid}`}
               label="Situação dos cadastros"
@@ -356,9 +369,9 @@ function BatchDraft({
             {hasSstQueryError(results) && (
               <Alert severity="error">
                 Falha ao consultar os itens.{' '}
-                <Button onClick={() => results.refetch()}>
+                <SActionButton onClick={() => results.refetch()}>
                   Tentar novamente
-                </Button>
+                </SActionButton>
               </Alert>
             )}
             <Stack spacing={8}>
@@ -398,7 +411,9 @@ function BatchDraft({
                       </Typography>
                     )}
                     {item.message && (
-                      <Typography color="text.primary" variant="body2">{item.message}</Typography>
+                      <Typography color="text.primary" variant="body2">
+                        {item.message}
+                      </Typography>
                     )}
                     {item.event?.delivery?.receipt && (
                       <Typography color="text.primary" variant="body2">
@@ -406,20 +421,20 @@ function BatchDraft({
                       </Typography>
                     )}
                     {item.eventId && (
-                      <Button onClick={() => onOpenEvent(item.eventId!)}>
+                      <SActionButton onClick={() => onOpenEvent(item.eventId!)}>
                         Abrir declaração deste cadastro
-                      </Button>
+                      </SActionButton>
                     )}
                   </Box>
                 ))}
             </Stack>
             {results.hasNextPage && (
-              <Button
+              <SActionButton
                 disabled={results.isFetchingNextPage}
                 onClick={() => results.fetchNextPage()}
               >
                 Carregar mais cadastros
-              </Button>
+              </SActionButton>
             )}
           </>
         )}
@@ -429,6 +444,7 @@ function BatchDraft({
         />
       </Stack>
       <Dialog
+        PaperProps={{ sx: esocialDialogSx }}
         open={!!ask}
         onClose={() => {
           if (!busy) setAsk('');
@@ -476,18 +492,30 @@ function BatchDraft({
             {error && <Alert severity="error">{error}</Alert>}
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ p: '16px', gap: '12px', flexWrap: 'wrap' }}>
-          <Button disabled={busy} onClick={() => setAsk('')}>
+        <SModalButtons sx={{ p: '16px', gap: '12px', flexWrap: 'wrap' }}>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Voltar',
+              primary: false,
+              arrowBack: true,
+            })}
+            disabled={busy}
+            onClick={() => setAsk('')}
+          >
             Voltar
-          </Button>
-          <Button
-            variant="contained"
+          </SActionButton>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: '',
+              primary: true,
+              arrowBack: false,
+            })}
             disabled={!checked || busy}
             onClick={() => execute()}
           >
             {busy ? 'Aguarde…' : 'Confirmar execução'}
-          </Button>
-        </DialogActions>
+          </SActionButton>
+        </SModalButtons>
       </Dialog>
     </Box>
   );

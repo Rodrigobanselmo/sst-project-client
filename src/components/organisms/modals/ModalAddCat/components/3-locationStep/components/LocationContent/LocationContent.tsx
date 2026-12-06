@@ -1,3 +1,4 @@
+import { CatLimitedInput } from '../../../CatLimitedInput/CatLimitedInput';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
@@ -164,7 +165,7 @@ export const LocationContent = (props: IUseLocationData) => {
               />
             </Box>
             <Box flex={1}>
-              <InputForm
+              <CatLimitedInput
                 defaultValue={catData.dscLograd || ''}
                 label="Logradouro"
                 labelPosition="center"
@@ -175,7 +176,7 @@ export const LocationContent = (props: IUseLocationData) => {
               />
             </Box>
           </SFlex>
-          <InputForm
+          <CatLimitedInput
             defaultValue={catData?.bairro || ''}
             label="Bairro"
             setValue={setValue}
@@ -230,7 +231,7 @@ export const LocationContent = (props: IUseLocationData) => {
             />
           </SFlex>
           <SFlex sx={{ display: 'grid', gridTemplateColumns: ' 1fr 150px' }}>
-            <InputForm
+            <CatLimitedInput
               defaultValue={catData?.complemento || ''}
               label="Complemento"
               labelPosition="center"
@@ -239,7 +240,7 @@ export const LocationContent = (props: IUseLocationData) => {
               name="complemento"
               size="small"
             />
-            <InputForm
+            <CatLimitedInput
               defaultValue={catData?.nrLograd || ''}
               label="Número"
               setValue={setValue}
@@ -275,7 +276,7 @@ export const LocationContent = (props: IUseLocationData) => {
             />
           </Box>
           <Box flex={1}>
-            <InputForm
+            <CatLimitedInput
               defaultValue={catData?.codPostal}
               label="Código de Endereçamento Postal*"
               setValue={setValue}
@@ -289,9 +290,15 @@ export const LocationContent = (props: IUseLocationData) => {
       )}
 
       <Box>
-        <InputForm
+        <CatLimitedInput
           defaultValue={catData?.dscLocal}
           label="Descrição do local (opcional)"
+          FormHelperTextProps={{
+            sx: {
+              color: 'text.secondary',
+              '&.Mui-error': { color: 'error.main' },
+            },
+          }}
           setValue={setValue}
           helperText={
             'Especificação do local do acidente (pátio, rampa de acesso, posto de trabalho...)'

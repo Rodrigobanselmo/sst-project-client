@@ -1,3 +1,4 @@
+import { withCatMedicalFlags } from './cat-medical-flags';
 import { useMutation } from 'react-query';
 
 import { useSnackbar } from 'notistack';
@@ -66,7 +67,7 @@ export async function upsertRiskDocs(data: ICreateCat, companyId?: string) {
   const response = await api.post<ICat>(
     ApiRoutesEnum.CATS.replace(':companyId', companyId),
     {
-      ...data,
+      ...withCatMedicalFlags(data),
       companyId,
     },
   );

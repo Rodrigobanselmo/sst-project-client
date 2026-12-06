@@ -1,3 +1,5 @@
+import { api } from 'core/services/apiClient';
+import { useSnackbar } from 'notistack';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import deepEqual from 'deep-equal';
 import { useEffect, useRef, useState } from 'react';
@@ -87,6 +89,12 @@ export const useEditCompany = () => {
   const { registerModal, getModalData } = useRegisterModal();
   const { onCloseModal } = useModal();
   const initialDataRef = useRef(initialCompanyState);
+  const deadlineContextDraftRef = useRef<{
+    companyId: string;
+    revision: number;
+    context: any;
+  } | null>(null);
+  const { enqueueSnackbar } = useSnackbar();
 
   const { userCompanyId } = useGetCompanyId();
   const { push } = useRouter();
@@ -138,11 +146,17 @@ export const useEditCompany = () => {
   }, [getModalData, setCompanyData, userCompany]);
 
   const onClose = (data?: any) => {
+    deadlineContextDraftRef.current = null;
     onCloseModal(ModalEnum.COMPANY_EDIT, data);
     setCompanyData(initialCompanyState);
   };
 
   const onCloseUnsaved = (action?: () => void) => {
+    if (
+      deadlineContextDraftRef.current &&
+      preventUnwantedChanges({ pending: true }, { pending: false }, onClose)
+    )
+      return;
     if (preventUnwantedChanges(companyData, initialDataRef.current, onClose))
       return;
     onClose();
@@ -163,6 +177,24 @@ export const useEditCompany = () => {
     nextStep: () => void,
     { save, onlyChanges }: { save?: boolean; onlyChanges?: boolean } = {},
   ) => {
+    const pendingContext = deadlineContextDraftRef.current;
+    if (pendingContext) {
+      try {
+        if (pendingContext.companyId !== companyData.id)
+          throw new Error('Empresa divergente');
+        await api.put(`/company/${companyData.id}/esocial-deadline-context`, {
+          revision: pendingContext.revision,
+          context: pendingContext.context,
+        });
+        deadlineContextDraftRef.current = null;
+      } catch {
+        enqueueSnackbar(
+          'Não foi possível salvar o contexto eSocial. Volte à aba SST e confira os dados antes de continuar.',
+          { variant: 'error' },
+        );
+        return;
+      }
+    }
     // `frpsPrivacy` só muda via PATCH /frps-privacy; nunca no update genérico.
     const safeSubmitData = stripFrpsPrivacyFromCompanyPayload(submitData);
 
@@ -231,6 +263,7 @@ export const useEditCompany = () => {
 
   return {
     initialNavigation,
+    deadlineContextDraftRef,
     registerModal,
     getInitialCompanyData: () => initialDataRef.current,
     onCloseUnsaved,

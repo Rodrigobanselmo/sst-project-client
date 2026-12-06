@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC } from 'react';
 
 import { BoxProps, Divider } from '@mui/material';
@@ -86,8 +87,16 @@ export const CatsTable: FC<
       <>
         {!hideTitle && <STableTitle>CAT</STableTitle>}
         <STableSearch
-          onAddClick={onAddCat}
-          identitySquareActions
+          toolbarAfterAdd={
+            <SActionButton
+              appearance="brand-heavy"
+              startIcon={<SAddIcon />}
+              onClick={onAddCat}
+            >
+              Adicionar
+            </SActionButton>
+          }
+          toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
           onChange={(e) => handleSearchChange(e.target.value)}
         />
       </>

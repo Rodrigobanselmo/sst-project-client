@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { sstRefetchInterval, hasSstQueryError } from './sst-query-state';
 import { esocialEnvironment } from './environment-model';
 import { useId, useRef, useState } from 'react';
@@ -5,7 +6,6 @@ import { useInfiniteQuery, useQuery, useQueryClient } from 'react-query';
 import {
   Alert,
   Box,
-  Button,
   Chip,
   LinearProgress,
   MenuItem,
@@ -213,7 +213,7 @@ export function BulkDispatchPanel({
         p: '16px',
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: 1,
+        borderRadius: '24px',
       }}
     >
       <Stack spacing={8} useFlexGap>
@@ -239,6 +239,7 @@ export function BulkDispatchPanel({
             >
               {access.canChooseEnvironment && (
                 <TextField
+                  size="small"
                   {...selectProps('environment')}
                   select
                   fullWidth
@@ -254,6 +255,7 @@ export function BulkDispatchPanel({
                 </TextField>
               )}
               <TextField
+                size="small"
                 {...selectProps('registration')}
                 select
                 fullWidth
@@ -285,9 +287,9 @@ export function BulkDispatchPanel({
             {hasSstQueryError(overview) && (
               <Alert severity="error">
                 Não foi possível conferir a configuração de envio.{' '}
-                <Button onClick={() => overview.refetch()}>
+                <SActionButton onClick={() => overview.refetch()}>
                   Consultar configuração novamente
-                </Button>
+                </SActionButton>
               </Alert>
             )}
             {overview.data && !enabled && (
@@ -296,8 +298,8 @@ export function BulkDispatchPanel({
                 continuar consultando as execuções existentes.
               </Alert>
             )}
-            <Button
-              variant="contained"
+            <SActionButton
+              appearance="brand-heavy"
               disabled={
                 busy ||
                 !overview.data ||
@@ -312,22 +314,25 @@ export function BulkDispatchPanel({
                 : environment === 1
                   ? 'Confirmar envio S-2240 de todos os empregados em produção'
                   : 'Confirmar envio S-2240 de todos os empregados para testes'}
-            </Button>
+            </SActionButton>
           </>
         )}
         {error && <Alert severity="error">{error}</Alert>}
         {notice && <Alert severity="success">{notice}</Alert>}
-        {history.isLoading && <Typography color="text.primary">Consultando execuções…</Typography>}
+        {history.isLoading && (
+          <Typography color="text.primary">Consultando execuções…</Typography>
+        )}
         {hasSstQueryError(history) && (
           <Alert severity="warning">
             Não foi possível atualizar o histórico das execuções.{' '}
-            <Button onClick={() => history.refetch()}>
+            <SActionButton onClick={() => history.refetch()}>
               Consultar execuções novamente
-            </Button>
+            </SActionButton>
           </Alert>
         )}
         {!!runs.length && (
           <TextField
+            size="small"
             {...selectProps('run')}
             select
             fullWidth
@@ -353,12 +358,12 @@ export function BulkDispatchPanel({
           </TextField>
         )}
         {history.hasNextPage && (
-          <Button
+          <SActionButton
             disabled={history.isFetching}
             onClick={() => history.fetchNextPage()}
           >
             Carregar execuções anteriores
-          </Button>
+          </SActionButton>
         )}
         {run && (
           <Box role="region" aria-label="Andamento da execução S-2240">
@@ -426,9 +431,9 @@ export function BulkDispatchPanel({
                 <Alert severity="warning">
                   Não foi possível atualizar este andamento. Os dados anteriores
                   foram mantidos.{' '}
-                  <Button onClick={() => detail.refetch()}>
+                  <SActionButton onClick={() => detail.refetch()}>
                     Atualizar andamento
-                  </Button>
+                  </SActionButton>
                 </Alert>
               )}
               <Stack
@@ -436,23 +441,27 @@ export function BulkDispatchPanel({
                 spacing={8}
                 useFlexGap
               >
-                <Button disabled={busy} onClick={() => void refresh()}>
+                <SActionButton disabled={busy} onClick={() => void refresh()}>
                   Atualizar execução
-                </Button>
+                </SActionButton>
                 {access.canSendInEnvironment(run.environment) &&
                   run.canResume && (
-                    <Button disabled={busy} onClick={() => void act('resume')}>
+                    <SActionButton
+                      disabled={busy}
+                      onClick={() => void act('resume')}
+                    >
                       Retomar itens disponíveis
-                    </Button>
+                    </SActionButton>
                   )}
                 {access.canSendInEnvironment(run.environment) &&
                   run.canCancel && (
-                    <Button
+                    <SActionButton
+                      appearance="brand-light"
                       disabled={busy}
                       onClick={() => setCancelAsked(true)}
                     >
                       Cancelar somente pendências
-                    </Button>
+                    </SActionButton>
                   )}
               </Stack>
               {cancelAsked && (
@@ -465,22 +474,23 @@ export function BulkDispatchPanel({
                     spacing={8}
                     sx={{ mt: '16px' }}
                   >
-                    <Button
+                    <SActionButton
                       disabled={busy}
                       onClick={() => void act('cancel-pending')}
                     >
                       Confirmar cancelamento das pendências
-                    </Button>
-                    <Button
+                    </SActionButton>
+                    <SActionButton
                       disabled={busy}
                       onClick={() => setCancelAsked(false)}
                     >
                       Continuar acompanhando
-                    </Button>
+                    </SActionButton>
                   </Stack>
                 </Alert>
               )}
               <TextField
+                size="small"
                 {...selectProps('filter')}
                 select
                 fullWidth
@@ -505,16 +515,18 @@ export function BulkDispatchPanel({
               {hasSstQueryError(results) && (
                 <Alert severity="warning">
                   Não foi possível atualizar esta página de resultados.{' '}
-                  <Button onClick={() => results.refetch()}>
+                  <SActionButton onClick={() => results.refetch()}>
                     Consultar resultados novamente
-                  </Button>
+                  </SActionButton>
                 </Alert>
               )}
-              {!results.isLoading && !hasSstQueryError(results) && !items.length && (
-                <Typography color="text.primary">
-                  Nenhum empregado nesta situação na consulta carregada.
-                </Typography>
-              )}
+              {!results.isLoading &&
+                !hasSstQueryError(results) &&
+                !items.length && (
+                  <Typography color="text.primary">
+                    Nenhum empregado nesta situação na consulta carregada.
+                  </Typography>
+                )}
               <Stack
                 spacing={8}
                 role="list"
@@ -528,7 +540,7 @@ export function BulkDispatchPanel({
                       p: '16px',
                       border: '1px solid',
                       borderColor: 'divider',
-                      borderRadius: 1,
+                      borderRadius: '24px',
                       overflowWrap: 'anywhere',
                     }}
                   >
@@ -558,15 +570,15 @@ export function BulkDispatchPanel({
                         </Typography>
                       )}
                       {item.initialRunId && onOpenDeclaration && (
-                        <Button
+                        <SActionButton
                           onClick={() => onOpenDeclaration(item.initialRunId!)}
                           sx={{ alignSelf: 'flex-start' }}
                         >
                           Ver declaração e retorno
-                        </Button>
+                        </SActionButton>
                       )}
                       {access.canReadStructure('Hierarchy') && (
-                        <Button
+                        <SActionButton
                           onClick={() =>
                             onStackOpenModal(ModalEnum.EMPLOYEES_ADD, {
                               id: item.employeeId,
@@ -576,7 +588,7 @@ export function BulkDispatchPanel({
                           sx={{ alignSelf: 'flex-start' }}
                         >
                           Consultar cadastro do empregado
-                        </Button>
+                        </SActionButton>
                       )}
                     </Stack>
                   </Box>
@@ -593,13 +605,13 @@ export function BulkDispatchPanel({
                   {items.length === 1 ? 'empregado' : 'empregados'} nesta
                   página.
                 </Typography>
-                <Button
+                <SActionButton
                   disabled={results.isFetching || cursors.length === 1}
                   onClick={() => setCursors((current) => current.slice(0, -1))}
                 >
                   Página anterior de empregados
-                </Button>
-                <Button
+                </SActionButton>
+                <SActionButton
                   disabled={results.isFetching || !results.data?.nextCursor}
                   onClick={() => {
                     const next = results.data?.nextCursor;
@@ -607,7 +619,7 @@ export function BulkDispatchPanel({
                   }}
                 >
                   Próxima página de empregados
-                </Button>
+                </SActionButton>
               </Stack>
             </Stack>
           </Box>

@@ -1,4 +1,5 @@
-import React, { FC, useState } from 'react';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import React, { FC, useLayoutEffect, useRef, useState } from 'react';
 
 import { Box, Icon } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
@@ -6,15 +7,14 @@ import { STagButton } from 'components/atoms/STagButton';
 import SText from 'components/atoms/SText';
 import { AutocompleteForm } from 'components/molecules/form/autocomplete';
 import { initialBlankState } from 'components/organisms/modals/ModalBlank/ModalBlank';
-import { StatusEnum } from 'project/enum/status.enum';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { SAlertIcon } from 'assets/icons/SAlertIcon';
-import { SWaitingIcon } from 'assets/icons/SWaitingIcon';
 
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useModal } from 'core/hooks/useModal';
-import { useQueryCids } from 'core/services/hooks/queries/useQueryCids/useQueryCids';
+import { useInfiniteCids } from 'core/services/hooks/queries/useQueryCids/useInfiniteCids';
+import { cidWheelDestination } from 'core/services/hooks/queries/useQueryCids/cid-pagination';
 
 import { AddButton } from '../components/AddButton';
 import { ICidSelectProps } from './types';
@@ -31,7 +31,26 @@ export const CidInputSelect: FC<{ children?: any } & ICidSelectProps> = ({
     setSearch(value);
   }, 300);
 
-  const { data: cids, isLoading: loadCids } = useQueryCids(1, { search }, 20);
+  const {
+    cids,
+    count,
+    isLoading: loadCids,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    isError,
+    refetch,
+  } = useInfiniteCids(search);
+  const listRef = useRef<HTMLUListElement | null>(null);
+  const scrollTop = useRef(0);
+  const previousSearch = useRef(search);
+  useLayoutEffect(() => {
+    if (previousSearch.current !== search) {
+      scrollTop.current = 0;
+      previousSearch.current = search;
+    }
+    if (listRef.current) listRef.current.scrollTop = scrollTop.current;
+  }, [search, cids.length]);
 
   const onAddCid = () => {
     // onStackOpenModal(ModalEnum.CIDS_ADD, {} as typeof initialCidState);
@@ -48,43 +67,105 @@ export const CidInputSelect: FC<{ children?: any } & ICidSelectProps> = ({
   };
 
   return (
-    <AutocompleteForm
-      getOptionLabel={(option) =>
-        (typeof option != 'string' && option.description) || ''
-      }
-      options={cids}
-      loading={loadCids}
-      onInputChange={(e, v) => handleSearchChange(v)}
-      filterOptions={(e) => e}
-      inputProps={{
-        onBlur: () => setSearch(''),
-        ...inputProps,
-      }}
-      onChange={(value) => {
-        onChange?.(value);
-        setTimeout(() => setSearch(''), 400);
-      }}
-      {...props}
-      noOptionsText={
-        <SFlex gap={8}>
-          <STagButton
-            text="Adicionar"
-            active
-            bg="success.main"
-            onClick={onAddCid}
-          />
-          Nenhuma opção
-        </SFlex>
-      }
-      renderOption={(props, option) => (
-        <Box component="li" {...props}>
-          {((cids[0] && option.cid == cids[0].cid) || !cids[0]) && (
-            <AddButton onAdd={onAddCid} />
-          )}
-          {`${option.cid} - ${option.description}` || ''}
-        </Box>
-      )}
-    />
+    <Box>
+      <AutocompleteForm
+        getOptionLabel={(option) =>
+          (typeof option != 'string' && option.description) || ''
+        }
+        options={cids}
+        loading={loadCids}
+        onInputChange={(_event, value, reason) => {
+          if (reason === 'input' || reason === 'clear')
+            handleSearchChange(value);
+        }}
+        filterOptions={(e) => e}
+        inputProps={{
+          ...inputProps,
+        }}
+        onChange={(value) => {
+          onChange?.(value);
+          handleSearchChange.cancel();
+        }}
+        {...props}
+        disableListWrap={Boolean(hasNextPage)}
+        ListboxProps={{
+          ref: listRef,
+          sx: {
+            maxHeight: '320px',
+            overflowY: 'auto',
+            overscrollBehavior: 'contain',
+          },
+          onScroll: (event) => {
+            const list = event.currentTarget;
+            scrollTop.current = list.scrollTop;
+            if (
+              list.scrollTop + list.clientHeight >= list.scrollHeight - 80 &&
+              hasNextPage &&
+              !isFetchingNextPage
+            ) {
+              void fetchNextPage({ cancelRefetch: false });
+            }
+          },
+          onWheel: (event) => {
+            const list = event.currentTarget;
+            const destination = cidWheelDestination(
+              event.deltaY,
+              list.scrollTop,
+              list.scrollHeight,
+              list.clientHeight,
+              !hasNextPage && !loadCids && !isError,
+            );
+            if (destination !== undefined) {
+              list.scrollTop = destination;
+              scrollTop.current = destination;
+            }
+          },
+        }}
+        noOptionsText={
+          <SFlex gap={8}>
+            <STagButton
+              text="Adicionar"
+              active
+              bg="success.main"
+              onClick={onAddCid}
+            />
+            Nenhuma opção
+          </SFlex>
+        }
+        renderOption={(props, option) => (
+          <Box component="li" {...props}>
+            {((cids[0] && option.cid == cids[0].cid) || !cids[0]) && (
+              <AddButton onAdd={onAddCid} />
+            )}
+            {`${option.cid} - ${option.description}` || ''}
+          </Box>
+        )}
+      />
+      <Box
+        role="status"
+        aria-live="polite"
+        sx={{ color: 'text.secondary', fontSize: 12, mt: 2 }}
+      >
+        {isError
+          ? 'Não foi possível carregar os CIDs.'
+          : loadCids
+            ? 'Carregando CIDs…'
+            : `${cids.length.toLocaleString('pt-BR')}${count != null ? ` de ${count.toLocaleString('pt-BR')}` : ''} CIDs carregados${search ? ' nesta busca' : ''}.`}
+        {!isError &&
+          (isFetchingNextPage
+            ? ' Carregando mais…'
+            : hasNextPage
+              ? ' Role a lista para ver mais.'
+              : cids.length > 0
+                ? ' Lista circular: ao passar do fim, volta ao início.'
+                : '')}
+        {isError && (
+          <SActionButton onClick={() => void refetch()} sx={{ ml: 2 }}>
+            Tentar novamente
+          </SActionButton>
+        )}
+      </Box>
+    </Box>
   );
 };
 

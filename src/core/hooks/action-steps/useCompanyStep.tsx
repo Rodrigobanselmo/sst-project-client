@@ -1,3 +1,4 @@
+import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
 import ForumOutlined from '@mui/icons-material/ForumOutlined';
 import { getCommunicationChannelsPath } from 'core/constants/company-primary-navigation.constants';
 import { useQuery } from '@tanstack/react-query';
@@ -855,6 +856,15 @@ export const useCompanyStep = ({
           isDocuments: true,
         },
       },
+      [CompanyActionEnum.ALERTS]: {
+        type: CompanyActionEnum.ALERTS,
+        icon: NotificationsOutlined,
+        onClick: () =>
+          push(RoutesEnum.ALERTS.replace(':companyId', company.id)),
+        text: 'Alertas',
+        tooltipText: 'Configuração dos alertas da empresa',
+        permissions: [PermissionEnum.ALERT],
+      },
       [CompanyActionEnum.APPLY_SERVICE_COMPANY]: {
         type: CompanyActionEnum.APPLY_SERVICE_COMPANY,
         icon: SManagerSystemIcon,
@@ -989,6 +999,7 @@ export const useCompanyStep = ({
 
     return actions;
   }, [
+    push,
     homeMetrics,
     isGroupConsolidated,
     company?.lastDocumentVersion,
@@ -1324,6 +1335,7 @@ export const useCompanyStep = ({
       actionsMapStepMemo[CompanyActionEnum.CLINICS],
       actionsMapStepMemo[CompanyActionEnum.USERS],
       actionsMapStepMemo[CompanyActionEnum.APPLY_SERVICE_COMPANY],
+      actionsMapStepMemo[CompanyActionEnum.ALERTS],
     ].filter((action) => onFilterBase(action));
   }, [onFilterBase, actionsMapStepMemo]);
 

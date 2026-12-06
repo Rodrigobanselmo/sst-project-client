@@ -1,4 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { CatLimitedInput } from '../../../CatLimitedInput/CatLimitedInput';
+import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
+
 import React from 'react';
 
 import { Box } from '@mui/material';
@@ -7,7 +10,6 @@ import SFlex from 'components/atoms/SFlex';
 import { AutocompleteForm } from 'components/molecules/form/autocomplete';
 import { DatePickerForm } from 'components/molecules/form/date-picker/DatePicker';
 import { DateTimeForm } from 'components/molecules/form/date-time/DateTimeForm';
-import { InputForm } from 'components/molecules/form/input';
 import { SelectForm } from 'components/molecules/form/select';
 import { CidInputSelect } from 'components/organisms/inputSelect/CidSelect/CidSelect';
 import { Esocial13BodySelect } from 'components/organisms/inputSelect/Esocial13BodySelect/Esocial13BodySelect';
@@ -186,6 +188,9 @@ export const TypeContent = (props: IUseAccidentData) => {
             }}
             unmountOnChangeDefault
             defaultValue={catData?.esocialSitGeradora}
+            value={catData.esocialSitGeradora || null}
+            onGetValue={(option) => option?.code ?? ''}
+            isOptionEqualToValue={(option, value) => option.code === value.code}
             name="esocialSitGeradora"
             label="Situação geradora*"
             control={control}
@@ -222,7 +227,13 @@ export const TypeContent = (props: IUseAccidentData) => {
             name="hrAcid"
             unmountOnChangeDefault
             control={control}
-            onChange={(e) => setCatData({ ...catData, hrAcid: e })}
+            onChange={(value) =>
+              setCatData((current) => ({ ...current, hrAcid: value }))
+            }
+            onInputChange={(event, value) => {
+              if (event)
+                setCatData((current) => ({ ...current, hrAcid: value }));
+            }}
             setValue={(v) => setValue('hrAcid', String(v))}
             defaultValue={catData.hrAcid || ''}
             label="Hora*"
@@ -236,7 +247,19 @@ export const TypeContent = (props: IUseAccidentData) => {
               name="hrsTrabAntesAcid"
               unmountOnChangeDefault
               control={control}
-              onChange={(e) => setCatData({ ...catData, hrsTrabAntesAcid: e })}
+              onChange={(value) =>
+                setCatData((current) => ({
+                  ...current,
+                  hrsTrabAntesAcid: value,
+                }))
+              }
+              onInputChange={(event, value) => {
+                if (event)
+                  setCatData((current) => ({
+                    ...current,
+                    hrsTrabAntesAcid: value,
+                  }));
+              }}
               setValue={(v) => setValue('hrsTrabAntesAcid', v)}
               defaultValue={catData.hrsTrabAntesAcid || ''}
               label="Após qts horas de trabalho:*"
@@ -291,6 +314,9 @@ export const TypeContent = (props: IUseAccidentData) => {
             }}
             unmountOnChangeDefault
             defaultValue={catData?.esocialAgntCausador}
+            value={catData.esocialAgntCausador || null}
+            onGetValue={(option) => option?.code ?? ''}
+            isOptionEqualToValue={(option, value) => option.code === value.code}
             name="esocialAgntCausador"
             label="Agente causador*"
             control={control}
@@ -301,6 +327,8 @@ export const TypeContent = (props: IUseAccidentData) => {
       <SFlex flexWrap="wrap" mb={0} gap={5} align="end">
         <Box>
           <SCheckBox
+            icon={<RadioButtonUnchecked />}
+            checkedIcon={<CheckCircleOutline />}
             label="Houve reg. policial?"
             checked={Boolean(catData.isIndComunPolicia)}
             onChange={(e) => {
@@ -313,6 +341,8 @@ export const TypeContent = (props: IUseAccidentData) => {
         </Box>
         <Box>
           <SCheckBox
+            icon={<RadioButtonUnchecked />}
+            checkedIcon={<CheckCircleOutline />}
             label="Houve afastamento?"
             checked={Boolean(catData.houveAfast)}
             onChange={(e) => {
@@ -342,6 +372,9 @@ export const TypeContent = (props: IUseAccidentData) => {
             }}
             unmountOnChangeDefault
             defaultValue={catData?.codParteAtingEsocial13}
+            value={catData.codParteAtingEsocial13 || null}
+            onGetValue={(option) => option?.code ?? ''}
+            isOptionEqualToValue={(option, value) => option.code === value.code}
             name="codParteAtingEsocial13"
             label="Parte do corpo*"
             control={control}
@@ -371,7 +404,7 @@ export const TypeContent = (props: IUseAccidentData) => {
         </Box>
       </SFlex>
 
-      <InputForm
+      <CatLimitedInput
         defaultValue={catData?.obsCAT}
         label="Observação CAT"
         setValue={setValue}

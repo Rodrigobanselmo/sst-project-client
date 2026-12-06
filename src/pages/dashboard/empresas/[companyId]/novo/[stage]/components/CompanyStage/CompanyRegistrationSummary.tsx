@@ -234,9 +234,7 @@ export function CompanyRegistrationSummary({ company }: { company: ICompany }) {
           component="h2"
           sx={{ fontSize: 17, fontWeight: 600, flex: 1, minWidth: 0 }}
         >
-          {title === 'Saúde e segurança do trabalho'
-            ? title
-            : editText(title, tab, section)}
+          {editText(title, tab, section)}
         </Typography>
       </Box>
       {title === 'Psicossociais e privacidade' && (

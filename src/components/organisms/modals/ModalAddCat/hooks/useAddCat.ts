@@ -194,6 +194,15 @@ export const useAddCat = () => {
     nextStep: () => void,
     { save }: { save?: boolean } = { save: false },
   ) => {
+    // As opções desmarcadas do formulário representam respostas explícitas "não".
+    // A indicação de óbito acompanha o tipo de CAT selecionado.
+    submitData = {
+      ...submitData,
+      isIndCatObito: isDeath,
+      isIndComunPolicia: catData.isIndComunPolicia ?? false,
+      houveAfast: catData.houveAfast ?? false,
+    };
+
     if (!isEdit && save) {
       await createMutation
         .mutateAsync(submitData)

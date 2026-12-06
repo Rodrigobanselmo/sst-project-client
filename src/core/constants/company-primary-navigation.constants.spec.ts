@@ -1,3 +1,8 @@
+import {
+  getEsocialPageNavItems,
+  getEsocialEventNavItems,
+  getEsocialPortfolioPath,
+} from './esocial-navigation.constants';
 /**
  * Executar:
  * npx tsx src/core/constants/company-primary-navigation.constants.spec.ts
@@ -43,7 +48,7 @@ assert.deepEqual(
 );
 
 const contextual = getCompanyWorkspaceContextualNavItems({ companyId });
-assert.equal(contextual.length, 11);
+assert.equal(contextual.length, 13);
 assert.deepEqual(
   contextual.map((i) => i.label),
   [
@@ -58,10 +63,12 @@ assert.deepEqual(
     'Absenteísmo',
     'Formulários',
     'Canais de comunicação',
+    'CAT',
+    'eSocial',
   ],
 );
 assert.equal(contextual.filter((i) => i.group === 'management').length, 7);
-assert.equal(contextual.filter((i) => i.group === 'operations').length, 4);
+assert.equal(contextual.filter((i) => i.group === 'operations').length, 6);
 assert.deepEqual(
   contextual.filter((i) => i.group === 'management').map((i) => i.id),
   [
@@ -76,9 +83,30 @@ assert.deepEqual(
 );
 assert.deepEqual(
   contextual.filter((i) => i.group === 'operations').map((i) => i.id),
-  ['action-plan', 'absenteeism', 'forms', 'communication-channels'],
+  [
+    'action-plan',
+    'absenteeism',
+    'forms',
+    'communication-channels',
+    'cat',
+    'esocial',
+  ],
 );
-assert.ok(!contextual.some((i) => i.label === 'CAT'));
+assert.ok(contextual.some((i) => i.label === 'CAT'));
+assert.equal(
+  resolveCompanyWorkspaceContextualActiveId({
+    pathname: '/dashboard/empresas/[companyId]/cat',
+    companyId,
+  }),
+  'cat',
+);
+assert.equal(
+  resolveCompanyWorkspaceContextualActiveId({
+    pathname: '/dashboard/empresas/[companyId]/alertas',
+    companyId,
+  }),
+  'company-data',
+);
 
 assert.equal(
   getCompanyWorkspaceContextualNavItems({ companyId: '' }).length,
@@ -181,7 +209,7 @@ assert.equal(
   'forms',
 );
 
-assert.equal(COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.length, 11);
+assert.equal(COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.length, 13);
 assert.equal(isCompanyPrimaryStage('empresa'), true);
 assert.ok(
   companyPrimaryStagePath(
@@ -194,4 +222,47 @@ assert.equal(
   'Cadastro e configurações da empresa',
 );
 
+const esocialPages = getEsocialPageNavItems(companyId);
+assert.deepEqual(
+  esocialPages.map((page) => page.label),
+  ['Acompanhamento da empresa', 'Empresas atendidas'],
+);
+assert.equal(esocialPages[0].href, `/dashboard/empresas/${companyId}/esocial`);
+assert.equal(
+  new URL(esocialPages[1].href, 'http://localhost').searchParams.get(
+    'companyId',
+  ),
+  companyId,
+);
+assert.equal(getEsocialPortfolioPath(), '/dashboard/esocial');
+for (const pathname of [
+  '/dashboard/esocial',
+  '/dashboard/empresas/[companyId]/esocial',
+  '/dashboard/empresas/[companyId]/esocial/certificados',
+]) {
+  assert.equal(
+    resolveCompanyWorkspaceContextualActiveId({ pathname, companyId }),
+    'esocial',
+  );
+}
+assert.equal(
+  withWs.find((item) => item.id === 'esocial')?.href,
+  `/dashboard/empresas/${companyId}/esocial`,
+);
 console.log('company-primary-navigation.constants.spec.ts OK');
+
+assert.equal(
+  getEsocialEventNavItems(companyId).find((page) => page.id === 'S-2210')?.href,
+  `/dashboard/empresas/${companyId}/esocial/eventos/S-2210`,
+);
+assert.equal(
+  new Set(esocialPages.map((page) => page.href)).size,
+  esocialPages.length,
+);
+
+assert.equal(getEsocialEventNavItems(companyId).length, 5);
+assert.ok(
+  getEsocialEventNavItems(companyId).every(
+    (item) => !esocialPages.some((page) => page.id === item.id),
+  ),
+);

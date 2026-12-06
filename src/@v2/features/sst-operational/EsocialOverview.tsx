@@ -1,20 +1,18 @@
+import { EsocialSetupTimeline } from './EsocialSetupTimeline';
+import { useRouter } from 'next/router';
+import { ESOCIAL_EVENT_PAGES } from 'core/constants/esocial-navigation.constants';
+import ChevronRight from '@mui/icons-material/ChevronRight';
+import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
+import { EsocialEventWorkspace } from './EsocialEventWorkspace';
+import { esocialContentSx } from './esocial-presentation.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { sstScopeAccessMessage } from './sst-query-state';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from 'react-query';
-import {
-  Alert,
-  Box,
-  Button,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Box, Stack, TextField, Typography } from '@mui/material';
 import { sstGet, sstPost, messageOf } from './api';
 import { useSstAccess } from './access';
-import { DeclarationPanel } from './DeclarationPanel';
-import { SecondaryDeclarationPanel } from './SecondaryDeclarationPanel';
 import { OperationalStatusSummary } from './OperationalStatusSummary';
-import { BulkDispatchPanel } from './BulkDispatchPanel';
 import { SstDateField, useSstDateValidity } from './SstDateField';
 import {
   policyDraftKey,
@@ -28,7 +26,17 @@ import {
 const dateLabel = (value: string | null) =>
   value ? value.slice(0, 10).split('-').reverse().join('/') : 'Não configurada';
 
-export function EsocialOverview({ companyId, initialEnvironment = 2 }: { companyId: string; initialEnvironment?: 1 | 2 }) {
+export function EsocialOverview({
+  companyId,
+  initialEnvironment = 2,
+}: {
+  companyId: string;
+  initialEnvironment?: 1 | 2;
+}) {
+  const router = useRouter();
+  const eventPage = ESOCIAL_EVENT_PAGES.find(
+    (item) => item.id === router.query.event,
+  );
   const [declarationRequest, setDeclarationRequest] = useState<{
     companyId: string;
     id: string;
@@ -141,44 +149,63 @@ export function EsocialOverview({ companyId, initialEnvironment = 2 }: { company
       setBusy(false);
     }
   };
-  const lastScopeDenial = useRef<{ companyId: string; message: string } | null>(null);
-  const currentScopeDenial = sstScopeAccessMessage(policy.error);
-  if (currentScopeDenial) lastScopeDenial.current = { companyId, message: currentScopeDenial };
-  else if (!policy.isFetching) lastScopeDenial.current = null;
-  const scopeAccessMessage = currentScopeDenial || (policy.isFetching && lastScopeDenial.current?.companyId === companyId ? lastScopeDenial.current.message : null);
-  if (scopeAccessMessage) return (
-    <Box sx={{ p: { xs: 8, md: 12 } }}>
-      <Stack spacing={8} useFlexGap>
-        <Typography color="text.primary" variant="h5">Acompanhamento eSocial</Typography>
-        <Alert severity="warning">{scopeAccessMessage}</Alert>
-        <Typography color="text.secondary">
-          Nenhuma configuração ou declaração foi alterada. Este bloqueio é de acesso à empresa, não de falta de preenchimento do fator de risco.
-        </Typography>
-        <Button sx={{ alignSelf: 'flex-start' }} disabled={policy.isFetching} onClick={() => policy.refetch()}>
-          {policy.isFetching ? 'Conferindo acesso…' : 'Conferir acesso novamente'}
-        </Button>
-      </Stack>
-    </Box>
+  const lastScopeDenial = useRef<{ companyId: string; message: string } | null>(
+    null,
   );
+  const currentScopeDenial = sstScopeAccessMessage(policy.error);
+  if (currentScopeDenial)
+    lastScopeDenial.current = { companyId, message: currentScopeDenial };
+  else if (!policy.isFetching) lastScopeDenial.current = null;
+  const scopeAccessMessage =
+    currentScopeDenial ||
+    (policy.isFetching && lastScopeDenial.current?.companyId === companyId
+      ? lastScopeDenial.current.message
+      : null);
+  if (scopeAccessMessage)
+    return (
+      <Box sx={{ p: { xs: 8, md: 12 } }}>
+        <Stack spacing={8} useFlexGap>
+          <Typography color="text.primary" variant="h5">
+            Acompanhamento eSocial
+          </Typography>
+          <Alert severity="warning">{scopeAccessMessage}</Alert>
+          <Typography color="text.secondary">
+            Nenhuma configuração ou declaração foi alterada. Este bloqueio é de
+            acesso à empresa, não de falta de preenchimento do fator de risco.
+          </Typography>
+          <SActionButton
+            sx={{ alignSelf: 'flex-start' }}
+            disabled={policy.isFetching}
+            onClick={() => policy.refetch()}
+          >
+            {policy.isFetching
+              ? 'Conferindo acesso…'
+              : 'Conferir acesso novamente'}
+          </SActionButton>
+        </Stack>
+      </Box>
+    );
   if (!access.canRead && access.canReadDeclaration)
     return (
-      <Box sx={{ p: { xs: 8, md: 12 }, color: 'text.primary', '& .MuiFormHelperText-root:not(.Mui-error)': { color: 'text.secondary' }, '& .MuiFormControlLabel-label': { color: 'text.primary' } }}>
+      <Box
+        sx={{
+          ...esocialContentSx,
+          p: { xs: 8, md: 12 },
+          color: 'text.primary',
+          '& .MuiFormHelperText-root:not(.Mui-error)': {
+            color: 'text.secondary',
+          },
+          '& .MuiFormControlLabel-label': { color: 'text.primary' },
+        }}
+      >
         <Stack spacing={12} useFlexGap>
           <OperationalStatusSummary companyId={companyId} />
-          <BulkDispatchPanel
-            key={`bulk:${companyId}`}
+          <EsocialEventWorkspace
             companyId={companyId}
             initialEnvironment={initialEnvironment}
+            request={activeDeclarationRequest}
             onOpenDeclaration={openDeclaration}
           />
-          <DeclarationPanel
-            key={`declaration:${companyId}`}
-            companyId={companyId}
-            initialEnvironment={initialEnvironment}
-            requestedRunId={activeDeclarationRequest?.id}
-            requestSequence={activeDeclarationRequest?.sequence}
-          />
-          <SecondaryDeclarationPanel companyId={companyId} initialEnvironment={initialEnvironment} />
         </Stack>
       </Box>
     );
@@ -189,175 +216,253 @@ export function EsocialOverview({ companyId, initialEnvironment = 2 }: { company
       </Alert>
     );
   return (
-    <Box sx={{ p: { xs: 8, md: 12 }, color: 'text.primary', '& .MuiFormHelperText-root:not(.Mui-error)': { color: 'text.secondary' }, '& .MuiFormControlLabel-label': { color: 'text.primary' } }}>
+    <Box
+      sx={{
+        ...esocialContentSx,
+        p: { xs: 8, md: 12 },
+        color: 'text.primary',
+        '& .MuiFormHelperText-root:not(.Mui-error)': {
+          color: 'text.secondary',
+        },
+        '& .MuiFormControlLabel-label': { color: 'text.primary' },
+      }}
+    >
       <Stack spacing={12} useFlexGap>
-        <Typography color="text.primary" variant="h5">Acompanhamento eSocial</Typography>
-        <Alert severity="info">
-          As condições são cadastradas e corrigidas na caracterização e nos
-          cadastros do empregado. Aqui você confere as declarações e acompanha o
-          processamento e os recibos do eSocial.
-        </Alert>
-        <Typography color="text.primary" variant="h6">Enviar condições a partir de</Typography>
-        <Typography color="text.primary">
-          {policy.data?.policy
-            ? `Data configurada: ${policy.data.policy.fromDate.slice(0, 10)} · revisão ${policy.data.policy.revision}`
-            : 'Informe a data inicial antes de preparar o primeiro envio.'}
+        <Typography color="text.primary" variant="h5">
+          {eventPage?.label || 'Acompanhamento eSocial'}
         </Typography>
-        <Typography color="text.primary">
-          O histórico anterior continua disponível. Se já foi enviado por outro
-          software, escolha de quando este sistema deve assumir os envios.
-          Alterar esta data reavalia as pendências; não cria comprovantes de
-          aceitação de outro emissor.
-        </Typography>
-        {access.canConfigure && (
-          <Stack spacing={8} useFlexGap>
-            <Stack
-              direction={{ xs: 'column', md: 'row' }}
-              spacing={8}
-              useFlexGap
-              sx={{ alignItems: { md: 'flex-start' } }}
+        {eventPage?.id === 'S-2240' && (
+          <Accordion
+            disableGutters
+            elevation={0}
+            sx={{ background: 'transparent', '&:before': { display: 'none' } }}
+          >
+            <AccordionSummary
+              expandIcon={<ChevronRight />}
+              sx={{
+                flexDirection: 'row-reverse',
+                gap: 4,
+                '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
+                  transform: 'rotate(90deg)',
+                },
+              }}
             >
-              <SstDateField
-                label="Data inicial de envio"
-                value={from}
-                disabled={busy}
-                onValidityChange={dateFieldValidity('from')}
-                onChange={(value) => {
-                  setFrom(value);
-                  clearAnalysis();
-                }}
-                sx={{ width: { xs: '100%', md: 220 }, flexShrink: 0 }}
-              />
-              <TextField
-                label="Motivo da configuração"
-                value={reason}
-                disabled={busy}
-                onChange={(e) => {
-                  setReason(e.target.value);
-                  clearAnalysis();
-                }}
-                sx={{ flex: 1, minWidth: 0, width: { xs: '100%', md: 'auto' } }}
-              />
-              <Button
-                disabled={
-                  busy ||
-                  !policy.data ||
-                  policy.isError ||
-                  inFlight ||
-                  !from ||
-                  !datesValid ||
-                  !reason.trim()
-                }
-                onClick={reviewRequired ? analyze : save}
-                sx={{
-                  minHeight: 40,
-                  whiteSpace: 'normal',
-                  alignSelf: { md: 'center' },
-                }}
-              >
-                {reviewRequired ? 'Consultar impacto' : 'Salvar data inicial'}
-              </Button>
-            </Stack>
-            {inFlight && (
-              <Alert severity="warning">
-                Conclua os envios pendentes antes de alterar a data inicial.
-                Tentativas bloqueadas podem ser retomadas ou canceladas no
-                painel abaixo; resultados incertos precisam ser reconciliados.
-                <Button
-                  disabled={busy || policy.isFetching}
-                  onClick={async () => {
-                    const result = await policy.refetch();
-                    if (result.data) setInFlightError(false);
-                  }}
-                  sx={{ display: 'block', mt: 4, whiteSpace: 'normal' }}
-                >
-                  Atualizar situação
-                </Button>
-              </Alert>
-            )}
-            {matchingPreview && preview && (
+              <Typography color="text.primary" fontWeight={600}>
+                1. Configuração do início das condições ambientais
+              </Typography>
+            </AccordionSummary>
+            <AccordionDetails>
               <Box
-                role="region"
-                aria-label="Impacto da alteração da data inicial"
+                component="section"
+                aria-label="Configuração inicial do eSocial"
                 sx={{
-                  p: 8,
                   border: '1px solid',
                   borderColor: 'divider',
-                  borderRadius: 1,
+                  borderRadius: '24px',
+                  p: { xs: 8, md: 12 },
                 }}
               >
                 <Stack spacing={8} useFlexGap>
                   <Typography color="text.primary" variant="h6">
-                    Confira a alteração da data inicial
+                    Enviar condições a partir de
                   </Typography>
                   <Typography color="text.primary">
-                    De {dateLabel(preview.data.previousFromDate)} para{' '}
-                    {dateLabel(preview.data.fromDate)}
+                    {policy.data?.policy
+                      ? `Data configurada: ${dateLabel(policy.data.policy.fromDate)} · revisão ${policy.data.policy.revision}`
+                      : 'Informe a data inicial antes de preparar o primeiro envio.'}
                   </Typography>
                   <Typography color="text.primary">
-                    {policyImpactMessage(preview.data.direction)}
+                    O histórico anterior continua disponível. Se já foi enviado
+                    por outro software, escolha de quando este sistema deve
+                    assumir os envios. Alterar esta data reavalia as pendências;
+                    não cria comprovantes de aceitação de outro emissor.
                   </Typography>
-                  <Alert severity="info">
-                    {preview.data.acceptedDeclarations}{' '}
-                    {preview.data.acceptedDeclarations === 1
-                      ? 'evento aceito'
-                      : 'eventos aceitos'}{' '}
-                    de {preview.data.acceptedEmployments}{' '}
-                    {preview.data.acceptedEmployments === 1
-                      ? 'vínculo'
-                      : 'vínculos'}{' '}
-                    {preview.data.acceptedDeclarations === 1
-                      ? 'será preservado'
-                      : 'serão preservados'}
-                    , incluindo XMLs e recibos. Salvar a data não transmite
-                    eventos. Confira as condições na preparação do envio.
-                  </Alert>
-                  <Stack
-                    direction={{ xs: 'column', sm: 'row' }}
-                    spacing={8}
-                    useFlexGap
-                  >
-                    <Button
-                      variant="contained"
-                      disabled={busy || inFlight || !datesValid}
-                      onClick={save}
-                      sx={{
-                        minHeight: 40,
-                        height: 'auto',
-                        whiteSpace: 'normal',
-                      }}
-                    >
-                      Confirmar alteração da data
-                    </Button>
-                    <Button
-                      disabled={busy}
-                      onClick={clearAnalysis}
-                      sx={{ minHeight: 40 }}
-                    >
-                      Voltar à edição
-                    </Button>
-                  </Stack>
+                  {access.canConfigure && (
+                    <Stack spacing={8} useFlexGap>
+                      <Stack
+                        direction={{ xs: 'column', md: 'row' }}
+                        spacing={8}
+                        useFlexGap
+                        sx={{ alignItems: { md: 'flex-start' } }}
+                      >
+                        <SstDateField
+                          size="small"
+                          label="Data inicial de envio"
+                          value={from}
+                          disabled={busy}
+                          onValidityChange={dateFieldValidity('from')}
+                          onChange={(value) => {
+                            setFrom(value);
+                            clearAnalysis();
+                          }}
+                          sx={{ width: { xs: '100%', md: 220 }, flexShrink: 0 }}
+                        />
+                        <TextField
+                          size="small"
+                          label="Motivo da configuração"
+                          value={reason}
+                          disabled={busy}
+                          onChange={(e) => {
+                            setReason(e.target.value);
+                            clearAnalysis();
+                          }}
+                          sx={{
+                            flex: 1,
+                            minWidth: 0,
+                            width: { xs: '100%', md: 'auto' },
+                          }}
+                        />
+                        <SActionButton
+                          appearance={reviewRequired ? 'glass' : 'brand-heavy'}
+                          disabled={
+                            busy ||
+                            !policy.data ||
+                            policy.isError ||
+                            inFlight ||
+                            !from ||
+                            !datesValid ||
+                            !reason.trim()
+                          }
+                          onClick={reviewRequired ? analyze : save}
+                          sx={{
+                            minHeight: 40,
+                            whiteSpace: 'normal',
+                            alignSelf: { md: 'center' },
+                          }}
+                        >
+                          {reviewRequired
+                            ? 'Consultar impacto'
+                            : 'Salvar data inicial'}
+                        </SActionButton>
+                      </Stack>
+                      {inFlight && (
+                        <Alert severity="warning">
+                          Conclua os envios pendentes antes de alterar a data
+                          inicial. Tentativas bloqueadas podem ser retomadas ou
+                          canceladas no painel abaixo; resultados incertos
+                          precisam ser reconciliados.
+                          <SActionButton
+                            disabled={busy || policy.isFetching}
+                            onClick={async () => {
+                              const result = await policy.refetch();
+                              if (result.data) setInFlightError(false);
+                            }}
+                            sx={{
+                              display: 'block',
+                              mt: 4,
+                              whiteSpace: 'normal',
+                            }}
+                          >
+                            Atualizar situação
+                          </SActionButton>
+                        </Alert>
+                      )}
+                      {matchingPreview && preview && (
+                        <Box
+                          role="region"
+                          aria-label="Impacto da alteração da data inicial"
+                          sx={{
+                            p: 8,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            borderRadius: '24px',
+                          }}
+                        >
+                          <Stack spacing={8} useFlexGap>
+                            <Typography color="text.primary" variant="h6">
+                              Confira a alteração da data inicial
+                            </Typography>
+                            <Typography color="text.primary">
+                              De {dateLabel(preview.data.previousFromDate)} para{' '}
+                              {dateLabel(preview.data.fromDate)}
+                            </Typography>
+                            <Typography color="text.primary">
+                              {policyImpactMessage(preview.data.direction)}
+                            </Typography>
+                            <Alert severity="info">
+                              {preview.data.acceptedDeclarations}{' '}
+                              {preview.data.acceptedDeclarations === 1
+                                ? 'evento aceito'
+                                : 'eventos aceitos'}{' '}
+                              de {preview.data.acceptedEmployments}{' '}
+                              {preview.data.acceptedEmployments === 1
+                                ? 'vínculo'
+                                : 'vínculos'}{' '}
+                              {preview.data.acceptedDeclarations === 1
+                                ? 'será preservado'
+                                : 'serão preservados'}
+                              , incluindo XMLs e recibos. Salvar a data não
+                              transmite eventos. Confira as condições na
+                              preparação do envio.
+                            </Alert>
+                            <Stack
+                              direction={{ xs: 'column', sm: 'row' }}
+                              spacing={8}
+                              useFlexGap
+                            >
+                              <SActionButton
+                                appearance="brand-heavy"
+                                disabled={busy || inFlight || !datesValid}
+                                onClick={save}
+                                sx={{
+                                  minHeight: 40,
+                                  height: 'auto',
+                                  whiteSpace: 'normal',
+                                }}
+                              >
+                                Confirmar alteração da data
+                              </SActionButton>
+                              <SActionButton
+                                appearance="brand-light"
+                                disabled={busy}
+                                onClick={clearAnalysis}
+                                sx={{ minHeight: 40 }}
+                              >
+                                Voltar à edição
+                              </SActionButton>
+                            </Stack>
+                          </Stack>
+                        </Box>
+                      )}
+                    </Stack>
+                  )}
                 </Stack>
               </Box>
-            )}
-          </Stack>
+            </AccordionDetails>
+          </Accordion>
         )}
-        {error && <Alert severity="error">{error}</Alert>}
-        <OperationalStatusSummary companyId={companyId} />
-        <BulkDispatchPanel
-          key={`bulk:${companyId}`}
+        {!eventPage && <EsocialSetupTimeline companyId={companyId} />}
+        <EsocialEventWorkspace
           companyId={companyId}
           initialEnvironment={initialEnvironment}
+          revision={policy.data?.policy?.revision}
+          request={activeDeclarationRequest}
           onOpenDeclaration={openDeclaration}
         />
-        <DeclarationPanel
-          key={`${companyId}:${policy.data?.policy?.revision || 0}`}
-          companyId={companyId}
-          initialEnvironment={initialEnvironment}
-          requestedRunId={activeDeclarationRequest?.id}
-          requestSequence={activeDeclarationRequest?.sequence}
-        />
-        <SecondaryDeclarationPanel companyId={companyId} initialEnvironment={initialEnvironment} />
+        {error && <Alert severity="error">{error}</Alert>}
+        <Accordion
+          disableGutters
+          elevation={0}
+          sx={{ background: 'transparent', '&:before': { display: 'none' } }}
+        >
+          <AccordionSummary
+            expandIcon={<ChevronRight />}
+            sx={{
+              flexDirection: 'row-reverse',
+              gap: 4,
+              '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
+                transform: 'rotate(90deg)',
+              },
+            }}
+          >
+            <Typography color="text.primary" fontWeight={600}>
+              Acompanhamento geral e recibos
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            <OperationalStatusSummary companyId={companyId} />
+          </AccordionDetails>
+        </Accordion>
         {policy.isError && (
           <Alert severity="error">
             Não foi possível consultar o acompanhamento. Recarregue para tentar

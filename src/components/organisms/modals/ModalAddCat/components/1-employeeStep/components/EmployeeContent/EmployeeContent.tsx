@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
-import { Box } from '@mui/material';
+import { Box, type Theme } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import { SInput } from 'components/atoms/SInput';
 import { EmployeeSelect } from 'components/organisms/tagSelects/EmployeeSelect';
@@ -13,6 +13,17 @@ import { getCompanyName } from 'core/utils/helpers/companyName';
 import { cpfMask } from 'core/utils/masks/cpf.mask';
 
 import { IUseMotiveData } from '../../hooks/useEmployeeData';
+
+// Os dados selecionados são de consulta e continuam desabilitados para edição.
+const employeeReadOnlyFieldSx = {
+  minWidth: 200,
+  '&& input.Mui-disabled': {
+    color: (theme: Theme) => `${theme.palette.text.primary} !important`,
+    WebkitTextFillColor: (theme: Theme) =>
+      `${theme.palette.text.primary} !important`,
+    opacity: '1 !important',
+  },
+};
 
 export const EmployeeContent = ({
   setCatData,
@@ -26,6 +37,7 @@ export const EmployeeContent = ({
     <Box>
       {!isEdit && (
         <EmployeeSelect
+          sx={{ borderRadius: '999px' }}
           multiple={false}
           editOnSelection
           large
@@ -46,7 +58,7 @@ export const EmployeeContent = ({
         <Box flex={1}>
           <SInput
             value={employee?.name || ''}
-            sx={{ minWidth: 200 }}
+            sx={employeeReadOnlyFieldSx}
             onClick={onSelectEmployee}
             InputLabelProps={{ shrink: !!employee?.name }}
             fullWidth
@@ -59,7 +71,7 @@ export const EmployeeContent = ({
         <Box flex={1}>
           <SInput
             value={cpfMask.mask(employee?.cpf) || ''}
-            sx={{ minWidth: 200 }}
+            sx={employeeReadOnlyFieldSx}
             onClick={onSelectEmployee}
             fullWidth
             label="CPF"
@@ -72,7 +84,12 @@ export const EmployeeContent = ({
           {employee?.status && (
             <StatusSelect
               large
-              sx={{ minWidth: '100px', minHeight: '40px' }}
+              sx={{
+                minWidth: '100px',
+                minHeight: '40px',
+                borderRadius: '999px',
+                '& .text_main': { color: 'text.primary' },
+              }}
               selected={employee.status}
               disabled
               statusOptions={[]}
@@ -84,7 +101,7 @@ export const EmployeeContent = ({
         <Box flex={1}>
           <SInput
             value={employee ? getCompanyName(company) || '' : ''}
-            sx={{ minWidth: 200, maxWidth: 800 }}
+            sx={{ ...employeeReadOnlyFieldSx, maxWidth: 800 }}
             fullWidth
             onClick={onSelectEmployee}
             label="Empresa"

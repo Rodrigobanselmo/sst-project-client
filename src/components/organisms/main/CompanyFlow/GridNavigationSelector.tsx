@@ -299,9 +299,9 @@ export function GridNavigationSelector({
             autoFocus
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Encontrar área…"
+            placeholder="Encontrar recurso…"
             size="small"
-            inputProps={{ 'aria-label': 'Encontrar área da empresa' }}
+            inputProps={{ 'aria-label': 'Encontrar recurso' }}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">

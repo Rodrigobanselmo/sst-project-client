@@ -1,3 +1,9 @@
+import {
+  ESOCIAL_LABEL,
+  ESOCIAL_COMPANY_PATHNAME,
+  ESOCIAL_PORTFOLIO_PATHNAME,
+  getEsocialCompanyPath,
+} from './esocial-navigation.constants';
 import { CompanyActionEnum } from 'core/enums/company-action.enum';
 import { RoutesEnum } from 'core/enums/routes.enums';
 import { FORM_TAB_ENUM, PageRoutes } from '@v2/constants/pages/routes';
@@ -18,7 +24,8 @@ export type CompanyPrimaryStage = (typeof COMPANY_PRIMARY_STAGES)[number];
 
 export const COMPANY_PRIMARY_STAGE_LABELS: Record<CompanyPrimaryStage, string> =
   {
-    [CompanyActionEnum.COMPANY_GROUP_PAGE]: 'Cadastro e configurações da empresa',
+    [CompanyActionEnum.COMPANY_GROUP_PAGE]:
+      'Cadastro e configurações da empresa',
     [CompanyActionEnum.EMPLOYEES_GROUP_PAGE]: 'Funcionários',
     [CompanyActionEnum.SST_GROUP_PAGE]: 'Caracterização',
     [CompanyActionEnum.DOCUMENTS_GROUP_PAGE]: 'Programas e Laudos',
@@ -64,7 +71,7 @@ export function getCompanyPrimaryNavItems(
   }));
 }
 
-/** Itens da navegação contextual rápida do workspace (sem CAT). */
+/** Itens da navegação contextual rápida do workspace da empresa. */
 export type CompanyWorkspaceContextualNavId =
   | 'company-home'
   | 'company-data'
@@ -76,7 +83,9 @@ export type CompanyWorkspaceContextualNavId =
   | 'action-plan'
   | 'absenteeism'
   | 'forms'
-  | 'communication-channels';
+  | 'communication-channels'
+  | 'cat'
+  | 'esocial';
 
 export type CompanyWorkspaceContextualNavGroup = 'management' | 'operations';
 
@@ -140,7 +149,10 @@ export const COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS: CompanyWorkspaceContextualN
       id: 'company-data',
       label: 'Cadastro e configurações da empresa',
       group: 'management',
-      matchPathnames: ['/dashboard/empresas/[companyId]/novo/empresa'],
+      matchPathnames: [
+        '/dashboard/empresas/[companyId]/novo/empresa',
+        '/dashboard/empresas/[companyId]/alertas',
+      ],
       getHref: ({ companyId }) =>
         companyPrimaryStagePath(
           companyId,
@@ -254,6 +266,21 @@ export const COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS: CompanyWorkspaceContextualN
       matchPathnames: ['/dashboard/empresas/[companyId]/canais'],
       getHref: ({ companyId }) => getCommunicationChannelsPath(companyId),
     },
+    {
+      id: 'cat',
+      label: 'CAT',
+      group: 'operations',
+      matchPathnames: ['/dashboard/empresas/[companyId]/cat'],
+      getHref: ({ companyId }) =>
+        RoutesEnum.CAT.replace(':companyId', companyId),
+    },
+    {
+      id: 'esocial',
+      label: ESOCIAL_LABEL,
+      group: 'operations',
+      matchPathnames: [ESOCIAL_COMPANY_PATHNAME, ESOCIAL_PORTFOLIO_PATHNAME],
+      getHref: ({ companyId }) => getEsocialCompanyPath(companyId),
+    },
   ];
 
 function pathMatchesTemplate(
@@ -355,4 +382,22 @@ export function getCompanyWorkspaceContextualNavItems(params: {
     ...item,
     href: item.getHref(params),
   }));
+}
+
+export function getCompanySettingsNavItems(companyId: string) {
+  return [
+    {
+      id: 'settings',
+      label: 'Cadastro e configurações da empresa',
+      href: companyPrimaryStagePath(
+        companyId,
+        CompanyActionEnum.COMPANY_GROUP_PAGE,
+      ),
+    },
+    {
+      id: 'alerts',
+      label: 'Alertas',
+      href: RoutesEnum.ALERTS.replace(':companyId', companyId),
+    },
+  ];
 }

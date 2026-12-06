@@ -1,3 +1,9 @@
+import ChevronRight from '@mui/icons-material/ChevronRight';
+import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
+import { esocialDialogSx } from './esocial-presentation.styles';
 import { sstRefetchInterval, hasSstQueryError } from './sst-query-state';
 import { esocialEnvironment } from './environment-model';
 import { SecondaryBulkDispatchPanel } from './SecondaryBulkDispatchPanel';
@@ -7,10 +13,8 @@ import {
   Alert,
   Autocomplete,
   Box,
-  Button,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   MenuItem,
@@ -59,13 +63,58 @@ const root = '/esocial-events';
 const dateLabel = (date?: string | null) =>
   date?.slice(0, 10).split('-').reverse().join('/') || '—';
 
+function EventStep({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Accordion
+      defaultExpanded
+      disableGutters
+      elevation={0}
+      sx={{
+        background: 'transparent',
+        boxShadow: 'none',
+        border: 'none',
+        '&:before': { display: 'none' },
+      }}
+    >
+      <AccordionSummary
+        expandIcon={<ChevronRight />}
+        sx={{
+          px: 0,
+          flexDirection: 'row-reverse',
+          gap: 4,
+          '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
+            transform: 'rotate(90deg)',
+          },
+        }}
+      >
+        <Typography color="text.primary" variant="subtitle1" fontWeight={600}>
+          {title}
+        </Typography>
+      </AccordionSummary>
+      <AccordionDetails sx={{ px: 0 }}>
+        <Stack spacing={8} useFlexGap>
+          {children}
+        </Stack>
+      </AccordionDetails>
+    </Accordion>
+  );
+}
+
 /** Existing operational records supply the declaration; this panel never edits XML. */
 export function SecondaryDeclarationPanel({
   companyId,
   initialSelection,
+  eventType,
   initialEnvironment = 2,
 }: {
   companyId: string;
+  eventType?: SecondaryEventType;
   initialSelection?: {
     id: string;
     type: SecondaryEventType;
@@ -85,7 +134,7 @@ export function SecondaryDeclarationPanel({
   });
   const client = useQueryClient();
   const [type, setType] = useState<SecondaryEventType>(
-    initialSelection?.type || 'S-2210',
+    eventType || initialSelection?.type || 'S-2210',
   );
   const [selectedEnvironment, setEnvironment] = useState<1 | 2>(
     initialSelection?.environment || initialEnvironment,
@@ -269,97 +318,94 @@ export function SecondaryDeclarationPanel({
   return (
     <Stack spacing={8} useFlexGap>
       <Typography color="text.primary" variant="h6">
-        CAT, saúde, toxicológicos e exclusões
+        {eventType
+          ? secondaryEventLabels[eventType]
+          : 'CAT, saúde, toxicológicos e exclusões'}
       </Typography>
       <Typography color="text.primary">
         Os dados vêm dos cadastros de origem. Confira as informações e os
         impedimentos antes de confirmar a transmissão.
       </Typography>
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={8} useFlexGap>
-        <TextField
-          {...selectField('type')}
-          select
-          fullWidth
-          label="Tipo de evento"
-          value={type}
-          disabled={busy}
-          onChange={(e) => resetType(e.target.value as SecondaryEventType)}
-        >
-          {SECONDARY_EVENT_TYPES.map((item) => (
-            <MenuItem key={item} value={item}>
-              {secondaryEventLabels[item]}
-            </MenuItem>
-          ))}
-        </TextField>
-        {access.canChooseEnvironment && (
+      <EventStep title="1. Ambiente e identificação do empregador">
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={8} useFlexGap>
+          {!eventType && (
+            <TextField
+              {...selectField('type')}
+              select
+              fullWidth
+              label="Tipo de evento"
+              value={type}
+              disabled={busy}
+              onChange={(e) => resetType(e.target.value as SecondaryEventType)}
+              size="small"
+            >
+              {SECONDARY_EVENT_TYPES.map((item) => (
+                <MenuItem key={item} value={item}>
+                  {secondaryEventLabels[item]}
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
+          {access.canChooseEnvironment && (
+            <TextField
+              {...selectField('environment')}
+              select
+              fullWidth
+              label="Ambiente destes eventos"
+              value={environment}
+              disabled={busy}
+              onChange={(e) => {
+                setEnvironment(Number(e.target.value) as 1 | 2);
+                setEmployerRegistration('');
+                setSource(null);
+                setPrepared(undefined);
+                setSelectedId('');
+                setError('');
+                attempt.current = null;
+              }}
+              size="small"
+            >
+              <MenuItem value={2}>Produção restrita — testes</MenuItem>
+              <MenuItem value={1}>Produção — envio oficial</MenuItem>
+            </TextField>
+          )}
+        </Stack>
+        <Alert severity={environment === 1 ? 'warning' : 'info'}>
+          {environment === 1
+            ? 'A confirmação transmite uma declaração oficial ao eSocial.'
+            : 'Produção restrita: ambiente de testes do eSocial.'}
+          {!enabled &&
+            ' A transmissão está desabilitada neste ambiente. Você pode preparar e conferir os dados.'}
+        </Alert>
+        {type !== 'S-3000' && (
           <TextField
-            {...selectField('environment')}
+            {...selectField('registration')}
             select
             fullWidth
-            label="Ambiente destes eventos"
-            value={environment}
+            label="Inscrição do empregador no eSocial"
+            value={employerRegistration}
             disabled={busy}
-            onChange={(e) => {
-              setEnvironment(Number(e.target.value) as 1 | 2);
-              setEmployerRegistration('');
-              setSource(null);
-              setPrepared(undefined);
-              setSelectedId('');
-              setError('');
+            helperText={`Escolha a inscrição usada no cadastro do empregador (S-1000).${overview.data?.employerRegistrationDefault ? ` Sugestão para conferência: ${overview.data?.employerRegistrationDefault}.` : ''} A escolha será preservada no XML.`}
+            onChange={(event) => {
+              setEmployerRegistration(event.target.value);
               attempt.current = null;
             }}
+            size="small"
           >
-            <MenuItem value={2}>Produção restrita — testes</MenuItem>
-            <MenuItem value={1}>Produção — envio oficial</MenuItem>
+            <MenuItem value="">Selecione a inscrição cadastrada</MenuItem>
+            {employerRegistration && !registrationAvailable && (
+              <MenuItem value={employerRegistration} disabled>
+                {employerRegistration} — confira o cadastro atualizado
+              </MenuItem>
+            )}
+            {registrationOptions.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label} · {option.value}
+              </MenuItem>
+            ))}
           </TextField>
         )}
-      </Stack>
-      <Alert severity={environment === 1 ? 'warning' : 'info'}>
-        {environment === 1
-          ? 'A confirmação transmite uma declaração oficial ao eSocial.'
-          : 'Produção restrita: ambiente de testes do eSocial.'}
-        {!enabled &&
-          ' A transmissão está desabilitada neste ambiente. Você pode preparar e conferir os dados.'}
-      </Alert>
-      {type !== 'S-3000' && (
-        <TextField
-          {...selectField('registration')}
-          select
-          fullWidth
-          label="Inscrição do empregador no eSocial"
-          value={employerRegistration}
-          disabled={busy}
-          helperText={`Escolha a inscrição usada no cadastro do empregador (S-1000).${overview.data?.employerRegistrationDefault ? ` Sugestão para conferência: ${overview.data?.employerRegistrationDefault}.` : ''} A escolha será preservada no XML.`}
-          onChange={(event) => {
-            setEmployerRegistration(event.target.value);
-            attempt.current = null;
-          }}
-        >
-          <MenuItem value="">Selecione a inscrição cadastrada</MenuItem>
-          {employerRegistration && !registrationAvailable && (
-            <MenuItem value={employerRegistration} disabled>
-              {employerRegistration} — confira o cadastro atualizado
-            </MenuItem>
-          )}
-          {registrationOptions.map((option) => (
-            <MenuItem key={option.value} value={option.value}>
-              {option.label} · {option.value}
-            </MenuItem>
-          ))}
-        </TextField>
-      )}
-      <SecondaryBulkDispatchPanel
-        companyId={companyId}
-        type={type}
-        environment={environment}
-        employerRegistration={employerRegistration}
-        enabled={enabled}
-        onOpenEvent={(id) => {
-          setSelectedId(id);
-          setPrepared(undefined);
-          setError('');
-        }}
-      />
+      </EventStep>
       {type === 'S-3000' && (
         <Alert severity="warning">
           A exclusão só é concluída após a aceitação pelo eSocial. O evento
@@ -376,11 +422,13 @@ export function SecondaryDeclarationPanel({
       {hasSstQueryError(overview) && (
         <Alert severity="error">
           Não foi possível consultar as origens.{' '}
-          <Button onClick={() => overview.refetch()}>Tentar novamente</Button>
+          <SActionButton onClick={() => overview.refetch()}>
+            Tentar novamente
+          </SActionButton>
         </Alert>
       )}
       {overview.data && (
-        <>
+        <EventStep title="2. Preparar a partir do cadastro">
           {type !== 'S-3000' && (
             <Box
               role="region"
@@ -389,7 +437,7 @@ export function SecondaryDeclarationPanel({
                 p: '16px',
                 border: '1px solid',
                 borderColor: 'divider',
-                borderRadius: 1,
+                borderRadius: '24px',
               }}
             >
               <Stack spacing={8} useFlexGap>
@@ -406,16 +454,18 @@ export function SecondaryDeclarationPanel({
                   <Alert severity="warning">
                     Não foi possível atualizar esta lista. As páginas já
                     carregadas e seu rascunho foram mantidos.{' '}
-                    <Button
+                    <SActionButton
                       disabled={previousSources.isFetching}
                       onClick={() => previousSources.refetch()}
                     >
                       Consultar pendências novamente
-                    </Button>
+                    </SActionButton>
                   </Alert>
                 )}
                 {previousSources.isLoading && (
-                  <Typography color="text.primary">Consultando pendências anteriores…</Typography>
+                  <Typography color="text.primary">
+                    Consultando pendências anteriores…
+                  </Typography>
                 )}
                 {!previousSources.isLoading &&
                   !hasSstQueryError(previousSources) &&
@@ -444,7 +494,11 @@ export function SecondaryDeclarationPanel({
                             <TableCell>
                               {secondaryDisplayLabel(item.label)}
                               {item.date && (
-                                <Typography color="text.primary" variant="caption" display="block">
+                                <Typography
+                                  color="text.primary"
+                                  variant="caption"
+                                  display="block"
+                                >
                                   {dateLabel(item.date)}
                                 </Typography>
                               )}
@@ -458,7 +512,7 @@ export function SecondaryDeclarationPanel({
                               />
                             </TableCell>
                             <TableCell>
-                              <Button
+                              <SActionButton
                                 disabled={
                                   busy ||
                                   previousSources.isFetching ||
@@ -475,7 +529,7 @@ export function SecondaryDeclarationPanel({
                                 }}
                               >
                                 Selecionar cadastro
-                              </Button>
+                              </SActionButton>
                             </TableCell>
                           </TableRow>
                         ))}
@@ -484,12 +538,12 @@ export function SecondaryDeclarationPanel({
                   </Box>
                 )}
                 {previousSources.hasNextPage && (
-                  <Button
+                  <SActionButton
                     disabled={previousSources.isFetching}
                     onClick={() => previousSources.fetchNextPage()}
                   >
                     Carregar mais pendências anteriores
-                  </Button>
+                  </SActionButton>
                 )}
                 {!!previousReviews.length && (
                   <Typography variant="caption" color="text.secondary">
@@ -501,16 +555,18 @@ export function SecondaryDeclarationPanel({
               </Stack>
             </Box>
           )}
+
           {type !== 'S-3000' && (
             <TextField
               {...selectField('operation')}
               select
-              label="Operação deste evento"
+              label="Operação"
               value={kind}
               disabled={busy}
               onChange={(e) => {
                 setKind(e.target.value as typeof kind);
               }}
+              size="small"
             >
               <MenuItem
                 value="ORIGINAL"
@@ -551,6 +607,7 @@ export function SecondaryDeclarationPanel({
                 {...params}
                 label={secondarySourceLabels[type]}
                 helperText="Pesquise o empregado ou a identificação do cadastro."
+                size="small"
               />
             )}
           />
@@ -572,7 +629,7 @@ export function SecondaryDeclarationPanel({
               Os dados ou o recibo desta origem foram atualizados. O motivo foi
               mantido; carregue o cadastro atual para conferir as informações
               antes de preparar outra operação.
-              <Button
+              <SActionButton
                 disabled={busy}
                 onClick={() => {
                   setSource(currentSource || null);
@@ -585,7 +642,7 @@ export function SecondaryDeclarationPanel({
                 }}
               >
                 Carregar origem atual
-              </Button>
+              </SActionButton>
             </Alert>
           )}
           {type !== 'S-3000' &&
@@ -618,6 +675,7 @@ export function SecondaryDeclarationPanel({
             </Alert>
           )}
           <TextField
+            size="small"
             label={
               type === 'S-3000'
                 ? 'Motivo da exclusão'
@@ -630,8 +688,7 @@ export function SecondaryDeclarationPanel({
             onChange={(e) => setReason(e.target.value)}
           />
           {access.canSendDeclaration && (
-            <Button
-              variant="outlined"
+            <SActionButton
               disabled={
                 busy ||
                 !source ||
@@ -647,212 +704,273 @@ export function SecondaryDeclarationPanel({
               {type === 'S-3000'
                 ? 'Preparar exclusão para conferência'
                 : 'Preparar evento para conferência'}
-            </Button>
+            </SActionButton>
           )}
-          {!!overview.data.events.length && (
-            <TextField
-              {...selectField('preparations')}
-              select
-              label="Preparações e envios deste tipo"
-              value={selectedId}
-              disabled={busy}
-              onChange={(e) => {
-                setSelectedId(e.target.value);
-                setError('');
-              }}
-            >
-              <MenuItem value="">Selecione uma preparação</MenuItem>
-              {[
-                ...overview.data.events,
-                ...(event &&
-                !overview.data.events.some((item) => item.id === event.id)
-                  ? [event]
-                  : []),
-              ].map((item) => (
-                <MenuItem key={item.id} value={item.id}>
-                  {secondaryPreparationLabel(item)} —{' '}
-                  {item.delivery
-                    ? declarationDeliveryLabel(item.delivery)
-                    : deliveryStateLabel(item.state)}
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-        </>
+        </EventStep>
       )}
-      {error && <Alert severity="error">{error}</Alert>}
-      {hasSstQueryError(detail) && (
-        <Alert severity="error">
-          Não foi possível atualizar o resultado desta preparação.{' '}
-          <Button onClick={() => detail.refetch()}>Consultar novamente</Button>
-        </Alert>
-      )}
-      {event && (
-        <Box
-          role="region"
-          aria-label="Conferência do evento adicional"
+      <EventStep title="3. Conferir preparações e resultados">
+        {overview.data && (
+          <>
+            {!!overview.data.events.length && (
+              <TextField
+                {...selectField('preparations')}
+                select
+                label="Selecionar preparação ou envio para conferir"
+                value={selectedId}
+                disabled={busy}
+                onChange={(e) => {
+                  setSelectedId(e.target.value);
+                  setError('');
+                }}
+                size="small"
+              >
+                <MenuItem value="">Selecione uma preparação</MenuItem>
+                {[
+                  ...overview.data.events,
+                  ...(event &&
+                  !overview.data.events.some((item) => item.id === event.id)
+                    ? [event]
+                    : []),
+                ].map((item) => (
+                  <MenuItem key={item.id} value={item.id}>
+                    {secondaryPreparationLabel(item)} —{' '}
+                    {item.delivery
+                      ? declarationDeliveryLabel(item.delivery)
+                      : deliveryStateLabel(item.state)}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
+          </>
+        )}
+        {error && <Alert severity="error">{error}</Alert>}
+        {hasSstQueryError(detail) && (
+          <Alert severity="error">
+            Não foi possível atualizar o resultado desta preparação.{' '}
+            <SActionButton onClick={() => detail.refetch()}>
+              Consultar novamente
+            </SActionButton>
+          </Alert>
+        )}
+        {event && (
+          <Box
+            role="region"
+            aria-label="Conferência do evento adicional"
+            sx={{
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: '24px',
+              p: '16px',
+            }}
+          >
+            <Stack spacing={8} useFlexGap>
+              <Typography color="text.primary" variant="subtitle1">
+                {secondaryEventLabels[event.type]}
+              </Typography>
+              <Typography color="text.primary">
+                {secondaryDisplayLabel(
+                  event.source?.label || 'Cadastro de origem',
+                )}{' '}
+                ·{' '}
+                {event.environment === 2
+                  ? 'Produção restrita'
+                  : 'Produção oficial'}
+              </Typography>
+              <Alert
+                severity={
+                  event.delivery?.state === 'ACCEPTED'
+                    ? 'success'
+                    : event.state === 'BLOCKED' ||
+                        event.delivery?.state === 'REJECTED'
+                      ? 'warning'
+                      : 'info'
+                }
+              >
+                {event.delivery
+                  ? declarationDeliveryLabel(event.delivery)
+                  : deliveryStateLabel(event.state)}
+              </Alert>
+              <LegalDeadlineSummary
+                value={event.legalDeadline}
+                label="Prazo legal do evento preparado"
+              />
+              {!!event.diagnostics?.length && (
+                <Alert severity="warning">
+                  <Stack spacing={4}>
+                    {event.diagnostics.map((item, index) => (
+                      <Typography
+                        color="text.primary"
+                        key={`${item.code}-${index}`}
+                        variant="body2"
+                      >
+                        {item.message || diagnosticMessage(item.code)}
+                      </Typography>
+                    ))}
+                  </Stack>
+                </Alert>
+              )}
+              {!!event.warnings?.length && (
+                <Alert severity="info">
+                  <Stack spacing={4}>
+                    {event.warnings.map((warning, index) => (
+                      <Typography
+                        color="text.primary"
+                        variant="body2"
+                        key={`${warning.code}-${index}`}
+                      >
+                        {warning.message}
+                      </Typography>
+                    ))}
+                  </Stack>
+                </Alert>
+              )}
+              <Box
+                component="dl"
+                aria-label="Resultado do processamento deste evento"
+                sx={{
+                  m: 0,
+                  p: '16px',
+                  bgcolor: 'background.paper',
+                  display: 'grid',
+                  gridTemplateColumns: {
+                    xs: 'minmax(0, 1fr)',
+                    sm: 'repeat(3, minmax(0, 1fr))',
+                  },
+                  gap: '16px',
+                }}
+              >
+                {[
+                  ['Protocolo', event.delivery?.protocol || '—'],
+                  ['Recibo', event.delivery?.receipt || '—'],
+                  [
+                    'Retorno',
+                    event.delivery?.errorCode
+                      ? deliveryErrorMessage(event.delivery.errorCode)
+                      : '—',
+                  ],
+                ].map(([label, value]) => (
+                  <Box component="div" key={label} sx={{ minWidth: 0 }}>
+                    <Typography
+                      component="dt"
+                      variant="caption"
+                      color="text.secondary"
+                    >
+                      {label}
+                    </Typography>
+                    <Typography
+                      color="text.primary"
+                      component="dd"
+                      variant="body2"
+                      sx={{ m: 0, mt: '4px', overflowWrap: 'anywhere' }}
+                    >
+                      {value}
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={8}
+                useFlexGap
+              >
+                <SActionButton
+                  disabled={!event.unsignedXml}
+                  onClick={() => setXml(event.unsignedXml || '')}
+                >
+                  Consultar XML preparado
+                </SActionButton>
+                {access.canSendInEnvironment(event.environment) && (
+                  <SActionButton
+                    appearance="brand-heavy"
+                    disabled={
+                      busy ||
+                      !canConfirmSecondary(
+                        event,
+                        event.environment === 2
+                          ? !!overview.data?.environments.restricted
+                          : !!overview.data?.environments.production,
+                      )
+                    }
+                    onClick={() => void act('confirm')}
+                  >
+                    {event.type === 'S-3000'
+                      ? 'Confirmar exclusão no eSocial'
+                      : 'Confirmar transmissão deste evento'}
+                  </SActionButton>
+                )}
+                {access.canSendInEnvironment(event.environment) &&
+                  canCancelSecondary(event) && (
+                    <SActionButton
+                      appearance="brand-light"
+                      disabled={busy}
+                      onClick={() => void act('cancel')}
+                    >
+                      Cancelar tentativa ainda não aceita
+                    </SActionButton>
+                  )}
+                {access.canSendInEnvironment(event.environment) &&
+                  canRetrySecondary(
+                    event,
+                    event.environment === 2
+                      ? !!overview.data?.environments.restricted
+                      : !!overview.data?.environments.production,
+                  ) && (
+                    <SActionButton
+                      disabled={busy}
+                      onClick={() => void act('retry-blocked')}
+                    >
+                      Retomar após conferir a origem
+                    </SActionButton>
+                  )}
+              </Stack>
+            </Stack>
+          </Box>
+        )}
+      </EventStep>
+      <Accordion
+        disableGutters
+        elevation={0}
+        sx={{
+          background: 'transparent',
+          boxShadow: 'none',
+          border: 'none',
+          '&:before': { display: 'none' },
+        }}
+      >
+        <AccordionSummary
+          expandIcon={<ChevronRight />}
           sx={{
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 1,
-            p: '16px',
+            flexDirection: 'row-reverse',
+            gap: 4,
+            '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
+              transform: 'rotate(90deg)',
+            },
           }}
         >
-          <Stack spacing={8} useFlexGap>
-            <Typography color="text.primary" variant="subtitle1">
-              {secondaryEventLabels[event.type]}
-            </Typography>
-            <Typography color="text.primary">
-              {secondaryDisplayLabel(
-                event.source?.label || 'Cadastro de origem',
-              )}{' '}
-              ·{' '}
-              {event.environment === 2
-                ? 'Produção restrita'
-                : 'Produção oficial'}
-            </Typography>
-            <Alert
-              severity={
-                event.delivery?.state === 'ACCEPTED'
-                  ? 'success'
-                  : event.state === 'BLOCKED' ||
-                      event.delivery?.state === 'REJECTED'
-                    ? 'warning'
-                    : 'info'
-              }
-            >
-              {event.delivery
-                ? declarationDeliveryLabel(event.delivery)
-                : deliveryStateLabel(event.state)}
-            </Alert>
-            <LegalDeadlineSummary
-              value={event.legalDeadline}
-              label="Prazo legal do evento preparado"
-            />
-            {!!event.diagnostics?.length && (
-              <Alert severity="warning">
-                <Stack spacing={4}>
-                  {event.diagnostics.map((item, index) => (
-                    <Typography color="text.primary" key={`${item.code}-${index}`} variant="body2">
-                      {item.message || diagnosticMessage(item.code)}
-                    </Typography>
-                  ))}
-                </Stack>
-              </Alert>
-            )}
-            {!!event.warnings?.length && (
-              <Alert severity="info">
-                <Stack spacing={4}>
-                  {event.warnings.map((warning, index) => (
-                    <Typography color="text.primary"
-                      variant="body2"
-                      key={`${warning.code}-${index}`}
-                    >
-                      {warning.message}
-                    </Typography>
-                  ))}
-                </Stack>
-              </Alert>
-            )}
-            <Box
-              component="dl"
-              aria-label="Resultado do processamento deste evento"
-              sx={{
-                m: 0,
-                p: '16px',
-                bgcolor: 'background.paper',
-                display: 'grid',
-                gridTemplateColumns: {
-                  xs: 'minmax(0, 1fr)',
-                  sm: 'repeat(3, minmax(0, 1fr))',
-                },
-                gap: '16px',
-              }}
-            >
-              {[
-                ['Protocolo', event.delivery?.protocol || '—'],
-                ['Recibo', event.delivery?.receipt || '—'],
-                [
-                  'Retorno',
-                  event.delivery?.errorCode
-                    ? deliveryErrorMessage(event.delivery.errorCode)
-                    : '—',
-                ],
-              ].map(([label, value]) => (
-                <Box component="div" key={label} sx={{ minWidth: 0 }}>
-                  <Typography
-                    component="dt"
-                    variant="caption"
-                    color="text.secondary"
-                  >
-                    {label}
-                  </Typography>
-                  <Typography color="text.primary"
-                    component="dd"
-                    variant="body2"
-                    sx={{ m: 0, mt: '4px', overflowWrap: 'anywhere' }}
-                  >
-                    {value}
-                  </Typography>
-                </Box>
-              ))}
-            </Box>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={8}
-              useFlexGap
-            >
-              <Button
-                variant="outlined"
-                disabled={!event.unsignedXml}
-                onClick={() => setXml(event.unsignedXml || '')}
-              >
-                Consultar XML preparado
-              </Button>
-              {access.canSendInEnvironment(event.environment) && (
-                <Button
-                  variant="contained"
-                  disabled={
-                    busy ||
-                    !canConfirmSecondary(
-                      event,
-                      event.environment === 2
-                        ? !!overview.data?.environments.restricted
-                        : !!overview.data?.environments.production,
-                    )
-                  }
-                  onClick={() => void act('confirm')}
-                >
-                  {event.type === 'S-3000'
-                    ? 'Confirmar exclusão no eSocial'
-                    : 'Confirmar transmissão deste evento'}
-                </Button>
-              )}
-              {access.canSendInEnvironment(event.environment) &&
-                canCancelSecondary(event) && (
-                  <Button disabled={busy} onClick={() => void act('cancel')}>
-                    Cancelar tentativa ainda não aceita
-                  </Button>
-                )}
-              {access.canSendInEnvironment(event.environment) &&
-                canRetrySecondary(
-                  event,
-                  event.environment === 2
-                    ? !!overview.data?.environments.restricted
-                    : !!overview.data?.environments.production,
-                ) && (
-                  <Button
-                    disabled={busy}
-                    onClick={() => void act('retry-blocked')}
-                  >
-                    Retomar após conferir a origem
-                  </Button>
-                )}
-            </Stack>
-          </Stack>
-        </Box>
-      )}
+          <Typography color="text.primary" fontWeight={600}>
+            {type === 'S-2210'
+              ? '4. Envio em massa de CATs'
+              : '4. Envio em massa'}
+          </Typography>
+        </AccordionSummary>
+        <AccordionDetails>
+          {' '}
+          <SecondaryBulkDispatchPanel
+            companyId={companyId}
+            type={type}
+            environment={environment}
+            employerRegistration={employerRegistration}
+            enabled={enabled}
+            onOpenEvent={(id) => {
+              setSelectedId(id);
+              setPrepared(undefined);
+              setError('');
+            }}
+          />
+        </AccordionDetails>
+      </Accordion>
       <Dialog
+        PaperProps={{ sx: esocialDialogSx }}
         open={!!xml}
         onClose={() => setXml('')}
         fullWidth
@@ -877,9 +995,18 @@ export function SecondaryDeclarationPanel({
             {xml}
           </Box>
         </DialogContent>
-        <DialogActions sx={{ p: '16px' }}>
-          <Button onClick={() => setXml('')}>Fechar XML</Button>
-        </DialogActions>
+        <SModalButtons sx={{ p: '16px' }}>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Fechar XML',
+              primary: false,
+              arrowBack: false,
+            })}
+            onClick={() => setXml('')}
+          >
+            Fechar XML
+          </SActionButton>
+        </SModalButtons>
       </Dialog>
     </Stack>
   );

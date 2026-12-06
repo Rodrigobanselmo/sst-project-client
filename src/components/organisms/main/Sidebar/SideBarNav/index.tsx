@@ -29,12 +29,8 @@ export function SideBarNav(): JSX.Element {
     useSidebarDrawer();
   const { companyId, userCompanyId } = useGetCompanyId();
   const { sections } = useDrawerItems();
-  const {
-    hydrated,
-    isExpanded,
-    toggleExpanded,
-    ensureExpanded,
-  } = useSidebarSectionExpansion();
+  const { hydrated, isExpanded, toggleExpanded, ensureExpanded } =
+    useSidebarSectionExpansion();
   const router = useRouter();
   const { query } = router;
   const effectiveCompanyId = companyId || userCompanyId || '';
@@ -156,6 +152,9 @@ export function SideBarNav(): JSX.Element {
         expandToggleOffset={false}
         canOpen={Boolean(child.items?.length)}
         forceShowSubItems={shouldExpandSubItems(child.items)}
+        forceActive={
+          child.items?.length ? isItemOrDescendantActive(child) : undefined
+        }
         description={child.description}
         shouldMatchExactHref={child.shouldMatchExactHref}
       >
@@ -210,58 +209,60 @@ export function SideBarNav(): JSX.Element {
             {sections.map((category) => {
               if (category.items.length === 0) return null;
 
-            const sectionId = category.data.id;
-            const standalone = Boolean(category.data.standalone);
-            const collapsible = Boolean(sectionId) && !standalone;
-            const sectionKey = standalone
-              ? `standalone-${category.data.text}`
-              : sectionId || category.data.text;
+              const sectionId = category.data.id;
+              const standalone = Boolean(category.data.standalone);
+              const collapsible = Boolean(sectionId) && !standalone;
+              const sectionKey = standalone
+                ? `standalone-${category.data.text}`
+                : sectionId || category.data.text;
 
-            return (
-              <NavSection
-                key={sectionKey}
-                title={category.data.text}
-                hideTitle={standalone}
-                collapsible={collapsible}
-                sectionId={sectionId}
-                expanded={sectionId ? isExpanded(sectionId) : true}
-                onToggleExpand={
-                  sectionId ? () => toggleExpanded(sectionId) : undefined
-                }
-              >
-                {category.items.map((item) => {
-                  if (item.items && item.items.length === 0) return null;
+              return (
+                <NavSection
+                  key={sectionKey}
+                  title={category.data.text}
+                  hideTitle={standalone}
+                  collapsible={collapsible}
+                  sectionId={sectionId}
+                  expanded={sectionId ? isExpanded(sectionId) : true}
+                  onToggleExpand={
+                    sectionId ? () => toggleExpanded(sectionId) : undefined
+                  }
+                >
+                  {category.items.map((item) => {
+                    if (item.items && item.items.length === 0) return null;
 
-                  const groupingParent = isGroupingParent(item);
+                    const groupingParent = isGroupingParent(item);
 
-                  return (
-                    <NavLink
-                      isAlwaysClose={isAlwaysClose}
-                      image={item.image}
-                      imageType={item.imageType}
-                      key={item.text}
-                      onClick={item.onClick}
-                      activePrefix={resolveActivePrefix(item.activePrefix)}
-                      forceActive={getGroupingParentForceActive(item)}
-                      href={resolveHref(item.href)}
-                      icon={item.Icon}
-                      text={item.text}
-                      canOpen={groupingParent ? false : Boolean(item.items?.length)}
-                      forceShowSubItems={
-                        groupingParent
-                          ? isOpen
-                          : shouldExpandSubItems(item.items)
-                      }
-                      expandToggleOffset={false}
-                      description={item.description}
-                      shouldMatchExactHref={item.shouldMatchExactHref}
-                    >
-                      {renderSubItems(item.items)}
-                    </NavLink>
-                  );
-                })}
-              </NavSection>
-            );
+                    return (
+                      <NavLink
+                        isAlwaysClose={isAlwaysClose}
+                        image={item.image}
+                        imageType={item.imageType}
+                        key={item.text}
+                        onClick={item.onClick}
+                        activePrefix={resolveActivePrefix(item.activePrefix)}
+                        forceActive={getGroupingParentForceActive(item)}
+                        href={resolveHref(item.href)}
+                        icon={item.Icon}
+                        text={item.text}
+                        canOpen={
+                          groupingParent ? false : Boolean(item.items?.length)
+                        }
+                        forceShowSubItems={
+                          groupingParent
+                            ? isOpen
+                            : shouldExpandSubItems(item.items)
+                        }
+                        expandToggleOffset={false}
+                        description={item.description}
+                        shouldMatchExactHref={item.shouldMatchExactHref}
+                      >
+                        {renderSubItems(item.items)}
+                      </NavLink>
+                    );
+                  })}
+                </NavSection>
+              );
             })}
           </Stack>
         )}

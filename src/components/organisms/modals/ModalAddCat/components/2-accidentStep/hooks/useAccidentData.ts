@@ -1,3 +1,4 @@
+import { catLengthErrors, CAT_TEXT_LIMITS } from '../../CatLimitedInput/limits';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
@@ -47,6 +48,12 @@ export const useAccidentData = (props: IUseAddCat) => {
     const { obsCAT } = getValues();
 
     let error = false;
+    for (const field of catLengthErrors(getValues(), ['obsCAT'])) {
+      setError(field, {
+        message: `Use no máximo ${CAT_TEXT_LIMITS[field]} ${field === 'durTrat' ? 'dígitos' : 'caracteres'}.`,
+      });
+      error = true;
+    }
     if (!catData.tpCat) {
       setError('tpCat', { message: 'Campo obrigatório' });
       error = true;

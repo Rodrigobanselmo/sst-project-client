@@ -10,7 +10,8 @@ import {
 export const COMPANIES_LIST_PATHNAME = '/dashboard/empresas';
 
 export const isCompanyFlowPathname = (pathname: string) =>
-  pathname.startsWith('/dashboard/empresas');
+  pathname.startsWith('/dashboard/empresas') ||
+  pathname === '/dashboard/esocial';
 
 export const isCompaniesListPathname = (pathname: string) =>
   pathname === COMPANIES_LIST_PATHNAME ||

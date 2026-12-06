@@ -81,8 +81,8 @@ export function PsychosocialApplicationsSummary({
     )
     .sort(
       (a, b) =>
-        (b.startDate ?? b.createdAt).getTime() -
-        (a.startDate ?? a.createdAt).getTime(),
+        new Date(b.startDate ?? b.createdAt).getTime() -
+        new Date(a.startDate ?? a.createdAt).getTime(),
     )
     .slice(0, 1);
   return (

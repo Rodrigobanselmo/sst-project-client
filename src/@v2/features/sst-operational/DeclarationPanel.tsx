@@ -1,3 +1,7 @@
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
+import { esocialDialogSx } from './esocial-presentation.styles';
 import { sstRefetchInterval, hasSstQueryError } from './sst-query-state';
 import { esocialEnvironment } from './environment-model';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -6,10 +10,8 @@ import {
   Alert,
   Autocomplete,
   Box,
-  Button,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   MenuItem,
@@ -229,7 +231,9 @@ export function DeclarationPanel({
       useFlexGap
       sx={{ scrollMarginTop: '96px' }}
     >
-      <Typography color="text.primary" variant="h6">Envios S-2240</Typography>
+      <Typography color="text.primary" variant="h6">
+        Envios S-2240
+      </Typography>
       <Typography color="text.primary">
         Prepare as condições cadastradas, confira os impedimentos e confirme o
         envio. Depois de um envio aceito, confira as alterações para gerar novas
@@ -241,7 +245,9 @@ export function DeclarationPanel({
       {hasSstQueryError(overview) && (
         <Alert severity="error">
           Não foi possível consultar as declarações.{' '}
-          <Button onClick={() => overview.refetch()}>Tentar novamente</Button>
+          <SActionButton onClick={() => overview.refetch()}>
+            Tentar novamente
+          </SActionButton>
         </Alert>
       )}
       {overview.data && (
@@ -262,6 +268,7 @@ export function DeclarationPanel({
                   minWidth: { xs: 0, md: 250 },
                   width: { xs: '100%', md: 'auto' },
                 }}
+                size="small"
               >
                 <MenuItem value={2}>Produção restrita — testes</MenuItem>
                 <MenuItem value={1}>Produção — envio oficial</MenuItem>
@@ -279,6 +286,7 @@ export function DeclarationPanel({
                 width: { xs: '100%', md: 'auto' },
               }}
               onChange={(e) => setRegistration(e.target.value)}
+              size="small"
             >
               {[
                 ...new Set([employerRegistration, ...options].filter(Boolean)),
@@ -323,6 +331,7 @@ export function DeclarationPanel({
                   {...params}
                   label="Empregados para esta preparação"
                   helperText="Selecione até 100 empregados. Em branco, considera todos os empregados da empresa (até 100)."
+                  size="small"
                 />
               )}
             />
@@ -353,6 +362,7 @@ export function DeclarationPanel({
                   ? 'Inclui também os períodos anteriores ao primeiro aceite, desde a data inicial configurada. Confira o histórico antes de transmitir.'
                   : 'Primeiro envio: condição vigente. Vínculos já enviados: todas as mudanças desde o primeiro aceite, mesmo anteriores à data inicial atual.'
               }
+              size="small"
             >
               <MenuItem value="CURRENT" sx={{ whiteSpace: 'normal' }}>
                 Condição vigente e mudanças após o primeiro aceite
@@ -368,20 +378,18 @@ export function DeclarationPanel({
               spacing={4}
               useFlexGap
             >
-              <Button
-                variant="outlined"
+              <SActionButton
                 disabled={busy || !employerRegistration || selectionInvalid}
                 onClick={() => prepare('INITIAL')}
               >
                 Preparar primeiro envio
-              </Button>
-              <Button
-                variant="outlined"
+              </SActionButton>
+              <SActionButton
                 disabled={busy || !employerRegistration || selectionInvalid}
                 onClick={() => prepare('CHANGES')}
               >
                 Conferir alterações desde os envios aceitos
-              </Button>
+              </SActionButton>
             </Stack>
           )}
           {!hasAcceptedDeclaration(overview.data.runs) && (
@@ -406,6 +414,7 @@ export function DeclarationPanel({
                 setError('');
               }}
               disabled={busy}
+              size="small"
             >
               <MenuItem value="">Selecione para consultar</MenuItem>
               {selectedId &&
@@ -432,7 +441,9 @@ export function DeclarationPanel({
       {hasSstQueryError(detail) && (
         <Alert severity="error">
           Não foi possível atualizar o resultado.{' '}
-          <Button onClick={() => detail.refetch()}>Consultar novamente</Button>
+          <SActionButton onClick={() => detail.refetch()}>
+            Consultar novamente
+          </SActionButton>
         </Alert>
       )}
       {run && (
@@ -444,7 +455,7 @@ export function DeclarationPanel({
           sx={{
             border: 1,
             borderColor: 'divider',
-            borderRadius: 1,
+            borderRadius: '24px',
             p: 8,
             scrollMarginTop: '96px',
           }}
@@ -513,17 +524,21 @@ export function DeclarationPanel({
                         <TableCell>
                           {declarationOperationLabel(event)}
                           {event.rectifiedReceipt && (
-                            <Typography color="text.primary" variant="caption" display="block">
+                            <Typography
+                              color="text.primary"
+                              variant="caption"
+                              display="block"
+                            >
                               Corrige o recibo {event.rectifiedReceipt}
                             </Typography>
                           )}
                           {event.unsignedXml && (
-                            <Button
+                            <SActionButton
                               size="small"
                               onClick={() => setXml(event.unsignedXml!)}
                             >
                               Conferir XML
-                            </Button>
+                            </SActionButton>
                           )}
                         </TableCell>
                         <TableCell>
@@ -533,7 +548,11 @@ export function DeclarationPanel({
                               ? 'Confira os impedimentos na origem'
                               : 'Aguardando confirmação'}
                           {event.delivery?.errorCode && (
-                            <Typography color="text.primary" variant="caption" display="block">
+                            <Typography
+                              color="text.primary"
+                              variant="caption"
+                              display="block"
+                            >
                               {deliveryErrorMessage(event.delivery.errorCode)}
                             </Typography>
                           )}
@@ -577,15 +596,15 @@ export function DeclarationPanel({
                     ? !!overview.data?.environments.restricted
                     : !!overview.data?.environments.production,
                 ) && (
-                  <Button
-                    variant="contained"
+                  <SActionButton
+                    appearance="brand-heavy"
                     disabled={busy}
                     onClick={() => act('confirm')}
                   >
                     {run.environment === 2
                       ? 'Confirmar e enviar para testes'
                       : 'Confirmar e enviar para produção'}
-                  </Button>
+                  </SActionButton>
                 )}
                 {canRetryRun(
                   run,
@@ -593,29 +612,43 @@ export function DeclarationPanel({
                     ? !!overview.data?.environments.restricted
                     : !!overview.data?.environments.production,
                 ) && (
-                  <Button disabled={busy} onClick={() => act('retry-blocked')}>
+                  <SActionButton
+                    disabled={busy}
+                    onClick={() => act('retry-blocked')}
+                  >
                     Retomar envio impedido antes da transmissão
-                  </Button>
+                  </SActionButton>
                 )}
                 {canCancelRun(run) && (
-                  <Button disabled={busy} onClick={() => act('cancel')}>
+                  <SActionButton
+                    appearance="brand-light"
+                    disabled={busy}
+                    onClick={() => act('cancel')}
+                  >
                     Cancelar tarefas não transmitidas
-                  </Button>
+                  </SActionButton>
                 )}
-                <Button disabled={busy} onClick={refresh}>
+                <SActionButton disabled={busy} onClick={refresh}>
                   Atualizar resultado
-                </Button>
+                </SActionButton>
               </Stack>
             )}
           </Stack>
         </Box>
       )}
-      <Dialog open={!!xml} onClose={() => setXml('')} fullWidth maxWidth="lg">
+      <Dialog
+        PaperProps={{ sx: esocialDialogSx }}
+        open={!!xml}
+        onClose={() => setXml('')}
+        fullWidth
+        maxWidth="lg"
+      >
         <DialogTitle sx={{ px: 12, pt: 12, pb: 6 }}>
           XML S-2240 preparado
         </DialogTitle>
         <DialogContent sx={{ px: 12, pb: 8 }}>
           <TextField
+            size="small"
             label="Conteúdo do evento antes da assinatura"
             value={xml}
             multiline
@@ -626,9 +659,18 @@ export function DeclarationPanel({
             sx={{ mt: 4 }}
           />
         </DialogContent>
-        <DialogActions sx={{ px: 12, pb: 12 }}>
-          <Button onClick={() => setXml('')}>Voltar à declaração</Button>
-        </DialogActions>
+        <SModalButtons sx={{ px: 12, pb: 12 }}>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Voltar à declaração',
+              primary: false,
+              arrowBack: true,
+            })}
+            onClick={() => setXml('')}
+          >
+            Voltar à declaração
+          </SActionButton>
+        </SModalButtons>
       </Dialog>
     </Stack>
   );

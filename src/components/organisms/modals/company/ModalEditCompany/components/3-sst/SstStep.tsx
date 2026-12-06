@@ -1,7 +1,12 @@
+import {
+  EsocialDeadlineContextBlock,
+  type SaveDeadlineContext,
+} from './EsocialDeadlineContextBlock';
 import { CompanySettingsSection } from '../CompanySettingsSection';
 import React, { useRef } from 'react';
 
-import { Box, Button } from '@mui/material';
+import { Box } from '@mui/material';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import SFlex from 'components/atoms/SFlex';
 import { SHelp } from 'components/atoms/SHelp';
 import { SSwitch } from 'components/atoms/SSwitch';
@@ -29,7 +34,8 @@ import {
 } from './FrpsPrivacySettingsBlock';
 
 const sectionDescriptions: Record<string, string> = {
-  eSocial: 'Início da integração e forma de geração dos eventos.',
+  eSocial:
+    'Contexto da empresa, início do acompanhamento e forma de geração dos eventos.',
   'Medicina do Trabalho': 'Coordenação médica, ASO e médicos examinadores.',
   'Segurança e higiene ocupacional':
     'Responsáveis pelos registros e pelo monitoramento ambiental e biológico de SST.',
@@ -65,6 +71,7 @@ export const SSTModalCompanyStep = (props: IUseAddCompany) => {
   } = useCompanyEdit(props);
   const { companyData, setCompanyData, loading, isEdit } = props;
 
+  const saveDeadlineRef = useRef<SaveDeadlineContext>(null);
   const savePrivacyRef = useRef<SaveFrpsPrivacy>(null);
 
   const buttons = [
@@ -78,7 +85,12 @@ export const SSTModalCompanyStep = (props: IUseAddCompany) => {
       text: isEdit ? 'Salvar' : 'Proximo',
       arrowNext: !isEdit,
       variant: 'contained',
-      onClick: () => {
+      onClick: async () => {
+        try {
+          await saveDeadlineRef.current?.();
+        } catch {
+          return;
+        }
         const savePrivacy = savePrivacyRef.current;
         if (isEdit && savePrivacy) {
           savePrivacy(() => void onSubmit());
@@ -148,6 +160,11 @@ export const SSTModalCompanyStep = (props: IUseAddCompany) => {
               />
             </Box>
           </SFlex>
+          <EsocialDeadlineContextBlock
+            companyId={companyData.id}
+            saveRef={saveDeadlineRef}
+            draftRef={props.deadlineContextDraftRef}
+          />
         </SstSection>
         <SstSection title="Medicina do Trabalho">
           <SFlex flexWrap="wrap" gap={5}>
@@ -259,15 +276,14 @@ export const SSTModalCompanyStep = (props: IUseAddCompany) => {
             gap={2}
             mb={1}
           >
-            <Button
+            <SActionButton
               type="button"
               size="small"
-              variant="text"
               onClick={handleApplyHsePolicyPreset}
               sx={{ textTransform: 'none', px: 1, minWidth: 0 }}
             >
               Usar sugestão do SimpleSST
-            </Button>
+            </SActionButton>
           </SFlex>
           <InputForm
             setValue={setValue}

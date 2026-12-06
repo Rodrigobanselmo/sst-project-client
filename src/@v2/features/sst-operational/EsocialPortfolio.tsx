@@ -1,14 +1,21 @@
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import {
+  esocialContentSx,
+  esocialDialogSx,
+} from './esocial-presentation.styles';
+import { useRouter } from 'next/router';
+import { getEsocialCompanyPath } from 'core/constants/esocial-navigation.constants';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { esocialEnvironment } from './environment-model';
 import { useEffect, useId, useState } from 'react';
 import { useQuery } from 'react-query';
 import {
   Alert,
   Box,
-  Button,
   Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   MenuItem,
@@ -48,6 +55,7 @@ const number = (value: number) => value.toLocaleString('pt-BR');
 
 export function EsocialPortfolio() {
   const access = useSstAccess();
+  const router = useRouter();
   const formId = useId();
   const selectField = (field: string) => ({
     id: `portfolio-${formId}-${field}`,
@@ -138,17 +146,23 @@ export function EsocialPortfolio() {
   const events =
     !page.isError && owner === identity ? page.data?.events || [] : [];
   const openCompany = (c: PortfolioCompany) =>
-    setSelection({ companyId: c.id, companyName: c.name });
+    void router.push(
+      `${getEsocialCompanyPath(c.id)}?environment=${filters.environment}`,
+    );
   const activeSelection = owner === identity ? selection : undefined;
   const apply = () => {
     setFilters({ ...draft, search: draft.search.trim() });
     setCursors([undefined]);
   };
   return (
-    <Box sx={{ p: { xs: '16px', md: '24px' }, minWidth: 0 }}>
+    <Box
+      sx={{ ...esocialContentSx, p: { xs: '16px', md: '24px' }, minWidth: 0 }}
+    >
       <Stack spacing={12} useFlexGap>
-        <Typography variant="h5">eSocial · Empresas atendidas</Typography>
-        <Typography>
+        <Typography color="text.primary" variant="h5">
+          eSocial · Empresas atendidas
+        </Typography>
+        <Typography color="text.primary">
           Consulte sua empresa e as empresas com contrato direto ativo.
           Acompanhe os resultados e abra o envio de todos os empregados da
           empresa escolhida.
@@ -252,18 +266,16 @@ export function EsocialPortfolio() {
             </>
           )}
           <Stack direction="row" spacing={8} useFlexGap flexWrap="wrap">
-            <Button type="submit" variant="contained">
-              Aplicar filtros
-            </Button>
-            <Button
+            <SActionButton type="submit">Aplicar filtros</SActionButton>
+            <SActionButton
               disabled={page.isFetching}
               onClick={() => void page.refetch()}
             >
               Atualizar painel
-            </Button>
+            </SActionButton>
           </Stack>
         </Box>
-        <Typography variant="body2">
+        <Typography color="text.secondary" variant="body2">
           Ambiente aplicado:{' '}
           {filters.environment === 2
             ? 'produção restrita (testes)'
@@ -312,29 +324,31 @@ export function EsocialPortfolio() {
                 sx={{
                   border: '1px solid',
                   borderColor: 'divider',
-                  borderRadius: '8px',
+                  borderRadius: '24px',
                   p: '20px',
                   minWidth: 0,
                   overflowWrap: 'anywhere',
                 }}
               >
                 <Stack spacing={8} useFlexGap>
-                  <Typography variant="h6">{company.name}</Typography>
-                  <Typography variant="body2">
+                  <Typography color="text.primary" variant="h6">
+                    {company.name}
+                  </Typography>
+                  <Typography color="text.secondary" variant="body2">
                     CNPJ: {company.cnpj || 'não informado'} · Início de envio:{' '}
                     {civil(company.fromDate)}
                   </Typography>
-                  <Typography>
+                  <Typography color="text.primary">
                     {number(company.employees)} empregados cadastrados ·{' '}
                     {number(company.unpreparedEmployees)} sem preparação S-2240
                     registrada neste ambiente.
                   </Typography>
-                  <Typography>
+                  <Typography color="text.primary">
                     {number(company.preparedEvents)} eventos preparados, ainda
                     não enviados · {number(company.activeRuns)} execuções em
                     acompanhamento.
                   </Typography>
-                  <Typography>
+                  <Typography color="text.primary">
                     {number(company.pendingComposition)} condições em
                     conferência · {number(company.sourceReviews)} origens
                     clínicas a conferir.
@@ -346,7 +360,7 @@ export function EsocialPortfolio() {
                     </Typography>
                   )}
                   {company.capturePending && (
-                    <Typography variant="body2">
+                    <Typography color="text.secondary" variant="body2">
                       Há atualizações aguardando conferência do processamento
                       interno.
                     </Typography>
@@ -362,12 +376,9 @@ export function EsocialPortfolio() {
                       label={`${number(totals.failures)} recusas/impedimentos registrados`}
                     />
                   </Stack>
-                  <Button
-                    variant="outlined"
-                    onClick={() => openCompany(company)}
-                  >
+                  <SActionButton onClick={() => openCompany(company)}>
                     Abrir acompanhamento desta empresa
-                  </Button>
+                  </SActionButton>
                 </Stack>
               </Box>
             );
@@ -380,24 +391,28 @@ export function EsocialPortfolio() {
               sx={{
                 border: '1px solid',
                 borderColor: 'divider',
-                borderRadius: '8px',
+                borderRadius: '24px',
                 p: '20px',
                 minWidth: 0,
                 overflowWrap: 'anywhere',
               }}
             >
               <Stack spacing={8} useFlexGap>
-                <Typography variant="h6">{event.companyName}</Typography>
+                <Typography color="text.primary" variant="h6">
+                  {event.companyName}
+                </Typography>
                 <Stack direction="row" spacing={8} flexWrap="wrap" useFlexGap>
                   <Chip label={event.family} />
                   <Chip label={portfolioStateLabel(event.state)} />
                 </Stack>
-                <Typography>
+                <Typography color="text.primary">
                   {event.employeeName}
                   {event.matricula ? ` · matrícula ${event.matricula}` : ''}
                 </Typography>
-                <Typography>{portfolioEventSummary(event)}</Typography>
-                <Typography variant="body2">
+                <Typography color="text.primary">
+                  {portfolioEventSummary(event)}
+                </Typography>
+                <Typography color="text.secondary" variant="body2">
                   {event.family === 'S-2240'
                     ? 'Início da condição'
                     : 'Data do evento'}
@@ -416,12 +431,11 @@ export function EsocialPortfolio() {
                   </Alert>
                 )}
                 {event.receipt && (
-                  <Typography variant="body2">
+                  <Typography color="text.secondary" variant="body2">
                     Recibo: {event.receipt}
                   </Typography>
                 )}
-                <Button
-                  variant="outlined"
+                <SActionButton
                   onClick={() =>
                     setSelection({
                       companyId: event.companyId,
@@ -431,26 +445,26 @@ export function EsocialPortfolio() {
                   }
                 >
                   Conferir este evento
-                </Button>
+                </SActionButton>
               </Stack>
             </Box>
           ))}
         </Box>
         <Stack direction="row" spacing={8} useFlexGap>
-          <Button
+          <SActionButton
             disabled={cursors.length === 1 || page.isFetching}
             onClick={() => setCursors(cursors.slice(0, -1))}
           >
             Página anterior
-          </Button>
-          <Button
+          </SActionButton>
+          <SActionButton
             disabled={!page.data?.nextCursor || page.isFetching || page.isError}
             onClick={() => setCursors([...cursors, page.data!.nextCursor!])}
           >
             Próxima página
-          </Button>
+          </SActionButton>
         </Stack>
-        <Typography variant="body2">
+        <Typography color="text.secondary" variant="body2">
           As contagens de envios incluem o histórico registrado neste ambiente.
           Um empregado pode gerar mais de um evento. Para transmitir, abra a
           empresa e confirme os envios; não é necessário selecionar grupos de
@@ -458,6 +472,7 @@ export function EsocialPortfolio() {
         </Typography>
       </Stack>
       <Dialog
+        PaperProps={{ sx: esocialDialogSx }}
         open={!!activeSelection}
         onClose={() => setSelection(undefined)}
         fullWidth
@@ -500,16 +515,21 @@ export function EsocialPortfolio() {
               />
             ))}
         </DialogContent>
-        <DialogActions sx={{ p: '16px' }}>
-          <Button
+        <SModalButtons sx={{ p: '16px' }}>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Fechar acompanhamento',
+              primary: false,
+              arrowBack: false,
+            })}
             onClick={() => {
               setSelection(undefined);
               void page.refetch();
             }}
           >
             Fechar acompanhamento
-          </Button>
-        </DialogActions>
+          </SActionButton>
+        </SModalButtons>
       </Dialog>
     </Box>
   );

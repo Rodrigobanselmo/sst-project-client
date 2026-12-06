@@ -1,3 +1,7 @@
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
+import { esocialDialogSx } from './esocial-presentation.styles';
 import { sstRefetchInterval } from './sst-query-state';
 import { useEffect, useId, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from 'react-query';
@@ -8,10 +12,8 @@ import {
   Alert,
   Autocomplete,
   Box,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -228,7 +230,9 @@ function NotificationDraft({
       sx={{ border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}
     >
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography color="text.primary" fontWeight={600}>Avisos por e-mail</Typography>
+        <Typography color="text.primary" fontWeight={600}>
+          Avisos por e-mail
+        </Typography>
       </AccordionSummary>
       <AccordionDetails sx={{ p: '16px' }}>
         <Stack sx={{ gap: '24px' }}>
@@ -309,6 +313,7 @@ function NotificationDraft({
                           {...params}
                           label="Responsáveis da empresa"
                           helperText="Até 20 usuários cadastrados com acesso atual ao eSocial. Não digite e-mails externos."
+                          size="small"
                         />
                       )}
                     />
@@ -316,12 +321,12 @@ function NotificationDraft({
                       <Alert severity="error">{messageOf(people.error)}</Alert>
                     )}
                     {people.hasNextPage && (
-                      <Button
+                      <SActionButton
                         onClick={() => people.fetchNextPage()}
                         disabled={people.isFetching}
                       >
                         Carregar mais responsáveis
-                      </Button>
+                      </SActionButton>
                     )}
                     {settings.responsibleUserIds.some(
                       (userId) => !existing.some((u) => u.id === userId),
@@ -337,19 +342,22 @@ function NotificationDraft({
                       direction={{ xs: 'column', sm: 'row' }}
                       sx={{ gap: '12px' }}
                     >
-                      <Button
-                        variant="contained"
+                      <SActionButton
+                        appearance="brand-heavy"
                         onClick={save}
                         disabled={
                           busy || people.isLoading || !!people.error || !draft
                         }
                       >
                         Salvar preferências de e-mail
-                      </Button>
+                      </SActionButton>
                       {draft && (
-                        <Button disabled={busy} onClick={discardAndReload}>
+                        <SActionButton
+                          disabled={busy}
+                          onClick={discardAndReload}
+                        >
                           Descartar edição e carregar configuração atual
-                        </Button>
+                        </SActionButton>
                       )}
                     </Stack>
                   </>
@@ -366,7 +374,11 @@ function NotificationDraft({
           {!!runId && (
             <Box component="section" aria-label="E-mails desta execução">
               <Stack sx={{ gap: '16px' }}>
-                <Typography color="text.primary" variant="subtitle1" fontWeight={600}>
+                <Typography
+                  color="text.primary"
+                  variant="subtitle1"
+                  fontWeight={600}
+                >
                   E-mails desta execução
                 </Typography>
                 <Typography color="text.primary" variant="body2">
@@ -394,7 +406,7 @@ function NotificationDraft({
                       sx={{
                         border: '1px solid',
                         borderColor: 'divider',
-                        borderRadius: 1,
+                        borderRadius: '24px',
                         p: '16px',
                       }}
                     >
@@ -433,7 +445,8 @@ function NotificationDraft({
                                   ? 'O provedor pode ter recebido este aviso. Não há reenvio automático.'
                                   : 'Confira a configuração e o erro no serviço antes de tentar novamente.'}
                                 {m.errorCode && (
-                                  <Typography color="text.primary"
+                                  <Typography
+                                    color="text.primary"
                                     component="span"
                                     variant="caption"
                                     display="block"
@@ -445,12 +458,12 @@ function NotificationDraft({
                             )}
                             {access.canSendDeclaration &&
                               ['UNKNOWN', 'FAILED'].includes(m.state) && (
-                                <Button
+                                <SActionButton
                                   sx={{ alignSelf: 'flex-start' }}
                                   onClick={() => openReview(m)}
                                 >
                                   Conferir resultado do e-mail
-                                </Button>
+                                </SActionButton>
                               )}
                           </Stack>
                         ))}
@@ -458,12 +471,12 @@ function NotificationDraft({
                     </Box>
                   ))}
                 {results.hasNextPage && (
-                  <Button
+                  <SActionButton
                     onClick={() => results.fetchNextPage()}
                     disabled={results.isFetching}
                   >
                     Carregar resumos anteriores
-                  </Button>
+                  </SActionButton>
                 )}
               </Stack>
             </Box>
@@ -473,6 +486,7 @@ function NotificationDraft({
         </Stack>
       </AccordionDetails>
       <Dialog
+        PaperProps={{ sx: esocialDialogSx }}
         open={!!review}
         onClose={() => {
           if (!busy) setReview(null);
@@ -498,6 +512,7 @@ function NotificationDraft({
               </Alert>
             )}
             <TextField
+              size="small"
               id={`mail-${id}-action`}
               select
               label="Resultado da conferência"
@@ -538,6 +553,7 @@ function NotificationDraft({
               />
             )}
             <TextField
+              size="small"
               multiline
               minRows={3}
               label="Conferência realizada"
@@ -555,12 +571,24 @@ function NotificationDraft({
             )}
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ p: '16px', gap: '12px', flexWrap: 'wrap' }}>
-          <Button disabled={busy} onClick={() => setReview(null)}>
+        <SModalButtons sx={{ p: '16px', gap: '12px', flexWrap: 'wrap' }}>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Cancelar',
+              primary: false,
+              arrowBack: false,
+            })}
+            disabled={busy}
+            onClick={() => setReview(null)}
+          >
             Cancelar
-          </Button>
-          <Button
-            variant="contained"
+          </SActionButton>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Registrar conferência',
+              primary: true,
+              arrowBack: false,
+            })}
             disabled={
               busy ||
               !review ||
@@ -569,8 +597,8 @@ function NotificationDraft({
             onClick={resolve}
           >
             Registrar conferência
-          </Button>
-        </DialogActions>
+          </SActionButton>
+        </SModalButtons>
       </Dialog>
     </Accordion>
   );

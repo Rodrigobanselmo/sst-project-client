@@ -51,12 +51,14 @@ export function SearchBox({
         fontSize: 10,
         '& .MuiOutlinedInput-root': {
           fontSize: '0.9rem',
+          borderRadius: '999px',
           backgroundColor: 'background.paper',
           color: 'text.main',
           maxHeight: '2.2rem',
         },
         '& .MuiOutlinedInput-notchedOutline': {
           borderColor: 'background.divider',
+          borderRadius: 'inherit',
         },
         width: '100%',
       }}

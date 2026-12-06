@@ -1,3 +1,5 @@
+import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
+import { CompanyWorkspaceContextualNavBar } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNavBar';
 import React from 'react';
 
 import { SContainer } from 'components/atoms/SContainer';
@@ -15,7 +17,8 @@ const Page: NextPage = () => {
   return (
     <>
       <SHeaderTag title={'Alertas'} />
-      <SContainer>
+      <SContainer sx={hierarchyEditorFieldsSx}>
+        <CompanyWorkspaceContextualNavBar />
         <AlertForm />
       </SContainer>
       <ModalSingleInput />

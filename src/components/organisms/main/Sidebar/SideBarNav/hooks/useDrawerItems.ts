@@ -1,3 +1,9 @@
+import {
+  getEsocialPortfolioPath,
+  ESOCIAL_LABEL,
+  ESOCIAL_COMPANY_PAGE_LABEL,
+  ESOCIAL_PORTFOLIO_PAGE_LABEL,
+} from 'core/constants/esocial-navigation.constants';
 import { MdDashboard } from 'react-icons/md';
 
 import GridOnOutlinedIcon from '@mui/icons-material/GridOnOutlined';
@@ -397,6 +403,15 @@ export const useDrawerItems = () => {
       Icon: SCompanyIcon,
       href: RoutesEnum.COMPANY_EDIT,
       activePrefix: RoutesEnum.COMPANY_EDIT,
+      items: [
+        {
+          text: 'Alertas',
+          description: 'Configuração dos alertas da empresa',
+          href: RoutesEnum.ALERTS,
+          Icon: SCompanyIcon,
+          permissions: [PermissionEnum.ALERT],
+        },
+      ],
       roles: [],
       shouldMatchExactHref: false,
     },
@@ -516,17 +531,19 @@ export const useDrawerItems = () => {
       },
     },
     [DrawerItemsEnum.esocialPortfolio]: {
-      text: 'eSocial · Empresas atendidas',
+      text: ESOCIAL_PORTFOLIO_PAGE_LABEL,
       image: '/images/esocial-full-logo.png',
       imageType: 'esocial',
       description:
         'Pendências e resultados das empresas com contrato direto ativo',
-      href: RoutesEnum.ESOCIAL_PORTFOLIO,
+      href: getEsocialPortfolioPath(
+        typeof query.companyId === 'string' ? query.companyId : userCompanyId,
+      ),
       permissions: [PermissionEnum.ESOCIAL],
       shouldMatchExactHref: true,
     },
     [DrawerItemsEnum.esocial]: {
-      text: 'Acompanhamento eSocial',
+      text: ESOCIAL_COMPANY_PAGE_LABEL,
       image: '/images/esocial-full-logo.png',
       imageType: 'esocial',
       description: 'Revisar condições, vigências e composição local do S-2240',
@@ -805,8 +822,17 @@ export const useDrawerItems = () => {
       items[DrawerItemsEnum.actionPlan],
       items[DrawerItemsEnum.absenteeism],
       items[DrawerItemsEnum.cat],
-      items[DrawerItemsEnum.esocialPortfolio],
-      items[DrawerItemsEnum.esocial],
+      {
+        text: ESOCIAL_LABEL,
+        description: 'Acompanhamento eSocial e empresas atendidas',
+        image: items[DrawerItemsEnum.esocial].image,
+        imageType: 'esocial',
+        roles: [],
+        items: [
+          items[DrawerItemsEnum.esocial],
+          items[DrawerItemsEnum.esocialPortfolio],
+        ],
+      },
     ],
   };
 

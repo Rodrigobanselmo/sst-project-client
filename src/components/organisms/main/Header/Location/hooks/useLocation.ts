@@ -1,3 +1,12 @@
+import { getCompanySettingsNavItems } from 'core/constants/company-primary-navigation.constants';
+import {
+  ESOCIAL_LABEL,
+  ESOCIAL_COMPANY_PATHNAME,
+  ESOCIAL_PORTFOLIO_PATHNAME,
+  getEsocialCompanyPath,
+  getEsocialPageNavItems,
+  getEsocialEventNavItems,
+} from 'core/constants/esocial-navigation.constants';
 import {
   RISK_LINKAGE_VIEWS,
   parseRiskLinkageView,
@@ -204,7 +213,7 @@ export const useLocation = () => {
     onSelectWorkspace,
     pathname,
     push,
-    query?.characterization,
+    query.characterization,
     query.riskGroupId,
   ]);
 
@@ -275,7 +284,7 @@ export const useLocation = () => {
         name: '',
       },
     };
-  }, [company, companyId, onDropSelect, query?.characterization, query.docId]);
+  }, [company, companyId, onDropSelect, query.characterization, query.docId]);
 
   const rawRoutes = useMemo(() => {
     const notIncluded = [
@@ -611,6 +620,33 @@ export const useLocation = () => {
       return filtered;
     }
 
+    if (pathname === '/dashboard/empresas/[companyId]/alertas') {
+      const pages = getCompanySettingsNavItems(companyId);
+      return [
+        { ...routeMap[RoutesParamsEnum.COMPANY]!, value: companyId },
+        {
+          name: pages[0].label,
+          value: 'company-settings-module',
+          action: () => pages[0].href,
+        },
+        {
+          name: pages[1].label,
+          value: 'company-settings-page-alerts',
+          action: () => pages[1].href,
+        },
+      ];
+    }
+    if (pathname === '/dashboard/empresas/[companyId]/cat') {
+      return [
+        { ...routeMap[RoutesParamsEnum.COMPANY]!, value: companyId },
+        {
+          name: 'CAT',
+          value: 'cat',
+          action: () => RoutesEnum.CAT.replace(':companyId', companyId),
+        },
+      ];
+    }
+
     if (pathname === ABSENTEEISM_TAB_PATHNAME) {
       const tab = query.absenteeismsTab as string | undefined;
       const filtered = routesPath.filter(
@@ -632,6 +668,42 @@ export const useLocation = () => {
             : getAbsenteeismListPath(companyId),
       });
       return segments;
+    }
+
+    if (
+      pathname === ESOCIAL_COMPANY_PATHNAME ||
+      pathname.startsWith(`${ESOCIAL_COMPANY_PATHNAME}/`) ||
+      pathname === ESOCIAL_PORTFOLIO_PATHNAME
+    ) {
+      const page =
+        getEsocialPageNavItems(companyId)[
+          pathname === ESOCIAL_PORTFOLIO_PATHNAME ? 1 : 0
+        ];
+      return [
+        { ...routeMap[RoutesParamsEnum.COMPANY]!, value: companyId },
+        {
+          name: ESOCIAL_LABEL,
+          value: 'esocial-module',
+          action: () => getEsocialCompanyPath(companyId),
+        },
+        {
+          name: page.label,
+          value: `esocial-page-${page.id}`,
+          action: () => page.href,
+        },
+        ...(query.event
+          ? getEsocialEventNavItems(companyId)
+              .filter((item) => item.id === query.event)
+              .map((item) => ({
+                name: item.label,
+                value: `esocial-event-${item.id}`,
+                action: () => item.href,
+              }))
+          : []),
+        ...(pathname.endsWith('/certificados')
+          ? [{ name: 'Certificados', value: 'esocial-certificates' }]
+          : []),
+      ];
     }
 
     if (pathname === ACTION_PLAN_PATHNAME) {
@@ -802,6 +874,7 @@ export const useLocation = () => {
   }, [
     companyId,
     pathname,
+    query.event,
     query.absenteeismsTab,
     query.active,
     query.formTab,
@@ -847,7 +920,8 @@ export const useLocation = () => {
   const showCompanyAreaMenu = useMemo(
     () =>
       companyBreadcrumbIndex >= 0 &&
-      pathname.includes('/empresas/') &&
+      (pathname.includes('/empresas/') ||
+        pathname === ESOCIAL_PORTFOLIO_PATHNAME) &&
       !company.isClinic,
     [company.isClinic, companyBreadcrumbIndex, pathname],
   );
