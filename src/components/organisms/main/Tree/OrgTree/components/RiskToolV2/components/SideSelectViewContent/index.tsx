@@ -2,10 +2,16 @@
 import {
   riskEditorActionSx,
   riskEditorPrimaryActionSx,
+  riskEditorSearchSx,
 } from 'configs/theme/risk-editor-action';
 import React, { FC, useCallback, useMemo, useRef, useState } from 'react';
 import { useStore } from 'react-redux';
 
+import { Box, ButtonBase, Collapse } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import SText from 'components/atoms/SText';
+import { useAppSelector } from 'core/hooks/useAppSelector';
+import { characterizationMap } from 'core/constants/maps/characterization.map';
 import SFlex from 'components/atoms/SFlex';
 import { STagButton } from 'components/atoms/STagButton';
 import { HierarchySelect } from 'components/organisms/tagSelects/HierarchySelect';
@@ -61,6 +67,12 @@ export const SideSelectViewContent: FC<
   inputRef,
   viewDataType,
 }) => {
+  const selectedIds = useAppSelector((state) => state.ghoMulti.selectedIds);
+  const search = useAppSelector((state) => state.gho.search);
+  const searchSelected = useAppSelector((state) => state.gho.searchSelect);
+  const [collapsedGroups, setCollapsedGroups] = useState<
+    Record<string, boolean>
+  >({});
   const dispatch = useAppDispatch();
   const inputSelectedRef = useRef<HTMLInputElement>(null);
   const { hierarchyListData } = useListHierarchy();
@@ -169,16 +181,109 @@ export const SideSelectViewContent: FC<
     dispatch(setGhoMultiDisabledRemoveIds(allDisabledSelect));
   }, [dataList, dispatch, store]);
 
+  const renderEntities = (selected: boolean) => {
+    const Item = selected ? SideSelectedGho : SideUnselectedGho;
+    if (viewDataType !== ViewsDataEnum.CHARACTERIZATION)
+      return (
+        <StyledGridMultiGho>
+          {dataList.map((data) => (
+            <Item key={data.id} data={data} viewDataType={viewDataType} />
+          ))}
+        </StyledGridMultiGho>
+      );
+
+    const groups = new Map<string, typeof dataList>();
+    const term = stringNormalize((selected ? searchSelected : search) || '');
+    dataList.forEach((data) => {
+      if (
+        selectedIds.includes(data.id) !== selected ||
+        !stringNormalize(data.name).includes(term)
+      )
+        return;
+      const type = data.description?.split('(//)')[1] || data.type;
+      const label =
+        (characterizationMap as any)[type as string]?.name || 'Ambiente';
+      groups.set(label, [...(groups.get(label) || []), data]);
+    });
+    return [...groups]
+      .sort(([a], [b]) => a.localeCompare(b, 'pt-BR'))
+      .map(([label, items]) => (
+        <Box
+          key={label}
+          component="section"
+          aria-label={label}
+          sx={{ mt: 2, mb: 4 }}
+        >
+          <ButtonBase
+            aria-expanded={!collapsedGroups[`${selected}:${label}`]}
+            onClick={() =>
+              setCollapsedGroups((current) => ({
+                ...current,
+                [`${selected}:${label}`]: !current[`${selected}:${label}`],
+              }))
+            }
+            sx={{
+              display: 'flex',
+              gap: 2,
+              py: 2,
+              px: 2,
+              mb: 2,
+              borderRadius: '999px',
+              color: 'text.secondary',
+              '&:focus-visible': {
+                outline: '2px solid',
+                outlineColor: 'primary.main',
+              },
+            }}
+          >
+            <ExpandMoreIcon
+              sx={{
+                fontSize: 18,
+                transform: collapsedGroups[`${selected}:${label}`]
+                  ? 'rotate(-90deg)'
+                  : 'none',
+                transition: 'transform 150ms',
+              }}
+            />
+            <SText
+              component="span"
+              fontSize={13}
+              fontWeight={600}
+              color="inherit"
+            >
+              {label}
+            </SText>
+          </ButtonBase>
+          <Collapse in={!collapsedGroups[`${selected}:${label}`]}>
+            <StyledGridMultiGho sx={{ pb: 0 }}>
+              {items.map((data) => (
+                <Item key={data.id} data={data} viewDataType={viewDataType} />
+              ))}
+            </StyledGridMultiGho>
+          </Collapse>
+        </Box>
+      ));
+  };
+
   return (
     <>
       <SFlex mt={5} align="center" sx={{ flexWrap: 'wrap', gap: 4 }}>
-        <SideInput
-          ref={inputSelectedRef}
-          onSearch={(value) => dispatch(setGhoSearchSelect(value))}
-          handleSelectGHO={handleSelectGHO}
-          handleEditGHO={handleEditGHO}
-          placeholder={viewsDataOptionsConstant[viewDataType].placeholder}
-        />
+        <Box sx={{ width: 640, maxWidth: '100%', flexShrink: 0 }}>
+          <SideInput
+            ref={inputSelectedRef}
+            onSearch={(value) => dispatch(setGhoSearchSelect(value))}
+            handleSelectGHO={handleSelectGHO}
+            handleEditGHO={handleEditGHO}
+            placeholder="Pesquisar nos itens já selecionados..."
+            inputProps={{ 'aria-label': 'Pesquisar nos itens já selecionados' }}
+            sx={{
+              ...riskEditorSearchSx,
+              '&&': { width: '100%' },
+              maxWidth: '100%',
+              flexShrink: 0,
+            }}
+          />
+        </Box>
         <SFlex
           align="center"
           sx={{ ml: 'auto', mr: 5, flexWrap: 'wrap', gap: 3 }}
@@ -190,7 +295,7 @@ export const SideSelectViewContent: FC<
             text="Inverter desabilitados"
             large
             mr={5}
-            tooltipTitle="Todos os items desabilitados seram ativadoes e vice-versa"
+            tooltipTitle="Todos os itens desabilitados serão ativados e vice-versa"
             onClick={handleInvertDisabled}
           />
           <STagButton
@@ -205,29 +310,27 @@ export const SideSelectViewContent: FC<
           <SaveButton />
         </SFlex>
       </SFlex>
-      <StyledGridMultiGho>
-        {dataList.map((gho) => {
-          if (viewDataType == ViewsDataEnum.GSE && gho.type) {
-            return null;
-          }
-          return (
-            <SideSelectedGho
-              viewDataType={viewDataType}
-              key={gho.id}
-              data={gho}
-            />
-          );
-        })}
-      </StyledGridMultiGho>
+      {renderEntities(true)}
       <SFlex align="center" sx={{ flexWrap: 'wrap', gap: 3 }}>
-        <SideInput
-          ref={inputRef}
-          onSearch={(value) => dispatch(setGhoSearch(value))}
-          handleSelectGHO={handleSelectGHO}
-          handleEditGHO={handleEditGHO}
-          handleAddGHO={handleAddGHO}
-          placeholder={viewsDataOptionsConstant[viewDataType].placeholder}
-        />
+        <Box sx={{ width: 640, maxWidth: '100%', flexShrink: 0 }}>
+          <SideInput
+            ref={inputRef}
+            onSearch={(value) => dispatch(setGhoSearch(value))}
+            handleSelectGHO={handleSelectGHO}
+            handleEditGHO={handleEditGHO}
+            handleAddGHO={handleAddGHO}
+            placeholder="Pesquisar itens disponíveis para selecionar..."
+            inputProps={{
+              'aria-label': 'Pesquisar itens disponíveis para selecionar',
+            }}
+            sx={{
+              ...riskEditorSearchSx,
+              '&&': { width: '100%' },
+              maxWidth: '100%',
+              flexShrink: 0,
+            }}
+          />
+        </Box>
         {viewDataType === ViewsDataEnum.HIERARCHY &&
           hierarchyList.map((hierarchy) => (
             <STagButton
@@ -263,21 +366,7 @@ export const SideSelectViewContent: FC<
           onClick={handleSelectAll}
         />
       </SFlex>
-      <StyledGridMultiGho>
-        {dataList.map((gho) => {
-          if (viewDataType == ViewsDataEnum.GSE && gho.type) {
-            return null;
-          }
-
-          return (
-            <SideUnselectedGho
-              viewDataType={viewDataType}
-              key={gho.id}
-              data={gho}
-            />
-          );
-        })}
-      </StyledGridMultiGho>
+      {renderEntities(false)}
     </>
   );
 };

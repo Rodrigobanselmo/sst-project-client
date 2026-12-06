@@ -58,6 +58,7 @@ const DefaultLayout: FC<React.PropsWithChildren<any>> = ({ children }) => {
 
     if (
       !isMarketingSite &&
+      !router.pathname.startsWith('/canal/') &&
       router.pathname != RoutesEnum.ONBOARD_USER &&
       user &&
       // (!user.name || !user.cpf)
@@ -103,7 +104,9 @@ const DefaultLayout: FC<React.PropsWithChildren<any>> = ({ children }) => {
       <ModalReportSelect />
       <ModalReport />
       <ModalBlank />
-      {!isMarketingSite && !isLoginPage && <AIChatToggleButton />}
+      {!isMarketingSite &&
+        !isLoginPage &&
+        !router.pathname.includes('/canal') && <AIChatToggleButton />}
     </main>
   );
 };

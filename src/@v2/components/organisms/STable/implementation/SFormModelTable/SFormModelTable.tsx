@@ -1,11 +1,14 @@
-import { outlinedTableHeaderSx, outlinedTableRowSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
-import { Box } from '@mui/material';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
+import { Box, Typography } from '@mui/material';
 import { FC } from 'react';
 
 import { useTheme } from '@mui/material';
 import { FormBrowseResultModel } from '@v2/models/form/models/form/form-browse-result.model';
 import { FormModelOrderByEnum } from '@v2/services/forms/form/browse-form-model/service/browse-form-model.types';
-import { FormModelTypesMap } from '../../../../../models/form/maps/form-model-type-map';
+import { formModelCategoryLabels } from '@v2/models/form/maps/form-model-category-map';
 import { SBooleanRow } from '../../addons/addons-rows/SBooleanRow/SBooleanRow';
 import { STagRow } from '../../addons/addons-rows/STagRow/STagRow';
 import { STextRow } from '../../addons/addons-rows/STextRow/STextRow';
@@ -40,6 +43,7 @@ function getFormModelTypeTagPresentation(isDark: boolean) {
 
 export const SFormModelTable: FC<IFormModelTableTableProps> = ({
   data = [],
+  classifications,
   filters,
   setFilters,
   isLoading,
@@ -60,7 +64,7 @@ export const SFormModelTable: FC<IFormModelTableTableProps> = ({
   const tableRows: ITableData<FormBrowseResultModel>[] = [
     // NAME
     {
-      column: '300px',
+      column: 'minmax(420px, 1.2fr)',
       hidden: getHiddenColumn(hiddenColumns, columnsEnum.NAME),
       header: (
         <FormModelHeaderRow
@@ -70,7 +74,23 @@ export const SFormModelTable: FC<IFormModelTableTableProps> = ({
           text={columnMap[columnsEnum.NAME].label}
         />
       ),
-      row: (row) => <STextRow lineNumber={2} text={row.name} />,
+      row: (row) => (
+        <Box sx={{ minWidth: 0 }}>
+          <STextRow lineNumber={2} text={row.name} />
+          {classifications?.[row.id] && (
+            <Typography
+              sx={{
+                fontSize: 11,
+                color: 'text.secondary',
+                mt: '6px',
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {classifications[row.id]}
+            </Typography>
+          )}
+        </Box>
+      ),
     },
 
     // DESCRIPTION
@@ -130,14 +150,14 @@ export const SFormModelTable: FC<IFormModelTableTableProps> = ({
 
     // TYPES
     {
-      column: '150px',
+      column: '180px',
       hidden: getHiddenColumn(hiddenColumns, columnsEnum.TYPE),
       header: (
         <FormModelHeaderRow
           setOrderBy={setOrderBy}
           justify="center"
           orderByMap={orderByMap}
-          onClean={() => setFilters({ ...filters, types: [] })}
+          onClean={() => setFilters({ ...filters, types: [], categories: [] })}
           field={FormModelOrderByEnum.TYPE}
           text={columnMap[columnsEnum.TYPE].label}
         />
@@ -147,7 +167,7 @@ export const SFormModelTable: FC<IFormModelTableTableProps> = ({
           <STagRow
             justify="center"
             lineNumber={1}
-            text={FormModelTypesMap[row.type].label}
+            text={formModelCategoryLabels[row.category ?? row.type] ?? 'Normal'}
             backgroundColor={typeTagPresentation.backgroundColor}
             color={typeTagPresentation.color}
             borderColor={typeTagPresentation.borderColor}
@@ -196,7 +216,11 @@ export const SFormModelTable: FC<IFormModelTableTableProps> = ({
         isLoadingMore={isLoading}
         table={tableRows}
         data={data}
-        renderHeader={(headers) => <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader sx={{ ...outlinedTableHeaderSx, px: '20px' }}>
+            {headers}
+          </STableHeader>
+        )}
         renderBody={({ data, rows }) => (
           <STableBody
             rows={data}
@@ -207,7 +231,13 @@ export const SFormModelTable: FC<IFormModelTableTableProps> = ({
                   onClick={() => onSelectRow(row)}
                   key={row.id}
                   minHeight={48}
-                  sx={outlinedTableRowSx}
+                  sx={{
+                    ...outlinedTableRowSx,
+                    borderRadius: '24px',
+                    px: '20px',
+                    py: '16px',
+                    '& > *': { minWidth: 0 },
+                  }}
                 >
                   {rows.map((render) => render(row))}
                 </STableRow>

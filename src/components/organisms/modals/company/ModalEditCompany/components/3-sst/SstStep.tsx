@@ -10,7 +10,7 @@ import { DatePickerForm } from 'components/molecules/form/date-picker/DatePicker
 import { InputForm } from 'components/molecules/form/input';
 import { SRadio } from 'components/molecules/form/radio';
 import { SelectForm } from 'components/molecules/form/select';
-import { SModalButtons } from 'components/molecules/SModal';
+import { CompanyModalButtons as SModalButtons } from '../CompanyModalButtons';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
 import { ProfessionalInputSelect } from 'components/organisms/inputSelect/ProfessionalSelect/ProfessionalSelect';
 import AnimatedStep from 'components/organisms/main/Wizard/components/AnimatedStep/AnimatedStep';
@@ -30,8 +30,9 @@ import {
 
 const sectionDescriptions: Record<string, string> = {
   eSocial: 'Início da integração e forma de geração dos eventos.',
-  'Medicina do Trabalho':
-    'Coordenação médica, ASO, examinadores e responsáveis pelo monitoramento.',
+  'Medicina do Trabalho': 'Coordenação médica, ASO e médicos examinadores.',
+  'Segurança e higiene ocupacional':
+    'Responsáveis pelos registros e pelo monitoramento ambiental e biológico de SST.',
   'Privacidade psicossocial':
     'Critérios de sigilo dos resultados e autorização para identificar participantes.',
   'Política de Saúde, Segurança e Meio Ambiente':
@@ -94,12 +95,10 @@ export const SSTModalCompanyStep = (props: IUseAddCompany) => {
         <SstSection title="eSocial">
           <SFlex align="center" flexWrap="wrap" gap={5}>
             <Box>
-              <SText mb={5} color="text.label" fontSize={14}>
-                Início eSocial
-              </SText>
               <DatePickerForm
                 setValue={setValue}
-                placeholderText={'Início eSocial'}
+                label="Início eSocial"
+                placeholderText="DD/MM/AAAA"
                 control={control}
                 defaultValue={dateToDate(companyData.esocialStart)}
                 name="esocialStart"
@@ -162,24 +161,24 @@ export const SSTModalCompanyStep = (props: IUseAddCompany) => {
                 }}
                 query={{ byCouncil: true }}
                 inputProps={{
-                  labelPosition: 'top',
-                  placeholder: 'Médico responsavel',
+                  labelPosition: 'center',
+                  placeholder: 'Nome do médico responsável',
                 }}
                 defaultValue={companyData.doctorResponsible}
                 name="doctorResponsible"
-                label="Médico Coordenador"
+                label="Médico responsável"
                 control={control}
               />
             </Box>
             <Box flex={2}>
               <SelectForm
                 defaultValue={String(companyData.numAsos || '') || ''}
-                label="Nº vias Aso (Impressão)"
+                label="Número de vias do ASO"
                 setValue={setValue}
                 control={control}
                 placeholder="número de vias..."
                 name="numAsos"
-                labelPosition="top"
+                labelPosition="center"
                 size="small"
                 options={Array.from({ length: 10 }).map((_, i) => ({
                   value: i + 1,
@@ -213,20 +212,22 @@ export const SSTModalCompanyStep = (props: IUseAddCompany) => {
           {companyData.id && (
             <Box mt={8}>
               <PcmsoExaminingPhysiciansTable
-                companyId={companyData.id}
-                hideTitle
-              />
-            </Box>
-          )}
-          {companyData.id && (
-            <Box mt={8}>
-              <ProfessionalResponsibleTable
+                glassAddButton
                 companyId={companyData.id}
                 hideTitle
               />
             </Box>
           )}
         </SstSection>
+        {companyData.id && (
+          <SstSection title="Segurança e higiene ocupacional">
+            <ProfessionalResponsibleTable
+              glassAddButton
+              companyId={companyData.id}
+              hideTitle
+            />
+          </SstSection>
+        )}
         {companyData.id && (
           <SstSection title="Privacidade psicossocial">
             <FrpsPrivacySettingsBlock

@@ -1,6 +1,7 @@
 import { useTheme } from '@mui/material';
 import { riskScreenColors } from '../risks/risk-screen-colors';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useRiskTableStickyTop } from '../risks/useRiskTableStickyTop';
 
 import {
   Box,
@@ -70,7 +71,9 @@ export function omitRepresentAllPrioritizationRisks(
     ),
   );
   const legend = data.legend.filter((entry) =>
-    legendKeys.has(`${entry.matrixSource}:${entry.abbreviation}:${entry.label}`),
+    legendKeys.has(
+      `${entry.matrixSource}:${entry.abbreviation}:${entry.label}`,
+    ),
   );
   const residualKeys = new Set(
     cells.flatMap((cell) =>
@@ -82,7 +85,9 @@ export function omitRepresentAllPrioritizationRisks(
     ),
   );
   const residualLegend = (data.residualLegend ?? []).filter((entry) =>
-    residualKeys.has(`${entry.matrixSource}:${entry.abbreviation}:${entry.label}`),
+    residualKeys.has(
+      `${entry.matrixSource}:${entry.abbreviation}:${entry.label}`,
+    ),
   );
   return {
     ...data,
@@ -172,17 +177,17 @@ const riskColSx = {
   maxWidth: RISK_COL_WIDTH,
   height: ROW_HEIGHT,
   p: `${CELL_INSET}px`,
-  bgcolor: 'var(--risk-screen-band, #fafafa)',
+  bgcolor: 'transparent',
   boxSizing: 'border-box',
   borderBottom: '1px solid',
-  borderBottomColor: 'var(--risk-screen-band, #f5f5f5)',
+  borderBottomColor: 'var(--risk-screen-grid, #eeeeee)',
 } as const;
 
 function riskColumnSx(isGroupStart: boolean) {
   return {
     ...riskColSx,
     borderLeft: '1px solid',
-    borderLeftColor: isGroupStart ? 'var(--risk-screen-grid, #bdbdbd)' : 'var(--risk-screen-band, #f5f5f5)',
+    borderLeftColor: 'var(--risk-screen-grid, #eeeeee)',
   };
 }
 
@@ -197,6 +202,8 @@ export function RiskPrioritizationGrid({
   riskState?: PrioritizationRiskState;
   onCellClick: (cell: RiskPrioritizationCell) => void;
 }) {
+  const tableRef = useRef<HTMLTableElement>(null);
+  const stickyTop = useRiskTableStickyTop(tableRef, `${orientation}:${riskState}`);
   const presentation = useMemo(
     () => presentPrioritizationMatrix(data, orientation),
     [data, orientation],
@@ -241,22 +248,24 @@ export function RiskPrioritizationGrid({
     <TableContainer
       sx={{
         ...riskScreenColors(theme),
-        maxHeight: 'calc(100vh - 280px)',
+        overflow: 'visible',
         border: '1px solid',
         borderColor: 'var(--risk-screen-grid, #eeeeee)',
         borderRadius: 1,
-        bgcolor: 'background.paper',
+        bgcolor: 'transparent',
       }}
     >
       <Table
+        ref={tableRef}
         stickyHeader
         size="small"
         sx={{
+          bgcolor: 'transparent',
           tableLayout: 'fixed',
           width: tableWidth,
           minWidth: tableWidth,
           '& tbody .MuiTableCell-root': {
-            borderBottomColor: 'var(--risk-screen-band, #f5f5f5)',
+            borderBottomColor: 'var(--risk-screen-grid, #eeeeee)',
           },
           '& tbody .MuiTableRow-root:last-of-type .MuiTableCell-root': {
             borderBottomColor: 'var(--risk-screen-grid, #bdbdbd)',
@@ -272,10 +281,13 @@ export function RiskPrioritizationGrid({
         </colgroup>
         <TableHead>
           <TableRow sx={{ height: GROUP_HEADER_HEIGHT }}>
-            <TableCell rowSpan={2} sx={{ ...stickyKindHeaderSx, height: headerStackHeight }} />
             <TableCell
               rowSpan={2}
-              sx={{ ...stickyNameHeaderSx, height: headerStackHeight }}
+              sx={{ ...stickyKindHeaderSx, top: stickyTop, height: headerStackHeight }}
+            />
+            <TableCell
+              rowSpan={2}
+              sx={{ ...stickyNameHeaderSx, top: stickyTop, height: headerStackHeight }}
             >
               {presentation.cornerLabel}
             </TableCell>
@@ -289,7 +301,7 @@ export function RiskPrioritizationGrid({
                   align="center"
                   colSpan={group.columns.length}
                   sx={{
-                    top: 0,
+                    top: stickyTop,
                     zIndex: 3,
                     height: GROUP_HEADER_HEIGHT,
                     py: 0,
@@ -299,7 +311,8 @@ export function RiskPrioritizationGrid({
                     fontWeight: 700,
                     letterSpacing: 0.2,
                     borderTop: accent ? '3px solid' : '1px solid',
-                    borderTopColor: accent || 'var(--risk-screen-grid, #eeeeee)',
+                    borderTopColor:
+                      accent || 'var(--risk-screen-grid, #eeeeee)',
                     borderBottom: '1px solid',
                     borderBottomColor: 'var(--risk-screen-grid, #eeeeee)',
                     borderLeft: '1px solid',
@@ -312,14 +325,20 @@ export function RiskPrioritizationGrid({
                 >
                   <Tooltip
                     title={
-                      group.code && group.code !== group.label && group.code !== '—'
+                      group.code &&
+                      group.code !== group.label &&
+                      group.code !== '—'
                         ? `${group.label} (${group.code})`
                         : group.label
                     }
                   >
                     <Typography
                       component="span"
-                      sx={{ fontSize: 10, fontWeight: 700, color: 'text.secondary' }}
+                      sx={{
+                        fontSize: 10,
+                        fontWeight: 700,
+                        color: 'text.secondary',
+                      }}
                     >
                       {compact ? code : group.label}
                     </Typography>
@@ -339,7 +358,7 @@ export function RiskPrioritizationGrid({
                   maxWidth: RISK_COL_WIDTH,
                   height: RISK_HEADER_HEIGHT,
                   p: 0.5,
-                  top: GROUP_HEADER_HEIGHT,
+                  top: stickyTop + GROUP_HEADER_HEIGHT,
                   zIndex: 2,
                   bgcolor: 'background.paper',
                   position: 'sticky',
@@ -424,7 +443,8 @@ export function RiskPrioritizationGrid({
                       letterSpacing: 0.8,
                       color: 'text.secondary',
                       lineHeight: 1.1,
-                      maxHeight: (rowspanByFirstRowId.get(row.id) || 1) * ROW_HEIGHT - 8,
+                      maxHeight:
+                        (rowspanByFirstRowId.get(row.id) || 1) * ROW_HEIGHT - 8,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -484,7 +504,8 @@ export function RiskPrioritizationGrid({
                         ...(isLastRow
                           ? {
                               borderBottom: '1px solid',
-                              borderBottomColor: 'var(--risk-screen-grid, #bdbdbd)',
+                              borderBottomColor:
+                                'var(--risk-screen-grid, #bdbdbd)',
                             }
                           : {}),
                       }}
@@ -506,7 +527,8 @@ export function RiskPrioritizationGrid({
                       ...(isLastRow
                         ? {
                             borderBottom: '1px solid',
-                            borderBottomColor: 'var(--risk-screen-grid, #bdbdbd)',
+                            borderBottomColor:
+                              'var(--risk-screen-grid, #bdbdbd)',
                           }
                         : {}),
                     }}
@@ -519,7 +541,10 @@ export function RiskPrioritizationGrid({
                           </Box>
                           <Box sx={{ mt: 0.75, whiteSpace: 'pre-line' }}>
                             {buildPrioritizationCellTooltip({
-                              riskName: presentation.riskName(row.id, column.id),
+                              riskName: presentation.riskName(
+                                row.id,
+                                column.id,
+                              ),
                               cell,
                               riskState,
                             })
@@ -538,7 +563,8 @@ export function RiskPrioritizationGrid({
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          bgcolor: cellColor || 'var(--risk-screen-band, #f5f5f5)',
+                          bgcolor:
+                            cellColor || 'var(--risk-screen-band, #f5f5f5)',
                           color: textColor,
                           fontWeight: visible.isPrioritized ? 800 : 700,
                           boxShadow: visible.isPrioritized

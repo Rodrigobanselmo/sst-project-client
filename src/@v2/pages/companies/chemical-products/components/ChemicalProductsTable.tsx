@@ -1,3 +1,6 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { useRef } from 'react';
+import { useRiskTableStickyTop } from '../../risks/useRiskTableStickyTop';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
 import { STextRow } from '@v2/components/organisms/STable/addons/addons-rows/STextRow/STextRow';
@@ -263,6 +266,8 @@ export function ChemicalProductsTable({
   restorePending: boolean;
   deletePending: boolean;
 }) {
+  const tableRef = useRef<HTMLDivElement>(null);
+  const stickyTop = useRiskTableStickyTop(tableRef, String(isLoading));
   const hidden = (column: columnsEnum) =>
     Boolean(getHiddenChemicalProductColumn(hiddenColumns, column));
 
@@ -414,22 +419,21 @@ export function ChemicalProductsTable({
       ),
       row: (row) => (
         <SFlex justify="flex-end" gap={1} flexWrap="nowrap">
-          <Button size="small" onClick={() => onOpen(row)}>
+          <SActionButton size="small" onClick={() => onOpen(row)}>
             Abrir
-          </Button>
+          </SActionButton>
           {row.status === 'ACTIVE' ? (
             <>
-              <Button size="small" onClick={() => onEdit(row)}>
+              <SActionButton size="small" onClick={() => onEdit(row)}>
                 Editar
-              </Button>
-              <Button
+              </SActionButton>
+              <SActionButton
                 size="small"
-                color="warning"
                 disabled={archivePending}
                 onClick={() => onArchive(row)}
               >
                 Arquivar
-              </Button>
+              </SActionButton>
               <Button
                 size="small"
                 color="error"
@@ -440,14 +444,13 @@ export function ChemicalProductsTable({
               </Button>
             </>
           ) : (
-            <Button
+            <SActionButton
               size="small"
-              color="success"
               disabled={restorePending}
               onClick={() => onRestore(row)}
             >
               Restaurar
-            </Button>
+            </SActionButton>
           )}
         </SFlex>
       ),
@@ -455,55 +458,62 @@ export function ChemicalProductsTable({
   ];
 
   return (
-    <STable
-      isLoading={isLoading}
-      table={tableRows}
-      data={products}
-      renderHeader={(headers) => (
-        <STableHeader
-          sx={{
-            mt: 8,
-            mb: 4,
-            pb: 2,
-            borderBottom: '2px solid',
-            borderBottomColor: 'text.primary',
-            '&& > div, && .MuiTypography-root, && .table-row-text': {
-              color: 'text.primary',
-              fontWeight: 700,
-            },
-          }}
-        >
-          {headers}
-        </STableHeader>
-      )}
-      renderBody={({ data, rows }) => (
-        <STableBody
-          rows={data}
-          contentEmpty={<SText color="text.secondary">{emptyMessage}</SText>}
-          renderRow={(row) => (
-            <STableRow
-              key={row.id}
-              minHeight={52}
-              sx={{
-                borderRadius: '999px',
-                border: '1px solid',
-                borderColor: 'divider',
-                boxShadow: 'none',
-                backgroundColor: 'transparent',
-                '&& .table-row-text': { color: 'text.secondary' },
-                px: 5,
-                '& button': { borderRadius: '999px', textTransform: 'none' },
-                '&:hover': {
+    <Box ref={tableRef}>
+      <STable
+        sx={{ overflow: 'visible' }}
+        isLoading={isLoading}
+        table={tableRows}
+        data={products}
+        renderHeader={(headers) => (
+          <STableHeader
+            sx={{
+              position: 'sticky',
+              top: stickyTop,
+              zIndex: 10,
+              bgcolor: 'background.default',
+              mt: 8,
+              mb: 4,
+              pb: 2,
+              borderBottom: '2px solid',
+              borderBottomColor: 'text.primary',
+              '&& > div, && .MuiTypography-root, && .table-row-text': {
+                color: 'text.primary',
+                fontWeight: 700,
+              },
+            }}
+          >
+            {headers}
+          </STableHeader>
+        )}
+        renderBody={({ data, rows }) => (
+          <STableBody
+            rows={data}
+            contentEmpty={<SText color="text.secondary">{emptyMessage}</SText>}
+            renderRow={(row) => (
+              <STableRow
+                key={row.id}
+                minHeight={52}
+                sx={{
+                  borderRadius: '999px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  boxShadow: 'none',
                   backgroundColor: 'transparent',
-                  borderColor: 'primary.border',
-                },
-              }}
-            >
-              {rows.map((render) => render(row))}
-            </STableRow>
-          )}
-        />
-      )}
-    />
+                  '&& .table-row-text': { color: 'text.secondary' },
+                  px: 5,
+                  '& button': { borderRadius: '999px', textTransform: 'none' },
+                  '&:hover': {
+                    backgroundColor: 'transparent',
+                    borderColor: 'primary.border',
+                  },
+                }}
+              >
+                {rows.map((render) => render(row))}
+              </STableRow>
+            )}
+          />
+        )}
+      />
+    </Box>
   );
 }

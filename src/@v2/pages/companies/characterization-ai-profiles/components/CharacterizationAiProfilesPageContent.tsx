@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
 import { SText } from '@v2/components/atoms/SText/SText';
@@ -7,7 +8,6 @@ import type { CharacterizationAiProfileDto } from '@v2/services/security/charact
 import {
   Alert,
   Box,
-  Button,
   Chip,
   FormControl,
   InputLabel,
@@ -51,7 +51,9 @@ function readErrorMessage(err: unknown): string {
   return 'Ocorreu um erro inesperado.';
 }
 
-function formatTypes(types: CharacterizationAiProfileDto['recommendedCharacterizationTypes']) {
+function formatTypes(
+  types: CharacterizationAiProfileDto['recommendedCharacterizationTypes'],
+) {
   if (!types?.length) return '—';
   return types.map((t) => characterizationMap[t]?.name ?? t).join(', ');
 }
@@ -83,7 +85,8 @@ export function CharacterizationAiProfilesPageContent({
       canManage,
     );
 
-  const { duplicate, setStatus, setDefault } = useMutateCharacterizationAiProfile();
+  const { duplicate, setStatus, setDefault } =
+    useMutateCharacterizationAiProfile();
 
   const [formOpen, setFormOpen] = useState(false);
   const [assistedOpen, setAssistedOpen] = useState(false);
@@ -91,7 +94,9 @@ export function CharacterizationAiProfilesPageContent({
   const [editingProfile, setEditingProfile] =
     useState<CharacterizationAiProfileDto | null>(null);
 
-  const navItems = getCharacterizationSubareaNavItems({ showAiProfiles: isMaster });
+  const navItems = getCharacterizationSubareaNavItems({
+    showAiProfiles: isMaster,
+  });
   const aiProfilesNavStep = getCharacterizationAiProfilesNavStep();
   const profiles = data?.data ?? [];
   const activeProfiles = useMemo(
@@ -149,7 +154,10 @@ export function CharacterizationAiProfilesPageContent({
     if (!item) return;
     const tabWorkspaceId = router.query.tabWorkspaceId as string | undefined;
 
-    if (item.kind === 'external' && item.id === 'characterization-ai-profiles') {
+    if (
+      item.kind === 'external' &&
+      item.id === 'characterization-ai-profiles'
+    ) {
       return;
     }
     if (item.kind === 'external' && item.id === 'chemical-products') {
@@ -185,9 +193,13 @@ export function CharacterizationAiProfilesPageContent({
   }
 
   return (
-    <Box>
+    <Box
+      sx={{
+        '& .MuiOutlinedInput-root': { borderRadius: '999px' },
+        '& .MuiAlert-root': { borderRadius: '28px', px: 8, py: 5 },
+      }}
+    >
       <CharacterizationSummarySection />
-
 
       <SFlex
         justifyContent="space-between"
@@ -195,42 +207,40 @@ export function CharacterizationAiProfilesPageContent({
         mb={2}
         gap={2}
         mt={2}
+        flexWrap="wrap"
       >
         <Box>
-          <SText fontSize={18} fontWeight={700}>
-            Especialistas de IA
-          </SText>
           <SText fontSize={13} color="text.secondary">
             Especialistas contextuais homologados para o Assistente IA da
             Caracterização.
           </SText>
         </Box>
-        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          <Button
-            variant="outlined"
+        <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap>
+          <SActionButton
+            appearance="glass"
             onClick={() => setTypeDefaultsOpen(true)}
             disabled={!activeProfiles.length}
           >
             Defaults por tipo
-          </Button>
-          <Button
-            variant="outlined"
+          </SActionButton>
+          <SActionButton
+            appearance="glass"
             onClick={() => {
               setEditingProfile(null);
               setAssistedOpen(true);
             }}
           >
             Criar com assistência
-          </Button>
-          <Button
-            variant="contained"
+          </SActionButton>
+          <SActionButton
+            appearance="brand-heavy"
             onClick={() => {
               setEditingProfile(null);
               setFormOpen(true);
             }}
           >
             Novo especialista
-          </Button>
+          </SActionButton>
         </Stack>
       </SFlex>
 
@@ -271,9 +281,9 @@ export function CharacterizationAiProfilesPageContent({
         <Alert
           severity="error"
           action={
-            <Button color="inherit" size="small" onClick={() => void refetch()}>
+            <SActionButton size="small" onClick={() => void refetch()}>
               Tentar novamente
-            </Button>
+            </SActionButton>
           }
         >
           {readErrorMessage(error)}
@@ -282,14 +292,45 @@ export function CharacterizationAiProfilesPageContent({
 
       {!isLoading && !isError && profiles.length === 0 ? (
         <Alert severity="info">
-          Nenhum especialista encontrado. Crie um especialista manualmente ou use
-          a assistência para gerar um rascunho.
+          Nenhum especialista encontrado. Crie um especialista manualmente ou
+          use a assistência para gerar um rascunho.
         </Alert>
       ) : null}
 
       {!isLoading && !isError && profiles.length > 0 ? (
-        <Box sx={{ overflowX: 'auto' }}>
-          <Table size="small">
+        <Box
+          sx={{
+            overflowX: 'auto',
+            borderRadius: '28px',
+            border: '1px solid',
+            borderColor: 'divider',
+            p: 4,
+          }}
+        >
+          <Table
+            size="small"
+            sx={{
+              borderCollapse: 'separate',
+              borderSpacing: '0 8px',
+              bgcolor: 'transparent',
+              '& tbody td': {
+                borderTop: '1px solid',
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+                py: 6,
+              },
+              '& tbody td:first-of-type': {
+                borderLeft: '1px solid',
+                borderColor: 'divider',
+                borderRadius: '28px 0 0 28px',
+              },
+              '& tbody td:last-of-type': {
+                borderRight: '1px solid',
+                borderColor: 'divider',
+                borderRadius: '0 28px 28px 0',
+              },
+            }}
+          >
             <TableHead>
               <TableRow>
                 <TableCell>Especialista</TableCell>
@@ -309,14 +350,16 @@ export function CharacterizationAiProfilesPageContent({
                         {profile.name}
                       </SText>
                       {profile.isCompanyDefault ? (
-                        <Chip label="Padrão empresa" size="small" color="primary" />
+                        <Chip
+                          label="Padrão empresa"
+                          size="small"
+                          color="primary"
+                        />
                       ) : null}
                     </Stack>
                   </TableCell>
                   <TableCell>
-                    <SText fontSize={13}>
-                      {profile.category || '—'}
-                    </SText>
+                    <SText fontSize={13}>{profile.category || '—'}</SText>
                   </TableCell>
                   <TableCell>
                     <Chip
@@ -328,32 +371,43 @@ export function CharacterizationAiProfilesPageContent({
                   </TableCell>
                   <TableCell>v{profile.version}</TableCell>
                   <TableCell>
-                    <Tooltip title={formatTypes(profile.recommendedCharacterizationTypes)}>
+                    <Tooltip
+                      title={formatTypes(
+                        profile.recommendedCharacterizationTypes,
+                      )}
+                    >
                       <SText fontSize={13} lineNumber={2}>
                         {formatTypes(profile.recommendedCharacterizationTypes)}
                       </SText>
                     </Tooltip>
                   </TableCell>
                   <TableCell align="right">
-                    <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                      <Button size="small" onClick={() => handleEdit(profile)}>
+                    <Stack
+                      direction="row"
+                      spacing={0.5}
+                      justifyContent="flex-end"
+                    >
+                      <SActionButton
+                        size="small"
+                        onClick={() => handleEdit(profile)}
+                      >
                         Editar
-                      </Button>
-                      <Button
+                      </SActionButton>
+                      <SActionButton
                         size="small"
                         onClick={() => void handleDuplicate(profile)}
                         disabled={duplicate.isPending}
                       >
                         Duplicar
-                      </Button>
-                      <Button
+                      </SActionButton>
+                      <SActionButton
                         size="small"
                         onClick={() => void handleToggleStatus(profile)}
                         disabled={setStatus.isPending}
                       >
                         {profile.isActive ? 'Inativar' : 'Ativar'}
-                      </Button>
-                      <Button
+                      </SActionButton>
+                      <SActionButton
                         size="small"
                         onClick={() => void handleSetDefault(profile)}
                         disabled={setDefault.isPending || !profile.isActive}
@@ -361,7 +415,7 @@ export function CharacterizationAiProfilesPageContent({
                         {profile.isCompanyDefault
                           ? 'Remover padrão'
                           : 'Definir padrão'}
-                      </Button>
+                      </SActionButton>
                     </Stack>
                   </TableCell>
                 </TableRow>

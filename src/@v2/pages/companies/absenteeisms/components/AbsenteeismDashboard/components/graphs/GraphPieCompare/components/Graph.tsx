@@ -1,3 +1,7 @@
+import {
+  useAbsenteeismChartTheme,
+  absenteeismMarkTextColor,
+} from '../../../../useAbsenteeismChartTheme';
 import { Box } from '@mui/material';
 import { ResponsivePie } from '@nivo/pie';
 import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
@@ -60,6 +64,7 @@ function uniquifyLabels(data: DataItem[]): DataItem[] {
 }
 
 export const Graph = ({ data, title }: Props) => {
+  const chartTheme = useAbsenteeismChartTheme();
   const dataWithColorsForLegend = uniquifyLabels(data || []).map(
     (item, index) => ({
       id: item.label,
@@ -71,7 +76,16 @@ export const Graph = ({ data, title }: Props) => {
 
   return (
     <Box width={'100%'}>
-      <SPaper shadow={false} sx={{ borderRadius: '24px', p: 2 }}>
+      <SPaper
+        shadow={false}
+        sx={{
+          borderRadius: '24px',
+          minWidth: 0,
+          backgroundColor: 'transparent',
+          borderColor: 'divider',
+          p: 2,
+        }}
+      >
         <GraphTitle
           title={title}
           textProps={{
@@ -81,6 +95,7 @@ export const Graph = ({ data, title }: Props) => {
         />
         <Box height={300} maxWidth={900} mx="auto">
           <ResponsivePie
+            theme={chartTheme}
             data={dataWithColorsForLegend}
             margin={{ top: 40, right: 100, bottom: 20, left: 100 }}
             innerRadius={0.5}
@@ -88,10 +103,11 @@ export const Graph = ({ data, title }: Props) => {
             cornerRadius={10}
             activeOuterRadiusOffset={8}
             arcLinkLabelsSkipAngle={10}
-            arcLinkLabelsTextColor="#333333"
+            arcLinkLabelsTextColor={chartTheme.text.fill}
             arcLinkLabelsThickness={2}
             arcLinkLabelsColor={{ from: 'color' }}
             colors={customPieColors}
+            arcLabelsTextColor={absenteeismMarkTextColor}
             arcLabelsSkipAngle={10}
           />
         </Box>

@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import React, { FC } from 'react';
 
 import { Box, Divider } from '@mui/material';
@@ -10,13 +11,20 @@ import { STableSmallTitleProps } from './types';
 const STableSmallTitle: FC<{ children?: any } & STableSmallTitleProps> = ({
   text,
   onAddClick,
+  glassAddButton,
   ...props
 }) => (
   <Box {...props}>
-    <SFlex gap={10} justify="start" mt={0} align="center">
+    <SFlex flexWrap="wrap" gap={10} justify="start" mt={0} align="center">
       <SText fontSize={18}>{text}</SText>
       {onAddClick ? (
-        <V2STableAddButton onClick={onAddClick} text="Adicionar" />
+        glassAddButton ? (
+          <SActionButton appearance="glass" size="small" onClick={onAddClick}>
+            Adicionar
+          </SActionButton>
+        ) : (
+          <V2STableAddButton onClick={onAddClick} text="Adicionar" />
+        )
       ) : null}
     </SFlex>
     <Divider sx={{ mb: 5, mt: 5 }} />

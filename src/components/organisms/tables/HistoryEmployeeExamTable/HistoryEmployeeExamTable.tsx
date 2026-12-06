@@ -1,3 +1,5 @@
+import { sectionTableHeaderSx } from 'components/atoms/STable/section-table-header.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC } from 'react';
 
 import { BoxProps, Icon } from '@mui/material';
@@ -18,7 +20,6 @@ import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import TextUserRow from 'components/atoms/STable/components/Rows/TextUserRow';
 import STablePagination from 'components/atoms/STable/components/STablePagination';
 import STableTitle from 'components/atoms/STable/components/STableTitle';
-import { STagButton } from 'components/atoms/STagButton';
 import SText from 'components/atoms/SText';
 import { SIconUploadFile } from 'components/molecules/SIconUploadFile/SIconUploadFile';
 import { initialEmployeeHistoryExamState } from 'components/organisms/modals/ModalAddEmployeeHistoryExam/hooks/useAddData';
@@ -177,30 +178,29 @@ export const HistoryEmployeeExamTable: FC<
     <>
       {!hideTitle && (
         <>
-          <SFlex mb={12} gap={10} align="center">
-            <STableTitle mb={0}>Histórico de Exames</STableTitle>
-            <STagButton
+          <SFlex mb={12} gap={8} align="center" flexWrap="wrap">
+            <STableTitle
+              color="text.primary"
+              fontSize={16}
+              fontWeight={400}
+              mb={0}
+            >
+              Histórico de Exames
+            </STableTitle>
+            <SActionButton
+              appearance="glass"
               onClick={onAdd}
-              maxWidth={120}
-              mt={-5}
-              mb={-5}
-              icon={SAddIcon}
-              text={'Novo exame'}
-              active
-              bg={'success.dark'}
-              textProps={{ sx: { mb: 0 } }}
-            />
-            <STagButton
+              startIcon={<SAddIcon />}
+            >
+              Novo exame
+            </SActionButton>
+            <SActionButton
+              appearance="glass"
               onClick={onAddExamBefore}
-              maxWidth={220}
-              mt={-5}
-              mb={-5}
-              icon={SAddIcon}
-              text={'Exame anterior contrato'}
-              active
-              bg={'grey.500'}
-              textProps={{ sx: { mb: 0 } }}
-            />
+              startIcon={<SAddIcon />}
+            >
+              Exame anterior ao contrato
+            </SActionButton>
           </SFlex>
           {/* <STableSearch
             onAddClick={onAddContact}
@@ -213,11 +213,11 @@ export const HistoryEmployeeExamTable: FC<
         rowsNumber={rowsPerPage}
         columns="100px minmax(150px, 2fr) 100px 80px 100px 100px 85px 150px 150px 80px"
       >
-        <STableHeader>
+        <STableHeader sx={sectionTableHeaderSx}>
           <STableHRow>Data</STableHRow>
           <STableHRow>Exame</STableHRow>
           <STableHRow>Tipo</STableHRow>
-          <STableHRow>Peridiocidade</STableHRow>
+          <STableHRow>Periodicidade</STableHRow>
           <STableHRow>Vencimento</STableHRow>
           <STableHRow>Resultado</STableHRow>
           <STableHRow>Status</STableHRow>
@@ -322,7 +322,7 @@ export const HistoryEmployeeExamTable: FC<
             borderRadius: 4,
           }}
         >
-          <SText sx={{ mt: 0, fontSize: 13 }}>
+          <SText color="text.primary" sx={{ mt: 0, fontSize: 13 }}>
             Exame Anterior ao Contrato: {dateToString(employee?.lastExam)}
           </SText>
           <SIconButton

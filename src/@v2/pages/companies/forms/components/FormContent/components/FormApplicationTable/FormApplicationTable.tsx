@@ -1,8 +1,9 @@
-import { Box } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
 import { STableFilterChipList } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChipList/STableFilterChipList';
 import { STableInfoSection } from '@v2/components/organisms/STable/addons/addons-table/STableInfoSection/STableInfoSection';
-import { STableAddButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableAddButton/STableAddButton';
+import Add from '@mui/icons-material/Add';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
 import { STableSearchContent } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableSearchContent/STableSearchContent';
@@ -111,10 +112,27 @@ export const FormApplicationTable = ({ companyId }: { companyId: string }) => {
   const onPageSizeChange = createPageSizeChangeHandler(onFilterData);
 
   return (
-    <>
+    <Box
+      sx={{
+        '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root': {
+          borderRadius: '50%',
+          width: 32,
+          minWidth: '32px',
+          maxWidth: '32px',
+          height: 32,
+          minHeight: '32px',
+          p: 0,
+        },
+      }}
+    >
+      <Typography variant="body2" sx={{ mb: '16px', color: 'text.secondary' }}>
+        Aqui ficam as pesquisas aplicadas e as verificações internas criadas
+        para o plano de ação. Clique no nome de uma verificação para preencher o
+        checklist e acompanhar suas revisões e histórico.
+      </Typography>
       <Box
         sx={{
-          '&&&& button': {
+          '&&&& button:not([data-primary-action])': {
             borderRadius: '999px',
             borderColor: 'divider',
             backgroundColor: 'background.paper',
@@ -143,22 +161,34 @@ export const FormApplicationTable = ({ companyId }: { companyId: string }) => {
           onSearch={(search) => onFilterData({ search })}
         >
           <STableSearchContent>
-            <STableAddButton identityFill onClick={onFormApplicationAdd} />
-            <STableColumnsButton
-              showLabel
-              hiddenColumns={hiddenColumns}
-              setHiddenColumns={setHiddenColumns}
-              columns={commentColumns}
-              tableButtonProps={tableUtilityPillButtonProps}
-            />
-            <STableFilterButton tableButtonProps={tableUtilityPillButtonProps}>
-              <FormApplicationTableFilter
-                data={formApplication?.filters}
-                onFilterData={onFilterData}
-                filters={queryParams}
-                companyId={companyId}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <STableColumnsButton
+                showLabel
+                hiddenColumns={hiddenColumns}
+                setHiddenColumns={setHiddenColumns}
+                columns={commentColumns}
+                tableButtonProps={tableUtilityPillButtonProps}
               />
-            </STableFilterButton>
+              <STableFilterButton
+                tableButtonProps={tableUtilityPillButtonProps}
+              >
+                <FormApplicationTableFilter
+                  data={formApplication?.filters}
+                  onFilterData={onFilterData}
+                  filters={queryParams}
+                  companyId={companyId}
+                />
+              </STableFilterButton>
+            </Box>
+            <SActionButton
+              data-primary-action
+              appearance="brand-heavy"
+              sx={{ height: '30px', minHeight: '30px' }}
+              startIcon={<Add />}
+              onClick={onFormApplicationAdd}
+            >
+              Adicionar
+            </SActionButton>
           </STableSearchContent>
         </STableSearch>
       </Box>
@@ -191,6 +221,6 @@ export const FormApplicationTable = ({ companyId }: { companyId: string }) => {
         pageSizeOptions={pageSizeOptions}
         onPageSizeChange={onPageSizeChange}
       />
-    </>
+    </Box>
   );
 };

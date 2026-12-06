@@ -41,6 +41,7 @@ export function isGhoInRiskToolByRiskView(
   gho: Pick<IGho, 'type'>,
   viewData: string,
 ): boolean {
+  if (viewData === 'ALL') return true;
   if (viewData === V1ViewsDataEnum.HIERARCHY)
     return gho.type === HomoTypeEnum.HIERARCHY;
   if (viewData === V1ViewsDataEnum.GSE) return !gho.type;
@@ -80,10 +81,13 @@ export function buildRiskToolByRiskRows(params: {
   });
 
   const hierarchyById = new Map<string, IHierarchy>();
-  if (params.viewData === V1ViewsDataEnum.HIERARCHY) {
+  if (
+    params.viewData === V1ViewsDataEnum.HIERARCHY ||
+    params.viewData === 'ALL'
+  ) {
     // Resolve hierarchy owners from the authoritative hierarchy catalogue, never
     // from a display label or a different occurrence's selected Redux owner.
-    ghoById.clear();
+    if (params.viewData !== 'ALL') ghoById.clear();
     for (const hierarchy of params.hierarchies ?? []) {
       if (hierarchy.status !== 'ACTIVE') continue;
       if (
@@ -125,7 +129,7 @@ export function buildRiskToolByRiskRows(params: {
       readOnly:
         isHistorical ||
         riskData.canEditOnThisEntity === false ||
-        (params.viewData === V1ViewsDataEnum.HIERARCHY && !params.workspaceId),
+        (gho.type === HomoTypeEnum.HIERARCHY && !params.workspaceId),
       hierarchy: hierarchyById.get(gho.id),
     });
   });
@@ -142,13 +146,33 @@ export function buildRiskToolByRiskRows(params: {
   };
 }
 
+export function riskLinkOrigin(row: RiskToolByRiskRow): string {
+  if (row.hierarchy?.type === 'SUB_OFFICE') return 'Funcionário';
+  switch (row.gho.type) {
+    case HomoTypeEnum.HIERARCHY:
+      return 'Hierarquia';
+    case HomoTypeEnum.ENVIRONMENT:
+      return 'Ambiente';
+    case HomoTypeEnum.ACTIVITIES:
+      return 'Atividade';
+    case HomoTypeEnum.EQUIPMENT:
+      return 'Equipamento';
+    case HomoTypeEnum.WORKSTATION:
+      return 'Posto de trabalho';
+    default:
+      return 'GSE';
+  }
+}
+
 export function filterRiskToolByRiskRows(
   rows: RiskToolByRiskRow[],
   search: string,
 ): RiskToolByRiskRow[] {
   const term = stringNormalize(search || '').trim();
   if (!term) return rows;
-  return rows.filter((row) => stringNormalize(row.ghoName).includes(term));
+  return rows.filter((row) =>
+    stringNormalize(`${riskLinkOrigin(row)} ${row.ghoName}`).includes(term),
+  );
 }
 
 export function riskToolByRiskRowIds(rows: RiskToolByRiskRows): string[] {

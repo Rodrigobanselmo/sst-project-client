@@ -105,18 +105,26 @@ export const useEditCompany = () => {
     ...initialCompanyState,
   });
 
+  const initialNavigation = getModalData<{
+    initialNavigation?: { tab: number; section?: string };
+  }>(ModalEnum.COMPANY_EDIT)?.initialNavigation || { tab: 0 };
+
   const isEdit = !!companyData.id && companyData.isSavedCreation === false;
 
   useEffect(() => {
-    const initialData = getModalData<Partial<typeof initialCompanyState>>(
-      ModalEnum.COMPANY_EDIT,
-    );
+    const initialData = getModalData<
+      Partial<typeof initialCompanyState> & {
+        initialNavigation?: { tab: number; section?: string };
+      }
+    >(ModalEnum.COMPANY_EDIT);
     // eslint-disable-next-line prettier/prettier
     if (initialData && !(initialData as any).passBack) {
+      const { initialNavigation: navigation, ...companyInitialData } =
+        initialData;
       setCompanyData((oldData) => {
         const newData = {
           ...oldData,
-          ...cleanObjectNullValues(initialData),
+          ...cleanObjectNullValues(companyInitialData),
           ...(!initialData.id && {
             permissions: userCompany.permissions,
           }),
@@ -186,18 +194,27 @@ export const useEditCompany = () => {
       }));
     } else {
       const payload = onlyChanges
-        ? Object.fromEntries(Object.entries(safeSubmitData).filter(([key, value]) => {
-            if (key === 'id') return true;
-            if (value === undefined) return false;
-            const initial = stripFrpsPrivacyFromCompanyPayload(initialDataRef.current)[key];
-            const normalize = (item: unknown) => item == null ? '' : item;
-            if (key === 'address' && value && typeof value === 'object') {
-              return Object.entries(value).some(([field, entry]) =>
-                !deepEqual(normalize(entry), normalize(initial?.[field]), { strict: true }),
-              );
-            }
-            return !deepEqual(normalize(value), normalize(initial), { strict: true });
-          }))
+        ? Object.fromEntries(
+            Object.entries(safeSubmitData).filter(([key, value]) => {
+              if (key === 'id') return true;
+              if (value === undefined) return false;
+              const initial = stripFrpsPrivacyFromCompanyPayload(
+                initialDataRef.current,
+              )[key];
+              const normalize = (item: unknown) => (item == null ? '' : item);
+              if (key === 'address' && value && typeof value === 'object') {
+                return Object.entries(value).some(
+                  ([field, entry]) =>
+                    !deepEqual(normalize(entry), normalize(initial?.[field]), {
+                      strict: true,
+                    }),
+                );
+              }
+              return !deepEqual(normalize(value), normalize(initial), {
+                strict: true,
+              });
+            }),
+          )
         : safeSubmitData;
       if (onlyChanges && Object.keys(payload).every((key) => key === 'id')) {
         onClose();
@@ -213,6 +230,7 @@ export const useEditCompany = () => {
   };
 
   return {
+    initialNavigation,
     registerModal,
     getInitialCompanyData: () => initialDataRef.current,
     onCloseUnsaved,

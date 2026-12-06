@@ -4,8 +4,8 @@ import { Box, styled } from '@mui/material';
 export const STBoxContainer = styled(Box)<{ disabled: number }>`
   border: 1px solid ${(props) => props.theme.palette.divider};
   background-color: ${(props) => props.theme.palette.background.box};
-  border-radius: 14px;
-  padding: ${(props) => props.theme.spacing(3, 5)};
+  border-radius: 999px;
+  padding: ${(props) => props.theme.spacing(3, 7)};
   width: 100%;
   cursor: pointer;
   height: 100%;

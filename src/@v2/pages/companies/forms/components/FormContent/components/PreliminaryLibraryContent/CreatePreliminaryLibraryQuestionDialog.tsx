@@ -1,3 +1,9 @@
+import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircle from '@mui/icons-material/CheckCircle';
+import Close from '@mui/icons-material/Close';
+import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { FormIdentifierTypeEnum } from '@v2/models/form/enums/form-identifier-type.enum';
 import { FormIdentifierTypeTranslate } from '@v2/models/form/translations/form-identifier-type.translation';
@@ -10,10 +16,8 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import {
   Alert,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControl,
@@ -81,7 +85,9 @@ export const CreatePreliminaryLibraryQuestionDialog = ({
     [form.questionType, form.identifierType],
   );
 
-  const onQuestionTypeChange = (questionType: FormPreliminaryLibraryQuestionTypeApi) => {
+  const onQuestionTypeChange = (
+    questionType: FormPreliminaryLibraryQuestionTypeApi,
+  ) => {
     setForm((f) => ({ ...f, questionType }));
     if (questionType === 'TEXT') {
       setOptRows([]);
@@ -133,7 +139,9 @@ export const CreatePreliminaryLibraryQuestionDialog = ({
         if (row.text.trim() && row.value.trim() !== '') {
           const n = Number.parseInt(row.value, 10);
           if (Number.isNaN(n)) {
-            setLocalError('Valores numéricos das opções devem ser inteiros válidos.');
+            setLocalError(
+              'Valores numéricos das opções devem ser inteiros válidos.',
+            );
             return;
           }
         }
@@ -144,9 +152,7 @@ export const CreatePreliminaryLibraryQuestionDialog = ({
           text: row.text.trim(),
           order: index,
           value:
-            row.value.trim() === ''
-              ? null
-              : Number.parseInt(row.value, 10),
+            row.value.trim() === '' ? null : Number.parseInt(row.value, 10),
         }));
     } else {
       options = [];
@@ -181,10 +187,41 @@ export const CreatePreliminaryLibraryQuestionDialog = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Nova pergunta da empresa</DialogTitle>
-      <DialogContent>
-        <Stack gap={2} sx={{ pt: 1 }}>
+    <Dialog
+      open={open}
+      onClose={createMutation.isPending ? undefined : onClose}
+      maxWidth="sm"
+      fullWidth
+      aria-labelledby="create-library-question-title"
+      PaperProps={{
+        sx: {
+          ...hierarchyEditorFieldsSx,
+          borderRadius: '28px',
+          backgroundImage: 'none',
+          color: 'text.primary',
+          '& .MuiTypography-root': { color: 'text.primary' },
+          '& .MuiTypography-root.MuiTypography-body2': {
+            color: 'text.secondary',
+          },
+        },
+      }}
+    >
+      <DialogTitle
+        id="create-library-question-title"
+        sx={{ color: 'text.primary', pr: 28, py: 10 }}
+      >
+        Nova pergunta da empresa
+      </DialogTitle>
+      <IconButton
+        aria-label="Fechar modal"
+        disabled={createMutation.isPending}
+        onClick={onClose}
+        sx={{ position: 'absolute', right: 8, top: 8, color: 'text.primary' }}
+      >
+        <Close />
+      </IconButton>
+      <DialogContent dividers sx={{ p: { xs: 8, sm: 12 } }}>
+        <Stack gap={8} sx={{ pt: 2 }}>
           <Typography variant="body2" color="text.secondary">
             A pergunta será criada somente para esta empresa e poderá ser usada
             em blocos e formulários.
@@ -274,6 +311,8 @@ export const CreatePreliminaryLibraryQuestionDialog = ({
           <FormControlLabel
             control={
               <Checkbox
+                icon={<RadioButtonUnchecked />}
+                checkedIcon={<CheckCircle />}
                 checked={form.acceptOther}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, acceptOther: e.target.checked }))
@@ -315,29 +354,33 @@ export const CreatePreliminaryLibraryQuestionDialog = ({
                   </IconButton>
                 </SFlex>
               ))}
-              <Button
+              <SActionButton
                 size="small"
                 startIcon={<AddIcon />}
                 onClick={addOptionRow}
               >
                 Opção
-              </Button>
+              </SActionButton>
             </SFlex>
           )}
         </Stack>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={createMutation.isPending}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          onClick={() => void handleSubmit()}
+      <SModalButtons sx={{ p: '16px' }} mt={0}>
+        <SActionButton
+          appearance="brand-light"
+          onClick={onClose}
           disabled={createMutation.isPending}
         >
+          Cancelar
+        </SActionButton>
+        <SActionButton
+          appearance="brand-heavy"
+          onClick={() => void handleSubmit()}
+          loading={createMutation.isPending}
+        >
           Criar
-        </Button>
-      </DialogActions>
+        </SActionButton>
+      </SModalButtons>
     </Dialog>
   );
 };

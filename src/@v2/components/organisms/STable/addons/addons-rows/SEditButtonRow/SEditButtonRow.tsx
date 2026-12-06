@@ -44,6 +44,7 @@ export const SEditButtonRow = ({
 }: SEditButtonRowProps) => {
   return (
     <SFlex
+      data-row-control
       ref={anchorEl}
       m="auto"
       onClick={(e) => (disabled ? null : onClick?.(e))}

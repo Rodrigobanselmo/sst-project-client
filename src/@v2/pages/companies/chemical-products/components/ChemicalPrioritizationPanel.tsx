@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { restoreScenarioContacts } from './chemical-scenario-contact.util';
@@ -435,11 +436,12 @@ export function ChemicalPrioritizationPanel({
       mt={6}
       sx={{
         '& .MuiTableContainer-root': { border: 0, borderRadius: 0 },
-        '& .MuiTableContainer-root, & .MuiTable-root, & .MuiTableHead-root, & .MuiTableBody-root, & .MuiTableRow-root, & .MuiTableCell-root': {
-          backgroundColor: 'transparent',
-          backgroundImage: 'none',
-          boxShadow: 'none',
-        },
+        '& .MuiTableContainer-root, & .MuiTable-root, & .MuiTableHead-root, & .MuiTableBody-root, & .MuiTableRow-root, & .MuiTableCell-root':
+          {
+            backgroundColor: 'transparent',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          },
         '& .MuiTableRow-root:hover': { backgroundColor: 'transparent' },
         '& > .MuiAlert-root, & .prioritization-top .MuiAlert-root': {
           borderRadius: '24px',
@@ -461,43 +463,67 @@ export function ChemicalPrioritizationPanel({
     >
       <Box
         className="prioritization-top"
-        sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'max-content minmax(0, 1fr)' }, gap: 6, alignItems: 'start' }}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            md: 'max-content minmax(0, 1fr)',
+          },
+          gap: 6,
+          alignItems: 'start',
+        }}
       >
-      <Box sx={{ display: 'contents', '& > .MuiAlert-root': { gridColumn: 1, gridRow: { md: 1 } }, '& > .MuiStack-root': { gridColumn: 1, gridRow: { md: 2 } } }}>
-      {user?.id && workspaceId && (
-        <ChemicalPrioritizationDraftBackup
-          key={JSON.stringify(queryKey)}
-          scope={JSON.stringify(queryKey)}
-          companyId={companyId}
-          workspaceId={workspaceId}
-          draft={data}
-          onRestore={(analysis) =>
-            queryClient.setQueryData<Analysis>(queryKey, (current) =>
-              restoreScenarioContacts(
-                current ? { ...current, rows: analysis.rows } : analysis,
-              ),
-            )
-          }
-        />
-      )}
-      </Box>
-      <Alert severity="info" sx={{ gridColumn: { xs: 1, md: 2 }, gridRow: { md: 1 } }}>
-        Analise os cenários por fator de risco e GSE. A pontuação é uma triagem
-        qualitativa. A avaliação quantitativa é uma decisão separada.
-      </Alert>
-      <Box sx={{ gridColumn: { xs: 1, md: 2 }, gridRow: { md: 2 }, display: 'flex', alignItems: 'flex-start' }}>
-        <Button
-          variant="contained"
-          disabled={!workspaceId || !user?.id || loading}
-          onClick={() => void refetch()}
+        <Box
+          sx={{
+            display: 'contents',
+            '& > .MuiAlert-root': { gridColumn: 1, gridRow: { md: 1 } },
+            '& > .MuiStack-root': { gridColumn: 1, gridRow: { md: 2 } },
+          }}
         >
-          {loading
-            ? 'Analisando…'
-            : rows
-              ? 'Reanalisar cenários'
-              : 'Analisar cenários'}
-        </Button>
-      </Box>
+          {user?.id && workspaceId && (
+            <ChemicalPrioritizationDraftBackup
+              key={JSON.stringify(queryKey)}
+              scope={JSON.stringify(queryKey)}
+              companyId={companyId}
+              workspaceId={workspaceId}
+              draft={data}
+              onRestore={(analysis) =>
+                queryClient.setQueryData<Analysis>(queryKey, (current) =>
+                  restoreScenarioContacts(
+                    current ? { ...current, rows: analysis.rows } : analysis,
+                  ),
+                )
+              }
+            />
+          )}
+        </Box>
+        <Alert
+          severity="info"
+          sx={{ gridColumn: { xs: 1, md: 2 }, gridRow: { md: 1 } }}
+        >
+          Analise os cenários por fator de risco e GSE. A pontuação é uma
+          triagem qualitativa. A avaliação quantitativa é uma decisão separada.
+        </Alert>
+        <Box
+          sx={{
+            gridColumn: { xs: 1, md: 2 },
+            gridRow: { md: 2 },
+            display: 'flex',
+            alignItems: 'flex-start',
+          }}
+        >
+          <SActionButton
+            appearance="brand-heavy"
+            disabled={!workspaceId || !user?.id || loading}
+            onClick={() => void refetch()}
+          >
+            {loading
+              ? 'Analisando…'
+              : rows
+                ? 'Reanalisar cenários'
+                : 'Analisar cenários'}
+          </SActionButton>
+        </Box>
       </Box>
       {contactError && <Alert severity="error">{contactError}</Alert>}
       {!workspaceId && (
@@ -1698,7 +1724,11 @@ export function ChemicalPrioritizationPanel({
                   }
                 />
               }
-              sx={{ color: 'text.primary', '& .MuiFormControlLabel-label': { color: 'text.primary' }, alignItems: 'center' }}
+              sx={{
+                color: 'text.primary',
+                '& .MuiFormControlLabel-label': { color: 'text.primary' },
+                alignItems: 'center',
+              }}
               label="Confirmo o uso das justificativas de não priorização neste relatório"
             />
           )}
@@ -1706,16 +1736,22 @@ export function ChemicalPrioritizationPanel({
             <Alert severity="error">Não foi possível gerar o PDF.</Alert>
           )}
           <Box>
-            <Button
-              variant="outlined"
+            <SActionButton
+              appearance="glass"
               disabled={!report.length || exporting || loading}
               onClick={() => void download()}
-              sx={{ borderRadius: '999px', textTransform: 'none', boxShadow: 'none', px: 8, minHeight: 36 }}
+              sx={{
+                borderRadius: '999px',
+                textTransform: 'none',
+                boxShadow: 'none',
+                px: 8,
+                minHeight: 36,
+              }}
             >
               {exporting
                 ? 'Gerando PDF…'
                 : `Baixar justificativas em PDF (${report.length})`}
-            </Button>
+            </SActionButton>
           </Box>
           {report.length > 0 && (
             <Box component="details">
@@ -1887,13 +1923,13 @@ export function ChemicalPrioritizationPanel({
                 <MenuItem value="no">Não</MenuItem>
               </TextField>
             ))}
-            <Button
+            <SActionButton
               size="small"
               sx={{ alignSelf: 'flex-end' }}
               onClick={() => setStelEditor(null)}
             >
               Fechar
-            </Button>
+            </SActionButton>
           </Stack>
         </Popover>
       )}
@@ -1928,10 +1964,15 @@ export function ChemicalPrioritizationPanel({
             />
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setCommentEditor(null)}>Cancelar</Button>
-            <Button variant="contained" onClick={saveContactComment}>
+            <SActionButton onClick={() => setCommentEditor(null)}>
+              Cancelar
+            </SActionButton>
+            <SActionButton
+              appearance="brand-heavy"
+              onClick={saveContactComment}
+            >
               Salvar comentário
-            </Button>
+            </SActionButton>
           </DialogActions>
         </Dialog>
       )}

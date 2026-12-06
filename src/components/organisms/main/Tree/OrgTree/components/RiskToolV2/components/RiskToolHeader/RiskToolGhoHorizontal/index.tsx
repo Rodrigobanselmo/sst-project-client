@@ -1,5 +1,6 @@
+import { useRiskTableStickyTop } from '@v2/pages/companies/risks/useRiskTableStickyTop';
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { FC, useCallback, useEffect, useMemo } from 'react';
+import React, { FC, useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
@@ -143,6 +144,7 @@ export const GhoOrHierarchySelect = ({
 export const RiskToolGhoHorizontal: FC<
   { children?: any } & SideSelectViewContentProps
 > = ({
+  scrollWithTable = false,
   actions,
   handleAddGHO,
   ghoQuery,
@@ -169,6 +171,11 @@ export const RiskToolGhoHorizontal: FC<
   const { companyId: userCompanyId } = useGetCompanyId(true);
   const { workspaceId: tabWorkspaceId } = useTabWorkspaceId();
   const expandCtx = useRiskRowsExpandOptional();
+  const columnsRef = useRef<HTMLDivElement>(null);
+  const stickyTop = useRiskTableStickyTop(
+    columnsRef,
+    `${selected?.id}:${!!expandCtx?.allCollapsed}`,
+  );
   const wideCtx = useRiskToolWideViewOptional();
 
   /**
@@ -566,7 +573,10 @@ export const RiskToolGhoHorizontal: FC<
                 }}
                 onClick={() => wideCtx.toggleWideView()}
               >
-                <SText color={wideCtx.wideView ? 'common.black' : 'inherit'} sx={{ mr: 5 }}>
+                <SText
+                  color={wideCtx.wideView ? 'common.black' : 'inherit'}
+                  sx={{ mr: 5 }}
+                >
                   {wideCtx.wideView
                     ? 'Sair da visualização ampla'
                     : 'Visualização ampla'}
@@ -576,29 +586,52 @@ export const RiskToolGhoHorizontal: FC<
           )}
 
           {React.isValidElement(actions)
-            ? React.cloneElement(actions as React.ReactElement<{ importAction?: React.ReactNode }>, {
-                importAction: (
-<SButton
-            onClick={() => {
-              selected && handleCopyGHO(selected);
-            }}
-            loading={loadingCopy}
-            disabled={!selected}
-            variant="outlined"
-            sx={{ ...tableUtilityPillSx, minWidth: 'auto', height: 30 }}
-          >
-            <SText sx={{ mr: 5 }}>Importar riscos</SText>
-            <Icon component={SCopyIcon} sx={{ fontSize: '1.2rem' }} />
-          </SButton>
-                ),
-              })
+            ? React.cloneElement(
+                actions as React.ReactElement<{
+                  importAction?: React.ReactNode;
+                }>,
+                {
+                  importAction: (
+                    <SButton
+                      onClick={() => {
+                        selected && handleCopyGHO(selected);
+                      }}
+                      loading={loadingCopy}
+                      disabled={!selected}
+                      variant="outlined"
+                      sx={{
+                        ...tableUtilityPillSx,
+                        minWidth: 'auto',
+                        height: 30,
+                      }}
+                    >
+                      <SText sx={{ mr: 5 }}>Importar riscos</SText>
+                      <Icon component={SCopyIcon} sx={{ fontSize: '1.2rem' }} />
+                    </SButton>
+                  ),
+                },
+              )
             : actions}
-
         </SFlex>
       </RiskEditorSection>
 
       {selected && !expandCtx?.allCollapsed && (
-        <Box mb={0} mt={4}>
+        <Box
+          ref={columnsRef}
+          mb={0}
+          mt={4}
+          sx={
+            scrollWithTable
+              ? {
+                  position: 'sticky',
+                  top: stickyTop,
+                  zIndex: 10,
+                  bgcolor: 'background.default',
+                  flexShrink: 0,
+                }
+              : undefined
+          }
+        >
           <RiskToolColumns viewType={viewType} />
         </Box>
       )}

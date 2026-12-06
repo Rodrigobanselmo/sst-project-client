@@ -64,7 +64,11 @@ export const ActionPlanTableFilterRiskTypes = ({
                 {'>'}
               </SText>
             )}
-            <SText color="text.secondary" fontSize={14}>
+            <SText
+              color="text.secondary"
+              fontSize={14}
+              fontWeight={isSubType ? 400 : 700}
+            >
               {isSubType
                 ? label
                 : riskTypeEnumTranslation[option.id as RiskTypeEnum] || label}

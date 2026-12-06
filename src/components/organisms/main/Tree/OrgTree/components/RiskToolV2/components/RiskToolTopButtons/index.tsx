@@ -51,6 +51,7 @@ import { SideTopProps } from './types';
 import { RiskGeneralAnalysisButton } from './RiskGeneralAnalysisButton';
 
 export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
+  entityPicker,
   riskInit,
   handleSelectGHO,
   onChangeView,
@@ -60,6 +61,7 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
   riskGroupId,
   companyId: companyIdProp,
   enableViewModes = false,
+  hideViewModeNavigation = false,
   hideViewSwitcher = false,
   hideCloseButton = false,
 }) => {
@@ -94,7 +96,7 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
 
   return (
     <SFlex direction="column">
-      {enableViewModes && (
+      {enableViewModes && !hideViewModeNavigation && (
         <LinkageMenu
           segmented
           active={viewType}
@@ -114,7 +116,9 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
         sx={{ flexWrap: 'wrap', gap: 4 }}
       >
         <SFlex align="center" sx={{ flexWrap: 'wrap', gap: 3 }}>
-          {hideViewSwitcher ? (
+          {entityPicker ? (
+            entityPicker
+          ) : hideViewSwitcher ? (
             <SText ml={4} fontSize={15} color="text.light" mr={5}>
               {viewsDataOptionsConstant[viewDataType]?.short || ''}
             </SText>
@@ -134,10 +138,16 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
                   ViewsDataEnum.CHARACTERIZATION,
                   ViewsDataEnum.HIERARCHY,
                   ViewsDataEnum.EMPLOYEE,
-                ].map((key) => ({
-                  ...viewsDataOptionsConstant[key],
-                  label: viewsDataOptionsConstant[key].short,
-                }))}
+                ]
+                  .filter(
+                    (key) =>
+                      viewType !== ViewTypeEnum.MULTIPLE ||
+                      key !== ViewsDataEnum.EMPLOYEE,
+                  )
+                  .map((key) => ({
+                    ...viewsDataOptionsConstant[key],
+                    label: viewsDataOptionsConstant[key].short,
+                  }))}
                 onChange={(option) =>
                   onChangeViewData &&
                   viewsDataOptionsConstant[
@@ -155,8 +165,10 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
         </SFlex>
 
         <SFlex align="center" gap="1" mb={2}>
-          <SFlex center sx={{ ml: 'auto', maxWidth: '100%', justifyContent: 'flex-end' }}>
-
+          <SFlex
+            center
+            sx={{ ml: 'auto', maxWidth: '100%', justifyContent: 'flex-end' }}
+          >
             {!hideCloseButton && (
               <SIconButton onClick={handleCloseRisk} size="small">
                 <Icon component={SCloseIcon} sx={{ fontSize: '1.2rem' }} />
@@ -203,11 +215,41 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
 //   }))}
 // /> */}
 
-export function RiskToolActions({ companyId, riskGroupId, viewType, viewDataType, enableViewModes, importAction }: { importAction?: React.ReactNode } & Pick<SideTopProps, 'companyId' | 'riskGroupId' | 'viewType' | 'viewDataType' | 'enableViewModes'>) {
-  return <SFlex align="center" flexWrap="wrap" gap={4} sx={{ ml: 'auto', maxWidth: '100%', justifyContent: 'flex-end' }}>
-    <RiskGeneralAnalysisButton />
-    {importAction}
-    <RiskToolTopButtonsSelectRisk companyId={companyId} riskGroupId={riskGroupId} viewType={viewType} enableViewModes={enableViewModes} />
-    <SuggestCatalogRisksWithAiButton companyId={companyId} riskGroupId={riskGroupId} viewType={viewType} viewDataType={viewDataType} />
-  </SFlex>;
+export function RiskToolActions({
+  hideRiskSelector = false,
+  companyId,
+  riskGroupId,
+  viewType,
+  viewDataType,
+  enableViewModes,
+  importAction,
+}: { importAction?: React.ReactNode; hideRiskSelector?: boolean } & Pick<
+  SideTopProps,
+  'companyId' | 'riskGroupId' | 'viewType' | 'viewDataType' | 'enableViewModes'
+>) {
+  return (
+    <SFlex
+      align="center"
+      flexWrap="wrap"
+      gap={4}
+      sx={{ ml: 'auto', maxWidth: '100%', justifyContent: 'flex-end' }}
+    >
+      <RiskGeneralAnalysisButton />
+      {importAction}
+      {!hideRiskSelector && (
+        <RiskToolTopButtonsSelectRisk
+          companyId={companyId}
+          riskGroupId={riskGroupId}
+          viewType={viewType}
+          enableViewModes={enableViewModes}
+        />
+      )}
+      <SuggestCatalogRisksWithAiButton
+        companyId={companyId}
+        riskGroupId={riskGroupId}
+        viewType={viewType}
+        viewDataType={viewDataType}
+      />
+    </SFlex>
+  );
 }

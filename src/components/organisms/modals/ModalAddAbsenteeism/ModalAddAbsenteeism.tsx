@@ -44,7 +44,19 @@ export const ModalAddAbsenteeism = () => {
       keepMounted={false}
       onClose={() => onCloseUnsaved()}
     >
-      <SModalPaper width={['100%', 1000]} center p={8} component="form">
+      <SModalPaper
+        width={['100%', 1000]}
+        center
+        p={8}
+        component="form"
+        sx={{
+          borderRadius: '24px',
+          border: '1px solid',
+          borderColor: 'divider',
+          '& .MuiOutlinedInput-root': { borderRadius: '999px' },
+          '& textarea': { borderRadius: '20px' },
+        }}
+      >
         <SModalHeader
           tag={isEdit ? 'edit' : 'add'}
           onClose={onCloseUnsaved}

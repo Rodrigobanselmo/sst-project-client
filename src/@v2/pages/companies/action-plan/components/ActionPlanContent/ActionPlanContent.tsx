@@ -79,7 +79,11 @@ export const ActionPlanContent = ({ companyId }: { companyId: string }) => {
         (tabTableIndex === 2 ? (
           <CommentsTable companyId={companyId} workspaceId={workspaceId} />
         ) : (
-          <ActionPlanTable companyId={companyId} workspaceId={workspaceId} />
+          <ActionPlanTable
+            companyId={companyId}
+            workspaceId={workspaceId}
+            showViewToggle={false}
+          />
         ))}
     </>
   );

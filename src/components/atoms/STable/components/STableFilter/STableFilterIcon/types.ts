@@ -4,6 +4,7 @@ import { IUseFilterTableData } from '../hooks/useFilterTable';
 import { IStatusOptions } from 'core/constants/maps/status-options.constant';
 
 export type IFilterIconProps = {
+  polished?: boolean;
   filters:
     | FilterFieldEnum[]
     | {

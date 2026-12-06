@@ -1,8 +1,18 @@
-import { useTheme } from '@mui/material';
+import { alpha, useTheme } from '@mui/material';
 import { riskScreenColors } from '../risks/risk-screen-colors';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
+import { useRiskTableStickyTop } from '../risks/useRiskTableStickyTop';
 
-import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from '@mui/material';
+import {
+  Box,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Tooltip,
+} from '@mui/material';
 import { IRiskFactors } from 'core/interfaces/api/IRiskFactors';
 import { resolveRiskChip } from 'core/utils/risk-chip.util';
 import { RiskEnum } from 'project/enum/risk.enums';
@@ -52,31 +62,29 @@ export function RiskTechnicalDataGrid({
     () => riskTechnicalLayouts(group, columnPreference),
     [group, columnPreference],
   );
-  const rows = useMemo(() => risksForTechnicalGroup(risks, group), [risks, group]);
+  const rows = useMemo(
+    () => risksForTechnicalGroup(risks, group),
+    [risks, group],
+  );
   const tableRef = useRef<HTMLTableElement>(null);
-  const [stickyTop, setStickyTop] = useState(0);
 
-  useLayoutEffect(() => {
-    const table = tableRef.current;
-    if (!table) return;
-    const bars = stickyBarsAbove(table);
-    const measure = () => {
-      const next = bars.reduce((sum, bar) => sum + bar.getBoundingClientRect().height, 0);
-      setStickyTop((current) => (current === next ? current : next));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    bars.forEach((bar) => observer.observe(bar));
-    return () => observer.disconnect();
-  }, [group]);
+  const stickyTop = useRiskTableStickyTop(tableRef, group);
 
   return (
     <TableContainer
       sx={{
         ...riskScreenColors(theme),
+        '--risk-screen-grid': alpha(
+          theme.palette.text.secondary,
+          theme.palette.mode === 'dark' ? 0.22 : 0.2,
+        ),
+        '--risk-screen-band': alpha(
+          theme.palette.text.secondary,
+          theme.palette.mode === 'dark' ? 0.08 : 0.05,
+        ),
         width: '100%',
         overflow: 'visible',
-        bgcolor: `var(--risk-screen-surface, ${RISK_TECHNICAL_DATA_SURFACE})`,
+        bgcolor: 'transparent',
         border: cellBorder,
         borderRadius: 1,
       }}
@@ -85,6 +93,7 @@ export function RiskTechnicalDataGrid({
         ref={tableRef}
         size="small"
         sx={{
+          backgroundColor: 'transparent',
           tableLayout: 'fixed',
           width: '100%',
           borderCollapse: 'separate',
@@ -96,10 +105,22 @@ export function RiskTechnicalDataGrid({
             <col key={column.key} style={{ width: `${column.percent}%` }} />
           ))}
         </colgroup>
-        <TableHead>
+        <TableHead
+          sx={{
+            '& .MuiTableCell-root': {
+              borderBottom: '2px solid',
+              borderBottomColor: 'common.white',
+            },
+          }}
+        >
           <TableRow>
             {layouts.map((column, index) => (
-              <HeaderCell key={column.key} column={column} sticky={index === 0} stickyTop={stickyTop} />
+              <HeaderCell
+                key={column.key}
+                column={column}
+                sticky={index === 0}
+                stickyTop={stickyTop}
+              />
             ))}
           </TableRow>
         </TableHead>
@@ -107,7 +128,12 @@ export function RiskTechnicalDataGrid({
           {rows.map((risk) => (
             <TableRow key={risk.id} hover>
               {layouts.map((column, index) => (
-                <BodyCell key={column.key} risk={risk} column={column} sticky={index === 0} />
+                <BodyCell
+                  key={column.key}
+                  risk={risk}
+                  column={column}
+                  sticky={index === 0}
+                />
               ))}
             </TableRow>
           ))}
@@ -126,7 +152,10 @@ function OrientedText({
 }) {
   if (orientation === 'HORIZONTAL') {
     return (
-      <Box component="span" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+      <Box
+        component="span"
+        sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+      >
         {text}
       </Box>
     );
@@ -185,7 +214,10 @@ function RiskTechnicalTypeMark({
   );
 }
 
-function alignedContentSx(align: RiskTechnicalColumnAlign, place: 'header' | 'body') {
+function alignedContentSx(
+  align: RiskTechnicalColumnAlign,
+  place: 'header' | 'body',
+) {
   return {
     display: 'flex',
     width: '100%',
@@ -193,26 +225,6 @@ function alignedContentSx(align: RiskTechnicalColumnAlign, place: 'header' | 'bo
     alignItems: place === 'header' ? 'flex-end' : 'flex-start',
     textAlign: align,
   } as const;
-}
-
-function stickyBarsAbove(table: HTMLElement): HTMLElement[] {
-  const bars: HTMLElement[] = [];
-  let node: HTMLElement | null = table;
-
-  while (node) {
-    const parent = node.parentElement;
-    if (!parent) break;
-    for (const child of Array.from(parent.children)) {
-      if (child === node) break;
-      if (!(child instanceof HTMLElement)) continue;
-      if (getComputedStyle(child).position === 'sticky') bars.push(child);
-    }
-    const parentOverflow = getComputedStyle(parent).overflowY;
-    if (parentOverflow === 'auto' || parentOverflow === 'scroll') break;
-    node = parent;
-  }
-
-  return bars;
 }
 
 function HeaderCell({
@@ -232,7 +244,7 @@ function HeaderCell({
         top: stickyTop,
         left: sticky ? 0 : undefined,
         zIndex: sticky ? 4 : 3,
-        bgcolor: `var(--risk-screen-band, ${RISK_TECHNICAL_DATA_BAND})`,
+        bgcolor: 'background.paper',
         color: `var(--risk-screen-ink, ${RISK_TECHNICAL_DATA_INK})`,
         fontWeight: 700,
         fontSize: 12,
@@ -244,7 +256,10 @@ function HeaderCell({
       }}
     >
       <Box sx={alignedContentSx(column.align, 'header')}>
-        <OrientedText text={column.headerLabel} orientation={column.headerOrientation} />
+        <OrientedText
+          text={column.headerLabel}
+          orientation={column.headerOrientation}
+        />
       </Box>
     </TableCell>
   );
@@ -262,7 +277,10 @@ function BodyCell({
   const value = riskTechnicalCellText(risk, column.key);
   const content =
     column.key === 'type' ? (
-      <RiskTechnicalTypeMark risk={risk} orientation={column.contentOrientation} />
+      <RiskTechnicalTypeMark
+        risk={risk}
+        orientation={column.contentOrientation}
+      />
     ) : (
       <OrientedText text={value} orientation={column.contentOrientation} />
     );
@@ -275,7 +293,7 @@ function BodyCell({
         zIndex: sticky ? 1 : undefined,
         verticalAlign: column.key === 'type' ? 'middle' : 'top',
         textAlign: column.align,
-        bgcolor: `var(--risk-screen-surface, ${RISK_TECHNICAL_DATA_SURFACE})`,
+        bgcolor: 'transparent',
         color: `var(--risk-screen-ink, ${RISK_TECHNICAL_DATA_INK})`,
         borderBottom: cellBorder,
         borderRight: cellBorder,

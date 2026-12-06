@@ -18,13 +18,13 @@ import { SModalHeaderProps } from './types';
 export const SModalHeaderTitle: FC<
   { children?: any } & Pick<
     SModalHeaderProps,
-    'title' | 'subtitle' | 'tag' | 'tagTitle'
+    'title' | 'subtitle' | 'tag' | 'tagTitle' | 'tagSx'
   >
-> = ({ title, tag, tagTitle }) => {
+> = ({ title, tag, tagTitle, tagSx }) => {
   if (tag && tag !== 'none' && title)
     return (
       <SFlex width="100%" mb={2} align="center">
-        <STagAction text={tagTitle} action={tag} />
+        <STagAction text={tagTitle} action={tag} sx={tagSx} />
         <SText width="70%" fontSize={[12, 15, 20]}>
           {title}
         </SText>
@@ -52,6 +52,7 @@ export const SModalHeader: FC<{ children?: any } & SModalHeaderProps> = ({
   subtitle,
   modalName,
   tagTitle,
+  tagSx,
   onClose,
   tag,
   secondIconClick,
@@ -77,7 +78,12 @@ export const SModalHeader: FC<{ children?: any } & SModalHeaderProps> = ({
     >
       {subtitle && (
         <Box>
-          <SModalHeaderTitle tagTitle={tagTitle} title={title} tag={tag} />
+          <SModalHeaderTitle
+            tagTitle={tagTitle}
+            tagSx={tagSx}
+            title={title}
+            tag={tag}
+          />
           <SText
             sx={{ whiteSpace: 'pre-line' }}
             mt={2}
@@ -91,7 +97,12 @@ export const SModalHeader: FC<{ children?: any } & SModalHeaderProps> = ({
       )}
 
       {!subtitle && typeof title === 'string' && (
-        <SModalHeaderTitle tagTitle={tagTitle} title={title} tag={tag} />
+        <SModalHeaderTitle
+          tagTitle={tagTitle}
+          tagSx={tagSx}
+          title={title}
+          tag={tag}
+        />
       )}
 
       {!(typeof title === 'string') && title}

@@ -117,6 +117,7 @@ export const ModalAddContact = () => {
           size="small"
         />
         <InputForm
+          labelPosition="center"
           defaultValue={contactData.obs}
           label={'Observações'}
           multiline

@@ -23,6 +23,7 @@ export enum CompanyActionEnum {
   CHARACTERIZATION = 'CHARACTERIZATION',
 
   EMPLOYEES_GROUP_PAGE = 'empregados',
+  HOME_PAGE = 'inicio',
   COMPANY_GROUP_PAGE = 'empresa',
   SST_GROUP_PAGE = 'sst',
   DOCUMENTS_GROUP_PAGE = 'documentos',

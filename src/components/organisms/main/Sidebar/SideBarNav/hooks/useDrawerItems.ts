@@ -367,7 +367,7 @@ export const useDrawerItems = () => {
       },
     },
     [DrawerItemsEnum.companiesData]: {
-      text: 'Dados da empresa',
+      text: 'Cadastro e configurações da empresa',
       description: 'Cadastro e configurações da empresa',
       Icon: SCompanyIcon,
       href: RoutesEnum.COMPANY_EDIT,
@@ -379,20 +379,20 @@ export const useDrawerItems = () => {
     },
     [DrawerItemsEnum.companyHome]: {
       /**
-       * Pai-link da Gestão da Empresa. Navega para `/novo/empresa`.
+       * Pai-link da Gestão da Empresa. Navega para `/novo/inicio`.
        * O ativo do grupo é calculado pelos matchers específicos dos filhos
        * (sem prefixo largo `/novo`). Sempre visível na sidebar expandida.
        */
-      text: 'Home',
-      description: 'Home operacional da empresa',
+      text: 'Início da empresa',
+      description: 'Visão geral e atalhos da empresa',
       Icon: MdDashboard,
-      href: RoutesEnum.COMPANY_EDIT,
+      href: RoutesEnum.COMPANY_HOME,
       roles: [],
       shouldMatchExactHref: false,
       alwaysShowSubItems: true,
     },
     [DrawerItemsEnum.companyManagementCompanyData]: {
-      text: 'Dados da Empresa',
+      text: 'Cadastro e configurações da empresa',
       description: 'Cadastro, estabelecimentos, permissões e configurações',
       Icon: SCompanyIcon,
       href: RoutesEnum.COMPANY_EDIT,
@@ -616,6 +616,14 @@ export const useDrawerItems = () => {
       roles: [RoleEnum.MASTER],
       shouldMatchExactHref: true,
     },
+    [DrawerItemsEnum.communicationChannels]: {
+      text: 'Canais de comunicação',
+      description: 'Receber e tratar comunicações dos trabalhadores',
+      Icon: ListAltIcon,
+      href: '/dashboard/empresas/:companyId/canais',
+      permissions: [PermissionEnum.FORM],
+      shouldMatchExactHref: false,
+    },
     [DrawerItemsEnum.forms]: {
       text: 'Formulários',
       description: 'Gerenciamento de formulários e questionários',
@@ -793,6 +801,7 @@ export const useDrawerItems = () => {
     },
     items: [
       items[DrawerItemsEnum.forms],
+      items[DrawerItemsEnum.communicationChannels],
       items[DrawerItemsEnum.actionPlan],
       items[DrawerItemsEnum.absenteeism],
       items[DrawerItemsEnum.cat],

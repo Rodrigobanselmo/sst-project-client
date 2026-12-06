@@ -149,6 +149,7 @@ type RiskFactorsAiProviderProps = {
   target: CharacterizationTarget | GseTarget | HierarchyTarget;
   /** Recebe onClose para o painel fechar o diálogo após o resumo. */
   individualOnly?: boolean;
+  scrollWithPage?: boolean;
   occurrenceScope?: RiskFactorAiOccurrenceScope;
   byRiskOccurrence?: RiskByOccurrenceAiAdapter;
   probabilityFallback?: RiskFactorAiSuggestionActions;
@@ -180,6 +181,7 @@ export function RiskFactorsAiProvider({
   target,
   renderGeneral,
   individualOnly = false,
+  scrollWithPage = false,
   occurrenceScope,
   byRiskOccurrence,
   probabilityFallback,
@@ -394,8 +396,8 @@ export function RiskFactorsAiProvider({
           flexDirection: 'column',
           flex: 1,
           minHeight: 0,
-          height: '100%',
-          overflow: 'hidden',
+          height: scrollWithPage ? 'auto' : '100%',
+          overflow: scrollWithPage ? 'visible' : 'hidden',
         }}
       >
         {!individualOnly && (
@@ -413,7 +415,7 @@ export function RiskFactorsAiProvider({
           sx={{
             flex: 1,
             minHeight: 0,
-            overflow: 'hidden',
+            overflow: scrollWithPage ? 'visible' : 'hidden',
             display: byRiskOccurrence ? 'contents' : 'flex',
             flexDirection: 'column',
             '& > *': byRiskOccurrence

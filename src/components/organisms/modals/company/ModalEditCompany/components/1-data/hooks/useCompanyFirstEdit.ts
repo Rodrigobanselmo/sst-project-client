@@ -58,15 +58,17 @@ export const useCompanyEdit = ({
       } = getValues();
 
       const submitData = {
-        ...(isEdit ? {
-          id: companyData.id,
-          activity_start_date: companyData.activity_start_date,
-          primary_activity: companyData.primary_activity,
-          status: companyData.status,
-          license: companyData.license,
-          isConsulting: companyData.isConsulting,
-          permissions: companyData.permissions,
-        } : companyData),
+        ...(isEdit
+          ? {
+              id: companyData.id,
+              activity_start_date: companyData.activity_start_date,
+              primary_activity: companyData.primary_activity,
+              status: companyData.status,
+              license: companyData.license,
+              isConsulting: companyData.isConsulting,
+              permissions: companyData.permissions,
+            }
+          : companyData),
         name,
         fantasy,
         type,

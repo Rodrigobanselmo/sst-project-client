@@ -11,11 +11,13 @@ interface ITagRiskProps {
   isEndDate?: boolean;
 
   hideRiskName?: boolean;
+  neutral?: boolean;
 }
 
 export const STagRisk = ({
   isEndDate,
   hideRiskName,
+  neutral = false,
   riskFactor,
 }: ITagRiskProps) => {
   const {
@@ -40,6 +42,15 @@ export const STagRisk = ({
               fontWeight: 600,
             }
           : {}),
+        ...(neutral && {
+          backgroundColor: 'action.hover',
+          color: 'text.primary',
+          border: '1px solid',
+          borderColor: 'divider',
+          backdropFilter: 'blur(12px)',
+          fontWeight: 400,
+          '& *': { color: 'inherit' },
+        }),
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',

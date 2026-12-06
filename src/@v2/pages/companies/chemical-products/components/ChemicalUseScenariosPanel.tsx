@@ -1,3 +1,5 @@
+import { actionButtonSx } from '@v2/components/atoms/SActionButton/SActionButton.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
 import { riskEditorSearchSx } from 'configs/theme/risk-editor-action';
 import { SText } from '@v2/components/atoms/SText/SText';
@@ -159,13 +161,7 @@ export const ChemicalUseScenariosPanel = ({
     return () => {
       cancelled = true;
     };
-  }, [
-    companyId,
-    workspaceId,
-    chemicalProductId,
-    refreshKey,
-    listRefresh,
-  ]);
+  }, [companyId, workspaceId, chemicalProductId, refreshKey, listRefresh]);
 
   useEffect(() => {
     if (!reviewTarget) return;
@@ -242,7 +238,11 @@ export const ChemicalUseScenariosPanel = ({
   };
 
   const saveReview = async () => {
-    if (!reviewTarget || !selectedRisk || !reviewTarget.resolution.ingredientId) {
+    if (
+      !reviewTarget ||
+      !selectedRisk ||
+      !reviewTarget.resolution.ingredientId
+    ) {
       return;
     }
     if (isPendingSurveyBoardRow(reviewTarget.scenario)) return;
@@ -273,8 +273,7 @@ export const ChemicalUseScenariosPanel = ({
       setListRefresh((n) => n + 1);
     } catch (err: any) {
       setReviewError(
-        err?.response?.data?.message ||
-          'Não foi possível salvar a correlação.',
+        err?.response?.data?.message || 'Não foi possível salvar a correlação.',
       );
     } finally {
       setReviewSaving(false);
@@ -333,10 +332,28 @@ export const ChemicalUseScenariosPanel = ({
     }
   };
 
-  const utilityButtonProps = { ...tableUtilityPillButtonProps, schema: { ...tableUtilityPillButtonProps.schema, iconColor: 'text.primary' } };
+  const utilityButtonProps = {
+    ...tableUtilityPillButtonProps,
+    buttonProps: {
+      sx: (theme: import('@mui/material').Theme) =>
+        actionButtonSx(theme, 'glass'),
+    },
+    schema: {
+      ...tableUtilityPillButtonProps.schema,
+      iconColor: 'text.primary',
+    },
+  };
 
   return (
-    <Box sx={{ '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none', boxShadow: 'none' } }}>
+    <Box
+      sx={{
+        '& .MuiButton-root': {
+          borderRadius: '999px',
+          textTransform: 'none',
+          boxShadow: 'none',
+        },
+      }}
+    >
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         spacing={1}
@@ -345,72 +362,84 @@ export const ChemicalUseScenariosPanel = ({
         mb={1.5}
       >
         <SText fontWeight={700}>Cenários de uso</SText>
-
       </Stack>
-      <Box sx={{ '& > div': { flexWrap: 'wrap', gap: 4 }, '& > div > div:last-child': { flexWrap: 'wrap', gap: 4, minWidth: 0, ml: 0 } }}>
-      <STableSearch
-        key={searchFieldKey}
-        search={filters.search}
-        autoFocus={false}
-        onSearch={(search) => patchFilter('search', search)}
-        inputProps={{
-          sx: riskEditorSearchSx,
-          placeholder:
-            'Buscar produto, fabricante, fator, tarefa, setor, evidência, GSE real ou status',
+      <Box
+        sx={{
+          '& > div': { flexWrap: 'wrap', gap: 4 },
+          '& > div > div:last-child': {
+            flexWrap: 'wrap',
+            gap: 4,
+            minWidth: 0,
+            ml: 0,
+          },
         }}
       >
-        <STableSearchContent>
-          {null}
-          <STableColumnsButton
-            showLabel
-            hiddenColumns={hiddenColumns}
-            setHiddenColumns={setHiddenColumns}
-            columns={chemicalUseScenarioColumns}
-            tableButtonProps={utilityButtonProps}
-          />
-          <STableFilterButton text="Filtros" tableButtonProps={utilityButtonProps}>
-            <ChemicalUseScenariosTableFilter
-              filters={filters}
-              options={filterOptions}
-              onFilterChange={(patch) =>
-                setFilters((current) => ({ ...current, ...patch }))
-              }
-            />
-          </STableFilterButton>
-        <Stack
-          direction="row"
-          spacing={4}
-          alignItems="center"
-          flexWrap="wrap"
-          sx={{ ml: 10 }}
-          useFlexGap
+        <STableSearch
+          key={searchFieldKey}
+          search={filters.search}
+          autoFocus={false}
+          onSearch={(search) => patchFilter('search', search)}
+          inputProps={{
+            sx: riskEditorSearchSx,
+            placeholder:
+              'Buscar produto, fabricante, fator, tarefa, setor, evidência, GSE real ou status',
+          }}
         >
-          {toolbarActions}
-          <Button
-            variant="outlined"
-            onClick={() => void exportPdf()}
-            disabled={isExportingPdf || !visibleRows.length}
-            sx={{ whiteSpace: 'nowrap' }}
-          >
-            Exportar PDF
-          </Button>
-          <Button
-            variant="outlined"
-            onClick={() => setReconcileOpen(true)}
-            sx={{ whiteSpace: 'nowrap' }}
-          >
-            Reconciliar GSEs
-          </Button>
-          <Button
-            variant="contained"
-            onClick={() => setCreateOpen(true)}
-            sx={{ whiteSpace: 'nowrap' }}
-          >
-            Novo cenário
-          </Button>
-        </Stack>
-        </STableSearchContent>
-      </STableSearch>
+          <STableSearchContent>
+            {null}
+            <STableColumnsButton
+              showLabel
+              hiddenColumns={hiddenColumns}
+              setHiddenColumns={setHiddenColumns}
+              columns={chemicalUseScenarioColumns}
+              tableButtonProps={utilityButtonProps}
+            />
+            <STableFilterButton
+              text="Filtros"
+              tableButtonProps={utilityButtonProps}
+            >
+              <ChemicalUseScenariosTableFilter
+                filters={filters}
+                options={filterOptions}
+                onFilterChange={(patch) =>
+                  setFilters((current) => ({ ...current, ...patch }))
+                }
+              />
+            </STableFilterButton>
+            <Stack
+              direction="row"
+              spacing={4}
+              alignItems="center"
+              flexWrap="wrap"
+              sx={{ ml: 10 }}
+              useFlexGap
+            >
+              {toolbarActions}
+              <SActionButton
+                appearance="glass"
+                onClick={() => void exportPdf()}
+                disabled={isExportingPdf || !visibleRows.length}
+                sx={{ whiteSpace: 'nowrap' }}
+              >
+                Exportar PDF
+              </SActionButton>
+              <SActionButton
+                appearance="glass"
+                onClick={() => setReconcileOpen(true)}
+                sx={{ whiteSpace: 'nowrap' }}
+              >
+                Reconciliar GSEs
+              </SActionButton>
+              <SActionButton
+                appearance="brand-heavy"
+                onClick={() => setCreateOpen(true)}
+                sx={{ whiteSpace: 'nowrap' }}
+              >
+                Novo cenário
+              </SActionButton>
+            </Stack>
+          </STableSearchContent>
+        </STableSearch>
       </Box>
       {filterChips.length ? (
         <STableInfoSection>
@@ -481,7 +510,9 @@ export const ChemicalUseScenariosPanel = ({
                   ? `Fabricante: ${selected.product.manufacturer}`
                   : 'Sem fabricante'}
               </SText>
-              <SText fontSize={13}>Tarefa: {selected.activityName || '—'}</SText>
+              <SText fontSize={13}>
+                Tarefa: {selected.activityName || '—'}
+              </SText>
               <SText fontSize={13}>
                 Setor: {selected.sectorSnapshot || '—'} · Cargos:{' '}
                 {selected.exposedRolesSnapshot || '—'}
@@ -512,9 +543,7 @@ export const ChemicalUseScenariosPanel = ({
                 {(selected.sourceRows || []).join(', ') || '—'}
               </SText>
 
-              <SText fontWeight={600}>
-                Fator(es) de risco desta atividade
-              </SText>
+              <SText fontWeight={600}>Fator(es) de risco desta atividade</SText>
               {selected.activityRiskOrigin === 'PRODUCT_COMPOSITION' ||
               isPendingSurveyBoardRow(selected) ? (
                 selectedFactors.length ? (
@@ -558,15 +587,14 @@ export const ChemicalUseScenariosPanel = ({
                         {' → '}
                         {formatScenarioActivityCorrelationStatus(item)}
                       </SText>
-                      {canReview &&
-                      !isPendingSurveyBoardRow(selected) ? (
-                        <Button
+                      {canReview && !isPendingSurveyBoardRow(selected) ? (
+                        <SActionButton
                           size="small"
-                          variant={isPrimaryAction ? 'contained' : 'text'}
+                          appearance={isPrimaryAction ? 'brand-heavy' : 'glass'}
                           onClick={() => openReview(selected, item)}
                         >
                           Revisar correlação
-                        </Button>
+                        </SActionButton>
                       ) : null}
                     </Stack>
                   );
@@ -606,16 +634,18 @@ export const ChemicalUseScenariosPanel = ({
           {selected &&
           !isPendingSurveyBoardRow(selected) &&
           canOpenUseScenarioBoardRow(selected) ? (
-            <Button
+            <SActionButton
               onClick={() => {
                 setEditTarget(selected);
                 setSelected(null);
               }}
             >
               Editar
-            </Button>
+            </SActionButton>
           ) : null}
-          <Button onClick={() => setSelected(null)}>Fechar</Button>
+          <SActionButton onClick={() => setSelected(null)}>
+            Fechar
+          </SActionButton>
         </DialogActions>
       </Dialog>
 
@@ -663,16 +693,16 @@ export const ChemicalUseScenariosPanel = ({
           ) : null}
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeReview} disabled={reviewSaving}>
+          <SActionButton onClick={closeReview} disabled={reviewSaving}>
             Cancelar
-          </Button>
-          <Button
-            variant="contained"
+          </SActionButton>
+          <SActionButton
+            appearance="brand-heavy"
             onClick={() => void saveReview()}
             disabled={!selectedRisk || reviewSaving}
           >
             {reviewSaving ? 'Salvando…' : 'Salvar correlação'}
-          </Button>
+          </SActionButton>
         </DialogActions>
       </Dialog>
       <ChemicalUseScenarioFormDialog

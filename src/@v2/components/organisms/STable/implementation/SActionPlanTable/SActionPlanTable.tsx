@@ -1,3 +1,4 @@
+import dynamic from 'next/dynamic';
 import { groupActionPlanApplicationsByRisk } from './helpers/group-action-plan-applications-by-risk';
 import { actionPlanRowSx } from './helpers/action-plan-row-sx';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
@@ -59,6 +60,14 @@ import {
 } from './helpers/population-priority-presentation';
 import { TasksSubActionPlanTable } from '../STaskTable/implementation/TaskTable/TasksSubActionPlanTable';
 
+const ActionPlanRiskLinkModal = dynamic(
+  () =>
+    import(
+      '@v2/pages/companies/action-plan/components/ActionPlanRiskLinkModal'
+    ).then((mod) => mod.ActionPlanRiskLinkModal),
+  { ssr: false },
+);
+
 export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
   companyId,
   data = [],
@@ -80,6 +89,8 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
   pageSizeOptions,
   onPageSizeChange,
 }) => {
+  const [riskLinkRow, setRiskLinkRow] =
+    useState<ActionPlanBrowseResultModel | null>(null);
   const [priorityExpanded, setPriorityExpanded] = useState(false);
   const priorityDetailsId = useId();
   const riskPresentation = useSystemRiskMatrixPresentation();
@@ -239,15 +250,34 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
         />
       ),
       row: (row) => (
-        <OccupationalRiskTag
-          level={row.ocupationalRisk}
-          matrixSource={row.matrixSource}
-          matrixVersionId={row.matrixVersionId}
-          matrixEvaluatedAt={row.matrixEvaluatedAt}
-          resolvedLabel={row.resolvedLabel}
-          resolvedColor={row.resolvedColor}
-          classificationPresentationColor={row.classificationPresentationColor}
-        />
+        <ButtonBase
+          aria-label={`Abrir risco ${row.risk.name} no vínculo ${row.origin.name}`}
+          disabled={!row.riskGroupId}
+          sx={{
+            width: '100%',
+            borderRadius: '999px',
+            '&:focus-visible': {
+              outline: '2px solid',
+              outlineColor: 'primary.main',
+            },
+          }}
+          onClick={(event) => {
+            event.stopPropagation();
+            setRiskLinkRow(row);
+          }}
+        >
+          <OccupationalRiskTag
+            level={row.ocupationalRisk}
+            matrixSource={row.matrixSource}
+            matrixVersionId={row.matrixVersionId}
+            matrixEvaluatedAt={row.matrixEvaluatedAt}
+            resolvedLabel={row.resolvedLabel}
+            resolvedColor={row.resolvedColor}
+            classificationPresentationColor={
+              row.classificationPresentationColor
+            }
+          />
+        </ButtonBase>
       ),
     },
     [columnsEnum.EXPOSED_WORKERS]: {
@@ -497,6 +527,13 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
 
   return (
     <>
+      {riskLinkRow && (
+        <ActionPlanRiskLinkModal
+          companyId={companyId}
+          row={riskLinkRow}
+          onClose={() => setRiskLinkRow(null)}
+        />
+      )}
       {!isGrouped && (
         <Box
           component="aside"
@@ -760,16 +797,31 @@ export const SActionPlanTable: FC<IActionPlanTableTableProps> = ({
           />
         )}
       />
-      <STablePagination
-        isLoading={isLoading}
-        total={pagination?.total}
-        limit={pagination?.limit}
-        page={pagination?.page}
-        setPage={setPage}
-        pageSizeOptions={pageSizeOptions}
-        onPageSizeChange={onPageSizeChange}
-        totalLabel={groupedTotalLabel}
-      />
+      <Box
+        sx={{
+          '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root':
+            {
+              borderRadius: '50%',
+              width: 32,
+              minWidth: '32px',
+              maxWidth: '32px',
+              height: 32,
+              minHeight: '32px',
+              p: 0,
+            },
+        }}
+      >
+        <STablePagination
+          isLoading={isLoading}
+          total={pagination?.total}
+          limit={pagination?.limit}
+          page={pagination?.page}
+          setPage={setPage}
+          pageSizeOptions={pageSizeOptions}
+          onPageSizeChange={onPageSizeChange}
+          totalLabel={groupedTotalLabel}
+        />
+      </Box>
       <ActionPlanRecommendationRenameDialog
         companyId={companyId}
         row={renameRow}

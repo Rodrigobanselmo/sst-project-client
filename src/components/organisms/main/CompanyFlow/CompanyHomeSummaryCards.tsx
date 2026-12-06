@@ -48,14 +48,22 @@ export function CompanyHomeSummaryCards({
   const launchGridColumnCount = Math.max(topGridColumnCount, 4);
   const homeCardsGridSx = {
     display: 'grid',
-    gridTemplateColumns: `repeat(${topGridColumnCount}, minmax(0, 1fr))`,
+    gridTemplateColumns: {
+      xs: 'minmax(0, 1fr)',
+      sm: 'repeat(2, minmax(0, 1fr))',
+      lg: `repeat(${topGridColumnCount}, minmax(0, 1fr))`,
+    },
     gap: 10,
     width: '100%',
     alignItems: 'stretch',
   };
   const launchCardsGridSx = {
     display: 'grid',
-    gridTemplateColumns: `repeat(${launchGridColumnCount}, minmax(0, 1fr))`,
+    gridTemplateColumns: {
+      xs: 'minmax(0, 1fr)',
+      sm: 'repeat(2, minmax(0, 1fr))',
+      lg: `repeat(${launchGridColumnCount}, minmax(0, 1fr))`,
+    },
     gap: 10,
     width: '100%',
     alignItems: 'stretch',

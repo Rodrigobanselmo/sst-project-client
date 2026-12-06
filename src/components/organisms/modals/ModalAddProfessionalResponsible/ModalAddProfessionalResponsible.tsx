@@ -1,4 +1,7 @@
-import { medicalRegistrationModalSx, medicalRegistrationHeaderSx } from '../medicalRegistrationModal.styles';
+import {
+  medicalRegistrationModalSx,
+  medicalRegistrationHeaderSx,
+} from '../medicalRegistrationModal.styles';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
@@ -58,7 +61,16 @@ export const ModalAddProfessionalResponsible = () => {
       <SModalPaper
         center
         p={8}
-        sx={medicalRegistrationModalSx}
+        sx={{
+          ...medicalRegistrationModalSx,
+          '& [data-field-label], & .MuiInputLabel-root:not(.Mui-error)': {
+            color: (theme) =>
+              theme.palette.mode === 'dark'
+                ? theme.palette.common.white
+                : theme.palette.text.primary,
+            fontWeight: 600,
+          },
+        }}
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
@@ -79,7 +91,7 @@ export const ModalAddProfessionalResponsible = () => {
             });
           }}
           inputProps={{
-            labelPosition: 'top',
+            labelPosition: 'center',
             placeholder: 'nome do responsável...',
           }}
           query={{ byCouncil: true }}
@@ -95,7 +107,7 @@ export const ModalAddProfessionalResponsible = () => {
             setValue={setValue}
             placeholderText="__/__/__"
             label="Início da responsabilidade"
-            labelPosition="top"
+            labelPosition="center"
             control={control}
             defaultValue={dateToDate(professionalResponsibleData?.startDate)}
             name="startDate"

@@ -18,7 +18,8 @@ const DashboardLayoutContent: FC<React.PropsWithChildren<any>> = ({
   const { asPath } = useRouter();
   const { isOpen, panelWidth } = useAIChat();
   const { user } = useAuth();
-  const isAIChatEnabled = true;
+  const isAIChatEnabled =
+    !asPath.includes('/canais') && !asPath.startsWith('/canal/');
 
   if (
     !user &&

@@ -1,3 +1,5 @@
+import { Box } from '@mui/material';
+import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
 import { useRouter } from 'next/router';
 
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
@@ -82,44 +84,47 @@ export const CommentsTable = ({
     getLeftLabel: ({ field }) => ordenByCommentTranslation[field],
   });
 
-  const { onCleanData: resetFromTableState, onFilterData, paramsChipList } =
-    useTableState({
-      data: queryParams,
-      setData: setQueryParams,
-      chipMap: {
-        search: null,
-        creators: (value) => ({
-          leftLabel: 'Criado por',
-          label: value.name,
-          onDelete: () =>
-            setQueryParams({
-              page: 1,
-              creators: queryParams.creators?.filter(
-                (user) => user.id !== value.id,
-              ),
-            }),
-        }),
-        generateSources: (value) => ({
-          leftLabel: 'Fonte Geradora',
-          label: value.name,
-          onDelete: () =>
-            setQueryParams({
-              page: 1,
-              generateSources: queryParams.generateSources?.filter(
-                (source) => source.id !== value.id,
-              ),
-            }),
-        }),
-      },
-      cleanData: {
-        search: '',
-        creators: [],
-        generateSources: [],
-        orderBy: [],
-        page: 1,
-        limit: defaultLimit,
-      },
-    });
+  const {
+    onCleanData: resetFromTableState,
+    onFilterData,
+    paramsChipList,
+  } = useTableState({
+    data: queryParams,
+    setData: setQueryParams,
+    chipMap: {
+      search: null,
+      creators: (value) => ({
+        leftLabel: 'Criado por',
+        label: value.name,
+        onDelete: () =>
+          setQueryParams({
+            page: 1,
+            creators: queryParams.creators?.filter(
+              (user) => user.id !== value.id,
+            ),
+          }),
+      }),
+      generateSources: (value) => ({
+        leftLabel: 'Fonte Geradora',
+        label: value.name,
+        onDelete: () =>
+          setQueryParams({
+            page: 1,
+            generateSources: queryParams.generateSources?.filter(
+              (source) => source.id !== value.id,
+            ),
+          }),
+      }),
+    },
+    cleanData: {
+      search: '',
+      creators: [],
+      generateSources: [],
+      orderBy: [],
+      page: 1,
+      limit: defaultLimit,
+    },
+  });
 
   const onCleanData = useCallback(() => {
     resetPersistedLimit();
@@ -132,28 +137,67 @@ export const CommentsTable = ({
 
   return (
     <>
-      <STableSearch
-        search={queryParams.search}
-        onSearch={(search) => onFilterData({ search })}
+      <Box
+        sx={{
+          mt: 12,
+          '& > div': { flexWrap: 'wrap', gap: 4 },
+          '& > div > div:last-child': {
+            flexWrap: 'wrap',
+            ml: 'auto',
+            flex: '0 0 auto',
+            '& > div:empty': { display: 'none' },
+          },
+        }}
       >
-        <STableSearchContent>
-          {null}
-          <STableColumnsButton
-            showLabel
-            hiddenColumns={hiddenColumns}
-            setHiddenColumns={setHiddenColumns}
-            columns={commentColumns}
-          />
-          <STableFilterButton>
-            <CommentTableFilter
-              onFilterData={onFilterData}
-              filters={queryParams}
-              companyId={companyId}
-              workspaceId={workspaceId}
+        <STableSearch
+          autoFocus={false}
+          inputProps={{
+            inputProps: {
+              'aria-label': 'Pesquisar na revisão e aprovação',
+              style: { height: '13px', fontSize: '14px', minWidth: 0 },
+            },
+            sx: {
+              width: { xs: '100%', sm: 320 },
+              maxWidth: '100%',
+              flex: '0 1 320px',
+              '&&&& .MuiOutlinedInput-root, &&&& fieldset': {
+                borderRadius: '999px',
+              },
+              '&&&& .MuiOutlinedInput-root': {
+                boxShadow: 'none',
+                backgroundColor: 'transparent',
+                color: 'text.primary',
+              },
+              '& input::placeholder': { color: 'text.secondary', opacity: 1 },
+            },
+          }}
+          search={queryParams.search}
+          onSearch={(search) => onFilterData({ search })}
+        >
+          <STableSearchContent>
+            {null}
+            <STableColumnsButton
+              rounded
+              tableButtonProps={tableUtilityPillButtonProps}
+              showLabel
+              hiddenColumns={hiddenColumns}
+              setHiddenColumns={setHiddenColumns}
+              columns={commentColumns}
             />
-          </STableFilterButton>
-        </STableSearchContent>
-      </STableSearch>
+            <STableFilterButton
+              rounded
+              tableButtonProps={tableUtilityPillButtonProps}
+            >
+              <CommentTableFilter
+                onFilterData={onFilterData}
+                filters={queryParams}
+                companyId={companyId}
+                workspaceId={workspaceId}
+              />
+            </STableFilterButton>
+          </STableSearchContent>
+        </STableSearch>
+      </Box>
       <STableInfoSection>
         <STableFilterChipList onClean={onCleanData}>
           {[...orderChipList, ...paramsChipList]?.map((chip) => (

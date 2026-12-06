@@ -1,8 +1,7 @@
 import { Box, Typography, useTheme } from '@mui/material';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { useConfirmationModal } from '@v2/components/organisms/SModal/hooks/useConfirmationModal';
-import { getSaveActionV2Color } from 'core/utils/save-action-color';
 import { FieldErrors } from 'react-hook-form';
 import { IFormModelForms } from '../../pages/model/schemas/form-model.schema';
 
@@ -27,7 +26,6 @@ export const FormQuestionsButtons = ({
   const errorText =
     theme.palette.mode === 'dark' ? 'error.light' : 'error.dark';
   const { showConfirmation } = useConfirmationModal();
-  const saveActionColor = getSaveActionV2Color(!!isDirty);
 
   const handleCancel = async () => {
     if (isDirty === false) {
@@ -98,53 +96,31 @@ export const FormQuestionsButtons = ({
       )}
 
       <SFlex justifyContent="flex-end" gap={3} mt={6} flexWrap="wrap">
-        <SButton
-          text="Cancelar"
+        <SActionButton
+          appearance="brand-light"
           onClick={handleCancel}
-          color="normal"
-          schema={{
-            color: 'text.primary',
-            borderColor: 'divider',
-            backgroundColor: 'transparent',
-          }}
-          variant="shade"
-          size="m"
-          buttonProps={{
-            sx: {
-              ml: 'auto',
-              minWidth: '140px',
-            },
-          }}
-        />
-        <SButton
-          text={loading ? 'Salvando...' : 'Salvar'}
-          onClick={onSubmit}
-          color={showSaveAndExit ? saveActionColor : 'primary'}
-          variant={showSaveAndExit ? 'outlined' : 'contained'}
-          size="m"
-          loading={loading}
           disabled={loading}
-          buttonProps={{
-            sx: {
-              minWidth: '140px',
-            },
-          }}
-        />
+          sx={{ ml: 'auto', minWidth: '140px' }}
+        >
+          Cancelar
+        </SActionButton>
+        <SActionButton
+          appearance={showSaveAndExit ? 'brand-light' : 'brand-heavy'}
+          onClick={onSubmit}
+          loading={loading}
+          sx={{ minWidth: '140px' }}
+        >
+          {loading ? 'Salvando...' : 'Salvar'}
+        </SActionButton>
         {showSaveAndExit && (
-          <SButton
-            text={loading ? 'Salvando...' : 'Salvar e sair'}
+          <SActionButton
+            appearance="brand-heavy"
             onClick={onSubmitAndExit}
-            color={saveActionColor}
-            variant="contained"
-            size="m"
             loading={loading}
-            disabled={loading}
-            buttonProps={{
-              sx: {
-                minWidth: '140px',
-              },
-            }}
-          />
+            sx={{ minWidth: '140px' }}
+          >
+            {loading ? 'Salvando...' : 'Salvar e sair'}
+          </SActionButton>
         )}
       </SFlex>
     </Box>

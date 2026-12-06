@@ -1,5 +1,4 @@
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
-import { Wizard } from 'react-use-wizard';
 
 import { Box, BoxProps } from '@mui/material';
 import { CompanyWorkspaceActionButton } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceActionButton';
@@ -11,8 +10,6 @@ import {
   COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP,
   COMPANY_HOME_CARDS_GRID_GAP,
 } from 'components/organisms/main/CompanyFlow/company-flow-compact-shortcuts.styles';
-import { CompanyFlowStickySubheader } from 'components/organisms/main/CompanyFlow/CompanyFlowStickySubheader';
-import WizardTabs from 'components/organisms/main/Wizard/components/WizardTabs/WizardTabs';
 import { ModalAddDocPCMSOVersion } from 'components/organisms/modals/ModalAddDocVersion/main/ModalAddDocPCMSOVersion';
 import { ModalAddDocPGRVersion } from 'components/organisms/modals/ModalAddDocVersion/main/ModalAddDocPGRVersion';
 import { ModalAddDocPERICULOSIDADEVersion } from 'components/organisms/modals/ModalAddDocVersion/main/ModalAddDocPERICULOSIDADEVersion';
@@ -47,6 +44,11 @@ export const DocumentsStage = ({
   ...props
 }: ICompanyStage) => {
   const router = useRouter();
+  const requestedPage = Number(router.query.active ?? 0);
+  const activePage =
+    Number.isInteger(requestedPage) && requestedPage >= 0 && requestedPage <= 5
+      ? requestedPage
+      : 0;
   const companyId = router.query.companyId as string;
   const { workspaceId: tabWorkspaceId, setWorkspaceId } = useTabWorkspaceId();
 
@@ -83,8 +85,9 @@ export const DocumentsStage = ({
 
   const selectedWorkspaceName = useMemo(() => {
     if (!tabWorkspaceId) return undefined;
-    return workspaces?.results?.find((workspace) => workspace.id === tabWorkspaceId)
-      ?.name;
+    return workspaces?.results?.find(
+      (workspace) => workspace.id === tabWorkspaceId,
+    )?.name;
   }, [tabWorkspaceId, workspaces?.results]);
 
   return (
@@ -92,11 +95,7 @@ export const DocumentsStage = ({
       {...props}
       sx={[
         { mt: 0, pt: 8 },
-        ...(props.sx
-          ? Array.isArray(props.sx)
-            ? props.sx
-            : [props.sx]
-          : []),
+        ...(props.sx ? (Array.isArray(props.sx) ? props.sx : [props.sx]) : []),
       ]}
     >
       <Box
@@ -106,12 +105,12 @@ export const DocumentsStage = ({
           alignItems: 'start',
           gap: COMPANY_HOME_CARDS_GRID_GAP,
           mt: 0,
-          mb: 1.25,
+          mb: 12,
           position: 'relative',
           zIndex: 1,
         }}
       >
-        <RiskEditorSection title="Controle de Vencimento">
+        <RiskEditorSection title="Controle de Vencimento" defaultExpanded>
           <SFlex
             mt={0.75}
             gap={COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP}
@@ -125,7 +124,7 @@ export const DocumentsStage = ({
             ))}
           </SFlex>
         </RiskEditorSection>
-        <RiskEditorSection title="Modelos">
+        <RiskEditorSection title="Modelos" defaultExpanded>
           <SFlex
             mt={0.75}
             gap={COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP}
@@ -155,115 +154,104 @@ export const DocumentsStage = ({
         )}
 
       {!isLoadingAllWorkspaces && !!tabWorkspaceId && (
-        <Wizard
-          header={
-            <CompanyFlowStickySubheader>
-              <WizardTabs
-                shadow
-                onUrl
-                mt={0.75}
-                mb={8}
-                active={query.active ? Number(query.active) : 0}
-                options={[
-                {
-                  label: 'PGR',
-                },
-                {
-                  label: 'PCMSO',
-                },
-                {
-                  label: 'Periculosidade',
-                },
-                {
-                  label: 'Insalubridade',
-                },
-                {
-                  label: 'LTCAT',
-                },
-                {
-                  label: 'FRPS',
-                },
-              ]}
+        <Box>
+          {activePage === 0 && (
+            <>
+              {' '}
+              <DocTable
+                workspaceId={tabWorkspaceId}
+                workspaceName={selectedWorkspaceName}
+                type={DocumentTypeEnum.PGR}
+                query={{
+                  type: DocumentTypeEnum.PGR,
+                  workspaceId: tabWorkspaceId,
+                }}
+                companyFlowSticky
               />
-            </CompanyFlowStickySubheader>
-          }
-        >
-          <>
-            <DocTable
-              workspaceId={tabWorkspaceId}
-              workspaceName={selectedWorkspaceName}
-              type={DocumentTypeEnum.PGR}
-              query={{ type: DocumentTypeEnum.PGR, workspaceId: tabWorkspaceId }}
-              companyFlowSticky
-              companyFlowBelowTabs
-            />
-            <ModalAddDocPGRVersion />
-          </>
-          <>
-            <DocTable
-              workspaceId={tabWorkspaceId}
-              workspaceName={selectedWorkspaceName}
-              type={DocumentTypeEnum.PCSMO}
-              query={{ type: DocumentTypeEnum.PCSMO, workspaceId: tabWorkspaceId }}
-              companyFlowSticky
-              companyFlowBelowTabs
-            />
-            <ModalAddDocPCMSOVersion />
-          </>
-          <>
-            <DocTable
-              workspaceId={tabWorkspaceId}
-              workspaceName={selectedWorkspaceName}
-              type={DocumentTypeEnum.PERICULOSIDADE}
-              query={{
-                type: DocumentTypeEnum.PERICULOSIDADE,
-                workspaceId: tabWorkspaceId,
-              }}
-              companyFlowSticky
-              companyFlowBelowTabs
-            />
-            <ModalAddDocPERICULOSIDADEVersion />
-          </>
-          <>
-            <DocTable
-              workspaceId={tabWorkspaceId}
-              workspaceName={selectedWorkspaceName}
-              type={DocumentTypeEnum.INSALUBRIDADE}
-              query={{
-                type: DocumentTypeEnum.INSALUBRIDADE,
-                workspaceId: tabWorkspaceId,
-              }}
-              companyFlowSticky
-              companyFlowBelowTabs
-            />
-            <ModalAddDocINSALUBRIDADEVersion />
-          </>
-          <>
-            <DocTable
-              workspaceId={tabWorkspaceId}
-              workspaceName={selectedWorkspaceName}
-              type={DocumentTypeEnum.LTCAT}
-              query={{ type: DocumentTypeEnum.LTCAT, workspaceId: tabWorkspaceId }}
-              companyFlowSticky
-              companyFlowBelowTabs
-            />
-            <ModalAddDocLTCATVersion />
-          </>
-          <>
-            <DocTable
-              workspaceId={tabWorkspaceId}
-              workspaceName={selectedWorkspaceName}
-              type={DocumentTypeEnum.FRPS}
-              query={{
-                type: DocumentTypeEnum.FRPS,
-                workspaceId: tabWorkspaceId,
-              }}
-              companyFlowSticky
-              companyFlowBelowTabs
-            />
-            <ModalAddDocFRPSVersion />
-          </>
-        </Wizard>
+              <ModalAddDocPGRVersion />{' '}
+            </>
+          )}
+          {activePage === 1 && (
+            <>
+              {' '}
+              <DocTable
+                workspaceId={tabWorkspaceId}
+                workspaceName={selectedWorkspaceName}
+                type={DocumentTypeEnum.PCSMO}
+                query={{
+                  type: DocumentTypeEnum.PCSMO,
+                  workspaceId: tabWorkspaceId,
+                }}
+                companyFlowSticky
+              />
+              <ModalAddDocPCMSOVersion />{' '}
+            </>
+          )}
+          {activePage === 2 && (
+            <>
+              {' '}
+              <DocTable
+                workspaceId={tabWorkspaceId}
+                workspaceName={selectedWorkspaceName}
+                type={DocumentTypeEnum.PERICULOSIDADE}
+                query={{
+                  type: DocumentTypeEnum.PERICULOSIDADE,
+                  workspaceId: tabWorkspaceId,
+                }}
+                companyFlowSticky
+              />
+              <ModalAddDocPERICULOSIDADEVersion />{' '}
+            </>
+          )}
+          {activePage === 3 && (
+            <>
+              {' '}
+              <DocTable
+                workspaceId={tabWorkspaceId}
+                workspaceName={selectedWorkspaceName}
+                type={DocumentTypeEnum.INSALUBRIDADE}
+                query={{
+                  type: DocumentTypeEnum.INSALUBRIDADE,
+                  workspaceId: tabWorkspaceId,
+                }}
+                companyFlowSticky
+              />
+              <ModalAddDocINSALUBRIDADEVersion />{' '}
+            </>
+          )}
+          {activePage === 4 && (
+            <>
+              {' '}
+              <DocTable
+                workspaceId={tabWorkspaceId}
+                workspaceName={selectedWorkspaceName}
+                type={DocumentTypeEnum.LTCAT}
+                query={{
+                  type: DocumentTypeEnum.LTCAT,
+                  workspaceId: tabWorkspaceId,
+                }}
+                companyFlowSticky
+              />
+              <ModalAddDocLTCATVersion />{' '}
+            </>
+          )}
+          {activePage === 5 && (
+            <>
+              {' '}
+              <DocTable
+                workspaceId={tabWorkspaceId}
+                workspaceName={selectedWorkspaceName}
+                type={DocumentTypeEnum.FRPS}
+                query={{
+                  type: DocumentTypeEnum.FRPS,
+                  workspaceId: tabWorkspaceId,
+                }}
+                companyFlowSticky
+              />
+              <ModalAddDocFRPSVersion />{' '}
+            </>
+          )}
+        </Box>
       )}
     </Box>
   );

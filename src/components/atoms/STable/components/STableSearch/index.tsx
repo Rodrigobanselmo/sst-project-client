@@ -48,6 +48,7 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
   toolbarAfterAdd,
   toolbarAfterReload,
   pinToolbarWithFilter,
+  controlsAfterSearch,
   toolbarSx,
   identitySquareActions,
   filterButtonSx,
@@ -96,6 +97,12 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
           {...props}
         />
       </Box>
+      {controlsAfterSearch && (
+        <>
+          {filterControl}
+          {toolbarBeforeFilter}
+        </>
+      )}
       {onAddClick && (
         <STableAddButton
           onAddClick={onAddClick}
@@ -126,9 +133,9 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
         />
       )}
       {toolbarAfterReload}
-      {!pinToolbarWithFilter && toolbarBeforeFilter}
-      {rightCluster}
-      {!pinToolbarWithFilter && filterControl}
+      {!controlsAfterSearch && !pinToolbarWithFilter && toolbarBeforeFilter}
+      {!controlsAfterSearch && rightCluster}
+      {!controlsAfterSearch && !pinToolbarWithFilter && filterControl}
 
       {children}
     </SFlex>

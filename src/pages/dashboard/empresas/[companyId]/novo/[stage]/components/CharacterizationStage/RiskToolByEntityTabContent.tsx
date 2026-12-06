@@ -14,9 +14,17 @@ import {
 } from 'store/reducers/hierarchy/ghoSlice';
 import { setRiskAddState } from 'store/reducers/hierarchy/riskAddSlice';
 
+import { parseRiskLinkageView } from 'core/constants/risk-linkage-navigation.constants';
 import { useAppDispatch } from 'core/hooks/useAppDispatch';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { useQueryRiskGroupData } from 'core/services/hooks/queries/useQueryRiskGroupData';
+
+const LINKAGE_DESCRIPTIONS = {
+  entity:
+    'Selecione uma entidade para consultar e gerenciar seus fatores de risco.',
+  risk: 'Selecione um fator de risco para consultar seus vínculos em todas as origens.',
+  advanced: 'Gerencie vínculos entre fatores de risco e múltiplas entidades.',
+};
 
 const VIEWS_DATA_VALUES = new Set<string>(Object.values(ViewsDataEnum));
 
@@ -32,8 +40,12 @@ export const RiskToolByEntityTabContent = () => {
     useQueryRiskGroupData(companyId || undefined);
 
   const riskGroupId = useMemo(
-    () => getCurrentRiskGroupId(riskGroupData),
-    [riskGroupData],
+    () =>
+      typeof query.riskGroupId === 'string' &&
+      riskGroupData?.some((group) => group.id === query.riskGroupId)
+        ? query.riskGroupId
+        : getCurrentRiskGroupId(riskGroupData),
+    [riskGroupData, query.riskGroupId],
   );
 
   useEffect(() => {
@@ -105,21 +117,17 @@ export const RiskToolByEntityTabContent = () => {
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        height: 'calc(100vh - 12rem)',
+        height: 'auto',
         minHeight: 420,
-        overflow: 'hidden',
-        '@supports (height: 100dvh)': {
-          height: 'calc(100dvh - 12rem)',
-        },
+        overflow: 'visible',
       }}
     >
       <Box sx={{ px: 1, pt: 1, pb: 1.5, flexShrink: 0 }}>
         <SText color="text.secondary" fontSize={13}>
-          Vincule fatores de risco por entidade, por risco ou pela visualização
-          avançada.
+          {LINKAGE_DESCRIPTIONS[parseRiskLinkageView(query.linkageView)]}
         </SText>
       </Box>
-      <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+      <Box sx={{ minHeight: 0, overflow: 'visible' }}>
         <RiskLinkageAiProvider
           companyId={companyId || ''}
           riskGroupId={riskGroupId}
@@ -129,6 +137,12 @@ export const RiskToolByEntityTabContent = () => {
             riskContextCompanyId={companyId || undefined}
             embedded
             enableViewModes
+            initializeSelectionFromUrl
+            initialExpandedRiskDataId={
+              typeof query.riskDataId === 'string'
+                ? query.riskDataId
+                : undefined
+            }
           />
         </RiskLinkageAiProvider>
       </Box>

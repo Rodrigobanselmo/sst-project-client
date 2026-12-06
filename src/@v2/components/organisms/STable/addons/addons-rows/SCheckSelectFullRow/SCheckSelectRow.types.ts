@@ -1,7 +1,16 @@
 import type { CheckboxProps } from '@mui/material';
 import { TablesSelectEnum } from '../../../hooks/useTableSelect';
 
-type SelectionAppearanceProps = Pick<CheckboxProps, 'icon' | 'checkedIcon'>;
+type SelectionAppearanceProps = Pick<
+  CheckboxProps,
+  | 'icon'
+  | 'checkedIcon'
+  | 'indeterminateIcon'
+  | 'indeterminate'
+  | 'inputProps'
+  | 'disabled'
+  | 'checked'
+>;
 
 export type SSelectRowProps = SelectionAppearanceProps & {
   id: string;

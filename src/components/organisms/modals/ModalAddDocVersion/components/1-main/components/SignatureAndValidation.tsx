@@ -97,7 +97,7 @@ export const SignatureAndValidation = (props: IUseMainStep) => {
       </SText>
       <SDisplaySimpleArray
         className="document-version-professionals"
-        addButtonSx={{ borderRadius: '999px' }}
+        addButtonAppearance="glass"
         values={professionals}
         valueField="name"
         onAdd={(_, user) => user && onAddArray(user, 'professionals')}

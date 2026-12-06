@@ -1,8 +1,11 @@
+import { formModelCategoryLabels } from '@v2/models/form/maps/form-model-category-map';
+import { FormModelClassifications } from '../FormModelClassifications/FormModelClassifications';
 import { Box } from '@mui/material';
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
 import { STableFilterChipList } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChipList/STableFilterChipList';
 import { STableInfoSection } from '@v2/components/organisms/STable/addons/addons-table/STableInfoSection/STableInfoSection';
-import { STableAddButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableAddButton/STableAddButton';
+import Add from '@mui/icons-material/Add';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
 import { STableSearchContent } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableSearchContent/STableSearchContent';
@@ -33,6 +36,10 @@ import { useCallback, useRef, useState } from 'react';
 import { FormModelDuplicateDialog } from './components/FormModelDuplicateDialog/FormModelDuplicateDialog';
 
 export const FormModelTable = ({ companyId }: { companyId: string }) => {
+  const [classifications, setClassifications] = useState<
+    Record<string, string>
+  >({});
+  const [tags, setTags] = useState<string[]>([]);
   const [hiddenColumns, setHiddenColumns] = usePersistedState<
     Record<FormModelColumnsEnum, boolean>
   >(persistKeys.COLUMNS_FORMS_MODEL, {} as any);
@@ -56,11 +63,16 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
     defaultLimit,
   } = useTablePageLimit(queryParams.limit, persistKeys.LIMIT_FORMS_MODEL);
 
-  const { formModel, isLoading } = useFetchBrowseFormModel({
+  const {
+    formModel,
+    isLoading,
+    refetch: refetchModels,
+  } = useFetchBrowseFormModel({
     companyId,
     filters: {
+      categories: queryParams.categories ?? queryParams.types,
+      tag: queryParams.tag || undefined,
       search: queryParams.search,
-      types: queryParams.types,
     },
     orderBy: queryParams.orderBy || [
       {
@@ -85,24 +97,39 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
     onCleanData: resetFromTableState,
     onFilterData,
     paramsChipList,
-  } = useTableState({
-    data: queryParams,
+  } = useTableState<IFormModelFilterProps>({
+    data: {
+      ...queryParams,
+      types: undefined,
+      categories: queryParams.categories ?? queryParams.types,
+    },
     setData: setQueryParams,
     chipMap: {
       search: null,
-      types: (value) => ({
+      types: null,
+      categories: (value) => ({
         leftLabel: 'Tipo',
-        label: value,
+        label: formModelCategoryLabels[value] ?? value,
         onDelete: () =>
           setQueryParams({
             page: 1,
-            types: queryParams.types?.filter((type) => type !== value),
+            types: [],
+            categories: (queryParams.categories ?? queryParams.types)?.filter(
+              (type) => type !== value,
+            ),
           }),
+      }),
+      tag: (value) => ({
+        leftLabel: 'Assunto',
+        label: value,
+        onDelete: () => setQueryParams({ page: 1, tag: '' }),
       }),
     },
     cleanData: {
       search: '',
       types: [],
+      categories: [],
+      tag: '',
       orderBy: [],
       page: 1,
       limit: defaultLimit,
@@ -117,10 +144,32 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
   const onPageSizeChange = createPageSizeChangeHandler(onFilterData);
 
   return (
-    <>
+    <Box
+      sx={{
+        '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root': {
+          borderRadius: '50%',
+          width: 32,
+          minWidth: '32px',
+          maxWidth: '32px',
+          height: 32,
+          minHeight: '32px',
+          p: 0,
+        },
+      }}
+    >
       <Box
         sx={{
-          '&&&& button': {
+          '& > .MuiBox-root': {
+            flexWrap: { xs: 'wrap', md: 'nowrap' },
+            rowGap: '12px',
+          },
+          '& > .MuiBox-root > .MuiBox-root:last-child': {
+            minWidth: 0,
+            flexWrap: 'wrap',
+            flexBasis: { xs: '100%', md: 'auto' },
+            ml: { xs: 0, md: 2 },
+          },
+          '&&&& button:not([data-action-button])': {
             borderRadius: '999px',
             borderColor: 'divider',
             backgroundColor: 'background.paper',
@@ -149,70 +198,93 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
           onSearch={(search) => onFilterData({ search })}
         >
           <STableSearchContent>
-            <div ref={addMenuAnchorRef}>
-              <STableAddButton
-                identityFill
-                onClick={() => setAddMenuAnchor(addMenuAnchorRef.current)}
-              />
-            </div>
-            <Menu
-              anchorEl={addMenuAnchor}
-              open={Boolean(addMenuAnchor)}
-              onClose={() => setAddMenuAnchor(null)}
-              anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-              transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 4,
+              }}
             >
-              <MenuItem
-                onClick={() => {
-                  setAddMenuAnchor(null);
-                  onFormModelAdd();
-                }}
-              >
-                <ListItemIcon>
-                  <NoteAddOutlined fontSize="small" />
-                </ListItemIcon>
-                <ListItemText primary="Formulário em branco" />
-              </MenuItem>
-              <MenuItem
-                onClick={() => {
-                  setAddMenuAnchor(null);
-                  setDuplicateDialogOpen(true);
-                }}
-              >
-                <ListItemIcon>
-                  <ContentCopyOutlined fontSize="small" />
-                </ListItemIcon>
-                <ListItemText primary="Copiar modelo existente" />
-              </MenuItem>
-            </Menu>
-            <FormModelDuplicateDialog
-              open={duplicateDialogOpen}
-              onClose={() => setDuplicateDialogOpen(false)}
-              companyId={companyId}
-            />
-            <STableColumnsButton
-              showLabel
-              hiddenColumns={hiddenColumns}
-              setHiddenColumns={setHiddenColumns}
-              columns={commentColumns}
-              tableButtonProps={tableUtilityPillButtonProps}
-            />
-            <STableFilterButton tableButtonProps={tableUtilityPillButtonProps}>
-              <FormModelTableFilter
-                data={formModel?.filters}
-                onFilterData={onFilterData}
-                filters={queryParams}
+              <FormModelClassifications
                 companyId={companyId}
+                onLabels={setClassifications}
+                onTags={setTags}
+                onSaved={() => void refetchModels()}
               />
-            </STableFilterButton>
+              <STableColumnsButton
+                showLabel
+                hiddenColumns={hiddenColumns}
+                setHiddenColumns={setHiddenColumns}
+                columns={commentColumns}
+                tableButtonProps={tableUtilityPillButtonProps}
+              />
+              <STableFilterButton
+                rounded
+                tableButtonProps={tableUtilityPillButtonProps}
+              >
+                <FormModelTableFilter
+                  tags={tags}
+                  onFilterData={onFilterData}
+                  filters={queryParams}
+                />
+              </STableFilterButton>
+            </Box>
+            <div ref={addMenuAnchorRef}>
+              <SActionButton
+                data-action-button
+                appearance="brand-heavy"
+                startIcon={<Add />}
+                sx={{ height: '30px', minHeight: '30px' }}
+                onClick={() => setAddMenuAnchor(addMenuAnchorRef.current)}
+              >
+                Adicionar
+              </SActionButton>
+            </div>
           </STableSearchContent>
         </STableSearch>
       </Box>
+      <Menu
+        anchorEl={addMenuAnchor}
+        open={Boolean(addMenuAnchor)}
+        onClose={() => setAddMenuAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+      >
+        <MenuItem
+          onClick={() => {
+            setAddMenuAnchor(null);
+            onFormModelAdd();
+          }}
+        >
+          <ListItemIcon>
+            <NoteAddOutlined fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Formulário em branco" />
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setAddMenuAnchor(null);
+            setDuplicateDialogOpen(true);
+          }}
+        >
+          <ListItemIcon>
+            <ContentCopyOutlined fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Copiar modelo existente" />
+        </MenuItem>
+      </Menu>
+      <FormModelDuplicateDialog
+        open={duplicateDialogOpen}
+        onClose={() => setDuplicateDialogOpen(false)}
+        companyId={companyId}
+      />
       <STableInfoSection>
-        <STableFilterChipList onClean={onCleanData}>
+        <STableFilterChipList rounded onClean={onCleanData}>
           {[...orderChipList, ...paramsChipList]?.map((chip) => (
             <STableFilterChip
-              key={1}
+              rounded
+              key={`${chip.leftLabel}-${chip.label}`}
               leftLabel={chip.leftLabel}
               label={chip.label}
               onDelete={chip.onDelete}
@@ -221,6 +293,7 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
         </STableFilterChipList>
       </STableInfoSection>
       <SFormModelTable
+        classifications={classifications}
         filters={queryParams}
         setFilters={onFilterData}
         filterColumns={{}}
@@ -237,6 +310,6 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
         pageSizeOptions={pageSizeOptions}
         onPageSizeChange={onPageSizeChange}
       />
-    </>
+    </Box>
   );
 };

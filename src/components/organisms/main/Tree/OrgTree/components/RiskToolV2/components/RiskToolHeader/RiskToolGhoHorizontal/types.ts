@@ -8,6 +8,7 @@ import { ViewTypeEnum } from '../../../utils/view-risk-type.constant';
 import { IHierarchyTreeMapObject } from '../../RiskToolViews/RiskToolRiskView/types';
 
 export interface SideSelectViewContentProps {
+  scrollWithTable?: boolean;
   actions?: React.ReactNode;
   ghoQuery: IGho[];
   viewType: ViewTypeEnum;

@@ -1,3 +1,4 @@
+import { floatingFieldSx } from 'components/molecules/form/floating-field.styles';
 import { SxProps, Theme } from '@mui/material';
 
 export const medicalRegistrationModalSx: SxProps<Theme> = {
@@ -14,6 +15,7 @@ export const medicalRegistrationModalSx: SxProps<Theme> = {
   '& .MuiInputLabel-root, & label': { color: 'text.secondary' },
   '& .MuiFormControl-root': { minWidth: '0 !important', width: '100%' },
   '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
+  ...floatingFieldSx,
 };
 
 export const medicalRegistrationHeaderSx: SxProps<Theme> = {

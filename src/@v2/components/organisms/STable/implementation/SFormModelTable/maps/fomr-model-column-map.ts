@@ -11,7 +11,7 @@ export const FormModelColumnMap: Record<
   FormModelColumnsEnum,
   FormModelTypeMapValue
 > = {
-  [FormModelColumnsEnum.NAME]: { label: 'nome', alwaysVisible: true },
+  [FormModelColumnsEnum.NAME]: { label: 'Nome', alwaysVisible: true },
   [FormModelColumnsEnum.DESCRIPTION]: { label: 'Descrição' },
   [FormModelColumnsEnum.TYPE]: { label: 'Tipo' },
   [FormModelColumnsEnum.SHAREABLE_LINK]: { label: 'Link' },

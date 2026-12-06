@@ -1,3 +1,7 @@
+import {
+  documentVersionModalSx,
+  documentVersionTagSx,
+} from '../constants/modal-presentation';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import SModal, { SModalHeader, SModalPaper } from 'components/molecules/SModal';
@@ -19,9 +23,15 @@ export const ModalAddDocPCMSOVersion = () => {
       keepMounted={false}
       onClose={props.onCloseUnsaved}
     >
-      <SModalPaper width={['100%', '100%', '100%', 900]} p={8} center>
+      <SModalPaper
+        sx={documentVersionModalSx}
+        width={['100%', '100%', '100%', 900]}
+        p={8}
+        center
+      >
         <SModalHeader
           tag={'version'}
+          tagSx={documentVersionTagSx}
           onClose={props.onCloseUnsaved}
           title={`Documento PCMSO - ${props?.data?.workspaceName}${
             props?.data?.regenerateVersionId ? ' - Editar revisão' : ''

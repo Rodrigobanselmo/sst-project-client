@@ -1,4 +1,8 @@
-import { Button } from '@mui/material';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import {
+  employeeModalSx,
+  employeeModalHeaderSx,
+} from './employee-modal.styles';
 import { EmployeeExposureGroups } from '@v2/features/sst-operational/EmployeeExposureGroups';
 import { HistoryView } from '@v2/features/sst-operational/HistoryView';
 import { useSstAccess } from '@v2/features/sst-operational/access';
@@ -40,7 +44,8 @@ export const ModalEditEmployee = () => {
       <SModalPaper
         overflow="hidden"
         sx={{
-          width: ['100%', 600, 1200],
+          ...employeeModalSx,
+          width: ['95vw', 600, 1200],
           maxWidth: 1200,
           minHeight: ['100%', 550],
           display: 'flex',
@@ -51,14 +56,19 @@ export const ModalEditEmployee = () => {
         // semiFullScreen
       >
         <SModalHeader
+          sx={employeeModalHeaderSx}
           tag={props.data.id ? 'edit' : 'add'}
           onClose={props.onCloseUnsaved}
           title={'Funcionário'}
         />
         {isEdit && historyAccess.canRead && (
-          <Button type="button" onClick={() => setHistoryOpen(true)}>
+          <SActionButton
+            appearance="glass"
+            type="button"
+            onClick={() => setHistoryOpen(true)}
+          >
             Consultar versões do vínculo
-          </Button>
+          </SActionButton>
         )}
         {historyOpen &&
           (props.data.companyId || historyAccess.companyId) &&

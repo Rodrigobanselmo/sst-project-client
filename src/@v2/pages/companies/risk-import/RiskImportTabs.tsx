@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Box, Button, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { useRouter } from 'next/router';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { Box, Stack, Typography } from '@mui/material';
 import { ApiRoutesEnum } from 'core/enums/api-routes.enums';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { useImportExport } from 'core/hooks/useImportExport';
@@ -10,7 +11,8 @@ export function RiskImportTabs(props: {
   workspaceId?: string;
   queryEnabled?: boolean;
 }) {
-  const [tab, setTab] = useState('structure');
+  const router = useRouter();
+  const tab = router.query.importView === 'frps' ? 'psychosocial' : 'structure';
   const { companyId } = useGetCompanyId();
   const { handleUploadTable } = useImportExport();
 
@@ -25,36 +27,10 @@ export function RiskImportTabs(props: {
         },
       })}
     >
-      <Tabs
-        value={tab}
-        onChange={(_, value) => setTab(value)}
-        variant="scrollable"
-        scrollButtons="auto"
-        aria-label="Tipos de importação de riscos"
-        sx={{
-          px: '24px',
-          borderBottom: 1,
-          borderColor: 'divider',
-          '& .MuiTab-root': { color: 'inherit' },
-        }}
-      >
-        <Tab
-          value="structure"
-          id="risk-import-structure-tab"
-          aria-controls="risk-import-structure-panel"
-          label="Estrutura ocupacional e riscos — Excel"
-        />
-        <Tab
-          value="psychosocial"
-          id="risk-import-psychosocial-tab"
-          aria-controls="risk-import-psychosocial-panel"
-          label="Fatores de risco psicossociais"
-        />
-      </Tabs>
       <Box
-        role="tabpanel"
+        role="region"
         id="risk-import-structure-panel"
-        aria-labelledby="risk-import-structure-tab"
+        aria-label="Importar riscos gerais"
         hidden={tab !== 'structure'}
       >
         <Stack spacing={10} sx={{ p: '24px' }}>
@@ -71,8 +47,8 @@ export function RiskImportTabs(props: {
             administrativas, recomendações e datas de início e fim.
           </Typography>
           <Box>
-            <Button
-              variant="contained"
+            <SActionButton
+              appearance="brand-heavy"
               disabled={!companyId}
               onClick={() => {
                 if (!companyId) return;
@@ -89,15 +65,15 @@ export function RiskImportTabs(props: {
               }}
             >
               Importar planilha Excel
-            </Button>
+            </SActionButton>
           </Box>
         </Stack>
       </Box>
       {/* Preserva arquivo, vínculos e prévia ao alternar entre as subabas. */}
       <Box
-        role="tabpanel"
+        role="region"
         id="risk-import-psychosocial-panel"
-        aria-labelledby="risk-import-psychosocial-tab"
+        aria-label="Importar FRPS"
         hidden={tab !== 'psychosocial'}
       >
         <RiskImportTabContent {...props} />

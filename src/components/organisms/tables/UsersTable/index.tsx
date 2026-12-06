@@ -1,6 +1,12 @@
 import { FC, ReactNode, useCallback, useState } from 'react';
 
 import { BoxProps } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import LockResetIcon from '@mui/icons-material/LockReset';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { useAuth } from 'core/contexts/AuthContext';
+import { canRequestAdminPasswordReset } from 'core/utils/auth/frps-privacy-auth';
+import { ResetUserPasswordDialog } from 'components/organisms/modals/ModalAddUsers/components/ResetUserPasswordDialog';
 import {
   STable,
   STableBody,
@@ -71,6 +77,8 @@ function getUserProfileLabel(
 export const UsersTable: FC<
   { children?: any; title?: ReactNode } & Omit<BoxProps, 'title'>
 > = ({ title = 'Usuários' }) => {
+  const { user: actor } = useAuth();
+  const [resetUser, setResetUser] = useState<IUser | null>(null);
   const { data: users, isLoading } = useQueryUsers();
   const { data: invites, isLoading: isLoadingInvites } = useQueryInvites();
   const { data: company } = useQueryCompany();
@@ -144,16 +152,27 @@ export const UsersTable: FC<
           company.unit ? ` - ${company.unit}` : ''
         })`}{' '}
       </SText> */}
-      <STableTitle sx={{ color: 'text.primary' }} icon={STeamIcon}>{title}</STableTitle>
+      <STableTitle sx={{ color: 'text.primary' }} icon={STeamIcon}>
+        {title}
+      </STableTitle>
 
       <STableSearch
         placeholder="Pesquisar pelo nome..."
-        onAddClick={() =>
-          onStackOpenModal(ModalEnum.USER_ADD, {
-            company: company,
-            companies: [company],
-            accessScope: UserAccessScopeEnum.SINGLE,
-          })
+        toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
+        toolbarAfterAdd={
+          <SActionButton
+            appearance="brand-heavy"
+            startIcon={<AddIcon />}
+            onClick={() =>
+              onStackOpenModal(ModalEnum.USER_ADD, {
+                company,
+                companies: [company],
+                accessScope: UserAccessScopeEnum.SINGLE,
+              })
+            }
+          >
+            Adicionar
+          </SActionButton>
         }
         style={{ minWidth: 0, maxWidth: '100%' }}
         onChange={(e) => handleSearchChange(e.target.value)}
@@ -163,16 +182,22 @@ export const UsersTable: FC<
         rowsNumber={pageSize}
         columns="minmax(160px, 4fr) minmax(140px, 2fr) 180px minmax(180px, 3fr) 90px 80px"
       >
-        <STableHeader sx={{
-          mt: 8, mb: 4, pb: 2,
-          borderBottom: '2px solid', borderColor: 'text.primary',
-          '&& > div, && .MuiTypography-root, && .table-row-text': {
-            color: 'text.primary', fontWeight: 700,
-          },
-        }}>
+        <STableHeader
+          sx={{
+            mt: 8,
+            mb: 4,
+            pb: 2,
+            borderBottom: '2px solid',
+            borderColor: 'text.primary',
+            '&& > div, && .MuiTypography-root, && .table-row-text': {
+              color: 'text.primary',
+              fontWeight: 700,
+            },
+          }}
+        >
           <STableHRow>Nome</STableHRow>
           <STableHRow>Perfil</STableHRow>
-          <STableHRow>Link</STableHRow>
+          <STableHRow>Acesso</STableHRow>
           <STableHRow>Email</STableHRow>
           <STableHRow justifyContent="center">Status</STableHRow>
           <STableHRow justifyContent="center">Editar</STableHRow>
@@ -183,14 +208,37 @@ export const UsersTable: FC<
           rowsInitialNumber={pageSize}
           hideLoadMore
           renderRow={(row) => {
+            const userCompany =
+              'companies' in row
+                ? getUserCompanyForTable(row.companies, company.id)
+                : undefined;
+            const targetRoles = userCompany?.group?.roles?.length
+              ? userCompany.group.roles
+              : userCompany?.roles;
+            const canReset =
+              'companies' in row &&
+              canRequestAdminPasswordReset({
+                actorRoles: actor?.roles,
+                actorUserId: actor?.id,
+                targetUserId: row.id,
+                targetRoles,
+              });
             return (
               <STableRow
                 clickable
                 sx={{
-                  borderRadius: '999px', border: '1px solid', borderColor: 'divider',
-                  boxShadow: 'none', minHeight: 48, px: 5, backgroundColor: 'transparent',
+                  borderRadius: '999px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  boxShadow: 'none',
+                  minHeight: 48,
+                  px: 5,
+                  backgroundColor: 'transparent',
                   '&& .table-row-text': { color: 'text.primary' },
-                  '&:hover': { backgroundColor: 'action.hover', borderColor: 'primary.main' },
+                  '&:hover': {
+                    backgroundColor: 'action.hover',
+                    borderColor: 'primary.main',
+                  },
                   '& .MuiButton-root': { borderRadius: '999px' },
                 }}
                 onClick={() =>
@@ -208,7 +256,7 @@ export const UsersTable: FC<
                 />
                 {'token' in row && row.token && !row.hasAccess ? (
                   <STagButton
-                    tooltipTitle={'copiar'}
+                    tooltipTitle={'Copiar link de convite'}
                     icon={SCopyIcon}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -218,17 +266,25 @@ export const UsersTable: FC<
                         }&email=${row.email || ''}`,
                       );
                     }}
-                    sx={{ mr: 10 }}
-                    text={'Copiar link de convite'}
+                    sx={{ mr: 4, borderRadius: '999px' }}
+                    text={'Copiar convite'}
                   />
+                ) : canReset && 'companies' in row ? (
+                  <SActionButton
+                    size="small"
+                    startIcon={<LockResetIcon />}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setResetUser(row);
+                    }}
+                    sx={{ mr: 4, whiteSpace: 'nowrap' }}
+                  >
+                    Redefinir senha
+                  </SActionButton>
                 ) : (
-                  <STagButton
-                    onClick={(e) => {}}
-                    sx={{ mr: 10 }}
-                    active
-                    bg={'success.main'}
-                    text={'Já cadastrado'}
-                  />
+                  <SText fontSize={13} color="text.secondary">
+                    Cadastrado
+                  </SText>
                 )}
                 <TextIconRow clickable text={row.email} />
                 <StatusSelect
@@ -237,10 +293,10 @@ export const UsersTable: FC<
                   }
                   large
                   disabled
-                  sx={{ maxWidth: '120px' }}
+                  sx={{ maxWidth: '120px', borderRadius: '999px' }}
                   selected={
                     'companies' in row
-                      ? row.companies[0]?.status
+                      ? userCompany?.status
                       : dayjs(row.expires_date).isAfter(dayjs())
                         ? StatusEnum.PENDING
                         : StatusEnum.EXPIRED
@@ -271,6 +327,14 @@ export const UsersTable: FC<
         />
       </STable>
       <STablePagination
+        sx={{
+          '& > div:last-child > *': {
+            borderRadius: '999px',
+            minWidth: 28,
+            height: 28,
+            maxHeight: 28,
+          },
+        }}
         mt={2}
         registersPerPage={pageSize}
         totalCountOfRegisters={
@@ -281,6 +345,14 @@ export const UsersTable: FC<
         pageSizeOptions={[...USERS_TABLE_PAGE_SIZES]}
         onRegistersPerPageChange={onRegistersPerPageChange}
       />
+      {resetUser && (
+        <ResetUserPasswordDialog
+          open
+          userId={resetUser.id}
+          companyId={company.id}
+          onClose={() => setResetUser(null)}
+        />
+      )}
     </>
   );
 };

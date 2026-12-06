@@ -18,6 +18,7 @@ import * as dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import type { AppProps } from 'next/app';
+import { useRouter } from 'next/router';
 
 import DefaultLayout from '../layouts/default/layout';
 import DefaultProviders from '../layouts/default/providers';
@@ -27,6 +28,7 @@ dayjs.extend(customParseFormat);
 dayjs.extend(relativeTime);
 
 function MyApp({ Component, pageProps }: AppProps) {
+  const { pathname } = useRouter();
   return (
     <DefaultProviders>
       <AiAccountingNotice />
@@ -36,7 +38,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       <DefaultLayout>
         <SstEditSessionBanner />
         <Component {...pageProps} />
-        <Analytics />
+        {!pathname.includes('/canal') && <Analytics />}
       </DefaultLayout>
     </DefaultProviders>
   );

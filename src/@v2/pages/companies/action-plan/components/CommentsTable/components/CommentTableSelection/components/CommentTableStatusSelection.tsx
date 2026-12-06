@@ -1,5 +1,5 @@
 import { SIconStatus } from '@v2/assets/icons/SIconStatus/SIconStatus';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
 import { SSearchSelect } from '@v2/components/forms/fields/SSearchSelect/SSearchSelect';
@@ -35,12 +35,9 @@ export const CommentTableStatusSelection = ({
           });
       }}
       component={() => (
-        <SButton
-          icon={<SIconStatus />}
-          color="paper"
-          variant="outlined"
-          text="Atualizar Status"
-        />
+        <SActionButton startIcon={<SIconStatus />}>
+          Atualizar status
+        </SActionButton>
       )}
       renderItem={({ label, option }) => (
         <SFlex gap={6} align="center">

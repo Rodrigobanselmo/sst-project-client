@@ -18,7 +18,7 @@ export const CommentTableSelection = ({
   const selectedIds = useTableSelect((state) => state.getIds)(table)();
 
   return (
-    <STableSelection table={table}>
+    <STableSelection rounded table={table}>
       <CommentTableStatusSelection ids={selectedIds} companyId={companyId} />
     </STableSelection>
   );

@@ -4,7 +4,7 @@ import { styled } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 import { InputForm } from 'components/molecules/form/input';
-import { SModalButtons } from 'components/molecules/SModal';
+import { CompanyModalButtons as SModalButtons } from '../CompanyModalButtons';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
 import AnimatedStep from 'components/organisms/main/Wizard/components/AnimatedStep/AnimatedStep';
 import { DocumentsTable } from 'components/organisms/tables/DocumentsTable';

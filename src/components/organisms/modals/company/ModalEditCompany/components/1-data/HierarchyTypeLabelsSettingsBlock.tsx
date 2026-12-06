@@ -95,8 +95,8 @@ export function HierarchyTypeLabelsSettingsBlock({
         Nomenclatura da hierarquia
       </SText>
       <SText mb={5} color="text.light" fontSize={12}>
-        Nomes dos tipos hierárquicos desta empresa. Não altera o nome dos nós
-        já cadastrados e vale para toda a empresa, não por estabelecimento.
+        Nomes dos tipos hierárquicos desta empresa. Não altera o nome dos nós já
+        cadastrados e vale para toda a empresa, não por estabelecimento.
       </SText>
 
       <SFlex direction="column" gap={4}>
@@ -123,10 +123,7 @@ export function HierarchyTypeLabelsSettingsBlock({
                 variant={customValue ? 'filled' : 'outlined'}
               />
               {(customValue || savedCustom) && (
-                <Button
-                  size="small"
-                  onClick={() => handleRestore(type)}
-                >
+                <Button size="small" onClick={() => handleRestore(type)}>
                   Restaurar padrão
                 </Button>
               )}

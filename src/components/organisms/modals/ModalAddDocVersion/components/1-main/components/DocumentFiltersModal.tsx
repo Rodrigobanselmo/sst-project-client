@@ -1,12 +1,13 @@
+import { documentVersionModalSx } from '../../../constants/modal-presentation';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import React, { useEffect, useState } from 'react';
-import { Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material';
+import { Dialog, DialogContent, DialogTitle } from '@mui/material';
 
 import { SButton } from 'components/atoms/SButton';
 
 import { SelectGroup } from '../../last-version/SelectGroup';
-import {
-  DocumentFilterSelection,
-} from '../../last-version/document-filter.types';
+import { DocumentFilterSelection } from '../../last-version/document-filter.types';
 
 type DocumentFiltersModalProps = {
   open: boolean;
@@ -39,7 +40,13 @@ export const DocumentFiltersModal = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog
+      PaperProps={{ sx: documentVersionModalSx }}
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+    >
       <DialogTitle>Selecionar filtros</DialogTitle>
       <DialogContent>
         <SelectGroup
@@ -55,12 +62,12 @@ export const DocumentFiltersModal = ({
           }
         />
       </DialogContent>
-      <DialogActions sx={{ px: 8, pb: 6, gap: 4 }}>
-        <SButton variant="outlined" onClick={onClose}>
-          Fechar
-        </SButton>
-        <SButton onClick={handleConfirm}>Confirmar</SButton>
-      </DialogActions>
+      <SModalButtons sx={{ px: 8, pb: 6, gap: 4 }} mt={4}>
+        <SActionButton onClick={onClose}>Fechar</SActionButton>
+        <SActionButton appearance="brand-heavy" onClick={handleConfirm}>
+          Confirmar
+        </SActionButton>
+      </SModalButtons>
     </Dialog>
   );
 };

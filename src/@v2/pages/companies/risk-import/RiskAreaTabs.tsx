@@ -41,7 +41,6 @@ export function RiskAreaTabs({
                 workspaceId={workspaceId}
                 queryEnabled={queryEnabled}
                 companyFlowSticky
-                companyFlowBelowTabs
                 enableSectorRiskPresenceMap
                 openRiskToolByRiskV2
                 isAllEstablishments={isAllEstablishments}

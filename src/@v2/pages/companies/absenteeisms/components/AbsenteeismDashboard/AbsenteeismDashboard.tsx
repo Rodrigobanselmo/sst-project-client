@@ -40,7 +40,24 @@ export const AbsenteeismDashboard = ({ companyId }: { companyId: string }) => {
         },
         '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
           { borderWidth: '1px', borderColor: 'primary.main' },
-        '& button': { borderRadius: '999px', boxShadow: 'none' },
+        minWidth: 0,
+        color: 'text.primary',
+        '& .MuiInputBase-input, & .MuiInputLabel-root': {
+          color: 'text.primary',
+        },
+        '& input::placeholder': { color: 'text.secondary', opacity: 1 },
+        '& .MuiInputAdornment-root, & .MuiInputAdornment-root button': {
+          color: 'text.secondary',
+        },
+        '& .MuiSkeleton-root': { borderRadius: '999px' },
+        '& .table-row-text': { color: 'text.primary' },
+        '& .MuiPaginationItem-root': {
+          borderRadius: '50%',
+          width: 32,
+          height: 32,
+          minWidth: '32px',
+          maxWidth: '32px',
+        },
         '& .MuiButtonGroup-root': {
           gap: 2,
           flexWrap: 'wrap',
@@ -119,7 +136,7 @@ export const AbsenteeismDashboard = ({ companyId }: { companyId: string }) => {
         />
       </SFlex>
       <SFlex gap={6} flexDirection="column">
-        <SFlex gap={6} display="grid" gridTemplateColumns="1fr">
+        <SFlex gap={6} display="grid" gridTemplateColumns="minmax(0, 1fr)">
           <TableHierarchyTotal
             companyId={companyId}
             workspacesIds={queryParams.workspacesIds}
@@ -128,7 +145,14 @@ export const AbsenteeismDashboard = ({ companyId }: { companyId: string }) => {
           />
           <GraphPieCompare />
         </SFlex>
-        <SFlex gap={6} display="grid" gridTemplateColumns="1fr 450px">
+        <SFlex
+          gap={6}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'minmax(0, 1fr)',
+            lg: 'minmax(0, 1fr) 400px',
+          }}
+        >
           <GraphBarTotal
             companyId={companyId}
             workspacesIds={queryParams.workspacesIds}
@@ -142,7 +166,14 @@ export const AbsenteeismDashboard = ({ companyId }: { companyId: string }) => {
             endDate={queryParams.endDate || undefined}
           />
         </SFlex>
-        <SFlex gap={6} display="grid" gridTemplateColumns="500px 1fr">
+        <SFlex
+          gap={6}
+          display="grid"
+          gridTemplateColumns={{
+            xs: 'minmax(0, 1fr)',
+            lg: '400px minmax(0, 1fr)',
+          }}
+        >
           <GraphPieType
             companyId={companyId}
             workspacesIds={queryParams.workspacesIds}

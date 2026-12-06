@@ -119,9 +119,7 @@ export const GhoSelect: FC<{ children?: any } & IGHOTypeSelectProps> = ({
         };
       })
       .filter((h) => (h.type || HomoTypeEnum.GSE) === activeFilters[0])
-      .filter((h) =>
-        matchesWorkspaceFilter(workspaceId, h.workspaceIds),
-      );
+      .filter((h) => matchesWorkspaceFilter(workspaceId, h.workspaceIds));
 
     (!activeFilters ||
       (filterOptions && filterOptions?.length > 1) ||
@@ -137,7 +135,14 @@ export const GhoSelect: FC<{ children?: any } & IGHOTypeSelectProps> = ({
       });
 
     return sortArray(list, { by: 'name', order: 'asc' });
-  }, [ghoListData, activeFilters, filterOptions, allFilters, selectedId, workspaceId]);
+  }, [
+    ghoListData,
+    activeFilters,
+    filterOptions,
+    allFilters,
+    selectedId,
+    workspaceId,
+  ]);
 
   const textField = getText(selectedId, text);
   const isNotSelected = !selectedId;
@@ -174,6 +179,7 @@ export const GhoSelect: FC<{ children?: any } & IGHOTypeSelectProps> = ({
       }}
       renderFilter={() => (
         <SMenuSimpleFilter
+          polished={props.menuProps?.polishedLayout}
           options={
             GhoFilter.filter(
               (filter) => !allFilterTypes || allFilterTypes?.[filter.filter],

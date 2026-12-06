@@ -5,8 +5,11 @@ import {
   useCallback,
   useState,
   type DragEvent,
+  type CSSProperties,
 } from 'react';
 import Image from 'next/image';
+import { alpha, useTheme } from '@mui/material/styles';
+import { getCompanyNavigationColor } from 'components/organisms/main/CompanyFlow/navigation-colors';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Close from '@mui/icons-material/Close';
@@ -65,6 +68,41 @@ const AI_MODE_LABELS: Record<AIMode, string> = {
 };
 
 export function AIChatSidebar() {
+  const theme = useTheme();
+  const palette = theme.palette;
+  const themeVariables = {
+    colorScheme: palette.mode,
+    '--color-background': palette.background.default,
+    '--color-paper': palette.background.paper,
+    '--color-surface': palette.background.paper,
+    '--color-surface-secondary': palette.action.hover,
+    '--color-background-secondary': palette.action.hover,
+    '--card-background': palette.background.paper,
+    '--border-color': palette.divider,
+    '--color-border': palette.divider,
+    '--color-border-hover': palette.text.secondary,
+    '--color-text': palette.text.primary,
+    '--color-text-primary': palette.text.primary,
+    '--color-text-secondary': palette.text.secondary,
+    '--color-text-tertiary': palette.text.secondary,
+    '--color-text-muted': palette.text.secondary,
+    '--color-primary': getCompanyNavigationColor(theme),
+    '--color-primary-hover': palette.primary.dark,
+    '--color-primary-text': palette.primary.contrastText,
+    '--color-primary-10': alpha(palette.primary.main, 0.1),
+    '--color-primary-20': alpha(palette.primary.main, 0.2),
+    '--color-success': palette.success.main,
+    '--color-success-10': alpha(palette.success.main, 0.12),
+    '--color-success-20': alpha(palette.success.main, 0.3),
+    '--color-error': palette.error.main,
+    '--color-danger': palette.error.main,
+    '--color-danger-10': alpha(palette.error.main, 0.12),
+    '--color-info-bg': alpha(palette.info.main, 0.12),
+    '--color-info': palette.info.main,
+    '--color-warning-bg': alpha(palette.warning.main, 0.12),
+    '--color-warning': palette.warning.main,
+    '--ai-icon-filter': palette.mode === 'dark' ? 'invert(1)' : 'none',
+  } as CSSProperties;
   const {
     isOpen,
     close,
@@ -657,7 +695,8 @@ export function AIChatSidebar() {
   return (
     <aside
       className={`${styles.panel} ${!isOpen ? styles.panelClosed : ''}`}
-      style={{ width: isOpen ? panelWidth : 0 }}
+      style={{ ...themeVariables, width: isOpen ? panelWidth : 0 }}
+      aria-label="Assistente de IA"
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}

@@ -1,10 +1,21 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
-import { Alert, Box, Button, CircularProgress, IconButton, Popover, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  CircularProgress,
+  IconButton,
+  Popover,
+  Typography,
+} from '@mui/material';
 import { useRouter } from 'next/router';
 
-import { RiskPrioritizationGrid, omitRepresentAllPrioritizationRisks } from '@v2/pages/companies/risk-prioritization/RiskPrioritizationGrid';
+import {
+  RiskPrioritizationGrid,
+  omitRepresentAllPrioritizationRisks,
+} from '@v2/pages/companies/risk-prioritization/RiskPrioritizationGrid';
 import { RiskPrioritizationLegend } from '@v2/pages/companies/risk-prioritization/RiskPrioritizationLegend';
 import { RiskPrioritizationOriginsDrawer } from '@v2/pages/companies/risk-prioritization/RiskPrioritizationOriginsDrawer';
 import {
@@ -59,9 +70,8 @@ export function RiskPrioritizationTabContent({
   const router = useRouter();
   const { companyId } = useGetCompanyId();
   const { onStackOpenModal } = useModal();
-  const [selectedCell, setSelectedCell] = useState<RiskPrioritizationCell | null>(
-    null,
-  );
+  const [selectedCell, setSelectedCell] =
+    useState<RiskPrioritizationCell | null>(null);
 
   useEffect(() => {
     setSelectedCell(null);
@@ -119,8 +129,10 @@ export function RiskPrioritizationTabContent({
   );
 
   const storedOrientation = data?.matrixOrientation ?? null;
-  const displayedOrientation = displayedPrioritizationOrientation(storedOrientation);
-  const [riskState, setRiskState] = useState<PrioritizationRiskState>('REAL');
+  const displayedOrientation =
+    displayedPrioritizationOrientation(storedOrientation);
+  const riskState: PrioritizationRiskState =
+    router.query.prioritizationView === 'residual' ? 'RESIDUAL' : 'REAL';
   const [riskHelp, setRiskHelp] = useState<{
     anchor: HTMLElement;
     state: PrioritizationRiskState;
@@ -205,7 +217,8 @@ export function RiskPrioritizationTabContent({
   }
 
   const selectedRiskName = selectedCell
-    ? viewData.columns.find((column) => column.riskId === selectedCell.riskId)?.name
+    ? viewData.columns.find((column) => column.riskId === selectedCell.riskId)
+        ?.name
     : undefined;
   const selectedVisible = selectedCell
     ? visiblePrioritizationClassification(selectedCell, riskState)
@@ -217,29 +230,29 @@ export function RiskPrioritizationTabContent({
         Visão consolidada do risco ocupacional. Clique na célula para abrir a
         origem. Edição é feita na fonte (GSE ou Elemento Caracterizado).
       </Typography>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, flexWrap: 'wrap' }}>
-        {(['REAL', 'RESIDUAL'] as const).map((state) => (
-          <Box key={state} sx={{ display: 'inline-flex', alignItems: 'center' }}>
-            <Button
-              size="small"
-              variant={riskState === state ? 'contained' : 'outlined'}
-              onClick={() => setRiskState(state)}
-            >
-              {state === 'REAL' ? 'Risco real' : 'Risco residual'}
-            </Button>
-            <IconButton
-              size="small"
-              aria-label={RISK_STATE_HELP[state].label}
-              aria-expanded={riskHelp?.state === state}
-              onClick={(event) =>
-                setRiskHelp({ anchor: event.currentTarget, state })
-              }
-              sx={{ ml: 0.25, color: 'text.secondary' }}
-            >
-              <InfoOutlined sx={{ fontSize: 16 }} />
-            </IconButton>
-          </Box>
-        ))}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          mb: 1,
+          flexWrap: 'wrap',
+        }}
+      >
+        <Typography variant="body2" color="text.primary" sx={{ fontWeight: 600 }}>
+          {riskState === 'REAL' ? 'Risco real' : 'Risco residual'}
+        </Typography>
+        <IconButton
+          size="small"
+          aria-label={RISK_STATE_HELP[riskState].label}
+          aria-expanded={Boolean(riskHelp)}
+          onClick={(event) =>
+            setRiskHelp({ anchor: event.currentTarget, state: riskState })
+          }
+          sx={{ color: 'text.secondary' }}
+        >
+          <InfoOutlined sx={{ fontSize: 16 }} />
+        </IconButton>
         <Popover
           open={Boolean(riskHelp)}
           anchorEl={riskHelp?.anchor}
@@ -259,23 +272,40 @@ export function RiskPrioritizationTabContent({
           ) : null}
         </Popover>
       </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5, flexWrap: 'wrap' }}>
-        <Button
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 3,
+          mb: 6,
+          flexWrap: 'wrap',
+        }}
+      >
+        <Typography variant="body2" color="text.primary" sx={{ fontWeight: 600, mr: 3 }}>
+          Organizar por:
+        </Typography>
+        <SActionButton
           size="small"
-          variant={displayedOrientation === 'UNITS_IN_ROWS' ? 'contained' : 'outlined'}
+          appearance={
+            displayedOrientation === 'UNITS_IN_ROWS' ? 'brand-light' : 'glass'
+          }
+          aria-pressed={displayedOrientation === 'UNITS_IN_ROWS'}
           disabled={orientationMutation.isPending}
           onClick={() => selectOrientation('UNITS_IN_ROWS')}
         >
           Unidades nas linhas
-        </Button>
-        <Button
+        </SActionButton>
+        <SActionButton
           size="small"
-          variant={displayedOrientation === 'RISKS_IN_ROWS' ? 'contained' : 'outlined'}
+          appearance={
+            displayedOrientation === 'RISKS_IN_ROWS' ? 'brand-light' : 'glass'
+          }
+          aria-pressed={displayedOrientation === 'RISKS_IN_ROWS'}
           disabled={orientationMutation.isPending}
           onClick={() => selectOrientation('RISKS_IN_ROWS')}
         >
           Riscos nas linhas
-        </Button>
+        </SActionButton>
         <Typography variant="caption" color="text.secondary">
           {storedOrientation
             ? 'Esta orientação vale para a tela e para a próxima geração do Word.'

@@ -1,4 +1,5 @@
-import { SButtonGroup } from '@v2/components/atoms/SButtonGroup/SButtonGroup';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { MetricOptions as SButtonGroup } from '../../../MetricOptions';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
@@ -113,8 +114,17 @@ export const TableEmployeeTotal = ({ companyId, ...props }: Props) => {
   };
 
   return (
-    <SPaper shadow={false} sx={{ borderRadius: '24px', p: 10 }}>
-      <SFlex justify="space-between">
+    <SPaper
+      shadow={false}
+      sx={{
+        borderRadius: '24px',
+        backgroundColor: 'transparent',
+        borderColor: 'divider',
+        minWidth: 0,
+        p: 10,
+      }}
+    >
+      <SFlex justify="space-between" flexWrap="wrap" gap={6}>
         <GraphTitle
           title="Funcionários com mais atestados"
           textProps={{
@@ -145,6 +155,16 @@ export const TableEmployeeTotal = ({ companyId, ...props }: Props) => {
         />
       </SFlex>
       <STableSearch
+        inputProps={{
+          inputProps: {
+            style: { height: '13px', fontSize: '14px', minWidth: 0 },
+          },
+          sx: {
+            width: { xs: '100%', sm: 300 },
+            maxWidth: '100%',
+            '& input::placeholder': { color: 'text.secondary', opacity: 1 },
+          },
+        }}
         autoFocus={false}
         search={params.search}
         onSearch={(search) => onFilterData({ search })}
@@ -152,9 +172,10 @@ export const TableEmployeeTotal = ({ companyId, ...props }: Props) => {
         <STableSearchContent>{null}</STableSearchContent>
       </STableSearch>
       <STableInfoSection>
-        <STableFilterChipList onClean={onCleanData}>
+        <STableFilterChipList rounded onClean={onCleanData}>
           {[...orderChipList, ...paramsChipList]?.map((chip) => (
             <STableFilterChip
+              rounded
               key={1}
               leftLabel={chip.leftLabel}
               label={chip.label}

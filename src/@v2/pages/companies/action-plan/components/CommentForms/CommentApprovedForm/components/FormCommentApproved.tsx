@@ -5,9 +5,9 @@ export const FormCommentApproved = () => {
   return (
     <SFormSection>
       <SInputMultilineForm
-        label="Obeservações"
-        labelShrink="Descrescrição"
-        placeholder="Obeservações"
+        label="Observações"
+        labelShrink="Observações"
+        placeholder="Observações"
         name="text"
         fullWidth
       />

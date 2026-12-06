@@ -1,3 +1,9 @@
+import HubOutlined from '@mui/icons-material/HubOutlined';
+import { createSvgIcon } from '@mui/material/utils';
+import { getCompanyNavigationColor } from './navigation-colors';
+import { GridNavigationSelector } from './GridNavigationSelector';
+import { GseAreaSelector } from './GseAreaSelector';
+import { Box } from '@mui/material';
 import { RiskAreaSelector } from './RiskAreaSelector';
 import { useRouter } from 'next/router';
 import WarningAmberRounded from '@mui/icons-material/WarningAmberRounded';
@@ -6,9 +12,7 @@ import DomainOutlined from '@mui/icons-material/DomainOutlined';
 import MedicalServicesOutlined from '@mui/icons-material/MedicalServicesOutlined';
 import AssignmentOutlined from '@mui/icons-material/AssignmentOutlined';
 import ScienceOutlined from '@mui/icons-material/ScienceOutlined';
-import AutoAwesomeOutlined from '@mui/icons-material/AutoAwesomeOutlined';
 import PsychologyOutlined from '@mui/icons-material/PsychologyOutlined';
-import { GridNavigationSelector } from './GridNavigationSelector';
 import { useAccess } from 'core/hooks/useAccess';
 import {
   CharacterizationSubTabEnum as Tab,
@@ -19,10 +23,26 @@ import {
   parseCharacterizationActiveTab,
 } from 'core/constants/characterization-navigation.constants';
 
+const ChemicalPriorityIcon = createSvgIcon(
+  <g
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M3 18V5m-2 2 2-2 2 2M21 6v13m-2-2 2 2 2-2" />
+    <path d="m12 6 5 3v6l-5 3-5-3V9zM12 9v6M9.5 10.5l5 3m0-3-5 3" />
+  </g>,
+  'ChemicalPriority',
+);
+
 export function CharacterizationAreaSelector({
   companyId,
+  root,
 }: {
   companyId: string;
+  root: React.ReactNode;
 }) {
   const router = useRouter();
   const { isMaster } = useAccess();
@@ -45,7 +65,10 @@ export function CharacterizationAreaSelector({
     Tab.RISK_INVENTORY,
     Tab.RISK_IMPORT,
   ];
-  const activeId = external ?? String(riskTabs.includes(tab) ? Tab.RISKS : tab);
+  const activeId =
+    external === 'assistente-gse'
+      ? String(Tab.GSE)
+      : (external ?? String(riskTabs.includes(tab) ? Tab.RISKS : tab));
   const icons = [
     WarningAmberRounded,
     GroupsOutlined,
@@ -53,7 +76,6 @@ export function CharacterizationAreaSelector({
     MedicalServicesOutlined,
     AssignmentOutlined,
     ScienceOutlined,
-    AutoAwesomeOutlined,
     PsychologyOutlined,
   ];
   const items = getCharacterizationSubareaNavItems({
@@ -80,17 +102,106 @@ export function CharacterizationAreaSelector({
       shallow: !external && item.kind === 'tab',
     };
   });
+  const isRisk = !external && riskTabs.includes(tab);
+  const isGse = external === 'assistente-gse' || (!external && tab === Tab.GSE);
+  const connector = (
+    <Box
+      aria-hidden
+      sx={{
+        width: { xs: 12, sm: 28 },
+        height: '1px',
+        bgcolor: getCompanyNavigationColor,
+        flexShrink: 0,
+      }}
+    />
+  );
   return (
-    <>
+    <Box
+      component="nav"
+      aria-label="Níveis de navegação da empresa"
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: { xs: 'wrap', lg: 'nowrap' },
+        width: '100%',
+        minWidth: 0,
+        gap: { xs: 1, sm: 2 },
+        py: 3,
+      }}
+    >
+      {root}
+      {connector}
       <GridNavigationSelector
         id="characterization-area"
         title="Seções de Caracterização"
         activeId={activeId}
         items={items}
+        presentation="node"
       />
-      {!external && riskTabs.includes(tab) && (
-        <RiskAreaSelector companyId={companyId} />
+      {external === 'chemical-products' && (
+        <Box
+          sx={{
+            flex: { xs: '1 1 100%', lg: '1 1 0' },
+            minWidth: 0,
+            ml: { xs: 0, lg: 8 },
+            pl: 8,
+            borderLeft: '1px solid',
+            borderColor: getCompanyNavigationColor,
+          }}
+        >
+          <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+            Páginas de Produtos Químicos
+          </Box>
+          <GridNavigationSelector
+            id="chemical-products-view"
+            title="Páginas de Produtos Químicos"
+            presentation="cards"
+            activeId={
+              ['scenarios', 'prioritization'].includes(
+                String(router.query.chemicalView),
+              )
+                ? String(router.query.chemicalView)
+                : 'products'
+            }
+            items={[
+              { id: 'products', label: 'Produtos', icon: ScienceOutlined },
+              { id: 'scenarios', label: 'Cenários de uso', icon: HubOutlined },
+              {
+                id: 'prioritization',
+                label: 'Priorização',
+                icon: ChemicalPriorityIcon,
+              },
+            ].map((view) => ({
+              ...view,
+              shallow: true,
+              href: `/dashboard/empresas/${companyId}/produtos-quimicos?${new URLSearchParams({ ...(tabWorkspaceId ? { tabWorkspaceId } : {}), chemicalView: view.id })}`,
+            }))}
+          />
+        </Box>
       )}
-    </>
+      {(isRisk || isGse) && (
+        <>
+          <Box
+            sx={{
+              minWidth: 0,
+              flex: { xs: '1 1 100%', lg: '1 1 0' },
+              ml: { xs: 0, lg: 8 },
+              pl: { xs: 4, sm: 8 },
+              borderLeft: '1px solid',
+              borderColor: getCompanyNavigationColor,
+            }}
+          >
+            <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+              Páginas de {isGse ? 'GSE' : 'Riscos'}
+            </Box>
+            {isGse ? (
+              <GseAreaSelector companyId={companyId} />
+            ) : (
+              <RiskAreaSelector companyId={companyId} inline />
+            )}
+          </Box>
+        </>
+      )}
+    </Box>
   );
 }

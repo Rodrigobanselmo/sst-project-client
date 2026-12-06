@@ -1,3 +1,7 @@
+import {
+  employeeModalSx,
+  employeeModalHeaderSx,
+} from '../ModalEditEmployee/employee-modal.styles';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
@@ -82,6 +86,7 @@ export const ModalAddEmployeeHistoryExam = () => {
       <SModalPaper
         center
         sx={{
+          ...employeeModalSx,
           minHeight: ['100%', 420],
           display: 'flex',
           flexDirection: 'column',
@@ -92,6 +97,7 @@ export const ModalAddEmployeeHistoryExam = () => {
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
         <SModalHeader
+          sx={employeeModalHeaderSx}
           tag={isEdit ? 'edit' : 'add'}
           onClose={onCloseUnsaved}
           title={isEdit ? 'Editar exame' : 'Lançamento de novo exame'}
@@ -99,7 +105,7 @@ export const ModalAddEmployeeHistoryExam = () => {
           // secondIconClick={handleDelete}
         />
         <SFlex justify="space-between">
-          <SText color="text.label">
+          <SText color="text.primary">
             {data?.exam?.name || 'Avaliação Clínica Ocupacional'}
           </SText>
           {!isEdit && (
@@ -113,7 +119,7 @@ export const ModalAddEmployeeHistoryExam = () => {
               checked={!hideClinicExam}
               label="Adicionar exame clínico"
               sx={{ mr: 4, ml: 6 }}
-              color="text.light"
+              color="text.secondary"
             />
           )}
         </SFlex>
@@ -130,7 +136,7 @@ export const ModalAddEmployeeHistoryExam = () => {
                   sx={{ minWidth: 200 }}
                   placeholderText="__/__/__"
                   name="doneDate"
-                  labelPosition="top"
+                  labelPosition="center"
                   unmountOnChangeDefault
                   onChange={(date) => {
                     setData({
@@ -150,7 +156,7 @@ export const ModalAddEmployeeHistoryExam = () => {
                     freeSolo
                     getOptionLabel={(option) => String(option)}
                     inputProps={{
-                      labelPosition: 'top',
+                      labelPosition: 'center',
                       placeholder: '00:00',
                       name: 'time',
                     }}
@@ -172,7 +178,7 @@ export const ModalAddEmployeeHistoryExam = () => {
                   placeholder={'meses'}
                   name="validityInMonths"
                   size="small"
-                  labelPosition="top"
+                  labelPosition="center"
                   mask={intMask.apply}
                   value={data.validityInMonths}
                   onChange={(e) =>
@@ -190,7 +196,7 @@ export const ModalAddEmployeeHistoryExam = () => {
                   uneditable
                   inputProps={{
                     sx: { minWidth: 200 },
-                    labelPosition: 'top',
+                    labelPosition: 'center',
                   }}
                   selected={dayjs(data.doneDate)
                     .add(data.validityInMonths || 0, 'month')
@@ -210,7 +216,7 @@ export const ModalAddEmployeeHistoryExam = () => {
                   control={control}
                   placeholder="selecione..."
                   name="examType"
-                  labelPosition="top"
+                  labelPosition="center"
                   onChange={(e) => {
                     if (e.target.value)
                       setData({
@@ -231,7 +237,7 @@ export const ModalAddEmployeeHistoryExam = () => {
                     });
                   }}
                   inputProps={{
-                    labelPosition: 'top',
+                    labelPosition: 'center',
                     placeholder: 'selecione a clínica...',
                   }}
                   unmountOnChangeDefault
@@ -254,7 +260,7 @@ export const ModalAddEmployeeHistoryExam = () => {
                       });
                     }}
                     inputProps={{
-                      labelPosition: 'top',
+                      labelPosition: 'center',
                       placeholder: 'selecione o médico...',
                     }}
                     query={{ byCouncil: true, companyId: data.clinic?.id }}
@@ -279,7 +285,7 @@ export const ModalAddEmployeeHistoryExam = () => {
                     control={control}
                     placeholder="selecione..."
                     name="evaluationType"
-                    labelPosition="top"
+                    labelPosition="center"
                     onChange={(e) => {
                       if (e.target.value)
                         setData({
@@ -301,7 +307,7 @@ export const ModalAddEmployeeHistoryExam = () => {
                   control={control}
                   placeholder="selecione..."
                   name="conclusion"
-                  labelPosition="top"
+                  labelPosition="center"
                   onChange={(e) => {
                     if (e.target.value)
                       setData({
@@ -317,14 +323,14 @@ export const ModalAddEmployeeHistoryExam = () => {
           </SFlex>
         )}
         {!data.examId && (
-          <SText color="text.label">
+          <SText color="text.primary">
             Exame clínico não cadastrado para essa empresa
           </SText>
         )}
 
         {!isEdit && (
           <SFlex direction="column" mb={3} mt={15}>
-            <SText color="text.label" fontSize={16}>
+            <SText color="text.primary" fontSize={16}>
               Exames Complementares
             </SText>
             <Divider sx={{ mb: 5, mt: 3 }} />
@@ -352,16 +358,20 @@ export const ModalAddEmployeeHistoryExam = () => {
         )}
         <SFlex align={'end'} mt={10}>
           <Box mr="auto">
-            <SText color="text.label" fontSize={'13px'}>
+            <SText color="text.primary" fontSize={'13px'}>
               Agendado por:{' '}
-              <SText component="span" color="text.light" fontSize={'13px'}>
+              <SText component="span" color="text.secondary" fontSize={'13px'}>
                 {data.userSchedule?.name} ({data.userSchedule?.email})
               </SText>
             </SText>
             {data.userDone && (
-              <SText color="text.label" fontSize={'13px'}>
+              <SText color="text.primary" fontSize={'13px'}>
                 {onUserSchedule(data)}:{' '}
-                <SText component="span" color="text.light" fontSize={'13px'}>
+                <SText
+                  component="span"
+                  color="text.secondary"
+                  fontSize={'13px'}
+                >
                   {data.userDone?.name} ({data.userDone?.email})
                 </SText>
               </SText>

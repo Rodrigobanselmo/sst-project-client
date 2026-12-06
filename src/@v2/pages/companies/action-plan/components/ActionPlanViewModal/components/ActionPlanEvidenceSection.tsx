@@ -1,3 +1,5 @@
+import { executionEvidenceControlsSx } from './execution-evidence.styles';
+import { ActionPlanSystemResourcesSection } from './ActionPlanSystemResourcesSection';
 import { Alert, Box, Button, Link, Typography } from '@mui/material';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from 'core/services/apiClient';
@@ -92,7 +94,22 @@ export function ActionPlanEvidenceSection({
     }
   };
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px',
+        ...executionEvidenceControlsSx,
+      }}
+    >
+      <ActionPlanSystemResourcesSection
+        onChange={() => {
+          onChange();
+          void load();
+        }}
+        companyId={companyId}
+        actionPlan={actionPlan}
+      />
       <Alert severity="info">
         Reúna resultados observados e documentos que permitam comparar a
         execução com os critérios planejados. Anexar um arquivo não comprova,

@@ -31,7 +31,7 @@ import { DocumentAppliedFiltersSummary } from './components/DocumentAppliedFilte
 import { DocumentAppliedRiskFilterSummary } from './components/DocumentAppliedRiskFilterSummary';
 import { SignatureAndValidation } from './components/SignatureAndValidation';
 import { useMainStep } from './hooks/useMainStep';
-import { SButton } from 'components/atoms/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { DocumentTypeEnum } from 'project/enum/document.enums';
 import { useDocumentRiskFilterRisks } from './hooks/useDocumentRiskFilterRisks';
 import {
@@ -198,9 +198,9 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
                       : 'Consultando próxima revisão…'}
             </SText>
             {!isRegenerateMode && datesError && (
-              <SButton variant="outlined" onClick={retryDates}>
+              <SActionButton onClick={retryDates}>
                 Tentar novamente
-              </SButton>
+              </SActionButton>
             )}
           </SFlex>
 
@@ -231,14 +231,22 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
             control={control}
             placeholder={'ex.: Primeira emissão, Revisão anual...'}
             name="doc_description"
-            defaultValue={(data as { doc_description?: string }).doc_description}
+            defaultValue={
+              (data as { doc_description?: string }).doc_description
+            }
             size="small"
             smallPlaceholder
             multiline
           />
 
           {type && (
-            <Box sx={{ ml: 0, '& > div': { ml: 0 } }}>
+            <Box
+              sx={{
+                ml: 0,
+                '& > div': { ml: 0 },
+                '& button': { borderRadius: '999px' },
+              }}
+            >
               <DocumentModelPgrClassificationFilters
                 documentType={type}
                 active={classificationFilters}
@@ -283,8 +291,8 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
               <SText color="text.secondary" fontSize={12} mt={2}>
                 Opcional. Selecione a aplicação psicossocial utilizada para
                 preencher as tabelas de participação, distribuição dos
-                indicadores e escalas COPSOQ III. Sem aplicação vinculada,
-                esses elementos não geram conteúdo no DOCX.
+                indicadores e escalas COPSOQ III. Sem aplicação vinculada, esses
+                elementos não geram conteúdo no DOCX.
               </SText>
             </Box>
           )}
@@ -294,7 +302,8 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
             sx={{
               gap: 10,
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))',
+              gridTemplateColumns:
+                'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))',
             }}
           >
             <InputForm
@@ -370,7 +379,9 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
               label="Data de criação do documento"
               setValue={setValue}
               control={control}
-              {...(creationDefaultDate ? { defaultValue: creationDefaultDate } : {})}
+              {...(creationDefaultDate
+                ? { defaultValue: creationDefaultDate }
+                : {})}
               name="documentCreatedAt"
               superSmall
               uneditable={creationDateLocked}
@@ -386,7 +397,9 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
               label="Data de emissão do documento"
               setValue={setValue}
               control={control}
-              {...(emissionDefaultDate ? { defaultValue: emissionDefaultDate } : {})}
+              {...(emissionDefaultDate
+                ? { defaultValue: emissionDefaultDate }
+                : {})}
               name="documentDate"
               superSmall
               calendarProps={modalDatePickerCalendarProps}
@@ -398,13 +411,13 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
 
           <Box>
             <SFlex gap={4} flexWrap="wrap">
-              <SButton variant="outlined" onClick={() => setFiltersOpen(true)}>
+              <SActionButton onClick={() => setFiltersOpen(true)}>
                 Selecionar filtros
-              </SButton>
+              </SActionButton>
               {isPgrDocument && (
-                <SButton variant="outlined" onClick={() => setRiskFiltersOpen(true)}>
+                <SActionButton onClick={() => setRiskFiltersOpen(true)}>
                   Filtrar riscos
-                </SButton>
+                </SActionButton>
               )}
             </SFlex>
             <SText color="text.secondary" fontSize={12} mt={4}>

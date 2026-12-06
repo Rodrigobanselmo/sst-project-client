@@ -1,3 +1,7 @@
+import {
+  useAbsenteeismChartTheme,
+  absenteeismMarkTextColor,
+} from '../../../useAbsenteeismChartTheme';
 import { Box } from '@mui/material';
 import { ResponsivePie } from '@nivo/pie';
 import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
@@ -31,6 +35,7 @@ interface Props extends FilterTypesProps {
 }
 
 export const GraphPieRangeDays = ({ companyId, ...props }: Props) => {
+  const chartTheme = useAbsenteeismChartTheme();
   const { data, isLoading } = useFetchReadAbsenteeismDaysCount({
     companyId,
     ...props,
@@ -44,21 +49,31 @@ export const GraphPieRangeDays = ({ companyId, ...props }: Props) => {
 
   return (
     <Box width={'100%'}>
-      <SPaper shadow={false} sx={{ borderRadius: '24px', p: 10 }}>
+      <SPaper
+        shadow={false}
+        sx={{
+          borderRadius: '24px',
+          minWidth: 0,
+          backgroundColor: 'transparent',
+          borderColor: 'divider',
+          p: 10,
+        }}
+      >
         <GraphTitle title="Dias de afastamento" />
         <Box height={350} maxWidth={600}>
           {data?.results && !isLoading && (
             <ResponsivePie
+              theme={chartTheme}
               data={dataWithColorsForLegend}
               margin={{ top: 40, right: 80, bottom: 20, left: 80 }}
               activeOuterRadiusOffset={8}
               arcLinkLabelsSkipAngle={10}
-              arcLinkLabelsTextColor="#333333"
+              arcLinkLabelsTextColor={chartTheme.text.fill}
               arcLinkLabelsThickness={2}
               arcLinkLabelsColor={{ from: 'color' }}
               colors={customPieColors}
               arcLabelsSkipAngle={10}
-              arcLabelsTextColor={{ from: 'color', modifiers: [['darker', 2]] }}
+              arcLabelsTextColor={absenteeismMarkTextColor}
             />
           )}
           {!data?.results && !isLoading && <GraphEmpty />}

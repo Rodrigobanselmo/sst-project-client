@@ -9,6 +9,7 @@ import { ViewTypeEnum } from '../../utils/view-risk-type.constant';
 import { IHierarchyTreeMapObject } from '../RiskToolViews/RiskToolRiskView/types';
 
 export interface SideHeaderProps {
+  scrollWithTable?: boolean;
   isAddLoading?: boolean;
   riskInit?: boolean;
   loadingCopy?: boolean;

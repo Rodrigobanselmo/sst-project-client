@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
@@ -33,7 +34,7 @@ export const HierarchyModalStep = (props: IUseAutomateSubOffice) => {
     {},
     {
       text: 'Confirmar Dados',
-      variant: 'contained',
+      appearance: 'brand-heavy',
       onClick: () => onSubmit(),
       disabled: !(data.selectedEmployees.length > 0),
     },
@@ -59,6 +60,18 @@ export const HierarchyModalStep = (props: IUseAutomateSubOffice) => {
               </p>
             )}
             text="Selecionar Cargo"
+            renderButton={({ onClick, text }) => (
+              <SActionButton
+                appearance="brand-light"
+                fullWidth
+                startIcon={<SHierarchyIcon />}
+                onClick={(event) =>
+                  onClick(event as unknown as React.MouseEvent<HTMLDivElement>)
+                }
+              >
+                {text || 'Selecionar Cargo'}
+              </SActionButton>
+            )}
             icon={SHierarchyIcon}
             handleSelect={(hierarchy: IHierarchy) =>
               setData((old) => ({
@@ -83,14 +96,14 @@ export const HierarchyModalStep = (props: IUseAutomateSubOffice) => {
               valueField="name"
               renderText={(employee: IEmployee) => (
                 <SFlex px={5} width="100%">
-                  <SText width="100%" fontSize={14} color={'grey.600'}>
+                  <SText width="100%" fontSize={14} color={'text.primary'}>
                     {employee.name.split(' - ')[0]}
                   </SText>
                   <SText
                     fontSize={14}
                     pr={'auto'}
                     minWidth="fit-content"
-                    color={'grey.600'}
+                    color={'text.primary'}
                   >
                     <b style={{ fontSize: 12 }}>CPF:</b>{' '}
                   </SText>
@@ -98,7 +111,7 @@ export const HierarchyModalStep = (props: IUseAutomateSubOffice) => {
                     fontSize={14}
                     pr={'auto'}
                     minWidth="110px"
-                    color={'grey.600'}
+                    color={'text.primary'}
                   >
                     {cpfMask.mask(employee.cpf)}
                   </SText>
@@ -116,6 +129,18 @@ export const HierarchyModalStep = (props: IUseAutomateSubOffice) => {
                   }
                   selectedEmployees={values}
                   {...props}
+                  renderButton={({ onClick, text }) => (
+                    <SActionButton
+                      fullWidth
+                      onClick={(event) =>
+                        onClick(
+                          event as unknown as React.MouseEvent<HTMLDivElement>,
+                        )
+                      }
+                    >
+                      {text || 'Adicionar funcionários'}
+                    </SActionButton>
+                  )}
                 />
               )}
             />

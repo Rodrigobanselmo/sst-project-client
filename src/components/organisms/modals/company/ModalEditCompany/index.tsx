@@ -1,3 +1,4 @@
+import { floatingFieldSx } from 'components/molecules/form/floating-field.styles';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useCallback, useRef, useState } from 'react';
 import { useTheme } from '@mui/material/styles';
@@ -23,6 +24,7 @@ import { DocumentModalCompanyStep } from './components/5-documents';
 import { ContactModalCompanyStep } from './components/6-contacts';
 import { CoverModalCompanyStep } from './components/7-cover';
 import { JourneysModalCompanyStep } from './components/8-journeys';
+import { CompanyEditSectionContext } from './components/CompanySettingsSection';
 import { useEditCompany } from './hooks/useEditCompany';
 
 function CompanyAiManagement({
@@ -159,6 +161,7 @@ export const ModalEditCompany = () => {
               filter: 'invert(1)',
             },
           }),
+          ...floatingFieldSx,
         }}
         p={8}
         center
@@ -177,54 +180,60 @@ export const ModalEditCompany = () => {
           })}
         />
 
-        <Wizard
-          header={
-            isEdit ? (
-              <WizardTabs
-                onChangeTab={(value, goToStep) => {
-                  if (
-                    !illustrationCloseGuard.current ||
-                    illustrationCloseGuard.current()
-                  )
-                    goToStep(value);
-                }}
-                options={[
-                  { label: 'Dados da empresa' },
-                  { label: 'Endereço' },
-                  { label: 'SST' },
-                  { label: 'Informações Adcionais' },
-                  // { label: 'Documentos' },
-                  { label: 'Contato' },
-                  { label: 'Capa do Documento' },
-                  { label: 'Jornadas de trabalho' },
-                  ...(showIllustrations ? [{ label: 'Gestão de IA' }] : []),
-                ]}
-              />
-            ) : null
-          }
-          schemas={[companySchema, addressSchema]}
+        <CompanyEditSectionContext.Provider
+          value={props.initialNavigation.section}
         >
-          {!isEdit && <ZeroModalCompanyStep {...props} />}
-          <FirstModalCompanyStep {...props} />
-          <SecondModalCompanyStep {...props} />
-          <SSTModalCompanyStep {...props} />
-          <FourthModalCompanyStep {...props} />
-          {/* <DocumentModalCompanyStep {...props} /> */}
-          <ContactModalCompanyStep {...props} />
-          <CoverModalCompanyStep {...props} />
-          {isEdit && <JourneysModalCompanyStep {...props} />}
-          {showIllustrations && (
-            <CompanyAiManagement
-              key={props.companyData.id}
-              company={{
-                id: props.companyData.id,
-                name: props.companyData.name,
-              }}
-              onClose={props.onCloseUnsaved}
-              registerCloseGuard={registerCloseGuard}
-            />
-          )}
-        </Wizard>
+          <Wizard
+            key={`${props.companyData.id}-${props.initialNavigation.tab}-${props.initialNavigation.section || ''}`}
+            startIndex={isEdit ? props.initialNavigation.tab : 0}
+            header={
+              isEdit ? (
+                <WizardTabs
+                  onChangeTab={(value, goToStep) => {
+                    if (
+                      !illustrationCloseGuard.current ||
+                      illustrationCloseGuard.current()
+                    )
+                      goToStep(value);
+                  }}
+                  options={[
+                    { label: 'Dados da empresa' },
+                    { label: 'Endereço' },
+                    { label: 'SST' },
+                    { label: 'Informações Adcionais' },
+                    // { label: 'Documentos' },
+                    { label: 'Contato' },
+                    { label: 'Capa do Documento' },
+                    { label: 'Jornadas de trabalho' },
+                    ...(showIllustrations ? [{ label: 'Gestão de IA' }] : []),
+                  ]}
+                />
+              ) : null
+            }
+            schemas={[companySchema, addressSchema]}
+          >
+            {!isEdit && <ZeroModalCompanyStep {...props} />}
+            <FirstModalCompanyStep {...props} />
+            <SecondModalCompanyStep {...props} />
+            <SSTModalCompanyStep {...props} />
+            <FourthModalCompanyStep {...props} />
+            {/* <DocumentModalCompanyStep {...props} /> */}
+            <ContactModalCompanyStep {...props} />
+            <CoverModalCompanyStep {...props} />
+            {isEdit && <JourneysModalCompanyStep {...props} />}
+            {showIllustrations && (
+              <CompanyAiManagement
+                key={props.companyData.id}
+                company={{
+                  id: props.companyData.id,
+                  name: props.companyData.name,
+                }}
+                onClose={props.onCloseUnsaved}
+                registerCloseGuard={registerCloseGuard}
+              />
+            )}
+          </Wizard>
+        </CompanyEditSectionContext.Provider>
       </SModalPaper>
     </SModal>
   );

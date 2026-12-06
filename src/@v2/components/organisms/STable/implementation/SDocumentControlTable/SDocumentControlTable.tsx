@@ -1,4 +1,5 @@
-import { Box } from '@mui/material';
+import { actionButtonSx } from '@v2/components/atoms/SActionButton/SActionButton.styles';
+import { Box, Skeleton } from '@mui/material';
 import { FC } from 'react';
 
 import { DocumentControlBrowseResultModel } from '@v2/models/enterprise/models/document-control/document-control/document-control-browse-result.model';
@@ -51,8 +52,23 @@ export const SDocumentControlTable: FC<IDocumentControlTableTableProps> = ({
         />
       ),
       row: (row) => (
-        <Box sx={{ '& > div': { borderRadius: '999px' } }}>
-          <STagRow justify="center" lineNumber={1} text={row.type} />
+        <Box
+          component="span"
+          sx={(theme) => ({
+            ...actionButtonSx(theme, 'glass'),
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            border: '1px solid',
+            minHeight: 24,
+            px: 5,
+            py: 1,
+            fontSize: 12,
+            lineHeight: 1.4,
+            width: '100%',
+          })}
+        >
+          {row.type}
         </Box>
       ),
     },
@@ -180,36 +196,110 @@ export const SDocumentControlTable: FC<IDocumentControlTableTableProps> = ({
 
   return (
     <>
-      <STable
-        isLoadingMore={isLoading}
-        table={tableRows}
-        data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
-        renderBody={({ data, rows }) => (
-          <STableBody
-            rows={data}
-            renderRow={(row) => {
-              return (
-                <STableRow
-                  clickable
-                  onClick={() => onSelectRow(row)}
-                  key={row.id}
-                  minHeight={48}
-                  sx={{
-                    borderRadius: '999px',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    boxShadow: 'none',
-                    px: 5,
-                  }}
-                >
-                  {rows.map((render) => render(row))}
-                </STableRow>
-              );
-            }}
-          />
-        )}
-      />
+      {isLoading ? (
+        <Box
+          role="status"
+          aria-label="Carregando acervo técnico"
+          sx={{ display: 'grid', gap: 4 }}
+        >
+          {Array.from({ length: 6 }, (_, index) => (
+            <Skeleton
+              key={index}
+              variant="rounded"
+              height={56}
+              sx={{ borderRadius: '999px' }}
+            />
+          ))}
+        </Box>
+      ) : (
+        <STable
+          isLoadingMore={false}
+          table={tableRows}
+          data={data}
+          renderHeader={(headers) => (
+            <STableHeader
+              sx={{
+                mb: 10,
+                px: 8,
+                borderBottom: '2px solid',
+                borderColor: (theme) =>
+                  theme.palette.mode === 'dark'
+                    ? theme.palette.common.white
+                    : theme.palette.text.primary,
+                '& .MuiTypography-root, & > div': {
+                  color: 'text.primary',
+                  fontWeight: 600,
+                },
+              }}
+            >
+              {headers}
+            </STableHeader>
+          )}
+          renderBody={({ data, rows }) => (
+            <STableBody
+              rows={data}
+              hideEmpty
+              renderRow={(row) => {
+                return (
+                  <STableRow
+                    clickable
+                    data-technical-document-row
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (
+                        event.target === event.currentTarget &&
+                        (event.key === 'Enter' || event.key === ' ')
+                      ) {
+                        event.preventDefault();
+                        onSelectRow(row);
+                      }
+                    }}
+                    onClick={() => onSelectRow(row)}
+                    key={row.id}
+                    minHeight={56}
+                    sx={{
+                      borderRadius: '999px',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      boxShadow: 'none',
+                      px: 8,
+                      backgroundColor: 'transparent',
+                      '& .table-row-checkbox': {
+                        backgroundColor: 'transparent',
+                      },
+                      '&:hover, &:focus-visible, &:focus-within': {
+                        outline: 'none',
+                        borderColor: 'primary.main',
+                        backgroundColor: 'transparent',
+                        '& .table-row-checkbox': {
+                          backgroundColor: 'transparent',
+                        },
+                      },
+                    }}
+                  >
+                    {rows.map((render) => render(row))}
+                  </STableRow>
+                );
+              }}
+            />
+          )}
+        />
+      )}
+      {!isLoading && data.length === 0 && (
+        <Box
+          role="status"
+          sx={{
+            borderRadius: '999px',
+            border: '1px solid',
+            borderColor: 'divider',
+            px: 8,
+            py: 8,
+            color: 'text.secondary',
+          }}
+        >
+          Nenhum dado encontrado
+        </Box>
+      )}
       <STablePagination
         isLoading={isLoading}
         total={pagination?.total}

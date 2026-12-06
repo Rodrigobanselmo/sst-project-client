@@ -97,7 +97,21 @@ export const ModalAddCouncil: FC = () => {
         component="form"
         center
         p={8}
-        width={'fit-content'}
+        sx={{
+          width: 'min(900px, calc(100vw - 32px))',
+          minWidth: '0 !important',
+          maxWidth: 'calc(100vw - 32px)',
+          borderRadius: '24px',
+          color: 'text.primary',
+          '& .MuiOutlinedInput-root': { borderRadius: '20px' },
+          '& input::placeholder': { color: 'text.secondary', opacity: 1 },
+          '@media (max-width:600px)': {
+            '& .MuiFormControl-root': {
+              minWidth: '0 !important',
+              width: '100%',
+            },
+          },
+        }}
         minWidth={600}
       >
         <SModalHeader onClose={onClose} title={data.title || 'Adicionar'} />
@@ -109,7 +123,7 @@ export const ModalAddCouncil: FC = () => {
               freeSolo
               getOptionLabel={(option) => String(option)}
               inputProps={{
-                labelPosition: 'top',
+                labelPosition: 'center',
                 placeholder: 'Exemplo: CREA, CRM',
                 name: 'councilType',
               }}
@@ -125,7 +139,7 @@ export const ModalAddCouncil: FC = () => {
               name="councilUF"
               unmountOnChangeDefault
               inputProps={{
-                labelPosition: 'top',
+                labelPosition: 'center',
                 placeholder: '__',
                 name: 'councilUF',
               }}
@@ -148,7 +162,7 @@ export const ModalAddCouncil: FC = () => {
             <InputForm
               defaultValue={data.councilId}
               label="Identificação"
-              labelPosition="top"
+              labelPosition="center"
               sx={{ minWidth: [350] }}
               setValue={setValue as any}
               control={control}

@@ -81,4 +81,5 @@ export enum DrawerItemsEnum {
   /** Grupo antigo “Ações Rápidas” sob Atalhos — não renderizado como seção. */
   actions = 'actions',
   forms = 'forms',
+  communicationChannels = 'communicationChannels',
 }

@@ -1,9 +1,10 @@
+import { getCompanyNavigationColor } from './navigation-colors';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useEffect, useState } from 'react';
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import {
   Box,
-  Button,
   ButtonBase,
   InputAdornment,
   Popover,
@@ -25,19 +26,22 @@ export type GridNavigationItem = {
   id: string;
   label: string;
   href: string;
-  icon: SvgIconComponent;
+  icon?: SvgIconComponent;
   shallow?: boolean;
+  description?: string;
 };
 export function GridNavigationSelector({
   items,
   activeId,
   title,
   id,
+  presentation = 'popover',
 }: {
   items: GridNavigationItem[];
   activeId: string | null;
   title: string;
   id: string;
+  presentation?: 'popover' | 'node' | 'cards';
 }) {
   const router = useRouter();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -47,23 +51,171 @@ export function GridNavigationSelector({
     setSearch('');
   };
   useEffect(() => {
-    setAnchor(null);
-    setSearch('');
-  }, [router.asPath]);
+    const onRoute = () => {
+      setAnchor(null);
+      setSearch('');
+    };
+    router.events.on('routeChangeStart', onRoute);
+    return () => router.events.off('routeChangeStart', onRoute);
+  }, [router.events]);
   const active = items.find((item) => item.id === activeId);
   const visible = items.filter((item) =>
     normalize(item.label).includes(normalize(search.trim())),
   );
   const open = Boolean(anchor);
+  const cards = (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: 'repeat(2, minmax(0, 1fr))',
+          sm: 'repeat(3, minmax(0, 1fr))',
+        },
+        gap: 5,
+        '@media (max-width:359px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+        ...(presentation === 'cards' && {
+          gridTemplateColumns: {
+            xs: 'repeat(2, minmax(0, 1fr))',
+            md: `repeat(${items.length}, minmax(0, 1fr))`,
+          },
+          minWidth: { xs: 0, md: items.length > 2 ? 680 : 340 },
+          '@media (max-width:359px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+          gap: 3,
+        }),
+      }}
+    >
+      {visible.map((item) => {
+        const Icon = item.icon;
+        const selected = item.id === activeId;
+        return (
+          <ButtonBase
+            key={item.id}
+            component={NextLink}
+            href={item.href}
+            shallow={item.shallow}
+            onClick={close}
+            title={item.description}
+            data-nav-id={item.id}
+            data-nav-active={selected ? 'true' : 'false'}
+            aria-current={selected ? 'page' : undefined}
+            sx={{
+              display: 'flex',
+              position: 'relative',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: { xs: 'flex-start', sm: 'center' },
+              justifyContent: 'flex-start',
+              gap: 5,
+              textAlign: 'left',
+              minWidth: 0,
+              maxWidth: '100%',
+              minHeight: 88,
+              p: 8,
+              borderRadius: '20px',
+              border: '1px solid',
+              borderColor: (theme) =>
+                selected
+                  ? getCompanyNavigationColor(theme)
+                  : theme.palette.divider,
+              color: (theme) =>
+                selected
+                  ? getCompanyNavigationColor(theme)
+                  : theme.palette.text.primary,
+              bgcolor: (theme) =>
+                alpha(theme.palette.primary.main, selected ? 0.12 : 0.025),
+              transition: 'background-color 160ms, border-color 160ms',
+              ...(presentation !== 'cards' && {
+                '@media (max-width:359px)': {
+                  minHeight: 64,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  pr: selected ? 20 : 8,
+                },
+              }),
+              ...(presentation === 'cards' && {
+                minHeight: { xs: 44, md: 34 },
+                p: '6px 10px',
+                borderRadius: '999px',
+                gap: 3,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                whiteSpace: 'normal',
+              }),
+              '&:hover': {
+                bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1),
+                borderColor: getCompanyNavigationColor,
+              },
+              '&.Mui-focusVisible': {
+                outline: '2px solid',
+                outlineColor: getCompanyNavigationColor,
+                outlineOffset: 2,
+              },
+            }}
+          >
+            {Icon && (
+              <Icon
+                sx={{
+                  fontSize: presentation === 'cards' ? 17 : 24,
+                  flexShrink: 0,
+                }}
+              />
+            )}
+            <Typography
+              component="span"
+              sx={{
+                fontSize: presentation === 'cards' ? 12 : { xs: 13, sm: 14 },
+                minWidth: 0,
+                overflowWrap: 'anywhere',
+                whiteSpace: 'normal',
+                color: 'inherit',
+                fontWeight: selected ? 600 : 500,
+                lineHeight: 1.4,
+                flexGrow: 1,
+              }}
+            >
+              {item.label}
+            </Typography>
+            {selected && (
+              <CheckRounded
+                sx={{
+                  display: presentation === 'cards' ? 'none' : undefined,
+                  fontSize: 18,
+                  flexShrink: 0,
+                  position: { xs: 'absolute', sm: 'static' },
+                  top: 12,
+                  right: 12,
+                }}
+              />
+            )}
+          </ButtonBase>
+        );
+      })}
+    </Box>
+  );
+  if (presentation === 'cards')
+    return (
+      <Box
+        component="nav"
+        aria-label={title}
+        sx={{ minWidth: 0, overflowX: 'auto', pb: 2 }}
+      >
+        {cards}
+      </Box>
+    );
+
   return (
-    <Box component="nav" aria-label={title} sx={{ py: 4 }}>
-      <Button
+    <Box
+      component="nav"
+      aria-label={title}
+      sx={{ py: 4, minWidth: 0, maxWidth: '100%' }}
+    >
+      <SActionButton
         id={`${id}-switcher`}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? `${id}-panel` : undefined}
         onClick={(event) => setAnchor(event.currentTarget)}
-        startIcon={<AppsRounded />}
+        startIcon={presentation === 'node' ? undefined : <AppsRounded />}
         endIcon={
           <KeyboardArrowDownRounded
             sx={{
@@ -75,10 +227,10 @@ export function GridNavigationSelector({
         sx={{
           borderRadius: '999px',
           minHeight: 44,
-          px: 9,
+          px: { xs: 4, sm: 9 },
           gap: 3,
           textTransform: 'none',
-          fontSize: 16,
+          fontSize: { xs: 13, sm: 16 },
           fontWeight: 600,
           color: 'text.primary',
           border: '1px solid',
@@ -86,17 +238,17 @@ export function GridNavigationSelector({
           bgcolor: 'background.paper',
           '&:hover': {
             bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
-            borderColor: 'primary.main',
+            borderColor: getCompanyNavigationColor,
           },
           '&.Mui-focusVisible': {
             outline: '2px solid',
-            outlineColor: 'primary.main',
+            outlineColor: getCompanyNavigationColor,
             outlineOffset: 3,
           },
         }}
       >
         {active?.label ?? title}
-      </Button>
+      </SActionButton>
       <Popover
         open={open}
         anchorEl={anchor}
@@ -163,87 +315,7 @@ export function GridNavigationSelector({
             }}
           />
         </Box>
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: {
-              xs: 'repeat(2, minmax(0, 1fr))',
-              sm: 'repeat(3, minmax(0, 1fr))',
-            },
-            gap: 5,
-          }}
-        >
-          {visible.map((item) => {
-            const Icon = item.icon;
-            const selected = item.id === activeId;
-            return (
-              <ButtonBase
-                key={item.id}
-                component={NextLink}
-                href={item.href}
-                shallow={item.shallow}
-                onClick={close}
-                data-nav-id={item.id}
-                data-nav-active={selected ? 'true' : 'false'}
-                aria-current={selected ? 'page' : undefined}
-                sx={{
-                  display: 'flex',
-                  position: 'relative',
-                  flexDirection: { xs: 'column', sm: 'row' },
-                  alignItems: { xs: 'flex-start', sm: 'center' },
-                  justifyContent: 'flex-start',
-                  gap: 5,
-                  textAlign: 'left',
-                  minHeight: 88,
-                  p: 8,
-                  borderRadius: '20px',
-                  border: '1px solid',
-                  borderColor: selected ? 'primary.main' : 'divider',
-                  color: selected ? 'primary.main' : 'text.primary',
-                  bgcolor: (theme) =>
-                    alpha(theme.palette.primary.main, selected ? 0.12 : 0.025),
-                  transition: 'background-color 160ms, border-color 160ms',
-                  '&:hover': {
-                    bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1),
-                    borderColor: 'primary.main',
-                  },
-                  '&.Mui-focusVisible': {
-                    outline: '2px solid',
-                    outlineColor: 'primary.main',
-                    outlineOffset: 2,
-                  },
-                }}
-              >
-                <Icon sx={{ fontSize: 24, flexShrink: 0 }} />
-                <Typography
-                  component="span"
-                  sx={{
-                    fontSize: { xs: 13, sm: 14 },
-                    minWidth: 0,
-                    overflowWrap: 'anywhere',
-                    color: 'inherit',
-                    fontWeight: selected ? 600 : 500,
-                    lineHeight: 1.4,
-                    flexGrow: 1,
-                  }}
-                >
-                  {item.label}
-                </Typography>
-                {selected && (
-                  <CheckRounded
-                    sx={{
-                      fontSize: 18,
-                      flexShrink: 0,
-                      position: { xs: 'absolute', sm: 'static' },
-                      top: 12,
-                      right: 12,
-                    }}
-                  />
-                )}
-              </ButtonBase>
-            );
-          })}
-        </Box>
+        {cards}
         {!visible.length && (
           <Typography role="status" sx={{ py: 12, color: 'text.secondary' }}>
             Nenhuma opção encontrada.
@@ -261,13 +333,13 @@ export function GridNavigationSelector({
           <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
             Selecione uma opção para continuar
           </Typography>
-          <Button
+          <SActionButton
             onClick={close}
             size="small"
             sx={{ borderRadius: '999px', textTransform: 'none', px: 6 }}
           >
             Fechar
-          </Button>
+          </SActionButton>
         </Box>
       </Popover>
     </Box>

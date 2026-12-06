@@ -23,7 +23,7 @@ export const useModalRiskTool = (modalName = modalNameInit) => {
   const { registerModal, getModalData } = useRegisterModal();
   const { onCloseModal } = useModal();
   const initialDataRef = useRef(initialRiskToolState);
-  const { push, asPath } = useRouter();
+  const { push, asPath, query, pathname } = useRouter();
 
   const [data, setData] = useState({
     ...initialRiskToolState,
@@ -47,7 +47,14 @@ export const useModalRiskTool = (modalName = modalNameInit) => {
 
   const onClose = (data?: any) => {
     onCloseModal(modalName, data);
-    push({ pathname: asPath.split('?')[0] }, undefined, { shallow: true });
+    if (query.riskLink) {
+      const { riskLink: _riskLink, ...remaining } = query;
+      void push({ pathname, query: remaining }, undefined, { shallow: true });
+    } else {
+      void push({ pathname: asPath.split('?')[0] }, undefined, {
+        shallow: true,
+      });
+    }
   };
 
   const onCloseUnsaved = () => {

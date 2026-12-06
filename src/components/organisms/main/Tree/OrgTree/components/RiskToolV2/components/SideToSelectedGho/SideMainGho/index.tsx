@@ -1,6 +1,8 @@
 import React, { FC } from 'react';
 
-import DisabledByDefaultOutlinedIcon from '@mui/icons-material/DisabledByDefaultOutlined';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import { Checkbox } from '@mui/material';
 import SText from 'components/atoms/SText';
 import STooltip from 'components/atoms/STooltip';
@@ -73,27 +75,32 @@ export const SideMainGho: FC<{ children?: any } & SideItemsProps> = ({
         disabled={isEndSelect ? 1 : 0}
         onClick={handleClickBox}
       >
-        {topText && (
-          <SText
-            sx={{
-              backgroundColor: 'action.selected',
-              color: 'text.primary',
-              display: 'inline-flex',
-              width: 'fit-content',
-              px: 4,
-              borderRadius: '999px',
-              pl: 4,
-            }}
-            fontSize={12}
-          >
-            {topText}
-          </SText>
-        )}
+        {topText &&
+          viewDataType !== ViewsDataEnum.CHARACTERIZATION &&
+          viewDataType !== ViewsDataEnum.HIERARCHY && (
+            <SText
+              sx={{
+                backgroundColor: 'action.selected',
+                color: 'text.primary',
+                display: 'inline-flex',
+                width: 'fit-content',
+                px: 4,
+                borderRadius: '999px',
+                pl: 4,
+              }}
+              fontSize={12}
+            >
+              {topText}
+            </SText>
+          )}
 
         <STBoxItem overflow="hidden" disabled={isEndSelect ? 1 : 0}>
           {!isEndSelect && (
             <Checkbox
               id={data.id}
+              icon={<RadioButtonUncheckedIcon />}
+              checkedIcon={<CheckCircleOutlineIcon />}
+              inputProps={{ 'aria-label': `Selecionar ${name}` }}
               checked={isSelected}
               onClick={handleSelect}
               size="small"
@@ -119,7 +126,9 @@ export const SideMainGho: FC<{ children?: any } & SideItemsProps> = ({
                 onClick={handleEndSelect}
                 color="default"
                 size="small"
-                checkedIcon={<DisabledByDefaultOutlinedIcon />}
+                icon={<RadioButtonUncheckedIcon />}
+                checkedIcon={<RemoveCircleOutlineIcon />}
+                inputProps={{ 'aria-label': `Desabilitar inclusão de ${name}` }}
                 sx={{
                   svg: {
                     color: isEndSelect ? 'grey.400' : 'grey.400',

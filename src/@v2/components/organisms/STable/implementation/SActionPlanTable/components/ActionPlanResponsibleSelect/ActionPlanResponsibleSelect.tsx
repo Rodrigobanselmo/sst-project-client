@@ -10,7 +10,7 @@ export const ActionPlanResponsibleSelect = ({
   row,
   disabled,
 }: {
-  row: ActionPlanBrowseResultModel;
+  row: Pick<ActionPlanBrowseResultModel, 'uuid' | 'responsible'>;
   companyId: string;
   disabled?: boolean;
 }) => {

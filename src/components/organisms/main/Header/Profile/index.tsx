@@ -37,7 +37,11 @@ export function Profile({
       onClick={toggle}
     >
       {showProfileData && (
-        <Box mr={8} textAlign="right">
+        <Box
+          mr={8}
+          textAlign="right"
+          sx={compact ? { display: { xs: 'none', lg: 'block' } } : undefined}
+        >
           <Text color={'text.main'} sx={{ fontSize: '0.99rem' }}>
             {name}
           </Text>
@@ -59,7 +63,7 @@ export function Profile({
             alignItems: 'center',
             justifyContent: 'center',
             height: compact ? 40 : [44, 56, 72],
-            width: compact ? 104 : [112, 152, 200],
+            width: compact ? { xs: 64, sm: 104 } : [112, 152, 200],
             maxHeight: '100%',
             backgroundColor: 'transparent',
           }}

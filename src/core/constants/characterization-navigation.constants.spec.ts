@@ -20,12 +20,13 @@ import {
 assert.equal(ASSISTENTE_GSE_NAV_LABEL, 'Assistente de GSE');
 
 const items = getCharacterizationSubareaNavItems();
-const assistente = items.find(
-  (item) => item.kind === 'external' && item.id === 'assistente-gse',
+assert.equal(
+  items.some(
+    (item) => item.kind === 'external' && item.id === 'assistente-gse',
+  ),
+  false,
 );
-assert.ok(assistente);
-assert.equal(assistente?.label, 'Assistente de GSE');
-assert.ok(getAssistenteGseNavStep() >= 0);
+assert.equal(items[getAssistenteGseNavStep()].label, 'GSE');
 
 assert.deepEqual(
   items.map((item) => item.label),
@@ -36,7 +37,6 @@ assert.deepEqual(
     'Exames',
     'Protocolos',
     CHEMICAL_PRODUCTS_NAV_LABEL,
-    ASSISTENTE_GSE_NAV_LABEL,
     CHARACTERIZATION_AI_PROFILES_NAV_LABEL,
   ],
 );
@@ -98,18 +98,44 @@ const tabIdentityContract = [
   },
 ] as const;
 
-const nestedRiskTabs = [CharacterizationSubTabEnum.ENTITY_RISKS, CharacterizationSubTabEnum.RISK_IMPORT, CharacterizationSubTabEnum.PRIORITIZATION, CharacterizationSubTabEnum.RISK_INVENTORY];
+const nestedRiskTabs = [
+  CharacterizationSubTabEnum.ENTITY_RISKS,
+  CharacterizationSubTabEnum.RISK_IMPORT,
+  CharacterizationSubTabEnum.PRIORITIZATION,
+  CharacterizationSubTabEnum.RISK_INVENTORY,
+];
 for (const expected of tabIdentityContract) {
-  assert.equal(parseCharacterizationActiveTab(expected.active), expected.tab, `${expected.label} mantém bookmark`);
+  assert.equal(
+    parseCharacterizationActiveTab(expected.active),
+    expected.tab,
+    `${expected.label} mantém bookmark`,
+  );
   assert.equal(CHARACTERIZATION_SUB_TAB_PANEL[expected.tab], expected.panel);
-  const parent = nestedRiskTabs.includes(expected.tab) ? CharacterizationSubTabEnum.RISKS : expected.tab;
-  assert.equal(getCharacterizationTabFromWizardStep(getCharacterizationWizardStep(expected.tab)), parent, `${expected.label} abre no grupo correto`);
+  const parent = nestedRiskTabs.includes(expected.tab)
+    ? CharacterizationSubTabEnum.RISKS
+    : expected.tab;
+  assert.equal(
+    getCharacterizationTabFromWizardStep(
+      getCharacterizationWizardStep(expected.tab),
+    ),
+    parent,
+    `${expected.label} abre no grupo correto`,
+  );
 }
 for (const tab of nestedRiskTabs) {
-  assert.equal(items.some((entry) => entry.kind === 'tab' && entry.tab === tab), false);
+  assert.equal(
+    items.some((entry) => entry.kind === 'tab' && entry.tab === tab),
+    false,
+  );
 }
-assert.equal(getCharacterizationTabFromWizardStep(2), CharacterizationSubTabEnum.ENVIRONMENTS);
-assert.equal(getCharacterizationTabFromWizardStep(3), CharacterizationSubTabEnum.EXAMS);
+assert.equal(
+  getCharacterizationTabFromWizardStep(2),
+  CharacterizationSubTabEnum.ENVIRONMENTS,
+);
+assert.equal(
+  getCharacterizationTabFromWizardStep(3),
+  CharacterizationSubTabEnum.EXAMS,
+);
 
 assert.equal(CharacterizationSubTabEnum.RISKS, 0);
 assert.equal(CharacterizationSubTabEnum.ENVIRONMENTS, 1);

@@ -1,4 +1,3 @@
-import { SPageHeader } from '@v2/components/molecules/SPageHeader/SPageHeader';
 import { useRouter } from 'next/router';
 import { ActionPlanContent } from './components/ActionPlanContent/ActionPlanContent';
 import { SContainer } from '@v2/components/atoms/SContainer/SContainer';
@@ -7,6 +6,8 @@ import { Box } from '@mui/material';
 import { CompanyWorkspaceContextualNav } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNav';
 import { GridNavigationSelector } from 'components/organisms/main/CompanyFlow/GridNavigationSelector';
 import ViewListOutlined from '@mui/icons-material/ViewListOutlined';
+import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
+import { getCompanyNavigationColor } from 'components/organisms/main/CompanyFlow/navigation-colors';
 import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined';
 import { getActionPlanTabIndex } from './components/ActionPlanContent/action-plan-tab-index';
 
@@ -15,15 +16,15 @@ export const ActionPlanPage = () => {
   const companyId = router.query.companyId as string;
 
   const activeTab = getActionPlanTabIndex(router.query.tabTableIndex);
-  const workspaceId =
-    typeof router.query.tabWorkspaceId === 'string'
-      ? router.query.tabWorkspaceId
-      : undefined;
   const sectionHref = (tab: number) => {
-    const query = new URLSearchParams({
-      tabTableIndex: String(tab),
-      ...(workspaceId ? { tabWorkspaceId: workspaceId } : {}),
+    const query = new URLSearchParams();
+    Object.entries(router.query).forEach(([key, value]) => {
+      if (key === 'companyId' || value == null) return;
+      (Array.isArray(value) ? value : [value]).forEach((part) =>
+        query.append(key, part),
+      );
     });
+    query.set('tabTableIndex', String(tab));
     return `/dashboard/empresas/${companyId}/plano-de-acao?${query.toString()}`;
   };
 
@@ -37,33 +38,122 @@ export const ActionPlanPage = () => {
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: 6,
-            mb: 1.5,
+            mb: 12,
           }}
         >
           <CompanyWorkspaceContextualNav companyId={companyId} />
-          <GridNavigationSelector
-            id="action-plan-section"
-            title="Seções do Plano de Ação"
-            activeId={String(activeTab)}
-            items={[
-              {
-                id: '1',
-                label: 'Visão geral',
-                href: sectionHref(1),
-                icon: ViewListOutlined,
-                shallow: true,
+          <Box
+            sx={{
+              flex: { xs: '1 1 100%', md: '1 1 0' },
+              minWidth: 0,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              '&::before': {
+                content: '""',
+                width: 26,
+                height: '1px',
+                bgcolor: 'primary.main',
+                flexShrink: 0,
               },
-              {
-                id: '2',
-                label: 'Revisão e aprovação',
-                href: sectionHref(2),
-                icon: FactCheckOutlined,
-                shallow: true,
-              },
-            ]}
-          />
+            }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+                Páginas de Plano de Ação
+              </Box>
+              <GridNavigationSelector
+                presentation="cards"
+                id="action-plan-section"
+                title="Páginas de Plano de Ação"
+                activeId={String(activeTab)}
+                items={[
+                  {
+                    id: '1',
+                    label: 'Visão geral',
+                    href: sectionHref(1),
+                    icon: ViewListOutlined,
+                    shallow: true,
+                  },
+                  {
+                    id: '2',
+                    label: 'Revisão e aprovação',
+                    href: sectionHref(2),
+                    icon: FactCheckOutlined,
+                    shallow: true,
+                  },
+                ]}
+              />
+              {activeTab === 1 && (
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    ml: '12px',
+                    minWidth: 0,
+                  }}
+                >
+                  <Box
+                    aria-hidden
+                    sx={{
+                      width: 20,
+                      height: 28,
+                      borderLeft: '1px solid',
+                      borderBottom: '1px solid',
+                      borderColor: getCompanyNavigationColor,
+                      alignSelf: 'flex-start',
+                      flexShrink: 0,
+                    }}
+                  />
+                  <Box
+                    sx={{
+                      flex: 1,
+                      minWidth: 0,
+                      mt: 6,
+                      pl: 6,
+                      borderLeft: '1px solid',
+                      borderColor: getCompanyNavigationColor,
+                    }}
+                  >
+                    <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+                      Páginas de Visão geral
+                    </Box>
+                    <GridNavigationSelector
+                      presentation="cards"
+                      id="action-plan-overview"
+                      title="Páginas de Visão geral"
+                      activeId={
+                        router.query.view === 'grouped' ? 'grouped' : 'links'
+                      }
+                      items={[
+                        {
+                          id: 'links',
+                          label: 'Vínculos',
+                          icon: AccountTreeOutlined,
+                        },
+                        {
+                          id: 'grouped',
+                          label: 'Ações',
+                          icon: ViewListOutlined,
+                        },
+                      ].map((item) => {
+                        const url = new URL(sectionHref(1), 'http://localhost');
+                        url.searchParams.set('view', item.id);
+                        url.searchParams.set('page', '1');
+                        url.searchParams.delete('operationalGrouping');
+                        return {
+                          ...item,
+                          href: url.pathname + url.search,
+                          shallow: true,
+                        };
+                      })}
+                    />
+                  </Box>
+                </Box>
+              )}
+            </Box>
+          </Box>
         </Box>
-        <SPageHeader mb={8} title="Plano de Ação" />
         <ActionPlanContent companyId={companyId} />
       </SContainer>
     </>

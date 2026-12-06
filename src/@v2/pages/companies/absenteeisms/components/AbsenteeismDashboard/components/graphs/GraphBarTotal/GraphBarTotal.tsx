@@ -1,3 +1,7 @@
+import {
+  useAbsenteeismChartTheme,
+  absenteeismMarkTextColor,
+} from '../../../useAbsenteeismChartTheme';
 import { Box, Typography, Paper, CircularProgress } from '@mui/material';
 import { ResponsiveBar } from '@nivo/bar';
 import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
@@ -16,6 +20,7 @@ interface Props extends FilterTypesProps {
 }
 
 export const GraphBarTotal = ({ companyId, ...props }: Props) => {
+  const chartTheme = useAbsenteeismChartTheme();
   const { data, isLoading } = useFetchReadAbsenteeismTimelineTotal({
     companyId,
     ...props,
@@ -23,7 +28,16 @@ export const GraphBarTotal = ({ companyId, ...props }: Props) => {
 
   return (
     <Box width={'100%'}>
-      <SPaper shadow={false} sx={{ borderRadius: '24px', p: 10 }}>
+      <SPaper
+        shadow={false}
+        sx={{
+          borderRadius: '24px',
+          minWidth: 0,
+          backgroundColor: 'transparent',
+          borderColor: 'divider',
+          p: 10,
+        }}
+      >
         <GraphTitle title="Total de Atestados / Dias Ausentes por Mês" />
         <Box height={408}>
           {data?.results && !isLoading && (
@@ -66,13 +80,11 @@ export const GraphBarTotal = ({ companyId, ...props }: Props) => {
               }}
               labelSkipWidth={16}
               labelSkipHeight={16}
-              labelTextColor={{
-                from: 'color',
-                modifiers: [['darker', 1.8]],
-              }}
+              labelTextColor={absenteeismMarkTextColor}
               legends={[
                 {
                   dataFrom: 'keys',
+                  itemTextColor: chartTheme.text.fill,
                   data: [
                     {
                       id: 'documents',
@@ -126,10 +138,11 @@ export const GraphBarTotal = ({ companyId, ...props }: Props) => {
                   <div
                     style={{
                       padding: '8px 12px',
-                      background: 'white',
+                      background: chartTheme.tooltip.container.background,
+                      color: chartTheme.text.fill,
                       width: '250px',
-                      border: '1px solid #ccc',
-                      borderRadius: '3px',
+                      border: chartTheme.tooltip.container.border,
+                      borderRadius: '12px',
                       boxShadow: '0 2px 5px rgba(0,0,0,0.1)',
                     }}
                   >
@@ -142,25 +155,19 @@ export const GraphBarTotal = ({ companyId, ...props }: Props) => {
                       {seriesName}: {value}
                     </strong>
                     {otherSeriesValue !== undefined && (
-                      <div style={{ fontSize: '0.9em', color: '#555' }}>
+                      <div
+                        style={{
+                          fontSize: '0.9em',
+                          color: chartTheme.text.fill,
+                        }}
+                      >
                         {otherSeriesName}: {otherSeriesValue}
                       </div>
                     )}
                   </div>
                 );
               }}
-              theme={{
-                axis: {
-                  ticks: { text: { fontSize: 11 } },
-                  legend: { text: { fontSize: 13, fill: '#333' } },
-                },
-                legends: {
-                  text: { fontSize: 11, fill: '#333' },
-                },
-                tooltip: {
-                  container: {},
-                },
-              }}
+              theme={chartTheme}
               animate={true}
               motionConfig="wobbly"
             />

@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { useFetchBrowseFormPreliminaryLibraryQuestions } from '@v2/services/forms/form-preliminary-library/browse-form-preliminary-library-questions/hooks/useFetchBrowseFormPreliminaryLibraryQuestions';
 import { useCreateFormPreliminaryLibraryBlock } from '@v2/services/forms/form-preliminary-library/create-form-preliminary-library-block/hooks/useCreateFormPreliminaryLibraryBlock';
@@ -8,9 +10,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import {
   Alert,
   Autocomplete,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   IconButton,
@@ -99,9 +99,7 @@ export const CreatePreliminaryLibraryBlockDialog = ({
     if (!q) return;
     setPickerSearch('');
     setPickedNames((m) => ({ ...m, [q.id]: q.name }));
-    setOrderedQuestionIds((ids) =>
-      ids.includes(q.id) ? ids : [...ids, q.id],
-    );
+    setOrderedQuestionIds((ids) => (ids.includes(q.id) ? ids : [...ids, q.id]));
   };
 
   const handleSubmit = async () => {
@@ -227,18 +225,22 @@ export const CreatePreliminaryLibraryBlockDialog = ({
           )}
         </Stack>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={createMutation.isPending}>
+      <SModalButtons sx={{ p: '16px' }} mt={0}>
+        <SActionButton
+          appearance="brand-light"
+          onClick={onClose}
+          disabled={createMutation.isPending}
+        >
           Cancelar
-        </Button>
-        <Button
-          variant="contained"
+        </SActionButton>
+        <SActionButton
+          appearance="brand-heavy"
           onClick={() => void handleSubmit()}
           disabled={createMutation.isPending}
         >
           Criar
-        </Button>
-      </DialogActions>
+        </SActionButton>
+      </SModalButtons>
     </Dialog>
   );
 };

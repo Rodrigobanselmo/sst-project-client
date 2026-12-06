@@ -1,3 +1,7 @@
+import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircle from '@mui/icons-material/CheckCircle';
+import RemoveCircle from '@mui/icons-material/RemoveCircle';
+import { useTableSelect } from '../../hooks/useTableSelect';
 import { FC, MouseEvent } from 'react';
 
 import EditIcon from 'assets/icons/SEditIcon';
@@ -109,6 +113,13 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
   part = 'full',
   officeCoverageById,
 }) => {
+  useTableSelect((state) => state.versions[table]);
+  const selectedIds = useTableSelect((state) => state.getIds)(table)();
+  const selectionAppearance = {
+    icon: <RadioButtonUnchecked />,
+    checkedIcon: <CheckCircle />,
+    indeterminateIcon: <RemoveCircle />,
+  };
   const isDark = useTheme().palette.mode === 'dark';
   const orderByMap = mapOrderByTable(filters.orderBy);
 
@@ -116,8 +127,31 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
     {
       column: '20px',
       hidden: getHiddenColumn(hiddenColumns, columnsEnum.CHECK_BOX),
-      header: <SSelectHRow table={table} ids={data.map((row) => row.id)} />,
-      row: (row) => <SSelectRow table={table} id={row.id} />,
+      header: (
+        <SSelectHRow
+          table={table}
+          ids={data.map((row) => row.id)}
+          {...selectionAppearance}
+          checked={
+            data.length > 0 && data.every((row) => selectedIds.includes(row.id))
+          }
+          indeterminate={
+            data.some((row) => selectedIds.includes(row.id)) &&
+            !data.every((row) => selectedIds.includes(row.id))
+          }
+          inputProps={{
+            'aria-label': 'Selecionar todos os elementos desta página',
+          }}
+        />
+      ),
+      row: (row) => (
+        <SSelectRow
+          table={table}
+          id={row.id}
+          {...selectionAppearance}
+          inputProps={{ 'aria-label': `Selecionar elemento ${row.name}` }}
+        />
+      ),
     },
     {
       column: 'minmax(200px, 1fr)',
@@ -311,10 +345,12 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
         />
       ),
       row: (row) => (
-        <SInputNumberButtonRow
-          label={row.order}
-          onSelect={(order) => onEditPosition(order, row)}
-        />
+        <Box sx={{ '& [data-row-control]': { borderRadius: '999px' } }}>
+          <SInputNumberButtonRow
+            label={row.order}
+            onSelect={(order) => onEditPosition(order, row)}
+          />
+        </Box>
       ),
     },
     {
@@ -508,14 +544,16 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
         />
       ),
       row: (row) => (
-        <SStatusButtonRow
-          label={row.stage?.name || '-'}
-          color={row.stage?.color}
-          popperStatusProps={{
-            ...statusButtonProps,
-            onSelect: (id) => onEditStage(id, row),
-          }}
-        />
+        <Box sx={{ '& [data-row-control]': { borderRadius: '999px' } }}>
+          <SStatusButtonRow
+            label={row.stage?.name || '-'}
+            color={row.stage?.color}
+            popperStatusProps={{
+              ...statusButtonProps,
+              onSelect: (id) => onEditStage(id, row),
+            }}
+          />
+        </Box>
       ),
     },
     {
@@ -544,7 +582,23 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
       <STable
         table={tableRows}
         data={[]}
-        renderHeader={(headers) => <STableHeader sx={{ mt: 8, mb: 0, pb: 2, borderBottom: part === 'header' ? 0 : '2px solid', borderColor: 'text.primary', '&& > div, && .MuiTypography-root, && .table-row-text': { color: 'text.primary', fontWeight: 700 } }}>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader
+            sx={{
+              mt: 8,
+              mb: 0,
+              pb: 2,
+              borderBottom: part === 'header' ? 0 : '2px solid',
+              borderColor: 'text.primary',
+              '&& > div, && .MuiTypography-root, && .table-row-text': {
+                color: 'text.primary',
+                fontWeight: 700,
+              },
+            }}
+          >
+            {headers}
+          </STableHeader>
+        )}
         renderBody={() => null}
       />
     );
@@ -598,7 +652,9 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
                     transition: 'border-color 150ms ease',
                     '&:hover': {
                       backgroundColor: 'transparent',
-                      '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                      '& .table-row-checkbox': {
+                        backgroundColor: 'transparent',
+                      },
                       borderColor: row.isInactive
                         ? 'error.dark'
                         : 'primary.border',
@@ -611,15 +667,30 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
             />
           )}
         />
-        <STablePagination
-          isLoading={isLoading}
-          total={pagination?.total}
-          limit={pagination?.limit}
-          page={pagination?.page}
-          setPage={setPage}
-          pageSizeOptions={pageSizeOptions}
-          onPageSizeChange={onPageSizeChange}
-        />
+        <Box
+          sx={{
+            '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root':
+              {
+                borderRadius: '50%',
+                width: 32,
+                minWidth: '32px',
+                maxWidth: '32px',
+                height: 32,
+                minHeight: '32px',
+                p: 0,
+              },
+          }}
+        >
+          <STablePagination
+            isLoading={isLoading}
+            total={pagination?.total}
+            limit={pagination?.limit}
+            page={pagination?.page}
+            setPage={setPage}
+            pageSizeOptions={pageSizeOptions}
+            onPageSizeChange={onPageSizeChange}
+          />
+        </Box>
       </>
     );
   }
@@ -630,7 +701,23 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
         isLoadingMore={isLoading}
         table={tableRows}
         data={data}
-        renderHeader={(headers) => <STableHeader sx={{ mt: 8, mb: 0, pb: 2, borderBottom: '2px solid', borderColor: 'text.primary', '&& > div, && .MuiTypography-root, && .table-row-text': { color: 'text.primary', fontWeight: 700 } }}>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader
+            sx={{
+              mt: 8,
+              mb: 0,
+              pb: 2,
+              borderBottom: '2px solid',
+              borderColor: 'text.primary',
+              '&& > div, && .MuiTypography-root, && .table-row-text': {
+                color: 'text.primary',
+                fontWeight: 700,
+              },
+            }}
+          >
+            {headers}
+          </STableHeader>
+        )}
         renderBody={({ data: rowsData, rows }) => (
           <STableBody
             rows={rowsData}
@@ -672,7 +759,9 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
                     transition: 'border-color 150ms ease',
                     '&:hover': {
                       backgroundColor: 'transparent',
-                      '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                      '& .table-row-checkbox': {
+                        backgroundColor: 'transparent',
+                      },
                       borderColor: row.isInactive
                         ? 'error.dark'
                         : 'primary.border',
@@ -686,15 +775,30 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
           />
         )}
       />
-      <STablePagination
-        isLoading={isLoading}
-        total={pagination?.total}
-        limit={pagination?.limit}
-        page={pagination?.page}
-        setPage={setPage}
-        pageSizeOptions={pageSizeOptions}
-        onPageSizeChange={onPageSizeChange}
-      />
+      <Box
+        sx={{
+          '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root':
+            {
+              borderRadius: '50%',
+              width: 32,
+              minWidth: '32px',
+              maxWidth: '32px',
+              height: 32,
+              minHeight: '32px',
+              p: 0,
+            },
+        }}
+      >
+        <STablePagination
+          isLoading={isLoading}
+          total={pagination?.total}
+          limit={pagination?.limit}
+          page={pagination?.page}
+          setPage={setPage}
+          pageSizeOptions={pageSizeOptions}
+          onPageSizeChange={onPageSizeChange}
+        />
+      </Box>
     </>
   );
 };

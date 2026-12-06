@@ -1,6 +1,7 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useState } from 'react';
 
-import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
+import { Alert, Box, CircularProgress, Typography } from '@mui/material';
 
 import { useFetchBrowseSectorRiskPresence } from '@v2/services/security/sector-risk-presence/useFetchBrowseSectorRiskPresence';
 import { SectorRiskPresenceOrigin } from '@v2/services/security/sector-risk-presence/sector-risk-presence.types';
@@ -48,10 +49,11 @@ export function SectorRiskPresenceView({
       riskGroupId,
     });
   };
-  const { data, isError, isLoading, refetch } = useFetchBrowseSectorRiskPresence(
-    { companyId: companyId || '', workspaceId: workspaceId || '' },
-    { enabled: canLoad && Boolean(companyId) },
-  );
+  const { data, isError, isLoading, refetch } =
+    useFetchBrowseSectorRiskPresence(
+      { companyId: companyId || '', workspaceId: workspaceId || '' },
+      { enabled: canLoad && Boolean(companyId) },
+    );
 
   if (!queryEnabled) {
     return (
@@ -71,22 +73,43 @@ export function SectorRiskPresenceView({
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, flexWrap: 'wrap' }}>
-        <Button
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          mb: '16px',
+          flexWrap: 'wrap',
+        }}
+      >
+        <Typography
+          variant="body2"
+          sx={{ color: 'text.primary', fontWeight: 600, mr: 3 }}
+        >
+          Organizar por:
+        </Typography>
+        <SActionButton
           size="small"
-          variant={orientation === 'RISKS_IN_ROWS' ? 'contained' : 'outlined'}
+          appearance={orientation === 'RISKS_IN_ROWS' ? 'brand-light' : 'glass'}
+          aria-pressed={orientation === 'RISKS_IN_ROWS'}
           onClick={() => setOrientation('RISKS_IN_ROWS')}
         >
           Riscos nas linhas
-        </Button>
-        <Button
+        </SActionButton>
+        <SActionButton
           size="small"
-          variant={orientation === 'SECTORS_IN_ROWS' ? 'contained' : 'outlined'}
+          appearance={
+            orientation === 'SECTORS_IN_ROWS' ? 'brand-light' : 'glass'
+          }
+          aria-pressed={orientation === 'SECTORS_IN_ROWS'}
           onClick={() => setOrientation('SECTORS_IN_ROWS')}
         >
           Setores nas linhas
-        </Button>
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        </SActionButton>
+        <Typography
+          variant="caption"
+          sx={{ color: 'text.secondary', flexBasis: '100%', mt: '8px' }}
+        >
           {SECTOR_RISK_PRESENCE_LEGEND}
         </Typography>
       </Box>
@@ -99,22 +122,28 @@ export function SectorRiskPresenceView({
         <Alert
           severity="error"
           action={
-            <Button color="inherit" size="small" onClick={() => refetch()}>
+            <SActionButton size="small" onClick={() => refetch()}>
               Tentar de novo
-            </Button>
+            </SActionButton>
           }
         >
           Não foi possível carregar o Mapa de Presença.
         </Alert>
       ) : null}
       {data && !data.risks.length && !data.sectors.length ? (
-        <Alert severity="info">Nenhum fator de risco ou setor neste estabelecimento.</Alert>
+        <Alert severity="info">
+          Nenhum fator de risco ou setor neste estabelecimento.
+        </Alert>
       ) : null}
       {data && !data.risks.length && data.sectors.length > 0 ? (
-        <Alert severity="info">Nenhum fator de risco no mapa deste estabelecimento.</Alert>
+        <Alert severity="info">
+          Nenhum fator de risco no mapa deste estabelecimento.
+        </Alert>
       ) : null}
       {data && data.risks.length > 0 && !data.sectors.length ? (
-        <Alert severity="info">Nenhum setor alcançado por cargo neste estabelecimento.</Alert>
+        <Alert severity="info">
+          Nenhum setor alcançado por cargo neste estabelecimento.
+        </Alert>
       ) : null}
       {data && data.risks.length > 0 && data.sectors.length > 0 ? (
         <SectorRiskPresenceGrid

@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { FormIdentifierTypeEnum } from '@v2/models/form/enums/form-identifier-type.enum';
 import { FormIdentifierTypeTranslate } from '@v2/models/form/translations/form-identifier-type.translation';
 import { FormPreliminaryLibraryBlockDetailApi } from '@v2/services/forms/form-preliminary-library/types/form-preliminary-library-api.types';
@@ -7,10 +9,8 @@ import {
 } from './preliminary-library-labels';
 import {
   Box,
-  Button,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -72,7 +72,9 @@ export const PreliminaryLibraryBlockDetailDialog = ({
             <Divider />
             <Typography variant="subtitle1">Perguntas do bloco</Typography>
             {sortedItems.length === 0 && (
-              <Typography color="text.secondary">Nenhuma pergunta no bloco.</Typography>
+              <Typography color="text.secondary">
+                Nenhuma pergunta no bloco.
+              </Typography>
             )}
             {sortedItems.map((item, idx) => {
               const q = item.library_question;
@@ -87,11 +89,20 @@ export const PreliminaryLibraryBlockDetailDialog = ({
                     p: 2,
                   }}
                 >
-                  <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                  <Typography
+                    variant="subtitle2"
+                    color="text.secondary"
+                    gutterBottom
+                  >
                     Pergunta {idx + 1} (ordem no bloco: {item.order})
                   </Typography>
                   <Stack gap={1}>
-                    <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      gap={1}
+                      flexWrap="wrap"
+                    >
                       <Chip
                         size="small"
                         label={q.system ? 'Sistema' : 'Empresa'}
@@ -102,14 +113,19 @@ export const PreliminaryLibraryBlockDetailDialog = ({
                     </Stack>
                     <Typography variant="body2" color="text.secondary">
                       {translatePreliminaryLibraryCategory(q.category)} ·{' '}
-                      {translatePreliminaryLibraryQuestionType(q.question_type)} ·{' '}
+                      {translatePreliminaryLibraryQuestionType(q.question_type)}{' '}
+                      ·{' '}
                       {FormIdentifierTypeTranslate[
                         q.identifier_type as FormIdentifierTypeEnum
                       ] ?? q.identifier_type}
                     </Typography>
-                    <Typography sx={{ whiteSpace: 'pre-wrap' }}>{q.question_text}</Typography>
+                    <Typography sx={{ whiteSpace: 'pre-wrap' }}>
+                      {q.question_text}
+                    </Typography>
                     {q.accept_other ? (
-                      <Typography variant="caption">Aceita &quot;Outro&quot;: Sim</Typography>
+                      <Typography variant="caption">
+                        Aceita &quot;Outro&quot;: Sim
+                      </Typography>
                     ) : null}
                     {q.options?.length > 0 && (
                       <Table size="small">
@@ -127,7 +143,9 @@ export const PreliminaryLibraryBlockDetailDialog = ({
                               <TableRow key={opt.id}>
                                 <TableCell>{opt.order}</TableCell>
                                 <TableCell>{opt.text}</TableCell>
-                                <TableCell align="right">{opt.value ?? '—'}</TableCell>
+                                <TableCell align="right">
+                                  {opt.value ?? '—'}
+                                </TableCell>
                               </TableRow>
                             ))}
                         </TableBody>
@@ -140,9 +158,11 @@ export const PreliminaryLibraryBlockDetailDialog = ({
           </Stack>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Fechar</Button>
-      </DialogActions>
+      <SModalButtons sx={{ p: '16px' }} mt={0}>
+        <SActionButton appearance="glass" onClick={onClose}>
+          Fechar
+        </SActionButton>
+      </SModalButtons>
     </Dialog>
   );
 };

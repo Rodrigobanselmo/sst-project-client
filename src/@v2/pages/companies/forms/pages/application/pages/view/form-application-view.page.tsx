@@ -1,7 +1,19 @@
+import { useQuery } from '@tanstack/react-query';
+import { api } from 'core/services/apiClient';
+import {
+  CoordinatorChecklistView,
+  ChecklistContext,
+} from './components/CoordinatorChecklistView';
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 
-import { Box, CircularProgress, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Typography,
+} from '@mui/material';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 
@@ -36,14 +48,64 @@ export const FormViewPage = () => {
   const companyId = router.query.companyId as string;
   const formApplicationId = router.query.id as string;
 
+  const context = useQuery({
+    queryKey: ['form-execution-context', companyId, formApplicationId],
+    enabled: !!companyId && !!formApplicationId,
+    retry: false,
+    queryFn: async () =>
+      (
+        await api.get<ChecklistContext>(
+          `/v2/companies/${companyId}/forms/execution-applications/${formApplicationId}`,
+        )
+      ).data,
+  });
+
   return (
     <>
-      <SHeaderTag title={'Formulários'} />
+      <SHeaderTag
+        title={
+          context.data?.internal
+            ? 'Verificação interna do coordenador'
+            : 'Formulários'
+        }
+      />
       <SContainer>
-        <FormApplicationViewClientOnly
-          companyId={companyId}
-          formApplicationId={formApplicationId}
-        />
+        {context.isError ? (
+          <Alert severity="error" sx={{ borderRadius: '24px', my: '24px' }}>
+            Não foi possível carregar esta aplicação. Confira seu acesso e tente
+            novamente.
+            <Button
+              onClick={() => void context.refetch()}
+              sx={{ borderRadius: '999px' }}
+            >
+              Tentar novamente
+            </Button>
+          </Alert>
+        ) : !context.data ? (
+          <Box
+            sx={{
+              py: '48px',
+              display: 'flex',
+              alignItems: 'center',
+              flexDirection: 'column',
+              gap: '16px',
+            }}
+          >
+            <CircularProgress size={28} />
+            <Typography>Carregando aplicação…</Typography>
+          </Box>
+        ) : context.data.internal ? (
+          <CoordinatorChecklistView
+            companyId={companyId}
+            applicationId={formApplicationId}
+            context={context.data}
+          />
+        ) : (
+          <FormApplicationViewClientOnly
+            companyId={companyId}
+            formApplicationId={formApplicationId}
+          />
+        )}
       </SContainer>
     </>
   );

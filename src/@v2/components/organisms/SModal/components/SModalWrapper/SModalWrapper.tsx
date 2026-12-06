@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { SModalHeader } from '@v2/components/organisms/SModal/components/SModalHeader/SModalHeader';
@@ -15,6 +16,7 @@ export const SModalWrapper = ({
   loading,
   semiFullScreen,
   rounded = false,
+  fullBleedHeader = false,
   closeButtonOptions,
   dangerButtonOptions,
   submitButtonOptions,
@@ -55,11 +57,16 @@ export const SModalWrapper = ({
             color: 'text.secondary',
             '&:hover': { backgroundColor: 'action.hover' },
           },
-          '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+          '&:focus-visible': {
+            outline: '2px solid',
+            outlineColor: 'primary.main',
+            outlineOffset: 2,
+          },
         }),
       }}
     >
       <SModalHeader
+        edgeToEdge={fullBleedHeader}
         title={title}
         loading={loading}
         onClose={() => closeModal(modalKey)}
@@ -77,14 +84,24 @@ export const SModalWrapper = ({
             buttonProps={{ sx: { mr: 'auto' } }}
           />
         )}
-        <SButton
-          onClick={handleClose}
-          minWidth={100}
-          color={loading ? 'paper' : 'primary'}
-          variant={'outlined'}
-          size="l"
-          text={closeButtonOptions?.text || 'Cancelar'}
-        />
+        {closeButtonOptions?.appearance ? (
+          <SActionButton
+            appearance={closeButtonOptions.appearance}
+            onClick={handleClose}
+            disabled={loading}
+          >
+            {closeButtonOptions.text || 'Cancelar'}
+          </SActionButton>
+        ) : (
+          <SButton
+            onClick={handleClose}
+            minWidth={100}
+            color={loading ? 'paper' : 'primary'}
+            variant={'outlined'}
+            size="l"
+            text={closeButtonOptions?.text || 'Cancelar'}
+          />
+        )}
         {onSubmit && (
           <SButton
             onClick={onSubmit}

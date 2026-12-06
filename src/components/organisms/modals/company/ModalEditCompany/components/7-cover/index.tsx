@@ -6,7 +6,7 @@ import { Box, styled } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 import { InputForm } from 'components/molecules/form/input';
-import { SModalButtons } from 'components/molecules/SModal';
+import { CompanyModalButtons as SModalButtons } from '../CompanyModalButtons';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
 import AnimatedStep from 'components/organisms/main/Wizard/components/AnimatedStep/AnimatedStep';
 import { FormProvider } from 'react-hook-form';
@@ -147,6 +147,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
             }}
           >
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="X"
               control={control}
@@ -156,6 +157,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Y"
               control={control}
@@ -165,6 +167,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Largura Máx"
               control={control}
@@ -174,6 +177,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 120 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Altura Máx"
               control={control}
@@ -199,6 +203,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
             }}
           >
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="X"
               control={control}
@@ -208,6 +213,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Y"
               control={control}
@@ -217,6 +223,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Largura Máx"
               control={control}
@@ -226,6 +233,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 120 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Altura Máx"
               control={control}
@@ -251,6 +259,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
             }}
           >
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="X"
               control={control}
@@ -260,6 +269,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Y"
               control={control}
@@ -269,6 +279,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Box X"
               control={control}
@@ -278,6 +289,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Box Y"
               control={control}
@@ -287,6 +299,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Tamanho"
               control={control}
@@ -296,6 +309,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Cor"
               control={control}
@@ -320,6 +334,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
             }}
           >
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="X"
               control={control}
@@ -329,6 +344,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Y"
               control={control}
@@ -338,6 +354,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Box X"
               control={control}
@@ -347,6 +364,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Box Y"
               control={control}
@@ -356,6 +374,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Tamanho"
               control={control}
@@ -365,6 +384,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Cor"
               control={control}
@@ -389,6 +409,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
             }}
           >
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="X"
               control={control}
@@ -398,6 +419,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Y"
               control={control}
@@ -407,6 +429,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Box X"
               control={control}
@@ -416,6 +439,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Box Y"
               control={control}
@@ -425,6 +449,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Tamanho"
               control={control}
@@ -434,6 +459,7 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ width: 100 }}
             />
             <InputForm
+              labelPosition="center"
               setValue={setValue}
               label="Cor"
               control={control}

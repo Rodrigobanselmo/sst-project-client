@@ -1,9 +1,9 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from 'react-query';
 import {
   Alert,
   Box,
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -182,25 +182,34 @@ export function ToxicologyRecordPanel({
         p: '16px',
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: 1,
+        borderRadius: '20px',
+        color: 'text.primary',
       }}
     >
       <Stack spacing={8} useFlexGap>
-        <Typography variant="h6">Exames toxicológicos</Typography>
-        <Typography variant="body2">
+        <Typography
+          variant="h6"
+          color="text.primary"
+          sx={{ fontSize: 16, fontWeight: 400 }}
+        >
+          Exames toxicológicos
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
           Registre o exame do empregado nesta origem. Salvar não transmite ao
           eSocial; o evento S-2221 é preparado no acompanhamento.
         </Typography>
         {records.isError && (
           <Alert severity="error">
             Não foi possível consultar os exames.{' '}
-            <Button onClick={() => records.refetch()}>Tentar novamente</Button>
+            <SActionButton onClick={() => records.refetch()}>
+              Tentar novamente
+            </SActionButton>
           </Alert>
         )}
         {access.canCreateToxicology && (
-          <Button variant="outlined" onClick={() => start()}>
+          <SActionButton appearance="glass" onClick={() => start()}>
             Cadastrar exame toxicológico
-          </Button>
+          </SActionButton>
         )}
         <Box sx={{ overflowX: 'auto' }}>
           <Table size="small" aria-label="Exames toxicológicos do empregado">
@@ -230,9 +239,9 @@ export function ToxicologyRecordPanel({
                   </TableCell>
                   <TableCell>
                     {access.canUpdateToxicology && (
-                      <Button onClick={() => start(record)}>
+                      <SActionButton onClick={() => start(record)}>
                         Corrigir exame
-                      </Button>
+                      </SActionButton>
                     )}
                   </TableCell>
                 </TableRow>
@@ -297,8 +306,8 @@ export function ToxicologyRecordPanel({
                       {draft.status === 'INACTIVE' ? 'Inativo' : 'Ativo'}
                     </strong>
                   </Typography>
-                  <Button
-                    variant="outlined"
+                  <SActionButton
+                    appearance="glass"
                     disabled={busy || conflict}
                     onClick={() => {
                       setDraft((current) => ({
@@ -312,7 +321,7 @@ export function ToxicologyRecordPanel({
                     {draft.status === 'ACTIVE'
                       ? 'Inativar exame'
                       : 'Reativar exame'}
-                  </Button>
+                  </SActionButton>
                 </Stack>
                 {statusChanged && (
                   <Alert severity="warning" sx={{ mt: '16px' }}>
@@ -414,9 +423,12 @@ export function ToxicologyRecordPanel({
                 Este exame foi atualizado por outra sessão. Seu rascunho foi
                 mantido. Carregar a versão atual descarta as alterações não
                 salvas.
-                <Button disabled={busy} onClick={() => void loadCurrent()}>
+                <SActionButton
+                  disabled={busy}
+                  onClick={() => void loadCurrent()}
+                >
                   Carregar exame atual
-                </Button>
+                </SActionButton>
               </Alert>
             )}
           </Stack>
@@ -425,16 +437,20 @@ export function ToxicologyRecordPanel({
           disableSpacing
           sx={{ p: '24px', gap: '16px', flexWrap: 'wrap' }}
         >
-          <Button disabled={busy} onClick={close}>
+          <SActionButton
+            appearance="brand-light"
+            disabled={busy}
+            onClick={close}
+          >
             Voltar ao histórico
-          </Button>
-          <Button
-            variant="contained"
+          </SActionButton>
+          <SActionButton
+            appearance="brand-heavy"
             disabled={busy || conflict || !datesValid}
             onClick={() => void save()}
           >
             Salvar exame
-          </Button>
+          </SActionButton>
         </DialogActions>
       </Dialog>
     </Box>

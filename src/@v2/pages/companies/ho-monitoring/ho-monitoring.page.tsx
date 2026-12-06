@@ -25,8 +25,6 @@ import {
   FormGroup,
   Paper,
   Stack,
-  Tab,
-  Tabs,
   Table,
   TableBody,
   TableCell,
@@ -603,9 +601,6 @@ export function HoMonitoringPage() {
       <SHeaderTag title="Monitoramento de HO" />
       <SContainer sx={hoPresentationSx}>
         <CompanyWorkspaceContextualNavBar companyId={companyId} />
-        <Tabs value="campaigns" aria-label="Monitoramento de HO" sx={{ mb: 8 }}>
-          <Tab value="campaigns" label="Campanhas" />
-        </Tabs>
         {(!isWorkspaceFilterReady || user?.id == null) && (
           <Alert severity="info">Carregando o contexto da campanha…</Alert>
         )}

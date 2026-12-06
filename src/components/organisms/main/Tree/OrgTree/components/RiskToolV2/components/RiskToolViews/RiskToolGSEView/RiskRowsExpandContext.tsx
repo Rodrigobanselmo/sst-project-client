@@ -2,7 +2,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useRef,
   useMemo,
   useState,
 } from 'react';
@@ -18,8 +18,9 @@ type RiskRowsExpandContextValue = {
   hasRows: boolean;
 };
 
-const RiskRowsExpandContext =
-  createContext<RiskRowsExpandContextValue | null>(null);
+const RiskRowsExpandContext = createContext<RiskRowsExpandContextValue | null>(
+  null,
+);
 
 /**
  * Default: todos recolhidos (visão gerencial).
@@ -28,29 +29,35 @@ const RiskRowsExpandContext =
  */
 export function RiskRowsExpandProvider({
   children,
+  initialExpandedRowId,
 }: {
   children: React.ReactNode;
+  initialExpandedRowId?: string;
 }) {
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(
-    () => new Set(),
-  );
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const [knownRowIds, setKnownRowIdsState] = useState<string[]>([]);
 
-  const setKnownRowIds = useCallback((riskRowIds: string[]) => {
-    setKnownRowIdsState((prev) => {
+  const knownRowIdsRef = useRef<string[]>([]);
+  const setKnownRowIds = useCallback(
+    (riskRowIds: string[]) => {
+      const previous = knownRowIdsRef.current;
       if (
-        prev.length === riskRowIds.length &&
-        prev.every((id, index) => id === riskRowIds[index])
-      ) {
-        return prev;
-      }
-      return riskRowIds;
-    });
-  }, []);
-
-  useEffect(() => {
-    setExpandedIds(new Set());
-  }, [knownRowIds]);
+        previous.length === riskRowIds.length &&
+        previous.every((id, index) => id === riskRowIds[index])
+      )
+        return;
+      knownRowIdsRef.current = riskRowIds;
+      setKnownRowIdsState(riskRowIds);
+      setExpandedIds(
+        new Set(
+          initialExpandedRowId && riskRowIds.includes(initialExpandedRowId)
+            ? [initialExpandedRowId]
+            : [],
+        ),
+      );
+    },
+    [initialExpandedRowId],
+  );
 
   const isExpanded = useCallback(
     (riskRowId: string) => expandedIds.has(riskRowId),
@@ -75,12 +82,10 @@ export function RiskRowsExpandProvider({
   }, []);
 
   const allExpanded =
-    knownRowIds.length > 0 &&
-    knownRowIds.every((id) => expandedIds.has(id));
+    knownRowIds.length > 0 && knownRowIds.every((id) => expandedIds.has(id));
 
   const allCollapsed =
-    knownRowIds.length === 0 ||
-    knownRowIds.every((id) => !expandedIds.has(id));
+    knownRowIds.length === 0 || knownRowIds.every((id) => !expandedIds.has(id));
 
   const value = useMemo(
     () => ({

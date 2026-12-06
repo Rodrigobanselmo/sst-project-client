@@ -149,6 +149,10 @@ export function HeaderCompanySelect(): JSX.Element | null {
       sx={{
         cursor: 'default',
         ...documentsHeaderChipShellSx,
+        width: { md: 280, xl: 320 },
+        minWidth: 260,
+        maxWidth: 340,
+        '& .MuiInputBase-input': { fontWeight: 700 },
         borderRadius: '999px',
         boxShadow: 'none',
         border: '1px solid',
@@ -157,6 +161,7 @@ export function HeaderCompanySelect(): JSX.Element | null {
         '&:hover, &:focus-within': { borderColor: 'primary.main' },
       }}
       onClick={(e) => e.stopPropagation()}
+      title={displayName}
       id={IdsEnum.COMPANY_SELECT_NAVBAR}
     >
       <SArrowUpFilterIcon
@@ -213,7 +218,16 @@ export function HeaderCompanySelect(): JSX.Element | null {
             }
           }}
           loading={isLoading}
-          inputProps={headerChipCompactInputProps}
+          inputProps={{
+            ...headerChipCompactInputProps,
+            sx: {
+              ...headerChipCompactInputProps.sx,
+              '& .MuiInputBase-input': {
+                ...headerChipCompactInputProps.sx['& .MuiInputBase-input'],
+                fontWeight: 700,
+              },
+            },
+          }}
           sx={headerChipCompactAutocompleteSx}
         />
       </Box>

@@ -26,6 +26,7 @@ import { RiskToolGSEViewProps } from './types';
 
 export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
   riskGroupId,
+  focusedRiskDataId,
   showEffectiveRisks = false,
 }) => {
   const selectedGhoFilter = useAppSelector(selectGhoFilter);
@@ -58,9 +59,7 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
     showEffectiveRisks,
   );
 
-  const riskDataQuery = showEffectiveRisks
-    ? riskDataEffective
-    : riskDataDirect;
+  const riskDataQuery = showEffectiveRisks ? riskDataEffective : riskDataDirect;
   const isRiskGhoLoading = showEffectiveRisks
     ? isRiskGhoEffectiveLoading
     : isRiskGhoDirectLoading;
@@ -87,7 +86,10 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
         homoId,
         selectedGhoFilter,
         riskGroupId,
-      }),
+      }).filter(
+        ([riskData]) =>
+          !focusedRiskDataId || riskData?.id === focusedRiskDataId,
+      ),
     [
       isCatalogFetched,
       riskCatalog,
@@ -95,12 +97,16 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
       homoId,
       selectedGhoFilter,
       riskGroupId,
+      focusedRiskDataId,
     ],
   );
 
   const groupedRows = useMemo(() => {
     if (!showEffectiveRisks) {
-      return { direct: riskOrderedData, inherited: [] as typeof riskOrderedData };
+      return {
+        direct: riskOrderedData,
+        inherited: [] as typeof riskOrderedData,
+      };
     }
     return splitEffectiveGseRows({ rows: riskOrderedData, gseId: homoId });
   }, [homoId, riskOrderedData, showEffectiveRisks]);
@@ -150,7 +156,15 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
 
   if (listGate.state === 'error') {
     return (
-      <Box sx={{ py: 4, px: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+      <Box
+        sx={{
+          py: 4,
+          px: 2,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1.5,
+        }}
+      >
         <SText color="text.secondary">{RISK_LINKAGE_LOAD_ERROR_MESSAGE}</SText>
         <Button
           variant="outlined"

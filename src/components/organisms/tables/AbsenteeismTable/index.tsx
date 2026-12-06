@@ -1,3 +1,4 @@
+import { alpha } from '@mui/material/styles';
 import { FC, Fragment, useCallback, useMemo, useState } from 'react';
 
 import { Box, BoxProps } from '@mui/material';
@@ -16,7 +17,9 @@ import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import { absenteeismFilterList } from 'components/atoms/STable/components/STableFilter/constants/lists/absenteeismFilterList';
 import { FilterTagList } from 'components/atoms/STable/components/STableFilter/FilterTag/FilterTagList';
 import { useFilterTable } from 'components/atoms/STable/components/STableFilter/hooks/useFilterTable';
-import STablePagination from 'components/atoms/STable/components/STablePagination';
+import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import AddIcon from '@mui/icons-material/Add';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
 import {
   tableUtilityPillButtonProps,
@@ -300,17 +303,7 @@ export const AbsenteeismsTable: FC<
 
   return (
     <>
-      <Box
-        sx={{
-          '&&&& button': {
-            borderRadius: '999px',
-            minHeight: 32,
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-          },
-        }}
-      >
+      <Box sx={{ mt: 12 }}>
         <STableSearch
           boxProps={{ sx: { width: { xs: 200, md: 340 }, flexShrink: 0 } }}
           inputProps={{ style: { height: '13px', fontSize: '14px' } }}
@@ -333,7 +326,15 @@ export const AbsenteeismsTable: FC<
           }}
           key={searchInputKey}
           autoFocus={false}
-          onAddClick={onAddAbsenteeism}
+          toolbarAfterAdd={
+            <SActionButton
+              appearance="brand-heavy"
+              startIcon={<AddIcon />}
+              onClick={onAddAbsenteeism}
+            >
+              Adicionar
+            </SActionButton>
+          }
           identitySquareActions
           pinToolbarWithFilter
           filterButtonSx={tableUtilityPillSx}
@@ -341,6 +342,7 @@ export const AbsenteeismsTable: FC<
           toolbarBeforeFilter={
             <STableColumnsButton<AbsenteeismTableColumnId>
               showLabel
+              rounded
               columns={columnPickerItems}
               hiddenColumns={
                 hiddenColumns as Record<AbsenteeismTableColumnId, boolean>
@@ -353,9 +355,33 @@ export const AbsenteeismsTable: FC<
         />
       </Box>
       <FilterTagList filterProps={filterProps} />
-      <STable loading={loadGroup} rowsNumber={pageSize} columns={gridTemplate}>
+      <STable
+        loading={loadGroup}
+        rowsNumber={pageSize}
+        columns={gridTemplate}
+        sx={{
+          overflow: { xs: 'auto', md: 'visible' },
+          '& .MuiSkeleton-root': { borderRadius: '999px' },
+        }}
+      >
         <STableHeader
-          sx={{ borderBottom: '1px solid', borderColor: 'divider' }}
+          sx={{
+            position: { xs: 'static', md: 'sticky' },
+            top: 0,
+            zIndex: 2,
+            mb: 10,
+            px: 8,
+            borderBottom: '2px solid',
+            borderColor: (theme) =>
+              theme.palette.mode === 'dark'
+                ? theme.palette.common.white
+                : theme.palette.text.primary,
+            backgroundColor: 'background.default',
+            '& .MuiTypography-root, & > div': {
+              color: 'text.primary',
+              fontWeight: 600,
+            },
+          }}
         >
           {visibleColumns.map((col) =>
             col.id === 'edit' ? (
@@ -380,18 +406,44 @@ export const AbsenteeismsTable: FC<
           key={pageSize}
           rowsData={group}
           hideLoadMore
+          hideEmpty
           rowsInitialNumber={pageSize}
           renderRow={(row) => (
             <STableRow
               onClick={() => onSelectRow(row)}
               clickable
+              data-absenteeism-row
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (
+                  event.target === event.currentTarget &&
+                  (event.key === 'Enter' || event.key === ' ')
+                ) {
+                  event.preventDefault();
+                  onSelectRow(row);
+                }
+              }}
               sx={{
                 borderRadius: '999px',
                 border: '1px solid',
                 borderColor: 'divider',
                 boxShadow: 'none',
-                minHeight: 48,
-                px: 5,
+                minHeight: 56,
+                px: 8,
+                backgroundColor: 'transparent',
+                '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                transition:
+                  'background-color 150ms ease, border-color 150ms ease',
+                '&:hover, &:focus-visible, &:focus-within': {
+                  outline: 'none',
+                  borderColor: 'primary.main',
+                  backgroundColor: (theme) =>
+                    alpha(
+                      theme.palette.primary.main,
+                      theme.palette.mode === 'dark' ? 0.12 : 0.08,
+                    ),
+                  '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                },
               }}
               key={row.id}
             >
@@ -402,17 +454,36 @@ export const AbsenteeismsTable: FC<
           )}
         />
       </STable>
-      <STablePagination
-        mt={2}
-        registersPerPage={pageSize}
-        totalCountOfRegisters={loadGroup ? undefined : count}
-        currentPage={page}
-        onPageChange={setPage}
-        {...(typeof rowsPerPageProp !== 'number' && {
-          pageSizeOptions: [...ABSENTEEISM_TABLE_PAGE_SIZES],
-          onRegistersPerPageChange,
-        })}
-      />
+      {!loadGroup && group.length === 0 && (
+        <Box
+          role="status"
+          sx={{
+            borderRadius: '999px',
+            border: '1px solid',
+            borderColor: 'divider',
+            backgroundColor: 'transparent',
+            px: 8,
+            py: 8,
+            color: 'text.secondary',
+          }}
+        >
+          Nenhum dado encontrado
+        </Box>
+      )}
+      <Box data-absenteeism-pagination>
+        <STablePagination
+          mt={2}
+          limit={pageSize}
+          total={count}
+          isLoading={loadGroup}
+          page={page}
+          setPage={setPage}
+          {...(typeof rowsPerPageProp !== 'number' && {
+            pageSizeOptions: [...ABSENTEEISM_TABLE_PAGE_SIZES],
+            onPageSizeChange: onRegistersPerPageChange,
+          })}
+        />
+      </Box>
     </>
   );
 };

@@ -1,6 +1,8 @@
+import { useRouter } from 'next/router';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useState } from 'react';
 
-import { Alert, Box, Button, CircularProgress } from '@mui/material';
+import { Alert, Box, CircularProgress } from '@mui/material';
 
 import { useFetchBrowseRiskTechnicalData } from '@v2/services/security/risk-technical-data/useFetchBrowseRiskTechnicalData';
 
@@ -23,7 +25,9 @@ export function RiskTechnicalDataView({
   isAllEstablishments: boolean;
   queryEnabled: boolean;
 }) {
-  const [group, setGroup] = useState<RiskTechnicalDataGroup>('PHYSICAL_CHEMICAL');
+  const { query } = useRouter();
+  const group: RiskTechnicalDataGroup =
+    query.riskFamily === 'other' ? 'OTHER' : 'PHYSICAL_CHEMICAL';
   const [columnsOpen, setColumnsOpen] = useState(false);
   const canLoad = shouldLoadRiskTechnicalData({
     queryEnabled,
@@ -52,30 +56,26 @@ export function RiskTechnicalDataView({
   }
 
   const visibleRisks = data ? risksForTechnicalGroup(data.risks, group) : [];
-  const familyColumns = data?.columns?.[group === 'PHYSICAL_CHEMICAL' ? 'physicalChemical' : 'other'];
+  const familyColumns =
+    data?.columns?.[
+      group === 'PHYSICAL_CHEMICAL' ? 'physicalChemical' : 'other'
+    ];
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1, flexWrap: 'wrap' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-          <Button
-            size="small"
-            variant={group === 'PHYSICAL_CHEMICAL' ? 'contained' : 'outlined'}
-            onClick={() => setGroup('PHYSICAL_CHEMICAL')}
-          >
-            Físicos e Químicos
-          </Button>
-          <Button
-            size="small"
-            variant={group === 'OTHER' ? 'contained' : 'outlined'}
-            onClick={() => setGroup('OTHER')}
-          >
-            Demais Fatores
-          </Button>
-        </Box>
-        <Button variant="outlined" size="small" onClick={() => setColumnsOpen(true)}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-start',
+          gap: 1,
+          mb: '12px',
+          flexWrap: 'wrap',
+        }}
+      >
+        <SActionButton size="small" onClick={() => setColumnsOpen(true)}>
           Configurar colunas
-        </Button>
+        </SActionButton>
       </Box>
       {isLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
@@ -86,9 +86,9 @@ export function RiskTechnicalDataView({
         <Alert
           severity="error"
           action={
-            <Button color="inherit" size="small" onClick={() => refetch()}>
+            <SActionButton size="small" onClick={() => refetch()}>
               Tentar de novo
-            </Button>
+            </SActionButton>
           }
         >
           Não foi possível carregar os Dados Técnicos.

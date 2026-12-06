@@ -7,9 +7,9 @@ export function NotificationNav(): JSX.Element {
   return (
     <Stack
       direction="row"
-      spacing={[6, 10]}
-      mx={[8, 12, 16]}
-      pr={[8, 12, 16]}
+      spacing={[3, 10]}
+      mx={[3, 12, 16]}
+      pr={[3, 12, 16]}
       py={-1}
       color="gray.500"
       sx={{

@@ -7,7 +7,7 @@ import { SSwitch } from 'components/atoms/SSwitch';
 import { DatePickerForm } from 'components/molecules/form/date-picker/DatePicker';
 import { InputForm } from 'components/molecules/form/input';
 import { RadioFormText } from 'components/molecules/form/radio-text';
-import { SModalButtons } from 'components/molecules/SModal';
+import { CompanyModalButtons as SModalButtons } from '../CompanyModalButtons';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
 import { CnaeInputSelect } from 'components/organisms/inputSelect/CnaeSelect/CnaeSelect';
 import AnimatedStep from 'components/organisms/main/Wizard/components/AnimatedStep/AnimatedStep';
@@ -94,6 +94,7 @@ export const FirstModalCompanyStep = (props: IUseAddCompany) => {
               </Box>
               <Box flex={1}>
                 <DatePickerForm
+                  labelPosition="center"
                   label="Inauguração"
                   setValue={setValue}
                   control={control}
@@ -197,7 +198,7 @@ export const FirstModalCompanyStep = (props: IUseAddCompany) => {
                     label="Telefone"
                     control={control}
                     sx={{ minWidth: 300 }}
-                    placeholder={'telephome da empresa...'}
+                    placeholder={'Telefone da empresa'}
                     setValue={setValue}
                     name="phone"
                     mask={phoneMask.apply}
@@ -254,10 +255,10 @@ export const FirstModalCompanyStep = (props: IUseAddCompany) => {
             <Box flex={5}>
               <InputForm
                 defaultValue={companyData.responsibleName}
-                label="Responsavel legal"
+                label="Responsável legal"
                 control={control}
                 labelPosition="center"
-                placeholder={'Responsavel legal da empresa...'}
+                placeholder={'Responsável legal da empresa...'}
                 setValue={setValue}
                 name="responsibleName"
                 size="small"
@@ -294,6 +295,7 @@ export const FirstModalCompanyStep = (props: IUseAddCompany) => {
           description="CNAE principal, código da atividade e grau de risco."
         >
           <CnaeInputSelect
+            fieldLabelPosition="center"
             onChange={(activity) => {
               setCompanyData({
                 ...companyData,

@@ -1,6 +1,7 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useEffect, useState } from 'react';
 
-import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
+import { Alert, Box, CircularProgress, Typography } from '@mui/material';
 
 import { STableEmpty } from '@v2/components/organisms/STable/addons/addons-table/STableEmpty/STableEmpty';
 import { useFetchBrowseRiskInventory } from '@v2/services/security/risk-inventory/useFetchBrowseRiskInventory';
@@ -82,19 +83,19 @@ export function RiskInventoryTabContent({
         <Typography variant="body2" color="text.secondary">
           Visão somente leitura do inventário atual. A composição segue o inventário do PGR por GSE.
         </Typography>
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Button variant="outlined" size="small" onClick={() => setColumnsOpen(true)}>
+        <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+          <SActionButton appearance="glass" size="small" onClick={() => setColumnsOpen(true)}>
             Configurar colunas
-          </Button>
-          <Button variant="outlined" size="small" onClick={() => setOptionalColumnsOpen(true)}>
+          </SActionButton>
+          <SActionButton appearance="glass" size="small" onClick={() => setOptionalColumnsOpen(true)}>
             Colunas opcionais
-          </Button>
-          <Button variant="outlined" size="small" onClick={() => setExtraColumnsOpen(true)}>
+          </SActionButton>
+          <SActionButton appearance="glass" size="small" onClick={() => setExtraColumnsOpen(true)}>
             Colunas extras
-          </Button>
-          <Button variant="outlined" size="small" onClick={() => setColumnOrderOpen(true)}>
+          </SActionButton>
+          <SActionButton appearance="glass" size="small" onClick={() => setColumnOrderOpen(true)}>
             Organizar colunas
-          </Button>
+          </SActionButton>
         </Box>
       </Box>
       {data?.units.length ? (

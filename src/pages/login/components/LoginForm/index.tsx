@@ -10,9 +10,8 @@ import * as Yup from 'yup';
 
 import { useAuth } from 'core/contexts/AuthContext';
 
-import { SButton } from '../../../../components/atoms/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { InputForm } from '../../../../components/molecules/form/input';
-import { brandIdentityButtonSx } from '../../../../configs/theme/brand-identity-fill';
 import { useMutationLogin } from '../../../../core/services/hooks/mutations/auth/useMutationLogin';
 import {
   ILoginSchema,
@@ -145,7 +144,8 @@ export const LoginForm: FC = () => {
             />
           </Box>
         )}
-        <SButton
+        <SActionButton
+          appearance="brand-heavy"
           disabled={!isCaptchaVerified}
           loading={isLoading}
           type="submit"
@@ -154,7 +154,6 @@ export const LoginForm: FC = () => {
             mt: 12,
             fontWeight: 700,
             letterSpacing: '0.04em',
-            ...brandIdentityButtonSx,
             '&.Mui-disabled': {
               color: 'text.disabled',
               backgroundColor: 'action.disabledBackground',
@@ -162,7 +161,7 @@ export const LoginForm: FC = () => {
           }}
         >
           ENTRAR
-        </SButton>
+        </SActionButton>
         <Box
           sx={{
             display: 'flex',

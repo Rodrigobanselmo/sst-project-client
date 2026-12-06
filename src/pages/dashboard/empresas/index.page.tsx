@@ -60,7 +60,7 @@ export const CompaniesWizard = () => {
             boxShadow: 'none',
           }}
         >
-          <CompaniesTable hideTitle />
+          <CompaniesTable hideTitle stickyHeader />
         </SWizardBox>
         <SWizardBox
           sx={{

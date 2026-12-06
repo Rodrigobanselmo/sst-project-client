@@ -9,6 +9,7 @@ import { SStartAddonIcon } from './addons/start-addons/SStartAddonIcon';
 import { SSelectButton, SSelectButtonProps } from './components/SSelectButton';
 export interface SSelectButtonRowProps<T> {
   label: string;
+  startAddon?: ReactNode;
   extraActions?: { label: string; onClick: () => void }[];
   options: { label: string; value: T; startAddon?: ReactNode }[];
   onSelect: (value: T) => void;
@@ -23,6 +24,7 @@ export function SSelectButtonRow<T>({
   onSelect,
   options,
   label,
+  startAddon,
   schema,
   onClear,
   minWidth,
@@ -48,6 +50,7 @@ export function SSelectButtonRow<T>({
         onClick={toggle}
         anchorEl={anchorEl}
         label={label}
+        startAddon={startAddon}
       />
       <SPopperArrow
         disabledArrow

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { SModalButtons } from 'components/molecules/SModal';
+import { CompanyModalButtons as SModalButtons } from '../CompanyModalButtons';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
 import AnimatedStep from 'components/organisms/main/Wizard/components/AnimatedStep/AnimatedStep';
 import { useWizard } from 'react-use-wizard';

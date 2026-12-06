@@ -17,7 +17,11 @@ import { ModalSelectHierarchy } from '../ModalSelectHierarchy';
 import { GhoFormContent } from './components/GhoFormContent';
 import { GhoEditorProvider, useGhoEditor } from './context/GhoEditorContext';
 
-export { GhoEditorProvider, useGhoEditor, useGhoEditorOptional } from './context/GhoEditorContext';
+export {
+  GhoEditorProvider,
+  useGhoEditor,
+  useGhoEditorOptional,
+} from './context/GhoEditorContext';
 export { GhoPageEditor } from './components/GhoPageEditor';
 export { GhoGseTabContent } from './components/GhoGseTabContent';
 
@@ -76,11 +80,7 @@ export const ModalAddGhoView = () => {
   ] as IModalButton[];
 
   return (
-    <SModal
-      {...modalProps}
-      keepMounted={false}
-      onClose={onCloseUnsaved}
-    >
+    <SModal {...modalProps} keepMounted={false} onClose={onCloseUnsaved}>
       <SModalPaper
         p={8}
         component="form"
@@ -89,6 +89,7 @@ export const ModalAddGhoView = () => {
       >
         <SModalHeader
           tag={ghoData.id ? 'edit' : 'add'}
+          tagSx={{ borderRadius: '999px' }}
           onClose={onCloseUnsaved}
           title={ghoData.id ? 'Editar GSE' : 'Grupo similar de exposição'}
           secondIcon={ghoData?.id ? SDeleteIcon : undefined}

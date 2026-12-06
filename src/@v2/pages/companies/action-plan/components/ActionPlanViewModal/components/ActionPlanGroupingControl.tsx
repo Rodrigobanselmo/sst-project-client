@@ -1,6 +1,6 @@
 import { planningIdentifier } from './ActionPlanGroupPlanning';
 import { useState } from 'react';
-import { Alert, Box, FormControlLabel, Switch } from '@mui/material';
+import { Alert, Box, FormControlLabel, Switch, alpha } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from 'core/contexts/AuthContext';
 import { usePermissionsAccess } from '@v2/hooks/usePermissionsAccess';
@@ -27,17 +27,26 @@ export function ActionPlanGroupingControl({
   const value = excluded ?? actionPlan.groupingExcluded;
   return (
     <Box
-      sx={{
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: '16px',
-        p: '12px 16px',
-      }}
+      sx={(theme) => ({
+        mt: '12px',
+        pt: '12px',
+        borderTop: '1px solid',
+        borderColor:
+          theme.palette.mode === 'dark'
+            ? alpha(theme.palette.common.white, 0.3)
+            : theme.palette.divider,
+      })}
     >
       {error && <Alert severity="error">{error}</Alert>}
       <FormControlLabel
+        sx={{
+          m: 0,
+          alignItems: 'flex-start',
+          '& .MuiSwitch-root': { mt: '-7px', mr: '4px', flexShrink: 0 },
+        }}
         control={
           <Switch
+            inputProps={{ 'aria-label': 'Manter esta aplicação separada' }}
             checked={value}
             disabled={busy}
             onChange={async (_, checked) => {
@@ -70,13 +79,20 @@ export function ActionPlanGroupingControl({
             }}
           />
         }
-        label="Manter esta aplicação separada"
+        label={
+          <Box component="span" sx={{ fontSize: '14px', lineHeight: 1.6 }}>
+            <Box component="strong" sx={{ fontWeight: 700 }}>
+              Manter esta aplicação separada
+            </Box>
+            <Box component="span" sx={{ color: 'text.secondary' }}>
+              {' — '}
+              {value
+                ? 'Esta aplicação não participa das operações do grupo. Desative para voltar ao agrupamento automático.'
+                : 'Ative para trabalhar com esta aplicação individualmente. Dados e histórico serão preservados.'}
+            </Box>
+          </Box>
+        }
       />
-      <Box sx={{ color: 'text.secondary', fontSize: 12 }}>
-        {value
-          ? 'Esta aplicação não participa das operações do grupo. Desative para voltar ao agrupamento automático.'
-          : 'Ative para trabalhar com esta aplicação individualmente. Dados e histórico serão preservados.'}
-      </Box>
     </Box>
   );
 }

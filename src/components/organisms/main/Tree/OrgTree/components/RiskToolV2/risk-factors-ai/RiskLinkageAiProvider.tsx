@@ -251,6 +251,7 @@ function ScopedLinkageAi({
           };
   return (
     <RiskFactorsAiProvider
+      scrollWithPage
       target={target}
       individualOnly={!canShowGeneral}
       renderGeneral={

@@ -71,6 +71,7 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
       onSubmit={(handleSubmit as any)(onSubmit)}
     >
       <SModalHeader
+        tagSx={{ borderRadius: '999px' }}
         tag={isEdit ? 'edit' : 'add'}
         onClose={onCloseUnsaved}
         title={'Usuário'}
@@ -129,6 +130,7 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
       <SFlex mt={5} mb={10} gap={5} flexWrap="wrap">
         <Box>
           <STagButton
+            sx={{ borderRadius: '999px' }}
             maxWidth="200px"
             large
             text={
@@ -218,6 +220,7 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
           <SFlex mt={5} gap={5} flexWrap="wrap">
             {isConsulting && (
               <STagButton
+                sx={{ borderRadius: '999px' }}
                 maxWidth="200px"
                 minWidth={180}
                 text={'Empresas'}
@@ -228,6 +231,7 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
 
             {isConsulting && (
               <STagButton
+                sx={{ borderRadius: '999px' }}
                 maxWidth="200px"
                 minWidth={180}
                 text={'Grupos Empresariais'}
@@ -237,6 +241,7 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
             )}
             {isConsulting && (
               <STagButton
+                sx={{ borderRadius: '999px' }}
                 maxWidth="200px"
                 minWidth={180}
                 text={'Clínicas'}

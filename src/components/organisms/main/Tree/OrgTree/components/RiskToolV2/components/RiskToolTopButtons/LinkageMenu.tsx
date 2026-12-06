@@ -1,4 +1,5 @@
-import { alpha, Box, Button } from '@mui/material';
+import { alpha, Box } from '@mui/material';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 
 export function LinkageMenu({
   active,
@@ -33,49 +34,23 @@ export function LinkageMenu({
       })}
     >
       {options.map((option) => (
-        <Button
+        <SActionButton
           key={option.value}
           size="small"
+          appearance={active === option.value ? 'brand-light' : 'glass'}
           aria-pressed={active === option.value}
           onClick={() => onChange(option.value)}
-          sx={(theme) => ({
-            textTransform: 'none',
-            borderRadius: '20px',
+          sx={{
             px: 6,
             py: 3,
             minHeight: 36,
             fontSize: 13,
             whiteSpace: 'nowrap',
             fontWeight: active === option.value ? 600 : 400,
-            color:
-              active === option.value
-                ? theme.palette.text.primary
-                : theme.palette.text.secondary,
-            border: '1px solid',
-            borderColor:
-              active === option.value
-                ? alpha(theme.palette.primary.main, 0.48)
-                : segmented
-                  ? 'transparent'
-                  : theme.palette.divider,
-            backgroundColor:
-              active === option.value
-                ? alpha(
-                    theme.palette.primary.main,
-                    theme.palette.mode === 'dark' ? 0.2 : 0.15,
-                  )
-                : 'transparent',
-            boxShadow:
-              active === option.value
-                ? `0 2px 5px ${alpha(theme.palette.common.black, 0.06)}`
-                : 'none',
-            '&:hover': {
-              backgroundColor: alpha(theme.palette.primary.main, 0.12),
-            },
-          })}
+          }}
         >
           {option.label}
-        </Button>
+        </SActionButton>
       ))}
     </Box>
   );

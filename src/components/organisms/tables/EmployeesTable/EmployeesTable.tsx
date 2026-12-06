@@ -1,4 +1,6 @@
 import { FC, useCallback, useMemo, useState } from 'react';
+import AddIcon from '@mui/icons-material/Add';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 
 import { Box, BoxProps, useTheme } from '@mui/material';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
@@ -17,7 +19,7 @@ import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import { employeeFilterList } from 'components/atoms/STable/components/STableFilter/constants/lists/employeeFilterList';
 import { FilterTagList } from 'components/atoms/STable/components/STableFilter/FilterTag/FilterTagList';
 import { useFilterTable } from 'components/atoms/STable/components/STableFilter/hooks/useFilterTable';
-import STablePagination from 'components/atoms/STable/components/STablePagination';
+import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import SText from 'components/atoms/SText';
@@ -87,6 +89,7 @@ import {
 type ColumnDef = {
   id: EmployeeTableColumnId;
   column: string;
+  minWidth: number;
   label: string;
   sortField?: EmployeeListSortBy;
   justifyContent?: BoxProps['justifyContent'];
@@ -97,9 +100,16 @@ export const EmployeesTable: FC<
       /** When set, locks page size (no selector). When omitted, uses persisted 15/25/50/100. */
       rowsPerPage?: number;
       hideModal?: boolean;
+      stickyHeader?: boolean;
       query?: IQueryEmployee;
     }
-> = ({ rowsPerPage: rowsPerPageProp, hideModal, query, ...props }) => {
+> = ({
+  rowsPerPage: rowsPerPageProp,
+  hideModal,
+  stickyHeader = false,
+  query,
+  ...props
+}) => {
   const isDark = useTheme().palette.mode === 'dark';
   const outlinedHoverSx = isDark
     ? brandIdentityOutlinedHoverDarkSx
@@ -167,6 +177,7 @@ export const EmployeesTable: FC<
   const isAllPageSelected =
     pageIds.length > 0 && pageIds.every((id) => onIsSelected(id));
   const [bulkShiftOpen, setBulkShiftOpen] = useState(false);
+  const [controlsExpanded, setControlsExpanded] = useState(true);
   const bulkShiftMutation = useMutBulkUpdateEmployeeShift();
 
   const { onStackOpenModal } = useModal();
@@ -248,6 +259,7 @@ export const EmployeesTable: FC<
       {
         id: 'employee',
         column: 'minmax(200px, 3.5fr)',
+        minWidth: 200,
         label: 'Funcionário',
         sortField: 'NAME',
       },
@@ -256,29 +268,34 @@ export const EmployeesTable: FC<
       list.push({
         id: 'company',
         column: '150px',
+        minWidth: 150,
         label: 'Empresa',
       });
     }
     list.push({
       id: 'setor',
       column: 'minmax(140px, 1.25fr)',
+      minWidth: 140,
       label: 'Setor',
     });
     list.push({
       id: 'cargo',
       column: 'minmax(200px, 1.75fr)',
+      minWidth: 200,
       label: 'Cargo',
       sortField: 'HIERARCHY',
     });
     list.push({
       id: 'turno',
       column: 'minmax(120px, 1fr)',
+      minWidth: 120,
       label: 'Turno',
       sortField: 'SHIFT',
     });
     list.push({
       id: 'establishments',
       column: 'minmax(180px, 1.75fr)',
+      minWidth: 180,
       label: 'Estab.',
     });
     if (isSchedule) {
@@ -286,12 +303,14 @@ export const EmployeesTable: FC<
         {
           id: 'validity',
           column: '180px',
+          minWidth: 180,
           label: 'Válidade',
           sortField: 'EXPIRED_DATE_EXAM',
         },
         {
           id: 'lastExam',
           column: '110px',
+          minWidth: 110,
           label: 'Ultimo Exame',
           sortField: 'LAST_EXAM',
         },
@@ -301,6 +320,7 @@ export const EmployeesTable: FC<
       {
         id: 'status',
         column: '100px',
+        minWidth: 100,
         label: 'Status',
         sortField: 'STATUS',
         justifyContent: 'center',
@@ -308,6 +328,7 @@ export const EmployeesTable: FC<
       {
         id: 'edit',
         column: '80px',
+        minWidth: 80,
         label: 'Editar',
         justifyContent: 'center',
       },
@@ -418,9 +439,18 @@ export const EmployeesTable: FC<
 
     switch (col.id) {
       case 'employee':
-        return <TextEmployeeRow key="employee" employee={employee} sx={{
-          '&&&& .table-row-text:first-of-type': { color: 'text.primary', fontWeight: 400 },
-        }} />;
+        return (
+          <TextEmployeeRow
+            key="employee"
+            employee={employee}
+            sx={{
+              '&&&& .table-row-text:first-of-type': {
+                color: 'text.primary',
+                fontWeight: 400,
+              },
+            }}
+          />
+        );
       case 'company':
         return <TextCompanyRow key="company" company={employee.company} />;
       case 'setor':
@@ -520,75 +550,120 @@ export const EmployeesTable: FC<
   };
 
   return (
-    <Box {...props}>
-      <RiskEditorSection title="Funcionários">
-      <Box
-        sx={{
-          '&&&& button': {
-            borderRadius: '999px',
-            minHeight: 32,
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-          },
-        }}
-      >
-        <STableSearch
-          autoFocus={false}
-          boxProps={{ sx: { width: { xs: 200, md: 340 }, flexShrink: 0 } }}
-          inputProps={{ style: { height: '13px', fontSize: '14px' } }}
-          sx={{
-            '&&&& .MuiOutlinedInput-root': {
-              borderRadius: '999px',
-              boxShadow: 'none',
-              backgroundColor: 'background.paper',
+    <Box
+      {...props}
+      sx={[
+        {
+          '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root':
+            {
+              borderRadius: '50%',
+              width: 32,
+              minWidth: '32px',
+              maxWidth: '32px',
+              height: 32,
+              minHeight: '32px',
+              p: 0,
             },
-            '&&&& .MuiOutlinedInput-notchedOutline': {
-              borderWidth: '1px',
-              borderColor: 'divider',
-              borderRadius: '999px',
-            },
-            '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-              {
-                borderWidth: '1px',
-                borderColor: 'primary.main',
+        },
+        ...(Array.isArray(props.sx) ? props.sx : props.sx ? [props.sx] : []),
+      ]}
+    >
+      <RiskEditorSection
+        title="Funcionários"
+        expanded={controlsExpanded}
+        onExpandedChange={setControlsExpanded}
+        toolbar={
+          <Box
+            sx={{
+              '&&&& button:not(.employee-primary-action)': {
+                borderRadius: '999px',
+                minHeight: 32,
+                borderColor: 'divider',
+                backgroundColor: 'background.paper',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
               },
-          }}
-          onAddClick={onAddEmployee}
-          onExportClick={onExportClick}
-          onImportClick={onImportClick}
-          onChange={(e) => handleSearchChange(e.target.value)}
-          loadingReload={loadEmployees || isFetching || isRefetching}
-          onReloadClick={onRefetchThrottle}
-          identitySquareActions
-          pinToolbarWithFilter
-          filterButtonSx={tableConfigControlSx}
-          toolbarBeforeFilter={
-            <STableColumnsButton<EmployeeTableColumnId>
-              showLabel
-              columns={columnPickerItems}
-              hiddenColumns={
-                hiddenColumns as Record<EmployeeTableColumnId, boolean>
-              }
-              setHiddenColumns={setHiddenColumnsFromPicker}
-              tableButtonProps={{
-                variant: 'outlined',
-                color: 'paper',
-                schema: {
-                  backgroundColor: 'transparent',
-                  borderColor: 'grey.600',
-                  color: 'text.primary',
-                  iconColor: 'grey.600',
+            }}
+          >
+            <STableSearch
+              mb={0}
+              toolbarSx={{ flexWrap: 'wrap', gap: 3 }}
+              autoFocus={false}
+              boxProps={{
+                sx: {
+                  width: { xs: 180, md: 260 },
+                  flex: '0 1 260px',
+                  minWidth: 160,
                 },
-                textProps: { color: 'text.primary' },
-                buttonProps: { sx: tableConfigControlSx },
               }}
+              inputProps={{ style: { height: '13px', fontSize: '14px' } }}
+              sx={{
+                '&&&& .MuiOutlinedInput-root': {
+                  borderRadius: '999px',
+                  boxShadow: 'none',
+                  backgroundColor: 'background.paper',
+                },
+                '&&&& .MuiOutlinedInput-notchedOutline': {
+                  borderWidth: '1px',
+                  borderColor: 'divider',
+                  borderRadius: '999px',
+                },
+                '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+                  {
+                    borderWidth: '1px',
+                    borderColor: 'primary.main',
+                  },
+              }}
+              children={
+                <>
+                  <Box sx={{ flex: 1 }} />
+                  <SActionButton
+                    className="employee-primary-action"
+                    appearance="brand-heavy"
+                    startIcon={<AddIcon />}
+                    onClick={onAddEmployee}
+                  >
+                    Adicionar
+                  </SActionButton>
+                </>
+              }
+              onExportClick={onExportClick}
+              onImportClick={onImportClick}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              loadingReload={loadEmployees || isFetching || isRefetching}
+              onReloadClick={onRefetchThrottle}
+              identitySquareActions
+              controlsAfterSearch
+              pinToolbarWithFilter
+              filterButtonSx={tableConfigControlSx}
+              toolbarBeforeFilter={
+                <STableColumnsButton<EmployeeTableColumnId>
+                  showLabel
+                  rounded
+                  columns={columnPickerItems}
+                  hiddenColumns={
+                    hiddenColumns as Record<EmployeeTableColumnId, boolean>
+                  }
+                  setHiddenColumns={setHiddenColumnsFromPicker}
+                  tableButtonProps={{
+                    variant: 'outlined',
+                    color: 'paper',
+                    schema: {
+                      backgroundColor: 'transparent',
+                      borderColor: 'grey.600',
+                      color: 'text.primary',
+                      iconColor: 'grey.600',
+                    },
+                    textProps: { color: 'text.primary' },
+                    buttonProps: { sx: tableConfigControlSx },
+                  }}
+                />
+              }
+              filterProps={{ filters: employeeFilterList, ...filterProps }}
             />
-          }
-          filterProps={{ filters: employeeFilterList, ...filterProps }}
-        />
-      </Box>
-      <FilterTagList filterProps={filterProps} />
+          </Box>
+        }
+      >
+        <FilterTagList filterProps={filterProps} />
       </RiskEditorSection>
       {selectedIds.length > 0 ? (
         <SFlex
@@ -627,23 +702,49 @@ export const EmployeesTable: FC<
             “Selecionar todos” atua somente na página atual.
           </SText>
         </SFlex>
-      ) : (
+      ) : controlsExpanded ? (
         <SText fontSize={12} color="text.secondary" mt={1} mb={1}>
           Use os checkboxes para selecionar funcionários. “Selecionar todos”
           atua somente na página atual.
         </SText>
-      )}
+      ) : null}
       <STable
         loading={loadEmployees || loadCompany}
         rowsNumber={pageSize}
         columns={gridTemplate}
+        sx={
+          stickyHeader
+            ? {
+                overflow: 'visible',
+                minWidth: `${
+                  visibleColumns.reduce(
+                    (width, col) => width + col.minWidth,
+                    0,
+                  ) +
+                  40 +
+                  visibleColumns.length * 10 +
+                  24
+                }px`,
+              }
+            : undefined
+        }
       >
         <STableHeader
           sx={{
-            mt: 8, mb: 4, pb: 2,
-            borderBottom: '2px solid', borderColor: 'text.primary',
+            ...(stickyHeader && {
+              position: 'sticky',
+              top: 0,
+              zIndex: 2,
+              backgroundColor: 'background.default',
+            }),
+            mt: 8,
+            mb: 4,
+            pb: 2,
+            borderBottom: '2px solid',
+            borderColor: 'text.primary',
             '&& > div, && .MuiTypography-root, && button, && .table-row-text': {
-              color: 'text.primary', fontWeight: 700,
+              color: 'text.primary',
+              fontWeight: 700,
             },
           }}
         >
@@ -691,7 +792,9 @@ export const EmployeesTable: FC<
                   boxShadow: 'none',
                   minHeight: 48,
                   px: 5,
-                  '&& .table-row-text, && .MuiTypography-root': { color: 'text.secondary' },
+                  '&& .table-row-text, && .MuiTypography-root': {
+                    color: 'text.secondary',
+                  },
                   backgroundColor: 'transparent',
                   '& .table-row-checkbox': { backgroundColor: 'transparent' },
                   transition: 'border-color 150ms ease',
@@ -718,13 +821,14 @@ export const EmployeesTable: FC<
       </STable>{' '}
       <STablePagination
         mt={2}
-        registersPerPage={pageSize}
-        totalCountOfRegisters={loadEmployees ? undefined : count}
-        currentPage={page}
-        onPageChange={setPage}
+        limit={pageSize}
+        total={count}
+        isLoading={loadEmployees}
+        page={page}
+        setPage={setPage}
         {...(typeof rowsPerPageProp !== 'number' && {
-          pageSizeOptions: EMPLOYEES_TABLE_PAGE_SIZES,
-          onRegistersPerPageChange,
+          pageSizeOptions: [...EMPLOYEES_TABLE_PAGE_SIZES],
+          onPageSizeChange: onRegistersPerPageChange,
         })}
       />
       <BulkDefineEmployeeShiftModal

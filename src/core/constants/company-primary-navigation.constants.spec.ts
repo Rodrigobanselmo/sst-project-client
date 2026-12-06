@@ -18,12 +18,15 @@ import {
   resolveCompanyWorkspaceContextualActiveId,
 } from './company-primary-navigation.constants';
 
-assert.deepEqual([...COMPANY_PRIMARY_STAGES], [
-  CompanyActionEnum.COMPANY_GROUP_PAGE,
-  CompanyActionEnum.EMPLOYEES_GROUP_PAGE,
-  CompanyActionEnum.SST_GROUP_PAGE,
-  CompanyActionEnum.DOCUMENTS_GROUP_PAGE,
-]);
+assert.deepEqual(
+  [...COMPANY_PRIMARY_STAGES],
+  [
+    CompanyActionEnum.COMPANY_GROUP_PAGE,
+    CompanyActionEnum.EMPLOYEES_GROUP_PAGE,
+    CompanyActionEnum.SST_GROUP_PAGE,
+    CompanyActionEnum.DOCUMENTS_GROUP_PAGE,
+  ],
+);
 
 assert.equal(COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL, 'Gestão da Empresa');
 
@@ -32,7 +35,7 @@ const primary = getCompanyPrimaryNavItems(companyId);
 assert.deepEqual(
   primary.map((i) => i.label),
   [
-    'Dados da Empresa',
+    'Cadastro e configurações da empresa',
     'Funcionários',
     'Caracterização',
     'Programas e Laudos',
@@ -40,11 +43,12 @@ assert.deepEqual(
 );
 
 const contextual = getCompanyWorkspaceContextualNavItems({ companyId });
-assert.equal(contextual.length, 9);
+assert.equal(contextual.length, 11);
 assert.deepEqual(
   contextual.map((i) => i.label),
   [
-    'Dados da Empresa',
+    'Início da empresa',
+    'Cadastro e configurações da empresa',
     'Funcionários',
     'Caracterização',
     'Programas e Laudos',
@@ -53,13 +57,15 @@ assert.deepEqual(
     'Plano de Ação',
     'Absenteísmo',
     'Formulários',
+    'Canais de comunicação',
   ],
 );
-assert.equal(contextual.filter((i) => i.group === 'management').length, 6);
-assert.equal(contextual.filter((i) => i.group === 'operations').length, 3);
+assert.equal(contextual.filter((i) => i.group === 'management').length, 7);
+assert.equal(contextual.filter((i) => i.group === 'operations').length, 4);
 assert.deepEqual(
   contextual.filter((i) => i.group === 'management').map((i) => i.id),
   [
+    'company-home',
     'company-data',
     'employees',
     'characterization',
@@ -70,7 +76,7 @@ assert.deepEqual(
 );
 assert.deepEqual(
   contextual.filter((i) => i.group === 'operations').map((i) => i.id),
-  ['action-plan', 'absenteeism', 'forms'],
+  ['action-plan', 'absenteeism', 'forms', 'communication-channels'],
 );
 assert.ok(!contextual.some((i) => i.label === 'CAT'));
 
@@ -83,10 +89,22 @@ const withWs = getCompanyWorkspaceContextualNavItems({
   companyId,
   tabWorkspaceId: 'ws-1',
 });
-assert.ok(withWs.find((i) => i.id === 'characterization')?.href.includes('tabWorkspaceId=ws-1'));
-assert.ok(withWs.find((i) => i.id === 'programs')?.href.includes('tabWorkspaceId=ws-1'));
-assert.ok(withWs.find((i) => i.id === 'action-plan')?.href.includes('tabWorkspaceId=ws-1'));
-assert.ok(!withWs.find((i) => i.id === 'employees')?.href.includes('tabWorkspaceId'));
+assert.ok(
+  withWs
+    .find((i) => i.id === 'characterization')
+    ?.href.includes('tabWorkspaceId=ws-1'),
+);
+assert.ok(
+  withWs.find((i) => i.id === 'programs')?.href.includes('tabWorkspaceId=ws-1'),
+);
+assert.ok(
+  withWs
+    .find((i) => i.id === 'action-plan')
+    ?.href.includes('tabWorkspaceId=ws-1'),
+);
+assert.ok(
+  !withWs.find((i) => i.id === 'employees')?.href.includes('tabWorkspaceId'),
+);
 
 assert.equal(
   resolveCompanyWorkspaceContextualActiveId({
@@ -163,16 +181,17 @@ assert.equal(
   'forms',
 );
 
-assert.equal(COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.length, 9);
+assert.equal(COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.length, 11);
 assert.equal(isCompanyPrimaryStage('empresa'), true);
 assert.ok(
-  companyPrimaryStagePath(companyId, CompanyActionEnum.COMPANY_GROUP_PAGE).includes(
-    '/novo/empresa',
-  ),
+  companyPrimaryStagePath(
+    companyId,
+    CompanyActionEnum.COMPANY_GROUP_PAGE,
+  ).includes('/novo/empresa'),
 );
 assert.equal(
   COMPANY_PRIMARY_STAGE_LABELS[CompanyActionEnum.COMPANY_GROUP_PAGE],
-  'Dados da Empresa',
+  'Cadastro e configurações da empresa',
 );
 
 console.log('company-primary-navigation.constants.spec.ts OK');

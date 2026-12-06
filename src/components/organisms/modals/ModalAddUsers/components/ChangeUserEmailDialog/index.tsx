@@ -1,3 +1,5 @@
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import { userModalSx } from '../../userModal.styles';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -200,6 +202,8 @@ export function ChangeUserEmailDialog({
                 }}
                 control={
                   <Checkbox
+                    icon={<RadioButtonUncheckedIcon />}
+                    checkedIcon={<CheckCircleIcon />}
                     checked={notifyUser}
                     onChange={(event) => setNotifyUser(event.target.checked)}
                     disabled={mutation.isLoading}

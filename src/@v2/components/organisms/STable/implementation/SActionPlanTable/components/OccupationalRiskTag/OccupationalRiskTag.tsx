@@ -9,6 +9,7 @@ export const OccupationalRiskTag = (props: OccupationalRiskTagProps) => {
   const colors = resolveActionPlanRiskAppearance(props, presentation);
   return (
     <SFlex
+      width="100%"
       borderRadius="999px"
       center
       bgcolor={colors.bgcolor}

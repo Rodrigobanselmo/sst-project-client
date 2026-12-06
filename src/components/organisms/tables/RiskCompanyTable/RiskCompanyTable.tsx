@@ -1,7 +1,15 @@
+import { useRouter } from 'next/router';
+import { matrixRiskMap } from 'core/constants/maps/matriz-risk.constant';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { FC, useCallback, useMemo, useState } from 'react';
 
-import { Box, BoxProps, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import {
+  Box,
+  BoxProps,
+  Tooltip,
+  ToggleButton,
+  ToggleButtonGroup,
+} from '@mui/material';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
 import SCheckBox from 'components/atoms/SCheckBox';
@@ -16,7 +24,7 @@ import {
 } from 'components/atoms/STable';
 import IconButtonRow from 'components/atoms/STable/components/Rows/IconButtonRow';
 import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
-import STablePagination from 'components/atoms/STable/components/STablePagination';
+import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
 import STableTitle from 'components/atoms/STable/components/STableTitle';
 import { STag } from 'components/atoms/STag';
@@ -135,10 +143,14 @@ export const RiskCompanyTable: FC<
   openRiskToolByRiskV2 = false,
 }) => {
   const [showOrigins, setShowRiskExam] = useState(false);
-  const [presenceView, setPresenceView] = useState<
-    'list' | 'presence' | 'technical'
-  >('list');
-  const [openId, setOpenId] = useState('');
+  const { query } = useRouter();
+  const presenceView =
+    query.riskView === 'presence' || query.riskView === 'technical'
+      ? query.riskView
+      : 'list';
+  const [expandedRisks, setExpandedRisks] = useState<Record<string, boolean>>(
+    {},
+  );
   const { data: riskGroupData } = useQueryRiskGroupData();
 
   const riskGroupId = riskGroupData?.[riskGroupData.length - 1]?.id;
@@ -212,7 +224,10 @@ export const RiskCompanyTable: FC<
       onSelectData(risk);
     }
 
-    return setOpenId(risk.id);
+    return setExpandedRisks((current) => ({
+      ...current,
+      [risk.id]: !(current[risk.id] ?? showOrigins),
+    }));
   };
 
   const allColumnDefs: ColumnDef[] = useMemo(
@@ -225,7 +240,7 @@ export const RiskCompanyTable: FC<
       },
       {
         id: 'name',
-        column: 'minmax(250px, 400px)',
+        column: 'minmax(0, 1fr)',
         label: 'Nome',
         sortField: 'NAME',
       },
@@ -265,7 +280,7 @@ export const RiskCompanyTable: FC<
     saveRisksIdentifiedHiddenColumns({});
     setPage(1);
     setShowRiskExam(false);
-    setOpenId('');
+    setExpandedRisks({});
     if (typeof rowsPerPageProp !== 'number') {
       setPageSize(DEFAULT_RISKS_IDENTIFIED_PAGE_SIZE);
       saveRisksIdentifiedPageSize(DEFAULT_RISKS_IDENTIFIED_PAGE_SIZE);
@@ -303,59 +318,37 @@ export const RiskCompanyTable: FC<
     queryClient.invalidateQueries([QueryEnum.RISK, 'pagination']);
   }, 1000);
 
+  const hasExpandedRisk =
+    !isSelect &&
+    displayRisks.some((risk) => expandedRisks[risk.id] ?? showOrigins);
+
   const renderMainCells = (row: IRiskFactors) =>
     visibleColumns.map((col) => {
       if (col.id === 'type') {
-        return <STagRisk key="type" hideRiskName riskFactor={row} />;
+        return (
+          <STagRisk
+            key="type"
+            hideRiskName
+            riskFactor={row}
+            neutral={hasExpandedRisk}
+          />
+        );
       }
-      return <TextIconRow key="name" clickable color="text.secondary" text={row.name || '-'} />;
+      return (
+        <TextIconRow
+          key="name"
+          clickable
+          color="text.secondary"
+          text={row.name || '-'}
+        />
+      );
     });
 
   const tableColumns = [
     ...(selectedData ? ['15px'] : []),
     ...visibleColumns.map((c) => c.column),
-    ...(!isSelect ? ['minmax(44px, 1fr)'] : []),
+    ...(!isSelect ? ['44px'] : []),
   ].join(' ');
-
-  const presenceToggle =
-    enableSectorRiskPresenceMap && !isSelect ? (
-      <ToggleButtonGroup
-        exclusive
-        size="small"
-        value={presenceView}
-        aria-label="Visualização dos fatores de risco"
-        onChange={(_, next: 'list' | 'presence' | 'technical' | null) => {
-          if (next) setPresenceView(next);
-        }}
-        sx={{
-          mb: 2,
-          gap: 2,
-          flexWrap: 'wrap',
-          '& .MuiToggleButtonGroup-grouped': {
-            textTransform: 'none',
-            px: 5,
-            borderRadius: '999px !important',
-            border: '1px solid',
-            borderColor: 'divider',
-            '&.Mui-selected': {
-              backgroundColor: 'primary.light',
-              color: (theme) =>
-                theme.palette.getContrastText(theme.palette.primary.light),
-              borderColor: 'primary.main',
-              '&:hover': {
-                backgroundColor: 'primary.light',
-                color: (theme) =>
-                  theme.palette.getContrastText(theme.palette.primary.light),
-              },
-            },
-          },
-        }}
-      >
-        <ToggleButton value="list">Lista</ToggleButton>
-        <ToggleButton value="presence">Mapa de Presença</ToggleButton>
-        <ToggleButton value="technical">Dados Técnicos</ToggleButton>
-      </ToggleButtonGroup>
-    ) : null;
 
   const presenceHeader = (
     <>
@@ -365,7 +358,6 @@ export const RiskCompanyTable: FC<
       >
         Perigo ou Fator de Risco Ocupacional (P/FRO)
       </STableTitle>
-      {presenceToggle}
     </>
   );
 
@@ -390,7 +382,6 @@ export const RiskCompanyTable: FC<
         >
           Perigo ou Fator de Risco Ocupacional (P/FRO)
         </STableTitle>
-        {presenceToggle}
       </>
     );
 
@@ -444,7 +435,6 @@ export const RiskCompanyTable: FC<
 
   const tableControls = (
     <>
-      {presenceToggle}
       <Box
         sx={{
           '&&&& button': {
@@ -459,7 +449,13 @@ export const RiskCompanyTable: FC<
         <STableSearch
           autoFocus={false}
           toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
-          boxProps={{ sx: { width: { xs: '100%', sm: 360 }, maxWidth: '100%', flexShrink: 1 } }}
+          boxProps={{
+            sx: {
+              width: { xs: '100%', sm: 360 },
+              maxWidth: '100%',
+              flexShrink: 1,
+            },
+          }}
           inputProps={{ style: { height: '13px', fontSize: '14px' } }}
           sx={{
             '&&&& .MuiOutlinedInput-root': {
@@ -487,66 +483,85 @@ export const RiskCompanyTable: FC<
           mb={2}
           toolbarBeforeFilter={
             <SFlex align="center" gap={4} flexWrap="wrap">
-            {!isSelect && (
-              <STableColumnsButton<RiskIdentifiedColumnId>
-                showLabel
-                columns={columnPickerItems}
-                hiddenColumns={
-                  hiddenColumns as Record<RiskIdentifiedColumnId, boolean>
-                }
-                setHiddenColumns={setHiddenColumnsFromPicker}
-                tableButtonProps={tableUtilityPillButtonProps}
-              />
-            )}
-      <SFlex justify="flex-end" align="center" sx={{ flexShrink: 0, ml: 4 }}>
-        <SSwitch
-          onChange={() => {
-            setShowRiskExam(!showOrigins);
-          }}
-          label="Expandir Todos"
-          checked={showOrigins}
-          sx={{
-            mr: 0,
-            '& .MuiSwitch-track': {
-              border: '1px solid',
-              borderColor: (theme) => theme.palette.mode === 'dark' ? 'primary.main' : 'text.primary',
-            },
-            '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-              borderColor: (theme) => theme.palette.mode === 'dark' ? 'text.secondary' : 'primary.main',
-            },
-          }}
-          color="text.secondary"
-        />
-      </SFlex>
+              {!isSelect && (
+                <STableColumnsButton<RiskIdentifiedColumnId>
+                  showLabel
+                  columns={columnPickerItems}
+                  hiddenColumns={
+                    hiddenColumns as Record<RiskIdentifiedColumnId, boolean>
+                  }
+                  setHiddenColumns={setHiddenColumnsFromPicker}
+                  tableButtonProps={tableUtilityPillButtonProps}
+                />
+              )}
+              <SFlex
+                justify="flex-end"
+                align="center"
+                sx={{ flexShrink: 0, ml: 4 }}
+              >
+                <SSwitch
+                  onChange={() => {
+                    setShowRiskExam(!showOrigins);
+                    setExpandedRisks({});
+                  }}
+                  label="Expandir Todos"
+                  checked={showOrigins}
+                  sx={{
+                    mr: 0,
+                    '& .MuiSwitch-track': {
+                      border: '1px solid',
+                      borderColor: (theme) =>
+                        theme.palette.mode === 'dark'
+                          ? 'primary.main'
+                          : 'text.primary',
+                    },
+                    '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                      borderColor: (theme) =>
+                        theme.palette.mode === 'dark'
+                          ? 'text.secondary'
+                          : 'primary.main',
+                    },
+                  }}
+                  color="text.secondary"
+                />
+              </SFlex>
             </SFlex>
           }
         />
       </Box>
-
     </>
   );
 
-  const tableChrome = isSelect ? tableControls : (
+  const tableChrome = isSelect ? (
+    tableControls
+  ) : (
     <Box sx={{ pt: 8 }}>
-    <RiskEditorSection
-      title="Perigo ou Fator de Risco Ocupacional (P/FRO)"
-      description="Pesquisa, inclusão de riscos e opções de visualização"
-    >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {tableControls}
-      </Box>
-    </RiskEditorSection>
+      <RiskEditorSection
+        title="Perigo ou Fator de Risco Ocupacional (P/FRO)"
+        description="Pesquisa, inclusão de riscos e opções de visualização"
+        defaultExpanded
+      >
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {tableControls}
+        </Box>
+      </RiskEditorSection>
     </Box>
   );
 
   const tableHeader = (
-    <STableHeader sx={{
-      mt: 8, mb: companyFlowSticky ? 0 : 4, pb: 2,
-      borderBottom: companyFlowSticky ? 0 : '2px solid', borderColor: 'text.primary',
-      '&& > div, && .MuiTypography-root, && .table-row-text': {
-        color: 'text.primary', fontWeight: 700,
-      },
-    }}>
+    <STableHeader
+      sx={{
+        mt: companyFlowSticky ? 0 : 8,
+        mb: companyFlowSticky ? 0 : 4,
+        pb: 2,
+        borderBottom: companyFlowSticky ? 0 : '2px solid',
+        borderColor: 'text.primary',
+        '&& > div, && .MuiTypography-root, && .table-row-text': {
+          color: 'text.primary',
+          fontWeight: 700,
+        },
+      }}
+    >
       {selectedData && <STableHRow key="check-col" />}
       {visibleColumns.map((col) => (
         <TableSortColumnHeader<RiskIdentifiedListSortBy>
@@ -565,17 +580,32 @@ export const RiskCompanyTable: FC<
   );
 
   const tablePagination = (
-    <STablePagination
-      mt={2}
-      registersPerPage={pageSize}
-      totalCountOfRegisters={loadRisks ? undefined : count}
-      currentPage={page}
-      onPageChange={setPage}
-      {...(typeof rowsPerPageProp !== 'number' && {
-        pageSizeOptions: RISKS_IDENTIFIED_TABLE_PAGE_SIZES,
-        onRegistersPerPageChange,
-      })}
-    />
+    <Box
+      sx={{
+        '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root': {
+          borderRadius: '50%',
+          width: 32,
+          minWidth: '32px',
+          maxWidth: '32px',
+          height: 32,
+          minHeight: '32px',
+          p: 0,
+        },
+      }}
+    >
+      <STablePagination
+        mt={2}
+        limit={pageSize}
+        total={count}
+        isLoading={loadRisks}
+        page={page}
+        setPage={setPage}
+        {...(typeof rowsPerPageProp !== 'number' && {
+          pageSizeOptions: [...RISKS_IDENTIFIED_TABLE_PAGE_SIZES],
+          onPageSizeChange: onRegistersPerPageChange,
+        })}
+      />
+    </Box>
   );
 
   const emptyMessage = workspaceId
@@ -590,7 +620,7 @@ export const RiskCompanyTable: FC<
       rowsInitialNumber={pageSize}
       contentEmpty={emptyMessage}
       renderRow={(row) => {
-        const isOpen = showOrigins || openId === row.id;
+        const isOpen = expandedRisks[row.id] ?? showOrigins;
         return (
           <>
             <STableRow
@@ -654,6 +684,10 @@ export const RiskCompanyTable: FC<
                   sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}
                 >
                   {row?.riskFactorData?.map((riskData) => {
+                    const levelLabel =
+                      matrixRiskMap[
+                        riskData.level as keyof typeof matrixRiskMap
+                      ]?.label ?? 'Não informado';
                     return (
                       <SFlex
                         direction="row"
@@ -661,25 +695,38 @@ export const RiskCompanyTable: FC<
                         key={riskData.id}
                         gap="8px"
                       >
-                        <STag
-                          action={
-                            String(
-                              riskData.level,
-                            ) as unknown as ITagActionColors
-                          }
-                          minHeight="22px"
-                          display="inline-block"
-                          text={''}
-                          minWidth="22px"
-                          sx={{
-                            p: 0,
-                            m: 0,
-                            width: '22px',
-                            height: '22px',
-                            borderRadius: '50%',
-                            flexShrink: 0,
-                          }}
-                        />
+                        <Tooltip title={`Nível de risco: ${levelLabel}`} arrow>
+                          <Box
+                            component="span"
+                            tabIndex={0}
+                            aria-label={`Nível de risco: ${levelLabel}`}
+                            sx={{
+                              display: 'inline-flex',
+                              flexShrink: 0,
+                              borderRadius: '50%',
+                            }}
+                          >
+                            <STag
+                              action={
+                                String(
+                                  riskData.level,
+                                ) as unknown as ITagActionColors
+                              }
+                              minHeight="18px"
+                              display="inline-block"
+                              text={''}
+                              minWidth="18px"
+                              sx={{
+                                p: 0,
+                                m: 0,
+                                width: '18px',
+                                height: '18px',
+                                borderRadius: '50%',
+                                flexShrink: 0,
+                              }}
+                            />
+                          </Box>
+                        </Tooltip>
                         <SText lineHeight="1.4rem" fontSize={11} mt={0}>
                           <b>Origem:</b>{' '}
                           <SText
@@ -726,24 +773,18 @@ export const RiskCompanyTable: FC<
                   <SFlex gap={'10px'} flexWrap="wrap">
                     <Box
                       sx={{
-                        backgroundColor: (theme) =>
-                          theme.palette.mode === 'dark'
-                            ? '#252e3c'
-                            : theme.palette.grey[100],
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        '& .MuiTypography-root': {
-                          color: (theme) =>
-                            theme.palette.mode === 'dark'
-                              ? '#e2e8f0'
-                              : '#334155',
-                        },
-                        padding: '5px 10px 0px',
-                        borderRadius: '20px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: 4,
                       }}
                     >
-                      <SText fontSize={13} mb={-2}>
-                        Empresa
+                      <SText
+                        fontSize={13}
+                        fontWeight={700}
+                        color="text.primary"
+                      >
+                        Incluir o fator de risco em:
                       </SText>
                       <SCheckRiskDocInfo
                         rounded
@@ -786,7 +827,7 @@ export const RiskCompanyTable: FC<
                             (Cargo) {docInfo?.hierarchy?.name}
                           </SText>
                           <SCheckRiskDocInfo
-                        rounded
+                            rounded
                             onUnmount={upsertRiskDocInfo.isError}
                             onSelectCheck={(docInfo) =>
                               onChangeRiskDocInfo({
@@ -812,20 +853,22 @@ export const RiskCompanyTable: FC<
 
   if (companyFlowSticky) {
     return (
-      <CompanyFlowTableSection
-        shieldRows
-        dividerWidth={2}
-        dividerColor="text.primary"
-        chrome={tableChrome}
-        columns={tableColumns}
-        loading={loadRisks}
-        rowsNumber={pageSize}
-        header={tableHeader}
-        footer={tablePagination}
-        belowModuleTabs={companyFlowBelowTabs}
-      >
-        {tableBody}
-      </CompanyFlowTableSection>
+      <>
+        {tableChrome}
+        <CompanyFlowTableSection
+          shieldRows
+          dividerWidth={2}
+          dividerColor="text.primary"
+          columns={tableColumns}
+          loading={loadRisks}
+          rowsNumber={pageSize}
+          header={tableHeader}
+          footer={tablePagination}
+          belowModuleTabs={companyFlowBelowTabs}
+        >
+          {tableBody}
+        </CompanyFlowTableSection>
+      </>
     );
   }
 

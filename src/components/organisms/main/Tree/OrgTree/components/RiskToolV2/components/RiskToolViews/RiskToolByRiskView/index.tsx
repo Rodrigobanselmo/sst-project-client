@@ -1,13 +1,12 @@
+import { useRiskTableStickyTop } from '@v2/pages/companies/risks/useRiskTableStickyTop';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
-import React, { FC, useEffect, useMemo, useState } from 'react';
+import React, { FC, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Box, Button, LinearProgress, TextField } from '@mui/material';
-import { SButton } from 'components/atoms/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
-import STooltip from 'components/atoms/STooltip';
 
-import { tableUtilityPillSx } from 'configs/theme/brand-identity-fill';
 import { useQueryHierarchies } from 'core/services/hooks/queries/useQueryHierarchies';
 import { useQueryGHOAll } from 'core/services/hooks/queries/useQueryGHOAll';
 import {
@@ -47,23 +46,30 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
   viewData,
   extraActions,
 }) => {
+  const columnsRef = useRef<HTMLDivElement>(null);
   const expandCtx = useRiskRowsExpandOptional();
   const wideCtx = useRiskToolWideViewOptional();
   const workspaceId = useRiskDataOperationWorkspaceId();
   const [search, setSearch] = useState('');
+  const stickyTop = useRiskTableStickyTop(
+    columnsRef,
+    `${risk.id}:${!!expandCtx?.allCollapsed}:${!!wideCtx?.wideView}`,
+  );
 
+  const isAll = viewData === 'ALL';
   const isHierarchy = viewData === V1ViewsDataEnum.HIERARCHY;
   const {
     data: hierarchies,
     isLoading: isHierarchyLoading,
     isError: isHierarchyError,
     refetch: refetchHierarchies,
-  } = useQueryHierarchies(undefined, { enabled: isHierarchy });
-  const { data: ghos, isLoading: isGhoLoading } = useQueryGHOAll(
-    undefined,
-    undefined,
-    { enabled: !isHierarchy },
-  );
+  } = useQueryHierarchies(undefined, { enabled: isHierarchy || isAll });
+  const {
+    data: ghos,
+    isLoading: isGhoLoading,
+    isError: isGhoError,
+    refetch: refetchGhos,
+  } = useQueryGHOAll(undefined, undefined, { enabled: !isHierarchy || isAll });
   const {
     data: riskDataList,
     isLoading: isRiskDataLoading,
@@ -92,8 +98,9 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
 
   const activeRows = filterRiskToolByRiskRows(rows.active, search);
   const historicalRows = filterRiskToolByRiskRows(rows.historical, search);
-  const groupLabel =
-    viewData === V1ViewsDataEnum.GSE
+  const groupLabel = isAll
+    ? 'origem ou entidade'
+    : viewData === V1ViewsDataEnum.GSE
       ? 'GSE'
       : isHierarchy
         ? 'setor ou cargo'
@@ -101,10 +108,18 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
           ? 'ambiente'
           : 'elemento caracterizado';
 
-  if (isRiskDataLoading || (isHierarchy ? isHierarchyLoading : isGhoLoading))
+  if (
+    isRiskDataLoading ||
+    ((isHierarchy || isAll) && isHierarchyLoading) ||
+    (!isHierarchy && isGhoLoading)
+  )
     return <LinearProgress />;
 
-  if (isRiskDataError || (isHierarchy && isHierarchyError)) {
+  if (
+    isGhoError ||
+    isRiskDataError ||
+    ((isHierarchy || isAll) && isHierarchyError)
+  ) {
     return (
       <Box
         sx={{
@@ -122,7 +137,8 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
           sx={{ alignSelf: 'flex-start' }}
           onClick={() => {
             void refetch();
-            if (isHierarchy) void refetchHierarchies();
+            if (!isHierarchy) void refetchGhos();
+            if (isHierarchy || isAll) void refetchHierarchies();
           }}
         >
           Tentar novamente
@@ -150,76 +166,50 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
       <RiskEditorSection
         title="Ferramentas dos vínculos"
         description="Opções de visualização e ações sobre os vínculos"
-      >
-        <SFlex align="center" gap={4} flexWrap="wrap">
-          {expandCtx?.hasRows && (
-            <SButton
-              variant="outlined"
-              sx={{ height: 30 }}
-              onClick={() =>
-                expandCtx.allExpanded
-                  ? expandCtx.collapseAll()
-                  : expandCtx.expandAll()
-              }
-            >
-              <SText sx={{ mr: 5 }}>
+        toolbarInline
+        toolbar={
+          <SFlex align="center" justify="flex-end" gap={4} flexWrap="wrap">
+            {expandCtx?.hasRows && (
+              <SActionButton
+                appearance="glass"
+                size="small"
+                onClick={() =>
+                  expandCtx.allExpanded
+                    ? expandCtx.collapseAll()
+                    : expandCtx.expandAll()
+                }
+              >
                 {expandCtx.allExpanded ? 'Recolher todos' : 'Expandir todos'}
-              </SText>
-            </SButton>
-          )}
-          {wideCtx && (
-            <STooltip
-              title={
-                wideCtx.wideView
-                  ? 'Sair da visualização ampla'
-                  : 'Visualização ampla'
-              }
-            >
-              <SButton
-                variant="outlined"
-                sx={{
-                  ...tableUtilityPillSx,
-                  minWidth: 'auto',
-                  height: 30,
-                  ...(wideCtx.wideView
-                    ? {
-                        '&&': {
-                          backgroundColor: 'primary.identityBackground',
-                          color: 'primary.identityOn',
-                          borderColor: 'primary.border',
-                        },
-                        '&:hover': {
-                          backgroundColor: 'primary.identityBackgroundHover',
-                          color: 'primary.identityOn',
-                          borderColor: 'primary.border',
-                        },
-                        '&&:hover': {
-                          backgroundColor: 'primary.identityBackgroundHover',
-                          color: 'primary.identityOn',
-                          borderColor: 'primary.border',
-                        },
-                      }
-                    : {}),
-                }}
+              </SActionButton>
+            )}
+            {wideCtx && (
+              <SActionButton
+                appearance={wideCtx.wideView ? 'brand-light' : 'glass'}
+                size="small"
+                aria-pressed={wideCtx.wideView}
                 onClick={() => wideCtx.toggleWideView()}
               >
-                <SText
-                  color={wideCtx.wideView ? 'common.black' : 'inherit'}
-                  sx={{ mr: 5 }}
-                >
-                  {wideCtx.wideView
-                    ? 'Sair da visualização ampla'
-                    : 'Visualização ampla'}
-                </SText>
-              </SButton>
-            </STooltip>
-          )}
-          {extraActions}
-        </SFlex>
-      </RiskEditorSection>
+                {wideCtx.wideView
+                  ? 'Sair da visualização ampla'
+                  : 'Visualização ampla'}
+              </SActionButton>
+            )}
+            {extraActions}
+          </SFlex>
+        }
+      />
 
       {!expandCtx?.allCollapsed && (
-        <Box sx={{ flexShrink: 0 }}>
+        <Box
+          ref={columnsRef}
+          sx={{
+            flexShrink: 0,
+            position: 'sticky',
+            top: stickyTop,
+            zIndex: 10,
+            bgcolor: 'background.default',
+          }}
+        >
           <RiskToolColumns />
         </Box>
       )}

@@ -51,11 +51,13 @@ export const ActionPlanTable = ({
   companyId,
   userId,
   disabledResponsible,
+  showViewToggle = true,
 }: {
   workspaceId: string;
   companyId: string;
   userId?: number;
   disabledResponsible?: boolean;
+  showViewToggle?: boolean;
 }) => {
   const router = useRouter();
 
@@ -251,7 +253,7 @@ export const ActionPlanTable = ({
       generateSources: [],
       page: 1,
       limit: defaultLimit,
-      view: ActionPlanBrowseViewEnum.LINKS,
+      view,
       operationalGrouping: null,
     },
   });
@@ -363,18 +365,20 @@ export const ActionPlanTable = ({
           onSearch={(search) => onFilterData({ search })}
         >
           <STableSearchContent>
-            <ActionPlanViewToggle
-              value={view}
-              onChange={(nextView) =>
-                onFilterData({
-                  view: nextView,
-                  page: 1,
-                  ...(nextView === ActionPlanBrowseViewEnum.GROUPED
-                    ? { operationalGrouping: null }
-                    : {}),
-                })
-              }
-            />
+            {showViewToggle && (
+              <ActionPlanViewToggle
+                value={view}
+                onChange={(nextView) =>
+                  onFilterData({
+                    view: nextView,
+                    page: 1,
+                    ...(nextView === ActionPlanBrowseViewEnum.GROUPED
+                      ? { operationalGrouping: null }
+                      : {}),
+                  })
+                }
+              />
+            )}
             <STableColumnsButton
               rounded
               showLabel

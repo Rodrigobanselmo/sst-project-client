@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC, MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 import AddIcon from '@mui/icons-material/Add';
@@ -24,6 +25,7 @@ import { IMenuSearchOption, SMenuSearchProps } from './types';
 export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
   isOpen,
   catalogueLayout = false,
+  polishedLayout = false,
   close,
   anchorEl,
   handleSelect,
@@ -169,6 +171,29 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
       onClose={(e) => onClose(e)}
       onClick={(e) => e.stopPropagation()}
       {...props}
+      {...(polishedLayout
+        ? {
+            sx: {
+              maxWidth: 'none',
+              '& .MuiPaper-root': {
+                width: 'min(560px, calc(100vw - 32px))',
+                maxWidth: 'calc(100vw - 32px)',
+                borderRadius: '20px',
+                overflow: 'hidden',
+                borderColor: 'divider',
+                color: 'text.primary',
+                backgroundImage: 'none',
+              },
+              '& .MuiMenuItem-root': {
+                borderRadius: '12px',
+                mx: 3,
+                my: 1,
+                whiteSpace: 'normal',
+              },
+              '& .MuiMenuItem-root p': { color: 'text.primary' },
+            },
+          }
+        : {})}
       {...(catalogueLayout
         ? {
             anchorReference: 'none' as const,
@@ -221,6 +246,17 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
           borderBottom: '1px solid',
           borderColor: 'background.divider',
           pb: renderFilter ? 2 : 0,
+          ...(polishedLayout
+            ? {
+                p: '12px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '10px',
+                alignItems: 'center',
+                borderColor: 'divider',
+                '& > div:first-of-type': { flex: '1 1 200px', minWidth: 0 },
+              }
+            : {}),
           ...(catalogueLayout
             ? {
                 position: 'relative',
@@ -242,9 +278,32 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
           inputProps={{ id: IdsEnum.INPUT_MENU_SEARCH, tabIndex: -1 }}
           onChange={(e) => handleSearchChange(e.target.value)}
           placeholder={placeholder}
-          sx={{ width: '100%', minWidth: catalogueLayout ? 0 : width }}
+          sx={{
+            width: '100%',
+            minWidth: catalogueLayout || polishedLayout ? 0 : width,
+            ...(polishedLayout
+              ? {
+                  flex: '1 1 200px',
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: '999px',
+                    backgroundColor: 'background.default',
+                    color: 'text.primary',
+                  },
+                  '& input': {
+                    padding: '10px 14px !important',
+                    outline: 'none',
+                  },
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    borderColor: 'divider',
+                  },
+                  '& .Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    borderColor: 'primary.main',
+                  },
+                }
+              : {}),
+          }}
           firstLetterCapitalize
-          unstyled
+          unstyled={!polishedLayout}
           autoFocus
           onKeyDown={(e) => {
             const target = e.target as unknown as { value: string };
@@ -269,7 +328,17 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
             }
           }}
         />
-        {catalogueLayout && additionalButton && (
+        {polishedLayout && additionalButton && (
+          <SActionButton
+            size="small"
+            appearance="brand-heavy"
+            startIcon={<AddIcon />}
+            onClick={additionalButton}
+          >
+            Adicionar
+          </SActionButton>
+        )}
+        {catalogueLayout && !polishedLayout && additionalButton && (
           <SIconButton
             aria-label="Adicionar cadastro"
             bg="success.dark"
@@ -285,10 +354,20 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
             <AddIcon sx={{ color: 'common.white' }} />
           </SIconButton>
         )}
-        {renderFilter && renderFilter()}
+        {renderFilter &&
+          (polishedLayout ? (
+            <Box sx={{ width: '100%' }}>{renderFilter()}</Box>
+          ) : (
+            renderFilter()
+          ))}
       </Box>
       {isLoading && <LinearProgress />}
-      {!results.length && !isLoading && (
+      {!results.length && !isLoading && polishedLayout && (
+        <Box sx={{ p: '20px', color: 'text.secondary', fontSize: 13 }}>
+          Nenhum resultado encontrado.
+        </Box>
+      )}
+      {!results.length && !isLoading && !polishedLayout && (
         <>
           {!additionalButton && (
             <SFlex
@@ -298,7 +377,7 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
               nenhum resultado encontrado
             </SFlex>
           )}
-          {additionalButton && (
+          {additionalButton && !polishedLayout && (
             <SFlex
               sx={{ fontSize: '0.85rem', color: 'text.light', p: 5 }}
               gap={8}
@@ -347,7 +426,7 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
           setScroll={setScroll}
           renderContent={renderContent}
         />
-        {!catalogueLayout && additionalButton && (
+        {!catalogueLayout && !polishedLayout && additionalButton && (
           <SIconButton
             bg="success.dark"
             onClick={additionalButton}

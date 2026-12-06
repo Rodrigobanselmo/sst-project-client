@@ -1,3 +1,5 @@
+import { EntityCategoryPicker } from './components/RiskToolTopButtons/EntityCategoryPicker';
+import { parseRiskLinkageView } from 'core/constants/risk-linkage-navigation.constants';
 import { HierarchyRiskLevelProvider } from './components/HierarchyRiskLevel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -34,8 +36,13 @@ import { useMutDeleteManyRiskData } from 'core/services/hooks/mutations/checklis
 import { useMutCopyHomo } from 'core/services/hooks/mutations/manager/useMutCopyHomo';
 import { useHierarchyTreeLoad } from '../../hooks/useHierarchyTreeLoad';
 import { RiskToolHeader } from './components/RiskToolHeader';
-import { RiskToolTopButtons, RiskToolActions } from './components/RiskToolTopButtons';
+import {
+  RiskToolTopButtons,
+  RiskToolActions,
+} from './components/RiskToolTopButtons';
 import { SideSelectViewContent } from './components/SideSelectViewContent';
+import { RiskToolByRiskView } from './components/RiskToolViews/RiskToolByRiskView';
+import { RiskToolTopButtonsSelectRisk } from './components/RiskToolTopButtons/SelectRisk';
 import { RiskToolRiskView } from './components/RiskToolViews/RiskToolRiskView';
 import { RiskToolGSEView } from './components/RiskToolViews/RiskToolGSEView';
 import { RiskRowsExpandProvider } from './components/RiskToolViews/RiskToolGSEView/RiskRowsExpandContext';
@@ -71,6 +78,9 @@ export type RiskToolV2Props = {
   hideGhoPicker?: boolean;
   disableEditGho?: boolean;
   showEffectiveRisks?: boolean;
+  focusedRiskDataId?: string;
+  initialExpandedRiskDataId?: string;
+  initializeSelectionFromUrl?: boolean;
 };
 
 export const RiskToolV2 = ({
@@ -84,6 +94,9 @@ export const RiskToolV2 = ({
   hideViewSwitcher = false,
   hideGhoPicker = false,
   disableEditGho = false,
+  focusedRiskDataId,
+  initialExpandedRiskDataId,
+  initializeSelectionFromUrl = false,
   showEffectiveRisks = false,
 }: RiskToolV2Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -111,7 +124,51 @@ export const RiskToolV2 = ({
   const isEdited = useAppSelector((state) => state.riskAdd.isEdited);
   const isSaving = useAppSelector((state) => state.riskAdd.isSaving);
 
-  const { query, replace, pathname } = useRouter();
+  const router = useRouter();
+  const { query, replace, pathname } = router;
+  const linkageView = parseRiskLinkageView(query.linkageView);
+  const routeViewType =
+    linkageView === 'risk'
+      ? ViewTypeEnum.SIMPLE_BY_RISK
+      : linkageView === 'advanced'
+        ? ViewTypeEnum.MULTIPLE
+        : ViewTypeEnum.SIMPLE_BY_GROUP;
+  const previousLinkageViewType = useRef(routeViewType);
+  const allowLinkageNavigation = useRef(false);
+  useEffect(() => {
+    if (!embedded || !enableViewModes) return;
+    const guard = (url: string) => {
+      if (allowLinkageNavigation.current) {
+        allowLinkageNavigation.current = false;
+        return;
+      }
+      if (!isEdited && !isSaving) return;
+      if (!isSaving)
+        preventDiscardIf(true, () => {
+          allowLinkageNavigation.current = true;
+          void router.push(url, undefined, { shallow: true });
+        });
+      router.events.emit('routeChangeError');
+      throw 'routeChange aborted.';
+    };
+    router.events.on('routeChangeStart', guard);
+    return () => router.events.off('routeChangeStart', guard);
+  }, [embedded, enableViewModes, isEdited, isSaving, router, preventDiscardIf]);
+  useEffect(() => {
+    if (!embedded || !enableViewModes) return;
+    // Only navigation between linkage pages should discard the selected owner.
+    // Other RiskTool mounts share Redux and must not erase an active selection.
+    if (previousLinkageViewType.current !== routeViewType) {
+      dispatch(setGhoSelectedId(null));
+      dispatch(setGhoState({ data: null, hierarchies: [] }));
+    }
+    previousLinkageViewType.current = routeViewType;
+    setViewType(routeViewType);
+    dispatch(setRiskAddState({ viewType: routeViewType, isEdited: false }));
+    dispatch(setGhoMultiState({ selectedDisabledIds: [], selectedIds: [] }));
+    dispatch(setGhoState({ search: '', searchSelect: '', searchRisk: '' }));
+    dispatch(setGhoFilterValues({ key: '', values: [] }));
+  }, [embedded, enableViewModes, routeViewType, dispatch]);
   const { onOpenSelected } = useOpenRiskTool();
 
   // Get viewDataType from URL query params or use default
@@ -160,7 +217,7 @@ export const RiskToolV2 = ({
 
   // Sync selected GHO/Hierarchy from URL to Redux (page load, back/forward)
   useEffect(() => {
-    if (embedded) return;
+    if (embedded && !initializeSelectionFromUrl) return;
     if (lockedGhoId) return;
     if (!selectedGhoIdFromUrl) return;
     // Skip if this URL change was triggered by a user selection we just made
@@ -200,7 +257,13 @@ export const RiskToolV2 = ({
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedGhoIdFromUrl, ghoQuery, hierarchyMap, dispatch]);
+  }, [
+    selectedGhoIdFromUrl,
+    ghoQuery,
+    hierarchyMap,
+    dispatch,
+    initializeSelectionFromUrl,
+  ]);
 
   // Initialize URL with viewData parameter if not present
   useEffect(() => {
@@ -221,7 +284,10 @@ export const RiskToolV2 = ({
     dispatch(
       setRiskAddState({
         isEdited: false,
-        viewType: ViewTypeEnum.SIMPLE_BY_GROUP,
+        viewType:
+          embedded && enableViewModes
+            ? routeViewType
+            : ViewTypeEnum.SIMPLE_BY_GROUP,
       }),
     );
     dispatch(setGhoState({ search: '', searchSelect: '', searchRisk: '' }));
@@ -393,6 +459,56 @@ export const RiskToolV2 = ({
     );
   };
 
+  const directEntityPicker =
+    embedded &&
+    enableViewModes &&
+    viewType === ViewTypeEnum.SIMPLE_BY_GROUP &&
+    !hideViewSwitcher &&
+    !hideGhoPicker;
+  const chooseEntity = (
+    type: ViewsDataEnum,
+    entity: IGho | IHierarchy,
+    applied?: () => void,
+  ) => {
+    if (isSaving) return;
+    const apply = () => {
+      userSelectedIdRef.current = entity.id;
+      dispatch(setRiskAddState({ viewData: type as any, isEdited: false }));
+      dispatch(setGhoMultiState({ selectedDisabledIds: [], selectedIds: [] }));
+      dispatch(setGhoState({ search: '', searchSelect: '', searchRisk: '' }));
+      dispatch(setGhoFilterValues({ key: '', values: [] }));
+      dispatch(
+        setGhoSelectedId({
+          ...entity,
+          childrenIds: normalizeChildrenIds((entity as any).children),
+        } as any),
+      );
+      dispatch(
+        setGhoState({
+          data: entity as IGho,
+          hierarchies:
+            type === ViewsDataEnum.HIERARCHY
+              ? [entity.id]
+              : (entity as IGho).hierarchyOnHomogeneous?.map(
+                  (item) => item.hierarchyId,
+                ) || [],
+        }),
+      );
+      if (selectExpanded) dispatch(setRiskAddToggleExpand());
+      applied?.();
+    };
+    if (!preventDiscardIf(isEdited, apply)) apply();
+  };
+  const addEntity = (type: ViewsDataEnum) => {
+    if (disableEditGho || isSaving) return;
+    const add = () => {
+      if (type === ViewsDataEnum.GSE) onStackOpenModal(ModalEnum.GHO_ADD);
+      if (type === ViewsDataEnum.CHARACTERIZATION) handleAddCharacterization();
+      if (type === ViewsDataEnum.HIERARCHY) handleAddEmployees();
+    };
+    if (!preventDiscardIf(isEdited, add)) add();
+  };
+
   return isHierarchyTreeLoading ? (
     <Box
       sx={{
@@ -418,11 +534,11 @@ export const RiskToolV2 = ({
       sx={
         embedded
           ? {
-              height: '100%',
+              height: 'auto',
               minHeight: 0,
               display: 'flex',
               flexDirection: 'column',
-              overflow: 'hidden',
+              overflow: 'visible',
             }
           : undefined
       }
@@ -435,7 +551,37 @@ export const RiskToolV2 = ({
               fillParent={embedded}
             >
               <RiskToolTopButtons
+                entityPicker={
+                  directEntityPicker && companyId ? (
+                    <EntityCategoryPicker
+                      companyId={companyId}
+                      active={effectiveViewDataType}
+                      onChoose={chooseEntity}
+                      onAdd={addEntity}
+                    />
+                  ) : embedded &&
+                    enableViewModes &&
+                    viewType === ViewTypeEnum.SIMPLE_BY_RISK ? (
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <span>Fator de risco:</span>
+                      <RiskToolTopButtonsSelectRisk
+                        companyId={companyId}
+                        riskGroupId={riskGroupIdMemo}
+                        viewType={viewType}
+                        enableViewModes={enableViewModes}
+                      />
+                    </Box>
+                  ) : undefined
+                }
                 enableViewModes={enableViewModes}
+                hideViewModeNavigation={embedded && enableViewModes}
                 onChangeView={handleChangeView}
                 onChangeViewData={handleChangeViewData}
                 viewType={viewType}
@@ -453,47 +599,99 @@ export const RiskToolV2 = ({
                   minHeight: 0,
                   display: 'flex',
                   flexDirection: 'column',
+                  ...(embedded
+                    ? { overflow: 'visible', flex: '0 0 auto' }
+                    : {}),
                 }}
               >
-                <RiskRowsExpandProvider>
-                  <RiskToolHeader
-                    actions={<RiskToolActions companyId={companyId} riskGroupId={riskGroupIdMemo} viewType={viewType} viewDataType={effectiveViewDataType} enableViewModes={enableViewModes} />}
-                    handleCopyGHO={handleCopyGHO}
-                    handleSelectGHO={handleSelectGHO}
-                    handleEditGHO={handleEditGHO}
-                    handleAddGHO={handleAddGHO as any}
-                    isAddLoading={addMutation.isLoading}
-                    riskInit={true}
-                    inputRef={inputRef}
-                    viewDataType={effectiveViewDataType}
-                    viewType={viewType}
-                    ghoQuery={ghoQuery}
-                    loadingCopy={loadingCopyHomo}
-                    riskGroupId={riskGroupIdMemo}
-                    companyId={companyId}
-                    hideGhoPicker={hideGhoPicker}
-                    lockedGhoName={lockedGhoName}
-                    disableEditGho={disableEditGho}
-                  />
+                <RiskRowsExpandProvider
+                  initialExpandedRowId={
+                    focusedRiskDataId || initialExpandedRiskDataId
+                  }
+                >
+                  {!(
+                    embedded &&
+                    enableViewModes &&
+                    viewType === ViewTypeEnum.SIMPLE_BY_RISK
+                  ) && (
+                    <RiskToolHeader
+                      scrollWithTable={embedded}
+                      actions={
+                        <RiskToolActions
+                          hideRiskSelector={
+                            viewType === ViewTypeEnum.MULTIPLE ||
+                            (embedded &&
+                              enableViewModes &&
+                              viewType === ViewTypeEnum.SIMPLE_BY_RISK)
+                          }
+                          companyId={companyId}
+                          riskGroupId={riskGroupIdMemo}
+                          viewType={viewType}
+                          viewDataType={effectiveViewDataType}
+                          enableViewModes={enableViewModes}
+                        />
+                      }
+                      handleCopyGHO={handleCopyGHO}
+                      handleSelectGHO={handleSelectGHO}
+                      handleEditGHO={handleEditGHO}
+                      handleAddGHO={handleAddGHO as any}
+                      isAddLoading={addMutation.isLoading}
+                      riskInit={true}
+                      inputRef={inputRef}
+                      viewDataType={effectiveViewDataType}
+                      viewType={viewType}
+                      ghoQuery={ghoQuery}
+                      loadingCopy={loadingCopyHomo}
+                      riskGroupId={riskGroupIdMemo}
+                      companyId={companyId}
+                      hideGhoPicker={
+                        hideGhoPicker ||
+                        directEntityPicker ||
+                        (embedded &&
+                          enableViewModes &&
+                          viewType === ViewTypeEnum.SIMPLE_BY_RISK)
+                      }
+                      lockedGhoName={lockedGhoName}
+                      disableEditGho={disableEditGho}
+                    />
+                  )}
                   <RiskToolStackBody
                     viewType={viewType}
                     selectExpanded={!!selectExpanded}
                     riskGroupId={riskGroupIdMemo}
                     showEffectiveRisks={showEffectiveRisks}
+                    focusedRiskDataId={focusedRiskDataId}
                     fillParent={embedded}
                   >
-                    {viewType === ViewTypeEnum.SIMPLE_BY_RISK && (
-                      <RiskToolRiskView
-                        handleEditGHO={handleEditGHO}
-                        handleSelectGHO={handleSelectGHO}
-                        handleDeleteGHO={handleDelete}
-                        selectedGhoId={selectedGhoId}
-                        isDeleteLoading={cleanMutation.isLoading}
-                        isRiskOpen
-                        viewDataType={effectiveViewDataType}
-                        riskGroupId={riskGroupIdMemo}
-                      />
-                    )}
+                    {viewType === ViewTypeEnum.SIMPLE_BY_RISK &&
+                      embedded &&
+                      enableViewModes &&
+                      (risk?.id ? (
+                        <RiskToolByRiskView
+                          key={risk.id}
+                          risk={risk}
+                          riskGroupId={riskGroupIdMemo}
+                          viewData="ALL"
+                        />
+                      ) : (
+                        <Box sx={{ py: 8, color: 'text.secondary' }}>
+                          Selecione um fator de risco para visualizar todos os
+                          seus vínculos.
+                        </Box>
+                      ))}
+                    {viewType === ViewTypeEnum.SIMPLE_BY_RISK &&
+                      !(embedded && enableViewModes) && (
+                        <RiskToolRiskView
+                          handleEditGHO={handleEditGHO}
+                          handleSelectGHO={handleSelectGHO}
+                          handleDeleteGHO={handleDelete}
+                          selectedGhoId={selectedGhoId}
+                          isDeleteLoading={cleanMutation.isLoading}
+                          isRiskOpen
+                          viewDataType={effectiveViewDataType}
+                          riskGroupId={riskGroupIdMemo}
+                        />
+                      )}
                     {viewType === ViewTypeEnum.MULTIPLE && (
                       <SideSelectViewContent
                         viewDataType={effectiveViewDataType}
@@ -520,6 +718,7 @@ function RiskToolStackBody({
   selectExpanded,
   riskGroupId,
   showEffectiveRisks,
+  focusedRiskDataId,
   fillParent = false,
   children,
 }: {
@@ -527,6 +726,7 @@ function RiskToolStackBody({
   selectExpanded: boolean;
   riskGroupId: string;
   showEffectiveRisks: boolean;
+  focusedRiskDataId?: string;
   fillParent?: boolean;
   children?: React.ReactNode;
 }) {
@@ -541,10 +741,11 @@ function RiskToolStackBody({
       sx={
         fillParent && !wideView
           ? {
-              flex: 1,
+              flex: '0 0 auto',
               minHeight: 0,
               height: 'auto',
               maxHeight: 'none',
+              overflow: 'visible',
             }
           : undefined
       }
@@ -554,6 +755,7 @@ function RiskToolStackBody({
         <RiskToolGSEView
           riskGroupId={riskGroupId}
           showEffectiveRisks={showEffectiveRisks}
+          focusedRiskDataId={focusedRiskDataId}
         />
       )}
     </STBoxStack>

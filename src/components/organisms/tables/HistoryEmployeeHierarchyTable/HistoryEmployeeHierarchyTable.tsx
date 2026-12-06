@@ -1,7 +1,9 @@
+import { sectionTableHeaderSx } from 'components/atoms/STable/section-table-header.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC, MouseEvent } from 'react';
 
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
-import { Box, BoxProps } from '@mui/material';
+import { alpha, Box, BoxProps, Chip, useTheme } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import {
   STable,
@@ -14,7 +16,6 @@ import IconButtonRow from 'components/atoms/STable/components/Rows/IconButtonRow
 import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import STablePagination from 'components/atoms/STable/components/STablePagination';
 import STableTitle from 'components/atoms/STable/components/STableTitle';
-import { STagButton } from 'components/atoms/STagButton';
 import {
   EMPLOYEE_HIERARCHY_ADD_EVENT_TOOLTIP,
   EMPLOYEE_HIERARCHY_CORRECT_RECORD_TOOLTIP,
@@ -29,11 +30,6 @@ import {
 
 import SAddIcon from 'assets/icons/SAddIcon';
 import EditIcon from 'assets/icons/SEditIcon';
-import {
-  brandIdentityButtonSx,
-  brandIdentityFillHoverSx,
-  brandIdentityFillSx,
-} from 'configs/theme/brand-identity-fill';
 
 import { HierarchyEnum } from 'core/enums/hierarchy.enum';
 import { ModalEnum } from 'core/enums/modal.enums';
@@ -47,23 +43,6 @@ import { useQueryHisHierEmployee } from 'core/services/hooks/queries/useQueryHis
 import { dateToString } from 'core/utils/date/date-format';
 import { getCompanyName } from 'core/utils/helpers/companyName';
 import { sortDate } from 'core/utils/sorts/data.sort';
-
-const lotacaoPrimaryButtonSx = {
-  ...brandIdentityButtonSx,
-  ...brandIdentityFillSx,
-  boxShadow: 'none',
-  filter: 'none',
-  '& .text_main, & .icon_main, & .MuiIcon-root, & .MuiSvgIcon-root, & svg': {
-    color: 'primary.identityOn',
-  },
-  '&:hover': {
-    ...brandIdentityFillHoverSx,
-    filter: 'none',
-    '& .text_main, & .icon_main, & .MuiIcon-root, & .MuiSvgIcon-root, & svg': {
-      color: 'primary.identityOn',
-    },
-  },
-} as const;
 
 export const HistoryEmployeeHierarchyTable: FC<
   { children?: any } & BoxProps & {
@@ -82,6 +61,8 @@ export const HistoryEmployeeHierarchyTable: FC<
   employeeId,
   employee,
 }) => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const { search, page, setPage } = useTableSearchAsync();
 
   const {
@@ -159,25 +140,30 @@ export const HistoryEmployeeHierarchyTable: FC<
             onClick={stopToolbarEvent}
             onMouseDown={stopToolbarEvent}
           >
-            <STableTitle mb={0}>Histórico de Lotação</STableTitle>
-            <STagButton
+            <STableTitle
+              color="text.primary"
+              fontSize={16}
+              fontWeight={400}
+              mb={0}
+            >
+              Histórico de Lotação
+            </STableTitle>
+            <SActionButton
+              appearance="glass"
               onClick={onTransfer}
-              icon={SwapHorizIcon}
-              text="Alterar lotação"
-              tooltipTitle={EMPLOYEE_HIERARCHY_TRANSFER_TOOLTIP}
-              sx={lotacaoPrimaryButtonSx}
-              iconProps={{ sx: { color: 'primary.identityOn' } }}
-              textProps={{ sx: { mb: 0, color: 'primary.identityOn' } }}
-            />
-            <STagButton
+              startIcon={<SwapHorizIcon />}
+              title={EMPLOYEE_HIERARCHY_TRANSFER_TOOLTIP}
+            >
+              Alterar lotação
+            </SActionButton>
+            <SActionButton
+              appearance="glass"
               onClick={onAdd}
-              icon={SAddIcon}
-              text="Adicionar evento"
-              outline
-              tooltipTitle={EMPLOYEE_HIERARCHY_ADD_EVENT_TOOLTIP}
-              iconProps={{ sx: { color: 'grey.600' } }}
-              textProps={{ sx: { mb: 0, color: 'text.primary' } }}
-            />
+              startIcon={<SAddIcon />}
+              title={EMPLOYEE_HIERARCHY_ADD_EVENT_TOOLTIP}
+            >
+              Adicionar evento
+            </SActionButton>
           </SFlex>
           {/* <STableSearch
             onAddClick={onAddContact}
@@ -191,65 +177,113 @@ export const HistoryEmployeeHierarchyTable: FC<
           rowsNumber={rowsPerPage}
           columns="100px  100px  minmax(150px, 2fr)  minmax(150px, 2fr) minmax(150px, 2fr) 200px 50px"
         >
-        <STableHeader>
-          <STableHRow>Data</STableHRow>
-          <STableHRow>Motivo</STableHRow>
-          <STableHRow>Setor</STableHRow>
-          <STableHRow>Cargo</STableHRow>
-          <STableHRow>Cargo Desvolvido</STableHRow>
-          <STableHRow>Empresa</STableHRow>
-          <STableHRow justifyContent="center">Corrigir</STableHRow>
-        </STableHeader>
-        <STableBody<(typeof history)[0]>
-          rowsData={history
-            .sort((a, b) => sortDate(b.created_at, a.created_at))
-            .sort((a, b) => sortDate(b.startDate, a.startDate))}
-          hideLoadMore
-          rowsInitialNumber={rowsPerPage}
-          renderRow={(row) => {
-            return (
-              <STableRow
-                onClick={() => onSelectRow(row)}
-                clickable
-                key={row.id}
-                status={employeeHierarchyMotiveTypeMap[row.motive]?.status}
-              >
-                <TextIconRow text={dateToString(row.startDate) || '-'} />
-                <TextIconRow
-                  text={
-                    employeeHierarchyMotiveTypeMap[row.motive]?.content || '-'
+          <STableHeader sx={sectionTableHeaderSx}>
+            <STableHRow>Data</STableHRow>
+            <STableHRow>Motivo</STableHRow>
+            <STableHRow>Setor</STableHRow>
+            <STableHRow>Cargo</STableHRow>
+            <STableHRow>Cargo desenvolvido</STableHRow>
+            <STableHRow>Empresa</STableHRow>
+            <STableHRow justifyContent="center">Corrigir</STableHRow>
+          </STableHeader>
+          <STableBody<(typeof history)[0]>
+            rowsData={history
+              .sort((a, b) => sortDate(b.created_at, a.created_at))
+              .sort((a, b) => sortDate(b.startDate, a.startDate))}
+            hideLoadMore
+            rowsInitialNumber={rowsPerPage}
+            renderRow={(row) => {
+              return (
+                <STableRow
+                  onClick={() => onSelectRow(row)}
+                  clickable
+                  key={row.id}
+                  status={
+                    isDark
+                      ? undefined
+                      : employeeHierarchyMotiveTypeMap[row.motive]?.status
                   }
-                />
-                <TextIconRow
-                  clickable
-                  text={row?.hierarchy?.parent?.name || '-'}
-                />
-                <TextIconRow clickable text={row?.hierarchy?.name || '-'} />
-                <TextIconRow
-                  clickable
-                  text={
-                    row?.subHierarchies?.map((s) => s.name).join(', ') || '-'
+                  sx={
+                    isDark
+                      ? {
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          borderRadius: '16px',
+                          boxShadow: 'none',
+                          '& .table-row-text': { color: 'text.primary' },
+                        }
+                      : undefined
                   }
-                />
-                <TextIconRow
-                  clickable
-                  text={getCompanyName(row?.hierarchy?.company) || '-'}
-                  lineNumber={1}
-                  tooltipTitle={getCompanyName(row?.hierarchy?.company) || '-'}
-                />
-                <IconButtonRow
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEdit(row);
-                  }}
-                  tooltipTitle={EMPLOYEE_HIERARCHY_CORRECT_RECORD_TOOLTIP}
-                  icon={<EditIcon />}
-                />
-              </STableRow>
-            );
-          }}
-        />
-      </STable>
+                >
+                  <TextIconRow text={dateToString(row.startDate) || '-'} />
+                  {isDark &&
+                  [
+                    EmployeeHierarchyMotiveTypeEnum.ADM,
+                    EmployeeHierarchyMotiveTypeEnum.DEM,
+                  ].includes(row.motive) ? (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                      <Chip
+                        size="small"
+                        label={
+                          employeeHierarchyMotiveTypeMap[row.motive]?.content
+                        }
+                        sx={{
+                          borderRadius: '999px',
+                          fontSize: 12,
+                          fontWeight: 500,
+                          color:
+                            row.motive === EmployeeHierarchyMotiveTypeEnum.DEM
+                              ? 'error.light'
+                              : 'info.light',
+                          bgcolor: alpha(
+                            row.motive === EmployeeHierarchyMotiveTypeEnum.DEM
+                              ? theme.palette.error.light
+                              : theme.palette.info.light,
+                            0.12,
+                          ),
+                        }}
+                      />
+                    </Box>
+                  ) : (
+                    <TextIconRow
+                      text={
+                        employeeHierarchyMotiveTypeMap[row.motive]?.content ||
+                        '-'
+                      }
+                    />
+                  )}
+                  <TextIconRow
+                    clickable
+                    text={row?.hierarchy?.parent?.name || '-'}
+                  />
+                  <TextIconRow clickable text={row?.hierarchy?.name || '-'} />
+                  <TextIconRow
+                    clickable
+                    text={
+                      row?.subHierarchies?.map((s) => s.name).join(', ') || '-'
+                    }
+                  />
+                  <TextIconRow
+                    clickable
+                    text={getCompanyName(row?.hierarchy?.company) || '-'}
+                    lineNumber={1}
+                    tooltipTitle={
+                      getCompanyName(row?.hierarchy?.company) || '-'
+                    }
+                  />
+                  <IconButtonRow
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit(row);
+                    }}
+                    tooltipTitle={EMPLOYEE_HIERARCHY_CORRECT_RECORD_TOOLTIP}
+                    icon={<EditIcon />}
+                  />
+                </STableRow>
+              );
+            }}
+          />
+        </STable>
       </Box>
       <STablePagination
         mt={2}

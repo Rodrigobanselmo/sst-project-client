@@ -9,7 +9,7 @@ export const EmployeeStage = ({ ...props }: IEmployeeStage) => {
   return (
     <Box {...props}>
       <CompanyShiftsPanel />
-      <EmployeesTable hideModal />
+      <EmployeesTable hideModal stickyHeader />
     </Box>
   );
 };

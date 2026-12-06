@@ -1,8 +1,9 @@
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { FC, useState } from 'react';
+import SEditIcon from 'assets/icons/SEditIcon';
 
 import { Box, MenuItem, TextField } from '@mui/material';
-import { SButton } from 'components/atoms/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import SText from 'components/atoms/SText';
 
 import {
@@ -43,6 +44,7 @@ export const CompanyShiftsPanel: FC<CompanyShiftsPanelProps> = ({
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [presetId, setPresetId] = useState('');
   const [error, setError] = useState('');
+  const [expanded, setExpanded] = useState(false);
 
   const isEditing = Boolean(draft.id);
 
@@ -53,6 +55,7 @@ export const CompanyShiftsPanel: FC<CompanyShiftsPanelProps> = ({
   };
 
   const startEdit = (shift: CompanyShift) => {
+    setExpanded(true);
     setError('');
     setPresetId('');
     setDraft({
@@ -115,9 +118,8 @@ export const CompanyShiftsPanel: FC<CompanyShiftsPanelProps> = ({
   return (
     <Box
       mb={4}
-      p={2}
+      p={0}
       sx={{
-
         '& .MuiOutlinedInput-root': {
           borderRadius: '999px',
           boxShadow: 'none',
@@ -127,101 +129,151 @@ export const CompanyShiftsPanel: FC<CompanyShiftsPanelProps> = ({
         '& button': { borderRadius: '999px', boxShadow: 'none' },
       }}
     >
-      <RiskEditorSection title={title}>
-      <SText fontSize={12} color="text.secondary" mb={2}>
-        Duração da jornada em minutos. Deixe em branco quando a jornada ainda
-        não estiver estruturada.
-      </SText>
-      {shifts.map((shift) => (
-        <Box key={shift.id} display="flex" gap={2} alignItems="center" mb={1}>
-          <SText fontSize={14} sx={{ minWidth: 160 }}>
-            {shift.name}
-          </SText>
-          <SText fontSize={13} color="text.secondary">
-            {shift.durationMinutes
-              ? `${shift.durationMinutes} min`
-              : 'Jornada não estruturada'}
-          </SText>
-          <SButton size="small" variant="text" onClick={() => startEdit(shift)}>
-            Editar
-          </SButton>
-        </Box>
-      ))}
-      <Box
-        display="flex"
-        flexWrap="wrap"
-        gap={2}
-        mt={2}
-        alignItems="flex-start"
-      >
-        {!isEditing ? (
-          <TextField
-            select
-            size="small"
-            label="Usar modelo"
-            value={presetId}
-            onChange={(event) => applyPreset(event.target.value)}
-            sx={{ minWidth: 280, '& .MuiFormHelperText-root': { color: 'text.secondary' } }}
-            helperText="Opcional. Preenche os campos; nada é salvo até confirmar."
+      <RiskEditorSection
+        title={title}
+        expanded={expanded}
+        onExpandedChange={setExpanded}
+        toolbar={
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: expanded ? 'column' : 'row',
+              flexWrap: 'wrap',
+              alignItems: expanded ? 'stretch' : 'center',
+              gap: 4,
+            }}
           >
-            <MenuItem value="">
-              <em>Nenhum</em>
-            </MenuItem>
-            {COMPANY_SHIFT_PRESETS.map((preset) => (
-              <MenuItem key={preset.id} value={preset.id}>
-                {preset.name}
-              </MenuItem>
+            {expanded && (
+              <SText fontSize={12} color="text.secondary" mb={2}>
+                Duração da jornada em minutos. Deixe em branco quando a jornada
+                ainda não estiver estruturada.
+              </SText>
+            )}
+            {shifts.map((shift) => (
+              <Box
+                key={shift.id}
+                display="flex"
+                gap={2}
+                alignItems="center"
+                mb={expanded ? 1 : 0}
+              >
+                <SText fontSize={14} sx={{ minWidth: 160 }}>
+                  {shift.name}
+                </SText>
+                <SText fontSize={13} color="text.secondary">
+                  {shift.durationMinutes
+                    ? `${shift.durationMinutes} minutos`
+                    : 'Jornada não estruturada'}
+                </SText>
+                <SActionButton
+                  size="small"
+                  onClick={() => startEdit(shift)}
+                  aria-label={`Editar jornada ${shift.name}`}
+                  title="Editar jornada"
+                  sx={{ minWidth: 32, width: 32, height: 32, p: 0 }}
+                >
+                  <SEditIcon sx={{ fontSize: 20 }} />
+                </SActionButton>
+              </Box>
             ))}
-          </TextField>
-        ) : null}
-        <TextField
-          size="small"
-          label="Nome do turno"
-          value={draft.name}
-          onChange={(event) =>
-            setDraft((current) => ({ ...current, name: event.target.value }))
-          }
-          sx={{ minWidth: 200 }}
-        />
-        <TextField
-          size="small"
-          label="Descrição"
-          value={draft.description}
-          onChange={(event) =>
-            setDraft((current) => ({
-              ...current,
-              description: event.target.value,
-            }))
-          }
-          sx={{ minWidth: 240, flex: 1 }}
-        />
-        <TextField
-          size="small"
-          label="Duração da jornada (minutos)"
-          value={draft.duration}
-          inputProps={{ inputMode: 'numeric' }}
-          onChange={(event) =>
-            setDraft((current) => ({
-              ...current,
-              duration: event.target.value,
-            }))
-          }
-        />
-        <SButton variant="contained" onClick={onSave} loading={save.isLoading}>
-          {isEditing ? 'Atualizar turno' : 'Adicionar turno'}
-        </SButton>
-        {isEditing ? (
-          <SButton variant="text" onClick={resetForm}>
-            Cancelar edição
-          </SButton>
-        ) : null}
-      </Box>
-      {error ? (
-        <SText fontSize={12} color="error.main" mt={1}>
-          {error}
-        </SText>
-      ) : null}
-      </RiskEditorSection>
+            {!expanded && shifts.length === 0 && (
+              <SText fontSize={13} color="text.secondary">
+                Nenhum turno cadastrado
+              </SText>
+            )}
+            <Box
+              display={expanded ? 'flex' : 'none'}
+              flexWrap="wrap"
+              gap={2}
+              mt={expanded ? 2 : 0}
+              alignItems="flex-start"
+            >
+              {!isEditing ? (
+                <TextField
+                  select
+                  size="small"
+                  label="Usar modelo"
+                  value={presetId}
+                  onChange={(event) => applyPreset(event.target.value)}
+                  sx={{
+                    minWidth: 140,
+                    width: expanded ? 280 : 170,
+                    '& .MuiFormHelperText-root': { color: 'text.secondary' },
+                  }}
+                  helperText={
+                    expanded
+                      ? 'Opcional. Preenche os campos; nada é salvo até confirmar.'
+                      : undefined
+                  }
+                >
+                  <MenuItem value="">
+                    <em>Nenhum</em>
+                  </MenuItem>
+                  {COMPANY_SHIFT_PRESETS.map((preset) => (
+                    <MenuItem key={preset.id} value={preset.id}>
+                      {preset.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              ) : null}
+              <TextField
+                size="small"
+                label="Nome do turno"
+                value={draft.name}
+                onChange={(event) =>
+                  setDraft((current) => ({
+                    ...current,
+                    name: event.target.value,
+                  }))
+                }
+                sx={{ minWidth: 140, width: expanded ? 200 : 160 }}
+              />
+              <TextField
+                size="small"
+                label="Descrição"
+                value={draft.description}
+                onChange={(event) =>
+                  setDraft((current) => ({
+                    ...current,
+                    description: event.target.value,
+                  }))
+                }
+                sx={{ minWidth: 100, flex: expanded ? 1 : '1 1 100px' }}
+              />
+              <TextField
+                size="small"
+                label="Duração da jornada (minutos)"
+                sx={{ width: expanded ? 240 : 210 }}
+                value={draft.duration}
+                inputProps={{ inputMode: 'numeric' }}
+                onChange={(event) =>
+                  setDraft((current) => ({
+                    ...current,
+                    duration: event.target.value,
+                  }))
+                }
+              />
+              <SActionButton
+                appearance="brand-heavy"
+                onClick={onSave}
+                loading={save.isLoading}
+              >
+                {isEditing ? 'Atualizar turno' : 'Adicionar turno'}
+              </SActionButton>
+              {isEditing ? (
+                <SActionButton appearance="brand-light" onClick={resetForm}>
+                  Cancelar edição
+                </SActionButton>
+              ) : null}
+            </Box>
+            {expanded && error ? (
+              <SText fontSize={12} color="error.main" mt={1}>
+                {error}
+              </SText>
+            ) : null}
+          </Box>
+        }
+      />
     </Box>
   );
 };

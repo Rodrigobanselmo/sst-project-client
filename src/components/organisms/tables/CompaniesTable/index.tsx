@@ -1,10 +1,15 @@
-import { outlinedTableHeaderSx, outlinedTableRowSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { FC, Fragment, useCallback, useMemo, useState } from 'react';
 
 import BusinessTwoToneIcon from '@mui/icons-material/BusinessTwoTone';
 import { Box, BoxProps, FormControlLabel, Switch } from '@mui/material';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import SCheckBox from 'components/atoms/SCheckBox';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import {
   STable,
   STableBody,
@@ -64,6 +69,7 @@ import {
 type ColumnDef = {
   id: CompaniesTableColumnId;
   column: string;
+  minWidth: number;
   label: string;
   sortField?: CompaniesListSortBy;
   justifyContent?: BoxProps['justifyContent'];
@@ -77,6 +83,7 @@ export const CompaniesTable: FC<
       selectedData?: ICompany[];
       query?: IQueryCompanies;
       hideTitle?: boolean;
+      stickyHeader?: boolean;
       type?: IQueryCompaniesTypes;
     }
 > = ({
@@ -85,6 +92,7 @@ export const CompaniesTable: FC<
   selectedData,
   query,
   hideTitle,
+  stickyHeader = false,
   type,
 }) => {
   const { handleSearchChange, search, setSearch, page, setPage } =
@@ -150,36 +158,42 @@ export const CompaniesTable: FC<
       {
         id: 'name',
         column: 'minmax(200px, 4fr)',
+        minWidth: 200,
         label: 'Empresa',
         sortField: 'NAME',
       },
       {
         id: 'fantasy',
         column: 'minmax(200px, 3fr)',
+        minWidth: 200,
         label: 'Fantasia',
         sortField: 'FANTASY',
       },
       {
         id: 'group',
         column: 'minmax(150px, 1fr)',
+        minWidth: 150,
         label: 'Grupo',
         sortField: 'GROUP_NAME',
       },
       {
         id: 'cnpj',
         column: '130px',
+        minWidth: 130,
         label: 'CNPJ',
         sortField: 'CNPJ',
       },
       {
         id: 'edit',
         column: '70px',
+        minWidth: 70,
         label: 'Editar',
         justifyContent: 'center',
       },
       {
         id: 'status',
         column: '90px',
+        minWidth: 90,
         label: 'Status',
         sortField: 'STATUS',
         justifyContent: 'center',
@@ -189,8 +203,11 @@ export const CompaniesTable: FC<
   );
 
   const visibleColumns = useMemo(
-    () => allColumnDefs.filter((c) => !hiddenColumns[c.id]),
-    [allColumnDefs, hiddenColumns],
+    () =>
+      allColumnDefs.filter(
+        (c) => !hiddenColumns[c.id] && !(isSelect && c.id === 'edit'),
+      ),
+    [allColumnDefs, hiddenColumns, isSelect],
   );
 
   const columnPickerItems = useMemo(
@@ -325,7 +342,11 @@ export const CompaniesTable: FC<
                 borderColor: 'primary.main',
               },
           }}
-          filterProps={{ filters: companyFilterList, ...filterProps }}
+          filterProps={{
+            filters: companyFilterList,
+            ...filterProps,
+            polished: true,
+          }}
           filterButtonSx={tableUtilityPillSx}
           {...(!isSelect && {
             identitySquareActions: true,
@@ -363,9 +384,39 @@ export const CompaniesTable: FC<
         />
       </Box>
       <FilterTagList filterProps={filterProps} />
-      <STable loading={isLoading} rowsNumber={pageSize} columns={gridTemplate}>
+      <STable
+        loading={isLoading}
+        rowsNumber={pageSize}
+        columns={gridTemplate}
+        sx={
+          stickyHeader
+            ? {
+                // Use the dashboard scroll container for both axes so sticky follows
+                // its vertical scroll, including when columns overflow on mobile.
+                overflow: 'visible',
+                minWidth: `${
+                  visibleColumns.reduce(
+                    (width, col) => width + col.minWidth,
+                    0,
+                  ) +
+                  (selectedData ? 25 : 0) +
+                  Math.max(0, visibleColumns.length - 1) * 10 +
+                  24
+                }px`,
+              }
+            : undefined
+        }
+      >
         <STableHeader
-          sx={outlinedTableHeaderSx}
+          sx={{
+            ...outlinedTableHeaderSx,
+            ...(stickyHeader && {
+              position: 'sticky',
+              top: 0,
+              zIndex: 2,
+              backgroundColor: 'background.default',
+            }),
+          }}
         >
           {selectedData && <STableHRow />}
           {visibleColumns.map((col) =>
@@ -415,6 +466,11 @@ export const CompaniesTable: FC<
               >
                 {selectedData && (
                   <SCheckBox
+                    icon={<RadioButtonUncheckedIcon />}
+                    checkedIcon={<CheckCircleIcon />}
+                    inputProps={{
+                      'aria-label': `Selecionar empresa ${row.name}`,
+                    }}
                     label=""
                     checked={
                       !!selectedData.find((company) => company.id === row.id)
@@ -430,6 +486,18 @@ export const CompaniesTable: FC<
         />
       </STable>
       <STablePagination
+        sx={
+          isSelect
+            ? {
+                '& > div:last-child > *': {
+                  borderRadius: '999px',
+                  minWidth: 28,
+                  height: 28,
+                  maxHeight: 28,
+                },
+              }
+            : undefined
+        }
         mt={2}
         registersPerPage={pageSize}
         totalCountOfRegisters={isLoading ? undefined : count}

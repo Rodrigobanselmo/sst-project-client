@@ -1,6 +1,8 @@
-import { useTheme } from '@mui/material';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { alpha, useTheme } from '@mui/material';
 import { riskScreenColors } from '../risks/risk-screen-colors';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useRiskTableStickyTop } from '../risks/useRiskTableStickyTop';
 
 import {
   Box,
@@ -53,6 +55,8 @@ export function SectorRiskPresenceGrid({
   }) => void;
 }) {
   const theme = useTheme();
+  const tableRef = useRef<HTMLTableElement>(null);
+  const stickyTop = useRiskTableStickyTop(tableRef, orientation);
   const presentation = useMemo(
     () => presentSectorRiskPresence(data, orientation),
     [data, orientation],
@@ -83,38 +87,61 @@ export function SectorRiskPresenceGrid({
     : [];
 
   return (
-    <Box sx={riskScreenColors(theme)}>
+    <Box
+      sx={{
+        ...riskScreenColors(theme),
+        '--risk-screen-band': alpha(
+          theme.palette.text.secondary,
+          theme.palette.mode === 'dark' ? 0.08 : 0.05,
+        ),
+        '--risk-screen-grid': alpha(
+          theme.palette.text.secondary,
+          theme.palette.mode === 'dark' ? 0.22 : 0.2,
+        ),
+      }}
+    >
       <TableContainer
         sx={{
-          maxHeight: 'calc(100vh - 280px)',
-          overflow: 'auto',
+          overflow: 'visible',
           border: '1px solid',
           borderColor: `var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`,
-          bgcolor: `var(--risk-screen-surface, ${SECTOR_RISK_PRESENCE_SURFACE})`,
+          bgcolor: 'transparent',
         }}
       >
         <Table
-          stickyHeader
+          ref={tableRef}
           size="small"
           sx={{
             width: NAME_COL_WIDTH + columns.length * MARK_COL_WIDTH,
+            backgroundColor: 'transparent',
             borderCollapse: 'separate',
             borderSpacing: 0,
+            '& tr > :first-child': {
+              borderRight: '2px solid',
+              borderRightColor: 'common.white',
+            },
           }}
         >
-          <TableHead>
+          <TableHead
+            sx={{
+              '& .MuiTableCell-root': {
+                borderBottom: '2px solid',
+                borderBottomColor: 'common.white',
+              },
+            }}
+          >
             <TableRow>
               <TableCell
                 sx={{
                   position: 'sticky',
                   left: 0,
-                  top: 0,
+                  top: stickyTop,
                   zIndex: 4,
                   width: NAME_COL_WIDTH,
                   minWidth: NAME_COL_WIDTH,
                   maxWidth: NAME_COL_WIDTH,
                   height: HEADER_HEIGHT,
-                  bgcolor: `var(--risk-screen-band, ${SECTOR_RISK_PRESENCE_BAND})`,
+                  bgcolor: 'background.paper',
                   color: `var(--risk-screen-ink, ${SECTOR_RISK_PRESENCE_INK})`,
                   borderRight: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
                   borderBottom: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
@@ -129,17 +156,19 @@ export function SectorRiskPresenceGrid({
                   align="center"
                   sx={{
                     position: 'sticky',
-                    top: 0,
+                    top: stickyTop,
                     zIndex: 2,
                     width: MARK_COL_WIDTH,
                     minWidth: MARK_COL_WIDTH,
                     maxWidth: MARK_COL_WIDTH,
                     height: HEADER_HEIGHT,
                     p: 0.5,
-                    bgcolor: `var(--risk-screen-band, ${SECTOR_RISK_PRESENCE_BAND})`,
+                    bgcolor: 'background.paper',
                     borderLeft: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
                     borderBottom: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
-                    borderTop: column.accent ? `3px solid ${column.accent}` : undefined,
+                    borderTop: column.accent
+                      ? `3px solid ${column.accent}`
+                      : undefined,
                     verticalAlign: 'bottom',
                   }}
                 >
@@ -180,11 +209,13 @@ export function SectorRiskPresenceGrid({
                     maxWidth: NAME_COL_WIDTH,
                     height: ROW_HEIGHT,
                     px: 1.5,
-                    bgcolor: `var(--risk-screen-band, ${SECTOR_RISK_PRESENCE_BAND})`,
+                    bgcolor: 'background.paper',
                     color: `var(--risk-screen-ink, ${SECTOR_RISK_PRESENCE_INK})`,
                     borderRight: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
                     borderBottom: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
-                    borderLeft: row.accent ? `3px solid ${row.accent}` : undefined,
+                    borderLeft: row.accent
+                      ? `3px solid ${row.accent}`
+                      : undefined,
                   }}
                 >
                   <Tooltip title={row.label}>
@@ -203,9 +234,19 @@ export function SectorRiskPresenceGrid({
                   </Tooltip>
                 </TableCell>
                 {columns.map((column, columnIndex) => {
-                  const pair = sectorRiskPresenceCellRef(orientation, row.id, column.id);
-                  const presence = findSectorRiskPresence(data, pair.riskId, pair.sectorId);
-                  const present = Boolean(cells[rowIndex]?.[columnIndex] && presence);
+                  const pair = sectorRiskPresenceCellRef(
+                    orientation,
+                    row.id,
+                    column.id,
+                  );
+                  const presence = findSectorRiskPresence(
+                    data,
+                    pair.riskId,
+                    pair.sectorId,
+                  );
+                  const present = Boolean(
+                    cells[rowIndex]?.[columnIndex] && presence,
+                  );
                   if (!present || !presence) {
                     return (
                       <TableCell
@@ -216,7 +257,7 @@ export function SectorRiskPresenceGrid({
                           minWidth: MARK_COL_WIDTH,
                           height: ROW_HEIGHT,
                           p: 0,
-                          bgcolor: `var(--risk-screen-surface, ${SECTOR_RISK_PRESENCE_SURFACE})`,
+                          bgcolor: 'transparent',
                           borderLeft: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
                           borderBottom: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
                         }}
@@ -241,7 +282,7 @@ export function SectorRiskPresenceGrid({
                         minWidth: MARK_COL_WIDTH,
                         height: ROW_HEIGHT,
                         p: 0,
-                        bgcolor: `var(--risk-screen-surface, ${SECTOR_RISK_PRESENCE_SURFACE})`,
+                        bgcolor: 'transparent',
                         color: `var(--risk-screen-ink, ${SECTOR_RISK_PRESENCE_INK})`,
                         borderLeft: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
                         borderBottom: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
@@ -251,7 +292,9 @@ export function SectorRiskPresenceGrid({
                     >
                       <Tooltip
                         title={tooltip}
-                        componentsProps={{ tooltip: { sx: { whiteSpace: 'pre-line' } } }}
+                        componentsProps={{
+                          tooltip: { sx: { whiteSpace: 'pre-line' } },
+                        }}
                       >
                         <Box
                           component="button"
@@ -280,7 +323,9 @@ export function SectorRiskPresenceGrid({
                             font: 'inherit',
                             fontSize: 16,
                             lineHeight: 1,
-                            '&:hover': { bgcolor: `var(--risk-screen-band, ${SECTOR_RISK_PRESENCE_BAND})` },
+                            '&:hover': {
+                              bgcolor: `var(--risk-screen-band, ${SECTOR_RISK_PRESENCE_BAND})`,
+                            },
                           }}
                         >
                           {SECTOR_RISK_PRESENCE_MARK}
@@ -303,22 +348,34 @@ export function SectorRiskPresenceGrid({
         transformOrigin={{ vertical: 'top', horizontal: 'center' }}
       >
         <Box sx={{ p: 1.5, maxWidth: 360 }}>
-          <Typography sx={{ fontSize: 13, fontWeight: 700, color: `var(--risk-screen-ink, ${SECTOR_RISK_PRESENCE_INK})` }}>
+          <Typography
+            sx={{
+              fontSize: 13,
+              fontWeight: 700,
+              color: `var(--risk-screen-ink, ${SECTOR_RISK_PRESENCE_INK})`,
+            }}
+          >
             {selectedRiskLabel}
           </Typography>
           <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.25 }}>
             Setor: {selectedSectorName}
           </Typography>
           <Typography
-            sx={{ fontSize: 12, fontWeight: 700, mt: 1.5, mb: 0.75, color: `var(--risk-screen-ink, ${SECTOR_RISK_PRESENCE_INK})` }}
+            sx={{
+              fontSize: 12,
+              fontWeight: 700,
+              mt: 1.5,
+              mb: 0.75,
+              color: `var(--risk-screen-ink, ${SECTOR_RISK_PRESENCE_INK})`,
+            }}
           >
             Origens da presença
           </Typography>
           {selectedOrigins.map((origin) => (
-            <Box
+            <SActionButton
               key={origin.id}
-              component="button"
-              type="button"
+              appearance="brand-light"
+              size="small"
               onClick={(event) => {
                 event.stopPropagation();
                 const riskId = selected?.riskId || '';
@@ -330,24 +387,18 @@ export function SectorRiskPresenceGrid({
                 display: 'block',
                 width: '100%',
                 textAlign: 'left',
-                borderRadius: '4px',
-                backgroundColor: 'background.paper',
                 px: 1,
                 py: 0.5,
                 mb: 0.5,
-                border: '1px solid',
-                borderColor: 'grey.400',
-                cursor: 'pointer',
                 fontSize: 11,
                 lineHeight: 1.4,
-                color: `var(--risk-screen-ink, ${SECTOR_RISK_PRESENCE_INK})`,
                 whiteSpace: 'pre-line',
                 fontFamily: 'inherit',
                 '&:hover': { textDecoration: 'underline' },
               }}
             >
               {origin.label}
-            </Box>
+            </SActionButton>
           ))}
         </Box>
       </Popover>

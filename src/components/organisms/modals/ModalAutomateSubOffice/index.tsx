@@ -19,9 +19,19 @@ export const ModalAutomateSubOffice = () => {
       keepMounted={false}
       onClose={props.onCloseUnsaved}
     >
-      <SModalPaper width={['100%', 600]} p={8} center>
+      <SModalPaper
+        width={['100%', 600]}
+        p={8}
+        center
+        sx={{
+          maxWidth: 'calc(100vw - 32px)',
+          borderRadius: '24px',
+          '& .MuiOutlinedInput-root': { borderRadius: '24px' },
+        }}
+      >
         <SModalHeader
           tag={'add'}
+          tagSx={{ borderRadius: '999px' }}
           onClose={props.onCloseUnsaved}
           title={'Adicionar risco ao empregado'}
         />

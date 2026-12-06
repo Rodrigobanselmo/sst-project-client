@@ -78,6 +78,7 @@ export const ResetUserPasswordDialog = ({
     <Dialog PaperProps={{ sx: userModalSx }} open={open} onClose={clearAndClose} maxWidth="xs" fullWidth>
       <SModalPaper p={8} minWidth={['100%', 420]}>
         <SModalHeader
+          tagSx={{ borderRadius: '999px' }}
           tag="edit"
           onClose={clearAndClose}
           title="Redefinir senha"

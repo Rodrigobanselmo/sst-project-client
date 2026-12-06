@@ -77,25 +77,38 @@ export function FrpsPrivacySettingsBlock({
   const { data, isLoading, isFetched, isFetching, refetch } =
     useQueryFrpsPrivacySettings(companyId);
   const mutation = useMutUpdateFrpsPrivacySettings();
-  const [medicalChecks, setMedicalChecks] = useState<Record<number, {
-    status: 'loading' | 'found' | 'missing' | 'error';
-  }>>({});
+  const [medicalChecks, setMedicalChecks] = useState<
+    Record<
+      number,
+      {
+        status: 'loading' | 'found' | 'missing' | 'error';
+      }
+    >
+  >({});
 
   const checkMedicalRegistration = async (userId: number) => {
-    setMedicalChecks((current) => ({ ...current, [userId]: { status: 'loading' } }));
+    setMedicalChecks((current) => ({
+      ...current,
+      [userId]: { status: 'loading' },
+    }));
     try {
       const result = await refetch();
-      if (result.isError || !result.data) throw new Error('Consulta indisponível');
-      const found = result.data.eligibleUsers?.find((user) => user.userId === userId);
+      if (result.isError || !result.data)
+        throw new Error('Consulta indisponível');
+      const found = result.data.eligibleUsers?.find(
+        (user) => user.userId === userId,
+      );
       setMedicalChecks((current) => ({
         ...current,
         [userId]: { status: found?.medicalRegistration ? 'found' : 'missing' },
       }));
     } catch {
-      setMedicalChecks((current) => ({ ...current, [userId]: { status: 'error' } }));
+      setMedicalChecks((current) => ({
+        ...current,
+        [userId]: { status: 'error' },
+      }));
     }
   };
-
 
   const serverValue = data.riskAnalysisAiMinParticipants;
   const canEdit = isFetched ? Boolean(data.canEdit) : canEditHint;
@@ -372,11 +385,13 @@ export function FrpsPrivacySettingsBlock({
           </Typography>
           <Typography variant="body2" color="text.secondary">
             Pelo menos 2 empregados no grupo. Não exige mínimo de 2 ou 3
-            respondentes; é necessária ao menos uma resposta válida para cálculo.
+            respondentes; é necessária ao menos uma resposta válida para
+            cálculo.
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            Grupos com um único empregado ou população não verificável permanecem
-            protegidos. O acesso individual continua restrito a médicos autorizados.
+            Grupos com um único empregado ou população não verificável
+            permanecem protegidos. O acesso individual continua restrito a
+            médicos autorizados.
           </Typography>
         </Box>
       </Box>
@@ -540,22 +555,36 @@ export function FrpsPrivacySettingsBlock({
                       <Typography variant="caption" color="warning.main">
                         {user.medicalRegistrationStatus?.accountLinked
                           ? 'Conta vinculada; cadastro médico ainda não apto para acesso completo.'
-                          : 'Conta sem vínculo médico apto para acesso completo.'} CPF e anexo não são exigidos.
+                          : 'Conta sem vínculo médico apto para acesso completo.'}{' '}
+                        CPF e anexo não são exigidos.
                       </Typography>
-                      <Typography display="block" variant="caption" color="text.secondary">
-                        A consulta apenas verifica o cadastro salvo. Ela não cria vínculos,
-                        não altera permissões e não libera o acesso completo automaticamente.
+                      <Typography
+                        display="block"
+                        variant="caption"
+                        color="text.secondary"
+                      >
+                        A consulta apenas verifica o cadastro salvo. Ela não
+                        cria vínculos, não altera permissões e não libera o
+                        acesso completo automaticamente.
                       </Typography>
-                      {user.medicalRegistrationStatus?.issues.map(issue => (
-                        <Typography key={issue} display="block" variant="caption" color="warning.main">
-                          {medicalRegistrationIssueLabels[issue] || 'Revise o cadastro médico.'}
+                      {user.medicalRegistrationStatus?.issues.map((issue) => (
+                        <Typography
+                          key={issue}
+                          display="block"
+                          variant="caption"
+                          color="warning.main"
+                        >
+                          {medicalRegistrationIssueLabels[issue] ||
+                            'Revise o cadastro médico.'}
                         </Typography>
                       ))}
                       {isMaster && companyId && (
                         <Box mt={2}>
                           <Button
                             disabled={isFetching}
-                            onClick={() => void checkMedicalRegistration(user.userId)}
+                            onClick={() =>
+                              void checkMedicalRegistration(user.userId)
+                            }
                             size="small"
                           >
                             {medicalChecks[user.userId]?.status === 'loading'
@@ -570,45 +599,54 @@ export function FrpsPrivacySettingsBlock({
                     <Alert
                       role="status"
                       aria-live="polite"
-                      severity={medicalChecks[user.userId].status === 'found' ? 'success'
-                        : medicalChecks[user.userId].status === 'error' ? 'error' : 'info'}
+                      severity={
+                        medicalChecks[user.userId].status === 'found'
+                          ? 'success'
+                          : medicalChecks[user.userId].status === 'error'
+                            ? 'error'
+                            : 'info'
+                      }
                       sx={{ flexBasis: '100%', borderRadius: '16px' }}
                     >
-                      {medicalChecks[user.userId].status === 'loading' && 'Consultando o vínculo médico salvo…'}
+                      {medicalChecks[user.userId].status === 'loading' &&
+                        'Consultando o vínculo médico salvo…'}
                       {medicalChecks[user.userId].status === 'found' &&
                         'Vínculo médico encontrado: cadastro ativo com CRM e UF. Agora você pode selecionar “Acesso completo às respostas individuais” e salvar a privacidade.'}
                       {medicalChecks[user.userId].status === 'missing' &&
                         (user.medicalRegistrationStatus
-                          ? `Cadastro médico não apto. ${user.medicalRegistrationStatus.issues.map(issue => medicalRegistrationIssueLabels[issue] || 'Revise o cadastro médico.').join(' ')}`
+                          ? `Cadastro médico não apto. ${user.medicalRegistrationStatus.issues.map((issue) => medicalRegistrationIssueLabels[issue] || 'Revise o cadastro médico.').join(' ')}`
                           : 'Não foi encontrado um vínculo médico apto. Confira cadastro ativo, profissão Médico, CRM/UF e conta vinculada. Os detalhes da pendência não estão disponíveis nesta consulta.')}
                       {medicalChecks[user.userId].status === 'error' &&
                         'Não foi possível consultar o vínculo médico. Tente novamente. Nenhuma permissão foi alterada.'}
                     </Alert>
                   )}
-                  {grant && !user.medicalRegistration && isMaster && companyId && (
-                    <Box sx={{ flexBasis: '100%' }}>
-                      <Button
-                        component="a"
-                        href={`/dashboard/empresas/${encodeURIComponent(companyId)}/profissionais/todos`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        size="small"
-                      >
-                        Abrir cadastros profissionais para vincular
-                      </Button>
-                      <Typography
-                        display="block"
-                        variant="caption"
-                        color="text.secondary"
-                      >
-                        Abra o cadastro do médico e, em “Conta de acesso
-                        deste profissional e documentos”, selecione a conta
-                        de {user.name} e confirme que ela pertence ao
-                        profissional. Depois, volte a esta tela e selecione
-                        o acesso completo.
-                      </Typography>
-                    </Box>
-                  )}
+                  {grant &&
+                    !user.medicalRegistration &&
+                    isMaster &&
+                    companyId && (
+                      <Box sx={{ flexBasis: '100%' }}>
+                        <Button
+                          component="a"
+                          href={`/dashboard/empresas/${encodeURIComponent(companyId)}/profissionais/todos`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          size="small"
+                        >
+                          Abrir cadastros profissionais para vincular
+                        </Button>
+                        <Typography
+                          display="block"
+                          variant="caption"
+                          color="text.secondary"
+                        >
+                          Abra o cadastro do médico e, em “Conta de acesso deste
+                          profissional e documentos”, selecione a conta de{' '}
+                          {user.name} e confirme que ela pertence ao
+                          profissional. Depois, volte a esta tela e selecione o
+                          acesso completo.
+                        </Typography>
+                      </Box>
+                    )}
                   {grant && user.medicalRegistration && (
                     <Typography variant="caption" color="text.secondary">
                       CRM-{user.medicalRegistration.councilUF}{' '}
@@ -663,11 +701,18 @@ export function FrpsPrivacySettingsBlock({
           },
         }}
       >
-        <DialogTitle id="frps-privacy-confirm-title" sx={{ color: 'text.primary', p: 8, pb: 6, fontWeight: 600 }}>
+        <DialogTitle
+          id="frps-privacy-confirm-title"
+          sx={{ color: 'text.primary', p: 8, pb: 6, fontWeight: 600 }}
+        >
           Confirmar alteração de privacidade
         </DialogTitle>
         <DialogContent sx={{ px: 8, pb: 6 }}>
-          <Typography id="frps-privacy-confirm-description" color="text.primary" whiteSpace="pre-line">
+          <Typography
+            id="frps-privacy-confirm-description"
+            color="text.primary"
+            whiteSpace="pre-line"
+          >
             {newIndividualAccess
               ? `Você está liberando acesso a todas as respostas individuais identificadas dos empregados para: ${grants
                   .filter((g) => g.level === 'ANSWERS')
@@ -685,7 +730,9 @@ export function FrpsPrivacySettingsBlock({
           </Typography>
         </DialogContent>
         <DialogActions sx={{ p: 8, pt: 4, gap: 4, flexWrap: 'wrap' }}>
-          <Button variant="outlined" onClick={closeConfirmation}>Cancelar</Button>
+          <Button variant="outlined" onClick={closeConfirmation}>
+            Cancelar
+          </Button>
           <Button
             variant="contained"
             color="primary"

@@ -1,3 +1,4 @@
+import { CompanyHomeOperationalHeader } from './components/CompanyHomeOperationalHeader/CompanyHomeOperationalHeader';
 import { shouldLoadSummaryMetrics } from 'core/hooks/action-steps/summary-metrics-enabled';
 import { useRouter } from 'next/router';
 import { Box, Icon } from '@mui/material';
@@ -113,11 +114,9 @@ const CompanyPageInner = () => {
   const { collapsed, hydrated } = useCompanyWorkspaceCardsCollapsed();
   const { query } = useRouter();
   const props = useCompanyStep({
-    loadSummaryMetrics: shouldLoadSummaryMetrics(
-      query.stage,
-      collapsed,
-      hydrated,
-    ),
+    loadSummaryMetrics:
+      query.stage === CompanyActionEnum.HOME_PAGE &&
+      shouldLoadSummaryMetrics(query.stage, collapsed, hydrated),
   });
   const pageTitle = props.isGroupConsolidated
     ? props.businessGroupName || getCompanyName(props.company)
@@ -164,11 +163,12 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
 
   const isCharacterizationStage = CompanyActionEnum.SST_GROUP_PAGE === stage;
   const isPrimaryCompanyStage =
+    stage === CompanyActionEnum.HOME_PAGE ||
     stage === CompanyActionEnum.COMPANY_GROUP_PAGE ||
     stage === CompanyActionEnum.EMPLOYEES_GROUP_PAGE ||
     stage === CompanyActionEnum.SST_GROUP_PAGE ||
     stage === CompanyActionEnum.DOCUMENTS_GROUP_PAGE;
-  const isCompanyHome = stage === CompanyActionEnum.COMPANY_GROUP_PAGE;
+  const isCompanyHome = stage === CompanyActionEnum.HOME_PAGE;
   const hideHomeSummaryCards = !isCompanyHome || summaryCollapsed;
   const showCompanySummaryCardsToggle =
     isPrimaryCompanyStage && !(isCharacterizationStage && isInlineEditOpen);
@@ -182,7 +182,14 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
           gap={8}
           sx={{ width: '100%', mb: 1, flexWrap: { xs: 'wrap', md: 'nowrap' } }}
         >
-          <Box sx={{ flexShrink: 1, minWidth: 0, maxWidth: '100%' }}>
+          <Box
+            sx={{
+              flexShrink: 1,
+              minWidth: 0,
+              maxWidth: '100%',
+              ...(isCharacterizationStage && { width: '100%' }),
+            }}
+          >
             <CompanyWorkspaceContextualNav companyId={company?.id} />
           </Box>
           {isCompanyHome && (
@@ -236,11 +243,17 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
         </Box>
       )}
 
-      {isGroupConsolidated && stage !== pageGroupMemo[0]?.type && (
-        <Alert severity="info" sx={{ mt: 2 }}>
-          {HOME_GROUP_CONSOLIDATED_STAGE_MESSAGE}
-        </Alert>
+      {isCompanyHome && (
+        <CompanyHomeOperationalHeader stepsActionsList={stepsActionsList} />
       )}
+
+      {isGroupConsolidated &&
+        !isCompanyHome &&
+        stage !== pageGroupMemo[0]?.type && (
+          <Alert severity="info" sx={{ mt: 2 }}>
+            {HOME_GROUP_CONSOLIDATED_STAGE_MESSAGE}
+          </Alert>
+        )}
 
       {!isGroupConsolidated &&
         CompanyActionEnum.EMPLOYEES_GROUP_PAGE == stage && <EmployeeStage />}

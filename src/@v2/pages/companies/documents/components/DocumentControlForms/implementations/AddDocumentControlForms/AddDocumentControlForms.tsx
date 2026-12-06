@@ -56,6 +56,7 @@ export const AddDocumentControlForms = ({
 
   return (
     <SModalWrapper
+      rounded
       modalKey={ModalKeyEnum.DOCUMENT_CONTROL_ADD}
       title="Documento"
       minWidthDesk={600}

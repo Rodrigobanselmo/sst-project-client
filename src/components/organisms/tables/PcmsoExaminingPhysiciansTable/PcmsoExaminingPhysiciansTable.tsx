@@ -1,3 +1,4 @@
+import { sectionTableHeaderSx } from 'components/atoms/STable/section-table-header.styles';
 import { FC } from 'react';
 
 import { BoxProps } from '@mui/material';
@@ -36,9 +37,10 @@ export const PcmsoExaminingPhysiciansTable: FC<
   BoxProps & {
     rowsPerPage?: number;
     hideTitle?: boolean;
+    glassAddButton?: boolean;
     companyId?: string;
   }
-> = ({ rowsPerPage = 8, hideTitle, companyId }) => {
+> = ({ rowsPerPage = 8, hideTitle, companyId, glassAddButton }) => {
   const { handleSearchChange, search, page, setPage } = useTableSearchAsync();
   const { isValidPermissions } = useAccess();
   const canManage = isValidPermissions([PermissionEnum.PCMSO]);
@@ -48,7 +50,12 @@ export const PcmsoExaminingPhysiciansTable: FC<
     isLoading,
     isError,
     count,
-  } = useQueryPcmsoExaminingPhysicians(page, { search }, rowsPerPage, companyId);
+  } = useQueryPcmsoExaminingPhysicians(
+    page,
+    { search },
+    rowsPerPage,
+    companyId,
+  );
 
   const { onStackOpenModal } = useModal();
 
@@ -82,7 +89,9 @@ export const PcmsoExaminingPhysiciansTable: FC<
     <SFlex direction="column" mt={8}>
       {!hideTitle ? (
         <>
-          <STableTitle>Médicos examinadores PCMSO (padrão da empresa)</STableTitle>
+          <STableTitle>
+            Médicos examinadores PCMSO (padrão da empresa)
+          </STableTitle>
           <STableSearch
             onAddClick={onAddPhysician}
             onChange={(e) => handleSearchChange(e.target.value)}
@@ -90,6 +99,7 @@ export const PcmsoExaminingPhysiciansTable: FC<
         </>
       ) : (
         <STableSmallTitle
+          glassAddButton={glassAddButton}
           onAddClick={onAddPhysician}
           text="Médicos examinadores PCMSO (padrão da empresa)"
         />
@@ -100,7 +110,7 @@ export const PcmsoExaminingPhysiciansTable: FC<
         rowsNumber={rowsPerPage}
         columns={header.map(({ column }) => column).join(' ')}
       >
-        <STableHeader>
+        <STableHeader sx={sectionTableHeaderSx}>
           {header.map(({ text, ...props }) => (
             <STableHRow key={text} {...props}>
               {text}
@@ -117,9 +127,16 @@ export const PcmsoExaminingPhysiciansTable: FC<
               : undefined
           }
           renderRow={(row) => (
-            <STableRow onClick={() => onEditPhysician(row)} clickable key={row.id}>
+            <STableRow
+              onClick={() => onEditPhysician(row)}
+              clickable
+              key={row.id}
+            >
               <TextIconRow clickable text={formatExaminingPhysicianName(row)} />
-              <TextIconRow clickable text={formatExaminingPhysicianCouncil(row)} />
+              <TextIconRow
+                clickable
+                text={formatExaminingPhysicianCouncil(row)}
+              />
               <TextIconRow clickable text={row.notes || '-'} />
               <TextIconRow
                 clickable

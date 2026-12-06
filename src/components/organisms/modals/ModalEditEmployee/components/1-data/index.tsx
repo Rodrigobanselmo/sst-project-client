@@ -66,7 +66,7 @@ export const DataModalCompanyStep = (props: IUseEditEmployee) => {
               }}
               inputProps={{
                 placeholder: 'Empresa',
-                labelPosition: 'top',
+                labelPosition: 'center',
                 sx: { maxWidth: 400 },
               }}
               disableClearable
@@ -78,7 +78,7 @@ export const DataModalCompanyStep = (props: IUseEditEmployee) => {
               control={control}
             />
           </Box>
-          <SText color="text.label" fontSize={14} mb={8}>
+          <SText color="text.primary" fontWeight={400} fontSize={14} mb={8}>
             Funcionário
           </SText>
           <SFlex flexWrap="wrap" gap={5}>
@@ -160,6 +160,7 @@ export const DataModalCompanyStep = (props: IUseEditEmployee) => {
               <DatePickerForm
                 setValue={setValue}
                 label="Data de Nascimento"
+                labelPosition="center"
                 placeholderText={'__/__/__'}
                 calendarProps={{
                   open: false,
@@ -242,7 +243,7 @@ export const DataModalCompanyStep = (props: IUseEditEmployee) => {
                       }));
                   }}
                   inputProps={{
-                    labelPosition: 'top',
+                    labelPosition: 'center',
                     placeholder: 'selecione...',
                   }}
                   unmountOnChangeDefault
@@ -271,7 +272,13 @@ export const DataModalCompanyStep = (props: IUseEditEmployee) => {
                 ))}
             </SFlex>
           )}
-          <SText color="text.label" fontSize={14} mb={5} mt={5}>
+          <SText
+            color="text.primary"
+            fontWeight={400}
+            fontSize={14}
+            mb={5}
+            mt={5}
+          >
             Contato
           </SText>
           <SFlex flexWrap="wrap" gap={5} mb={6}>
@@ -304,18 +311,18 @@ export const DataModalCompanyStep = (props: IUseEditEmployee) => {
           <SFlex flexWrap="wrap" gap={5} mb={6}>
             <Box mt={10}>
               <InputForm
-                sx={{ width: 300 }}
+                sx={{ width: { xs: '100%', sm: 300 } }}
                 defaultValue={data.esocialCode}
                 setValue={setValue}
                 label="Matrícula eSocial"
-                labelPosition="top"
+                labelPosition="center"
                 control={control}
                 placeholder={'código de matrícula...'}
                 name="esocialCode"
                 size="small"
               />
             </Box>
-            <Box mt={10} width={400}>
+            <Box mt={10} sx={{ width: { xs: '100%', sm: 400 } }}>
               <CboSelect
                 onChange={(data) => {
                   setData((d) => ({
@@ -324,7 +331,7 @@ export const DataModalCompanyStep = (props: IUseEditEmployee) => {
                   }));
                 }}
                 inputProps={{
-                  labelPosition: 'top',
+                  labelPosition: 'center',
                   placeholder: 'selecione...',
                 }}
                 unmountOnChangeDefault
@@ -335,7 +342,7 @@ export const DataModalCompanyStep = (props: IUseEditEmployee) => {
               />
             </Box>
           </SFlex>
-          <Box mt={5} width={400}>
+          <Box mt={5} sx={{ width: { xs: '100%', sm: 400 } }}>
             <TextField
               select
               fullWidth

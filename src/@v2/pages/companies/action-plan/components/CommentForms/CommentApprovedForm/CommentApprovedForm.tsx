@@ -30,6 +30,8 @@ export const CommentApprovedForm = ({
   return (
     <SModalWrapper
       modalKey={ModalKeyEnum.ACTION_PLAN_COMMENT_APPROVE}
+      rounded
+      loading={form.formState.isSubmitting}
       title="Comentário"
       minWidthDesk={600}
       onSubmit={form.handleSubmit(onSubmit)}

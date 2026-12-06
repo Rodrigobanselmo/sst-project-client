@@ -1,3 +1,9 @@
+import {
+  RISK_LINKAGE_VIEWS,
+  parseRiskLinkageView,
+} from 'core/constants/risk-linkage-navigation.constants';
+import { getGseAreaNavItems } from 'core/constants/gse-area-navigation.constants';
+import { RISK_AREA_NAV_ITEMS } from 'core/constants/risk-area-navigation.constants';
 import { useCallback, useMemo } from 'react';
 
 import { initialCompanySelectState } from 'components/organisms/modals/ModalSelectCompany';
@@ -260,7 +266,7 @@ export const useLocation = () => {
           if (!company.isClinic)
             return RoutesEnum.COMPANY.replace(':companyId', companyId).replace(
               ':stage',
-              CompanyActionEnum.COMPANY_GROUP_PAGE,
+              CompanyActionEnum.HOME_PAGE,
             );
         },
       },
@@ -314,29 +320,103 @@ export const useLocation = () => {
 
     if (pathname === COMPANY_SST_PATHNAME && query.stage === 'sst') {
       const tab = parseCharacterizationActiveTab(query.active);
-      const filtered = routesPath.filter((r) => !hideSegmentValues.has(r.value));
+      const filtered = routesPath.filter(
+        (r) => !hideSegmentValues.has(r.value),
+      );
       const companyIdx = filtered.findIndex((r) => r.value === companyId);
       const insertAt = companyIdx >= 0 ? companyIdx + 1 : filtered.length;
       filtered.splice(insertAt, 0, characterizationModule, {
         name: getCharacterizationSubTabLabel(tab),
         value: `caracterizacao-${tab}`,
-        action: () =>
-          `${getCharacterizationSstPath(companyId)}?active=${tab}`,
+        action: () => `${getCharacterizationSstPath(companyId)}?active=${tab}`,
       });
+      const riskPage = RISK_AREA_NAV_ITEMS.find((item) => item.value === tab);
+      if (riskPage) {
+        const riskIndex = insertAt + 1;
+        const overviewTab = RISK_AREA_NAV_ITEMS[0].value;
+        const workspaceQuery = query.tabWorkspaceId
+          ? `&tabWorkspaceId=${encodeURIComponent(String(query.tabWorkspaceId))}`
+          : '';
+        filtered[riskIndex] = {
+          name: 'Riscos',
+          value: 'characterization-risks',
+          action: () =>
+            `${getCharacterizationSstPath(companyId)}?active=${overviewTab}${workspaceQuery}`,
+        };
+        filtered.splice(riskIndex + 1, 0, {
+          name: riskPage.label,
+          value: `risk-page-${tab}`,
+          action: () =>
+            `${getCharacterizationSstPath(companyId)}?active=${tab}${workspaceQuery}`,
+        });
+        if (tab === 5) {
+          const view = RISK_LINKAGE_VIEWS.find(
+            (item) => item.id === parseRiskLinkageView(query.linkageView),
+          )!;
+          filtered.splice(riskIndex + 2, 0, {
+            name: view.label,
+            value: 'risk-linkage-view',
+            action: () =>
+              `${getCharacterizationSstPath(companyId)}?active=5${workspaceQuery}&linkageView=${view.id}`,
+          });
+        }
+        if (tab === overviewTab) {
+          const view =
+            query.riskView === 'technical' || query.riskView === 'presence'
+              ? query.riskView
+              : 'list';
+          filtered.splice(riskIndex + 2, 0, {
+            name:
+              view === 'technical'
+                ? 'Dados Técnicos'
+                : view === 'presence'
+                  ? 'Mapa de Presença'
+                  : 'Lista',
+            value: `risk-view-${view}`,
+            action: () =>
+              `${getCharacterizationSstPath(companyId)}?active=0${workspaceQuery}&riskView=${view}`,
+          });
+          if (view === 'technical') {
+            const other = query.riskFamily === 'other';
+            filtered.splice(riskIndex + 3, 0, {
+              name: other ? 'Demais Fatores' : 'Físicos e Químicos',
+              value: 'risk-family',
+              action: () =>
+                `${getCharacterizationSstPath(companyId)}?active=0${workspaceQuery}&riskView=technical&riskFamily=${other ? 'other' : 'physical-chemical'}`,
+            });
+          }
+        }
+      }
+      if (tab === 2) {
+        const pages = getGseAreaNavItems({
+          companyId,
+          tabWorkspaceId:
+            typeof query.tabWorkspaceId === 'string'
+              ? query.tabWorkspaceId
+              : undefined,
+        });
+        filtered[insertAt + 1] = {
+          name: 'GSE',
+          value: 'characterization-gse',
+          action: () => pages[0].href,
+        };
+        filtered.splice(insertAt + 2, 0, {
+          name: pages[0].label,
+          value: 'gse-page-management',
+          action: () => pages[0].href,
+        });
+      }
       return filtered;
     }
 
     if (pathname === CHARACTERIZATION_AMBIENTES_PATHNAME) {
-      const filtered = routesPath.filter(
-        (r) => r.value !== 'caracterizacao',
-      );
+      const filtered = routesPath.filter((r) => r.value !== 'caracterizacao');
       const companyIdx = filtered.findIndex((r) => r.value === companyId);
       const insertAt = companyIdx >= 0 ? companyIdx + 1 : filtered.length;
       filtered.splice(insertAt, 0, characterizationModule, {
         name: getCharacterizationSubTabLabel(1),
         value: 'caracterizacao-ambientes',
-        action: () =>
-          `${getCharacterizationSstPath(companyId)}?active=1`,
+        action: () => `${getCharacterizationSstPath(companyId)}?active=1`,
       });
       return filtered;
     }
@@ -347,12 +427,28 @@ export const useLocation = () => {
       );
       const companyIdx = filtered.findIndex((r) => r.value === companyId);
       const insertAt = companyIdx >= 0 ? companyIdx + 1 : filtered.length;
-      filtered.splice(insertAt, 0, characterizationModule, {
-        name: getCharacterizationSubTabLabel(2),
-        value: 'caracterizacao-gse',
-        action: () =>
-          `${getCharacterizationSstPath(companyId)}?active=2`,
+      const gsePages = getGseAreaNavItems({
+        companyId,
+        tabWorkspaceId:
+          typeof query.tabWorkspaceId === 'string'
+            ? query.tabWorkspaceId
+            : undefined,
       });
+      filtered.splice(
+        insertAt,
+        0,
+        characterizationModule,
+        {
+          name: 'GSE',
+          value: 'characterization-gse',
+          action: () => gsePages[0].href,
+        },
+        {
+          name: gsePages[0].label,
+          value: 'gse-page-management',
+          action: () => gsePages[0].href,
+        },
+      );
       return filtered;
     }
 
@@ -372,6 +468,20 @@ export const useLocation = () => {
             tabWorkspaceId,
           }),
       });
+      const chemicalViews = [
+        { id: 'products', label: 'Produtos' },
+        { id: 'scenarios', label: 'Cenários de uso' },
+        { id: 'prioritization', label: 'Priorização' },
+      ];
+      const currentView =
+        chemicalViews.find((view) => view.id === query.chemicalView) ||
+        chemicalViews[0];
+      filtered.splice(insertAt + 2, 0, {
+        name: currentView.label,
+        value: 'chemical-products-view',
+        action: () =>
+          `${getChemicalProductsHref({ companyId, tabWorkspaceId })}${tabWorkspaceId ? '&' : '?'}chemicalView=${currentView.id}`,
+      });
       return filtered;
     }
 
@@ -380,15 +490,26 @@ export const useLocation = () => {
       const companyIdx = filtered.findIndex((r) => r.value === companyId);
       const insertAt = companyIdx >= 0 ? companyIdx + 1 : filtered.length;
       const tabWorkspaceId = query.tabWorkspaceId as string | undefined;
-      filtered.splice(insertAt, 0, characterizationModule, {
-        name: ASSISTENTE_GSE_NAV_LABEL,
-        value: 'caracterizacao-assistente-gse',
-        action: () =>
-          getAssistenteGseHref({
-            companyId,
-            tabWorkspaceId,
-          }),
-      });
+      const gsePages = getGseAreaNavItems({ companyId, tabWorkspaceId });
+      filtered.splice(
+        insertAt,
+        0,
+        characterizationModule,
+        {
+          name: 'GSE',
+          value: 'characterization-gse',
+          action: () => gsePages[0].href,
+        },
+        {
+          name: ASSISTENTE_GSE_NAV_LABEL,
+          value: 'gse-page-assistant',
+          action: () =>
+            getAssistenteGseHref({
+              companyId,
+              tabWorkspaceId,
+            }),
+        },
+      );
       return filtered;
     }
 
@@ -421,18 +542,32 @@ export const useLocation = () => {
       return segments;
     };
 
+    if (pathname === '/dashboard/empresas/[companyId]/monitoramento-ho') {
+      const href = `/dashboard/empresas/${companyId}/monitoramento-ho${query.tabWorkspaceId ? `?tabWorkspaceId=${encodeURIComponent(String(query.tabWorkspaceId))}` : ''}`;
+      return insertAfterCompany(
+        routesPath.filter((route) => route.value !== 'monitoramento-ho'),
+        [
+          {
+            name: 'Monitoramento de HO',
+            value: 'monitoramento-ho',
+            action: () => href,
+          },
+          { name: 'Campanhas', value: 'ho-campaigns', action: () => href },
+        ],
+      );
+    }
+
     if (pathname === COMPANY_HOME_PATHNAME) {
       const stage = query.stage as string | undefined;
       const stageConfig = stage ? COMPANY_STAGE_BREADCRUMB[stage] : undefined;
       const hideStageValues = new Set([
+        'inicio',
         'sst',
         'empregados',
         'empresa',
         'documentos',
       ]);
-      const filtered = routesPath.filter(
-        (r) => !hideStageValues.has(r.value),
-      );
+      const filtered = routesPath.filter((r) => !hideStageValues.has(r.value));
 
       if (stage === CompanyActionEnum.DOCUMENTS_GROUP_PAGE) {
         const active = Number(query.active ?? 0);
@@ -444,11 +579,22 @@ export const useLocation = () => {
           {
             name: 'Programas e Laudos',
             value: DOCUMENTS_MODULE_ROUTE_VALUE,
-            action: () => getDocumentsStagePath(companyId, active),
+            action: () =>
+              getDocumentsStagePath(
+                companyId,
+                active,
+                query.tabWorkspaceId as string | undefined,
+              ),
           },
           {
             name: activeLabel,
             value: `documentos-tipo-${active}`,
+            action: () =>
+              getDocumentsStagePath(
+                companyId,
+                active,
+                query.tabWorkspaceId as string | undefined,
+              ),
           },
         ]);
       }
@@ -477,13 +623,14 @@ export const useLocation = () => {
           action: () => getAbsenteeismListPath(companyId),
         },
       ]);
-      if (tab === 'metricas') {
-        segments.push({
-          name: 'Métricas',
-          value: 'absenteismo-metricas',
-          action: () => getAbsenteeismMetricsPath(companyId),
-        });
-      }
+      segments.push({
+        name: tab === 'metricas' ? 'Métricas' : 'Visão geral',
+        value: `absenteeism-page-${tab === 'metricas' ? 'metrics' : 'list'}`,
+        action: () =>
+          tab === 'metricas'
+            ? getAbsenteeismMetricsPath(companyId)
+            : getAbsenteeismListPath(companyId),
+      });
       return segments;
     }
 
@@ -494,8 +641,38 @@ export const useLocation = () => {
           name: 'Plano de Ação',
           value: 'plano-de-acao-modulo',
           action: () =>
-            RoutesEnum.ACTION_PLAN.replace(':companyId', companyId),
+            RoutesEnum.ACTION_PLAN.replace(':companyId', companyId) +
+            (query.tabWorkspaceId
+              ? `?tabWorkspaceId=${encodeURIComponent(String(query.tabWorkspaceId))}`
+              : ''),
         },
+        {
+          name:
+            String(query.tabTableIndex) === '2'
+              ? 'Revisão e aprovação'
+              : 'Visão geral',
+          value: 'action-plan-page',
+          action: () =>
+            RoutesEnum.ACTION_PLAN.replace(':companyId', companyId) +
+            `?tabTableIndex=${String(query.tabTableIndex) === '2' ? '2' : '1'}` +
+            (query.tabWorkspaceId
+              ? `&tabWorkspaceId=${encodeURIComponent(String(query.tabWorkspaceId))}`
+              : ''),
+        },
+        ...(String(query.tabTableIndex) === '2'
+          ? []
+          : [
+              {
+                name: query.view === 'grouped' ? 'Ações' : 'Vínculos',
+                value: 'action-plan-overview-page',
+                action: () =>
+                  RoutesEnum.ACTION_PLAN.replace(':companyId', companyId) +
+                  `?tabTableIndex=1&view=${query.view === 'grouped' ? 'grouped' : 'links'}` +
+                  (query.tabWorkspaceId
+                    ? `&tabWorkspaceId=${encodeURIComponent(String(query.tabWorkspaceId))}`
+                    : ''),
+              },
+            ]),
       ]);
     }
 
@@ -573,7 +750,9 @@ export const useLocation = () => {
           action: () => getFormsAppliedListPath(companyId),
         },
       ]);
-      const tabLabel = formTab ? FORM_TAB_BREADCRUMB_LABELS[formTab] : undefined;
+      const tabLabel = formTab
+        ? FORM_TAB_BREADCRUMB_LABELS[formTab]
+        : undefined;
       if (tabLabel) {
         segments.push({
           name: tabLabel,
@@ -613,7 +792,13 @@ export const useLocation = () => {
       ]);
     }
 
-    return routesPath;
+    return routesPath.map((route) =>
+      route.value === 'monitoramento-ho'
+        ? { ...route, name: 'Monitoramento de HO' }
+        : route.value === 'canais'
+          ? { ...route, name: 'Canais de comunicação' }
+          : route,
+    );
   }, [
     companyId,
     pathname,
@@ -623,6 +808,13 @@ export const useLocation = () => {
     query.id,
     query.matrixId,
     query.stage,
+    query.riskView,
+    query.riskFamily,
+    query.linkageView,
+    query.chemicalView,
+    query.tabWorkspaceId,
+    query.tabTableIndex,
+    query.view,
     query.versionId,
     routeMap,
   ]);
@@ -677,9 +869,7 @@ export const useLocation = () => {
   );
 
   const showFormsSubareaMenu = useMemo(
-    () =>
-      formsBreadcrumbIndex >= 0 &&
-      pathname.includes('/formularios'),
+    () => formsBreadcrumbIndex >= 0 && pathname.includes('/formularios'),
     [formsBreadcrumbIndex, pathname],
   );
 

@@ -1,10 +1,10 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { useEffect, useState } from 'react';
 
 import {
   Alert,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -68,10 +68,18 @@ export function RiskTechnicalDataColumnsDialog({
   const systemMutation = useMutateSystemRiskTechnicalDataColumns();
   const { showSnackBar } = useSystemSnackbar();
   const [systemNotice, setSystemNotice] = useState<string | null>(null);
-  const [draft, setDraft] = useState(() => orientationDraft(columns, columnPreference));
-  const [titleDraft, setTitleDraft] = useState(() => titleDraftFrom(columns, columnPreference));
-  const [weightDraft, setWeightDraft] = useState(() => weightDraftFrom(columns, columnPreference));
-  const [visibleDraft, setVisibleDraft] = useState(() => visibleDraftFrom(columns, columnPreference));
+  const [draft, setDraft] = useState(() =>
+    orientationDraft(columns, columnPreference),
+  );
+  const [titleDraft, setTitleDraft] = useState(() =>
+    titleDraftFrom(columns, columnPreference),
+  );
+  const [weightDraft, setWeightDraft] = useState(() =>
+    weightDraftFrom(columns, columnPreference),
+  );
+  const [visibleDraft, setVisibleDraft] = useState(() =>
+    visibleDraftFrom(columns, columnPreference),
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -118,32 +126,54 @@ export function RiskTechnicalDataColumnsDialog({
           showSnackBar('Padrão do sistema atualizado.', { type: 'success' });
         },
         onError: () => {
-          showSnackBar('Não foi possível atualizar o padrão do sistema.', { type: 'error' });
+          showSnackBar('Não foi possível atualizar o padrão do sistema.', {
+            type: 'error',
+          });
         },
       },
     );
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="lg"
+      PaperProps={{
+        sx: {
+          borderRadius: '24px',
+          color: 'text.primary',
+          '& .MuiDialogTitle-root': { color: 'text.primary', fontSize: 20 },
+          '& .MuiFormControlLabel-label': { color: 'text.primary' },
+          '& .MuiTypography-caption': { color: 'text.secondary' },
+          '& .MuiOutlinedInput-root': { borderRadius: '999px' },
+        },
+      }}
+    >
       <DialogTitle>Configurar colunas</DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          {family === 'PHYSICAL_CHEMICAL' ? 'Físicos e Químicos' : 'Demais Fatores'}. Sem personalização
-          deste estabelecimento, a tela usa o padrão do sistema, quando existir; caso contrário, o padrão
-          canônico. Todas as colunas aparecem até serem ocultadas. A largura é um peso relativo e o
-          percentual fecha em 100% das colunas que serão exibidas. Ocultar uma coluna não altera o peso
-          das demais.
-          Salvar aplica a escolha somente neste estabelecimento e somente nesta família.
+          {family === 'PHYSICAL_CHEMICAL'
+            ? 'Físicos e Químicos'
+            : 'Demais Fatores'}
+          . Sem personalização deste estabelecimento, a tela usa o padrão do
+          sistema, quando existir; caso contrário, o padrão canônico. Todas as
+          colunas aparecem até serem ocultadas. A largura é um peso relativo e o
+          percentual fecha em 100% das colunas que serão exibidas. Ocultar uma
+          coluna não altera o peso das demais. Salvar aplica a escolha somente
+          neste estabelecimento e somente nesta família.
         </Typography>
         {columnPreferenceSource === 'workspace' ? (
           <Alert severity="info" sx={{ mb: 2 }}>
-            Este estabelecimento tem personalização própria nesta família. Salvar altera só ela.
+            Este estabelecimento tem personalização própria nesta família.
+            Salvar altera só ela.
           </Alert>
         ) : null}
         {columnPreferenceSource === 'global' ? (
           <Alert severity="info" sx={{ mb: 2 }}>
-            Esta família está usando o padrão do sistema. Salvar passa a guardá-la como personalização própria.
+            Esta família está usando o padrão do sistema. Salvar passa a
+            guardá-la como personalização própria.
           </Alert>
         ) : null}
         {systemNotice ? (
@@ -159,7 +189,14 @@ export function RiskTechnicalDataColumnsDialog({
               spacing={1.5}
               sx={{ alignItems: 'center', justifyContent: 'space-between' }}
             >
-              <Typography variant="body2" sx={{ fontWeight: 700, flex: '1 1 180px' }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 400,
+                  color: 'text.primary',
+                  flex: '1 1 180px',
+                }}
+              >
                 {column.headerLabel}
               </Typography>
               <FormControlLabel
@@ -173,12 +210,18 @@ export function RiskTechnicalDataColumnsDialog({
                         [column.key]: event.target.checked,
                       }))
                     }
-                    inputProps={{ 'aria-label': `Mostrar conteúdo de ${column.headerLabel}` }}
+                    inputProps={{
+                      'aria-label': `Mostrar conteúdo de ${column.headerLabel}`,
+                    }}
                   />
                 }
                 label="Mostrar conteúdo"
               />
-              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+              >
                 <Typography variant="caption" color="text.secondary">
                   Conteúdo
                 </Typography>
@@ -188,12 +231,21 @@ export function RiskTechnicalDataColumnsDialog({
                   onChange={(event) =>
                     setDraft((current) => ({
                       ...current,
-                      [column.key]: event.target.value as RiskTechnicalColumnOrientation,
+                      [column.key]: event.target
+                        .value as RiskTechnicalColumnOrientation,
                     }))
                   }
                 >
-                  <FormControlLabel value="HORIZONTAL" control={<Radio size="small" />} label="Horizontal" />
-                  <FormControlLabel value="VERTICAL" control={<Radio size="small" />} label="Vertical" />
+                  <FormControlLabel
+                    value="HORIZONTAL"
+                    control={<Radio size="small" />}
+                    label="Horizontal"
+                  />
+                  <FormControlLabel
+                    value="VERTICAL"
+                    control={<Radio size="small" />}
+                    label="Vertical"
+                  />
                 </RadioGroup>
                 <Typography variant="caption" color="text.secondary">
                   Título
@@ -204,7 +256,8 @@ export function RiskTechnicalDataColumnsDialog({
                   onChange={(event) =>
                     setTitleDraft((current) => ({
                       ...current,
-                      [column.key]: event.target.value as RiskTechnicalTitleChoice,
+                      [column.key]: event.target
+                        .value as RiskTechnicalTitleChoice,
                     }))
                   }
                   sx={{ minWidth: 120 }}
@@ -229,39 +282,59 @@ export function RiskTechnicalDataColumnsDialog({
                   onChange={(event) => {
                     const next = Number(event.target.value);
                     if (!Number.isInteger(next)) return;
-                    if (next < RISK_TECHNICAL_WIDTH_WEIGHT_MIN || next > RISK_TECHNICAL_WIDTH_WEIGHT_MAX) return;
-                    setWeightDraft((current) => ({ ...current, [column.key]: next }));
+                    if (
+                      next < RISK_TECHNICAL_WIDTH_WEIGHT_MIN ||
+                      next > RISK_TECHNICAL_WIDTH_WEIGHT_MAX
+                    )
+                      return;
+                    setWeightDraft((current) => ({
+                      ...current,
+                      [column.key]: next,
+                    }));
                   }}
                   sx={{ width: 72 }}
                 />
                 <Typography variant="caption" sx={{ minWidth: 52 }}>
-                  {visibleDraft[column.key] ? weightPercent(weightDraft[column.key], weightTotal) : 'oculta'}
+                  {visibleDraft[column.key]
+                    ? weightPercent(weightDraft[column.key], weightTotal)
+                    : 'oculta'}
                 </Typography>
               </Stack>
             </Stack>
           ))}
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2, justifyContent: 'space-between' }}>
+      <SModalButtons
+        buttons={[]}
+        sx={{ px: 8, pb: 8, mt: 6, justifyContent: 'space-between' }}
+      >
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <Button color="inherit" disabled={busy} onClick={() => save(null)}>
+          <SActionButton disabled={busy} onClick={() => save(null)}>
             Restaurar padrão
-          </Button>
+          </SActionButton>
           <SAuthShow roles={[RoleEnum.MASTER]}>
-            <Button color="inherit" disabled={busy} onClick={defineSystemDefault}>
+            <SActionButton disabled={busy} onClick={defineSystemDefault}>
               Definir como padrão do sistema
-            </Button>
+            </SActionButton>
           </SAuthShow>
         </Stack>
         <Stack direction="row" spacing={1}>
-          <Button onClick={onClose} disabled={busy}>
+          <SActionButton
+            appearance="brand-light"
+            onClick={onClose}
+            disabled={busy}
+          >
             Cancelar
-          </Button>
-          <Button variant="contained" disabled={busy} onClick={() => save(currentColumns())}>
+          </SActionButton>
+          <SActionButton
+            appearance="brand-heavy"
+            disabled={busy}
+            onClick={() => save(currentColumns())}
+          >
             Salvar
-          </Button>
+          </SActionButton>
         </Stack>
-      </DialogActions>
+      </SModalButtons>
     </Dialog>
   );
 }
@@ -271,7 +344,10 @@ function orientationDraft(
   preference: RiskTechnicalColumnsPreference | null,
 ) {
   return Object.fromEntries(
-    columns.map((column) => [column.key, riskTechnicalColumnContentOrientation(columns, preference, column.key)]),
+    columns.map((column) => [
+      column.key,
+      riskTechnicalColumnContentOrientation(columns, preference, column.key),
+    ]),
   ) as Record<RiskTechnicalColumnKey, RiskTechnicalColumnOrientation>;
 }
 
@@ -280,7 +356,10 @@ function titleDraftFrom(
   preference: RiskTechnicalColumnsPreference | null,
 ) {
   return Object.fromEntries(
-    columns.map((column) => [column.key, riskTechnicalTitleChoice(columns, preference, column.key)]),
+    columns.map((column) => [
+      column.key,
+      riskTechnicalTitleChoice(columns, preference, column.key),
+    ]),
   ) as Record<RiskTechnicalColumnKey, RiskTechnicalTitleChoice>;
 }
 
@@ -289,7 +368,10 @@ function visibleDraftFrom(
   preference: RiskTechnicalColumnsPreference | null,
 ) {
   return Object.fromEntries(
-    columns.map((column) => [column.key, riskTechnicalColumnVisible(preference, column.key)]),
+    columns.map((column) => [
+      column.key,
+      riskTechnicalColumnVisible(preference, column.key),
+    ]),
   ) as Record<RiskTechnicalColumnKey, boolean>;
 }
 
@@ -298,12 +380,16 @@ function weightDraftFrom(
   preference: RiskTechnicalColumnsPreference | null,
 ) {
   return Object.fromEntries(
-    columns.map((column) => [column.key, riskTechnicalColumnWeight(columns, preference, column.key)]),
+    columns.map((column) => [
+      column.key,
+      riskTechnicalColumnWeight(columns, preference, column.key),
+    ]),
   ) as Record<RiskTechnicalColumnKey, number>;
 }
 
 function weightPercent(weight: number, total: number) {
-  return `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(
-    riskTechnicalWidthPercent(weight, total),
-  )}%`;
+  return `${new Intl.NumberFormat('pt-BR', {
+    maximumFractionDigits: 1,
+    minimumFractionDigits: 1,
+  }).format(riskTechnicalWidthPercent(weight, total))}%`;
 }

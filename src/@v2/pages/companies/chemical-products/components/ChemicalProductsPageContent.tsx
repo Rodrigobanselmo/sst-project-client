@@ -1,3 +1,5 @@
+import { actionButtonSx } from '@v2/components/atoms/SActionButton/SActionButton.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
@@ -33,7 +35,6 @@ import {
   Stack,
 } from '@mui/material';
 import { CompanyFlowStickySubheader } from 'components/organisms/main/CompanyFlow/CompanyFlowStickySubheader';
-import { STabs } from 'components/molecules/STabs';
 import { useRouter } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -130,7 +131,22 @@ export const ChemicalProductsPageContent = ({
   const [excelMenuAnchor, setExcelMenuAnchor] = useState<null | HTMLElement>(
     null,
   );
-  const [viewMode, setViewMode] = useState<ChemicalProductView>('products');
+  const viewMode: ChemicalProductView = [
+    'scenarios',
+    'prioritization',
+  ].includes(String(router.query.chemicalView))
+    ? (router.query.chemicalView as ChemicalProductView)
+    : 'products';
+  const setViewMode = (value: ChemicalProductView) => {
+    void router.push(
+      {
+        pathname: router.pathname,
+        query: { ...router.query, chemicalView: value },
+      },
+      undefined,
+      { shallow: true },
+    );
+  };
   const [scenariosRefreshKey, setScenariosRefreshKey] = useState(0);
   const { isMaster } = useAccess();
 
@@ -315,90 +331,96 @@ export const ChemicalProductsPageContent = ({
 
   const utilityButtonProps = {
     ...tableUtilityPillButtonProps,
-    schema: { ...tableUtilityPillButtonProps.schema, iconColor: 'text.primary' },
+    buttonProps: {
+      sx: (theme: import('@mui/material').Theme) =>
+        actionButtonSx(theme, 'glass'),
+    },
+    schema: {
+      ...tableUtilityPillButtonProps.schema,
+      iconColor: 'text.primary',
+    },
   };
 
   const productActions = (
-              <>
-                <Button
-                  variant="outlined"
-                  endIcon={<ExpandMoreIcon />}
-                  onClick={(event) => setExcelMenuAnchor(event.currentTarget)}
-                  disabled={!workspaceId}
-                  aria-haspopup="menu"
-                  aria-expanded={Boolean(excelMenuAnchor)}
-                  sx={{ whiteSpace: 'nowrap', ml: 10 }}
-                >
-                  Excel
-                </Button>
-                <Menu
-                  anchorEl={excelMenuAnchor}
-                  open={Boolean(excelMenuAnchor)}
-                  onClose={() => setExcelMenuAnchor(null)}
-                  anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                  transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                >
-                  <MenuItem
-                    disabled={downloadExcelTemplate.isPending || !workspaceId}
-                    onClick={() => {
-                      setExcelMenuAnchor(null);
-                      downloadExcelTemplate.mutate({ companyId, workspaceId });
-                    }}
-                  >
-                    Baixar modelo Excel
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => {
-                      setExcelMenuAnchor(null);
-                      setExcelPrepareOpen(true);
-                    }}
-                  >
-                    Preparar planilha para importação
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => {
-                      setExcelMenuAnchor(null);
-                      setExcelValidateOpen(true);
-                    }}
-                  >
-                    Validar planilha preparada
-                  </MenuItem>
-                  <Divider />
-                  <MenuItem
-                    disabled={exportExcel.isPending || !workspaceId}
-                    onClick={() => {
-                      setExcelMenuAnchor(null);
-                      exportExcel.mutate({ companyId, workspaceId });
-                    }}
-                  >
-                    Exportar Excel
-                  </MenuItem>
-                </Menu>
-                <Button
-                  variant="contained"
-                  onClick={() => setExcelImportOpen(true)}
-                  disabled={!workspaceId}
-                  sx={{ whiteSpace: 'nowrap' }}
-                >
-                  Importar Excel
-                </Button>
-                <Button
-                  variant="contained"
-                  onClick={() => {
-                    setEditProduct(null);
-                    setCreateOpen(true);
-                  }}
-                  sx={{ whiteSpace: 'nowrap' }}
-                >
-                  Novo produto
-                </Button>
-              </>
+    <>
+      <SActionButton
+        appearance="glass"
+        endIcon={<ExpandMoreIcon />}
+        onClick={(event) => setExcelMenuAnchor(event.currentTarget)}
+        disabled={!workspaceId}
+        aria-haspopup="menu"
+        aria-expanded={Boolean(excelMenuAnchor)}
+        sx={{ whiteSpace: 'nowrap', ml: 10 }}
+      >
+        Excel
+      </SActionButton>
+      <Menu
+        anchorEl={excelMenuAnchor}
+        open={Boolean(excelMenuAnchor)}
+        onClose={() => setExcelMenuAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <MenuItem
+          disabled={downloadExcelTemplate.isPending || !workspaceId}
+          onClick={() => {
+            setExcelMenuAnchor(null);
+            downloadExcelTemplate.mutate({ companyId, workspaceId });
+          }}
+        >
+          Baixar modelo Excel
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setExcelMenuAnchor(null);
+            setExcelPrepareOpen(true);
+          }}
+        >
+          Preparar planilha para importação
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setExcelMenuAnchor(null);
+            setExcelValidateOpen(true);
+          }}
+        >
+          Validar planilha preparada
+        </MenuItem>
+        <Divider />
+        <MenuItem
+          disabled={exportExcel.isPending || !workspaceId}
+          onClick={() => {
+            setExcelMenuAnchor(null);
+            exportExcel.mutate({ companyId, workspaceId });
+          }}
+        >
+          Exportar Excel
+        </MenuItem>
+      </Menu>
+      <SActionButton
+        appearance="brand-heavy"
+        onClick={() => setExcelImportOpen(true)}
+        disabled={!workspaceId}
+        sx={{ whiteSpace: 'nowrap' }}
+      >
+        Importar Excel
+      </SActionButton>
+      <SActionButton
+        appearance="brand-heavy"
+        onClick={() => {
+          setEditProduct(null);
+          setCreateOpen(true);
+        }}
+        sx={{ whiteSpace: 'nowrap' }}
+      >
+        Novo produto
+      </SActionButton>
+    </>
   );
 
   return (
     <Box>
       <CharacterizationSummarySection />
-
 
       <Box mb={2}>
         <Box mb={1.5}>
@@ -411,22 +433,6 @@ export const ChemicalProductsPageContent = ({
             inventário do estabelecimento.
           </SText>
         </Box>
-        <STabs
-          aria-label="Produtos químicos"
-          mt={0}
-          mb={0}
-          value={viewMode}
-          options={chemicalProductTabs.map(({ value, label }) => ({
-            value,
-            label,
-            id: `chemical-products-tab-${value}`,
-            'aria-controls': `chemical-products-panel-${value}`,
-          }))}
-          onChange={(_, value: ChemicalProductView) => {
-            setExcelMenuAnchor(null);
-            setViewMode(value);
-          }}
-        />
       </Box>
 
       <Box
@@ -441,12 +447,12 @@ export const ChemicalProductsPageContent = ({
               }
             : undefined
         }
-        role="tabpanel"
+        role="region"
         id={`chemical-products-panel-${viewMode}`}
-        aria-labelledby={`chemical-products-tab-${viewMode}`}
+        aria-label={
+          chemicalProductTabs.find((tab) => tab.value === viewMode)?.label
+        }
       >
-
-
         {viewMode === 'prioritization' && (
           <ChemicalPrioritizationPanel
             key={JSON.stringify([companyId, workspaceId])}
@@ -468,14 +474,14 @@ export const ChemicalProductsPageContent = ({
               workspaceId={workspaceId}
               refreshKey={scenariosRefreshKey}
               toolbarActions={
-              <Button
-                variant="contained"
-                onClick={() => setSurveyImportOpen(true)}
-                disabled={!workspaceId}
-                sx={{ whiteSpace: 'nowrap' }}
-              >
-                Importar levantamento (SURVEY)
-              </Button>
+                <SActionButton
+                  appearance="brand-heavy"
+                  onClick={() => setSurveyImportOpen(true)}
+                  disabled={!workspaceId}
+                  sx={{ whiteSpace: 'nowrap' }}
+                >
+                  Importar levantamento (SURVEY)
+                </SActionButton>
               }
             />
           </Box>
@@ -483,58 +489,71 @@ export const ChemicalProductsPageContent = ({
 
         {viewMode === 'products' ? (
           <>
-            <Box sx={{ '& > div': { flexWrap: 'wrap', gap: 4 }, '& > div > div:last-child': { flexWrap: 'wrap', gap: 4, minWidth: 0, ml: 0 } }}>
-            <STableSearch
-              key={searchFieldKey}
-              search={tableFilters.search}
-              autoFocus={false}
-              onSearch={(search) =>
-                setTableFilters((current) => ({ ...current, search }))
-              }
-              inputProps={{
-                placeholder: 'Buscar nome, fabricante, substância ou CAS',
-                sx: {
-                  '&&&& .MuiOutlinedInput-root': {
-                    borderRadius: '999px',
-                    boxShadow: 'none',
-                    backgroundColor: 'background.paper',
-                  },
-                  '&&&& .MuiOutlinedInput-notchedOutline': {
-                    borderWidth: '1px',
-                    borderColor: 'divider',
-                    borderRadius: '999px',
-                  },
-                  '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-                    {
-                      borderWidth: '1px',
-                      borderColor: 'primary.main',
-                    },
+            <Box
+              sx={{
+                '& > div': { flexWrap: 'wrap', gap: 4 },
+                '& > div > div:last-child': {
+                  flexWrap: 'wrap',
+                  gap: 4,
+                  minWidth: 0,
+                  ml: 0,
                 },
               }}
             >
-              <STableSearchContent>
-                {null}
-                <STableColumnsButton
-                  showLabel
-                  hiddenColumns={hiddenColumns}
-                  setHiddenColumns={setHiddenColumns}
-                  columns={chemicalProductColumns}
-                  tableButtonProps={utilityButtonProps}
-                />
-                <STableFilterButton text="Filtros" tableButtonProps={utilityButtonProps}>
-                  <ChemicalProductsTableFilter
-                    filters={tableFilters}
-                    onFilterChange={(patch) =>
-                      setTableFilters((current) => ({ ...current, ...patch }))
-                    }
-                    includeArchived={includeArchived}
-                    onIncludeArchivedChange={setIncludeArchived}
-                    manufacturers={manufacturers}
+              <STableSearch
+                key={searchFieldKey}
+                search={tableFilters.search}
+                autoFocus={false}
+                onSearch={(search) =>
+                  setTableFilters((current) => ({ ...current, search }))
+                }
+                inputProps={{
+                  placeholder: 'Buscar nome, fabricante, substância ou CAS',
+                  sx: {
+                    '&&&& .MuiOutlinedInput-root': {
+                      borderRadius: '999px',
+                      boxShadow: 'none',
+                      backgroundColor: 'background.paper',
+                    },
+                    '&&&& .MuiOutlinedInput-notchedOutline': {
+                      borderWidth: '1px',
+                      borderColor: 'divider',
+                      borderRadius: '999px',
+                    },
+                    '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+                      {
+                        borderWidth: '1px',
+                        borderColor: 'primary.main',
+                      },
+                  },
+                }}
+              >
+                <STableSearchContent>
+                  {null}
+                  <STableColumnsButton
+                    showLabel
+                    hiddenColumns={hiddenColumns}
+                    setHiddenColumns={setHiddenColumns}
+                    columns={chemicalProductColumns}
+                    tableButtonProps={utilityButtonProps}
                   />
-                </STableFilterButton>
-                {productActions}
-              </STableSearchContent>
-            </STableSearch>
+                  <STableFilterButton
+                    text="Filtros"
+                    tableButtonProps={utilityButtonProps}
+                  >
+                    <ChemicalProductsTableFilter
+                      filters={tableFilters}
+                      onFilterChange={(patch) =>
+                        setTableFilters((current) => ({ ...current, ...patch }))
+                      }
+                      includeArchived={includeArchived}
+                      onIncludeArchivedChange={setIncludeArchived}
+                      manufacturers={manufacturers}
+                    />
+                  </STableFilterButton>
+                  {productActions}
+                </STableSearchContent>
+              </STableSearch>
             </Box>
             {filterChips.length ? (
               <STableInfoSection>

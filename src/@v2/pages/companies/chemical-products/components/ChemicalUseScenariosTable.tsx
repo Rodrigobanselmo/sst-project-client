@@ -1,3 +1,6 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { useRef } from 'react';
+import { useRiskTableStickyTop } from '../../risks/useRiskTableStickyTop';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
 import { STextRow } from '@v2/components/organisms/STable/addons/addons-rows/STextRow/STextRow';
@@ -7,7 +10,7 @@ import { STableBody } from '@v2/components/organisms/STable/common/STableBody/ST
 import { STableHeader } from '@v2/components/organisms/STable/common/STableHeader/STableHeader';
 import { STableRow } from '@v2/components/organisms/STable/common/STableRow/STableRow';
 import type { ChemicalUseScenarioBoardRow } from '@v2/services/security/characterization/chemical-product/service/chemical-product.types';
-import { Button, Chip } from '@mui/material';
+import { Box, Button, Chip } from '@mui/material';
 
 import {
   canOpenUseScenarioBoardRow,
@@ -16,7 +19,10 @@ import {
   getScenarioActivityRiskFactors,
   isPendingSurveyBoardRow,
 } from './chemical-use-scenario-activity-risk.util';
-import { type UseScenarioBoardViewSort, type UseScenarioBoardViewSortField } from './chemical-use-scenario-board-view.util';
+import {
+  type UseScenarioBoardViewSort,
+  type UseScenarioBoardViewSortField,
+} from './chemical-use-scenario-board-view.util';
 import { presentUseScenarioGse } from './chemical-use-scenario-gse.util';
 import {
   ChemicalUseScenarioColumnMap as columnMap,
@@ -70,6 +76,8 @@ export function ChemicalUseScenariosTable({
   emptyMessage: string;
   onOpen: (row: ChemicalUseScenarioBoardRow) => void;
 }) {
+  const tableRef = useRef<HTMLDivElement>(null);
+  const stickyTop = useRiskTableStickyTop(tableRef, String(isLoading));
   const hidden = (column: columnsEnum) =>
     Boolean(getHiddenChemicalUseScenarioColumn(hiddenColumns, column));
 
@@ -190,7 +198,11 @@ export function ChemicalUseScenariosTable({
         />
       ),
       row: (row) => (
-        <STextRow fontSize={13} lineNumber={1} text={formatFrequencyCell(row)} />
+        <STextRow
+          fontSize={13}
+          lineNumber={1}
+          text={formatFrequencyCell(row)}
+        />
       ),
     },
     {
@@ -282,9 +294,9 @@ export function ChemicalUseScenariosTable({
       row: (row) => (
         <SFlex justify="flex-end">
           {canOpenUseScenarioBoardRow(row) ? (
-            <Button size="small" onClick={() => onOpen(row)}>
+            <SActionButton size="small" onClick={() => onOpen(row)}>
               Abrir
-            </Button>
+            </SActionButton>
           ) : null}
         </SFlex>
       ),
@@ -292,55 +304,62 @@ export function ChemicalUseScenariosTable({
   ];
 
   return (
-    <STable
-      isLoading={isLoading}
-      table={tableRows}
-      data={rows}
-      renderHeader={(headers) => (
-        <STableHeader
-          sx={{
-            mt: 8,
-            mb: 4,
-            pb: 2,
-            borderBottom: '2px solid',
-            borderBottomColor: 'text.primary',
-            '&& > div, && .MuiTypography-root, && .table-row-text': {
-              color: 'text.primary',
-              fontWeight: 700,
-            },
-          }}
-        >
-          {headers}
-        </STableHeader>
-      )}
-      renderBody={({ data, rows: renderers }) => (
-        <STableBody
-          rows={data}
-          contentEmpty={<SText color="text.secondary">{emptyMessage}</SText>}
-          renderRow={(row) => (
-            <STableRow
-              key={row.id}
-              minHeight={52}
-              sx={{
-                borderRadius: '999px',
-                border: '1px solid',
-                borderColor: 'divider',
-                backgroundColor: 'transparent',
-                boxShadow: 'none',
-                px: 5,
-                '&& .table-row-text': { color: 'text.secondary' },
-                '& button': { borderRadius: '999px', textTransform: 'none' },
-                '&:hover': {
+    <Box ref={tableRef}>
+      <STable
+        sx={{ overflow: 'visible' }}
+        isLoading={isLoading}
+        table={tableRows}
+        data={rows}
+        renderHeader={(headers) => (
+          <STableHeader
+            sx={{
+              position: 'sticky',
+              top: stickyTop,
+              zIndex: 10,
+              bgcolor: 'background.default',
+              mt: 8,
+              mb: 4,
+              pb: 2,
+              borderBottom: '2px solid',
+              borderBottomColor: 'text.primary',
+              '&& > div, && .MuiTypography-root, && .table-row-text': {
+                color: 'text.primary',
+                fontWeight: 700,
+              },
+            }}
+          >
+            {headers}
+          </STableHeader>
+        )}
+        renderBody={({ data, rows: renderers }) => (
+          <STableBody
+            rows={data}
+            contentEmpty={<SText color="text.secondary">{emptyMessage}</SText>}
+            renderRow={(row) => (
+              <STableRow
+                key={row.id}
+                minHeight={52}
+                sx={{
+                  borderRadius: '999px',
+                  border: '1px solid',
+                  borderColor: 'divider',
                   backgroundColor: 'transparent',
-                  borderColor: 'primary.border',
-                },
-              }}
-            >
-              {renderers.map((render) => render(row))}
-            </STableRow>
-          )}
-        />
-      )}
-    />
+                  boxShadow: 'none',
+                  px: 5,
+                  '&& .table-row-text': { color: 'text.secondary' },
+                  '& button': { borderRadius: '999px', textTransform: 'none' },
+                  '&:hover': {
+                    backgroundColor: 'transparent',
+                    borderColor: 'primary.border',
+                  },
+                }}
+              >
+                {renderers.map((render) => render(row))}
+              </STableRow>
+            )}
+          />
+        )}
+      />
+    </Box>
   );
 }

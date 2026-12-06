@@ -27,6 +27,7 @@ export type IActionPlanBrowseResultModel = {
     recommendationId: string;
     workspaceId: string;
   };
+  riskGroupId?: string;
   sequentialId: number;
   createdAt: Date;
   updatedAt: Date | null;
@@ -74,6 +75,7 @@ export class ActionPlanBrowseResultModel {
     recommendationId: string;
     workspaceId: string;
   };
+  riskGroupId?: string;
   sequentialId: number;
   createdAt: Date;
   updatedAt: Date | null;
@@ -114,6 +116,7 @@ export class ActionPlanBrowseResultModel {
 
   constructor(params: IActionPlanBrowseResultModel) {
     this.uuid = params.uuid;
+    this.riskGroupId = params.riskGroupId;
     this.sequentialId = params.sequentialId;
     this.createdAt = params.createdAt;
     this.updatedAt = params.updatedAt;

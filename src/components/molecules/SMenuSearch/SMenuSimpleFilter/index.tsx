@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC, memo } from 'react';
 
 import { Box } from '@mui/material';
@@ -12,24 +13,40 @@ const MenuFilter: FC<{ children?: any } & SMenuSimpleFilterSearchProps> = ({
   activeFilters,
   onClickFilter,
   compact,
+  polished,
 }) => {
   return (
     <SFlex
       sx={{
         gap: compact ? 2 : 3,
-        ml: 6,
+        ml: polished ? 0 : 6,
         alignItems: 'center',
         flexWrap: 'wrap',
       }}
     >
       {options.map((option) => {
         const isActive = activeFilters.includes(option.filter);
+        if (polished)
+          return (
+            <SActionButton
+              key={option.filter}
+              size="small"
+              appearance={isActive ? 'brand-light' : 'glass'}
+              aria-pressed={isActive}
+              onClick={(event) =>
+                onClickFilter(
+                  option.filter,
+                  event as unknown as React.MouseEvent<HTMLDivElement>,
+                )
+              }
+            >
+              {option.label}
+            </SActionButton>
+          );
         return (
           <STooltip
             title={
-              compact
-                ? option.label
-                : `filtrar por riscos ${option.filter}`
+              compact ? option.label : `filtrar por riscos ${option.filter}`
             }
             key={option.filter}
           >

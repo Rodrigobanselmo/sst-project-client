@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { modalActionAppearance } from './appearance';
 import { FC } from 'react';
 
 import { Box } from '@mui/material';
@@ -32,18 +34,58 @@ export const SModalButtons: FC<{ children?: any } & SModalHeaderProps> = ({
       width="100%"
       justifyContent="flex-end"
       gap={5}
+      flexWrap="wrap"
       {...props}
     >
       {children}
       {buttons.map(
-        ({ text, variant, arrowBack, arrowNext, ...buttonProps }, index) => {
+        (
+          {
+            text,
+            appearance,
+            variant,
+            arrowBack,
+            arrowNext,
+            shadow,
+            xsmall,
+            color,
+            ...buttonProps
+          },
+          index,
+        ) => {
           const isFirst = index === 0;
           const isLast = index === buttons.length - 1;
+          const label = text || (isFirst ? 'Cancelar' : 'Confirmar');
+          // Keep explicit semantic/destructive colors; company branding uses the standard weights.
+          const semantic = color && color !== 'primary' && color !== 'inherit';
+          const ButtonComponent = semantic ? SButton : SActionButton;
           return (
-            <SButton
+            <ButtonComponent
               loading={loading && isLast}
               key={`${index}-button`}
-              variant={variant ? variant : isFirst ? 'outlined' : 'contained'}
+              {...(semantic
+                ? {
+                    color,
+                    variant:
+                      variant ||
+                      (isFirst
+                        ? ('outlined' as const)
+                        : ('contained' as const)),
+                    shadow,
+                    xsmall,
+                  }
+                : {
+                    appearance: modalActionAppearance({
+                      text: label,
+                      arrowBack,
+                      primary:
+                        isLast &&
+                        (!isFirst ||
+                          buttonProps.type === 'submit' ||
+                          arrowNext === true),
+                      appearance,
+                    }),
+                  })}
               style={{ minWidth: 100 }}
               {...(isFirst && { id: IdsEnum.CANCEL_BUTTON })}
               {...buttonProps}
@@ -63,11 +105,11 @@ export const SModalButtons: FC<{ children?: any } & SModalHeaderProps> = ({
                   }}
                 />
               )}
-              {text || (isFirst ? 'Cancelar' : 'Confirmar')}
+              {label}
               {arrowNext && (
                 <SArrowNextIcon sx={{ fontSize: 13, ml: 1, mr: -2 }} />
               )}
-            </SButton>
+            </ButtonComponent>
           );
         },
       )}

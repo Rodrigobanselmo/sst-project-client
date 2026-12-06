@@ -5,11 +5,11 @@ import { Box, BoxProps, useTheme } from '@mui/material';
 import FolderCopyOutlinedIcon from '@mui/icons-material/FolderCopyOutlined';
 import {
   brandIdentityGlyphDarkSx,
-  brandIdentityToolbarAddSx,
   tableUtilityPillButtonProps,
 } from 'configs/theme/brand-identity-fill';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
-import SFlex from 'components/atoms/SFlex';
+import AddIcon from '@mui/icons-material/Add';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import {
   STable,
   STableBody,
@@ -19,10 +19,8 @@ import {
 } from 'components/atoms/STable';
 import IconButtonRow from 'components/atoms/STable/components/Rows/IconButtonRow';
 import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
-import STablePagination from 'components/atoms/STable/components/STablePagination';
+import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
-import { STableAddButton } from 'components/atoms/STable/components/STableSearch';
-import { STableButton } from 'components/atoms/STable/components/STableButton';
 import STableTitle from 'components/atoms/STable/components/STableTitle';
 import { ModalAddWorkspace } from 'components/organisms/modals/ModalAddWorkspace';
 import { StatusSelect } from 'components/organisms/tagSelects/StatusSelect';
@@ -62,6 +60,7 @@ import {
 type ColumnDef = {
   id: WorkspaceCompanyColumnId;
   column: string;
+  minWidth: number;
   label: string;
   sortField?: WorkspaceCompanySortBy;
   justifyContent?: BoxProps['justifyContent'];
@@ -110,10 +109,11 @@ function compareWorkspaces(
 export const WorkspaceTable: FC<
   { children?: any } & BoxProps & {
       hideModal?: boolean;
+      stickyHeader?: boolean;
       /** When set, locks page size (no selector). */
       rowsPerPage?: number;
     }
-> = ({ hideModal, rowsPerPage: rowsPerPageProp }) => {
+> = ({ hideModal, stickyHeader = false, rowsPerPage: rowsPerPageProp }) => {
   const isDark = useTheme().palette.mode === 'dark';
   const { data, isLoading } = useQueryCompany();
   const { onOpenModal } = useModal();
@@ -149,24 +149,28 @@ export const WorkspaceTable: FC<
       {
         id: 'name',
         column: 'minmax(200px, 5fr)',
+        minWidth: 200,
         label: 'Nome',
         sortField: 'NAME',
       },
       {
         id: 'description',
         column: 'minmax(150px, 1fr)',
+        minWidth: 150,
         label: 'Descrição',
         sortField: 'DESCRIPTION',
       },
       {
         id: 'abbreviation',
         column: 'minmax(100px, 150px)',
+        minWidth: 150,
         label: 'Sigla',
         sortField: 'ABBREVIATION',
       },
       {
         id: 'status',
         column: '80px',
+        minWidth: 80,
         label: 'Status',
         sortField: 'STATUS',
         justifyContent: 'center',
@@ -174,6 +178,7 @@ export const WorkspaceTable: FC<
       {
         id: 'edit',
         column: '80px',
+        minWidth: 80,
         label: 'Editar',
         justifyContent: 'center',
       },
@@ -313,108 +318,138 @@ export const WorkspaceTable: FC<
   const gridTemplate = visibleColumns.map((c) => c.column).join(' ');
 
   return (
-    <>
+    <Box
+      sx={{
+        '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root': {
+          borderRadius: '50%',
+          width: 32,
+          minWidth: '32px',
+          maxWidth: '32px',
+          height: 32,
+          minHeight: '32px',
+          p: 0,
+        },
+      }}
+    >
       <Box sx={{ mt: 6 }}>
-        <RiskEditorSection title="Estabelecimentos">
-      <STableSearch
-        key={searchInputKey}
-        placeholder="Buscar por nome do estabelecimento..."
-        boxProps={{ sx: { width: 360, maxWidth: '100%', mr: { sm: 4 } } }}
-        toolbarSx={{ flexWrap: 'wrap', rowGap: 2 }}
-        autoFocus={false}
-        inputProps={{ style: { height: '13px', fontSize: '14px' } }}
-        sx={{
-          '&&&& .MuiOutlinedInput-root': {
-            borderRadius: '999px',
-            boxShadow: 'none',
-            backgroundColor: 'background.paper',
-          },
-          '&&&& .MuiOutlinedInput-notchedOutline': {
-            borderWidth: '1px',
-            borderColor: 'divider',
-            borderRadius: '999px',
-          },
-          '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-            {
-              borderWidth: '1px',
-              borderColor: 'primary.main',
-            },
-        }}
-        onChange={(e) => handleSearchChange(e.target.value)}
-        pinToolbarWithFilter
-        toolbarBeforeFilter={
-          <STableColumnsButton<WorkspaceCompanyColumnId>
-            showLabel
-            columns={columnPickerItems}
-            hiddenColumns={
-              hiddenColumns as Record<WorkspaceCompanyColumnId, boolean>
-            }
-            setHiddenColumns={setHiddenColumnsFromPicker}
-            tableButtonProps={tableUtilityPillButtonProps}
-          />
-        }
-      />
-      <SFlex
-        mb={0}
-        mt={4}
-        align="center"
-        gap={6}
-        sx={{
-          '&&&& button': {
-            borderRadius: '999px',
-            minHeight: 32,
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-          },
-        }}
-      >
-        <SFlex
-          align="center"
-          sx={{ flex: 1, minWidth: 0, flexWrap: 'wrap', gap: 2 }}
-        >
-
-          <STableAddButton
-            sm
-            onAddClick={handleAddWorkspace}
-            addText={'Adicionar'}
-            identitySquareActions
-          />
-          <STableButton
-            sm
-            onClick={() => onOpenModal(ModalEnum.ESTABLISHMENT_GROUPS)}
-            text="Grupos de estabelecimentos"
-            icon={FolderCopyOutlinedIcon}
-            tooltip="Grupos de estabelecimentos"
-            variant="outlined"
-            color="transparent"
-            iconColor="grey.600"
-            boxProps={{ sx: { flexShrink: 0 } }}
-            sx={{
-              ...brandIdentityToolbarAddSx,
-              width: 'auto',
-              maxWidth: 'none',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-            }}
-          />
-        </SFlex>
-        {data?.id && (
-          <StructuralArchivedButton
-            companyId={data.id}
-            table="Workspace"
-            label="Consultar estabelecimentos encerrados"
-            iconOnly
-          />
-        )}
-      </SFlex>
-        </RiskEditorSection>
+        <RiskEditorSection
+          title="Estabelecimentos"
+          defaultExpanded={false}
+          toolbar={
+            <STableSearch
+              key={searchInputKey}
+              placeholder="Buscar por nome do estabelecimento..."
+              mb={0}
+              boxProps={{
+                sx: {
+                  width: 360,
+                  maxWidth: 360,
+                  flex: '1 1 220px',
+                  minWidth: 180,
+                },
+              }}
+              toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
+              autoFocus={false}
+              inputProps={{ style: { height: '13px', fontSize: '14px' } }}
+              sx={{
+                '&&&& .MuiOutlinedInput-root': {
+                  borderRadius: '999px',
+                  boxShadow: 'none',
+                  backgroundColor: 'background.paper',
+                },
+                '&&&& .MuiOutlinedInput-notchedOutline': {
+                  borderWidth: '1px',
+                  borderColor: 'divider',
+                  borderRadius: '999px',
+                },
+                '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+                  {
+                    borderWidth: '1px',
+                    borderColor: 'primary.main',
+                  },
+              }}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              toolbarAfterAdd={
+                <>
+                  <SActionButton
+                    startIcon={<FolderCopyOutlinedIcon />}
+                    onClick={() => onOpenModal(ModalEnum.ESTABLISHMENT_GROUPS)}
+                  >
+                    Grupos de estabelecimentos
+                  </SActionButton>
+                </>
+              }
+              toolbarBeforeFilter={
+                <STableColumnsButton<WorkspaceCompanyColumnId>
+                  showLabel
+                  rounded
+                  columns={columnPickerItems}
+                  hiddenColumns={
+                    hiddenColumns as Record<WorkspaceCompanyColumnId, boolean>
+                  }
+                  setHiddenColumns={setHiddenColumnsFromPicker}
+                  tableButtonProps={tableUtilityPillButtonProps}
+                />
+              }
+            >
+              <Box sx={{ flex: 1 }} />
+              {data?.id && (
+                <StructuralArchivedButton
+                  companyId={data.id}
+                  table="Workspace"
+                  label="Consultar estabelecimentos encerrados"
+                  iconOnly
+                />
+              )}
+              <SActionButton
+                appearance="brand-heavy"
+                startIcon={<AddIcon />}
+                onClick={handleAddWorkspace}
+              >
+                Adicionar
+              </SActionButton>
+            </STableSearch>
+          }
+        />
       </Box>
-      <STable loading={isLoading} rowsNumber={pageSize} columns={gridTemplate}>
+      <STable
+        loading={isLoading}
+        rowsNumber={pageSize}
+        columns={gridTemplate}
+        sx={
+          stickyHeader
+            ? {
+                // Keep the dashboard as the scroll container for the sticky header.
+                overflow: 'visible',
+                minWidth: `${
+                  visibleColumns.reduce(
+                    (width, col) => width + col.minWidth,
+                    0,
+                  ) +
+                  Math.max(0, visibleColumns.length - 1) * 10 +
+                  24
+                }px`,
+              }
+            : undefined
+        }
+      >
         <STableHeader
           sx={{
-            mt: 8, mb: 4, pb: 2, borderBottom: '2px solid', borderColor: 'text.primary',
-            '&& > div, && .MuiTypography-root': { color: 'text.primary', fontWeight: 700 },
+            ...(stickyHeader && {
+              position: 'sticky',
+              top: 0,
+              zIndex: 2,
+              backgroundColor: 'background.default',
+            }),
+            mt: 8,
+            mb: 4,
+            pb: 2,
+            borderBottom: '2px solid',
+            borderColor: 'text.primary',
+            '&& > div, && .MuiTypography-root': {
+              color: 'text.primary',
+              fontWeight: 700,
+            },
           }}
         >
           {visibleColumns.map((col) =>
@@ -468,16 +503,17 @@ export const WorkspaceTable: FC<
       </STable>
       <STablePagination
         mt={2}
-        registersPerPage={pageSize}
-        totalCountOfRegisters={isLoading ? undefined : totalCount}
-        currentPage={page}
-        onPageChange={setPage}
+        limit={pageSize}
+        total={totalCount}
+        isLoading={isLoading}
+        page={page}
+        setPage={setPage}
         {...(typeof rowsPerPageProp !== 'number' && {
           pageSizeOptions: [...WORKSPACE_COMPANY_TABLE_PAGE_SIZES],
-          onRegistersPerPageChange,
+          onPageSizeChange: onRegistersPerPageChange,
         })}
       />
       {!hideModal && <ModalAddWorkspace />}
-    </>
+    </Box>
   );
 };

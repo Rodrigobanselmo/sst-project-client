@@ -283,8 +283,9 @@ export const useCoverEdit = ({
   const pickPreviewThirdPartyWorkspace = (): IWorkspace | null => {
     const list = companyWithWorkspaces?.workspace || [];
     return (
-      list.find((workspace) => workspace.isOwner === false && !!workspace.logoUrl) ||
-      null
+      list.find(
+        (workspace) => workspace.isOwner === false && !!workspace.logoUrl,
+      ) || null
     );
   };
 

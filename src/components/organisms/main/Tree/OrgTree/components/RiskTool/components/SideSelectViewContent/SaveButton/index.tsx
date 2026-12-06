@@ -1,7 +1,7 @@
 /* eslint-disable quotes */
 import React, { FC } from 'react';
 
-import { SButton } from 'components/atoms/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { selectRiskDataSave } from 'store/reducers/hierarchy/riskAddSlice';
 
 import { useAppSelector } from 'core/hooks/useAppSelector';
@@ -24,22 +24,21 @@ export const SaveButton: FC = () => {
 
   return (
     <>
-      <SButton
+      <SActionButton
         onClick={onDelete}
         style={{ height: '30px' }}
-        sx={{ backgroundColor: 'grey.400' }}
         loading={saveState.isSaving}
       >
         Limpar dados
-      </SButton>
-      <SButton
+      </SActionButton>
+      <SActionButton
         onClick={save}
-        style={{ height: '30px', maxWidth: '20px' }}
-        sx={!saveState.isEdited ? { backgroundColor: 'grey.400' } : {}}
+        appearance="brand-heavy"
+        size="small"
         loading={saveState.isSaving}
       >
         Adicionar
-      </SButton>
+      </SActionButton>
     </>
   );
 };

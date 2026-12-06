@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { FormIdentifierTypeEnum } from '@v2/models/form/enums/form-identifier-type.enum';
 import { FormIdentifierTypeTranslate } from '@v2/models/form/translations/form-identifier-type.translation';
 import { FormPreliminaryLibraryQuestionListItemApi } from '@v2/services/forms/form-preliminary-library/types/form-preliminary-library-api.types';
@@ -7,10 +9,8 @@ import {
 } from './preliminary-library-labels';
 import {
   Box,
-  Button,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Stack,
@@ -86,7 +86,11 @@ export const PreliminaryLibraryQuestionDetailDialog = ({
         {!isLoading && question && (
           <Stack gap={2.25} sx={{ pt: 1 }}>
             <MetaInline label="Origem">
-              <Chip size="small" label={originLabel} sx={{ verticalAlign: 'middle' }} />
+              <Chip
+                size="small"
+                label={originLabel}
+                sx={{ verticalAlign: 'middle' }}
+              />
             </MetaInline>
             <MetaInline label="Nome interno">{question.name}</MetaInline>
             <MetaInline label="Categoria">
@@ -143,9 +147,11 @@ export const PreliminaryLibraryQuestionDetailDialog = ({
           </Stack>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Fechar</Button>
-      </DialogActions>
+      <SModalButtons sx={{ p: '16px' }} mt={0}>
+        <SActionButton appearance="glass" onClick={onClose}>
+          Fechar
+        </SActionButton>
+      </SModalButtons>
     </Dialog>
   );
 };

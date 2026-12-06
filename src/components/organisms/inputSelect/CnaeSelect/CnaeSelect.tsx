@@ -15,6 +15,7 @@ import { cnaeMask } from 'core/utils/masks/cnae.mask';
 import { ICnaeSelectProps } from './types';
 
 export const CnaeInputSelect: FC<{ children?: any } & ICnaeSelectProps> = ({
+  fieldLabelPosition = 'top',
   onChange,
   control,
   data,
@@ -95,7 +96,7 @@ export const CnaeInputSelect: FC<{ children?: any } & ICnaeSelectProps> = ({
           filterOptions={(e) => e}
           inputProps={{
             onBlur: () => setSearch(''),
-            labelPosition: 'top',
+            labelPosition: fieldLabelPosition,
             placeholder: 'Pesquisar por CNAE ou Atividade',
           }}
           control={control}
@@ -116,6 +117,7 @@ export const CnaeInputSelect: FC<{ children?: any } & ICnaeSelectProps> = ({
       <Box flex={1}>
         <InputForm
           label="Código"
+          labelPosition={fieldLabelPosition}
           control={control}
           sx={{ minWidth: 120 }}
           setValue={setValue}
@@ -128,6 +130,7 @@ export const CnaeInputSelect: FC<{ children?: any } & ICnaeSelectProps> = ({
       <Box flex={1}>
         <InputForm
           label="Grau de risco"
+          labelPosition={fieldLabelPosition}
           setValue={setValue}
           control={control}
           sx={{ minWidth: 100 }}

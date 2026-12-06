@@ -101,11 +101,12 @@ export const ModalWorkspaceStep = ({
         sx={{ minWidth: ['100%', 600] }}
         placeholder={'descrição...'}
         textActions
-            name="description"
+        name="description"
         size="small"
       />
       <Box>
         <SelectForm
+          labelPosition="center"
           setValue={setValue}
           label="Critério quantitativo de ruído (PGR)"
           control={control}
@@ -124,7 +125,12 @@ export const ModalWorkspaceStep = ({
             }));
           }}
         />
-        <SText color="text.secondary" fontSize={12} mt={2} sx={{ maxWidth: 600 }}>
+        <SText
+          color="text.secondary"
+          fontSize={12}
+          mt={2}
+          sx={{ maxWidth: 600 }}
+        >
           {
             preferredNoiseCriterionHelp[
               normalizePreferredNoiseCriterion(
@@ -255,6 +261,7 @@ export const ModalWorkspaceStep = ({
             />
           </Box>
           <InputForm
+            labelPosition="center"
             defaultValue={companyData.cnpj}
             label="CNPJ"
             control={control}
@@ -270,6 +277,7 @@ export const ModalWorkspaceStep = ({
           {!companyData.useCustomSection ? (
             <>
               <InputForm
+                labelPosition="center"
                 defaultValue={companyData.companyJson.name}
                 label="Razão Social"
                 control={control}

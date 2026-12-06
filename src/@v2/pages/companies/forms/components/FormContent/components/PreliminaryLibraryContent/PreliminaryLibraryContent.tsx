@@ -1,6 +1,9 @@
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { outlinedMaterialTableSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
-import { STableAddButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableAddButton/STableAddButton';
+import Add from '@mui/icons-material/Add';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import { useFetchBrowseFormPreliminaryLibraryBlocks } from '@v2/services/forms/form-preliminary-library/browse-form-preliminary-library-blocks/hooks/useFetchBrowseFormPreliminaryLibraryBlocks';
 import { useFetchBrowseFormPreliminaryLibraryQuestions } from '@v2/services/forms/form-preliminary-library/browse-form-preliminary-library-questions/hooks/useFetchBrowseFormPreliminaryLibraryQuestions';
 import { useDeleteFormPreliminaryLibraryBlock } from '@v2/services/forms/form-preliminary-library/delete-form-preliminary-library-block/hooks/useDeleteFormPreliminaryLibraryBlock';
@@ -16,7 +19,6 @@ import {
   Button,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControl,
@@ -30,7 +32,6 @@ import {
   TableBody,
   TableCell,
   TableHead,
-  TablePagination,
   TableRow,
   Tab,
   Tabs,
@@ -193,6 +194,15 @@ export const PreliminaryLibraryContent = ({
           textTransform: 'none',
         },
         ...outlinedMaterialTableSx,
+        '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root': {
+          borderRadius: '50%',
+          width: 32,
+          minWidth: '32px',
+          maxWidth: '32px',
+          height: 32,
+          minHeight: '32px',
+          p: 0,
+        },
         '& .MuiTablePagination-root': {
           color: 'text.secondary',
           '& .MuiTablePagination-displayedRows': { color: 'text.secondary' },
@@ -202,7 +212,12 @@ export const PreliminaryLibraryContent = ({
       }}
     >
       <Box>
-        <Typography variant="h6" component="h2" color="text.primary" gutterBottom>
+        <Typography
+          variant="h6"
+          component="h2"
+          color="text.primary"
+          gutterBottom
+        >
           Biblioteca de Perguntas Preliminares
         </Typography>
         <Typography variant="body2" color="text.secondary">
@@ -268,10 +283,14 @@ export const PreliminaryLibraryContent = ({
               </Select>
             </FormControl>
             <Box flex={1} sx={{ minWidth: 8 }} />
-            <STableAddButton
-              identityFill
+            <SActionButton
+              appearance="brand-heavy"
+              startIcon={<Add />}
+              sx={{ height: '30px', minHeight: '30px' }}
               onClick={() => setCreateQuestionOpen(true)}
-            />
+            >
+              Adicionar
+            </SActionButton>
           </SFlex>
 
           <Table size="small">
@@ -360,18 +379,12 @@ export const PreliminaryLibraryContent = ({
                 ))}
             </TableBody>
           </Table>
-          <TablePagination
-            component="div"
-            count={questionCount}
-            page={questionPage}
-            onPageChange={(_, p) => setQuestionPage(p)}
-            rowsPerPage={PAGE_SIZE}
-            rowsPerPageOptions={[PAGE_SIZE]}
-            onRowsPerPageChange={() => undefined}
-            labelRowsPerPage="Linhas"
-            labelDisplayedRows={({ from, to, count }) =>
-              `${from}–${to} de ${count === -1 ? `mais de ${to}` : count}`
-            }
+          <STablePagination
+            total={questionCount}
+            limit={PAGE_SIZE}
+            page={questionPage + 1}
+            setPage={(page) => setQuestionPage(page - 1)}
+            isLoading={questionsLoading}
           />
         </Box>
       )}
@@ -397,10 +410,14 @@ export const PreliminaryLibraryContent = ({
               sx={{ minWidth: 260 }}
             />
             <Box flex={1} sx={{ minWidth: 8 }} />
-            <STableAddButton
-              identityFill
+            <SActionButton
+              appearance="brand-heavy"
+              startIcon={<Add />}
+              sx={{ height: '30px', minHeight: '30px' }}
               onClick={() => setCreateBlockOpen(true)}
-            />
+            >
+              Adicionar
+            </SActionButton>
           </SFlex>
 
           <Table size="small">
@@ -484,18 +501,12 @@ export const PreliminaryLibraryContent = ({
                 ))}
             </TableBody>
           </Table>
-          <TablePagination
-            component="div"
-            count={blockCount}
-            page={blockPage}
-            onPageChange={(_, p) => setBlockPage(p)}
-            rowsPerPage={PAGE_SIZE}
-            rowsPerPageOptions={[PAGE_SIZE]}
-            onRowsPerPageChange={() => undefined}
-            labelRowsPerPage="Linhas"
-            labelDisplayedRows={({ from, to, count }) =>
-              `${from}–${to} de ${count === -1 ? `mais de ${to}` : count}`
-            }
+          <STablePagination
+            total={blockCount}
+            limit={PAGE_SIZE}
+            page={blockPage + 1}
+            setPage={(page) => setBlockPage(page - 1)}
+            isLoading={blocksLoading}
           />
         </Box>
       )}
@@ -554,10 +565,14 @@ export const PreliminaryLibraryContent = ({
             </Typography>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmDelete(null)} disabled={deleteBusy}>
+        <SModalButtons sx={{ p: '16px' }} mt={0}>
+          <SActionButton
+            appearance="brand-light"
+            onClick={() => setConfirmDelete(null)}
+            disabled={deleteBusy}
+          >
             Cancelar
-          </Button>
+          </SActionButton>
           <Button
             color="error"
             variant="contained"
@@ -566,7 +581,7 @@ export const PreliminaryLibraryContent = ({
           >
             Excluir
           </Button>
-        </DialogActions>
+        </SModalButtons>
       </Dialog>
     </SFlex>
   );

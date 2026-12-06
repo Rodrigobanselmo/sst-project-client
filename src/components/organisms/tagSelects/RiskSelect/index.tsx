@@ -365,6 +365,7 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
       }}
       optionsFieldName={{ valueField: 'id', contentField: 'name' }}
       {...props}
+      menuProps={{ polishedLayout: polishedAppearance, ...props.menuProps }}
     />
   );
 };

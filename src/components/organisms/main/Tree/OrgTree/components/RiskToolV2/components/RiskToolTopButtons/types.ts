@@ -13,6 +13,7 @@ import {
 } from '../../utils/view-risk-type.constant';
 
 export interface SideTopProps {
+  entityPicker?: import('react').ReactNode;
   riskInit?: boolean;
   viewType: ViewTypeEnum;
   viewDataType: ViewsDataEnum;
@@ -22,6 +23,7 @@ export interface SideTopProps {
   companyId?: string;
   onChangeViewData?: (option: IViewsDataOption) => void;
   enableViewModes?: boolean;
+  hideViewModeNavigation?: boolean;
   hideViewSwitcher?: boolean;
   hideCloseButton?: boolean;
   handleSelectGHO: (

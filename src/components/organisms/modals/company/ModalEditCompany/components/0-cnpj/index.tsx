@@ -3,7 +3,7 @@ import React from 'react';
 
 import SFlex from 'components/atoms/SFlex';
 import { InputForm } from 'components/molecules/form/input';
-import { SModalButtons } from 'components/molecules/SModal';
+import { CompanyModalButtons as SModalButtons } from '../CompanyModalButtons';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
 import AnimatedStep from 'components/organisms/main/Wizard/components/AnimatedStep/AnimatedStep';
 
@@ -31,6 +31,7 @@ export const ZeroModalCompanyStep = (props: IUseAddCompany) => {
       <AnimatedStep>
         <SFlex gap={8} direction="column" mt={8}>
           <InputForm
+            labelPosition="center"
             setValue={setValue}
             autoFocus
             defaultValue={companyData.cnpj}

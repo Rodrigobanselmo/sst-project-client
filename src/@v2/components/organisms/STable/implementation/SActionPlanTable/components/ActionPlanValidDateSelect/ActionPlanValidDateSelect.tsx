@@ -7,7 +7,7 @@ export const ActionPlanValidDateSelect = ({
   row,
 }: {
   companyId: string;
-  row: ActionPlanBrowseResultModel;
+  row: Pick<ActionPlanBrowseResultModel, 'uuid' | 'validDate'>;
 }) => {
   const { onEditActionPlanValidy, isLoading } = useActionPlanValidityActions({
     companyId,

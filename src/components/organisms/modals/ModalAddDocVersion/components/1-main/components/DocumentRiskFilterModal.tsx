@@ -1,10 +1,12 @@
+import { documentVersionModalSx } from '../../../constants/modal-presentation';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
   Checkbox,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -73,7 +75,13 @@ export const DocumentRiskFilterModal = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog
+      PaperProps={{ sx: documentVersionModalSx }}
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+    >
       <DialogTitle>Filtrar riscos</DialogTitle>
       <DialogContent>
         <SText color="text.secondary" fontSize={13} mb={6}>
@@ -84,7 +92,8 @@ export const DocumentRiskFilterModal = ({
         {isError ? (
           <Box>
             <SText>
-              Não foi possível carregar os riscos. Suas seleções foram preservadas.
+              Não foi possível carregar os riscos. Suas seleções foram
+              preservadas.
             </SText>
             <SButton onClick={() => refetch()}>Tentar novamente</SButton>
           </Box>
@@ -95,7 +104,10 @@ export const DocumentRiskFilterModal = ({
         ) : tree.length === 0 ? (
           <SText color="text.secondary" fontSize={13}>
             Nenhum fator de risco PGR encontrado
-            {scopeIds.length ? ' no escopo selecionado' : ' neste estabelecimento'}.
+            {scopeIds.length
+              ? ' no escopo selecionado'
+              : ' neste estabelecimento'}
+            .
           </SText>
         ) : (
           <Box display="flex" flexDirection="column" gap={4}>
@@ -106,119 +118,124 @@ export const DocumentRiskFilterModal = ({
               );
 
               return (
-              <Box key={category.type}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={categoryCheckState.checked}
-                      indeterminate={categoryCheckState.indeterminate}
-                      onChange={(event) =>
-                        setChecked((current) =>
-                          toggleRiskFilterCategory(
-                            tree,
-                            current,
-                            category.type,
-                            event.target.checked,
-                          ),
-                        )
-                      }
-                    />
-                  }
-                  label={<SText fontWeight={600}>{category.label}</SText>}
-                />
-
-                <Box pl={8} display="flex" flexDirection="column" gap={2}>
-                  {category.subcategories.map((subcategory) => {
-                    const subcategoryCheckState = getRiskFilterSubcategoryCheckState(
-                      subcategory,
-                      checked,
-                    );
-
-                    return (
-                    <Box key={subcategory.id}>
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={subcategoryCheckState.checked}
-                            indeterminate={subcategoryCheckState.indeterminate}
-                            onChange={(event) =>
-                              setChecked((current) =>
-                                toggleRiskFilterSubcategory(
-                                  tree,
-                                  current,
-                                  subcategory.id,
-                                  event.target.checked,
-                                ),
-                              )
-                            }
-                          />
+                <Box key={category.type}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={categoryCheckState.checked}
+                        indeterminate={categoryCheckState.indeterminate}
+                        onChange={(event) =>
+                          setChecked((current) =>
+                            toggleRiskFilterCategory(
+                              tree,
+                              current,
+                              category.type,
+                              event.target.checked,
+                            ),
+                          )
                         }
-                        label={subcategory.name}
                       />
+                    }
+                    label={<SText fontWeight={600}>{category.label}</SText>}
+                  />
 
-                      <Box pl={8} display="flex" flexDirection="column">
-                        {subcategory.risks.map((risk) => (
+                  <Box pl={8} display="flex" flexDirection="column" gap={2}>
+                    {category.subcategories.map((subcategory) => {
+                      const subcategoryCheckState =
+                        getRiskFilterSubcategoryCheckState(
+                          subcategory,
+                          checked,
+                        );
+
+                      return (
+                        <Box key={subcategory.id}>
                           <FormControlLabel
-                            key={risk.id}
                             control={
                               <Checkbox
-                                checked={checked.risks[risk.id] !== false}
+                                checked={subcategoryCheckState.checked}
+                                indeterminate={
+                                  subcategoryCheckState.indeterminate
+                                }
                                 onChange={(event) =>
                                   setChecked((current) =>
-                                    toggleRiskFilterRisk(
+                                    toggleRiskFilterSubcategory(
                                       tree,
                                       current,
-                                      risk.id,
+                                      subcategory.id,
                                       event.target.checked,
                                     ),
                                   )
                                 }
                               />
                             }
-                            label={risk.name}
+                            label={subcategory.name}
                           />
-                        ))}
-                      </Box>
-                    </Box>
-                    );
-                  })}
 
-                  {category.risksWithoutSubcategory.map((risk) => (
-                    <FormControlLabel
-                      key={risk.id}
-                      control={
-                        <Checkbox
-                          checked={checked.risks[risk.id] !== false}
-                          onChange={(event) =>
-                            setChecked((current) =>
-                              toggleRiskFilterRisk(
-                                tree,
-                                current,
-                                risk.id,
-                                event.target.checked,
-                              ),
-                            )
-                          }
-                        />
-                      }
-                      label={risk.name}
-                    />
-                  ))}
+                          <Box pl={8} display="flex" flexDirection="column">
+                            {subcategory.risks.map((risk) => (
+                              <FormControlLabel
+                                key={risk.id}
+                                control={
+                                  <Checkbox
+                                    checked={checked.risks[risk.id] !== false}
+                                    onChange={(event) =>
+                                      setChecked((current) =>
+                                        toggleRiskFilterRisk(
+                                          tree,
+                                          current,
+                                          risk.id,
+                                          event.target.checked,
+                                        ),
+                                      )
+                                    }
+                                  />
+                                }
+                                label={risk.name}
+                              />
+                            ))}
+                          </Box>
+                        </Box>
+                      );
+                    })}
+
+                    {category.risksWithoutSubcategory.map((risk) => (
+                      <FormControlLabel
+                        key={risk.id}
+                        control={
+                          <Checkbox
+                            checked={checked.risks[risk.id] !== false}
+                            onChange={(event) =>
+                              setChecked((current) =>
+                                toggleRiskFilterRisk(
+                                  tree,
+                                  current,
+                                  risk.id,
+                                  event.target.checked,
+                                ),
+                              )
+                            }
+                          />
+                        }
+                        label={risk.name}
+                      />
+                    ))}
+                  </Box>
                 </Box>
-              </Box>
               );
             })}
           </Box>
         )}
       </DialogContent>
-      <DialogActions sx={{ px: 8, pb: 6, gap: 4 }}>
-        <SButton variant="outlined" onClick={onClose}>
-          Fechar
-        </SButton>
-        <SButton onClick={handleConfirm} disabled={isLoading || isError || tree.length === 0}>
+      <SModalButtons sx={{ px: 8, pb: 6, gap: 4 }} mt={4}>
+        <SActionButton onClick={onClose}>Fechar</SActionButton>
+        <SActionButton
+          appearance="brand-heavy"
+          onClick={handleConfirm}
+          disabled={isLoading || isError || tree.length === 0}
+        >
           Confirmar
-        </SButton>
-      </DialogActions>
+        </SActionButton>
+      </SModalButtons>
     </Dialog>
   );
 };

@@ -19,4 +19,5 @@ export interface SMenuSimpleFilterSearchProps extends BoxProps {
   onClickFilter: (filter: string, e: MouseEvent<HTMLDivElement>) => void;
   /** Chips compactos, sem quebra de linha — labels longos/customizados. */
   compact?: boolean;
+  polished?: boolean;
 }

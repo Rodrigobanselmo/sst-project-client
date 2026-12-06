@@ -1,3 +1,4 @@
+import { useRouter } from 'next/router';
 import { useTheme } from '@mui/material';
 import { useAIChat } from '../context/ai-chat-context';
 import styles from './ai-chat-toggle-button.module.css';
@@ -20,6 +21,9 @@ function AISparklesIcon() {
 export function AIChatToggleButton() {
   const { toggle, isOpen } = useAIChat();
   const theme = useTheme();
+  const { asPath } = useRouter();
+  if (asPath.startsWith('/canal/') || /\/canais(?:[/?#]|$)/.test(asPath))
+    return null;
 
   return (
     <button

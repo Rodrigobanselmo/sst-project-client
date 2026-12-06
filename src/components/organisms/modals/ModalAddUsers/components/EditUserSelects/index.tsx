@@ -8,7 +8,7 @@ import { StatusSelect } from 'components/organisms/tagSelects/StatusSelect';
 import { StatusEnum } from 'project/enum/status.enum';
 
 import { initialUserState } from '../../hooks/useAddUser';
-import { STagButton } from 'components/atoms/STagButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import LockResetIcon from '@mui/icons-material/LockReset';
 import { useAuth } from 'core/contexts/AuthContext';
 import { canRequestAdminPasswordReset } from 'core/utils/auth/frps-privacy-auth';
@@ -41,21 +41,22 @@ export const EditUserSelects: FC<{ children?: any } & IEditUserSelects> = ({
   return (
     <SFlex align="flex-start" flexWrap="wrap" gap={4}>
       {canReset && (
-        <STagButton
-          maxWidth="200px"
-          large
-          icon={LockResetIcon}
-          text={'Redefinir senha'}
+        <SActionButton
+          size="small"
+          startIcon={<LockResetIcon />}
           onClick={() => setResetOpen(true)}
-        />
+        >
+          Redefinir senha
+        </SActionButton>
       )}
       {canReset && userData.email && (
-        <STagButton
-          large
-          icon={EmailOutlinedIcon}
-          text="Trocar e-mail"
+        <SActionButton
+          size="small"
+          startIcon={<EmailOutlinedIcon />}
           onClick={() => setEmailOpen(true)}
-        />
+        >
+          Trocar e-mail
+        </SActionButton>
       )}
       {emailOpen && userData.id && userData.company?.id && (
         <ChangeUserEmailDialog
@@ -70,6 +71,7 @@ export const EditUserSelects: FC<{ children?: any } & IEditUserSelects> = ({
         />
       )}
       <StatusSelect
+        sx={{ borderRadius: '999px' }}
         selected={userData.status}
         statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
         handleSelectMenu={(option: any) => {

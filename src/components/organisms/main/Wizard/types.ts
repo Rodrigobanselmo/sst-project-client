@@ -6,6 +6,7 @@ import { BoxProps } from '@mui/material';
 export type IWizardProps = BoxProps;
 
 export interface IWizardLeadProps extends BoxProps {
+  startIndex?: number;
   slug?: string;
   schemas: any[];
   defaultValues?: Record<string, unknown>;

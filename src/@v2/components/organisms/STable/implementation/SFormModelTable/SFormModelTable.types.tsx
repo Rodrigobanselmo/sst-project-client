@@ -7,6 +7,8 @@ import { FormBrowseResultModel } from '@v2/models/form/models/form/form-browse-r
 
 export interface IFormModelFilterProps {
   search?: string;
+  categories?: string[];
+  tag?: string;
   types?: FormTypeEnum[];
   page?: number;
   limit?: number;
@@ -14,6 +16,7 @@ export interface IFormModelFilterProps {
 }
 
 export interface IFormModelTableTableProps {
+  classifications?: Record<string, string>;
   data?: FormBrowseResultModel[];
   hiddenColumns: Record<FormModelColumnsEnum, boolean>;
   filterColumns: Partial<Record<FormModelColumnsEnum, ReactNode>>;

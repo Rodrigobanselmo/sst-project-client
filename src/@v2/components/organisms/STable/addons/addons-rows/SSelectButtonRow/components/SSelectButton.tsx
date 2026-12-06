@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { ArrowDropDown } from '@mui/icons-material';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import chroma from 'chroma-js';
@@ -14,6 +15,7 @@ import theme from 'configs/theme';
 
 export interface SSelectButtonProps {
   label: string;
+  startAddon?: ReactNode;
   anchorEl: React.RefObject<HTMLDivElement | null>;
   onClick: () => void;
   minWidth?: number | number[] | string | string[];
@@ -29,6 +31,7 @@ export interface SSelectButtonProps {
 
 export const SSelectButton = ({
   label,
+  startAddon,
   onClick,
   anchorEl,
   minWidth,
@@ -43,6 +46,7 @@ export const SSelectButton = ({
 }: SSelectButtonProps) => {
   return (
     <SFlex
+      data-row-control
       ref={anchorEl}
       m="auto"
       onClick={loading ? undefined : onClick}
@@ -74,9 +78,16 @@ export const SSelectButton = ({
         },
       }}
     >
-      <SText color={schema.color} fontSize={12} lineNumber={1}>
-        {label}
-      </SText>
+      <SFlex align="center" gap={4} sx={{ minWidth: 0 }}>
+        {startAddon && (
+          <SFlex align="center" sx={{ flexShrink: 0 }} aria-hidden>
+            {startAddon}
+          </SFlex>
+        )}
+        <SText color={schema.color} fontSize={12} lineNumber={1}>
+          {label}
+        </SText>
+      </SFlex>
       {!loading ? (
         <ArrowDropDown
           sx={{

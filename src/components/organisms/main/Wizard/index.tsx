@@ -17,6 +17,7 @@ export const Wizard: FC<{ children?: any } & IWizardLeadProps> = ({
   header,
   schemas,
   defaultValues,
+  startIndex = 0,
 }) => {
   const prevStepRef = useRef<number>(0);
   const methods = useForm<any>({
@@ -32,7 +33,9 @@ export const Wizard: FC<{ children?: any } & IWizardLeadProps> = ({
   });
   return (
     <FormProvider {...methods}>
-      <ReactWizard header={header}>{childrenWithProps}</ReactWizard>
+      <ReactWizard startIndex={startIndex} header={header}>
+        {childrenWithProps}
+      </ReactWizard>
     </FormProvider>
   );
 };

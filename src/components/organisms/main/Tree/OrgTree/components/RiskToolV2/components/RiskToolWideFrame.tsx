@@ -84,11 +84,11 @@ export function RiskToolWideFrame({
               }
             : fillParent
               ? {
-                  height: '100%',
-                  maxHeight: '100%',
+                  height: 'auto',
+                  maxHeight: 'none',
                   display: 'flex',
                   flexDirection: 'column',
-                  overflow: 'hidden',
+                  overflow: 'visible',
                 }
               : undefined
         }

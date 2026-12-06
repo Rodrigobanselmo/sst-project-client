@@ -18,7 +18,10 @@ export function LoginAuthCard({ children }: { children: ReactNode }) {
         bgcolor: 'background.paper',
         border: '1px solid',
         borderColor: 'background.border',
-        borderRadius: 2,
+        borderRadius: '24px',
+        '& .MuiOutlinedInput-root': { borderRadius: '999px' },
+        '& .MuiOutlinedInput-input': { px: '18px' },
+        '& .MuiButton-root': { borderRadius: '999px', minHeight: 44 },
         p: { xs: 8, sm: 10, md: 10, lg: 12 },
       }}
     >

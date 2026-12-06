@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { createContext, useContext, useEffect, useRef } from 'react';
+
+export const CompanyEditSectionContext = createContext<string | undefined>(
+  undefined,
+);
 import ArrowRightIcon from '@mui/icons-material/ArrowRight';
 import { Box } from '@mui/material';
 import SText from 'components/atoms/SText';
@@ -13,10 +17,16 @@ export function CompanySettingsSection({
   description: string;
   children: React.ReactNode;
 }) {
+  const target = useContext(CompanyEditSectionContext);
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (target === title)
+      sectionRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [target, title]);
   return (
-    <Box component="section" sx={{ mt: 6 }}>
+    <Box ref={sectionRef} component="section" sx={{ mt: 6 }}>
       <SAccordion
-        defaultExpanded={false}
+        defaultExpanded={target === title}
         expandIcon={<ArrowRightIcon fontSize="small" />}
         title={
           <SText

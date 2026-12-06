@@ -1,4 +1,7 @@
-import { medicalRegistrationModalSx, medicalRegistrationHeaderSx } from '../medicalRegistrationModal.styles';
+import {
+  medicalRegistrationModalSx,
+  medicalRegistrationHeaderSx,
+} from '../medicalRegistrationModal.styles';
 import React from 'react';
 
 import { Box } from '@mui/material';
@@ -82,7 +85,7 @@ export const ModalAddPcmsoExaminingPhysician = () => {
             });
           }}
           inputProps={{
-            labelPosition: 'top',
+            labelPosition: 'center',
             placeholder: 'Pesquisar médico por nome...',
           }}
           query={{ byCouncil: true }}
@@ -101,7 +104,7 @@ export const ModalAddPcmsoExaminingPhysician = () => {
               setValue={setValue}
               control={control}
               name="sortOrder"
-              labelPosition="top"
+              labelPosition="center"
               size="small"
               type="number"
             />
@@ -115,7 +118,7 @@ export const ModalAddPcmsoExaminingPhysician = () => {
               control={control}
               name="status"
               label="Status"
-              labelPosition="top"
+              labelPosition="center"
               options={pcmsoExaminingPhysicianStatusOptions}
               optionsFieldName={{ contentField: 'name' }}
               defaultValue={physicianData.status}

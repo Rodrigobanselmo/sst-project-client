@@ -24,7 +24,11 @@ export function CompanyHomeOperationalHeader({
     .join(' · ');
   if (!visibleGroups.length) return null;
   return (
-    <RiskEditorSection title="Progresso da empresa" description={summaryText}>
+    <RiskEditorSection
+      title="Progresso da empresa"
+      description={summaryText}
+      defaultExpanded
+    >
       <Box
         sx={{
           display: 'grid',
@@ -38,8 +42,6 @@ export function CompanyHomeOperationalHeader({
           pt: 1,
           pb: 0.5,
           width: '100%',
-          borderTop: '1px solid',
-          borderColor: 'divider',
         }}
       >
         {visibleGroups.map(({ group, items }) => (

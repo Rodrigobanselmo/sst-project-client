@@ -11,7 +11,7 @@ import React, {
 import { Box, Divider, Icon } from '@mui/material';
 import { useRouter } from 'next/router';
 import { useSnackbar } from 'notistack';
-import { SButton } from 'components/atoms/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import SFlex from 'components/atoms/SFlex';
 import { SEndButton } from 'components/atoms/SIconButton/SEndButton';
 import { SInput } from 'components/atoms/SInput';
@@ -284,7 +284,6 @@ export const RiskToolGhoHorizontal: FC<
                       placeholder={
                         viewsDataOptionsConstant[viewDataType].placeholder
                       }
-                      variant="outlined"
                       subVariant="search"
                       fullWidth
                       value={text}
@@ -312,8 +311,7 @@ export const RiskToolGhoHorizontal: FC<
             />
           )}
           {showSyncPlanButton && (
-            <SButton
-              variant="outlined"
+            <SActionButton
               sx={{ height: 30 }}
               disabled={
                 syncPlanMutation.isLoading ||
@@ -328,20 +326,19 @@ export const RiskToolGhoHorizontal: FC<
                   ? 'Sincronizando…'
                   : 'Sincronizar com plano'}
               </SText>
-            </SButton>
+            </SActionButton>
           )}
-          <SButton
+          <SActionButton
             onClick={() => {
               selected && handleCopyGHO(selected);
             }}
             loading={loadingCopy}
             disabled={!selected}
-            variant="outlined"
             sx={{ height: 30 }}
           >
             <SText sx={{ mr: 5 }}>Importar riscos</SText>
             <Icon component={SCopyIcon} sx={{ fontSize: '1.2rem' }} />
-          </SButton>
+          </SActionButton>
         </SFlex>
       </SFlex>
       <Divider sx={{ mt: 8, mb: 8 }} />

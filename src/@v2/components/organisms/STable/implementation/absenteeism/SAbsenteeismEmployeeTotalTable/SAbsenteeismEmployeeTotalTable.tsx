@@ -104,7 +104,19 @@ export const SAbsenteeismEmployeeTotalTable: FC<IAbsenteeismTableProps> = ({
         isLoadingMore={isLoading}
         table={tableRows}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader
+            sx={{
+              mb: 10,
+              '& .MuiTypography-root': {
+                color: 'text.primary',
+                fontWeight: 600,
+              },
+            }}
+          >
+            {headers}
+          </STableHeader>
+        )}
         renderBody={({ data, rows }) => (
           <STableBody
             rows={data}
@@ -115,12 +127,17 @@ export const SAbsenteeismEmployeeTotalTable: FC<IAbsenteeismTableProps> = ({
                     borderRadius: '999px',
                     border: '1px solid',
                     borderColor: 'divider',
+                    backgroundColor: 'transparent',
+                    '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                    '&:hover, &:focus-within': {
+                      backgroundColor: 'transparent',
+                      borderColor: 'primary.main',
+                    },
                     boxShadow: 'none',
                     minHeight: 40,
                     px: 5,
                   }}
                   clickable
-                  schema="grey"
                   onClick={() => onSelectRow(row)}
                   key={row.id}
                   minHeight={35}

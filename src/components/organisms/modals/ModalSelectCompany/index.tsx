@@ -104,6 +104,7 @@ export const ModalSelectCompany: FC = () => {
       <SModalPaper sx={{ minWidth: ['95%', '95%', 1000] }} center p={8}>
         <SModalHeader
           tag={'select'}
+          tagSx={{ borderRadius: '999px' }}
           onClose={onCloseNoSelect}
           title={selectData.title}
           // title={' '}

@@ -121,7 +121,14 @@ export const HierarchySelect: FC<
       });
 
     return sortArray(list, { by: 'name', order: 'asc' });
-  }, [hierarchyListData, activeFilters, selectedId, parentId, workspaceId, typeLabels]);
+  }, [
+    hierarchyListData,
+    activeFilters,
+    selectedId,
+    parentId,
+    workspaceId,
+    typeLabels,
+  ]);
 
   const textField = getText(selectedId, text);
   const isNotSelected = !selectedId;
@@ -166,7 +173,8 @@ export const HierarchySelect: FC<
                     {`${option.parentsName}  > ${option.name}`}
                   </SText>
                   <SText fontSize={9} color="common.white">
-                    estabelecimentos: {`${(option.workspacesNames ?? []).join(' || ')}`}
+                    estabelecimentos:{' '}
+                    {`${(option.workspacesNames ?? []).join(' || ')}`}
                   </SText>
                 </>
               ) : (
@@ -182,6 +190,7 @@ export const HierarchySelect: FC<
       }}
       renderFilter={() => (
         <SMenuSimpleFilter
+          polished={props.menuProps?.polishedLayout}
           compact
           options={chipFilters}
           activeFilters={activeFilters}

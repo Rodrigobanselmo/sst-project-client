@@ -39,7 +39,7 @@ export const ActionPlanInfo = ({
   companyId: string;
   workspaceId: string;
 }) => {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const detailsId = useId();
   const { data, isLoading } = useFetchReadActionPlanInfo({
     companyId,

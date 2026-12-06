@@ -90,21 +90,30 @@ export const useCompanyEdit = ({
     if (isEdit) {
       const initial = getInitialCompanyData();
       const doctorId = companyData.doctorResponsible?.id;
-      const asoCount = numAsos === '' || numAsos == null ? undefined : Number(numAsos);
-      const policy = healthSafetyEnvironmentPolicy ?? companyData.healthSafetyEnvironmentPolicy ?? '';
+      const asoCount =
+        numAsos === '' || numAsos == null ? undefined : Number(numAsos);
+      const policy =
+        healthSafetyEnvironmentPolicy ??
+        companyData.healthSafetyEnvironmentPolicy ??
+        '';
       const esocialStart = companyData.esocialStart;
       const changes = {
         ...(esocialStart &&
           dateToDateLessTime(esocialStart)?.getTime() !==
-            dateToDateLessTime(initial.esocialStart)?.getTime() && { esocialStart }),
+            dateToDateLessTime(initial.esocialStart)?.getTime() && {
+            esocialStart,
+          }),
         ...(companyData.esocialSend !== initial.esocialSend && {
           esocialSend: companyData.esocialSend,
         }),
-        ...(doctorId != null && doctorId !== initial.doctorResponsible?.id && {
-          doctorResponsibleId: doctorId,
-        }),
-        ...(asoCount != null && asoCount !== initial.numAsos && { numAsos: asoCount }),
-        ...(companyData.blockResignationExam !== initial.blockResignationExam && {
+        ...(doctorId != null &&
+          doctorId !== initial.doctorResponsible?.id && {
+            doctorResponsibleId: doctorId,
+          }),
+        ...(asoCount != null &&
+          asoCount !== initial.numAsos && { numAsos: asoCount }),
+        ...(companyData.blockResignationExam !==
+          initial.blockResignationExam && {
           blockResignationExam: companyData.blockResignationExam,
         }),
         ...(policy !== (initial.healthSafetyEnvironmentPolicy ?? '') && {
@@ -117,7 +126,9 @@ export const useCompanyEdit = ({
         return;
       }
 
-      await onSubmitData({ id: companyData.id, ...changes }, nextStep, { save: true });
+      await onSubmitData({ id: companyData.id, ...changes }, nextStep, {
+        save: true,
+      });
       return;
     }
 

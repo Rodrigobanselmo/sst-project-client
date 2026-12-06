@@ -1,3 +1,4 @@
+import { sectionTableHeaderSx } from 'components/atoms/STable/section-table-header.styles';
 import { FC } from 'react';
 
 import { BoxProps, Divider } from '@mui/material';
@@ -35,9 +36,16 @@ export const ProfessionalResponsibleTable: FC<
       rowsPerPage?: number;
       onSelectData?: (group: IProfessionalResponsible) => void;
       hideTitle?: boolean;
+      glassAddButton?: boolean;
       companyId?: string;
     }
-> = ({ rowsPerPage = 8, onSelectData, hideTitle, companyId }) => {
+> = ({
+  rowsPerPage = 8,
+  onSelectData,
+  hideTitle,
+  companyId,
+  glassAddButton,
+}) => {
   const { handleSearchChange, search, page, setPage } = useTableSearchAsync();
 
   const {
@@ -72,7 +80,7 @@ export const ProfessionalResponsibleTable: FC<
     <>
       {!hideTitle && (
         <>
-          <STableTitle>Responsáveis Monitoramento</STableTitle>
+          <STableTitle>Responsáveis pelo monitoramento de SST</STableTitle>
           <STableSearch
             onAddClick={onAddProfessionalResponsible}
             onChange={(e) => handleSearchChange(e.target.value)}
@@ -81,8 +89,9 @@ export const ProfessionalResponsibleTable: FC<
       )}
       {hideTitle && (
         <STableSmallTitle
+          glassAddButton={glassAddButton}
           onAddClick={onAddProfessionalResponsible}
-          text="Responsáveis Monitoramento"
+          text="Responsáveis pelo monitoramento de SST"
         />
       )}
       <STable
@@ -90,7 +99,7 @@ export const ProfessionalResponsibleTable: FC<
         rowsNumber={rowsPerPage}
         columns="80px minmax(200px, 2fr) 110px 50px"
       >
-        <STableHeader>
+        <STableHeader sx={sectionTableHeaderSx}>
           <STableHRow>Tipo</STableHRow>
           <STableHRow>Nome</STableHRow>
           <STableHRow>A partir de</STableHRow>

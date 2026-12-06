@@ -1,3 +1,7 @@
+import {
+  employeeModalSx,
+  employeeModalHeaderSx,
+} from '../ModalEditEmployee/employee-modal.styles';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
@@ -62,6 +66,7 @@ export const ModalAddEmployeeHistoryHier = () => {
         center
         width={['100%', 650]}
         sx={{
+          ...employeeModalSx,
           minHeight: ['100%', 420],
           display: 'flex',
           flexDirection: 'column',
@@ -71,14 +76,19 @@ export const ModalAddEmployeeHistoryHier = () => {
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
         <SModalHeader
+          sx={employeeModalHeaderSx}
           tag={isEdit ? 'edit' : 'add'}
           onClose={onCloseUnsaved}
-          title={isEdit ? 'Corrigir registro de lotação' : 'Adicionar evento de lotação'}
+          title={
+            isEdit
+              ? 'Corrigir registro de lotação'
+              : 'Adicionar evento de lotação'
+          }
           secondIcon={data?.id ? SDeleteIcon : undefined}
           secondIconClick={handleDelete}
         />
         {isEdit && (
-          <SText color="text.label" fontSize={13} mb={6}>
+          <SText color="text.primary" fontSize={13} mb={6}>
             Esta ação corrige o evento selecionado. Não registra uma nova
             movimentação.
           </SText>
@@ -91,7 +101,7 @@ export const ModalAddEmployeeHistoryHier = () => {
           sx={{ maxWidth: 200, mb: 6 }}
           placeholderText="__/__/__"
           name="startDate"
-          labelPosition="top"
+          labelPosition="center"
           onChange={(date) => {
             setData({
               ...data,
@@ -107,7 +117,7 @@ export const ModalAddEmployeeHistoryHier = () => {
           control={control}
           placeholder="Exemplo: Admissão"
           name="motive"
-          labelPosition="top"
+          labelPosition="center"
           onChange={(e) => {
             if (e.target.value)
               setData({
@@ -121,7 +131,7 @@ export const ModalAddEmployeeHistoryHier = () => {
 
         {data.motive != EmployeeHierarchyMotiveTypeEnum.DEM && (
           <SFlex direction="column" gap={4} mb={5} mt={5}>
-            <SText color="text.label" fontSize={14}>
+            <SText color="text.primary" fontSize={14}>
               Cargo
             </SText>
             <HierarchySelect

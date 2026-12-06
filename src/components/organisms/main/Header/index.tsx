@@ -39,6 +39,11 @@ export function Header(): JSX.Element {
         height: isCompanyFlow ? '3rem' : ['3rem', '4rem', '5rem'],
         minHeight: isCompanyFlow ? '3rem' : undefined,
         backgroundColor: 'background.default',
+        ...(isCompanyFlow && {
+          flexWrap: 'wrap',
+          height: 'auto',
+          minHeight: 48,
+        }),
       }}
     >
       {isTablet && (
@@ -58,6 +63,9 @@ export function Header(): JSX.Element {
         direction="row"
         sx={{
           alignItems: 'center',
+          flexShrink: 0,
+          minHeight: isCompanyFlow ? 48 : undefined,
+          maxWidth: '100%',
         }}
         ml="auto"
       >

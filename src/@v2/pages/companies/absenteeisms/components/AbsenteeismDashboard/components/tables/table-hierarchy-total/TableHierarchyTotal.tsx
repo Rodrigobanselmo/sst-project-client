@@ -1,4 +1,5 @@
-import { SButtonGroup } from '@v2/components/atoms/SButtonGroup/SButtonGroup';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { MetricOptions as SButtonGroup } from '../../../MetricOptions';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
@@ -25,7 +26,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { GraphTitle } from '../../graphs/components/GraphTitle/GraphTitle';
 import { SSearchSelect } from '@v2/components/forms/fields/SSearchSelect/SSearchSelect';
 import { AbsenteeismHierarchyTypeTranslation } from '@v2/models/absenteeism/translations/absenteeism-hierarchy-type.translatio';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { useCompareState } from '../../../store/compare.store';
 import { STableButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/STableButton';
 import AutoGraphIcon from '@mui/icons-material/AutoGraph';
@@ -173,16 +173,23 @@ export const TableHierarchyTotal = ({ companyId, ...props }: Props) => {
   return (
     <SPaper
       shadow={false}
-      sx={{ borderRadius: '24px', p: 10, overflow: 'scroll' }}
+      sx={{
+        borderRadius: '24px',
+        backgroundColor: 'transparent',
+        borderColor: 'divider',
+        minWidth: 0,
+        p: 10,
+        overflow: 'hidden',
+      }}
     >
-      <SFlex justify="space-between">
+      <SFlex justify="space-between" flexWrap="wrap" gap={6}>
         <GraphTitle
           title="Cargos/Setores com mais atestados"
           textProps={{
             mb: 10,
           }}
         />
-        <SFlex gap={10}>
+        <SFlex gap={6} flexWrap="wrap">
           <SSearchSelect
             inputProps={{ sx: { width: 300 } }}
             options={data?.typeList || []}
@@ -195,16 +202,11 @@ export const TableHierarchyTotal = ({ companyId, ...props }: Props) => {
               onFilterData({ type: option });
             }}
             component={() => (
-              <SButton
-                color="paper"
-                minWidth={120}
-                variant="outlined"
-                text={
-                  params.type
-                    ? AbsenteeismHierarchyTypeTranslation[params.type]
-                    : 'Setor'
-                }
-              />
+              <SActionButton>
+                {params.type
+                  ? AbsenteeismHierarchyTypeTranslation[params.type]
+                  : 'Setor'}
+              </SActionButton>
             )}
           />
 
@@ -237,24 +239,35 @@ export const TableHierarchyTotal = ({ companyId, ...props }: Props) => {
         </SFlex>
       </SFlex>
       <STableSearch
+        inputProps={{
+          inputProps: {
+            style: { height: '13px', fontSize: '14px', minWidth: 0 },
+          },
+          sx: {
+            width: { xs: '100%', sm: 300 },
+            maxWidth: '100%',
+            '& input::placeholder': { color: 'text.secondary', opacity: 1 },
+          },
+        }}
         autoFocus={false}
         search={params.search}
         onSearch={(search) => onFilterData({ search })}
       >
         <STableSearchContent>
-          <STableButton
+          <SActionButton
             onClick={onCreateGraphs}
-            color="info"
-            text={'Gerar Gráficos'}
             loading={isLoading}
-            icon={<AutoGraphIcon sx={{ fontSize: 16 }} />}
-          />
+            startIcon={<AutoGraphIcon sx={{ fontSize: 16 }} />}
+          >
+            Gerar gráficos
+          </SActionButton>
         </STableSearchContent>
       </STableSearch>
       <STableInfoSection>
-        <STableFilterChipList onClean={onCleanData}>
+        <STableFilterChipList rounded onClean={onCleanData}>
           {[...orderChipList, ...paramsChipList]?.map((chip) => (
             <STableFilterChip
+              rounded
               key={1}
               leftLabel={chip.leftLabel}
               label={chip.label}

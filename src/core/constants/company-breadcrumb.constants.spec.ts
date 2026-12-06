@@ -40,11 +40,11 @@ assert.equal(
 
 assert.equal(
   getCompanyWorkspaceHomePath(companyId),
-  `/dashboard/empresas/${companyId}/novo/empresa`,
+  `/dashboard/empresas/${companyId}/novo/inicio`,
 );
 assert.equal(
   getCompanyWorkspaceHomePath(companyId),
-  RoutesEnum.COMPANY_EDIT.replace(':companyId', companyId),
+  RoutesEnum.COMPANY_HOME.replace(':companyId', companyId),
 );
 assert.notEqual(
   getCompanyWorkspaceHomePath(companyId),
@@ -69,13 +69,13 @@ const workspace = normalizeCompanyFlowBreadcrumbs(
 );
 assert.deepEqual(
   workspace.map((s) => s.name),
-  ['Home', 'ALTUS', 'Programas e Laudos'],
+  ['ALTUS', 'Programas e Laudos'],
 );
 assert.equal(
   workspace[0].action?.(),
-  `dashboard/empresas/${companyId}/novo/empresa`,
+  `dashboard/empresas/${companyId}/novo/inicio`,
 );
-assert.equal(workspace[0].name, 'Home');
+assert.equal(workspace[0].name, 'ALTUS');
 assert.notEqual(workspace[0].action?.(), 'dashboard/empresas');
 
 const outside = normalizeCompanyFlowBreadcrumbs(

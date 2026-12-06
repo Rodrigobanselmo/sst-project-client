@@ -15,7 +15,7 @@ import {
 } from 'components/atoms/STable';
 import IconButtonRow from 'components/atoms/STable/components/Rows/IconButtonRow';
 import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
-import STablePagination from 'components/atoms/STable/components/STablePagination';
+import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
 import { STableAddButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableAddButton/STableAddButton';
@@ -188,17 +188,27 @@ export const GhosTable: FC<
       </STableSearchV2>
     </>
   );
-  const tableChrome = isSelect ? tableControls : (
+  const tableChrome = isSelect ? (
+    tableControls
+  ) : (
     <RiskEditorSection title="Grupo Similar de Exposição">
       {tableControls}
     </RiskEditorSection>
   );
   const tableHeader = (
-    <STableHeader sx={{
-      mt: 8, mb: companyFlowSticky ? 0 : 4, pb: 2,
-      borderBottom: companyFlowSticky ? 0 : '2px solid', borderColor: 'text.primary',
-      '&& > div, && .MuiTypography-root': { color: 'text.primary', fontWeight: 700 },
-    }}>
+    <STableHeader
+      sx={{
+        mt: 8,
+        mb: companyFlowSticky ? 0 : 4,
+        pb: 2,
+        borderBottom: companyFlowSticky ? 0 : '2px solid',
+        borderColor: 'text.primary',
+        '&& > div, && .MuiTypography-root': {
+          color: 'text.primary',
+          fontWeight: 700,
+        },
+      }}
+    >
       {header.map(({ text, ...props }) => (
         <STableHRow key={text} {...props}>
           {text}
@@ -317,17 +327,32 @@ export const GhosTable: FC<
     />
   );
   const tablePagination = (
-    <STablePagination
-      mt={2}
-      registersPerPage={pageSize}
-      totalCountOfRegisters={loadRisks ? undefined : count}
-      currentPage={page}
-      onPageChange={setPage}
-      {...(typeof rowsPerPageProp !== 'number' && {
-        pageSizeOptions: [...GHO_TABLE_PAGE_SIZES],
-        onRegistersPerPageChange,
-      })}
-    />
+    <Box
+      sx={{
+        '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root': {
+          borderRadius: '50%',
+          width: 32,
+          minWidth: '32px',
+          maxWidth: '32px',
+          height: 32,
+          minHeight: '32px',
+          p: 0,
+        },
+      }}
+    >
+      <STablePagination
+        mt={2}
+        limit={pageSize}
+        total={count}
+        isLoading={loadRisks}
+        page={page}
+        setPage={setPage}
+        {...(typeof rowsPerPageProp !== 'number' && {
+          pageSizeOptions: [...GHO_TABLE_PAGE_SIZES],
+          onPageSizeChange: onRegistersPerPageChange,
+        })}
+      />
+    </Box>
   );
 
   if (companyFlowSticky) {

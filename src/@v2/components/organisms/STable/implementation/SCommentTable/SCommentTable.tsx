@@ -1,3 +1,7 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
+import { useTableSelect } from '../../hooks/useTableSelect';
 import { FC } from 'react';
 
 import { CommentBrowseResultModel } from '@v2/models/security/models/comment/comment-browse-result.model';
@@ -21,7 +25,7 @@ import { CommentApproveSelect } from './components/CommentApproveSelect/CommentA
 import { commentTextTypeTranslation } from '@v2/models/security/translations/comment-text-type.translation';
 import { STagRow } from '../../addons/addons-rows/STagRow/STagRow';
 import { commentTypeTranslation } from '@v2/models/security/translations/comment-type.translation';
-import { Box } from '@mui/material';
+import { Box, Skeleton } from '@mui/material';
 import { SText } from '@v2/components/atoms/SText/SText';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 
@@ -42,6 +46,13 @@ export const SCommentTable: FC<ICommentTableTableProps> = ({
   pageSizeOptions,
   onPageSizeChange,
 }) => {
+  useTableSelect((state) => state.versions[table]);
+  const selectedIds = useTableSelect((state) => state.getIds)(table)();
+  const selectionAppearance = {
+    icon: <RadioButtonUncheckedIcon />,
+    checkedIcon: <CheckCircleIcon />,
+    indeterminateIcon: <RemoveCircleOutlineIcon />,
+  };
   const orderByMap = mapOrderByTable(filters.orderBy);
 
   const tableRows: ITableData<CommentBrowseResultModel>[] = [
@@ -49,8 +60,34 @@ export const SCommentTable: FC<ICommentTableTableProps> = ({
     {
       column: '20px',
       hidden: getHiddenColumn(hiddenColumns, columnsEnum.CHECK_BOX),
-      header: <SSelectHRow table={table} ids={data.map((row) => row.id)} />,
-      row: (row) => <SSelectRow table={table} id={row.id} />,
+      header: (
+        <SSelectHRow
+          table={table}
+          ids={data.map((row) => row.id)}
+          {...selectionAppearance}
+          disabled={data.length === 0}
+          checked={
+            data.length > 0 && data.every((row) => selectedIds.includes(row.id))
+          }
+          indeterminate={
+            data.some((row) => selectedIds.includes(row.id)) &&
+            !data.every((row) => selectedIds.includes(row.id))
+          }
+          inputProps={{
+            'aria-label': 'Selecionar todas as revisões desta página',
+          }}
+        />
+      ),
+      row: (row) => (
+        <SSelectRow
+          table={table}
+          id={row.id}
+          {...selectionAppearance}
+          inputProps={{
+            'aria-label': `Selecionar revisão de ${row.recommendation.name}`,
+          }}
+        />
+      ),
     },
     // CREATED BY
     {
@@ -167,17 +204,39 @@ export const SCommentTable: FC<ICommentTableTableProps> = ({
       ),
       row: (row) => {
         const color = row.isCanceled
-          ? 'error.dark'
+          ? 'error.main'
           : row.isDone
-            ? 'success.dark'
-            : 'warning.dark';
+            ? 'success.main'
+            : 'warning.main';
 
         return (
-          <STagRow
-            borderColor={color}
-            color={color}
-            text={row.formatedChanges}
-          />
+          <Box
+            sx={{
+              '& > div': { borderRadius: '999px' },
+              '& .table-row-text': {
+                color: (theme) =>
+                  row.isCanceled
+                    ? theme.palette.mode === 'dark'
+                      ? theme.palette.error.light
+                      : theme.palette.error.dark
+                    : row.isDone
+                      ? theme.palette.mode === 'dark'
+                        ? theme.palette.success.light
+                        : theme.palette.success.dark
+                      : theme.palette.mode === 'dark'
+                        ? theme.palette.warning.light
+                        : theme.palette.warning.dark,
+              },
+            }}
+          >
+            <STagRow
+              borderColor={color}
+              color={color}
+              backgroundColor="transparent"
+              boxProps={{ sx: { minWidth: 0 } }}
+              text={row.formatedChanges}
+            />
+          </Box>
         );
       },
     },
@@ -256,31 +315,108 @@ export const SCommentTable: FC<ICommentTableTableProps> = ({
 
   return (
     <>
-      <STable
-        isLoadingMore={isLoading}
-        table={tableRows}
-        data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
-        renderBody={({ data, rows }) => (
-          <STableBody
-            rows={data}
-            renderRow={(row) => {
-              return (
-                <STableRow
-                  clickable
-                  onClick={() => onSelectRow(row)}
-                  key={row.id}
-                  minHeight={35}
-                >
-                  {rows.map((render) => render(row))}
-                </STableRow>
-              );
-            }}
-          />
-        )}
-      />
+      {isLoading ? (
+        <Box
+          role="status"
+          aria-label="Carregando revisões"
+          sx={{ display: 'grid', gap: 4 }}
+        >
+          {Array.from({ length: 8 }, (_, index) => (
+            <Skeleton
+              key={index}
+              variant="rounded"
+              height={56}
+              sx={{ borderRadius: '999px' }}
+            />
+          ))}
+        </Box>
+      ) : (
+        <STable
+          isLoadingMore={false}
+          table={tableRows}
+          data={data}
+          renderHeader={(headers) => (
+            <STableHeader
+              sx={{
+                mb: 10,
+                backgroundColor: 'transparent',
+                '& .MuiTypography-root': {
+                  color: 'text.primary',
+                  fontWeight: 600,
+                },
+              }}
+            >
+              {headers}
+            </STableHeader>
+          )}
+          renderBody={({ data, rows }) => (
+            <STableBody
+              rows={data}
+              hideEmpty
+              renderRow={(row) => {
+                return (
+                  <STableRow
+                    clickable
+                    onClick={() => onSelectRow(row)}
+                    key={row.id}
+                    minHeight={56}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Consultar revisão de ${row.recommendation.name}`}
+                    onKeyDown={(event) => {
+                      if (
+                        event.target === event.currentTarget &&
+                        (event.key === 'Enter' || event.key === ' ')
+                      ) {
+                        event.preventDefault();
+                        onSelectRow(row);
+                      }
+                    }}
+                    sx={{
+                      borderRadius: '999px',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      backgroundColor: 'transparent',
+                      boxShadow: 'none',
+                      px: 8,
+                      py: 5,
+                      '& .table-row-checkbox': {
+                        backgroundColor: 'transparent',
+                      },
+                      '&:hover, &:focus-visible, &:focus-within': {
+                        outline: 'none',
+                        borderColor: 'primary.main',
+                        backgroundColor: 'transparent',
+                        '& .table-row-checkbox': {
+                          backgroundColor: 'transparent',
+                        },
+                      },
+                    }}
+                  >
+                    {rows.map((render) => render(row))}
+                  </STableRow>
+                );
+              }}
+            />
+          )}
+        />
+      )}
+      {!isLoading && data.length === 0 && (
+        <Box
+          role="status"
+          sx={{
+            borderRadius: '24px',
+            border: '1px solid',
+            borderColor: 'divider',
+            p: 10,
+            color: 'text.secondary',
+          }}
+        >
+          Nenhum dado encontrado
+        </Box>
+      )}
       <STablePagination
-        isLoading={isLoading}
+        isLoading={false}
         total={pagination?.total}
         limit={pagination?.limit}
         page={pagination?.page}

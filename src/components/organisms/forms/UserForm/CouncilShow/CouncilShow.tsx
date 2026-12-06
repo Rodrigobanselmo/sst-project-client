@@ -22,6 +22,7 @@ import { useModal } from 'core/hooks/useModal';
 import { IProfessionalCouncil } from 'core/interfaces/api/IProfessional';
 
 export const CouncilShow = ({
+  fieldLabelPosition = 'top',
   onAdd,
   onDelete,
   disabled,
@@ -32,6 +33,7 @@ export const CouncilShow = ({
   onEdit,
   ...props
 }: BoxProps & {
+  fieldLabelPosition?: 'top' | 'center';
   data?: IProfessionalCouncil[];
   disabled?: boolean;
   loading?: boolean;
@@ -96,7 +98,7 @@ export const CouncilShow = ({
                 disabled={true}
                 getOptionLabel={(option) => String(option)}
                 inputProps={{
-                  labelPosition: 'top',
+                  labelPosition: fieldLabelPosition,
                   placeholder: 'Exemplo: CREA, CRM',
                   name: index + 'councilType',
                 }}
@@ -111,7 +113,7 @@ export const CouncilShow = ({
               <AutocompleteForm
                 name={index + 'councilUF'}
                 inputProps={{
-                  labelPosition: 'top',
+                  labelPosition: fieldLabelPosition,
                   placeholder: '__',
                   name: index + 'councilUF',
                 }}
@@ -130,7 +132,7 @@ export const CouncilShow = ({
               <InputForm
                 defaultValue={userData?.councilId}
                 label={index ? '' : 'Identificação'}
-                labelPosition="top"
+                labelPosition={fieldLabelPosition}
                 setValue={setValue}
                 disabled={true}
                 sx={{ minWidth: [250] }}
@@ -168,7 +170,7 @@ export const CouncilShow = ({
               disabled={true}
               getOptionLabel={(option) => String(option)}
               inputProps={{
-                labelPosition: 'top',
+                labelPosition: fieldLabelPosition,
                 placeholder: 'Exemplo: CREA, CRM',
                 name: 'councilType',
               }}
@@ -183,7 +185,7 @@ export const CouncilShow = ({
               name="councilUF"
               onClick={() => onOpenModal()}
               inputProps={{
-                labelPosition: 'top',
+                labelPosition: fieldLabelPosition,
                 placeholder: '__',
                 name: 'councilUF',
               }}
@@ -200,7 +202,7 @@ export const CouncilShow = ({
           <Box flex={1}>
             <InputForm
               label="Identificação"
-              labelPosition="top"
+              labelPosition={fieldLabelPosition}
               onClick={() => onOpenModal()}
               disabled={true}
               sx={{ minWidth: [250] }}

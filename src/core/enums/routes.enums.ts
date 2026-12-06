@@ -13,6 +13,7 @@ export enum RoutesEnum {
   COMPANIES = '/dashboard/empresas',
   COMPANY = '/dashboard/empresas/:companyId/novo/:stage',
   COMPANY_EMPLOYEE = '/dashboard/empresas/:companyId/novo/empregados',
+  COMPANY_HOME = '/dashboard/empresas/:companyId/novo/inicio',
   COMPANY_EDIT = '/dashboard/empresas/:companyId/novo/empresa',
   HO_MONITORING = '/dashboard/empresas/:companyId/monitoramento-ho',
   COMPANY_SST = '/dashboard/empresas/:companyId/novo/sst',

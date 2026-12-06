@@ -1,3 +1,5 @@
+import ForumOutlined from '@mui/icons-material/ForumOutlined';
+import { getCommunicationChannelsPath } from 'core/constants/company-primary-navigation.constants';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 
@@ -85,7 +87,9 @@ const getHomeFormParticipationPercent = (
   return Math.min(100, (totalAnswers / totalParticipants) * 100);
 };
 
-export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetrics?: boolean } = {}) => {
+export const useCompanyStep = ({
+  loadSummaryMetrics = true,
+}: { loadSummaryMetrics?: boolean } = {}) => {
   const { onAccessFilterBase } = useAccess();
   const {
     isGroupConsolidated,
@@ -215,7 +219,11 @@ export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetri
       company.id,
       selectedFormIds,
     ],
-    enabled: hasCompany && loadSummaryMetrics && !isGroupConsolidated && selectedFormIds.length > 0,
+    enabled:
+      hasCompany &&
+      loadSummaryMetrics &&
+      !isGroupConsolidated &&
+      selectedFormIds.length > 0,
     queryFn: async () => {
       const details = await Promise.all(
         selectedFormIds.map(async (applicationId) => {
@@ -267,12 +275,13 @@ export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetri
     if (minutes > 0) return `${minutes}m ${remainingSeconds}s`;
     return `${remainingSeconds}s`;
   }, []);
-  const { data: absenteeismTimelineTotal } = useFetchReadAbsenteeismTimelineTotal(
-    {
-      companyId: company.id,
-    },
-    { enabled: hasCompany && !isGroupConsolidated },
-  );
+  const { data: absenteeismTimelineTotal } =
+    useFetchReadAbsenteeismTimelineTotal(
+      {
+        companyId: company.id,
+      },
+      { enabled: hasCompany && !isGroupConsolidated },
+    );
   const absenteeismLostDaysTotal = useMemo(
     () =>
       absenteeismTimelineTotal?.results?.reduce(
@@ -506,6 +515,10 @@ export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetri
     });
   }, [company.id, enqueueSnackbar, isGroupConsolidated, push]);
 
+  const handleGoCommunicationChannels = useCallback(() => {
+    void push(getCommunicationChannelsPath(company.id));
+  }, [company.id, push]);
+
   const handleGoForms = useCallback(() => {
     push({
       pathname: PageRoutes.FORMS.FORMS_APPLICATION.LIST.replace(
@@ -548,19 +561,18 @@ export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetri
     onStackOpenModal(ModalEnum.USER_VIEW);
   }, [onStackOpenModal]);
 
-  const primaryConsolidatedEligibleSet = useMemo<
-    ConsolidatedViewEligibleSetModel | null
-  >(() => {
-    if (!consolidatedViewEligibility?.hasEligibleSet) {
-      return null;
-    }
+  const primaryConsolidatedEligibleSet =
+    useMemo<ConsolidatedViewEligibleSetModel | null>(() => {
+      if (!consolidatedViewEligibility?.hasEligibleSet) {
+        return null;
+      }
 
-    return (
-      [...consolidatedViewEligibility.eligibleSets].sort(
-        (left, right) => right.applications.length - left.applications.length,
-      )[0] ?? null
-    );
-  }, [consolidatedViewEligibility]);
+      return (
+        [...consolidatedViewEligibility.eligibleSets].sort(
+          (left, right) => right.applications.length - left.applications.length,
+        )[0] ?? null
+      );
+    }, [consolidatedViewEligibility]);
 
   const formsLaunchGroup = useMemo(() => {
     const applications = selectedFormsToShow.map((application) => {
@@ -599,7 +611,8 @@ export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetri
         isBusinessGroupApplication,
         currentCompanyParticipationPercent,
         reminderCount: details?.reminderCount ?? 0,
-        reminderLimit: details?.reminderLimit ?? resolveClientFormReminderLimit({}),
+        reminderLimit:
+          details?.reminderLimit ?? resolveClientFormReminderLimit({}),
         isAcceptingResponses,
         canSendReminder:
           !isGroupConsolidated &&
@@ -636,8 +649,7 @@ export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetri
     return {
       applications,
       isEmpty:
-        applications.length === 0 &&
-        (formsTotal?.pagination?.total ?? 0) === 0,
+        applications.length === 0 && (formsTotal?.pagination?.total ?? 0) === 0,
       emptyMessage: 'Sem formulários aplicados',
       onViewAll: handleGoForms,
       isGroupConsolidated,
@@ -667,6 +679,12 @@ export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetri
     )?.created_at;
 
     const actions: Record<CompanyActionEnum, ISActionButtonProps> = {
+      [CompanyActionEnum.HOME_PAGE]: {
+        type: CompanyActionEnum.HOME_PAGE,
+        text: 'Início da empresa',
+        icon: SCompanyIcon,
+        onClick: () => handleChangeStage(CompanyActionEnum.HOME_PAGE),
+      },
       [CompanyActionEnum.WORKSPACE]: {
         type: CompanyActionEnum.WORKSPACE,
         count: company.workspace?.length,
@@ -922,13 +940,16 @@ export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetri
         type: CompanyActionEnum.COMPANY_GROUP_PAGE,
         icon: SCompanyIcon,
         onClick: () => handleChangeStage(CompanyActionEnum.COMPANY_GROUP_PAGE),
-        text: 'Dados Empresa',
+        text: 'Cadastro e configurações',
         tooltipText: 'Editar dados da empresa e cadastro de estabelecimentos',
         roles: [],
         permissions: [],
         infos: [
           { label: 'Cargos', value: homeMetrics.hierarchyCount || 0 },
-          { label: 'Estabelecimentos', value: homeMetrics.workspaceLength || 0 },
+          {
+            label: 'Estabelecimentos',
+            value: homeMetrics.workspaceLength || 0,
+          },
           {
             label: 'Clínicas Vinculadas',
             value: homeMetrics.clinicsConnectedCount || 0,
@@ -1149,9 +1170,19 @@ export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetri
           ],
     });
 
+    cards.push({
+      text: 'Canais de comunicação',
+      icon: ForumOutlined,
+      onClick: handleGoCommunicationChannels,
+      tooltipText: 'Criar canais e acompanhar comunicações dos trabalhadores',
+      permissions: [PermissionEnum.FORM],
+      showIf: { isForms: true },
+    });
+
     return cards.filter((action) => onFilterBase(action));
   }, [
     actionPlanCompletionPercent,
+    handleGoCommunicationChannels,
     reloadActionPlanSummary,
     actionPlanSummary?.canceled,
     actionPlanSummary?.done,
@@ -1417,7 +1448,9 @@ export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetri
         items: [
           {
             ...actionsMapStepMemo[CompanyActionEnum.ACTION_PLAN],
-            count: actionPlanSummaryFailed ? undefined : actionPlanSummary?.total,
+            count: actionPlanSummaryFailed
+              ? undefined
+              : actionPlanSummary?.total,
           },
           {
             ...actionsMapStepMemo[CompanyActionEnum.ABSENTEEISM],
@@ -1469,8 +1502,10 @@ export const useCompanyStep = ({ loadSummaryMetrics = true }: { loadSummaryMetri
   };
 
   const stage =
-    pageGroupMemo.find((group) => group.type == (query.stage as string))
-      ?.type || pageGroupMemo[0].type;
+    query.stage === CompanyActionEnum.HOME_PAGE
+      ? CompanyActionEnum.HOME_PAGE
+      : pageGroupMemo.find((group) => group.type == (query.stage as string))
+          ?.type || pageGroupMemo[0].type;
 
   return {
     shortActionsStepMemo,

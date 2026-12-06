@@ -12,6 +12,7 @@ export const SModalHeader: FC<SModalHeaderProps> = ({
   title,
   loading,
   onClose,
+  edgeToEdge = false,
 }) => {
   const onCloseAction = () => {
     onClose();
@@ -25,6 +26,15 @@ export const SModalHeader: FC<SModalHeaderProps> = ({
       justifyContent="space-between"
       alignItems="flex-start"
       mb={16}
+      sx={
+        edgeToEdge
+          ? {
+              width: { xs: 'calc(100% + 32px)', md: 'calc(100% + 40px)' },
+              mx: { xs: '-16px', md: '-20px' },
+              mt: { xs: '-16px', md: '-20px' },
+            }
+          : undefined
+      }
     >
       {loading ? (
         <SSkeleton height={30} width={300} />
@@ -41,10 +51,11 @@ export const SModalHeader: FC<SModalHeaderProps> = ({
           <SIconButton
             onClick={onCloseAction}
             iconButtonProps={{
+              'aria-label': 'Fechar modal',
               sx: {
                 position: 'absolute',
-                right: 10,
-                top: 10,
+                right: edgeToEdge ? '12px' : 10,
+                top: edgeToEdge ? '12px' : 10,
               },
             }}
           >

@@ -16,7 +16,13 @@ export const CommentTableFilter = ({
   filters,
 }: CommentTableFilterProps) => {
   return (
-    <SFlex direction="column" gap={4} width={400} pb={10}>
+    <SFlex
+      direction="column"
+      gap={4}
+      width={400}
+      maxWidth="calc(100vw - 64px)"
+      pb={10}
+    >
       <CommentTableFilterCommentCreator
         filters={filters}
         onFilterData={onFilterData}

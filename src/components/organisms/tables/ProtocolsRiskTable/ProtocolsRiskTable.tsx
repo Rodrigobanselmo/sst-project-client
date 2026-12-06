@@ -1,3 +1,5 @@
+import Add from '@mui/icons-material/Add';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC } from 'react';
 
 import { Box, BoxProps } from '@mui/material';
@@ -12,7 +14,7 @@ import {
 import IconButtonRow from 'components/atoms/STable/components/Rows/IconButtonRow';
 import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import { STableButton } from 'components/atoms/STable/components/STableButton';
-import STablePagination from 'components/atoms/STable/components/STablePagination';
+import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
 import STableTitle from 'components/atoms/STable/components/STableTitle';
 import SText from 'components/atoms/SText';
@@ -148,7 +150,7 @@ export const ProtocolsRiskTable: FC<
       )}
       <Box
         sx={{
-          '&&&& button': {
+          '&&&& button:not([data-primary-action])': {
             borderRadius: '999px',
             minHeight: 32,
             borderColor: 'divider',
@@ -178,7 +180,17 @@ export const ProtocolsRiskTable: FC<
                 borderColor: 'primary.main',
               },
           }}
-          onAddClick={onAddProtocol}
+          toolbarAfterAdd={
+            <SActionButton
+              data-primary-action
+              appearance="brand-heavy"
+              startIcon={<Add />}
+              onClick={onAddProtocol}
+              sx={{ ml: 2, height: '30px', minHeight: '30px' }}
+            >
+              Adicionar
+            </SActionButton>
+          }
           onExportClick={onImportProtocols}
           onReloadClick={onRefetchThrottle}
           loadingReload={loadProtocols || isFetching || isRefetching}
@@ -239,13 +251,28 @@ export const ProtocolsRiskTable: FC<
     />
   );
   const tablePagination = (
-    <STablePagination
-      mt={2}
-      registersPerPage={rowsPerPage}
-      totalCountOfRegisters={loadProtocols ? undefined : count}
-      currentPage={page}
-      onPageChange={setPage}
-    />
+    <Box
+      sx={{
+        '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root': {
+          borderRadius: '50%',
+          width: 32,
+          minWidth: '32px',
+          maxWidth: '32px',
+          height: 32,
+          minHeight: '32px',
+          p: 0,
+        },
+      }}
+    >
+      <STablePagination
+        mt={2}
+        limit={rowsPerPage}
+        total={count}
+        isLoading={loadProtocols}
+        page={page}
+        setPage={setPage}
+      />
+    </Box>
   );
 
   if (companyFlowSticky) {

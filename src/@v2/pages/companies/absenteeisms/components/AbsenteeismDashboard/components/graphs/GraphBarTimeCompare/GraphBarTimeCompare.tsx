@@ -1,3 +1,8 @@
+import {
+  useAbsenteeismChartTheme,
+  absenteeismMarkTextColor,
+} from '../../../useAbsenteeismChartTheme';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { Box, Typography, Paper, CircularProgress } from '@mui/material';
 import { ResponsiveBar } from '@nivo/bar';
 import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
@@ -16,9 +21,8 @@ import { useCompareState } from '../../../store/compare.store';
 import { useFetchReadAbsenteeismHierarchyTimeCompare } from '@v2/services/absenteeism/dashboard/read-absenteeism-time-compare/hooks/useFetchBrowseAbsenteeismTimeCompare';
 import { TimeCountRangeEnum } from '@v2/services/absenteeism/dashboard/read-absenteeism-time-compare/service/read-absenteeism-time-compare.service';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
-import { SButtonGroup } from '@v2/components/atoms/SButtonGroup/SButtonGroup';
+import { MetricOptions as SButtonGroup } from '../../../MetricOptions';
 import { useState } from 'react';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SReloadIcon } from 'assets/icons/SReloadIcon';
 
 const color1 = '#7fc97f';
@@ -35,6 +39,7 @@ interface Props {
 }
 
 export const GraphBarTimeCompare = ({ companyId }: Props) => {
+  const chartTheme = useAbsenteeismChartTheme();
   const compareData = useCompareState((state) => state.compareData);
   const clearCompare = useCompareState((state) => state.clearCompare);
   const [type, setType] = useState(
@@ -55,15 +60,25 @@ export const GraphBarTimeCompare = ({ companyId }: Props) => {
 
   return (
     <Box width={'100%'} mb={10}>
-      <SPaper shadow={false} sx={{ borderRadius: '24px', p: 10 }}>
-        <SFlex justify="space-between" align={'center'}>
-          <SFlex gap={10} align={'center'}>
+      <SPaper
+        shadow={false}
+        sx={{
+          borderRadius: '24px',
+          minWidth: 0,
+          backgroundColor: 'transparent',
+          borderColor: 'divider',
+          p: 10,
+        }}
+      >
+        <SFlex justify="space-between" align={'center'} flexWrap="wrap" gap={6}>
+          <SFlex gap={6} align={'center'} flexWrap="wrap">
             <GraphTitle title="Histórico Absenteísmo" />
-            <SButton
-              text="Resetar"
+            <SActionButton
               onClick={clearCompare}
-              icon={<SReloadIcon sx={{ fontSize: 15 }} />}
-            />
+              startIcon={<SReloadIcon sx={{ fontSize: 15 }} />}
+            >
+              Limpar comparação
+            </SActionButton>
             <SButtonGroup
               onChange={(option) => setRange(option.value)}
               value={range}
@@ -141,13 +156,11 @@ export const GraphBarTimeCompare = ({ companyId }: Props) => {
               }}
               labelSkipWidth={16}
               labelSkipHeight={16}
-              labelTextColor={{
-                from: 'color',
-                modifiers: [['darker', 1.8]],
-              }}
+              labelTextColor={absenteeismMarkTextColor}
               legends={[
                 {
                   dataFrom: 'keys',
+                  itemTextColor: chartTheme.text.fill,
                   anchor: 'bottom-right',
                   direction: 'column',
                   justify: false,
@@ -189,10 +202,11 @@ export const GraphBarTimeCompare = ({ companyId }: Props) => {
               //     <div
               //       style={{
               //         padding: '8px 12px',
-              //         background: 'white',
+              //         background: chartTheme.tooltip.container.background,
+              //         color: chartTheme.text.fill,
               //         width: '250px',
-              //         border: '1px solid #ccc',
-              //         borderRadius: '3px',
+              //         border: chartTheme.tooltip.container.border,
+              //         borderRadius: '12px',
               //         boxShadow: '0 2px 5px rgba(0,0,0,0.1)',
               //       }}
               //     >
@@ -205,25 +219,14 @@ export const GraphBarTimeCompare = ({ companyId }: Props) => {
               //         {seriesName}: {value}
               //       </strong>
               //       {otherSeriesValue !== undefined && (
-              //         <div style={{ fontSize: '0.9em', color: '#555' }}>
+              //         <div style={{ fontSize: '0.9em', color: chartTheme.text.fill }}>
               //           {otherSeriesName}: {otherSeriesValue}
               //         </div>
               //       )}
               //     </div>
               //   );
               // }}
-              theme={{
-                axis: {
-                  ticks: { text: { fontSize: 11 } },
-                  legend: { text: { fontSize: 13, fill: '#333' } },
-                },
-                legends: {
-                  text: { fontSize: 11, fill: '#333' },
-                },
-                tooltip: {
-                  container: {},
-                },
-              }}
+              theme={chartTheme}
               animate={true}
               motionConfig="wobbly"
             />

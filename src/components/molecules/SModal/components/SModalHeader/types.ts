@@ -11,6 +11,7 @@ export interface SModalHeaderProps extends Omit<BoxProps, 'title'> {
   modalName?: string;
   tagTitle?: string | ReactNode;
   tag?: ITagAction;
+  tagSx?: BoxProps['sx'];
   subtitle?: string;
   onClose: () => void;
   secondIcon?: ElementType<any>;

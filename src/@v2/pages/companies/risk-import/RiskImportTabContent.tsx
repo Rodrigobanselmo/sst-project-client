@@ -1,6 +1,7 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useEffect, useRef, useState } from 'react';
 import {
   Accordion,
@@ -9,7 +10,6 @@ import {
   Alert,
   Autocomplete,
   Box,
-  Button,
   Checkbox,
   CircularProgress,
   FormControlLabel,
@@ -568,9 +568,21 @@ export function RiskImportTabContent({
           boxShadow: 'none',
           background: 'transparent',
           '&:before': { display: 'none' },
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: '999px !important',
+          '&.Mui-expanded': { borderRadius: '28px !important' },
+          '& .MuiAccordionSummary-root': {
+            borderRadius: '999px',
+            px: 8,
+            minHeight: 56,
+          },
+          '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
+            transform: 'rotate(90deg)',
+          },
         }}
       >
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+        <AccordionSummary expandIcon={<ChevronRightIcon />}>
           <Typography>
             Como preparar a planilha e interpretar os resultados
           </Typography>
@@ -587,15 +599,15 @@ export function RiskImportTabContent({
         </AccordionDetails>
       </Accordion>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={8}>
-        <Button
-          variant="outlined"
+        <SActionButton
+          appearance="glass"
           href="/models/importacao-psicossocial-modelo.xlsx"
           download
         >
           Baixar modelo Excel
-        </Button>
-        <Button
-          variant="outlined"
+        </SActionButton>
+        <SActionButton
+          appearance="glass"
           component="label"
           disabled={busy || !workspaceId || !queryEnabled}
         >
@@ -607,21 +619,21 @@ export function RiskImportTabContent({
             accept=".xlsx"
             onChange={(event) => void readFile(event.target.files?.[0])}
           />
-        </Button>
-        <Button
-          variant="contained"
+        </SActionButton>
+        <SActionButton
+          appearance="brand-heavy"
           disabled={!file || busy || !workspaceId || !queryEnabled}
           onClick={() => void review()}
         >
           {preview ? 'Atualizar prévia' : 'Conferir planilha'}
-        </Button>
-        <Button
-          variant="text"
+        </SActionButton>
+        <SActionButton
+          appearance="glass"
           disabled={busy || !workspaceId || !queryEnabled}
           onClick={() => void loadHistory()}
         >
           Consultar avaliações importadas
-        </Button>
+        </SActionButton>
         {busy && <CircularProgress size={24} />}
       </Stack>
       {!workspaceId && (
@@ -693,7 +705,7 @@ export function RiskImportTabContent({
               }}
             >
               <AccordionSummary
-                expandIcon={<ExpandMoreIcon />}
+                expandIcon={<ChevronRightIcon />}
                 aria-controls={`import-report-${report.id}`}
                 id={`import-report-header-${report.id}`}
               >
@@ -728,13 +740,13 @@ export function RiskImportTabContent({
                 )}
                 <Stack spacing={8}>
                   <Box>
-                    <Button
+                    <SActionButton
                       disabled={busy}
-                      variant="outlined"
+                      appearance="glass"
                       onClick={() => void downloadReport(report)}
                     >
                       Baixar PDF para anexar ao PGR
-                    </Button>
+                    </SActionButton>
                   </Box>
                   <TableContainer sx={{ maxHeight: 480 }}>
                     <Table
@@ -888,7 +900,7 @@ export function RiskImportTabContent({
                         '&:before': { display: 'none' },
                       }}
                     >
-                      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                      <AccordionSummary expandIcon={<ChevronRightIcon />}>
                         <Stack spacing={1}>
                           <Typography fontWeight={600}>
                             Setor: {sector}
@@ -933,9 +945,9 @@ export function RiskImportTabContent({
                                 Origem: {row.document}, p. {row.page}.
                               </Typography>
                               <Stack direction="row" flexWrap="wrap" gap={2}>
-                                <Button
+                                <SActionButton
                                   size="small"
-                                  variant="outlined"
+                                  appearance="glass"
                                   disabled={busy}
                                   onClick={() =>
                                     document
@@ -946,10 +958,10 @@ export function RiskImportTabContent({
                                   }
                                 >
                                   Trocar setor da linha {row.line}
-                                </Button>
-                                <Button
+                                </SActionButton>
+                                <SActionButton
                                   size="small"
-                                  variant="outlined"
+                                  appearance="glass"
                                   disabled={busy}
                                   onClick={() =>
                                     document
@@ -960,8 +972,8 @@ export function RiskImportTabContent({
                                   }
                                 >
                                   Trocar fator da linha {row.line}
-                                </Button>
-                                <Button
+                                </SActionButton>
+                                <SActionButton
                                   size="small"
                                   disabled={busy}
                                   onClick={() => {
@@ -975,8 +987,8 @@ export function RiskImportTabContent({
                                   }}
                                 >
                                   Deixar setor {row.sector} fora
-                                </Button>
-                                <Button
+                                </SActionButton>
+                                <SActionButton
                                   size="small"
                                   disabled={busy}
                                   onClick={() => {
@@ -990,7 +1002,7 @@ export function RiskImportTabContent({
                                   }}
                                 >
                                   Deixar fator {row.factor} fora
-                                </Button>
+                                </SActionButton>
                               </Stack>
                             </Stack>
                           ))}
@@ -1085,9 +1097,9 @@ export function RiskImportTabContent({
                     ? 'A validação não foi concluída. Tente novamente pelo botão abaixo.'
                     : 'Validando suas alterações automaticamente. A conferência será liberada quando não houver pendências.'}
                 </Typography>
-                <Button variant="outlined" onClick={() => void review()}>
+                <SActionButton appearance="glass" onClick={() => void review()}>
                   Tentar validar novamente
-                </Button>
+                </SActionButton>
               </Stack>
             ) : !preview.canImport ? (
               <Stack spacing={2}>
@@ -1135,13 +1147,13 @@ export function RiskImportTabContent({
             label="Conferi o estabelecimento, os setores, os fatores e a regra de probabilidade. Importar com a severidade e a matriz do SimpleSST."
           />
           <Box>
-            <Button
-              variant="contained"
+            <SActionButton
+              appearance="brand-heavy"
               disabled={busy || dirty || !confirmed || !preview.canImport}
               onClick={() => void commit()}
             >
               Importar avaliações conferidas
-            </Button>
+            </SActionButton>
           </Box>
         </>
       )}

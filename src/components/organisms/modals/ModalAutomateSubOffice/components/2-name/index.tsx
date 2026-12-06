@@ -18,10 +18,14 @@ export const SetSubOfficeNameStep = (props: IUseAutomateSubOffice) => {
   const { previousStep } = useWizard();
 
   const buttons = [
-    { onClick: () => previousStep(), text: 'Voltar' },
+    {
+      onClick: () => previousStep(),
+      text: 'Voltar',
+      appearance: 'brand-light',
+    },
     {
       text: 'Criar Cargo Desenvolvido',
-      variant: 'contained',
+      appearance: 'brand-heavy',
       onClick: () => onSubmit(),
     },
   ] as IModalButton[];

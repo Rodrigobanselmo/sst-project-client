@@ -6,6 +6,7 @@ import { ICnae } from 'core/interfaces/api/ICompany';
 
 export interface ICnaeSelectProps
   extends Omit<Partial<AutocompleteFormProps<ICnae>>, 'onChange' | 'setValue'> {
+  fieldLabelPosition?: 'top' | 'center';
   control: Control<any, object>;
   name: string;
   label: string;

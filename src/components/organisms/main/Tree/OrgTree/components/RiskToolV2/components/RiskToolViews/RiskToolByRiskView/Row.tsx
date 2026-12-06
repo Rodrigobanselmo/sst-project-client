@@ -16,7 +16,10 @@ import { RiskCatalogRecordScope } from '../../../risk-catalog-dnd/RiskCatalogRec
 import { RiskToolSingleRiskRow } from '../../SideRowTable/SingleRisk';
 import { useRiskRowsExpandOptional } from '../RiskToolGSEView/RiskRowsExpandContext';
 import { RiskToolGSEViewRowRiskBox } from '../RiskToolGSEView/Row/RiskBox';
-import { RiskToolByRiskRow as RiskToolByRiskRowData } from './build-risk-tool-by-risk-rows.util';
+import {
+  riskLinkOrigin,
+  RiskToolByRiskRow as RiskToolByRiskRowData,
+} from './build-risk-tool-by-risk-rows.util';
 
 type RiskToolByRiskRowProps = {
   row: RiskToolByRiskRowData;
@@ -128,7 +131,7 @@ export const RiskToolByRiskRow = React.memo<RiskToolByRiskRowProps>(
                 framed
                 readOnly={readOnly}
                 showOriginActions={false}
-                headerTitle={row.ghoName}
+                headerTitle={`${riskLinkOrigin(row)} · ${row.ghoName}`}
                 hideRiskAiButton={false}
                 onToggleExpand={
                   expandCtx ? () => expandCtx.toggle(row.rowId) : undefined

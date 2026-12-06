@@ -7,6 +7,7 @@ export type IFormBrowseResultModel = {
   description: string | undefined;
   companyId: string;
   type: FormTypeEnum;
+  category?: string;
   anonymous: boolean;
   system: boolean;
   shareableLink: boolean;
@@ -20,6 +21,7 @@ export class FormBrowseResultModel {
   description: string | undefined;
   companyId: string;
   type: FormTypeEnum;
+  category?: string;
   system: boolean;
   shareableLink: boolean;
   anonymous: boolean;
@@ -31,6 +33,7 @@ export class FormBrowseResultModel {
     this.companyId = params.companyId;
     this.name = params.name;
     this.type = params.type;
+    this.category = params.category;
     this.anonymous = params.anonymous;
     this.system = params.system;
     this.shareableLink = params.shareableLink;

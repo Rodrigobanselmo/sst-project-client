@@ -1,8 +1,12 @@
+import Close from '@mui/icons-material/Close';
+import Add from '@mui/icons-material/Add';
+import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import {
   Box,
-  Button,
+  IconButton,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Stack,
@@ -61,22 +65,42 @@ export function FormStructureDialog({
       maxWidth="md"
       onClose={busy ? undefined : onClose}
       aria-labelledby="form-structure-title"
+      PaperProps={{
+        sx: {
+          ...hierarchyEditorFieldsSx,
+          borderRadius: '28px',
+          backgroundImage: 'none',
+          color: 'text.primary',
+          '& .MuiTypography-root': { color: 'text.primary' },
+        },
+      }}
     >
-      <DialogTitle id="form-structure-title">
+      <DialogTitle
+        id="form-structure-title"
+        sx={{ color: 'text.primary', pr: 28, py: 10 }}
+      >
         {readOnly
           ? 'Estrutura de escalas e dimensões'
           : initial
             ? 'Editar estrutura'
             : 'Nova estrutura'}
       </DialogTitle>
-      <DialogContent dividers>
+      <IconButton
+        aria-label="Fechar modal"
+        disabled={busy}
+        onClick={onClose}
+        sx={{ position: 'absolute', right: 8, top: 8, color: 'text.primary' }}
+      >
+        <Close />
+      </IconButton>
+      <DialogContent dividers sx={{ p: { xs: 8, sm: 12 } }}>
         <Stack gap={5}>
           <TextField
             fullWidth
             size="small"
             label="Nome da estrutura"
             value={draft.name}
-            inputProps={{ maxLength: 160, readOnly }}
+            inputProps={{ maxLength: 160, readOnly: readOnly || busy }}
             onChange={(event) =>
               setDraft({ ...draft, name: event.target.value })
             }
@@ -85,15 +109,20 @@ export function FormStructureDialog({
             <Stack
               key={scale.id}
               gap={3}
-              sx={{ p: 4, border: 1, borderColor: 'divider', borderRadius: 2 }}
+              sx={{
+                p: { xs: 6, sm: 8 },
+                border: 1,
+                borderColor: 'divider',
+                borderRadius: '24px',
+              }}
             >
-              <Stack direction="row" gap={2}>
+              <Stack direction={{ xs: 'column', sm: 'row' }} gap={4}>
                 <TextField
                   fullWidth
                   size="small"
                   label={`Escala ${scaleIndex + 1}`}
                   value={scale.name}
-                  inputProps={{ maxLength: 160, readOnly }}
+                  inputProps={{ maxLength: 160, readOnly: readOnly || busy }}
                   onChange={(event) =>
                     editScale(scale.id, (current) => ({
                       ...current,
@@ -102,9 +131,8 @@ export function FormStructureDialog({
                   }
                 />
                 {!readOnly && (
-                  <Button
-                    color="error"
-                    disabled={draft.scales.length === 1}
+                  <SActionButton
+                    disabled={busy || draft.scales.length === 1}
                     onClick={() =>
                       setDraft({
                         ...draft,
@@ -115,22 +143,29 @@ export function FormStructureDialog({
                     }
                   >
                     Remover
-                  </Button>
+                  </SActionButton>
                 )}
               </Stack>
-              <Box sx={{ pl: 5 }}>
+              <Box sx={{ pl: { xs: 0, sm: 5 } }}>
                 <Typography variant="caption" color="text.secondary">
                   Dimensões da escala
                 </Typography>
                 <Stack gap={3} mt={2}>
                   {scale.dimensions.map((dimension, dimensionIndex) => (
-                    <Stack key={dimension.id} direction="row" gap={2}>
+                    <Stack
+                      key={dimension.id}
+                      direction={{ xs: 'column', sm: 'row' }}
+                      gap={4}
+                    >
                       <TextField
                         fullWidth
                         size="small"
                         label={`Dimensão ${dimensionIndex + 1}`}
                         value={dimension.name}
-                        inputProps={{ maxLength: 160, readOnly }}
+                        inputProps={{
+                          maxLength: 160,
+                          readOnly: readOnly || busy,
+                        }}
                         onChange={(event) =>
                           editScale(scale.id, (current) => ({
                             ...current,
@@ -143,9 +178,8 @@ export function FormStructureDialog({
                         }
                       />
                       {!readOnly && (
-                        <Button
-                          color="error"
-                          disabled={scale.dimensions.length === 1}
+                        <SActionButton
+                          disabled={busy || scale.dimensions.length === 1}
                           onClick={() =>
                             editScale(scale.id, (current) => ({
                               ...current,
@@ -156,14 +190,15 @@ export function FormStructureDialog({
                           }
                         >
                           Remover
-                        </Button>
+                        </SActionButton>
                       )}
                     </Stack>
                   ))}
                   {!readOnly && (
-                    <Button
+                    <SActionButton
+                      startIcon={<Add />}
                       sx={{ alignSelf: 'flex-start' }}
-                      disabled={scale.dimensions.length >= 100}
+                      disabled={busy || scale.dimensions.length >= 100}
                       onClick={() =>
                         editScale(scale.id, (current) => ({
                           ...current,
@@ -172,39 +207,45 @@ export function FormStructureDialog({
                       }
                     >
                       Adicionar dimensão
-                    </Button>
+                    </SActionButton>
                   )}
                 </Stack>
               </Box>
             </Stack>
           ))}
           {!readOnly && (
-            <Button
+            <SActionButton
+              startIcon={<Add />}
               sx={{ alignSelf: 'flex-start' }}
-              disabled={draft.scales.length >= 100}
+              disabled={busy || draft.scales.length >= 100}
               onClick={() =>
                 setDraft({ ...draft, scales: [...draft.scales, newScale()] })
               }
             >
               Adicionar escala
-            </Button>
+            </SActionButton>
           )}
         </Stack>
       </DialogContent>
-      <DialogActions>
-        <Button disabled={busy} onClick={onClose}>
+      <SModalButtons sx={{ p: '16px' }} mt={0}>
+        <SActionButton
+          appearance={readOnly ? 'glass' : 'brand-light'}
+          disabled={busy}
+          onClick={onClose}
+        >
           {readOnly ? 'Fechar' : 'Cancelar'}
-        </Button>
+        </SActionButton>
         {!readOnly && (
-          <Button
-            variant="contained"
-            disabled={!valid || busy}
+          <SActionButton
+            appearance="brand-heavy"
+            disabled={!valid}
+            loading={busy}
             onClick={() => onSubmit(draft)}
           >
             {submitLabel}
-          </Button>
+          </SActionButton>
         )}
-      </DialogActions>
+      </SModalButtons>
     </Dialog>
   );
 }

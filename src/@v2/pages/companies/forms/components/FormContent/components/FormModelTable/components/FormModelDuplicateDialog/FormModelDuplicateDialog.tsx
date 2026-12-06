@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { useAppRouter } from '@v2/hooks/useAppRouter';
 import { FormBrowseResultModel } from '@v2/models/form/models/form/form-browse-result.model';
 import { PageRoutes } from '@v2/constants/pages/routes';
@@ -6,10 +8,8 @@ import { FormModelOrderByEnum } from '@v2/services/forms/form/browse-form-model/
 import { useDuplicateFormModel } from '@v2/services/forms/form/duplicate-form-model/hooks/useDuplicateFormModel';
 import FileCopyOutlined from '@mui/icons-material/FileCopyOutlined';
 import Autocomplete from '@mui/material/Autocomplete';
-import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import TextField from '@mui/material/TextField';
@@ -35,9 +35,7 @@ export const FormModelDuplicateDialog = ({
     () => ({
       companyId,
       filters: { search: debouncedSearch || undefined },
-      orderBy: [
-        { field: FormModelOrderByEnum.NAME, order: 'asc' as const },
-      ],
+      orderBy: [{ field: FormModelOrderByEnum.NAME, order: 'asc' as const }],
       pagination: { page: 1, limit: 100 },
     }),
     [companyId, debouncedSearch],
@@ -94,7 +92,11 @@ export const FormModelDuplicateDialog = ({
           }}
           inputValue={search}
           onInputChange={(_, value, reason) => {
-            if (reason === 'input' || reason === 'clear' || reason === 'reset') {
+            if (
+              reason === 'input' ||
+              reason === 'clear' ||
+              reason === 'reset'
+            ) {
               setSearch(value);
             }
           }}
@@ -122,17 +124,19 @@ export const FormModelDuplicateDialog = ({
           )}
         />
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancelar</Button>
-        <Button
-          variant="contained"
+      <SModalButtons sx={{ p: '16px' }} mt={0}>
+        <SActionButton appearance="brand-light" onClick={onClose}>
+          Cancelar
+        </SActionButton>
+        <SActionButton
+          appearance="brand-heavy"
           startIcon={<FileCopyOutlined />}
           disabled={!selected || duplicateMutation.isPending}
           onClick={() => void handleConfirm()}
         >
           Duplicar e editar
-        </Button>
-      </DialogActions>
+        </SActionButton>
+      </SModalButtons>
     </Dialog>
   );
 };

@@ -51,7 +51,10 @@ export const GraphPieCompare = () => {
       gap={6}
       pb={8}
       display="grid"
-      gridTemplateColumns="1fr 1fr 1fr"
+      gridTemplateColumns={{
+        xs: 'minmax(0, 1fr)',
+        lg: 'repeat(3, minmax(0, 1fr))',
+      }}
       key={key}
     >
       <Graph data={data1} title="Relação Taxa Dia" />

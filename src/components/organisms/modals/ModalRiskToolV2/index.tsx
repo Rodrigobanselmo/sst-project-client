@@ -45,7 +45,10 @@ export const ModalRiskToolV2 = () => {
       keepMounted={false}
       onClose={onCloseUnsaved}
     >
-      <RiskLinkageAiProvider companyId={companyId || ''} riskGroupId={data.riskGroupId}>
+      <RiskLinkageAiProvider
+        companyId={companyId || ''}
+        riskGroupId={data.riskGroupId}
+      >
         <RiskToolV2 riskGroupId={data.riskGroupId} />
       </RiskLinkageAiProvider>
     </SModal>
@@ -56,6 +59,14 @@ export const StackModalRiskToolV2 = () => {
   return (
     <>
       <ModalRiskToolV2 />
+      <RiskToolV2SupportModals />
+    </>
+  );
+};
+
+export const RiskToolV2SupportModals = () => {
+  return (
+    <>
       <ModalSelectHierarchy />
       <ModalSelectGho />
       <ModalSelectDocPgr />

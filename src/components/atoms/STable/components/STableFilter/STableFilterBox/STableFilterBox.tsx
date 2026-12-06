@@ -48,6 +48,19 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
   closePopper,
   ...props
 }) => {
+  const polished = filterProps.polished;
+  const filterLabelSx = polished
+    ? {
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        gap: 2,
+        '& > .MuiTypography-root': {
+          color: 'text.primary',
+          fontWeight: 400,
+          mr: 0,
+        },
+      }
+    : undefined;
   const statusConfig = Array.isArray(filterProps.filters)
     ? { statusOptions: [], statusSchema: undefined }
     : filterProps.filters;
@@ -135,7 +148,9 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
   ].some((field) => filters[field]);
 
   const addExamRiskNameChip = (
-    field: FilterFieldEnum.EXAM_RISK_NAMES | FilterFieldEnum.EXAM_RISK_EXAM_NAMES,
+    field:
+      | FilterFieldEnum.EXAM_RISK_NAMES
+      | FilterFieldEnum.EXAM_RISK_EXAM_NAMES,
     raw: string,
   ) => {
     const name = raw.trim();
@@ -394,17 +409,28 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
 
       <>
         {filters[FilterFieldEnum.UF] && (
-          <Box mb={5}>
+          <Box
+            mb={5}
+            sx={
+              polished
+                ? { '& .MuiTypography-root': { color: 'text.primary' } }
+                : undefined
+            }
+          >
             <AutocompleteSelect
               inputProps={{
-                labelPosition: 'left',
+                labelPosition: polished ? 'top' : 'left',
                 placeholder: 'UF',
                 superSmall: true,
               }}
               ListboxProps={{ sx: { fontSize: '14px' } } as any}
               name=""
               label={'Estado'}
-              sx={{ minWidth: [200], maxWidth: [110] }}
+              sx={
+                polished
+                  ? { width: '100%', minWidth: 0 }
+                  : { minWidth: [200], maxWidth: [110] }
+              }
               // value={
               //   (filterProps as any).filter[FilterFieldEnum.UF]?.filters?.[0]
               //     ?.filterValue
@@ -427,7 +453,14 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
         )}
 
         {filters[FilterFieldEnum.CITIES] && (
-          <Box mb={5}>
+          <Box
+            mb={5}
+            sx={
+              polished
+                ? { '& .MuiTypography-root': { color: 'text.primary' } }
+                : undefined
+            }
+          >
             <EsocialCitiesSelect
               addressCompany
               onChange={(data) => {
@@ -443,7 +476,7 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
                   );
               }}
               inputProps={{
-                labelPosition: 'left',
+                labelPosition: polished ? 'top' : 'left',
                 placeholder: 'selecione...',
                 superSmall: true,
               }}
@@ -461,11 +494,11 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
 
       <SFlex gap={10} direction={'column'}>
         {filters[FilterFieldEnum.COMPANY] && (
-          <STagButtonLabelLeft text="Empresa" width="100%">
+          <STagButtonLabelLeft text="Empresa" width="100%" sx={filterLabelSx}>
             <SInput
               superSmall
               fullWidth
-              sx={{ width: '385px' }}
+              sx={{ width: polished ? '100%' : '385px' }}
               placeholder="Empresa"
               value={companySelected?.name || ''}
               onChange={() => {
@@ -515,11 +548,11 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
             </Box>
           )}
         {filters[FilterFieldEnum.COMPANIES] && (
-          <STagButtonLabelLeft text="Empresas" width="100%">
+          <STagButtonLabelLeft text="Empresas" width="100%" sx={filterLabelSx}>
             <SInput
               superSmall
               fullWidth
-              sx={{ width: '385px' }}
+              sx={{ width: polished ? '100%' : '385px' }}
               placeholder="Empresa"
               value=""
               onChange={() => {
@@ -534,12 +567,12 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
           </STagButtonLabelLeft>
         )}
         {filters[FilterFieldEnum.COMPANIES_GROUP] && (
-          <STagButtonLabelLeft text="Grupos Empresariais">
+          <STagButtonLabelLeft text="Grupos empresariais" sx={filterLabelSx}>
             <SInput
               fullWidth
               superSmall
-              sx={{ width: '308px' }}
-              placeholder="Grupos Empresarial"
+              sx={{ width: polished ? '100%' : '308px' }}
+              placeholder="Selecionar grupos"
               value=""
               onChange={() => {
                 filterProps.onFilterCompanies({ isGroup: true });
@@ -570,7 +603,8 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
           FilterFieldEnum.COMPANIES,
           FilterFieldEnum.COMPANIES_GROUP,
           FilterFieldEnum.CLINICS,
-        ].find((i) => filters[i]) && <Divider sx={{ mb: 2, mt: 2 }} />}
+        ].find((i) => filters[i]) &&
+          !polished && <Divider sx={{ mb: 2, mt: 2 }} />}
       </SFlex>
 
       {!![

@@ -15,6 +15,10 @@ export interface BrowseFormModelParams {
   pagination: IPaginationParams;
   orderBy?: IOrderByParams<FormModelOrderByEnum>[];
   filters?: {
+    categories?: string[];
+    format?: string;
+    purpose?: string;
+    tag?: string;
     search?: string;
     types?: FormTypeEnum[];
   };

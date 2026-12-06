@@ -119,11 +119,6 @@ export function getCharacterizationSubareaNavItems(options?: {
     },
     {
       kind: 'external' as const,
-      id: 'assistente-gse' as const,
-      label: ASSISTENTE_GSE_NAV_LABEL,
-    },
-    {
-      kind: 'external' as const,
       id: 'characterization-ai-profiles' as const,
       label: CHARACTERIZATION_AI_PROFILES_NAV_LABEL,
     },
@@ -149,7 +144,8 @@ export function getChemicalProductsNavStep(): number {
 
 export function getAssistenteGseNavStep(): number {
   return getCharacterizationSubareaNavItems().findIndex(
-    (item) => item.kind === 'external' && item.id === 'assistente-gse',
+    (item) =>
+      item.kind === 'tab' && item.tab === CharacterizationSubTabEnum.GSE,
   );
 }
 

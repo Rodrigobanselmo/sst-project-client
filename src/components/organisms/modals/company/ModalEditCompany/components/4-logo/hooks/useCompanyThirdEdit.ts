@@ -215,7 +215,8 @@ export const useCompanyEdit = ({
     }));
   };
 
-  const handleRemoveCustomLogo = () => handleRemoveMetadataLogo('customLogoUrl');
+  const handleRemoveCustomLogo = () =>
+    handleRemoveMetadataLogo('customLogoUrl');
   const handleRemoveLightLogo = () => handleRemoveMetadataLogo('logoLightUrl');
   const handleRemoveDarkLogo = () => handleRemoveMetadataLogo('logoDarkUrl');
 

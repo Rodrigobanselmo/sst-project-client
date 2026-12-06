@@ -1,3 +1,5 @@
+import AddIcon from '@mui/icons-material/Add';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { Box } from '@mui/material';
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
 import { STableFilterChipList } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChipList/STableFilterChipList';
@@ -115,21 +117,38 @@ export const DocumentControlTable = ({
   const onPageSizeChange = createPageSizeChangeHandler(onFilterData);
 
   return (
-    <>
+    <Box
+      sx={{
+        minWidth: 0,
+        '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root': {
+          borderRadius: '50%',
+          width: 32,
+          minWidth: '32px',
+          maxWidth: '32px',
+          height: 32,
+          minHeight: '32px',
+          p: 0,
+        },
+      }}
+    >
       <Box
         sx={{
-          '&&&& button': {
-            borderRadius: '999px',
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
-            boxShadow: 'none',
-          },
+          mt: 12,
+          '& > div': { flexWrap: 'wrap', gap: 4 },
+          '& > div > div:last-child': { flexWrap: 'wrap', minWidth: 0 },
         }}
       >
         <STableSearch
           autoFocus={false}
           inputProps={{
+            inputProps: {
+              'aria-label': 'Pesquisar no acervo técnico',
+              style: { height: '13px', fontSize: '14px', minWidth: 0 },
+            },
             sx: {
+              width: { xs: '100%', sm: 320 },
+              maxWidth: '100%',
+              flex: { xs: '1 1 100%', sm: '0 1 320px' },
               '&&&& .MuiOutlinedInput-root': {
                 borderRadius: '999px',
                 boxShadow: 'none',
@@ -147,15 +166,25 @@ export const DocumentControlTable = ({
           onSearch={(search) => onFilterData({ search })}
         >
           <STableSearchContent>
-            <STableAddButton identityFill onClick={onDocumentControlAdd} />
+            <SActionButton
+              appearance="brand-heavy"
+              startIcon={<AddIcon />}
+              onClick={onDocumentControlAdd}
+            >
+              Adicionar
+            </SActionButton>
             <STableColumnsButton
+              rounded
               showLabel
               hiddenColumns={hiddenColumns}
               setHiddenColumns={setHiddenColumns}
               columns={commentColumns}
               tableButtonProps={tableUtilityPillButtonProps}
             />
-            <STableFilterButton tableButtonProps={tableUtilityPillButtonProps}>
+            <STableFilterButton
+              rounded
+              tableButtonProps={tableUtilityPillButtonProps}
+            >
               <DocumentControlTableFilter
                 data={documentControl?.filters}
                 onFilterData={onFilterData}
@@ -168,9 +197,10 @@ export const DocumentControlTable = ({
         </STableSearch>
       </Box>
       <STableInfoSection>
-        <STableFilterChipList onClean={onCleanData}>
+        <STableFilterChipList rounded onClean={onCleanData}>
           {[...orderChipList, ...paramsChipList]?.map((chip) => (
             <STableFilterChip
+              rounded
               key={1}
               leftLabel={chip.leftLabel}
               label={chip.label}
@@ -196,6 +226,6 @@ export const DocumentControlTable = ({
         pageSizeOptions={pageSizeOptions}
         onPageSizeChange={onPageSizeChange}
       />
-    </>
+    </Box>
   );
 };

@@ -73,6 +73,16 @@ export const ModalProfessionalStep = ({
       <RadioForm
         name="type"
         label="Profissão*"
+        sx={{
+          '& .MuiFormLabel-root:not(.Mui-error)': {
+            color: (theme) =>
+              theme.palette.mode === 'dark'
+                ? theme.palette.common.white
+                : theme.palette.text.primary,
+            fontWeight: 400,
+            fontSize: 16,
+          },
+        }}
         setValue={setValue}
         control={control}
         defaultValue={String(professionalData.type)}
@@ -92,6 +102,7 @@ export const ModalProfessionalStep = ({
       />
 
       <SDisplaySimpleArray
+        addButtonAppearance="glass"
         addButtonSx={{ borderRadius: '999px', px: 6 }}
         sx={{ borderRadius: '20px' }}
         mt={5}
@@ -106,10 +117,23 @@ export const ModalProfessionalStep = ({
       />
 
       <Box mt={5}>
-        <SText color="text.label" mb={2} fontSize={14}>
+        <SText
+          data-prof-section-title
+          color="text.primary"
+          fontWeight={400}
+          mb={2}
+          fontSize={14}
+        >
           Conselhos profissionais
+          {[
+            ProfessionalTypeEnum.DOCTOR,
+            ProfessionalTypeEnum.ENGINEER,
+          ].includes(professionalData.type)
+            ? '*'
+            : ''}
         </SText>
         <CouncilShow
+          fieldLabelPosition="center"
           data={professionalData.councils || []}
           onAdd={(v) => onAddCouncil(v as any)}
           onEdit={(v, index) => onEditCouncil(v as any, index)}
@@ -122,6 +146,7 @@ export const ModalProfessionalStep = ({
       </Box>
 
       <SDisplaySimpleArray
+        addButtonAppearance="glass"
         addButtonSx={{ borderRadius: '999px', px: 6 }}
         sx={{ borderRadius: '20px' }}
         mt={5}
@@ -137,7 +162,13 @@ export const ModalProfessionalStep = ({
 
       {!professionalData.simpleAdd && (
         <>
-          <SText color="text.label" mt={5} fontSize={14}>
+          <SText
+            data-prof-section-title
+            color="text.primary"
+            fontWeight={400}
+            mt={5}
+            fontSize={14}
+          >
             Acesso ao Sistema
           </SText>
           {!!professionalData.userId && (
@@ -226,7 +257,13 @@ export const ModalProfessionalStep = ({
   );
   return (
     <SFlex direction="column" mt={8}>
-      <SText color="text.label" mb={5} fontSize={14}>
+      <SText
+        data-prof-section-title
+        color="text.primary"
+        fontWeight={400}
+        mb={5}
+        fontSize={14}
+      >
         Dados Pessoais
       </SText>
       <SFlex flexWrap="wrap" gap={5} mb={professionalData.simpleAdd ? 5 : 0}>
@@ -270,7 +307,7 @@ export const ModalProfessionalStep = ({
             <InputForm
               defaultValue={professionalData.email}
               sx={{ minWidth: [300, 500] }}
-              label="Email"
+              label={professionalData.sendEmail ? 'Email*' : 'Email'}
               onChange={(e) => handleDebounceChange({ email: e.target.value })}
               labelPosition="center"
               control={control}

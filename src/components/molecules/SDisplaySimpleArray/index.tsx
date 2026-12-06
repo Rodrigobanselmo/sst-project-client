@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import type { ActionButtonAppearance } from '@v2/components/atoms/SActionButton/SActionButton.styles';
 import { ReactNode } from 'react';
 
 import { Box, BoxProps, Icon } from '@mui/material';
@@ -61,6 +63,7 @@ interface ISDisplaySimpleArrayProps {
   renderText?: (data?: any) => ReactNode;
   disabled?: boolean;
   buttonLabel?: string;
+  addButtonAppearance?: ActionButtonAppearance;
   addButtonSx?: BoxProps['sx'];
   modalLabel?: string;
   placeholder?: string;
@@ -86,6 +89,7 @@ export function SDisplaySimpleArray({
   modalLabel,
   buttonLabel,
   addButtonSx,
+  addButtonAppearance,
   type = TypeInputModal.TEXT,
   valueField,
   onRenderStartElement,
@@ -112,35 +116,66 @@ export function SDisplaySimpleArray({
     >
       {label && (
         <SFlex justify={'space-between'}>
-          <SText color={'grey.500'} mb={3} fontSize={14}>
+          <SText
+            color={addButtonAppearance ? 'text.primary' : 'grey.500'}
+            fontWeight={addButtonAppearance ? 400 : undefined}
+            mb={3}
+            fontSize={addButtonAppearance ? 16 : 14}
+          >
             {label}
           </SText>
-          {!onRenderAddButton && (
-            <STagButton
-              disabled={disabled}
-              sx={addButtonSx}
-              icon={AddIcon}
-              active
-              bg="success.main"
-              text={'Adicionar'}
-              iconProps={{ sx: { fontSize: 17 } }}
-              onClick={() => {
-                if (type === TypeInputModal.PROFESSIONAL) {
-                  return onSelectProfessionalUser();
-                }
-                // if (type === TypeInputModal.COUNCIL) {
-                //   return onSelectProfessionalUser();
-                // }
+          {!onRenderAddButton &&
+            (addButtonAppearance ? (
+              <SActionButton
+                appearance={addButtonAppearance}
+                startIcon={<AddIcon />}
+                aria-label={buttonLabel || 'Adicionar'}
+                disabled={disabled}
+                size="small"
+                onClick={() => {
+                  if (type === TypeInputModal.PROFESSIONAL) {
+                    return onSelectProfessionalUser();
+                  }
+                  // if (type === TypeInputModal.COUNCIL) {
+                  //   return onSelectProfessionalUser();
+                  // }
 
-                onStackOpenModal(ModalEnum.SINGLE_INPUT, {
-                  onConfirm: onAdd,
-                  placeholder,
-                  label: modalLabel,
-                  type,
-                } as typeof initialInputModalState);
-              }}
-            />
-          )}
+                  onStackOpenModal(ModalEnum.SINGLE_INPUT, {
+                    onConfirm: onAdd,
+                    placeholder,
+                    label: modalLabel,
+                    type,
+                  } as typeof initialInputModalState);
+                }}
+              >
+                Adicionar
+              </SActionButton>
+            ) : (
+              <STagButton
+                disabled={disabled}
+                sx={addButtonSx}
+                icon={AddIcon}
+                active
+                bg="success.main"
+                text={'Adicionar'}
+                iconProps={{ sx: { fontSize: 17 } }}
+                onClick={() => {
+                  if (type === TypeInputModal.PROFESSIONAL) {
+                    return onSelectProfessionalUser();
+                  }
+                  // if (type === TypeInputModal.COUNCIL) {
+                  //   return onSelectProfessionalUser();
+                  // }
+
+                  onStackOpenModal(ModalEnum.SINGLE_INPUT, {
+                    onConfirm: onAdd,
+                    placeholder,
+                    label: modalLabel,
+                    type,
+                  } as typeof initialInputModalState);
+                }}
+              />
+            ))}
         </SFlex>
       )}
 

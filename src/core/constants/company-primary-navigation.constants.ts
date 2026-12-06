@@ -18,7 +18,7 @@ export type CompanyPrimaryStage = (typeof COMPANY_PRIMARY_STAGES)[number];
 
 export const COMPANY_PRIMARY_STAGE_LABELS: Record<CompanyPrimaryStage, string> =
   {
-    [CompanyActionEnum.COMPANY_GROUP_PAGE]: 'Dados da Empresa',
+    [CompanyActionEnum.COMPANY_GROUP_PAGE]: 'Cadastro e configurações da empresa',
     [CompanyActionEnum.EMPLOYEES_GROUP_PAGE]: 'Funcionários',
     [CompanyActionEnum.SST_GROUP_PAGE]: 'Caracterização',
     [CompanyActionEnum.DOCUMENTS_GROUP_PAGE]: 'Programas e Laudos',
@@ -30,8 +30,7 @@ export function isCompanyPrimaryStage(
   stage: string | undefined | null,
 ): stage is CompanyPrimaryStage {
   return (
-    !!stage &&
-    (COMPANY_PRIMARY_STAGES as readonly string[]).includes(stage)
+    !!stage && (COMPANY_PRIMARY_STAGES as readonly string[]).includes(stage)
   );
 }
 
@@ -67,6 +66,7 @@ export function getCompanyPrimaryNavItems(
 
 /** Itens da navegação contextual rápida do workspace (sem CAT). */
 export type CompanyWorkspaceContextualNavId =
+  | 'company-home'
   | 'company-data'
   | 'employees'
   | 'characterization'
@@ -75,21 +75,17 @@ export type CompanyWorkspaceContextualNavId =
   | 'document-archive'
   | 'action-plan'
   | 'absenteeism'
-  | 'forms';
+  | 'forms'
+  | 'communication-channels';
 
-export type CompanyWorkspaceContextualNavGroup =
-  | 'management'
-  | 'operations';
+export type CompanyWorkspaceContextualNavGroup = 'management' | 'operations';
 
 export type CompanyWorkspaceContextualNavItem = {
   id: CompanyWorkspaceContextualNavId;
   label: string;
   group: CompanyWorkspaceContextualNavGroup;
   /** Constrói href canônico; `tabWorkspaceId` só quando o destino o usa. */
-  getHref: (params: {
-    companyId: string;
-    tabWorkspaceId?: string;
-  }) => string;
+  getHref: (params: { companyId: string; tabWorkspaceId?: string }) => string;
   /** Matchers de pathname (sem query). */
   matchPathnames: string[];
 };
@@ -104,7 +100,8 @@ function withOptionalWorkspace(
   return `${base}?${query.toString()}`;
 }
 
-export const HO_MONITORING_PATHNAME = '/dashboard/empresas/[companyId]/monitoramento-ho';
+export const HO_MONITORING_PATHNAME =
+  '/dashboard/empresas/[companyId]/monitoramento-ho';
 
 export function getDocumentsArchivePath(companyId: string): string {
   return PageRoutes.DOCUMENTS.LIST.replace('[companyId]', companyId);
@@ -121,6 +118,10 @@ export function getFormsAppliedListPath(companyId: string): string {
   ).replace('[formTab]', FORM_TAB_ENUM.APPLIED);
 }
 
+export function getCommunicationChannelsPath(companyId: string): string {
+  return `/dashboard/empresas/${companyId}/canais`;
+}
+
 /**
  * Fonte canônica dos itens da barra contextual.
  * Grupos: Gestão da Empresa | Operação e Registros.
@@ -128,8 +129,16 @@ export function getFormsAppliedListPath(companyId: string): string {
 export const COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS: CompanyWorkspaceContextualNavItem[] =
   [
     {
+      id: 'company-home',
+      label: 'Início da empresa',
+      group: 'management',
+      matchPathnames: ['/dashboard/empresas/[companyId]/novo/inicio'],
+      getHref: ({ companyId }) =>
+        RoutesEnum.COMPANY_HOME.replace(':companyId', companyId),
+    },
+    {
       id: 'company-data',
-      label: 'Dados da Empresa',
+      label: 'Cadastro e configurações da empresa',
       group: 'management',
       matchPathnames: ['/dashboard/empresas/[companyId]/novo/empresa'],
       getHref: ({ companyId }) =>
@@ -238,6 +247,13 @@ export const COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS: CompanyWorkspaceContextualN
       ],
       getHref: ({ companyId }) => getFormsAppliedListPath(companyId),
     },
+    {
+      id: 'communication-channels',
+      label: 'Canais de comunicação',
+      group: 'operations',
+      matchPathnames: ['/dashboard/empresas/[companyId]/canais'],
+      getHref: ({ companyId }) => getCommunicationChannelsPath(companyId),
+    },
   ];
 
 function pathMatchesTemplate(
@@ -272,6 +288,7 @@ export const COMPANY_PRIMARY_STAGE_TO_CONTEXTUAL_NAV_ID: Record<
   string,
   CompanyWorkspaceContextualNavId
 > = {
+  [CompanyActionEnum.HOME_PAGE]: 'company-home',
   [CompanyActionEnum.COMPANY_GROUP_PAGE]: 'company-data',
   [CompanyActionEnum.EMPLOYEES_GROUP_PAGE]: 'employees',
   [CompanyActionEnum.SST_GROUP_PAGE]: 'characterization',

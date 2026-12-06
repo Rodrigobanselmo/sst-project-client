@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -24,7 +25,7 @@ import {
 import IconButtonRow from 'components/atoms/STable/components/Rows/IconButtonRow';
 import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import { STableButton } from 'components/atoms/STable/components/STableButton';
-import STablePagination from 'components/atoms/STable/components/STablePagination';
+import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
 import { STagButton } from 'components/atoms/STagButton';
 import SText from 'components/atoms/SText';
@@ -199,6 +200,7 @@ export const DocTable: FC<
   const { handleSearchChange, search, setSearch, page, setPage } =
     useTableSearchAsync();
   const [searchInputKey, setSearchInputKey] = useState(0);
+  const [versionsExpanded, setVersionsExpanded] = useState(true);
   const [sort, setSort] = useState<StoredDocVersionsSort | null>(() =>
     loadDocVersionsSort(),
   );
@@ -732,7 +734,13 @@ export const DocTable: FC<
 
     switch (col.id) {
       case 'name':
-        return <TextIconRow key="name" color="text.primary" text={row.name || '--'} />;
+        return (
+          <TextIconRow
+            key="name"
+            color="text.primary"
+            text={row.name || '--'}
+          />
+        );
       case 'description':
         return (
           <TextIconRow
@@ -933,128 +941,161 @@ export const DocTable: FC<
   };
 
   const tableChrome = (
-    <RiskEditorSection title={hideTitle ? 'Versões' : `Versões (${documentMap[type]?.title || type})`}>
-      <Box
-        sx={{
-          '&&&& button': {
-            borderRadius: '999px',
-            minHeight: 32,
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-          },
-        }}
-      >
-        <STableSearch
-          autoFocus={false}
-          boxProps={{ sx: { width: { xs: 200, md: 340 }, flexShrink: 0 } }}
-          inputProps={{ style: { height: '13px', fontSize: '14px' } }}
+    <RiskEditorSection
+      title={
+        hideTitle ? 'Versões' : `Versões (${documentMap[type]?.title || type})`
+      }
+      expanded={versionsExpanded}
+      onExpandedChange={setVersionsExpanded}
+      toolbarInline={!versionsExpanded}
+      toolbarBelowTitle={versionsExpanded}
+      toolbar={
+        <Box
           sx={{
-            '&&&& .MuiOutlinedInput-root': {
+            width: '100%',
+            '&&&& button:not([data-doc-add])': {
               borderRadius: '999px',
-              boxShadow: 'none',
-              backgroundColor: 'background.paper',
-            },
-            '&&&& .MuiOutlinedInput-notchedOutline': {
-              borderWidth: '1px',
+              minHeight: 32,
               borderColor: 'divider',
-              borderRadius: '999px',
+              backgroundColor: 'background.paper',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
             },
-            '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-              {
-                borderWidth: '1px',
-                borderColor: 'primary.main',
+          }}
+        >
+          <STableSearch
+            mb={0}
+            autoFocus={false}
+            boxProps={{ sx: { width: { xs: 200, md: 340 }, flexShrink: 0 } }}
+            inputProps={{ style: { height: '13px', fontSize: '14px' } }}
+            sx={{
+              '&&&& .MuiOutlinedInput-root': {
+                borderRadius: '999px',
+                boxShadow: 'none',
+                backgroundColor: 'background.paper',
               },
-          }}
-          key={searchInputKey}
-          onAddClick={() => onGenerateVersion()}
-          onChange={(e) => handleSearchChange(e.target.value)}
-          identitySquareActions
-          pinToolbarWithFilter
-          onReloadClick={() => {
-            refetch();
-            queryClient.invalidateQueries([QueryEnum.DOCUMENT_VERSION]);
-          }}
-          loadingReload={isLoading || isFetching || isRefetching}
-          toolbarAfterAdd={
-            <FormControl size="small" sx={{ minWidth: 130, ml: 2 }}>
-              <Select
-                value={familyFilter}
-                onChange={onFamilyFilterChange}
-                displayEmpty
-                sx={{
-                  borderRadius: '999px',
-                  backgroundColor: 'background.paper',
-                  '& fieldset': { borderColor: 'divider' },
-                  height: BRAND_IDENTITY_TOOLBAR_ACTION_HEIGHT,
-                  fontSize: 13,
-                  '& .MuiSelect-select': { py: 0.5 },
-                }}
-              >
-                <MenuItem value="all">
-                  Tipo: {FAMILY_FILTER_LABELS.all}
-                </MenuItem>
-                <MenuItem value="test">
-                  Tipo: {FAMILY_FILTER_LABELS.test}
-                </MenuItem>
-                <MenuItem value="official">
-                  Tipo: {FAMILY_FILTER_LABELS.official}
-                </MenuItem>
-              </Select>
-            </FormControl>
-          }
-          toolbarBeforeFilter={
-            <STableColumnsButton<DocTableColumnId>
-              showLabel
-              columns={columnPickerItems}
-              hiddenColumns={hiddenColumns as Record<DocTableColumnId, boolean>}
-              setHiddenColumns={setHiddenColumnsFromPicker}
-              tableButtonProps={tableUtilityPillButtonProps}
-            />
-          }
-          toolbarAfterReload={
-            workspaceId && documentData?.id ? (
+              '&&&& .MuiOutlinedInput-notchedOutline': {
+                borderWidth: '1px',
+                borderColor: 'divider',
+                borderRadius: '999px',
+              },
+              '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+                {
+                  borderWidth: '1px',
+                  borderColor: 'primary.main',
+                },
+            }}
+            key={searchInputKey}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            identitySquareActions
+            pinToolbarWithFilter
+            onReloadClick={() => {
+              refetch();
+              queryClient.invalidateQueries([QueryEnum.DOCUMENT_VERSION]);
+            }}
+            loadingReload={isLoading || isFetching || isRefetching}
+            toolbarAfterAdd={
               <>
-                <STableButton
-                  tooltip="Reiniciar versões de teste"
-                  text="Reset teste"
-                  icon={ReplayOutlined}
-                  onClick={handleResetUnofficialVersions}
-                  loading={resetUnofficialVersions.isLoading}
-                  disabled={unofficialVersions.length === 0}
-                  variant="outlined"
-                  color="transparent"
-                  iconColor="inherit"
-                  sx={pgrResetOperationalSx}
+                <STableColumnsButton<DocTableColumnId>
+                  showLabel
+                  rounded
+                  columns={columnPickerItems}
+                  hiddenColumns={
+                    hiddenColumns as Record<DocTableColumnId, boolean>
+                  }
+                  setHiddenColumns={setHiddenColumnsFromPicker}
+                  tableButtonProps={tableUtilityPillButtonProps}
                 />
-                <STableButton
-                  tooltip={activeOfficialVersions.length === 0 ? 'Não há versões oficiais na série atual. O reset inicia uma nova série e não exclui arquivos de séries anteriores.' : 'Iniciar nova série oficial, preservando os arquivos existentes'}
-                  text="Reset oficial"
-                  icon={ReplayOutlined}
-                  onClick={handleResetOfficialSeries}
-                  loading={resetOfficialSeries.isLoading}
-                  disabled={activeOfficialVersions.length === 0}
-                  variant="outlined"
-                  color="transparent"
-                  iconColor="inherit"
-                  sx={pgrResetOperationalSx}
-                />
+                <FormControl size="small" sx={{ minWidth: 130, ml: 2 }}>
+                  <Select
+                    value={familyFilter}
+                    onChange={onFamilyFilterChange}
+                    displayEmpty
+                    sx={{
+                      borderRadius: '999px',
+                      backgroundColor: 'background.paper',
+                      '& fieldset': { borderColor: 'divider' },
+                      height: BRAND_IDENTITY_TOOLBAR_ACTION_HEIGHT,
+                      fontSize: 13,
+                      '& .MuiSelect-select': { py: 0.5 },
+                    }}
+                  >
+                    <MenuItem value="all">
+                      Tipo: {FAMILY_FILTER_LABELS.all}
+                    </MenuItem>
+                    <MenuItem value="test">
+                      Tipo: {FAMILY_FILTER_LABELS.test}
+                    </MenuItem>
+                    <MenuItem value="official">
+                      Tipo: {FAMILY_FILTER_LABELS.official}
+                    </MenuItem>
+                  </Select>
+                </FormControl>
               </>
-            ) : undefined
-          }
-        />
-      </Box>
-    </RiskEditorSection>
+            }
+            toolbarBeforeFilter={
+              <SActionButton
+                data-doc-add
+                appearance="brand-heavy"
+                size="small"
+                onClick={() => onGenerateVersion()}
+              >
+                + Adicionar
+              </SActionButton>
+            }
+            toolbarAfterReload={
+              workspaceId && documentData?.id ? (
+                <>
+                  <STableButton
+                    tooltip="Reiniciar versões de teste"
+                    text="Reset teste"
+                    icon={ReplayOutlined}
+                    onClick={handleResetUnofficialVersions}
+                    loading={resetUnofficialVersions.isLoading}
+                    disabled={unofficialVersions.length === 0}
+                    variant="outlined"
+                    color="transparent"
+                    iconColor="inherit"
+                    sx={pgrResetOperationalSx}
+                  />
+                  <STableButton
+                    tooltip={
+                      activeOfficialVersions.length === 0
+                        ? 'Não há versões oficiais na série atual. O reset inicia uma nova série e não exclui arquivos de séries anteriores.'
+                        : 'Iniciar nova série oficial, preservando os arquivos existentes'
+                    }
+                    text="Reset oficial"
+                    icon={ReplayOutlined}
+                    onClick={handleResetOfficialSeries}
+                    loading={resetOfficialSeries.isLoading}
+                    disabled={activeOfficialVersions.length === 0}
+                    variant="outlined"
+                    color="transparent"
+                    iconColor="inherit"
+                    sx={pgrResetOperationalSx}
+                  />
+                </>
+              ) : undefined
+            }
+          />
+        </Box>
+      }
+    />
   );
 
   const tableHeader = (
-    <STableHeader sx={{
-      mt: 8, mb: 0, pb: 2,
-      borderBottom: companyFlowSticky ? 0 : '1px solid', borderColor: 'divider',
-      '&& > div, && .MuiTypography-root, && .table-row-text': {
-        color: 'text.primary', fontWeight: 700,
-      },
-    }}>
+    <STableHeader
+      sx={{
+        mt: 8,
+        mb: 0,
+        pb: 2,
+        borderBottom: companyFlowSticky ? 0 : '1px solid',
+        borderColor: 'divider',
+        '&& > div, && .MuiTypography-root, && .table-row-text': {
+          color: 'text.primary',
+          fontWeight: 700,
+        },
+      }}
+    >
       {visibleColumns.map((col) =>
         col.id === 'actions' ? (
           <STableHRow key={col.id} justifyContent={col.justifyContent}>
@@ -1105,7 +1146,6 @@ export const DocTable: FC<
               '&:focus-within': { borderColor: 'primary.border' },
               ...(isOfficialRow && {
                 borderLeft: `3px solid ${alpha(theme.palette.primary.main, 0.35)}`,
-
               }),
             })}
           >
@@ -1117,17 +1157,32 @@ export const DocTable: FC<
   );
 
   const tablePagination = (
-    <STablePagination
-      mt={2}
-      registersPerPage={pageSize}
-      totalCountOfRegisters={isLoading ? undefined : totalCount}
-      currentPage={page}
-      onPageChange={setPage}
-      {...(typeof rowsPerPageProp !== 'number' && {
-        pageSizeOptions: [...DOC_VERSIONS_TABLE_PAGE_SIZES],
-        onRegistersPerPageChange,
-      })}
-    />
+    <Box
+      sx={{
+        '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root': {
+          borderRadius: '50%',
+          width: 32,
+          minWidth: '32px',
+          maxWidth: '32px',
+          height: 32,
+          minHeight: '32px',
+          p: 0,
+        },
+      }}
+    >
+      <STablePagination
+        mt={2}
+        limit={pageSize}
+        total={totalCount}
+        isLoading={isLoading}
+        page={page}
+        setPage={setPage}
+        {...(typeof rowsPerPageProp !== 'number' && {
+          pageSizeOptions: [...DOC_VERSIONS_TABLE_PAGE_SIZES],
+          onPageSizeChange: onRegistersPerPageChange,
+        })}
+      />
+    </Box>
   );
 
   const tableContent = companyFlowSticky ? (

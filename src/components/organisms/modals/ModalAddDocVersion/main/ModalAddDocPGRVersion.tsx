@@ -1,3 +1,4 @@
+import { documentVersionModalSx, documentVersionTagSx } from '../constants/modal-presentation';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
@@ -8,7 +9,10 @@ import WizardTabs from 'components/organisms/main/Wizard/components/WizardTabs/W
 import { documentDataSchema } from 'core/utils/schemas/docuementData.schema';
 import { pgrComplementarySchema } from 'core/utils/schemas/pgrComplementary.schema';
 
-import { documentVersionPaperSx, documentVersionHeaderSx } from '../constants/document-version-presentation';
+import {
+  documentVersionPaperSx,
+  documentVersionHeaderSx,
+} from '../constants/document-version-presentation';
 
 import { documentVersionWizardDefaultValues } from '../constants/wizard-defaults';
 import { initialPgrDocState } from '../hooks/usePGRHandleActions';
@@ -36,9 +40,15 @@ export const ModalAddDocPGRVersion = () => {
       keepMounted={false}
       onClose={props.onCloseUnsaved}
     >
-      <SModalPaper width={['100%', '100%', '100%', 900]} p={8} center sx={documentVersionPaperSx}>
+      <SModalPaper
+        width={['100%', '100%', '100%', 900]}
+        p={8}
+        center
+        sx={{ ...documentVersionPaperSx, ...documentVersionModalSx }}
+      >
         <SModalHeader
           tag={'version'}
+          tagSx={documentVersionTagSx}
           sx={documentVersionHeaderSx}
           onClose={props.onCloseUnsaved}
           title={`Documento PGR - ${props?.data?.workspaceName}${

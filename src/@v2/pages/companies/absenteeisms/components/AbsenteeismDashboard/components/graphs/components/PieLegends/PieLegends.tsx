@@ -1,3 +1,4 @@
+import { useTheme } from '@mui/material/styles';
 export const PieLegends = ({
   data,
 }: {
@@ -6,6 +7,7 @@ export const PieLegends = ({
     color: string;
   }[];
 }) => {
+  const theme = useTheme();
   return (
     <ul
       style={{
@@ -30,11 +32,12 @@ export const PieLegends = ({
               marginBottom: 8, // Increased spacing
               marginRight: 16, // Spacing between items
               fontSize: 12,
-              color: 'rgb(51, 51, 51)',
+              color: theme.palette.text.primary,
             }}
           >
             <span
               style={{
+                flexShrink: 0,
                 width: 12,
                 height: 12,
                 backgroundColor: item.color, // Use the color from dataWithColorsForLegend

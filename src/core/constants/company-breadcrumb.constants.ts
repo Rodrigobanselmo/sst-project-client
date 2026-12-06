@@ -18,7 +18,7 @@ export const isCompaniesListPathname = (pathname: string) =>
 
 /** Home do workspace da empresa — não a listagem global. */
 export function getCompanyWorkspaceHomePath(companyId: string) {
-  return RoutesEnum.COMPANY_EDIT.replace(':companyId', companyId);
+  return RoutesEnum.COMPANY_HOME.replace(':companyId', companyId);
 }
 
 type BreadcrumbSegment = {
@@ -31,7 +31,7 @@ type BreadcrumbSegment = {
 /**
  * Remove "Dashboard" do path.
  * Na listagem, o primeiro item continua Empresas → /dashboard/empresas.
- * Dentro do workspace, o primeiro item vira Home → /novo/empresa.
+ * Dentro do workspace, começa pelo nome da empresa → /novo/inicio.
  */
 export function normalizeCompanyFlowBreadcrumbs(
   segments: BreadcrumbSegment[],
@@ -49,19 +49,25 @@ export function normalizeCompanyFlowBreadcrumbs(
   const useWorkspaceHome =
     !isCompaniesListPathname(pathname) && Boolean(companyId);
 
-  const normalized = withoutDashboard.map((segment) =>
-    segment.value === 'empresas'
-      ? {
+  const normalized = withoutDashboard
+    .filter((segment) => !useWorkspaceHome || segment.value !== 'empresas')
+    .map((segment) => {
+      if (useWorkspaceHome && segment.value === companyId) {
+        return {
           ...segment,
-          name: useWorkspaceHome ? 'Home' : 'Empresas',
           action: () =>
-            (useWorkspaceHome && companyId
-              ? getCompanyWorkspaceHomePath(companyId)
-              : COMPANIES_LIST_PATHNAME
-            ).replace(/^\//, ''),
-        }
-      : segment,
-  );
+            getCompanyWorkspaceHomePath(companyId!).replace(/^\//, ''),
+        };
+      }
+      if (segment.value === 'empresas') {
+        return {
+          ...segment,
+          name: 'Empresas',
+          action: () => COMPANIES_LIST_PATHNAME.replace(/^\//, ''),
+        };
+      }
+      return segment;
+    });
 
   if (isCompaniesListPathname(pathname)) {
     return normalized.filter((segment) => segment.value === 'empresas');
@@ -120,6 +126,10 @@ export const COMPANY_STAGE_BREADCRUMB: Record<
   string,
   { label: string; getPath: (companyId: string) => string }
 > = {
+  [CompanyActionEnum.HOME_PAGE]: {
+    label: 'Início da empresa',
+    getPath: getCompanyWorkspaceHomePath,
+  },
   [CompanyActionEnum.COMPANY_GROUP_PAGE]: {
     label: COMPANY_PRIMARY_STAGE_LABELS[CompanyActionEnum.COMPANY_GROUP_PAGE],
     getPath: (id) =>
@@ -146,6 +156,7 @@ export const FORM_TAB_BREADCRUMB_LABELS: Record<string, string> = {
   [FORM_TAB_ENUM.APPLIED]: 'Formulários Aplicados',
   [FORM_TAB_ENUM.MODEL]: 'Modelos de Formulário',
   [FORM_TAB_ENUM.PRELIMINARY_LIBRARY]: 'Biblioteca de Perguntas Preliminares',
+  [FORM_TAB_ENUM.STRUCTURES]: 'Estruturas de Escalas e Dimensões',
 };
 
 /** Valor estável do segmento "Programas e Laudos" no breadcrumb (`useLocation`). */
@@ -165,8 +176,8 @@ export const DOCUMENT_TYPE_BREADCRUMB_LABELS: Record<number, string> = {
   0: 'PGR',
   1: 'PCMSO',
   2: 'Periculosidade',
-  3: 'LTCAT',
-  4: 'Insalubridade',
+  3: 'Insalubridade',
+  4: 'LTCAT',
   5: 'FRPS',
 };
 
@@ -191,7 +202,10 @@ export function getDocumentsStagePath(
   active = 0,
   tabWorkspaceId?: string,
 ) {
-  const base = companyHomeStagePath(companyId, CompanyActionEnum.DOCUMENTS_GROUP_PAGE);
+  const base = companyHomeStagePath(
+    companyId,
+    CompanyActionEnum.DOCUMENTS_GROUP_PAGE,
+  );
   const params = new URLSearchParams();
   if (active > 0) params.set('active', String(active));
   if (tabWorkspaceId) params.set('tabWorkspaceId', tabWorkspaceId);
@@ -229,11 +243,17 @@ export function getFormsSubareaNavItems(): FormsSubareaNavItem[] {
       label: FORM_TAB_BREADCRUMB_LABELS[FORM_TAB_ENUM.PRELIMINARY_LIBRARY],
       formTab: FORM_TAB_ENUM.PRELIMINARY_LIBRARY,
     },
+    {
+      label: FORM_TAB_BREADCRUMB_LABELS[FORM_TAB_ENUM.STRUCTURES],
+      formTab: FORM_TAB_ENUM.STRUCTURES,
+    },
   ];
 }
 
 /** Menu leve após o nome da empresa no breadcrumb (primeira versão). */
-export function getCompanyAreaNavItems(companyId: string): CompanyAreaNavItem[] {
+export function getCompanyAreaNavItems(
+  companyId: string,
+): CompanyAreaNavItem[] {
   return getCompanyWorkspaceContextualNavItems({ companyId }).map((item) => ({
     label: item.label,
     href: item.href,

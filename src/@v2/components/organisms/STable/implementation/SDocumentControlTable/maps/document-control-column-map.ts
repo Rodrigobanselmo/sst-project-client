@@ -11,7 +11,7 @@ export const DocumentControlColumnMap: Record<
   DocumentControlColumnsEnum,
   DocumentControlTypeMapValue
 > = {
-  [DocumentControlColumnsEnum.NAME]: { label: 'nome', alwaysVisible: true },
+  [DocumentControlColumnsEnum.NAME]: { label: 'Nome', alwaysVisible: true },
   [DocumentControlColumnsEnum.DESCRIPTION]: { label: 'Descrição' },
   [DocumentControlColumnsEnum.END_DATE]: {
     label: 'Vencimento',

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Typography } from '@mui/material';
 
 import SModal, {
   SModalButtons,
@@ -48,6 +49,15 @@ export const ModalAddProfessional = () => {
             boxSizing: 'border-box',
             borderRadius: '24px',
             color: 'text.primary',
+            '& [data-prof-section-title]': {
+              color: (theme) =>
+                theme.palette.mode === 'dark'
+                  ? theme.palette.common.white
+                  : theme.palette.text.primary,
+              fontWeight: 400,
+              fontSize: 16,
+            },
+            '& input::placeholder': { color: 'text.secondary', opacity: 1 },
             '& .MuiFormControlLabel-label': { color: 'text.primary' },
             '& .MuiOutlinedInput-root': { borderRadius: '20px' },
             '& .MuiButton-root': {
@@ -84,6 +94,10 @@ export const ModalAddProfessional = () => {
             title={'Profissional'}
           />
 
+          <Typography color="text.secondary" sx={{ mt: 6, fontSize: 13 }}>
+            * Campo obrigatório. Conselho profissional é obrigatório para Médico
+            e Engenheiro. O e-mail é obrigatório ao enviar convite.
+          </Typography>
           <ModalProfessionalStep {...props} />
 
           <SModalButtons
