@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { alpha } from '@mui/material/styles';
-import { outlinedMaterialTableSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { useRiskTableStickyTop } from '@v2/pages/companies/risks/useRiskTableStickyTop';
 import {
   Alert,
@@ -184,10 +183,7 @@ export function ActionPlanPgrPreview({
         </Alert>
       ) : (
         <>
-          <Box
-            ref={tableRef}
-            sx={{ mt: '24px', minWidth: 0, ...outlinedMaterialTableSx }}
-          >
+          <Box ref={tableRef} sx={{ mt: '24px', minWidth: 0 }}>
             <Box
               sx={{
                 position: 'sticky',
@@ -211,7 +207,8 @@ export function ActionPlanPgrPreview({
                   sx={{
                     tableLayout: 'fixed',
                     minWidth: 1506,
-                    '&&': { borderSpacing: 0 },
+                    '&&': { borderSpacing: 0, bgcolor: 'transparent' },
+                    '& thead, & tr': { bgcolor: 'transparent' },
                   }}
                 >
                   {columnWidths}
@@ -262,14 +259,24 @@ export function ActionPlanPgrPreview({
               }
               tabIndex={0}
               aria-label="Plano de ação PGR: role horizontalmente para ver todas as colunas"
-              sx={{ maxWidth: '100%', pt: '4px' }}
+              sx={{ maxWidth: '100%', pt: '20px' }}
             >
               <Table
                 aria-label="Plano de ação detalhado do PGR"
                 sx={{
                   tableLayout: 'fixed',
                   minWidth: 1506,
+                  borderCollapse: 'separate',
+                  borderSpacing: 0,
+                  bgcolor: 'transparent',
+                  '& tbody, & tbody tr': { bgcolor: 'transparent' },
                   '& td': {
+                    border: 0,
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: 0,
+                    bgcolor: 'transparent',
+                    color: 'text.secondary',
                     px: 5,
                     py: 6,
                     fontSize: 12,
@@ -285,7 +292,6 @@ export function ActionPlanPgrPreview({
                           theme.palette.primary.main,
                           theme.palette.mode === 'dark' ? 0.12 : 0.08,
                         ),
-                      borderColor: 'primary.main',
                     },
                 }}
               >
