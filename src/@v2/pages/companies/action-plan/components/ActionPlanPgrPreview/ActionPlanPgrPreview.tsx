@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { ActionPlanColumnsDialog } from './ActionPlanColumnsDialog';
+import { useRef, useState } from 'react';
 import { alpha } from '@mui/material/styles';
 import { useRiskTableStickyTop } from '@v2/pages/companies/risks/useRiskTableStickyTop';
 import {
@@ -17,12 +18,13 @@ import RefreshOutlined from '@mui/icons-material/RefreshOutlined';
 import { useQuery } from '@tanstack/react-query';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import {
-  ActionPlanPgrRow,
+  ActionPlanColumnKey,
+  ActionPlanColumnSetting,
   readActionPlanPgrPreview,
 } from '@v2/services/security/action-plan/action-plan-preview.service';
 
-const columns: {
-  key: keyof ActionPlanPgrRow;
+const defaultColumns: {
+  key: ActionPlanColumnKey;
   label: string;
   width: number;
   vertical?: boolean;
@@ -99,6 +101,35 @@ export function ActionPlanPgrPreview({
     if (target && target.scrollLeft !== source.scrollLeft)
       target.scrollLeft = source.scrollLeft;
   };
+  const [dialog, setDialog] = useState<'configure' | 'order' | null>(null);
+  const { data, isPending, isError, isFetching, refetch } = useQuery({
+    queryKey: ['action-plan-pgr-preview', companyId, workspaceId],
+    queryFn: ({ signal }) =>
+      readActionPlanPgrPreview(companyId, workspaceId, signal),
+    staleTime: 0,
+  });
+  const columns = (
+    data?.columnPreference?.columns ??
+    defaultColumns.map((c): ActionPlanColumnSetting => ({ key: c.key }))
+  ).map((setting) => ({
+    ...defaultColumns.find((c) => c.key === setting.key)!,
+    ...setting,
+  }));
+  const horizontal = (value?: string) =>
+    value
+      ? (
+          {
+            LEFT: 'left',
+            CENTER: 'center',
+            RIGHT: 'right',
+            JUSTIFY: 'justify',
+          } as const
+        )[value]
+      : undefined;
+  const vertical = (value?: string) =>
+    value
+      ? ({ TOP: 'top', CENTER: 'middle', BOTTOM: 'bottom' } as const)[value]
+      : undefined;
   const columnWidths = (
     <colgroup>
       {columns.map((column) => (
@@ -106,15 +137,19 @@ export function ActionPlanPgrPreview({
       ))}
     </colgroup>
   );
-  const { data, isPending, isError, isFetching, refetch } = useQuery({
-    queryKey: ['action-plan-pgr-preview', companyId, workspaceId],
-    queryFn: ({ signal }) =>
-      readActionPlanPgrPreview(companyId, workspaceId, signal),
-    staleTime: 0,
-  });
 
   return (
     <Box>
+      <ActionPlanColumnsDialog
+        open={dialog !== null}
+        mode={dialog ?? 'configure'}
+        columns={defaultColumns}
+        preference={data?.columnPreference ?? null}
+        companyId={companyId}
+        workspaceId={workspaceId}
+        onClose={() => setDialog(null)}
+        onSaved={refetch}
+      />
       <Box
         sx={{
           display: 'flex',
@@ -139,13 +174,27 @@ export function ActionPlanPgrPreview({
             Documentos já emitidos preservam os dados da sua geração.
           </Typography>
         </Box>
-        <SActionButton
-          startIcon={<RefreshOutlined />}
-          loading={isFetching}
-          onClick={() => void refetch()}
-        >
-          Atualizar
-        </SActionButton>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+          <SActionButton
+            disabled={!data || isFetching}
+            onClick={() => setDialog('configure')}
+          >
+            Configurar colunas
+          </SActionButton>
+          <SActionButton
+            disabled={!data || isFetching}
+            onClick={() => setDialog('order')}
+          >
+            Organizar colunas
+          </SActionButton>
+          <SActionButton
+            startIcon={<RefreshOutlined />}
+            loading={isFetching}
+            onClick={() => void refetch()}
+          >
+            Atualizar
+          </SActionButton>
+        </Box>
       </Box>
       {isPending ? (
         <Box
@@ -219,8 +268,11 @@ export function ActionPlanPgrPreview({
                           scope="col"
                           id={`pgr-visual-column-${column.key}`}
                           key={column.key}
-                          align="center"
+                          align={horizontal(column.headerAlignment) ?? 'center'}
                           sx={{
+                            verticalAlign:
+                              vertical(column.headerVerticalAlignment) ??
+                              'middle',
                             fontWeight: 700,
                             height: 140,
                             color: 'text.primary',
@@ -280,7 +332,6 @@ export function ActionPlanPgrPreview({
                     px: 5,
                     py: 6,
                     fontSize: 12,
-                    verticalAlign: 'top',
                     overflowWrap: 'anywhere',
                     whiteSpace: 'pre-line',
                   },
@@ -329,8 +380,13 @@ export function ActionPlanPgrPreview({
                         <TableCell
                           key={column.key}
                           headers={`pgr-column-${column.key}`}
+                          sx={{
+                            verticalAlign:
+                              vertical(column.verticalAlignment) ?? 'top',
+                          }}
                           align={
-                            [
+                            horizontal(column.alignment) ??
+                            ([
                               'item',
                               'severity',
                               'probability',
@@ -340,7 +396,7 @@ export function ActionPlanPgrPreview({
                               'status',
                             ].includes(column.key)
                               ? 'center'
-                              : 'left'
+                              : 'left')
                           }
                         >
                           {column.key === 'status' ? (

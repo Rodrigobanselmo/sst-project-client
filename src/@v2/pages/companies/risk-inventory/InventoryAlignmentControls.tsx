@@ -40,16 +40,33 @@ export function InventoryAlignmentControls({
   label,
   value,
   onChange,
+  stackOnMobile = false,
 }: {
+  stackOnMobile?: boolean;
   label: string;
   value: InventoryAlignment;
   onChange: (value: InventoryAlignment) => void;
 }) {
   return (
     <Stack
-      direction="row"
-      divider={<Divider orientation="vertical" flexItem />}
-      sx={{ gap: 6, alignItems: 'center', overflowX: 'auto', py: 1 }}
+      direction={stackOnMobile ? { xs: 'column', sm: 'row' } : 'row'}
+      divider={
+        <Divider
+          orientation="vertical"
+          flexItem
+          sx={
+            stackOnMobile ? { display: { xs: 'none', sm: 'block' } } : undefined
+          }
+        />
+      }
+      sx={{
+        gap: 6,
+        alignItems: stackOnMobile
+          ? { xs: 'flex-start', sm: 'center' }
+          : 'center',
+        overflowX: 'auto',
+        py: 1,
+      }}
     >
       {(['header', 'content'] as const).map((part) => {
         const horizontal = part === 'header' ? 'headerAlignment' : 'alignment';
