@@ -14,6 +14,7 @@ for (const mode of ['light', 'dark'] as const) {
     const glass = actionButtonSx(theme, 'glass');
     const light = actionButtonSx(theme, 'brand-light');
     const heavy = actionButtonSx(theme, 'brand-heavy');
+    assert.equal(heavy['&&'].fontWeight, 700);
     heavyFills.add(heavy['&&'].backgroundColor);
     lightBorders.add(light['&&'].borderColor);
     assert.notEqual(light['&&'].color, light['&&'].backgroundColor);

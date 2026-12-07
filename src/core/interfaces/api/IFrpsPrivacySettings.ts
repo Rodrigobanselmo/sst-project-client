@@ -21,6 +21,8 @@ export type IFrpsPrivacySettings = {
   riskAnalysisAiMinParticipantsIsDefault: boolean;
   allowPartialResults: boolean;
   aiGenerationAdditionalLevels?: number[];
+  aiGenerationEffectiveAdditionalLevels?: number[];
+  aiGenerationInheritedSources?: {companyId: string; name: string; levels: number[]}[];
   canEdit: boolean;
   restrictParticipantIdentity?: boolean;
   participantGrants?: FrpsParticipantGrant[];

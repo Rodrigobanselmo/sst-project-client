@@ -2312,7 +2312,7 @@ export const FormRisksAnalysis = ({
         level,
         allowed: !!level && (level >= 4 || isMaster ||
           (!loadingGenerationSettings && !generationSettingsError &&
-            !!generationSettings.aiGenerationAdditionalLevels?.includes(level))),
+            !!(generationSettings.aiGenerationEffectiveAdditionalLevels ?? generationSettings.aiGenerationAdditionalLevels)?.includes(level))),
         eligible: formQuestionsAnswersRisks.aiEligibilityByEntity?.[hierarchyId]?.[riskId]?.eligible !== false,
         processing: isTargetAnalysisProcessing(riskId, hierarchyId),
         groupId: hierarchyGroups.find((group) => group.hierarchyIds.includes(hierarchyId))?.id,
@@ -3302,7 +3302,7 @@ export const FormRisksAnalysis = ({
                 { band: 'LOW', level: 2, label: 'Baixo' },
                 { band: 'VERY_LOW', level: 1, label: 'Muito baixo' },
               ] as const).map(({band, level, label}, index) => {
-                const allowed = level >= 4 || isMaster || (!loadingGenerationSettings && !generationSettingsError && generationSettings.aiGenerationAdditionalLevels?.includes(level));
+                const allowed = level >= 4 || isMaster || (!loadingGenerationSettings && !generationSettingsError && (generationSettings.aiGenerationEffectiveAdditionalLevels ?? generationSettings.aiGenerationAdditionalLevels)?.includes(level));
                 return <Box className="ai-generation-control" key={band} sx={{ minWidth: 0, gridColumn: { lg: index + (isMaster ? 2 : 1) }, gridRow: { lg: 1 } }}><SButton variant="outlined" text={label}
                   icon={<AutoAwesomeOutlinedIcon aria-hidden="true" sx={{ fontSize: 20, color: resolveSystemOccupationalChipColors(level, generationMatrixPresentation).bgcolor }} />} textProps={{ color: 'inherit', fontSize: 14 }}
                   disabled={!allowed || isAnalyzing || hasProcessingAnalyses}

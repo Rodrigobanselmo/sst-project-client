@@ -31,11 +31,11 @@ export function useQueryFrpsPrivacySettings(
   getCompanyId?: string | null,
   enabled = true,
 ) {
-  const { companyId } = useGetCompanyId();
+  const { companyId, userCompanyId, user } = useGetCompanyId();
   const companyID = getCompanyId || companyId;
 
   const { data, ...query } = useQuery(
-    [QueryEnum.FRPS_PRIVACY, companyID],
+    [QueryEnum.FRPS_PRIVACY, companyID, userCompanyId, user?.id],
     () =>
       companyID
         ? queryFrpsPrivacySettings(companyID)

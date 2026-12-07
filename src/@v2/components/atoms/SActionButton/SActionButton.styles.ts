@@ -32,6 +32,7 @@ export const actionButtonSx = (theme: Theme, appearance: ActionButtonAppearance)
     WebkitBackdropFilter: glass ? 'blur(10px)' : 'none',
     '&&': {
       color, backgroundColor: background, borderColor,
+      ...(heavy ? { fontWeight: 700 } : {}),
       backgroundImage: glass
         ? 'linear-gradient(135deg, rgba(255,255,255,0.06), rgba(128,128,128,0.03))'
         : 'none',
