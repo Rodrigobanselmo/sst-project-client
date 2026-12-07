@@ -28,7 +28,6 @@ import {
 
 import {
   formatInventoryEpis,
-  formatInventoryLines,
   inventoryDefaultColumnLabel,
   inventoryExposedEmployeeText,
   inventoryExtraColumnHeaderOrientation,
@@ -362,15 +361,36 @@ function InventoryRow({
       />
     );
   };
+  const renderItems = (columnId: InventoryColumnId, values: string[], emptyText = INVENTORY_EMPTY) => {
+    const items = values.map((value) => value.trim()).filter(Boolean);
+    if (!items.length) return renderText(columnId, emptyText);
+    return (
+      <Box>
+        {items.map((item, index) => (
+          <Box
+            key={`${index}-${item}`}
+            sx={index > 0 ? {
+              borderTop: '1px solid',
+              borderColor: 'divider',
+              mt: '6px',
+              pt: '6px',
+            } : undefined}
+          >
+            {renderText(columnId, item)}
+          </Box>
+        ))}
+      </Box>
+    );
+  };
   const content = (columnId: InventoryColumnId) => {
     if (columnId === 'type') return renderText('type', textOrEmpty(row.riskTypeLabel || row.riskType));
     if (columnId === 'origin') return renderText('origin', textOrEmpty(row.originText));
     if (columnId === 'hazard') return renderText('hazard', textOrEmpty(row.hazardName));
     if (columnId === 'damage') return renderText('damage', textOrEmpty(row.damage));
-    if (columnId === 'source') return renderText('source', formatInventoryLines(row.generatingSources));
-    if (columnId === 'epi') return renderText('epi', formatInventoryEpis(row.epis));
-    if (columnId === 'epc') return renderText('epc', formatInventoryLines(row.engineeringMeasures));
-    if (columnId === 'adm') return renderText('adm', formatInventoryLines(row.administrativeMeasures));
+    if (columnId === 'source') return renderItems('source', row.generatingSources);
+    if (columnId === 'epi') return renderItems('epi', row.epis.map((epi) => formatInventoryEpis([epi])));
+    if (columnId === 'epc') return renderItems('epc', row.engineeringMeasures);
+    if (columnId === 'adm') return renderItems('adm', row.administrativeMeasures);
     if (columnId === 'severity') return renderText('severity', textOrEmpty(row.severity));
     if (columnId === 'probability') return renderText('probability', inventoryProbabilityText(row), probabilityHint);
     if (columnId === 'real') {
@@ -385,7 +405,7 @@ function InventoryRow({
         />
       );
     }
-    if (columnId === 'recs') return renderText('recs', inventoryRecommendationsText(row));
+    if (columnId === 'recs') return renderItems('recs', row.recommendations, inventoryRecommendationsText(row));
     if (columnId === 'pAfter') return renderText('pAfter', inventoryResidualProbabilityText(row));
     return (
       <RiskPill

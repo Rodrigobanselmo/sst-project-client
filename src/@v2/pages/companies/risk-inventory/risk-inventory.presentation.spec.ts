@@ -131,7 +131,7 @@ const tableSource = readFileSync(
 assert.equal(tableSource.includes('EPIs do grupo'), false);
 assert.equal(tableSource.includes('expostos`'), false);
 assert.equal(tableSource.includes("inventoryDefaultColumnLabel('EPI')"), true);
-assert.equal(tableSource.includes('formatInventoryEpis(row.epis)'), true);
+assert.equal(tableSource.includes('row.epis.map((epi) => formatInventoryEpis([epi]))'), true);
 assert.equal(tableSource.includes('row.realRisk'), true);
 assert.equal(tableSource.includes('row.residual.presentation'), true);
 assert.equal(tableSource.includes('inventoryPresentationText(presentation)'), true);
