@@ -349,7 +349,6 @@ export const RiskSubTypeCurationPage: FC = () => {
   return (
     <Box display="flex" flexDirection="column" gap={3}>
         <Box>
-          <Typography variant="h5">Curadoria de subtipos de risco</Typography>
           <Typography variant="body2" color="text.secondary">
             Gerencie subtipos do catálogo global e aplique vínculos em massa aos
             fatores de risco. Esta ação altera o catálogo global; não altera

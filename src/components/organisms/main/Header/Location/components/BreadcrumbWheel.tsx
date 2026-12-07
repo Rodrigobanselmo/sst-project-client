@@ -1,3 +1,4 @@
+import { GroupedBreadcrumbArea } from './GroupedBreadcrumbArea';
 import { PermissionEnum } from 'project/enum/permission.enum';
 import { getCompanySettingsNavItems } from 'core/constants/company-primary-navigation.constants';
 import {
@@ -11,7 +12,6 @@ import { useRouter } from 'next/router';
 import { useAccess } from 'core/hooks/useAccess';
 import { WheelNavigationSelector } from 'components/organisms/main/CompanyFlow/WheelNavigationSelector';
 import {
-  getCompanyAreaNavItems,
   getDocumentsSubareaNavItems,
   getFormsSubareaNavItems,
   getAbsenteeismListPath,
@@ -70,6 +70,14 @@ export function BreadcrumbWheel({
   };
   const sst = (active: number) =>
     withWorkspace(`${getCharacterizationSstPath(companyId)}?active=${active}`);
+  if (group === 'area')
+    return (
+      <GroupedBreadcrumbArea
+        companyId={companyId}
+        label={label}
+        presentation={presentation}
+      />
+    );
   const options =
     group === 'company-settings'
       ? getCompanySettingsNavItems(companyId).filter(
@@ -111,60 +119,55 @@ export function BreadcrumbWheel({
                       label: family.label,
                       href: `${sst(0)}&riskView=technical&riskFamily=${family.id}`,
                     }))
-                  : group === 'area'
-                    ? getCompanyAreaNavItems(companyId).map((item) => ({
+                  : group === 'section'
+                    ? getCharacterizationSubareaNavItems({
+                        showAiProfiles: isMaster,
+                      }).map((item) => ({
                         label: item.label,
-                        href: withWorkspace(item.href),
+                        href:
+                          item.kind === 'tab'
+                            ? sst(item.tab)
+                            : item.id === 'chemical-products'
+                              ? getChemicalProductsHref(params)
+                              : item.id === 'assistente-gse'
+                                ? getAssistenteGseHref(params)
+                                : getCharacterizationAiProfilesHref(params),
                       }))
-                    : group === 'section'
-                      ? getCharacterizationSubareaNavItems({
-                          showAiProfiles: isMaster,
-                        }).map((item) => ({
+                    : group === 'risk'
+                      ? RISK_AREA_NAV_ITEMS.map((item) => ({
                           label: item.label,
-                          href:
-                            item.kind === 'tab'
-                              ? sst(item.tab)
-                              : item.id === 'chemical-products'
-                                ? getChemicalProductsHref(params)
-                                : item.id === 'assistente-gse'
-                                  ? getAssistenteGseHref(params)
-                                  : getCharacterizationAiProfilesHref(params),
+                          href: sst(item.value),
                         }))
-                      : group === 'risk'
-                        ? RISK_AREA_NAV_ITEMS.map((item) => ({
-                            label: item.label,
-                            href: sst(item.value),
-                          }))
-                        : group === 'gse'
-                          ? getGseAreaNavItems(params)
-                          : group === 'documents'
-                            ? getDocumentsSubareaNavItems().map((item) => ({
+                      : group === 'gse'
+                        ? getGseAreaNavItems(params)
+                        : group === 'documents'
+                          ? getDocumentsSubareaNavItems().map((item) => ({
+                              label: item.label,
+                              href: withWorkspace(
+                                `/dashboard/empresas/${companyId}/novo/documentos?active=${item.active}`,
+                              ),
+                            }))
+                          : group === 'absenteeism'
+                            ? [
+                                {
+                                  label: 'Lista',
+                                  href: withWorkspace(
+                                    getAbsenteeismListPath(companyId),
+                                  ),
+                                },
+                                {
+                                  label: 'Métricas',
+                                  href: withWorkspace(
+                                    getAbsenteeismMetricsPath(companyId),
+                                  ),
+                                },
+                              ]
+                            : getFormsSubareaNavItems().map((item) => ({
                                 label: item.label,
                                 href: withWorkspace(
-                                  `/dashboard/empresas/${companyId}/novo/documentos?active=${item.active}`,
+                                  `/dashboard/empresas/${companyId}/formularios/${item.formTab}`,
                                 ),
-                              }))
-                            : group === 'absenteeism'
-                              ? [
-                                  {
-                                    label: 'Lista',
-                                    href: withWorkspace(
-                                      getAbsenteeismListPath(companyId),
-                                    ),
-                                  },
-                                  {
-                                    label: 'Métricas',
-                                    href: withWorkspace(
-                                      getAbsenteeismMetricsPath(companyId),
-                                    ),
-                                  },
-                                ]
-                              : getFormsSubareaNavItems().map((item) => ({
-                                  label: item.label,
-                                  href: withWorkspace(
-                                    `/dashboard/empresas/${companyId}/formularios/${item.formTab}`,
-                                  ),
-                                }));
+                              }));
   const items = options.map((item) => ({
     ...item,
     id: item.label,

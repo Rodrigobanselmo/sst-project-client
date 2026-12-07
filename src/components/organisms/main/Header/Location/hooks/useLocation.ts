@@ -864,12 +864,23 @@ export const useLocation = () => {
       ]);
     }
 
+    const technicalLabels: Record<string, string> = {
+      'fatores-riscos': 'Fatores de Risco',
+      'metodos-ho': 'Métodos de HO',
+      'epis-e-ca': 'EPI e CA',
+      exames: 'Exames',
+      profissionais: 'Profissionais',
+      todos: 'Todos',
+      edit: 'Editar',
+    };
     return routesPath.map((route) =>
-      route.value === 'monitoramento-ho'
-        ? { ...route, name: 'Monitoramento de HO' }
-        : route.value === 'canais'
-          ? { ...route, name: 'Canais de comunicação' }
-          : route,
+      technicalLabels[route.value]
+        ? { ...route, name: technicalLabels[route.value] }
+        : route.value === 'monitoramento-ho'
+          ? { ...route, name: 'Monitoramento de HO' }
+          : route.value === 'canais'
+            ? { ...route, name: 'Canais de comunicação' }
+            : route,
     );
   }, [
     companyId,

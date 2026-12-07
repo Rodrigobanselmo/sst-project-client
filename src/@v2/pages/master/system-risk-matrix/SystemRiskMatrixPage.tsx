@@ -181,9 +181,6 @@ export const SystemRiskMatrixPage: FC = () => {
           mb="16px"
         >
           <Box>
-            <Typography variant="h5" gutterBottom>
-              Matriz Padrão SimpleSST
-            </Typography>
             <Typography variant="body2" color="text.secondary">
               Textos de orientação e cores são globais; salvar não recalcula
               avaliações nem altera exposições já registradas. O cálculo 5×5

@@ -46,7 +46,7 @@ export enum DrawerItemsEnum {
   /** Órfão — substituído por companyManagementCompanyData. */
   companiesData = 'companiesData',
   /**
-   * Home agrupador da Gestão da Empresa (pai-link das cinco áreas).
+   * Home independente entre os módulos da empresa.
    */
   companyHome = 'companyHome',
   /** Órfão — tela legada. */
@@ -55,6 +55,7 @@ export enum DrawerItemsEnum {
   companyManagementCompanyData = 'companyManagementCompanyData',
   companyManagementCharacterization = 'companyManagementCharacterization',
   companyManagementDocuments = 'companyManagementDocuments',
+  hoMonitoring = 'hoMonitoring',
   actionPlan = 'actionPlan',
   professionals = 'professionals',
   exams = 'exams',

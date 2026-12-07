@@ -27,10 +27,11 @@ import { useQueryAccessGroups } from 'core/services/hooks/queries/useQueryAccess
 
 export const AccessGroupsTable: FC<
   { children?: any } & BoxProps & {
+      hideTitle?: boolean;
       rowsPerPage?: number;
       onSelectData?: (group: IAccessGroup) => void;
     }
-> = ({ rowsPerPage = 8, onSelectData }) => {
+> = ({ rowsPerPage = 8, onSelectData, hideTitle = false }) => {
   const { handleSearchChange, search, page, setPage } = useTableSearchAsync();
 
   const {
@@ -66,7 +67,7 @@ export const AccessGroupsTable: FC<
 
   return (
     <>
-      {!isSelect && (
+      {!isSelect && !hideTitle && (
         <STableTitle icon={BadgeIcon}>Grupo de Permissões</STableTitle>
       )}
       <STableSearch

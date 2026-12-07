@@ -159,9 +159,6 @@ export function EsocialPortfolio() {
       sx={{ ...esocialContentSx, p: { xs: '16px', md: '24px' }, minWidth: 0 }}
     >
       <Stack spacing={12} useFlexGap>
-        <Typography color="text.primary" variant="h5">
-          eSocial · Empresas atendidas
-        </Typography>
         <Typography color="text.primary">
           Consulte sua empresa e as empresas com contrato direto ativo.
           Acompanhe os resultados e abra o envio de todos os empregados da

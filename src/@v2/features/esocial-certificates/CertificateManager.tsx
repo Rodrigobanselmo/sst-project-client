@@ -222,11 +222,6 @@ export function CertificateManager({
         alignItems={{ sm: 'center' }}
       >
         <Box>
-          <Typography variant="h5">
-            {isPlatform
-              ? 'Certificado de transmissão SimpleSST'
-              : 'Certificados do eSocial'}
-          </Typography>
           <Typography color="text.secondary">
             {isPlatform
               ? 'Administração interna do certificado utilizado na conexão com o eSocial.'

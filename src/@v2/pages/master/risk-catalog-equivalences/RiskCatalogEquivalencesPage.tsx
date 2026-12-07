@@ -691,9 +691,6 @@ export const RiskCatalogEquivalencesPage: FC = () => {
     <SAuthShow roles={[RoleEnum.MASTER]}>
       <Box display="flex" flexDirection="column" gap={3}>
         <Box>
-          <Typography variant="h5" gutterBottom>
-            Equivalências de Catálogo
-          </Typography>
           <Typography variant="body2" color="text.secondary">
             Consolidação de itens duplicados ou semanticamente equivalentes no
             catálogo de fontes geradoras e recomendações.

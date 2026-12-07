@@ -213,9 +213,6 @@ export const AcgihRiskCorrelationPage: FC = () => {
           flexWrap="wrap"
         >
           <Box>
-            <Typography variant="h5">
-              ACGIH/BEI — Correlação com Fatores de Risco
-            </Typography>
             <Typography variant="body2" color="text.secondary">
               Central de consolidação ACGIH/BEI: promoção, vínculo com Fatores
               de Risco e vínculo com exames do sistema. Combina match automático

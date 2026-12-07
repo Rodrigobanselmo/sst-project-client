@@ -1,4 +1,8 @@
 import {
+  companyModuleIcons,
+  companyModuleImages,
+} from 'components/organisms/main/CompanyFlow/company-module-icons';
+import {
   getEsocialPortfolioPath,
   ESOCIAL_LABEL,
   ESOCIAL_COMPANY_PAGE_LABEL,
@@ -14,9 +18,7 @@ import { PermissionEnum } from 'project/enum/permission.enum';
 import { RoleEnum } from 'project/enum/roles.enums';
 import { useRouter } from 'next/router';
 
-import { SAbsenteeismIcon } from 'assets/icons/SAbsenteeismIcon';
 import SAccessGroupIcon from 'assets/icons/SAccessGroupIcon';
-import { SActionPlanIcon } from 'assets/icons/SActionPlanIcon';
 import { SCalendarIcon } from 'assets/icons/SCalendarIcon';
 import SClinicIcon from 'assets/icons/SClinicIcon';
 import SCompanyGroupIcon from 'assets/icons/SCompanyGroupIcon';
@@ -40,7 +42,6 @@ import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { useModal } from 'core/hooks/useModal';
 import { useQueryCompany } from 'core/services/hooks/queries/useQueryCompany';
 import { COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL } from 'core/constants/company-primary-navigation.constants';
-import { SCharacterizationIcon } from 'assets/icons/SCharacterizationIcon';
 
 import { DrawerItemsEnum } from './drawer.enum';
 import { PermissionCompanyEnum } from 'project/enum/permissionsCompany';
@@ -48,7 +49,6 @@ import SDocumentIcon from 'assets/icons/SDocumentIcon';
 import { SIconForm } from '@v2/assets/icons/modules/SIconForm/SIconForm';
 import { usePermissionsAccess } from '@v2/hooks/usePermissionsAccess';
 import { FORM_TAB_ENUM, PageRoutes } from '@v2/constants/pages/routes';
-import ListAltIcon from 'assets/icons/SProtocolIcon';
 import type { SidebarSectionId } from 'core/hooks/useSidebarSectionExpansion.util';
 import { usePlatformCertificateAccess } from '@v2/features/esocial-certificates/usePlatformCertificateAccess';
 
@@ -161,7 +161,7 @@ export const useDrawerItems = () => {
     },
     [DrawerItemsEnum.documents]: {
       text: 'Acervo Técnico',
-      Icon: SDocumentIcon,
+      Icon: companyModuleIcons['document-archive'],
       description:
         'Documentos arquivados, versionados e controle de vencimento',
       href: RoutesEnum.DOCUMENTS,
@@ -384,23 +384,17 @@ export const useDrawerItems = () => {
       },
     },
     [DrawerItemsEnum.companyHome]: {
-      /**
-       * Pai-link da Gestão da Empresa. Navega para `/novo/inicio`.
-       * O ativo do grupo é calculado pelos matchers específicos dos filhos
-       * (sem prefixo largo `/novo`). Sempre visível na sidebar expandida.
-       */
       text: 'Início da empresa',
       description: 'Visão geral e atalhos da empresa',
-      Icon: MdDashboard,
+      Icon: companyModuleIcons['company-home'],
       href: RoutesEnum.COMPANY_HOME,
       roles: [],
       shouldMatchExactHref: false,
-      alwaysShowSubItems: true,
     },
     [DrawerItemsEnum.companyManagementCompanyData]: {
       text: 'Cadastro e configurações da empresa',
       description: 'Cadastro, estabelecimentos, permissões e configurações',
-      Icon: SCompanyIcon,
+      Icon: companyModuleIcons['company-data'],
       href: RoutesEnum.COMPANY_EDIT,
       activePrefix: RoutesEnum.COMPANY_EDIT,
       items: [
@@ -418,7 +412,7 @@ export const useDrawerItems = () => {
     [DrawerItemsEnum.companyManagementEmployees]: {
       text: 'Funcionários',
       description: 'Gestão de funcionários da empresa',
-      Icon: SEmployeeIcon,
+      Icon: companyModuleIcons['employees'],
       href: RoutesEnum.COMPANY_EMPLOYEE,
       activePrefix: RoutesEnum.COMPANY_EMPLOYEE,
       roles: [],
@@ -430,7 +424,7 @@ export const useDrawerItems = () => {
         'gse gho grupos similares exposicao homogeneos exames protocolos riscos ambientes elementos vinculo',
       description:
         'Riscos, elementos caracterizados, exames, protocolos e vínculos',
-      Icon: SCharacterizationIcon,
+      Icon: companyModuleIcons['characterization'],
       href: RoutesEnum.COMPANY_SST,
       activePrefix: RoutesEnum.COMPANY_SST,
       roles: [],
@@ -441,7 +435,7 @@ export const useDrawerItems = () => {
       search:
         'pgr pcmso periculosidade insalubridade ltcat frps laudos programas',
       description: 'PGR, PCMSO, Periculosidade, Insalubridade, LTCAT e FRPS',
-      Icon: SDocumentIcon,
+      Icon: companyModuleIcons['programs'],
       href: RoutesEnum.COMPANY_DOCUMENTS,
       activePrefix: RoutesEnum.COMPANY_DOCUMENTS,
       roles: [RoleEnum.DOCUMENTS],
@@ -450,10 +444,18 @@ export const useDrawerItems = () => {
         isDocuments: true,
       },
     },
+    [DrawerItemsEnum.hoMonitoring]: {
+      text: 'Monitoramento de HO',
+      description: 'Campanhas de monitoramento de Higiene Ocupacional',
+      Icon: companyModuleIcons['ho-monitoring'],
+      href: RoutesEnum.HO_MONITORING,
+      roles: [],
+      shouldMatchExactHref: false,
+    },
     [DrawerItemsEnum.actionPlan]: {
       text: 'Plano de Ação',
       description: 'Gerenciamento do Plano de Ação (PGR)',
-      Icon: SActionPlanIcon,
+      Icon: companyModuleIcons['action-plan'],
       href: RoutesEnum.ACTION_PLAN,
       permissions: [PermissionEnum.ACTION_PLAN],
       shouldMatchExactHref: false,
@@ -532,7 +534,7 @@ export const useDrawerItems = () => {
     },
     [DrawerItemsEnum.esocialPortfolio]: {
       text: ESOCIAL_PORTFOLIO_PAGE_LABEL,
-      image: '/images/esocial-full-logo.png',
+      image: companyModuleImages.esocial,
       imageType: 'esocial',
       description:
         'Pendências e resultados das empresas com contrato direto ativo',
@@ -544,7 +546,7 @@ export const useDrawerItems = () => {
     },
     [DrawerItemsEnum.esocial]: {
       text: ESOCIAL_COMPANY_PAGE_LABEL,
-      image: '/images/esocial-full-logo.png',
+      image: companyModuleImages.esocial,
       imageType: 'esocial',
       description: 'Revisar condições, vigências e composição local do S-2240',
       href: RoutesEnum.ESOCIAL,
@@ -552,12 +554,12 @@ export const useDrawerItems = () => {
       shouldMatchExactHref: false,
 
       // text: '',
-      // image: '/images/esocial-full-logo.png',
+      // image: companyModuleImages.esocial,
     },
     [DrawerItemsEnum.absenteeism]: {
       text: 'Absenteísmo',
       description: 'Gerenciamento de faltas e afastamentos temporarios',
-      Icon: SAbsenteeismIcon,
+      Icon: companyModuleIcons['absenteeism'],
       href: RoutesEnum.ABSENTEEISM,
       roles: [RoleEnum.ABSENTEEISM],
       shouldMatchExactHref: false,
@@ -568,7 +570,7 @@ export const useDrawerItems = () => {
     [DrawerItemsEnum.cat]: {
       text: 'CAT',
       imageType: 'cat',
-      image: '/images/cat-colored.png',
+      image: companyModuleImages.cat,
       description: 'Emissão CAT',
       href: RoutesEnum.CAT,
       roles: [RoleEnum.CAT],
@@ -636,7 +638,7 @@ export const useDrawerItems = () => {
     [DrawerItemsEnum.communicationChannels]: {
       text: 'Canais de comunicação',
       description: 'Receber e tratar comunicações dos trabalhadores',
-      Icon: ListAltIcon,
+      Icon: companyModuleIcons['communication-channels'],
       href: '/dashboard/empresas/:companyId/canais',
       permissions: [PermissionEnum.FORM],
       shouldMatchExactHref: false,
@@ -644,7 +646,7 @@ export const useDrawerItems = () => {
     [DrawerItemsEnum.forms]: {
       text: 'Formulários',
       description: 'Gerenciamento de formulários e questionários',
-      Icon: ListAltIcon,
+      Icon: companyModuleIcons['forms'],
       href: PageRoutes.FORMS.FORMS_APPLICATION.LIST.replace(
         '[companyId]',
         ':companyId',
@@ -779,7 +781,7 @@ export const useDrawerItems = () => {
     data: {
       id: 'companyManagement',
       search:
-        'Gestão da Empresa dados funcionários caracterização programas acervo',
+        'Módulos da empresa início dados funcionários caracterização monitoramento programas acervo operações',
       text: COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL,
       roles: [],
       showIf: {
@@ -792,16 +794,13 @@ export const useDrawerItems = () => {
       (isMasterAdmin || company.isConsulting) && !hasActiveCompanyInRoute
         ? []
         : [
-            {
-              ...items[DrawerItemsEnum.companyHome],
-              items: [
-                items[DrawerItemsEnum.companyManagementCompanyData],
-                items[DrawerItemsEnum.companyManagementEmployees],
-                items[DrawerItemsEnum.companyManagementCharacterization],
-                items[DrawerItemsEnum.companyManagementDocuments],
-                items[DrawerItemsEnum.documents],
-              ],
-            },
+            items[DrawerItemsEnum.companyHome],
+            items[DrawerItemsEnum.companyManagementCompanyData],
+            items[DrawerItemsEnum.companyManagementEmployees],
+            items[DrawerItemsEnum.companyManagementCharacterization],
+            items[DrawerItemsEnum.companyManagementDocuments],
+            items[DrawerItemsEnum.hoMonitoring],
+            items[DrawerItemsEnum.documents],
           ],
   };
 
@@ -817,10 +816,10 @@ export const useDrawerItems = () => {
       },
     },
     items: [
-      items[DrawerItemsEnum.forms],
-      items[DrawerItemsEnum.communicationChannels],
       items[DrawerItemsEnum.actionPlan],
       items[DrawerItemsEnum.absenteeism],
+      items[DrawerItemsEnum.forms],
+      items[DrawerItemsEnum.communicationChannels],
       items[DrawerItemsEnum.cat],
       {
         text: ESOCIAL_LABEL,
@@ -903,8 +902,10 @@ export const useDrawerItems = () => {
   return {
     sections: onFilterSections([
       general,
-      companyManagement,
-      operations,
+      {
+        ...companyManagement,
+        items: [...companyManagement.items, ...operations.items],
+      },
       technicalRegisters,
       librariesAndCuration,
       administration,

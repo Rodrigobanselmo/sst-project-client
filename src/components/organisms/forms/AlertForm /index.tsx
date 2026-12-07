@@ -9,7 +9,6 @@ import SIconButton from 'components/atoms/SIconButton';
 import SSelect from 'components/atoms/SSelect';
 import { FilterFieldEnum } from 'components/atoms/STable/components/STableFilter/constants/filter.map';
 import { FilterTag } from 'components/atoms/STable/components/STableFilter/FilterTag/FilterTag';
-import STableTitle from 'components/atoms/STable/components/STableTitle';
 import SText from 'components/atoms/SText';
 import { UnmountBox } from 'components/molecules/form/unmount-box';
 import { SPageMenu } from 'components/molecules/SPageMenu';
@@ -49,11 +48,6 @@ export const AlertForm = (props: BoxProps) => {
 
   return (
     <STBox {...props}>
-      <SFlex mb={15} align={'center'}>
-        <STableTitle mb={0} mr={5}>
-          Gerenciar Alertas
-        </STableTitle>
-      </SFlex>
       {!company.isClinic && (
         <SPageMenu
           sx={{ '& > *': { borderRadius: '999px' }, flexWrap: 'wrap' }}

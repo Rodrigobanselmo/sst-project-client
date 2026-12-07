@@ -100,9 +100,6 @@ export const EsocialProcedureListPage: FC = () => {
           flexWrap="wrap"
         >
           <Box>
-            <Typography variant="h5">
-              Tabela 27/eSocial — Procedimentos curados
-            </Typography>
             <Typography variant="body2" color="text.secondary">
               Curadoria da Tabela 27 do eSocial para identificar procedimentos
               ocupacionais relevantes e sua classificação técnica. Esta base não

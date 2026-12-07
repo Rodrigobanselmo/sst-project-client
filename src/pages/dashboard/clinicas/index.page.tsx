@@ -11,7 +11,7 @@ const ClinicsPage: NextPage = () => {
     <>
       <SHeaderTag title={'Clínicas'} />
       <SContainer>
-        <ClinicsTable />
+        <ClinicsTable hideTitle />
         <ModalEditClinic />
       </SContainer>
     </>

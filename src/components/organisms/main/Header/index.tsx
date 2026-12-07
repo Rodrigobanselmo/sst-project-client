@@ -1,3 +1,4 @@
+import { useMainMenuNavigation } from '../CompanyFlow/hooks/useMainMenuNavigation';
 import MenuIcon from '@mui/icons-material/Menu';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
@@ -21,7 +22,9 @@ import { SearchBar } from './SearchBar/SearchBar';
 export function Header(): JSX.Element {
   const { pathname } = useRouter();
   const { open, isTablet } = useSidebarDrawer();
-  const isCompanyFlow = isCompanyFlowPathname(pathname);
+  const mainMenu = useMainMenuNavigation();
+  const isCompanyFlow =
+    isCompanyFlowPathname(pathname) || Boolean(mainMenu.active);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 

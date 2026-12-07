@@ -1,3 +1,4 @@
+import { MainMenuPageNav } from 'components/organisms/main/CompanyFlow/MainMenuPageNav';
 import React, { FC } from 'react';
 
 import { Box } from '@mui/material';
@@ -27,6 +28,7 @@ export const DashboardLoadingFeedback: FC<React.PropsWithChildren<any>> = ({
       <Header />
       <STBoxChildren>
         <AppLoading open={showOverlay} variant="contained" />
+        <MainMenuPageNav />
         {children}
       </STBoxChildren>
     </Box>

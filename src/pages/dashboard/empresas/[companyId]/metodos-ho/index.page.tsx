@@ -1,3 +1,4 @@
+import { CompanyWorkspaceContextualNavBar } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNavBar';
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import { NextPage } from 'next';
@@ -10,6 +11,7 @@ const HoMethodsRoutePage: NextPage = () => {
     <>
       <SHeaderTag title="Cadastro de Métodos de HO — Agentes Químicos" />
       <SContainer>
+        <CompanyWorkspaceContextualNavBar />
         <HoMethodsPage />
       </SContainer>
     </>

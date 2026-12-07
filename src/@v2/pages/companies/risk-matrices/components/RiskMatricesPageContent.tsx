@@ -228,9 +228,6 @@ export const RiskMatricesPageContent: FC<RiskMatricesPageContentProps> = ({
   return (
     <Box display="flex" flexDirection="column" gap={3}>
       <Box>
-        <Typography variant="h5" gutterBottom>
-          Matrizes de Risco
-        </Typography>
         <Typography variant="body2" color="text.secondary">
           Cadastro técnico de matrizes customizadas da empresa. Disponibilizar
           uma matriz não altera avaliações já realizadas.

@@ -100,9 +100,6 @@ export const AcgihPromotionPreviewPage: FC = () => {
           flexWrap="wrap"
         >
           <Box>
-            <Typography variant="h5">
-              Promoção ACGIH/BEI — Preview (dry-run)
-            </Typography>
             <Typography variant="body2" color="text.secondary">
               Preview somente leitura dos candidatos ACGIH/BEI confirmados que
               poderiam, no futuro, virar indicadores oficiais. Nenhum indicador,

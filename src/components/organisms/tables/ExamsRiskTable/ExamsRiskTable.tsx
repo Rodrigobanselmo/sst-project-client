@@ -16,13 +16,7 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import PlaylistAddIcon from '@mui/icons-material/PlaylistAdd';
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
-import {
-  Alert,
-  Box,
-  BoxProps,
-  FormControlLabel,
-  Switch,
-} from '@mui/material';
+import { Alert, Box, BoxProps, FormControlLabel, Switch } from '@mui/material';
 import SCheckBox from 'components/atoms/SCheckBox';
 import STooltip from 'components/atoms/STooltip';
 import {
@@ -254,6 +248,7 @@ const COLUMN_DEFS: ColumnDef[] = [
 
 export const ExamsRiskTable: FC<
   { children?: any } & BoxProps & {
+      hideTitle?: boolean;
       rowsPerPage?: number;
       onSelectData?: (company: IExamToRisk) => void;
       selectedData?: IExamToRisk[];
@@ -269,6 +264,7 @@ export const ExamsRiskTable: FC<
       isAllEstablishments?: boolean;
     }
 > = ({
+  hideTitle = false,
   rowsPerPage,
   onSelectData,
   selectedData,
@@ -670,7 +666,12 @@ export const ExamsRiskTable: FC<
           <SText color="text.primary" textAlign={'justify'}>
             Você tem certeza que deseja importar toda a relação de Exame e
             riscos da empresa <b>{getCompanyName(companySelected)}</b>
-            <SText color="text.primary" fontSize={13} mt={6} textAlign={'justify'}>
+            <SText
+              color="text.primary"
+              fontSize={13}
+              mt={6}
+              textAlign={'justify'}
+            >
               Exames que já estão presentes na tabela atual serão ignorados na
               importação (Caso já possua um exame de &quot;Audiometria&quot;
               vinculado ao Ruído, ele não será considerado na importação caso a
@@ -848,7 +849,12 @@ export const ExamsRiskTable: FC<
 
   const pageIntro = (
     <>
-      {!isSelect && (
+      {!isSelect && hideTitle && (
+        <SText color="text.secondary" fontSize={12} mb={4}>
+          Aqui você pode relacionar exames a riscos específicos.
+        </SText>
+      )}
+      {!isSelect && !hideTitle && (
         <STableTitle
           subtitle={
             <>
@@ -980,7 +986,11 @@ export const ExamsRiskTable: FC<
                     />
                   }
                   label={
-                    <SText color="text.primary" fontSize={12} whiteSpace="nowrap">
+                    <SText
+                      color="text.primary"
+                      fontSize={12}
+                      whiteSpace="nowrap"
+                    >
                       Mostrar só pendências do vínculo
                     </SText>
                   }
@@ -997,7 +1007,11 @@ export const ExamsRiskTable: FC<
                     />
                   }
                   label={
-                    <SText color="text.primary" fontSize={12} whiteSpace="nowrap">
+                    <SText
+                      color="text.primary"
+                      fontSize={12}
+                      whiteSpace="nowrap"
+                    >
                       Mostrar somente pendências de cobertura
                     </SText>
                   }
@@ -1079,10 +1093,14 @@ export const ExamsRiskTable: FC<
   );
 
   const tableHeader = (
-    <STableHeader sx={{
-      borderBottom: '2px solid', borderColor: 'divider', py: 6,
-      '& .MuiTypography-root': { color: 'text.primary', fontWeight: 700 },
-    }}>
+    <STableHeader
+      sx={{
+        borderBottom: '2px solid',
+        borderColor: 'divider',
+        py: 6,
+        '& .MuiTypography-root': { color: 'text.primary', fontWeight: 700 },
+      }}
+    >
       {isBulkMode ? (
         <STableHRow>
           <TableCheckSelectAll
@@ -1170,7 +1188,8 @@ export const ExamsRiskTable: FC<
                   loading={loadPcmsoStatus}
                 />
               </Box>
-              <SText color="text.primary"
+              <SText
+                color="text.primary"
                 fontSize={12}
                 lineNumber={2}
                 className="table-row-text"
@@ -1290,10 +1309,19 @@ export const ExamsRiskTable: FC<
       }
       renderRow={(row) => {
         return (
-          <STableRow onClick={() => onSelectRow(row)} clickable key={row.id}
+          <STableRow
+            onClick={() => onSelectRow(row)}
+            clickable
+            key={row.id}
             sx={{
-              '&&': { bgcolor: 'transparent', boxShadow: 'none', borderRadius: 0,
-                borderBottom: '1px solid', borderColor: 'divider', py: 6 },
+              '&&': {
+                bgcolor: 'transparent',
+                boxShadow: 'none',
+                borderRadius: 0,
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+                py: 6,
+              },
               '&&:hover, && .table-row-checkbox': { bgcolor: 'transparent' },
             }}
           >
@@ -1546,9 +1574,11 @@ export const ExamsRiskTable: FC<
           <Box mt={8}>
             <RiskEditorSection
               title="Detalhamento dos vínculos de exames"
-              description={loadExams
-                ? 'Carregando vínculos de exames…'
-                : `${count ?? exams.length} vínculo(s) de exames · Pesquisa, filtros e operações dos vínculos`}
+              description={
+                loadExams
+                  ? 'Carregando vínculos de exames…'
+                  : `${count ?? exams.length} vínculo(s) de exames · Pesquisa, filtros e operações dos vínculos`
+              }
             >
               {linkTable}
             </RiskEditorSection>

@@ -89,6 +89,7 @@ type ColumnDef = {
 
 export const RisksTable: FC<
   { children?: any } & BoxProps & {
+      hideTitle?: boolean;
       rowsPerPage?: number;
       onSelectData?: (company: IRiskFactors) => void;
       selectedData?: IRiskFactors[];
@@ -99,6 +100,7 @@ export const RisksTable: FC<
       ) => void;
     }
 > = ({
+  hideTitle = false,
   rowsPerPage: rowsPerPageProp,
   onSelectData,
   selectedData,
@@ -518,9 +520,7 @@ export const RisksTable: FC<
             textProps={{ fontSize: 10 }}
             selected={effectiveRiskStatus(row)}
             statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
-            handleSelectMenu={(option) =>
-              handleEditStatus(row, option.value)
-            }
+            handleSelectMenu={(option) => handleEditStatus(row, option.value)}
             disabled={false}
           />
         );
@@ -541,7 +541,7 @@ export const RisksTable: FC<
 
   return (
     <>
-      {!isSelect && (
+      {!isSelect && !hideTitle && (
         <STableTitle icon={SRiskFactorIcon}>
           Fatores de Risco e Perigos
         </STableTitle>

@@ -16,7 +16,7 @@ const Page: NextPage = () => {
       <SHeaderTag title={'CAT'} />
       <SContainer sx={hierarchyEditorFieldsSx}>
         <CompanyWorkspaceContextualNavBar />
-        <CatsTable />
+        <CatsTable hideTitle />
       </SContainer>
       <ModalAddCat />
     </>

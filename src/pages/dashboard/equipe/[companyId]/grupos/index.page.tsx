@@ -11,7 +11,7 @@ const AccessGroup: NextPage = () => {
     <>
       <SHeaderTag title={'Grupo Acesso'} />
       <SContainer>
-        <AccessGroupsTable />
+        <AccessGroupsTable hideTitle />
         <ModalAddAccessGroup />
       </SContainer>
     </>

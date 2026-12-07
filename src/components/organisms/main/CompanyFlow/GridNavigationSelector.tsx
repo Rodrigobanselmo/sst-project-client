@@ -1,3 +1,4 @@
+import { SModalButtons } from 'components/molecules/SModal';
 import { getCompanyNavigationColor } from './navigation-colors';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useEffect, useState } from 'react';
@@ -27,19 +28,31 @@ export type GridNavigationItem = {
   label: string;
   href: string;
   icon?: SvgIconComponent;
+  image?: string;
   shallow?: boolean;
+  onClick?: () => void;
   description?: string;
+  group?: string;
 };
 export function GridNavigationSelector({
   items,
   activeId,
   title,
+  triggerLabel,
+  groups,
   id,
   presentation = 'popover',
 }: {
   items: GridNavigationItem[];
   activeId: string | null;
   title: string;
+  triggerLabel?: string;
+  groups?: Array<{
+    id: string;
+    label: string;
+    depth?: number;
+    parentId?: string;
+  }>;
   id: string;
   presentation?: 'popover' | 'node' | 'cards';
 }) {
@@ -63,7 +76,8 @@ export function GridNavigationSelector({
     normalize(item.label).includes(normalize(search.trim())),
   );
   const open = Boolean(anchor);
-  const cards = (
+  const grouped = Boolean(groups?.length) && presentation !== 'cards';
+  const renderCards = (displayItems: GridNavigationItem[]) => (
     <Box
       sx={{
         display: 'grid',
@@ -71,7 +85,13 @@ export function GridNavigationSelector({
           xs: 'repeat(2, minmax(0, 1fr))',
           sm: 'repeat(3, minmax(0, 1fr))',
         },
-        gap: 5,
+        gap: grouped ? 4 : 5,
+        ...(grouped && {
+          gridTemplateColumns: {
+            xs: 'repeat(2, minmax(0, 1fr))',
+            sm: 'repeat(2, minmax(0, 1fr))',
+          },
+        }),
         '@media (max-width:359px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
         ...(presentation === 'cards' && {
           gridTemplateColumns: {
@@ -84,16 +104,22 @@ export function GridNavigationSelector({
         }),
       }}
     >
-      {visible.map((item) => {
+      {displayItems.map((item) => {
         const Icon = item.icon;
         const selected = item.id === activeId;
         return (
           <ButtonBase
             key={item.id}
-            component={NextLink}
-            href={item.href}
+            component={item.onClick ? 'button' : NextLink}
+            href={item.onClick ? undefined : item.href}
             shallow={item.shallow}
-            onClick={close}
+            onClick={(event) => {
+              close();
+              if (item.onClick) {
+                event.preventDefault();
+                item.onClick();
+              }
+            }}
             title={item.description}
             data-nav-id={item.id}
             data-nav-active={selected ? 'true' : 'false'}
@@ -115,13 +141,17 @@ export function GridNavigationSelector({
               borderColor: (theme) =>
                 selected
                   ? getCompanyNavigationColor(theme)
-                  : theme.palette.divider,
+                  : grouped && theme.palette.mode === 'dark'
+                    ? alpha(theme.palette.common.white, 0.12)
+                    : theme.palette.divider,
               color: (theme) =>
                 selected
                   ? getCompanyNavigationColor(theme)
                   : theme.palette.text.primary,
-              bgcolor: (theme) =>
-                alpha(theme.palette.primary.main, selected ? 0.12 : 0.025),
+              bgcolor: grouped
+                ? 'transparent'
+                : (theme) =>
+                    alpha(theme.palette.primary.main, selected ? 0.12 : 0.025),
               transition: 'background-color 160ms, border-color 160ms',
               ...(presentation !== 'cards' && {
                 '@media (max-width:359px)': {
@@ -130,6 +160,17 @@ export function GridNavigationSelector({
                   alignItems: 'center',
                   pr: selected ? 20 : 8,
                 },
+              }),
+              ...(grouped && {
+                minHeight: 52,
+                p: { xs: '8px', sm: '8px 10px' },
+                borderRadius: '16px',
+                gap: 3,
+                flexDirection: 'row',
+                alignItems: 'center',
+                pr: selected
+                  ? { xs: '24px', sm: '32px' }
+                  : { xs: '8px', sm: '12px' },
               }),
               ...(presentation === 'cards' && {
                 minHeight: { xs: 44, md: 34 },
@@ -142,7 +183,9 @@ export function GridNavigationSelector({
                 whiteSpace: 'normal',
               }),
               '&:hover': {
-                bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1),
+                bgcolor: grouped
+                  ? 'transparent'
+                  : (theme) => alpha(theme.palette.primary.main, 0.1),
                 borderColor: getCompanyNavigationColor,
               },
               '&.Mui-focusVisible': {
@@ -152,20 +195,39 @@ export function GridNavigationSelector({
               },
             }}
           >
-            {Icon && (
-              <Icon
+            {item.image ? (
+              <Box
+                component="img"
+                src={item.image}
+                alt=""
+                aria-hidden
                 sx={{
-                  fontSize: presentation === 'cards' ? 17 : 24,
+                  width: grouped ? 20 : 24,
+                  height: grouped ? 20 : 24,
                   flexShrink: 0,
+                  objectFit: item.id === 'esocial' ? 'cover' : 'contain',
+                  objectPosition: 'left center',
                 }}
               />
+            ) : (
+              Icon && (
+                <Icon
+                  sx={{
+                    fontSize: presentation === 'cards' ? 17 : grouped ? 20 : 24,
+                    flexShrink: 0,
+                  }}
+                />
+              )
             )}
             <Typography
               component="span"
               sx={{
-                fontSize: presentation === 'cards' ? 12 : { xs: 13, sm: 14 },
+                fontSize:
+                  presentation === 'cards'
+                    ? 12
+                    : { xs: grouped ? 12 : 13, sm: 14 },
                 minWidth: 0,
-                overflowWrap: 'anywhere',
+                overflowWrap: grouped ? 'normal' : 'anywhere',
                 whiteSpace: 'normal',
                 color: 'inherit',
                 fontWeight: selected ? 600 : 500,
@@ -181,7 +243,9 @@ export function GridNavigationSelector({
                   display: presentation === 'cards' ? 'none' : undefined,
                   fontSize: 18,
                   flexShrink: 0,
-                  position: { xs: 'absolute', sm: 'static' },
+                  position: grouped
+                    ? 'absolute'
+                    : { xs: 'absolute', sm: 'static' },
                   top: 12,
                   right: 12,
                 }}
@@ -191,6 +255,97 @@ export function GridNavigationSelector({
         );
       })}
     </Box>
+  );
+  const renderGroup = (group: NonNullable<typeof groups>[number]) => {
+    const groupItems = visible.filter((item) => item.group === group.id);
+    const children =
+      groups?.filter((child) => child.parentId === group.id) ?? [];
+    const renderedChildren = children.map(renderGroup).filter(Boolean);
+    if (!groupItems.length && !renderedChildren.length) return null;
+    const nested = Boolean(group.parentId);
+    return (
+      <Box
+        component="section"
+        key={group.id}
+        aria-labelledby={`${id}-group-${group.id}`}
+        sx={{
+          breakInside: 'avoid',
+          minWidth: 0,
+          mb: nested ? 0 : 7,
+          ...(!nested && {
+            border: '1px solid',
+            borderColor: (theme) =>
+              theme.palette.mode === 'dark'
+                ? alpha(theme.palette.common.white, 0.32)
+                : theme.palette.divider,
+            borderRadius: '20px',
+            transition: 'border-color 160ms',
+            '&:hover, &:focus-within': {
+              borderColor: getCompanyNavigationColor,
+            },
+            p: { xs: 5, sm: 7 },
+          }),
+          ...(nested && {
+            mt: 6,
+            pt: 5,
+            borderTop: '1px solid',
+            borderColor: 'divider',
+          }),
+        }}
+      >
+        <Typography
+          component="h3"
+          id={`${id}-group-${group.id}`}
+          sx={{
+            fontSize: nested ? 13 : 15,
+            fontWeight: 600,
+            color: 'text.primary',
+            mb: 4,
+          }}
+        >
+          {group.label}
+        </Typography>
+        {groupItems.length > 0 && renderCards(groupItems)}
+        {renderedChildren}
+      </Box>
+    );
+  };
+  const rootGroups = groups?.filter((group) => !group.parentId) ?? [];
+  const groupColumns = [
+    rootGroups.filter(
+      (group) =>
+        !['librariesAndCuration', 'administration', 'profile'].includes(
+          group.id,
+        ),
+    ),
+    rootGroups.filter((group) => group.id === 'librariesAndCuration'),
+    rootGroups.filter((group) =>
+      ['administration', 'profile'].includes(group.id),
+    ),
+  ]
+    .map((column) => column.map(renderGroup).filter(Boolean))
+    .filter((column) => column.length);
+  const cards = grouped ? (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: 'minmax(0, 1fr)',
+          md: 'repeat(2, minmax(0, 1fr))',
+          lg: `repeat(${Math.min(groupColumns.length, 3)}, minmax(0, 1fr))`,
+        },
+        gap: '16px',
+        alignItems: 'start',
+      }}
+    >
+      {groupColumns.map((column, index) => (
+        <Box key={index} sx={{ minWidth: 0 }}>
+          {column}
+        </Box>
+      ))}
+    </Box>
+  ) : (
+    renderCards(visible)
   );
   if (presentation === 'cards')
     return (
@@ -247,7 +402,7 @@ export function GridNavigationSelector({
           },
         }}
       >
-        {active?.label ?? title}
+        {triggerLabel ?? active?.label ?? title}
       </SActionButton>
       <Popover
         open={open}
@@ -262,9 +417,14 @@ export function GridNavigationSelector({
           'aria-labelledby': `${id}-title`,
           sx: {
             mt: 4,
-            width: 640,
+            width: grouped ? 'min(1600px, 90vw)' : 640,
             maxWidth: 'calc(100vw - 24px)',
             maxHeight: 'calc(100dvh - 32px)',
+            ...(grouped && {
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+            }),
             p: { xs: 8, sm: 12 },
             borderRadius: '28px',
             border: '1px solid',
@@ -280,7 +440,8 @@ export function GridNavigationSelector({
             flexWrap: 'wrap',
             alignItems: 'center',
             gap: 8,
-            mb: 10,
+            mb: grouped ? 5 : 10,
+            flexShrink: 0,
           }}
         >
           <Typography
@@ -315,31 +476,37 @@ export function GridNavigationSelector({
             }}
           />
         </Box>
-        {cards}
-        {!visible.length && (
-          <Typography role="status" sx={{ py: 12, color: 'text.secondary' }}>
-            Nenhuma opção encontrada.
-          </Typography>
-        )}
+        <Box
+          sx={
+            grouped
+              ? { overflowY: 'auto', minHeight: 0, px: '3px', py: '3px' }
+              : undefined
+          }
+        >
+          {cards}
+          {!visible.length && (
+            <Typography role="status" sx={{ py: 12, color: 'text.secondary' }}>
+              Nenhuma opção encontrada.
+            </Typography>
+          )}
+        </Box>
         <Box
           sx={{
+            flexShrink: 0,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: 4,
-            mt: 9,
+            mt: grouped ? 5 : 9,
           }}
         >
           <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
             Selecione uma opção para continuar
           </Typography>
-          <SActionButton
-            onClick={close}
-            size="small"
-            sx={{ borderRadius: '999px', textTransform: 'none', px: 6 }}
-          >
-            Fechar
-          </SActionButton>
+          <SModalButtons
+            buttons={[{ text: 'Fechar', onClick: close }]}
+            sx={{ mt: 0, width: 'auto' }}
+          />
         </Box>
       </Popover>
     </Box>

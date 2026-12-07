@@ -199,9 +199,6 @@ export function AiConsumptionPage() {
         sx={{ justifyContent: 'space-between', alignItems: { md: 'center' } }}
       >
         <Box>
-          <Typography variant="h4" component="h1">
-            Consumo de IA
-          </Typography>
           <Typography color="text.secondary">
             Custos e limites da plataforma · dia contábil de São Paulo · valores
             em dólares

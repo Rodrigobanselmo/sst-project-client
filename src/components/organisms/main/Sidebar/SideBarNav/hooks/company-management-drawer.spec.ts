@@ -30,7 +30,7 @@ const expectedSidebarHrefs = (companyId: string) => [
 const companyId = '4a9538bf-be7a-4cc2-9f34-09fe0d486305';
 const items = getCompanyPrimaryNavItems(companyId);
 
-assert.equal(COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL, 'Gestão da Empresa');
+assert.equal(COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL, 'Módulos da empresa');
 assert.deepEqual(
   items.map((i) => i.href),
   expectedSidebarHrefs(companyId),

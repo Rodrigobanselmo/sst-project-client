@@ -262,7 +262,6 @@ export const BiologicalIndicatorsListPage: FC = () => {
           gap={2}
         >
           <Box>
-            <Typography variant="h5">NR-7 — Indicadores biológicos</Typography>
             <Typography variant="body2" color="text.secondary">
               Base normativa brasileira de indicadores biológicos. Serve como
               fonte primária para sincronização e curadoria técnica das regras de

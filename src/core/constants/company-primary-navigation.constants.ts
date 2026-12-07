@@ -31,7 +31,7 @@ export const COMPANY_PRIMARY_STAGE_LABELS: Record<CompanyPrimaryStage, string> =
     [CompanyActionEnum.DOCUMENTS_GROUP_PAGE]: 'Programas e Laudos',
   };
 
-export const COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL = 'Gestão da Empresa';
+export const COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL = 'Módulos da empresa';
 
 export function isCompanyPrimaryStage(
   stage: string | undefined | null,

@@ -75,8 +75,11 @@ function getUserProfileLabel(
 }
 
 export const UsersTable: FC<
-  { children?: any; title?: ReactNode } & Omit<BoxProps, 'title'>
-> = ({ title = 'Usuários' }) => {
+  { children?: any; title?: ReactNode; hideTitle?: boolean } & Omit<
+    BoxProps,
+    'title'
+  >
+> = ({ title = 'Usuários', hideTitle = false }) => {
   const { user: actor } = useAuth();
   const [resetUser, setResetUser] = useState<IUser | null>(null);
   const { data: users, isLoading } = useQueryUsers();
@@ -152,9 +155,11 @@ export const UsersTable: FC<
           company.unit ? ` - ${company.unit}` : ''
         })`}{' '}
       </SText> */}
-      <STableTitle sx={{ color: 'text.primary' }} icon={STeamIcon}>
-        {title}
-      </STableTitle>
+      {!hideTitle && (
+        <STableTitle sx={{ color: 'text.primary' }} icon={STeamIcon}>
+          {title}
+        </STableTitle>
+      )}
 
       <STableSearch
         placeholder="Pesquisar pelo nome..."

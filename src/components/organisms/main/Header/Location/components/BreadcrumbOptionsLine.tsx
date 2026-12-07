@@ -6,18 +6,34 @@ import {
   ClickAwayListener,
   MenuItem,
   MenuList,
+  ListSubheader,
+  Typography,
   Paper,
   Popper,
 } from '@mui/material';
 import { useRouter } from 'next/router';
 
+export type BreadcrumbOption = {
+  id?: string;
+  label: string;
+  href?: string;
+  onClick?: () => void;
+  heading?: boolean;
+  depth?: number;
+};
 type Props = {
   id: string;
   label: string;
-  items: { label: string; href: string }[];
+  items: BreadcrumbOption[];
+  trigger?: 'line' | 'label';
 };
 
-export function BreadcrumbOptionsLine({ id, label, items }: Props) {
+export function BreadcrumbOptionsLine({
+  id,
+  label,
+  items,
+  trigger = 'line',
+}: Props) {
   const router = useRouter();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -51,7 +67,9 @@ export function BreadcrumbOptionsLine({ id, label, items }: Props) {
         }}
       >
         <ButtonBase
-          aria-label={`Ver todas as opções: ${label}`}
+          aria-label={
+            trigger === 'label' ? label : `Ver todas as opções: ${label}`
+          }
           aria-haspopup="menu"
           aria-expanded={Boolean(anchor)}
           aria-controls={anchor ? `${id}-options` : undefined}
@@ -68,7 +86,8 @@ export function BreadcrumbOptionsLine({ id, label, items }: Props) {
             setAnchor(event.currentTarget);
           }}
           sx={{
-            width: { xs: 32, sm: 40 },
+            width: trigger === 'label' ? 'auto' : { xs: 32, sm: 40 },
+            minWidth: 0,
             height: { xs: 44, sm: 30 },
             borderRadius: '6px',
             '&:hover, &.Mui-focusVisible': { bgcolor: 'action.hover' },
@@ -78,27 +97,43 @@ export function BreadcrumbOptionsLine({ id, label, items }: Props) {
             },
           }}
         >
-          <Box
-            aria-hidden
-            sx={{
-              width: 20,
-              height: '1px',
-              opacity: (theme) =>
-                anchor ? 0.85 : theme.palette.mode === 'light' ? 0.55 : 0.4,
-              bgcolor: getCompanyNavigationColor,
-              position: 'relative',
-              '&::before, &::after': {
-                content: '""',
-                position: 'absolute',
-                height: 5,
-                width: '1px',
-                top: -2,
+          {trigger === 'label' ? (
+            <Typography
+              component="span"
+              sx={{
+                fontSize: { xs: 12, sm: 13 },
+                fontWeight: 500,
+                color: getCompanyNavigationColor,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {label}
+            </Typography>
+          ) : (
+            <Box
+              aria-hidden
+              sx={{
+                width: 20,
+                height: '1px',
+                opacity: (theme) =>
+                  anchor ? 0.85 : theme.palette.mode === 'light' ? 0.55 : 0.4,
                 bgcolor: getCompanyNavigationColor,
-              },
-              '&::before': { left: 0 },
-              '&::after': { right: 0 },
-            }}
-          />
+                position: 'relative',
+                '&::before, &::after': {
+                  content: '""',
+                  position: 'absolute',
+                  height: 5,
+                  width: '1px',
+                  top: -2,
+                  bgcolor: getCompanyNavigationColor,
+                },
+                '&::before': { left: 0 },
+                '&::after': { right: 0 },
+              }}
+            />
+          )}
         </ButtonBase>
         <Popper
           open={Boolean(anchor)}
@@ -129,26 +164,47 @@ export function BreadcrumbOptionsLine({ id, label, items }: Props) {
                 overflowY: 'auto',
               }}
             >
-              {items.map((item) => (
-                <MenuItem
-                  key={item.href}
-                  selected={item.label === label}
-                  onClick={() => {
-                    close();
-                    void router.push(item.href);
-                  }}
-                  sx={{
-                    fontSize: 13,
-                    minHeight: 34,
-                    px: 6,
-                    whiteSpace: 'normal',
-                    color: 'text.primary',
-                    '&.Mui-selected': { color: getCompanyNavigationColor },
-                  }}
-                >
-                  {item.label}
-                </MenuItem>
-              ))}
+              {items.map((item, index) =>
+                item.heading ? (
+                  <ListSubheader
+                    key={item.id ?? `${item.label}-${index}`}
+                    disableSticky
+                    sx={{
+                      fontWeight: 700,
+                      color: 'text.primary',
+                      bgcolor: 'background.paper',
+                      lineHeight: 1.5,
+                      pt: index ? 5 : 3,
+                      pb: 2,
+                      pl: 6 + (item.depth ?? 0) * 6,
+                      whiteSpace: 'normal',
+                    }}
+                  >
+                    {item.label}
+                  </ListSubheader>
+                ) : (
+                  <MenuItem
+                    key={item.id ?? item.href ?? `${item.label}-${index}`}
+                    selected={item.label === label}
+                    onClick={() => {
+                      close();
+                      if (item.href) void router.push(item.href);
+                      else item.onClick?.();
+                    }}
+                    sx={{
+                      fontSize: 13,
+                      minHeight: 34,
+                      pl: 6 + (item.depth ?? 0) * 6,
+                      pr: 6,
+                      whiteSpace: 'normal',
+                      color: 'text.primary',
+                      '&.Mui-selected': { color: getCompanyNavigationColor },
+                    }}
+                  >
+                    {item.label}
+                  </MenuItem>
+                ),
+              )}
             </MenuList>
           </Paper>
         </Popper>

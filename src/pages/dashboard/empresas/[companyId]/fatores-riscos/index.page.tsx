@@ -1,3 +1,4 @@
+import { CompanyWorkspaceContextualNavBar } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNavBar';
 import { Wizard } from 'react-use-wizard';
 import { useRouter } from 'next/router';
 
@@ -18,9 +19,7 @@ import { withSSRAuth } from 'core/utils/auth/withSSRAuth';
 const RiskPage: NextPage = () => {
   const router = useRouter();
   const companyId = router.query.companyId as string;
-  const activeTab = router.query.active
-    ? Number(router.query.active)
-    : 0;
+  const activeTab = router.query.active ? Number(router.query.active) : 0;
 
   const handleEditRisk = (
     risk: IRiskFactors,
@@ -44,6 +43,7 @@ const RiskPage: NextPage = () => {
       <>
         <SHeaderTag title={'Riscos'} />
         <SContainer>
+          <CompanyWorkspaceContextualNavBar />
           <SWizardBox sx={{ px: 5, py: 10 }}>Carregando...</SWizardBox>
         </SContainer>
       </>
@@ -54,6 +54,7 @@ const RiskPage: NextPage = () => {
     <>
       <SHeaderTag title={'Riscos'} />
       <SContainer>
+        <CompanyWorkspaceContextualNavBar />
         <Wizard
           header={
             <WizardTabs
@@ -68,7 +69,7 @@ const RiskPage: NextPage = () => {
           }
         >
           <SWizardBox sx={{ px: 5, py: 10 }}>
-            <RisksTable onEditRisk={handleEditRisk} />
+            <RisksTable hideTitle onEditRisk={handleEditRisk} />
           </SWizardBox>
           <SWizardBox sx={{ px: 5, py: 10 }}>
             <RiskCompanyTable />

@@ -192,9 +192,6 @@ export const HoMethodsPageContent: FC = () => {
   return (
     <Box display="flex" flexDirection="column" gap={3}>
       <Box>
-        <Typography variant="h5" gutterBottom color="text.primary">
-          Cadastro de Métodos de HO — Agentes Químicos
-        </Typography>
         <Typography variant="body2" color="text.secondary">
           Nesta fase, o cadastro contempla métodos de amostragem e análise para
           agentes químicos. Métodos de agentes físicos serão tratados em etapa

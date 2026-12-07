@@ -1,3 +1,4 @@
+import { CompanyWorkspaceContextualNavBar } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNavBar';
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import { ProfessionalsTable } from 'components/organisms/tables/ProfessonalsTable/ProfessonalsTable';
@@ -10,7 +11,8 @@ const ProfessionalsPage: NextPage = () => {
     <>
       <SHeaderTag title={'Profissionais'} />
       <SContainer>
-        <ProfessionalsTable />
+        <CompanyWorkspaceContextualNavBar />
+        <ProfessionalsTable hideTitle />
       </SContainer>
     </>
   );

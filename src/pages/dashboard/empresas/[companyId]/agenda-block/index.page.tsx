@@ -15,7 +15,7 @@ const Page: NextPage = () => {
     <>
       <SHeaderTag title={'Bloqueio de Agenda'} />
       <SContainer>
-        <ScheduleBlockTable />
+        <ScheduleBlockTable hideTitle />
       </SContainer>
       <ModalAddScheduleBlock />
     </>

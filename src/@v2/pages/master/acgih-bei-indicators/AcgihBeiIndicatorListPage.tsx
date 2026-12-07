@@ -138,9 +138,6 @@ export const AcgihBeiIndicatorListPage: FC = () => {
           flexWrap="wrap"
         >
           <Box>
-            <Typography variant="h5">
-              ACGIH/BEI — Indicadores biológicos
-            </Typography>
             <Typography variant="body2" color="text.secondary">
               Base técnica de referência internacional ACGIH/BEI. Lista isolada e
               curável; não altera NR-7, Tabela 27/eSocial, XML, S-2220/S-2240,

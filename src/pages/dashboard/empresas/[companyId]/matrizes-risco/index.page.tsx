@@ -1,3 +1,4 @@
+import { CompanyWorkspaceContextualNavBar } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNavBar';
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import { NextPage } from 'next';
@@ -14,6 +15,7 @@ const RiskMatricesRoutePage: NextPage = () => {
     <>
       <SHeaderTag title="Matrizes de Risco" />
       <SContainer>
+        <CompanyWorkspaceContextualNavBar />
         <RiskMatricesPage companyId={companyId} />
       </SContainer>
     </>

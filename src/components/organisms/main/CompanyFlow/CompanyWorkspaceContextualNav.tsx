@@ -1,3 +1,4 @@
+import { useMainMenuNavigation } from './hooks/useMainMenuNavigation';
 import { useAccess } from 'core/hooks/useAccess';
 import { PermissionEnum } from 'project/enum/permission.enum';
 import {
@@ -10,50 +11,27 @@ import {
   getDocumentsSubareaNavItems,
   getDocumentsStagePath,
 } from 'core/constants/company-breadcrumb.constants';
-import ForumOutlined from '@mui/icons-material/ForumOutlined';
 import { GridNavigationSelector } from './GridNavigationSelector';
 import { CharacterizationAreaSelector } from './CharacterizationAreaSelector';
 import { useRouter } from 'next/router';
 import { Box } from '@mui/material';
-import AppsRounded from '@mui/icons-material/AppsRounded';
 import BusinessRounded from '@mui/icons-material/BusinessRounded';
-import PeopleOutlineRounded from '@mui/icons-material/PeopleOutlineRounded';
-import LayersOutlined from '@mui/icons-material/LayersOutlined';
-import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
 import MonitorHeartOutlined from '@mui/icons-material/MonitorHeartOutlined';
-import FolderOutlined from '@mui/icons-material/FolderOutlined';
-import AssignmentTurnedInOutlined from '@mui/icons-material/AssignmentTurnedInOutlined';
-import EventBusyOutlined from '@mui/icons-material/EventBusyOutlined';
-import AssignmentOutlined from '@mui/icons-material/AssignmentOutlined';
+import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
 import {
   getCompanySettingsNavItems,
   getCompanyWorkspaceContextualNavItems,
   resolveCompanyWorkspaceContextualActiveId,
-  type CompanyWorkspaceContextualNavId,
 } from 'core/constants/company-primary-navigation.constants';
 import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
 
-const areaIcons: Record<CompanyWorkspaceContextualNavId, typeof AppsRounded> = {
-  'company-home': AppsRounded,
-  'company-data': BusinessRounded,
-  employees: PeopleOutlineRounded,
-  characterization: LayersOutlined,
-  programs: DescriptionOutlined,
-  'ho-monitoring': MonitorHeartOutlined,
-  'document-archive': FolderOutlined,
-  'action-plan': AssignmentTurnedInOutlined,
-  absenteeism: EventBusyOutlined,
-  forms: AssignmentOutlined,
-  'communication-channels': ForumOutlined,
-  cat: AssignmentOutlined,
-  esocial: FactCheckOutlined,
-};
 export function CompanyWorkspaceContextualNav({
   companyId,
 }: {
   companyId?: string;
 }) {
   const router = useRouter();
+  const mainMenu = useMainMenuNavigation();
   const { isValidPermissions } = useAccess();
   const { workspaceId: tabWorkspaceId } = useTabWorkspaceId();
   const effectiveCompanyId =
@@ -72,8 +50,10 @@ export function CompanyWorkspaceContextualNav({
   const areaSelector = (
     <GridNavigationSelector
       id="company-area"
-      title="Recursos do sistema"
-      activeId={activeId}
+      title="Menu principal"
+      groups={mainMenu.groups}
+      triggerLabel={`Menu principal · ${mainMenu.items.find((item) => item.id === mainMenu.menuActive?.id)?.label ?? items.find((item) => item.id === activeId)?.label ?? 'Recursos da empresa'}`}
+      activeId={mainMenu.menuActive?.id ?? null}
       presentation={
         activeId === 'characterization' ||
         activeId === 'programs' ||
@@ -85,7 +65,7 @@ export function CompanyWorkspaceContextualNav({
           ? 'node'
           : 'popover'
       }
-      items={items.map((item) => ({ ...item, icon: areaIcons[item.id] }))}
+      items={mainMenu.items}
     />
   );
   if (activeId === 'company-data') {

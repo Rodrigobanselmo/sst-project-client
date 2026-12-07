@@ -1,3 +1,5 @@
+import { useMainMenuNavigation } from '../../CompanyFlow/hooks/useMainMenuNavigation';
+import { MainMenuBreadcrumb } from './components/MainMenuBreadcrumb';
 import { getCompanyNavigationColor } from 'components/organisms/main/CompanyFlow/navigation-colors';
 import { useTheme } from '@mui/material/styles';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
@@ -26,6 +28,7 @@ import { useLocation } from './hooks/useLocation';
 
 export function Location(): JSX.Element {
   const { pathname } = useRouter();
+  const mainMenu = useMainMenuNavigation();
   const theme = useTheme();
   const navigationColor = getCompanyNavigationColor(theme);
   const { isTablet } = useSidebarDrawer();
@@ -43,6 +46,15 @@ export function Location(): JSX.Element {
     showDocumentsSubareaMenu,
     companyId,
   } = useLocation();
+
+  if (mainMenu.active) {
+    return (
+      <MainMenuBreadcrumb
+        trail={mainMenu.active.trail}
+        companyId={mainMenu.companyId}
+      />
+    );
+  }
 
   if (
     (isTablet && !isCompanyFlow) ||

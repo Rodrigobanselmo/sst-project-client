@@ -35,7 +35,6 @@ import {
 import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import STablePagination from 'components/atoms/STable/components/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
-import STableTitle from 'components/atoms/STable/components/STableTitle';
 import { SAuthShow } from 'components/molecules/SAuthShow';
 import {
   EpiCaDetailModal,
@@ -44,7 +43,6 @@ import {
 import { RoleEnum } from 'project/enum/roles.enums';
 import { StatusEnum } from 'project/enum/status.enum';
 
-import { SEpiIcon } from 'assets/icons/SEpiIcon';
 import SUploadIcon from 'assets/icons/SUploadIcon';
 
 import { useTableSearchAsync } from 'core/hooks/useTableSearchAsync';
@@ -452,7 +450,6 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
 
   return (
     <>
-      <STableTitle icon={SEpiIcon}>EPIs e Certificados de Aprovação</STableTitle>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: 720 }}>
         Consulta da base de Equipamentos de Proteção Individual e Certificados
         de Aprovação (CA) importada do sistema CAEPI/MTE.

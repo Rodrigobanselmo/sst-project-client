@@ -32,13 +32,13 @@ const Team: NextPage = () => {
           }
         >
           <SWizardBox sx={{ px: 5, py: 10 }}>
-            <UsersTable />
+            <UsersTable hideTitle />
           </SWizardBox>
           <SWizardBox sx={{ px: 5, py: 10 }}>
-            <AccessGroupsTable />
+            <AccessGroupsTable hideTitle />
           </SWizardBox>
           <SWizardBox sx={{ px: 5, py: 10 }}>
-            <UsersHistorysTable />
+            <UsersHistorysTable hideTitle />
           </SWizardBox>
         </Wizard>
         <ModalAddUsers />

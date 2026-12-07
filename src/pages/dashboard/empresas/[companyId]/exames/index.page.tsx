@@ -1,3 +1,4 @@
+import { CompanyWorkspaceContextualNavBar } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNavBar';
 import { Wizard } from 'react-use-wizard';
 
 import { Box } from '@mui/material';
@@ -19,6 +20,7 @@ const ExamsPage: NextPage = () => {
     <>
       <SHeaderTag title={'Exames'} />
       <SContainer>
+        <CompanyWorkspaceContextualNavBar />
         <SWizardBox>
           <Wizard
             header={
@@ -34,7 +36,7 @@ const ExamsPage: NextPage = () => {
               <ExamsTable />
             </Box>
             <Box sx={{ px: 5, pb: 10 }}>
-              <ExamsRiskTable enableBulkActions showPcmsoStatus />
+              <ExamsRiskTable hideTitle enableBulkActions showPcmsoStatus />
             </Box>
           </Wizard>
         </SWizardBox>

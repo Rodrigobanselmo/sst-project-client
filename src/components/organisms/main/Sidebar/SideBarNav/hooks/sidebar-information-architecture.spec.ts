@@ -28,7 +28,7 @@ import { SIDEBAR_SECTION_IDS } from 'core/hooks/useSidebarSectionExpansion.util'
 /** Ordem canônica das seções após a reorganização. */
 const EXPECTED_SECTION_ORDER = [
   'Geral',
-  'Gestão da Empresa',
+  'Módulos da empresa',
   'Operações',
   'Cadastros Técnicos',
   'Bibliotecas e Curadoria',
@@ -77,16 +77,19 @@ const EXPECTED_ADMIN = [
   'Relatórios',
 ];
 
-assert.equal(COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL, 'Gestão da Empresa');
-assert.deepEqual([...EXPECTED_SECTION_ORDER], [
-  'Geral',
-  COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL,
-  'Operações',
-  'Cadastros Técnicos',
-  'Bibliotecas e Curadoria',
-  'Administração',
-  'Perfil',
-]);
+assert.equal(COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL, 'Módulos da empresa');
+assert.deepEqual(
+  [...EXPECTED_SECTION_ORDER],
+  [
+    'Geral',
+    COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL,
+    'Operações',
+    'Cadastros Técnicos',
+    'Bibliotecas e Curadoria',
+    'Administração',
+    'Perfil',
+  ],
+);
 
 assert.equal(EXPECTED_GESTAO[0], 'Home');
 assert.deepEqual(EXPECTED_GESTAO_HOME_CHILDREN, [
@@ -260,10 +263,7 @@ assert.ok(!RoutesEnum.DOCUMENTS.includes('/novo/documentos'));
 
 console.log('sidebar-information-architecture.spec.ts OK');
 console.log('Sections:', EXPECTED_SECTION_ORDER.join(' → '));
-console.log(
-  'Gestão:',
-  `Home → ${EXPECTED_GESTAO_HOME_CHILDREN.join(' | ')}`,
-);
+console.log('Gestão:', `Home → ${EXPECTED_GESTAO_HOME_CHILDREN.join(' | ')}`);
 console.log('Operações:', EXPECTED_OPERACOES.join(' | '));
 console.log('Cadastros:', EXPECTED_CADASTROS.join(' | '));
 console.log('Admin:', EXPECTED_ADMIN.join(' | '));

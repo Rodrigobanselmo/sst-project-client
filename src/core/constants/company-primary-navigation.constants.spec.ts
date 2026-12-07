@@ -33,7 +33,7 @@ assert.deepEqual(
   ],
 );
 
-assert.equal(COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL, 'Gestão da Empresa');
+assert.equal(COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL, 'Módulos da empresa');
 
 const companyId = 'company-test';
 const primary = getCompanyPrimaryNavItems(companyId);

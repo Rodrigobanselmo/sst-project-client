@@ -165,9 +165,6 @@ export function EsocialOverview({
     return (
       <Box sx={{ p: { xs: 8, md: 12 } }}>
         <Stack spacing={8} useFlexGap>
-          <Typography color="text.primary" variant="h5">
-            Acompanhamento eSocial
-          </Typography>
           <Alert severity="warning">{scopeAccessMessage}</Alert>
           <Typography color="text.secondary">
             Nenhuma configuração ou declaração foi alterada. Este bloqueio é de
@@ -228,9 +225,6 @@ export function EsocialOverview({
       }}
     >
       <Stack spacing={12} useFlexGap>
-        <Typography color="text.primary" variant="h5">
-          {eventPage?.label || 'Acompanhamento eSocial'}
-        </Typography>
         {eventPage?.id === 'S-2240' && (
           <Accordion
             disableGutters

@@ -21,7 +21,6 @@ import {
   Typography,
 } from '@mui/material';
 import { CompanyWorkspaceContextualNavBar } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNavBar';
-import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import { api } from 'core/services/apiClient';
 const QRCode = dynamic(
   () => import('@rc-component/qrcode').then((m) => ({ default: m.QRCodeSVG })),
@@ -226,10 +225,6 @@ export function CommunicationChannelsPage() {
         sx={{ mb: '20px', flexWrap: 'wrap' }}
       >
         <Box>
-          <Typography variant="h4" fontWeight={700}>
-            <ForumOutlinedIcon sx={{ mr: '10px' }} />
-            Canais de comunicação
-          </Typography>
           <Typography sx={{ mt: '8px', color: 'text.secondary' }}>
             Receba, organize e acompanhe comunicações com acesso restrito.
           </Typography>

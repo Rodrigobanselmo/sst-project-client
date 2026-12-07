@@ -7,7 +7,6 @@ import {
   InputLabel,
   MenuItem,
   Select,
-  Typography,
 } from '@mui/material';
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
 import { STableFilterChipList } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChipList/STableFilterChipList';
@@ -22,7 +21,6 @@ import { persistKeys, usePersistedState } from '@v2/hooks/usePersistState';
 import { useTablePageLimit } from '@v2/hooks/useTablePageLimit';
 import { initialExamState } from 'components/organisms/modals/ModalAddExam/hooks/useEditExams';
 
-import { SExamIcon } from 'assets/icons/SExamIcon';
 
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useModal } from 'core/hooks/useModal';
@@ -160,18 +158,6 @@ export const ExamsTable: FC<
 
   return (
     <Box display="flex" flexDirection="column" gap={2}>
-      <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        gap={2}
-      >
-        <Box display="flex" alignItems="center" gap={1}>
-          <SExamIcon />
-          <Typography variant="h6">Exames</Typography>
-        </Box>
-      </Box>
-
       <STableSearch
         search={filters.search}
         onSearch={(search) => patchFilters({ search })}

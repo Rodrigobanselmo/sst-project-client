@@ -1,3 +1,4 @@
+import { CompanyWorkspaceContextualNavBar } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNavBar';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useMutation, useQueryClient } from 'react-query';
@@ -43,10 +44,11 @@ const RiskEditPage: NextPage = () => {
     requestLocalCompanyCopy,
   } = useDuplicateRiskFactor();
 
-  const { data: risk, isLoading, isError } = useQueryRisk(
-    { companyId, id: riskId },
-    { refetchOnMount: 'always' },
-  );
+  const {
+    data: risk,
+    isLoading,
+    isError,
+  } = useQueryRisk({ companyId, id: riskId }, { refetchOnMount: 'always' });
 
   const handleBackToList = () => {
     const listQuery = pickRisksListQueryFromRouter(router.query);
@@ -106,6 +108,7 @@ const RiskEditPage: NextPage = () => {
       <>
         <SHeaderTag title={'Carregando...'} />
         <SContainer>
+          <CompanyWorkspaceContextualNavBar />
           <Box sx={{ px: 5, py: 10 }}>Carregando...</Box>
         </SContainer>
       </>
@@ -117,11 +120,12 @@ const RiskEditPage: NextPage = () => {
       <>
         <SHeaderTag title={'Erro ao carregar risco'} />
         <SContainer>
+          <CompanyWorkspaceContextualNavBar />
           <Box sx={{ px: 5, py: 10 }}>
             <p>
-              Não foi possível carregar o fator de risco. Se a API foi atualizada
-              recentemente, confirme que as migrations foram aplicadas com{' '}
-              <code>npx prisma migrate deploy</code>.
+              Não foi possível carregar o fator de risco. Se a API foi
+              atualizada recentemente, confirme que as migrations foram
+              aplicadas com <code>npx prisma migrate deploy</code>.
             </p>
             <SButton variant="outlined" onClick={handleBackToList}>
               Voltar para lista
@@ -137,6 +141,7 @@ const RiskEditPage: NextPage = () => {
       <>
         <SHeaderTag title={'Risco não encontrado'} />
         <SContainer>
+          <CompanyWorkspaceContextualNavBar />
           <Box sx={{ px: 5, py: 10 }}>
             <p>Risco não encontrado</p>
             <SButton variant="outlined" onClick={handleBackToList}>
@@ -152,6 +157,7 @@ const RiskEditPage: NextPage = () => {
     <>
       <SHeaderTag title={'Editar Fator de Risco'} />
       <SContainer>
+        <CompanyWorkspaceContextualNavBar />
         <Box sx={{ px: 5, py: 10 }}>
           <SFlex align="center" gap={4} mb={8} justify="space-between">
             <SFlex align="center" gap={4}>
@@ -284,9 +290,7 @@ const RiskEditPage: NextPage = () => {
             <RiskEditorFields
               {...props}
               canCopyToCompany={canDuplicateRiskFactor}
-              onCopyToCompany={() =>
-                requestLocalCompanyCopy(risk, companyId)
-              }
+              onCopyToCompany={() => requestLocalCompanyCopy(risk, companyId)}
             />
 
             <SFlex justify="end" mt={10} gap={4}>

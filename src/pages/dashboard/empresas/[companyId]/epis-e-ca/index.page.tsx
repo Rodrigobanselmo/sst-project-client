@@ -1,3 +1,4 @@
+import { CompanyWorkspaceContextualNavBar } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNavBar';
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import { EpisAndCaTable } from 'components/organisms/tables/EpisAndCaTable/EpisAndCaTable';
@@ -10,6 +11,7 @@ const EpisAndCaPage: NextPage = () => {
     <>
       <SHeaderTag title={'EPIs e CA'} />
       <SContainer>
+        <CompanyWorkspaceContextualNavBar />
         <EpisAndCaTable />
       </SContainer>
     </>

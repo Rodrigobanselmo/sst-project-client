@@ -68,6 +68,7 @@ type ColumnDef = {
 export const ClinicsTable: FC<
   { children?: any } & BoxProps & {
       /** Quando definido (ex.: modais), fixa o tamanho da página e oculta o seletor. */
+      hideTitle?: boolean;
       rowsPerPage?: number;
       onSelectData?: (company: ICompany) => void;
       simpleShow?: boolean;
@@ -76,6 +77,7 @@ export const ClinicsTable: FC<
       type?: IQueryCompaniesTypes;
     }
 > = ({
+  hideTitle = false,
   rowsPerPage: rowsPerPageProp,
   simpleShow,
   onSelectData,
@@ -327,7 +329,9 @@ export const ClinicsTable: FC<
 
   return (
     <>
-      {!isSelect && <STableTitle icon={SClinicIcon}>Clínicas</STableTitle>}
+      {!isSelect && !hideTitle && (
+        <STableTitle icon={SClinicIcon}>Clínicas</STableTitle>
+      )}
       <STableSearch
         key={searchInputKey}
         autoFocus={false}
@@ -353,11 +357,7 @@ export const ClinicsTable: FC<
         onChange={(e) => handleSearchChange(e.target.value)}
       />
       <FilterTagList filterProps={filterProps} />
-      <STable
-        loading={isLoading}
-        rowsNumber={pageSize}
-        columns={gridTemplate}
-      >
+      <STable loading={isLoading} rowsNumber={pageSize} columns={gridTemplate}>
         <STableHeader>
           {selectedData && <STableHRow />}
           {visibleColumns.map((col) =>

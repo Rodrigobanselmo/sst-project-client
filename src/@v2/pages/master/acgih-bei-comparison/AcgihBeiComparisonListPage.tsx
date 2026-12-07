@@ -358,7 +358,6 @@ export const AcgihBeiComparisonListPage: FC = () => {
           flexWrap="wrap"
         >
           <Box>
-            <Typography variant="h5">ACGIH/BEI × NR-7 × Regras</Typography>
             <Typography variant="body2" color="text.secondary">
               Análise diagnóstica e somente leitura entre a base ACGIH/BEI, a base
               NR-7 e a Biblioteca Risco × Exame. Identifica itens já cobertos,

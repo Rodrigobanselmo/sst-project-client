@@ -75,6 +75,7 @@ export const getType = (row: IProfessional) => {
 
 export const ProfessionalsTable: FC<
   { children?: any } & BoxProps & {
+      hideTitle?: boolean;
       rowsPerPage?: number;
       isClinic?: boolean;
       showResponsible?: boolean;
@@ -87,6 +88,7 @@ export const ProfessionalsTable: FC<
       responsibleId?: number;
     }
 > = ({
+  hideTitle = false,
   rowsPerPage,
   onSelectData,
   responsibleId,
@@ -219,7 +221,7 @@ export const ProfessionalsTable: FC<
 
   return (
     <>
-      {!isSelect && (
+      {!isSelect && !hideTitle && (
         <STableTitle icon={SProfessionalIcon}>Profissionais</STableTitle>
       )}
       <Box

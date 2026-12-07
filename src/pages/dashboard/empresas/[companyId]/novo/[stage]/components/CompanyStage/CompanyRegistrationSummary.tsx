@@ -398,13 +398,6 @@ export function CompanyRegistrationSummary({ company }: { company: ICompany }) {
   );
   return (
     <Box sx={{ mb: 12 }}>
-      <Typography
-        color="text.primary"
-        component="h1"
-        sx={{ fontSize: 24, fontWeight: 600, mb: 4 }}
-      >
-        Cadastro e configurações da empresa
-      </Typography>
       <Typography color="text.secondary" sx={{ mb: 8 }}>
         Consulte os dados cadastrados e acesse a edição de cada seção. “Não
         informado” indica ausência de cadastro.
