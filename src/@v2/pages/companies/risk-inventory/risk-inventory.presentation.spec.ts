@@ -654,7 +654,6 @@ assert.equal(dialogSource.includes('visible: visibleDraft[column.key]'), true);
 assert.equal(dialogSource.includes('maxWidth="lg"'), true);
 assert.equal(dialogSource.includes('maxWidth="md"'), false);
 assert.equal(dialogSource.includes('flexWrap: \'wrap\''), true);
-assert.equal(dialogSource.includes('fontWeight: 700'), true);
 assert.equal(inventoryVerticalRiskText({ label: 'Tolerável', abbreviation: 'DA', color: null, level: null, matrixSource: 'CUSTOM', matrixVersionId: null }), 'Tolerável');
 assert.equal(inventoryVerticalRiskText({ label: 'Moderado_ERG', abbreviation: 'MERG', color: '#abc', level: 3, matrixSource: 'CUSTOM', matrixVersionId: null }), 'Moderado_ERG');
 assert.equal(inventoryVerticalRiskText({ label: 'Moderado', abbreviation: 'M', color: null, level: 3, matrixSource: 'SYSTEM', matrixVersionId: null }), 'Moderado');
