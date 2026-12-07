@@ -279,6 +279,10 @@ export function ActionPlanPgrPreview({
                             bgcolor: 'transparent',
                             borderBottom: '2px solid',
                             borderColor: 'text.primary',
+                            '&:not(:last-child)': {
+                              borderRight: '1px solid',
+                              borderRightColor: 'divider',
+                            },
                             px: 5,
                             py: 6,
                             fontSize: 12,
@@ -334,6 +338,10 @@ export function ActionPlanPgrPreview({
                     fontSize: 12,
                     overflowWrap: 'anywhere',
                     whiteSpace: 'pre-line',
+                  },
+                  '& td:not(:last-child)': {
+                    borderRight: '1px solid',
+                    borderRightColor: 'divider',
                   },
                   '& tbody tr:focus-visible': { outline: 'none' },
                   '&&& .MuiTableBody-root .MuiTableRow-root:hover .MuiTableCell-root, &&& .MuiTableBody-root .MuiTableRow-root:focus-within .MuiTableCell-root':
