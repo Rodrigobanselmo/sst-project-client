@@ -1,6 +1,18 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import ArrowUpwardOutlined from '@mui/icons-material/ArrowUpwardOutlined';
+import ArrowDownwardOutlined from '@mui/icons-material/ArrowDownwardOutlined';
 import { useEffect, useState } from 'react';
 
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material';
+import {
+  Alert,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  Typography,
+} from '@mui/material';
 import { SAuthShow } from 'components/molecules/SAuthShow';
 import { RoleEnum } from 'project/enum/roles.enums';
 
@@ -46,7 +58,9 @@ export function RiskInventoryColumnOrderDialog({
   const systemMutation = useMutateSystemRiskInventoryColumns();
   const { showSnackBar } = useSystemSnackbar();
   const [systemNotice, setSystemNotice] = useState<string | null>(null);
-  const [draft, setDraft] = useState<RiskInventoryOrderKey[]>(() => resolveInventoryColumnOrder(columnPreference));
+  const [draft, setDraft] = useState<RiskInventoryOrderKey[]>(() =>
+    resolveInventoryColumnOrder(columnPreference),
+  );
   const busy = mutation.isPending || systemMutation.isPending;
 
   useEffect(() => {
@@ -55,14 +69,21 @@ export function RiskInventoryColumnOrderDialog({
     setDraft(resolveInventoryColumnOrder(columnPreference));
   }, [open, columnPreference, workspaceId]);
 
-  const save = (columns: RiskInventoryColumnsPreference['columns'] | null, columnOrder?: RiskInventoryOrderKey[]) => {
+  const save = (
+    columns: RiskInventoryColumnsPreference['columns'] | null,
+    columnOrder?: RiskInventoryOrderKey[],
+  ) => {
     mutation.mutate(
       {
         companyId,
         workspaceId,
         columns,
-        extraColumns: columns === null ? undefined : (columnPreference?.extraColumns ?? []),
-        optionalColumns: columns === null ? undefined : (columnPreference?.optionalColumns ?? []),
+        extraColumns:
+          columns === null ? undefined : (columnPreference?.extraColumns ?? []),
+        optionalColumns:
+          columns === null
+            ? undefined
+            : (columnPreference?.optionalColumns ?? []),
         columnOrder,
       },
       { onSuccess: () => onClose() },
@@ -86,7 +107,9 @@ export function RiskInventoryColumnOrderDialog({
           showSnackBar('Padrão do sistema atualizado.', { type: 'success' });
         },
         onError: () => {
-          showSnackBar('Não foi possível atualizar o padrão do sistema.', { type: 'error' });
+          showSnackBar('Não foi possível atualizar o padrão do sistema.', {
+            type: 'error',
+          });
         },
       },
     );
@@ -103,103 +126,200 @@ export function RiskInventoryColumnOrderDialog({
     });
   };
   const labelFor = (key: RiskInventoryOrderKey) => {
-    const optional = columnPreference?.optionalColumns?.find((column) => column.key === key);
+    const optional = columnPreference?.optionalColumns?.find(
+      (column) => column.key === key,
+    );
     if (optional) return inventoryOptionalColumnLabel(optional);
-    const extra = columnPreference?.extraColumns?.find((column) => column.key === key);
+    const extra = columnPreference?.extraColumns?.find(
+      (column) => column.key === key,
+    );
     if (extra) return inventoryExtraColumnLabel(extra);
     if ((INVENTORY_CANONICAL_COLUMN_ORDER as readonly string[]).includes(key)) {
-      const saved = columnPreference?.columns.find((column) => column.key === key)?.headerLabel;
-      return saved || inventoryDefaultColumnLabel(key as RiskInventoryColumnKey);
+      const saved = columnPreference?.columns.find(
+        (column) => column.key === key,
+      )?.headerLabel;
+      return (
+        saved || inventoryDefaultColumnLabel(key as RiskInventoryColumnKey)
+      );
     }
     return key;
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Organizar colunas</DialogTitle>
-      <DialogContent>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          A lista reúne as colunas nativas, as opcionais e as extras já incluídas — inclusive as que ficam só
-          na tela ou só no Word. Subir e Descer mudam somente a ordem. Visibilidade na tela, inclusão no Word,
+    <Dialog
+      open={open}
+      onClose={busy ? undefined : onClose}
+      fullWidth
+      maxWidth="md"
+      aria-labelledby="inventory-order-title"
+      PaperProps={{
+        sx: {
+          borderRadius: '24px',
+          bgcolor: 'background.default',
+          color: 'text.primary',
+          border: '1px solid',
+          borderColor: 'divider',
+          maxHeight: 'calc(100dvh - 32px)',
+          m: { xs: 2, sm: 8 },
+          width: { xs: 'calc(100% - 16px)', sm: '100%' },
+        },
+      }}
+    >
+      <DialogTitle
+        id="inventory-order-title"
+        sx={{ color: 'text.primary', fontWeight: 600, px: 10, pt: 10 }}
+      >
+        Organizar colunas
+      </DialogTitle>
+      <DialogContent sx={{ px: { xs: 6, sm: 10 }, pb: 6 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 8 }}>
+          A lista reúne as colunas nativas, as opcionais e as extras já
+          incluídas — inclusive as que ficam só na tela ou só no Word. Subir e
+          Descer mudam somente a ordem. Visibilidade na tela, inclusão no Word,
           título, orientação e largura continuam nos outros diálogos.
         </Typography>
         {columnPreferenceSource === 'workspace' ? (
-          <Alert severity="info" sx={{ mb: 2 }}>
-            Este estabelecimento tem personalização própria. Salvar altera só ele.
+          <Alert
+            severity="info"
+            sx={{ mb: 6, borderRadius: '16px', color: 'text.primary' }}
+          >
+            Este estabelecimento tem personalização própria. Salvar altera só
+            ele.
           </Alert>
         ) : null}
         {columnPreferenceSource === 'global' ? (
-          <Alert severity="info" sx={{ mb: 2 }}>
-            Este estabelecimento está usando o padrão do sistema. Salvar passa a guardá-lo como personalização própria.
+          <Alert
+            severity="info"
+            sx={{ mb: 6, borderRadius: '16px', color: 'text.primary' }}
+          >
+            Este estabelecimento está usando o padrão do sistema. Salvar passa a
+            guardá-lo como personalização própria.
           </Alert>
         ) : null}
         {systemNotice ? (
-          <Alert severity="success" sx={{ mb: 2 }}>
+          <Alert
+            severity="success"
+            sx={{ mb: 6, borderRadius: '16px', color: 'text.primary' }}
+          >
             {systemNotice}
           </Alert>
         ) : null}
-        <Stack spacing={0.75}>
+        <Stack spacing={4}>
           {draft.map((key) => {
             const onScreen = inventoryOrderColumnVisible(columnPreference, key);
-            const inDocx = inventoryOrderColumnIncludedInDocx(columnPreference, key);
-            const surfaceLabel = onScreen && inDocx
-              ? null
-              : onScreen
-                ? 'só tela'
-                : inDocx
-                  ? 'só Word'
-                  : 'oculta';
+            const inDocx = inventoryOrderColumnIncludedInDocx(
+              columnPreference,
+              key,
+            );
+            const surfaceLabel =
+              onScreen && inDocx
+                ? null
+                : onScreen
+                  ? 'só tela'
+                  : inDocx
+                    ? 'só Word'
+                    : 'oculta';
             return (
               <Stack
                 key={key}
                 direction="row"
-                spacing={1}
-                sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+                spacing={4}
+                sx={{
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  borderRadius: '20px',
+                  px: 6,
+                  py: 4,
+                  gap: 4,
+                  flexWrap: { xs: 'wrap', sm: 'nowrap' },
+                }}
               >
-                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontWeight: 500,
+                    color: 'text.primary',
+                    flex: 1,
+                    minWidth: 120,
+                    overflowWrap: 'anywhere',
+                  }}
+                >
                   {labelFor(key)}
                   {surfaceLabel ? (
-                    <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 1 }}>
+                    <Typography
+                      component="span"
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{ ml: 1 }}
+                    >
                       {surfaceLabel}
                     </Typography>
                   ) : null}
                 </Typography>
                 <Stack direction="row" spacing={1}>
-                  <Button size="small" disabled={draft[0] === key} onClick={() => move(key, -1)}>
+                  <SActionButton
+                    size="small"
+                    startIcon={<ArrowUpwardOutlined />}
+                    aria-label={`Subir ${labelFor(key)}`}
+                    disabled={busy || draft[0] === key}
+                    onClick={() => move(key, -1)}
+                  >
                     Subir
-                  </Button>
-                  <Button size="small" disabled={draft[draft.length - 1] === key} onClick={() => move(key, 1)}>
+                  </SActionButton>
+                  <SActionButton
+                    size="small"
+                    startIcon={<ArrowDownwardOutlined />}
+                    aria-label={`Descer ${labelFor(key)}`}
+                    disabled={busy || draft[draft.length - 1] === key}
+                    onClick={() => move(key, 1)}
+                  >
                     Descer
-                  </Button>
+                  </SActionButton>
                 </Stack>
               </Stack>
             );
           })}
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2, justifyContent: 'space-between' }}>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <Button color="inherit" disabled={busy} onClick={() => save(null)}>
+      <DialogActions
+        sx={{
+          px: { xs: 6, sm: 10 },
+          pb: 8,
+          pt: 4,
+          borderTop: '1px solid',
+          borderColor: 'divider',
+          flexWrap: 'wrap',
+          gap: 6,
+        }}
+      >
+        <Stack
+          direction="row"
+          spacing={4}
+          sx={{ flexWrap: 'wrap', gap: 4, mr: 'auto' }}
+        >
+          <SActionButton disabled={busy} onClick={() => save(null)}>
             Restaurar padrão
-          </Button>
+          </SActionButton>
           <SAuthShow roles={[RoleEnum.MASTER]}>
-            <Button color="inherit" disabled={busy} onClick={defineSystemDefault}>
+            <SActionButton disabled={busy} onClick={defineSystemDefault}>
               Definir como padrão do sistema
-            </Button>
+            </SActionButton>
           </SAuthShow>
         </Stack>
-        <Stack direction="row" spacing={1}>
-          <Button onClick={onClose} disabled={busy}>
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            disabled={busy}
-            onClick={() => save(columnPreference?.columns ?? [], draft)}
-          >
-            Salvar
-          </Button>
-        </Stack>
+        <SModalButtons
+          mt={0}
+          width="auto"
+          buttons={[
+            { text: 'Cancelar', disabled: busy, onClick: onClose },
+            {
+              text: 'Salvar',
+              disabled: busy,
+              onClick: () => save(columnPreference?.columns ?? [], draft),
+            },
+          ]}
+        />
       </DialogActions>
     </Dialog>
   );
