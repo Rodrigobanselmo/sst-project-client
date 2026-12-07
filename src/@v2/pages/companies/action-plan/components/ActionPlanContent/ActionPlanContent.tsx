@@ -1,3 +1,4 @@
+import { ActionPlanPgrPreview } from '../ActionPlanPgrPreview/ActionPlanPgrPreview';
 import { getActionPlanTabIndex } from './action-plan-tab-index';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
@@ -68,7 +69,7 @@ export const ActionPlanContent = ({ companyId }: { companyId: string }) => {
       {/* -//! remove need to change to new format, refactor users table */}
       <StackModalViewUsers />
       {/* -//! remove */}
-      {workspaceId && (
+      {workspaceId && tabTableIndex !== 3 && (
         <ActionPlanInfo
           mb={[14]}
           companyId={companyId}
@@ -76,7 +77,12 @@ export const ActionPlanContent = ({ companyId }: { companyId: string }) => {
         />
       )}
       {workspaceId &&
-        (tabTableIndex === 2 ? (
+        (tabTableIndex === 3 ? (
+          <ActionPlanPgrPreview
+            companyId={companyId}
+            workspaceId={workspaceId}
+          />
+        ) : tabTableIndex === 2 ? (
           <CommentsTable companyId={companyId} workspaceId={workspaceId} />
         ) : (
           <ActionPlanTable

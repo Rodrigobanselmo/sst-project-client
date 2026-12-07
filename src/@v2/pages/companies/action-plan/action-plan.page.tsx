@@ -5,6 +5,7 @@ import { SHeader } from '@v2/components/atoms/SHeader/SHeader';
 import { Box } from '@mui/material';
 import { CompanyWorkspaceContextualNav } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNav';
 import { GridNavigationSelector } from 'components/organisms/main/CompanyFlow/GridNavigationSelector';
+import TableChartOutlined from '@mui/icons-material/TableChartOutlined';
 import ViewListOutlined from '@mui/icons-material/ViewListOutlined';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
 import { getCompanyNavigationColor } from 'components/organisms/main/CompanyFlow/navigation-colors';
@@ -73,6 +74,13 @@ export const ActionPlanPage = () => {
                     label: 'Visão geral',
                     href: sectionHref(1),
                     icon: ViewListOutlined,
+                    shallow: true,
+                  },
+                  {
+                    id: '3',
+                    label: 'Visualização PGR',
+                    href: sectionHref(3),
+                    icon: TableChartOutlined,
                     shallow: true,
                   },
                   {

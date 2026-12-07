@@ -720,18 +720,20 @@ export const useLocation = () => {
         },
         {
           name:
-            String(query.tabTableIndex) === '2'
+            String(query.tabTableIndex) === '3'
+              ? 'Visualização PGR'
+              : String(query.tabTableIndex) === '2'
               ? 'Revisão e aprovação'
               : 'Visão geral',
           value: 'action-plan-page',
           action: () =>
             RoutesEnum.ACTION_PLAN.replace(':companyId', companyId) +
-            `?tabTableIndex=${String(query.tabTableIndex) === '2' ? '2' : '1'}` +
+            `?tabTableIndex=${['2', '3'].includes(String(query.tabTableIndex)) ? String(query.tabTableIndex) : '1'}` +
             (query.tabWorkspaceId
               ? `&tabWorkspaceId=${encodeURIComponent(String(query.tabWorkspaceId))}`
               : ''),
         },
-        ...(String(query.tabTableIndex) === '2'
+        ...(['2', '3'].includes(String(query.tabTableIndex))
           ? []
           : [
               {
