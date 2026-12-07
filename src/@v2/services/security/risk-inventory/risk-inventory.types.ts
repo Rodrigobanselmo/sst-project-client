@@ -54,7 +54,7 @@ export type RiskInventoryRow = {
   };
   recommendations: string[];
   residual: {
-    source: 'SNAPSHOT' | null;
+    source: 'SNAPSHOT' | 'SYSTEM_MATRIX' | null;
     probability: number | null;
     presentation: RiskInventoryPresentation | null;
   };

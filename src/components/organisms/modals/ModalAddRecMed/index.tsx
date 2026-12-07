@@ -27,6 +27,7 @@ import { ModalEnum } from 'core/enums/modal.enums';
 import { EditRecMedSelects } from './components/EditRecMedSelects';
 import { NeutralLanguageReview } from './components/NeutralLanguageReview';
 import { useAddRecMed } from './hooks/useAddRecMed';
+import { catalogControlDisplayName } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/catalog-control-display-name.util';
 import { CatalogDescriptionAudioField } from './components/CatalogDescriptionAudioField';
 
 function MeasureClassification({
@@ -159,14 +160,18 @@ export const ModalAddRecMed = () => {
     hasRec && {
       name: 'recName',
       type: 'recType',
-      value: recMedData.recName,
+      value: hasMed
+        ? recMedData.recName
+        : catalogControlDisplayName(recMedData, 'recommendation'),
       classification: recMedData.recType,
       title: hasMed ? 'Descrição da recomendação' : 'Descrição da medida',
     },
     hasMed && {
       name: 'medName',
       type: 'medType',
-      value: recMedData.medName,
+      value: hasRec
+        ? recMedData.medName
+        : catalogControlDisplayName(recMedData, 'measure'),
       classification: recMedData.medType,
       title: hasRec ? 'Descrição do controle' : 'Descrição da medida',
     },
