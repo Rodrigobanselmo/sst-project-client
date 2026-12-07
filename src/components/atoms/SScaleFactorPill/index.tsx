@@ -1,8 +1,9 @@
 import { Box } from '@mui/material';
+import { useSystemRiskMatrixPresentation } from '@v2/services/security/risk-matrix/hooks/useSystemRiskMatrixPresentation';
+import { resolveSystemAxisLevelChipColors } from '@v2/services/security/risk-matrix/presentation/system-risk-matrix-presentation.util';
 
 import {
   formatSimpleSstScaleFactorLabel,
-  getSimpleSstScaleChipColors,
   SimpleSstScaleFactorKind,
 } from 'core/utils/helpers/simple-sst-scale-chip.util';
 
@@ -24,9 +25,10 @@ export function SScaleFactorPill({
   label,
   horizontalPadding = 1.5,
 }: SScaleFactorPillProps) {
+  const systemPresentation = useSystemRiskMatrixPresentation();
   const hasValue = typeof value === 'number' && value > 0;
   const chip = hasValue
-    ? chipColors ?? getSimpleSstScaleChipColors(Math.min(value, 6))
+    ? chipColors ?? resolveSystemAxisLevelChipColors(value, systemPresentation)
     : { bgcolor: 'grey.200', color: 'text.secondary' };
 
   return (

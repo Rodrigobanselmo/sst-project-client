@@ -234,8 +234,8 @@ export function RiskToolActions({
       gap={4}
       sx={{ ml: 'auto', maxWidth: '100%', justifyContent: 'flex-end' }}
     >
-      <RiskGeneralAnalysisButton />
       {importAction}
+      <RiskGeneralAnalysisButton />
       {!hideRiskSelector && (
         <RiskToolTopButtonsSelectRisk
           companyId={companyId}

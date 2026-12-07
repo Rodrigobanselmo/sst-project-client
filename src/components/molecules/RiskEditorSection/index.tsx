@@ -41,7 +41,11 @@ export function RiskEditorSection({
                 alignItems: 'center',
                 border: expanded ? 0 : '1px solid',
                 borderColor: 'divider',
-                borderRadius: expanded ? 0 : '999px',
+                borderRadius: expanded
+                  ? 0
+                  : toolbarInline
+                    ? { xs: '24px', sm: '999px' }
+                    : '999px',
                 px: expanded ? 0 : 6,
                 py: expanded ? 0 : 3,
                 gap: 4,

@@ -1,7 +1,7 @@
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import { Box, Button } from '@mui/material';
+import { Box } from '@mui/material';
 import STooltip from 'components/atoms/STooltip';
-import { riskEditorActionSx } from 'configs/theme/risk-editor-action';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useRiskFactorsAiOptional } from '../../risk-factors-ai/RiskFactorsAiProvider';
 
 export function RiskGeneralAnalysisButton() {
@@ -22,16 +22,15 @@ export function RiskGeneralAnalysisButton() {
         </Box>
       }
     >
-      <Button
+      <SActionButton
         type="button"
-        variant="outlined"
+        appearance="brand-light"
         size="small"
         startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
-        sx={riskEditorActionSx}
         onClick={ai.openGeneral}
       >
         Análise geral com IA
-      </Button>
+      </SActionButton>
     </STooltip>
   );
 }

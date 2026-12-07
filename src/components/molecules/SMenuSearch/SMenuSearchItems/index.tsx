@@ -1,3 +1,6 @@
+import RadioButtonUncheckedOutlined from '@mui/icons-material/RadioButtonUncheckedOutlined';
+import CheckCircle from '@mui/icons-material/CheckCircle';
+import RemoveCircle from '@mui/icons-material/RemoveCircle';
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { FC, memo } from 'react';
 
@@ -28,6 +31,7 @@ const MenuItems: FC<{ children?: any } & SMenuItemsSearchProps> = ({
   handleMultiSelectMenu,
   renderContent,
   preserveOptionOrder,
+  circularCheckboxes,
 }) => {
   const valueField =
     (optionsFieldName && optionsFieldName?.valueField) ?? 'value';
@@ -113,6 +117,11 @@ const MenuItems: FC<{ children?: any } & SMenuItemsSearchProps> = ({
               <Box onClick={(e) => e.stopPropagation()}>
                 {option.locked ? (
                   <Checkbox
+                    {...(circularCheckboxes ? {
+                      icon: <RadioButtonUncheckedOutlined />,
+                      checkedIcon: <CheckCircle />,
+                      indeterminateIcon: <RemoveCircle />,
+                    } : {})}
                     id={IdsEnum.MENU_ITEM_CHECKBOX_ID.replace(
                       ':id',
                       String(value),
@@ -125,6 +134,11 @@ const MenuItems: FC<{ children?: any } & SMenuItemsSearchProps> = ({
                   />
                 ) : (
                   <Checkbox
+                    {...(circularCheckboxes ? {
+                      icon: <RadioButtonUncheckedOutlined />,
+                      checkedIcon: <CheckCircle />,
+                      indeterminateIcon: <RemoveCircle />,
+                    } : {})}
                     id={IdsEnum.MENU_ITEM_CHECKBOX_ID.replace(
                       ':id',
                       String(value),

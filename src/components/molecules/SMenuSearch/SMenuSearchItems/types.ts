@@ -28,6 +28,7 @@ export interface SMenuItemsSearchProps extends Omit<MenuItemProps, 'selected'> {
   selected?: (string | number)[];
   lockSelected?: boolean;
   preserveOptionOrder?: boolean;
+  circularCheckboxes?: boolean;
   startAdornment?: (option: IMenuSearchOption) => ReactNode;
   endAdornment?: (option: IMenuSearchOption) => ReactNode;
   optionsFieldName?: { valueField?: string; contentField?: string };

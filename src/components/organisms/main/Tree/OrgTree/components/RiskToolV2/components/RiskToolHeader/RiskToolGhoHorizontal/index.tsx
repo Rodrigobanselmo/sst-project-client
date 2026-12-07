@@ -1,6 +1,13 @@
 import { useRiskTableStickyTop } from '@v2/pages/companies/risks/useRiskTableStickyTop';
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { FC, useCallback, useEffect, useMemo, useRef } from 'react';
+
+import React, {
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
@@ -257,12 +264,12 @@ export const RiskToolGhoHorizontal: FC<
 
     const contextLabel = isGse ? 'este GSE' : 'esta caracterização';
     const confirmed = window.confirm(
-      `Aplicar a matriz de risco publicada vinculada a este estabelecimento?\n\n` +
+      'Aplicar a matriz de risco publicada vinculada a este estabelecimento?\n\n' +
         `Os riscos qualitativos próprios de ${contextLabel} serão reavaliados com a metodologia vigente (S × P). ` +
         (isGse
           ? 'Riscos herdados de outras origens (ex.: Caracterização) não serão alterados. '
           : '') +
-        `Riscos quantitativos não serão alterados. Esta ação é explícita e registrada na auditoria.`,
+        'Riscos quantitativos não serão alterados. Esta ação é explícita e registrada na auditoria.',
     );
     if (!confirmed) return;
 
@@ -358,6 +365,35 @@ export const RiskToolGhoHorizontal: FC<
   });
   const isHierarchy = viewDataType == ViewsDataEnum.HIERARCHY;
 
+  const [toolsExpanded, setToolsExpanded] = useState(false);
+  const riskActions = React.isValidElement(actions)
+    ? React.cloneElement(
+        actions as React.ReactElement<{
+          importAction?: React.ReactNode;
+        }>,
+        {
+          importAction: (
+            <SButton
+              onClick={() => {
+                selected && handleCopyGHO(selected);
+              }}
+              loading={loadingCopy}
+              disabled={!selected}
+              variant="outlined"
+              sx={{
+                ...tableUtilityPillSx,
+                minWidth: 'auto',
+                height: 30,
+              }}
+            >
+              <SText sx={{ mr: 5 }}>Importar riscos</SText>
+              <Icon component={SCopyIcon} sx={{ fontSize: '1.2rem' }} />
+            </SButton>
+          ),
+        },
+      )
+    : actions;
+
   return (
     <>
       <SFlex>
@@ -431,6 +467,10 @@ export const RiskToolGhoHorizontal: FC<
       <RiskEditorSection
         title="Ferramentas dos fatores de risco"
         description="Pesquisa, inclusão de riscos, análises com IA e opções de visualização"
+        expanded={toolsExpanded}
+        onExpandedChange={setToolsExpanded}
+        toolbarInline={!toolsExpanded}
+        toolbar={!toolsExpanded ? riskActions : undefined}
       >
         <SFlex align="center" flexWrap="wrap" gap={4}>
           {selected && (
@@ -585,33 +625,7 @@ export const RiskToolGhoHorizontal: FC<
             </STooltip>
           )}
 
-          {React.isValidElement(actions)
-            ? React.cloneElement(
-                actions as React.ReactElement<{
-                  importAction?: React.ReactNode;
-                }>,
-                {
-                  importAction: (
-                    <SButton
-                      onClick={() => {
-                        selected && handleCopyGHO(selected);
-                      }}
-                      loading={loadingCopy}
-                      disabled={!selected}
-                      variant="outlined"
-                      sx={{
-                        ...tableUtilityPillSx,
-                        minWidth: 'auto',
-                        height: 30,
-                      }}
-                    >
-                      <SText sx={{ mr: 5 }}>Importar riscos</SText>
-                      <Icon component={SCopyIcon} sx={{ fontSize: '1.2rem' }} />
-                    </SButton>
-                  ),
-                },
-              )
-            : actions}
+          {toolsExpanded && riskActions}
         </SFlex>
       </RiskEditorSection>
 

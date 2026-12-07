@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import React, { FC, useCallback, useMemo, useState, MouseEvent } from 'react';
 
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -48,6 +49,7 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
   large,
   linkageContext,
   polished = false,
+  actionAppearance,
   hideRiskIcon = false,
   handleSelect,
   selectedRiskIds,
@@ -184,27 +186,8 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
       options={options}
       renderButton={
         polishedAppearance
-          ? ({ onClick, text }) => (
-              <Button
-                disabled={props.disabled}
-                variant="outlined"
-                size="small"
-                onClick={onClick as any}
-                startIcon={hideRiskIcon ? undefined : <ReportProblemOutlinedIcon />}
-                endIcon={<ExpandMoreIcon />}
-                sx={{
-                  textTransform: 'none',
-                  borderRadius: '22px',
-                  borderColor: 'divider',
-                  color: 'text.primary',
-                  px: 6,
-                  py: 3,
-                  minHeight: 38,
-                  maxWidth: 360,
-                  mr: 5,
-                  '& .MuiButton-startIcon': { color: 'text.secondary' },
-                }}
-              >
+          ? ({ onClick, text }) => {
+              const content = (
                 <Box
                   component="span"
                   sx={{
@@ -215,8 +198,48 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
                 >
                   {text}
                 </Box>
-              </Button>
-            )
+              );
+              const commonProps = {
+                disabled: props.disabled,
+                size: 'small' as const,
+                onClick: onClick as any,
+                startIcon: hideRiskIcon ? undefined : (
+                  <ReportProblemOutlinedIcon />
+                ),
+                endIcon: <ExpandMoreIcon />,
+              };
+              const geometry = {
+                px: 6,
+                py: 3,
+                minHeight: 38,
+                maxWidth: 360,
+                mr: 5,
+              };
+              return actionAppearance ? (
+                <SActionButton
+                  {...commonProps}
+                  appearance={actionAppearance}
+                  sx={{ ...geometry, height: 32, minHeight: 32, py: 0 }}
+                >
+                  {content}
+                </SActionButton>
+              ) : (
+                <Button
+                  {...commonProps}
+                  variant="outlined"
+                  sx={{
+                    ...geometry,
+                    textTransform: 'none',
+                    borderRadius: '22px',
+                    borderColor: 'divider',
+                    color: 'text.primary',
+                    '& .MuiButton-startIcon': { color: 'text.secondary' },
+                  }}
+                >
+                  {content}
+                </Button>
+              );
+            }
           : undefined
       }
       icon={ReportProblemOutlinedIcon}
@@ -365,7 +388,7 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
       }}
       optionsFieldName={{ valueField: 'id', contentField: 'name' }}
       {...props}
-      menuProps={{ polishedLayout: polishedAppearance, ...props.menuProps }}
+      menuProps={{ polishedLayout: polishedAppearance, circularCheckboxes: true, ...props.menuProps }}
     />
   );
 };

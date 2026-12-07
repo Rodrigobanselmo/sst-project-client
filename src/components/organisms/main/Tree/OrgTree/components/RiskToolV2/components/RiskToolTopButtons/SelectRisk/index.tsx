@@ -121,6 +121,7 @@ export const RiskToolTopButtonsSelectRisk: FC<
   return (
     <RiskSelect
       polished
+      actionAppearance={isViewTypeGroup ? 'brand-light' : undefined}
       hideRiskIcon
       key={
         enableViewModes

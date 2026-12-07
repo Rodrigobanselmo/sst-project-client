@@ -26,6 +26,7 @@ export interface SMenuSearchProps extends Omit<MenuProps, 'open' | 'onClose'> {
   catalogueLayout?: boolean;
   /** Company-themed compact entity selector. */
   polishedLayout?: boolean;
+  circularCheckboxes?: boolean;
   isLoading?: boolean;
   width?: (string | number)[] | string | number;
   keys?: Fuse.FuseOptionKey<any>[];

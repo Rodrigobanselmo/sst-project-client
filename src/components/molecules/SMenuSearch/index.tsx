@@ -52,6 +52,7 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
   handleMultiSelectMenu,
   renderContent,
   transformSearch,
+  circularCheckboxes,
   ...props
 }) => {
   const [search, setSearch] = useState<string>('');
@@ -411,6 +412,7 @@ export const SMenuSearch: FC<{ children?: any } & SMenuSearchProps> = ({
         }
       >
         <SMenuSearchItems
+          circularCheckboxes={circularCheckboxes}
           options={results}
           optionsFieldName={optionsFieldName}
           handleMenuSelect={handleMenuSelect}

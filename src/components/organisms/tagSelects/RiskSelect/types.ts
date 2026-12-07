@@ -1,3 +1,4 @@
+import type { ActionButtonAppearance } from '@v2/components/atoms/SActionButton/SActionButton.styles';
 import { ReactNode } from 'react';
 
 import { BoxProps, MenuProps } from '@mui/material';
@@ -6,6 +7,7 @@ import { IRiskFactors } from 'core/interfaces/api/IRiskFactors';
 
 export interface ITypeSelectProps extends BoxProps {
   polished?: boolean;
+  actionAppearance?: ActionButtonAppearance;
   hideRiskIcon?: boolean;
   linkageContext?: {
     companyId: string;
