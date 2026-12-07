@@ -1,3 +1,7 @@
+import { useRef } from 'react';
+import { alpha } from '@mui/material/styles';
+import { outlinedMaterialTableSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
+import { useRiskTableStickyTop } from '@v2/pages/companies/risks/useRiskTableStickyTop';
 import {
   Alert,
   Box,
@@ -58,6 +62,26 @@ const statusColors: Record<string, string> = {
   Cancelado: 'error.main',
 };
 
+function StatusMarker({ status }: { status: string }) {
+  return (
+    <Box
+      component="span"
+      role="img"
+      aria-label={status}
+      title={status}
+      sx={{
+        display: 'inline-block',
+        width: 12,
+        height: 12,
+        flexShrink: 0,
+        borderRadius: '50%',
+        bgcolor: statusColors[status] || 'text.secondary',
+        verticalAlign: 'middle',
+      }}
+    />
+  );
+}
+
 export function ActionPlanPgrPreview({
   companyId,
   workspaceId,
@@ -65,6 +89,24 @@ export function ActionPlanPgrPreview({
   companyId: string;
   workspaceId: string;
 }) {
+  const tableRef = useRef<HTMLDivElement>(null);
+  const headerScrollRef = useRef<HTMLDivElement>(null);
+  const bodyScrollRef = useRef<HTMLDivElement>(null);
+  const stickyTop = useRiskTableStickyTop(tableRef, workspaceId);
+  const syncScroll = (
+    source: HTMLDivElement,
+    target: HTMLDivElement | null,
+  ) => {
+    if (target && target.scrollLeft !== source.scrollLeft)
+      target.scrollLeft = source.scrollLeft;
+  };
+  const columnWidths = (
+    <colgroup>
+      {columns.map((column) => (
+        <col key={column.key} style={{ width: column.width }} />
+      ))}
+    </colgroup>
+  );
   const { data, isPending, isError, isFetching, refetch } = useQuery({
     queryKey: ['action-plan-pgr-preview', companyId, workspaceId],
     queryFn: ({ signal }) =>
@@ -85,7 +127,12 @@ export function ActionPlanPgrPreview({
         }}
       >
         <Box>
-          <Typography component="h1" color="text.primary" fontSize={20} fontWeight={600}>
+          <Typography
+            component="h1"
+            color="text.primary"
+            fontSize={20}
+            fontWeight={600}
+          >
             Plano de ação — Visualização PGR
           </Typography>
           <Typography color="text.secondary" fontSize={13} sx={{ mt: 3 }}>
@@ -102,140 +149,225 @@ export function ActionPlanPgrPreview({
         </SActionButton>
       </Box>
       {isPending ? (
-        <Box sx={{ textAlign: 'center', py: 12 }}>
+        <Box
+          sx={{
+            textAlign: 'center',
+            py: 12,
+            color: 'text.primary',
+            borderRadius: '24px',
+          }}
+        >
           <CircularProgress size={28} aria-label="Carregando plano de ação" />
         </Box>
       ) : isError ? (
-        <Alert severity="error">
+        <Alert
+          severity="error"
+          sx={{
+            borderRadius: '24px',
+            bgcolor: 'transparent',
+            color: 'text.primary',
+          }}
+        >
           Não foi possível carregar a visualização. Use Atualizar para tentar
           novamente.
         </Alert>
       ) : !data?.rows.length ? (
-        <Alert severity="info">
+        <Alert
+          severity="info"
+          sx={{
+            borderRadius: '24px',
+            bgcolor: 'transparent',
+            color: 'text.primary',
+          }}
+        >
           Nenhuma recomendação compõe o plano de ação PGR deste estabelecimento.
         </Alert>
       ) : (
         <>
-          <TableContainer
-            tabIndex={0}
-            aria-label="Plano de ação PGR: role horizontalmente para ver todas as colunas"
-            sx={{
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: '8px',
-              maxWidth: '100%',
-            }}
+          <Box
+            ref={tableRef}
+            sx={{ mt: '24px', minWidth: 0, ...outlinedMaterialTableSx }}
           >
-            <Table
-              aria-label="Plano de ação detalhado do PGR"
+            <Box
               sx={{
-                tableLayout: 'fixed',
-                minWidth: 1506,
-                '& th, & td': {
-                  borderColor: 'divider',
-                  px: 5,
-                  py: 6,
-                  fontSize: 12,
-                },
-                '& td': {
-                  verticalAlign: 'top',
-                  overflowWrap: 'anywhere',
-                  whiteSpace: 'pre-line',
-                },
+                position: 'sticky',
+                top: stickyTop,
+                zIndex: 3,
+                bgcolor: 'background.default',
               }}
             >
-              <colgroup>
-                {columns.map((column) => (
-                  <col key={column.key} style={{ width: column.width }} />
-                ))}
-              </colgroup>
-              <TableHead>
-                <TableRow sx={{ bgcolor: 'background.paper' }}>
-                  {columns.map((column) => (
-                    <TableCell
-                      scope="col"
-                      key={column.key}
-                      align="center"
-                      sx={{ fontWeight: 600, height: 140 }}
-                    >
-                      <Box
-                        sx={
-                          column.vertical
-                            ? {
-                                writingMode: 'vertical-rl',
-                                transform: 'rotate(180deg)',
-                                display: 'inline-block',
-                              }
-                            : undefined
-                        }
-                      >
-                        {column.label}
-                      </Box>
-                    </TableCell>
-                  ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {data.rows.map((row) => (
-                  <TableRow
-                    key={`${row.homogeneousGroupId}-${row.recommendationId}-${row.item}`}
-                  >
+              <TableContainer
+                ref={headerScrollRef}
+                onScroll={(event) =>
+                  syncScroll(event.currentTarget, bodyScrollRef.current)
+                }
+                sx={{
+                  scrollbarWidth: 'none',
+                  '&::-webkit-scrollbar': { display: 'none' },
+                }}
+              >
+                <Table
+                  aria-label="Cabeçalho do plano de ação PGR"
+                  sx={{
+                    tableLayout: 'fixed',
+                    minWidth: 1506,
+                    '&&': { borderSpacing: 0 },
+                  }}
+                >
+                  {columnWidths}
+                  <TableHead>
+                    <TableRow>
+                      {columns.map((column) => (
+                        <TableCell
+                          scope="col"
+                          id={`pgr-visual-column-${column.key}`}
+                          key={column.key}
+                          align="center"
+                          sx={{
+                            fontWeight: 700,
+                            height: 140,
+                            color: 'text.primary',
+                            bgcolor: 'transparent',
+                            borderBottom: '2px solid',
+                            borderColor: 'text.primary',
+                            px: 5,
+                            py: 6,
+                            fontSize: 12,
+                          }}
+                        >
+                          <Box
+                            sx={
+                              column.vertical
+                                ? {
+                                    writingMode: 'vertical-rl',
+                                    transform: 'rotate(180deg)',
+                                    display: 'inline-block',
+                                  }
+                                : undefined
+                            }
+                          >
+                            {column.label}
+                          </Box>
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  </TableHead>
+                </Table>
+              </TableContainer>
+            </Box>
+            <TableContainer
+              ref={bodyScrollRef}
+              onScroll={(event) =>
+                syncScroll(event.currentTarget, headerScrollRef.current)
+              }
+              tabIndex={0}
+              aria-label="Plano de ação PGR: role horizontalmente para ver todas as colunas"
+              sx={{ maxWidth: '100%', pt: '4px' }}
+            >
+              <Table
+                aria-label="Plano de ação detalhado do PGR"
+                sx={{
+                  tableLayout: 'fixed',
+                  minWidth: 1506,
+                  '& td': {
+                    px: 5,
+                    py: 6,
+                    fontSize: 12,
+                    verticalAlign: 'top',
+                    overflowWrap: 'anywhere',
+                    whiteSpace: 'pre-line',
+                  },
+                  '& tbody tr:focus-visible': { outline: 'none' },
+                  '&&& .MuiTableBody-root .MuiTableRow-root:hover .MuiTableCell-root, &&& .MuiTableBody-root .MuiTableRow-root:focus-within .MuiTableCell-root':
+                    {
+                      bgcolor: (theme) =>
+                        alpha(
+                          theme.palette.primary.main,
+                          theme.palette.mode === 'dark' ? 0.12 : 0.08,
+                        ),
+                      borderColor: 'primary.main',
+                    },
+                }}
+              >
+                {columnWidths}
+                <TableHead
+                  sx={{
+                    position: 'absolute',
+                    width: 1,
+                    height: 1,
+                    overflow: 'hidden',
+                    clip: 'rect(0, 0, 0, 0)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <TableRow>
                     {columns.map((column) => (
                       <TableCell
                         key={column.key}
-                        align={
-                          [
-                            'item',
-                            'severity',
-                            'probability',
-                            'occupationalRisk',
-                            'interventionCode',
-                            'due',
-                            'status',
-                          ].includes(column.key)
-                            ? 'center'
-                            : 'left'
-                        }
+                        id={`pgr-column-${column.key}`}
+                        scope="col"
                       >
-                        {column.key === 'status' ? (
-                          <Box
-                            component="span"
-                            role="img"
-                            aria-label={row.status}
-                            title={row.status}
-                            sx={{
-                              color:
-                                statusColors[row.status] || 'text.secondary',
-                              fontSize: 18,
-                            }}
-                          >
-                            ●
-                          </Box>
-                        ) : column.key === 'interventionCode' ? (
-                          <Box component="span" title={row.intervention}>
-                            {row.interventionCode || '—'}
-                          </Box>
-                        ) : (
-                          String(row[column.key] || '—')
-                        )}
+                        {column.label}
                       </TableCell>
                     ))}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                </TableHead>
+                <TableBody>
+                  {data.rows.map((row) => (
+                    <TableRow
+                      key={`${row.homogeneousGroupId}-${row.recommendationId}-${row.item}`}
+                      tabIndex={0}
+                      aria-label={`Item ${row.item}: ${row.recommendation}`}
+                    >
+                      {columns.map((column) => (
+                        <TableCell
+                          key={column.key}
+                          headers={`pgr-column-${column.key}`}
+                          align={
+                            [
+                              'item',
+                              'severity',
+                              'probability',
+                              'occupationalRisk',
+                              'interventionCode',
+                              'due',
+                              'status',
+                            ].includes(column.key)
+                              ? 'center'
+                              : 'left'
+                          }
+                        >
+                          {column.key === 'status' ? (
+                            <StatusMarker status={row.status} />
+                          ) : column.key === 'interventionCode' ? (
+                            <Box component="span" title={row.intervention}>
+                              {row.interventionCode || '—'}
+                            </Box>
+                          ) : (
+                            String(row[column.key] || '—')
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Box>
           <Typography color="text.secondary" fontSize={12} sx={{ mt: 6 }}>
             Intervenção: I = Imediata · C = Curto prazo · M = Médio prazo · L =
             Longo prazo · SP = Sem prazo · IA = Interromper atividades · NI =
             Não informado
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 8, mt: 4 }}>
-            {Object.entries(statusColors).map(([label, color]) => (
-              <Typography key={label} fontSize={12}>
-                <Box component="span" sx={{ color }}>
-                  ●
-                </Box>{' '}
+            {Object.keys(statusColors).map((label) => (
+              <Typography
+                key={label}
+                color="text.primary"
+                fontSize={13}
+                sx={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              >
+                <StatusMarker status={label} />
                 {label}
               </Typography>
             ))}
