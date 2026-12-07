@@ -69,7 +69,9 @@ export const AiTemporaryPdfSourceField: React.FC<Props> = ({
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
 
-  const canParse = Boolean(companyId && workspaceId && (characterizationId || parsePdf));
+  const canParse = Boolean(
+    companyId && workspaceId && (characterizationId || parsePdf),
+  );
   const showPrivacyAlerts =
     !showPrivacyAlertsOnlyWhenSelected || Boolean(value);
 
@@ -101,7 +103,10 @@ export const AiTemporaryPdfSourceField: React.FC<Props> = ({
     }
 
     if (!canParse) {
-      setError(unsavedMessage || 'Salve a caracterização antes de anexar um PDF temporário.');
+      setError(
+        unsavedMessage ||
+          'Salve a caracterização antes de anexar um PDF temporário.',
+      );
       return;
     }
 
@@ -152,34 +157,36 @@ export const AiTemporaryPdfSourceField: React.FC<Props> = ({
       )}
 
       {!value && (
-        <SInputFileDropZone
-          accept={{ 'application/pdf': ['.pdf'] }}
-          label="Arraste um PGR/PDF de apoio ou clique para selecionar (1 arquivo)"
-          maxFiles={1}
-          maxSize={AI_TEMPORARY_PDF_MAX_BYTES}
-          disabled={disabled || parsing || !canParse}
-          onDrop={(acceptedFiles, rejections) => {
-            if (rejections?.length) {
-              const rejection = rejections[0];
-              const code = rejection.errors?.[0]?.code;
-              if (code === 'file-too-large') {
-                setError(
-                  `PDF grande demais. Limite: ${Math.floor(
-                    AI_TEMPORARY_PDF_MAX_BYTES / (1024 * 1024),
-                  )} MB.`,
-                );
+        <Box sx={{ '& > .MuiBox-root': { borderRadius: '24px' } }}>
+          <SInputFileDropZone
+            accept={{ 'application/pdf': ['.pdf'] }}
+            label="Arraste um PGR/PDF de apoio ou clique para selecionar (1 arquivo)"
+            maxFiles={1}
+            maxSize={AI_TEMPORARY_PDF_MAX_BYTES}
+            disabled={disabled || parsing || !canParse}
+            onDrop={(acceptedFiles, rejections) => {
+              if (rejections?.length) {
+                const rejection = rejections[0];
+                const code = rejection.errors?.[0]?.code;
+                if (code === 'file-too-large') {
+                  setError(
+                    `PDF grande demais. Limite: ${Math.floor(
+                      AI_TEMPORARY_PDF_MAX_BYTES / (1024 * 1024),
+                    )} MB.`,
+                  );
+                  return;
+                }
+                if (code === 'file-invalid-type') {
+                  setError('Apenas arquivos PDF são aceitos neste MVP.');
+                  return;
+                }
+                setError('Arquivo inválido. Selecione um PDF.');
                 return;
               }
-              if (code === 'file-invalid-type') {
-                setError('Apenas arquivos PDF são aceitos neste MVP.');
-                return;
-              }
-              setError('Arquivo inválido. Selecione um PDF.');
-              return;
-            }
-            void handleFileSelect(acceptedFiles[0] ?? null);
-          }}
-        />
+              void handleFileSelect(acceptedFiles[0] ?? null);
+            }}
+          />
+        </Box>
       )}
 
       {parsing && (
@@ -201,8 +208,8 @@ export const AiTemporaryPdfSourceField: React.FC<Props> = ({
             mt: 1.5,
             p: 1.5,
             border: '1px solid',
-            borderColor: 'grey.300',
-            borderRadius: 1,
+            borderColor: 'divider',
+            borderRadius: '20px',
             display: 'flex',
             alignItems: 'flex-start',
             justifyContent: 'space-between',
@@ -250,7 +257,10 @@ export const AiTemporaryPdfSourceField: React.FC<Props> = ({
       )}
 
       {warnings
-        .filter((warning) => !value?.truncated || !warning.toLowerCase().includes('truncado'))
+        .filter(
+          (warning) =>
+            !value?.truncated || !warning.toLowerCase().includes('truncado'),
+        )
         .map((warning) => (
           <Alert key={warning} severity="warning" sx={{ mt: 1 }}>
             {warning}

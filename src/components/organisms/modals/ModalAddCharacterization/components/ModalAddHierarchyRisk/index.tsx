@@ -22,9 +22,6 @@ import {
   hierarchyMapToCoverageNodes,
   officesForSelectedEstablishment,
 } from '@v2/pages/companies/characterizations/components/CharacterizationTable/characterization-office-coverage.util';
-import {
-  inlineRiskToolHeightSx,
-} from 'pages/dashboard/empresas/[companyId]/novo/[stage]/constants/characterization-inline-layout.constants';
 import { getCurrentRiskGroupId } from '../../utils/get-current-risk-group-id.util';
 import { RiskFactorsAiProvider } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/risk-factors-ai/RiskFactorsAiProvider';
 import { ModalAiAnalysisContent } from '../ModalAiAnalysisContent/ModalAiAnalysisContent';
@@ -54,11 +51,13 @@ const RiskToolForCharacterization: React.FC<{
   characterizationId: string;
   characterizationName?: string;
   riskContextCompanyId?: string;
+  flowWithPage?: boolean;
 }> = ({
   riskGroupId,
   characterizationId,
   characterizationName,
   riskContextCompanyId,
+  flowWithPage = false,
 }) => {
   const dispatch = useAppDispatch();
   const { data: ghoQuery } = useQueryGHOAll();
@@ -116,9 +115,9 @@ const RiskToolForCharacterization: React.FC<{
   return (
     <Box
       sx={{
-        height: '100%',
+        height: flowWithPage ? 'auto' : '100%',
         minHeight: 0,
-        overflow: 'hidden',
+        overflow: flowWithPage ? 'visible' : 'hidden',
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -401,7 +400,7 @@ export const ModalAddHierarchyRisk = (
             pb: 0,
             ...(isEdit && {
               ...(embedded
-                ? inlineRiskToolHeightSx
+                ? { height: 'auto', minHeight: 0 }
                 : {
                     height: 'calc(100vh - 150px)',
                     minHeight: 0,
@@ -409,7 +408,7 @@ export const ModalAddHierarchyRisk = (
                       height: 'calc(100dvh - 150px)',
                     },
                   }),
-              overflow: 'hidden',
+              overflow: embedded ? 'visible' : 'hidden',
               display: 'flex',
               flexDirection: 'column',
             }),
@@ -482,8 +481,15 @@ export const ModalAddHierarchyRisk = (
             </Box>
           )}
           {isEdit && !isDetailLoading && !isDetailError && !isLoadingRiskGroup && riskGroupId && (
-            <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+            <Box
+              sx={{
+                flex: embedded ? '0 0 auto' : 1,
+                minHeight: 0,
+                overflow: embedded ? 'visible' : 'hidden',
+              }}
+            >
               <RiskFactorsAiProvider
+                scrollWithPage={embedded}
                 target={{
                   kind: 'characterization',
                   companyId: data.companyId || '',
@@ -507,6 +513,7 @@ export const ModalAddHierarchyRisk = (
                   riskGroupId={riskGroupId}
                 >
                   <RiskToolForCharacterization
+                    flowWithPage={embedded}
                     riskGroupId={riskGroupId}
                     characterizationId={data.id}
                     characterizationName={data.name}

@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Box } from '@mui/material';
 
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
 
@@ -38,8 +38,7 @@ function formatCountLine(summary: AiSessionAnalysisSummary): string {
         : `${summary.pendingNewRiskCount} novos fatores sugeridos`,
     );
   }
-  const accepted =
-    summary.acceptedNewRiskCount + summary.acceptedModularCount;
+  const accepted = summary.acceptedNewRiskCount + summary.acceptedModularCount;
   const discarded =
     summary.discardedNewRiskCount + summary.discardedModularCount;
   if (accepted > 0) {
@@ -50,9 +49,7 @@ function formatCountLine(summary: AiSessionAnalysisSummary): string {
     );
   }
   if (discarded > 0) {
-    parts.push(
-      discarded === 1 ? '1 descartada' : `${discarded} descartadas`,
-    );
+    parts.push(discarded === 1 ? '1 descartada' : `${discarded} descartadas`);
   }
   if (!parts.length) {
     return 'Análise recuperável nesta sessão. Nenhuma sugestão pendente.';
@@ -73,10 +70,10 @@ export function AiSessionAnalysesPanel({
     <Box
       sx={{
         border: '1px dashed',
-        borderColor: 'grey.300',
-        borderRadius: 1,
-        p: 2,
-        backgroundColor: 'grey.50',
+        borderColor: 'divider',
+        borderRadius: '20px',
+        p: 8,
+        backgroundColor: 'background.default',
       }}
       data-testid="ai-session-analyses-panel"
     >
@@ -99,24 +96,22 @@ export function AiSessionAnalysesPanel({
           </SText>
           <SFlex direction="row" gap={1} sx={{ flexWrap: 'wrap' }}>
             {onViewSummary && (
-              <SButton
-                text="Ver resumo"
-                variant="outlined"
-                color="primary"
-                size="s"
+              <SActionButton
+                appearance="brand-light"
+                size="small"
                 onClick={onViewSummary}
-                buttonProps={{ sx: { minWidth: 'auto' } }}
-              />
+              >
+                Ver resumo
+              </SActionButton>
             )}
             {onReturnToTable && (
-              <SButton
-                text="Continuar na tabela"
-                variant="contained"
-                color="primary"
-                size="s"
+              <SActionButton
+                appearance="brand-light"
+                size="small"
                 onClick={onReturnToTable}
-                buttonProps={{ sx: { minWidth: 'auto' } }}
-              />
+              >
+                Continuar na tabela
+              </SActionButton>
             )}
           </SFlex>
         </SFlex>

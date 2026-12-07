@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { CatalogRiskCheckbox } from './CatalogRiskCheckbox';
 import { useEffect, useState } from 'react';
 
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -7,8 +9,6 @@ import {
   AccordionDetails,
   AccordionSummary,
   Box,
-  Button,
-  Checkbox,
   CircularProgress,
   FormControlLabel,
   Stack,
@@ -168,13 +168,13 @@ export function CatalogOnlyAiIdentificationHistoryPanel({
       sx={{
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: 1,
+        borderRadius: '20px',
         p: 1.5,
       }}
     >
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
         <HistoryOutlinedIcon fontSize="small" color="action" />
-        <Typography variant="subtitle2">
+        <Typography color="text.primary" variant="subtitle2">
           Histórico de consultas com IA
         </Typography>
       </Stack>
@@ -231,10 +231,21 @@ export function CatalogOnlyAiIdentificationHistoryPanel({
           const busy = linking || addingRunId === run.id;
 
           return (
-            <Accordion key={run.id} disableGutters elevation={0}>
+            <Accordion
+              key={run.id}
+              disableGutters
+              elevation={0}
+              sx={{
+                color: 'text.primary',
+                borderRadius: '20px',
+                overflow: 'hidden',
+                '&:before': { display: 'none' },
+                '& .MuiAccordionSummary-root': { borderRadius: '20px' },
+              }}
+            >
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <Box>
-                  <Typography variant="body2">
+                  <Typography color="text.primary" variant="body2">
                     {formatRunDate(run.createdAt)} · {run.model}
                     {run.userGuidancePresent ? ' · com orientação' : ''}
                   </Typography>
@@ -270,16 +281,12 @@ export function CatalogOnlyAiIdentificationHistoryPanel({
                         <Box key={`${run.id}-${item.riskId}`}>
                           <FormControlLabel
                             control={
-                              <Checkbox
+                              <CatalogRiskCheckbox
                                 checked={checked}
                                 onChange={(_, value) =>
                                   toggleItem(run.id, item.riskId, value)
                                 }
-                                disabled={
-                                  !selectable ||
-                                  busy ||
-                                  !catalogReady
-                                }
+                                disabled={!selectable || busy || !catalogReady}
                               />
                             }
                             label={
@@ -301,7 +308,10 @@ export function CatalogOnlyAiIdentificationHistoryPanel({
                                 >
                                   {historyItemStatusLabel(state, item)}
                                 </Typography>
-                                <Typography variant="subtitle2">
+                                <Typography
+                                  color="text.primary"
+                                  variant="subtitle2"
+                                >
                                   {item.name}
                                   {item.type ? ` · ${item.type}` : ''}
                                 </Typography>
@@ -320,12 +330,9 @@ export function CatalogOnlyAiIdentificationHistoryPanel({
                     })}
 
                     <Box>
-                      <Button
+                      <SActionButton
                         size="small"
-                        variant={
-                          selectedLinkable > 0 ? 'contained' : 'outlined'
-                        }
-                        color="primary"
+                        appearance="brand-light"
                         disabled={
                           busy ||
                           !catalogReady ||
@@ -340,10 +347,8 @@ export function CatalogOnlyAiIdentificationHistoryPanel({
                         onClick={() => void handleAddFromRun(run.id)}
                       >
                         Adicionar fatores selecionados
-                        {selectedLinkable > 0
-                          ? ` (${selectedLinkable})`
-                          : ''}
-                      </Button>
+                        {selectedLinkable > 0 ? ` (${selectedLinkable})` : ''}
+                      </SActionButton>
                     </Box>
                   </Stack>
                 )}
@@ -360,13 +365,13 @@ export function CatalogOnlyAiIdentificationHistoryPanel({
           sx={{ mt: 1.5 }}
           justifyContent="flex-end"
         >
-          <Button
+          <SActionButton
             size="small"
             disabled={page <= 1 || historyQuery.isFetching || linking}
             onClick={() => setPage((current) => Math.max(1, current - 1))}
           >
             Anterior
-          </Button>
+          </SActionButton>
           <Typography
             variant="caption"
             color="text.secondary"
@@ -374,13 +379,13 @@ export function CatalogOnlyAiIdentificationHistoryPanel({
           >
             Página {data.page} · {data.total} consulta(s)
           </Typography>
-          <Button
+          <SActionButton
             size="small"
             disabled={!data.hasNextPage || historyQuery.isFetching || linking}
             onClick={() => setPage((current) => current + 1)}
           >
             Próxima
-          </Button>
+          </SActionButton>
         </Stack>
       )}
     </Box>

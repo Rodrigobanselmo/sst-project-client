@@ -21,14 +21,17 @@ assert.equal(
 
 // Confirmar inclusão exige seleção explícita.
 assert.ok(dialog.includes('!selectedIds.size'));
-assert.ok(dialog.includes("disabled={\n            !context || !selectedIds.size"));
+assert.match(
+  dialog,
+  /onClick: \(\) => void handleConfirm\(\),[\s\S]*?disabled:\s*!context\s*\|\|\s*!selectedIds\.size\s*\|\|\s*analyzing\s*\|\|\s*linking\s*\|\|\s*!hasAnalyzed/,
+);
 
 // Selecionar todos permanece como ação explícita.
 assert.ok(dialog.includes('toggleAll'));
 assert.ok(dialog.includes('Selecionar todos'));
 
 // Mesmo diálogo compartilhado GSE/Elemento.
-assert.ok(dialog.includes("context.kind === 'gse'"));
+assert.ok(dialog.includes('context.kind === \'gse\''));
 assert.ok(dialog.includes('characterization'));
 
 // Origem e consideração técnica

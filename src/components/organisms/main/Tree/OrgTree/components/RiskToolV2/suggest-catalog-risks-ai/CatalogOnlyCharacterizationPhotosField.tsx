@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useMemo, useRef, useState } from 'react';
 
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined';
@@ -5,7 +6,6 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CloseIcon from '@mui/icons-material/Close';
 import {
   Box,
-  Button,
   Chip,
   Dialog,
   DialogContent,
@@ -48,17 +48,13 @@ export function CatalogOnlyCharacterizationPhotosField({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const selectedCount =
-    selectedExistingIds.size + temporaryImages.length;
+  const selectedCount = selectedExistingIds.size + temporaryImages.length;
   const remainingSlots = Math.max(
     0,
     CATALOG_ONLY_MAX_IMAGES_PER_ANALYSIS - selectedCount,
   );
 
-  const accept = useMemo(
-    () => CATALOG_ONLY_ALLOWED_IMAGE_MIME.join(','),
-    [],
-  );
+  const accept = useMemo(() => CATALOG_ONLY_ALLOWED_IMAGE_MIME.join(','), []);
 
   const handleAddFiles = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -81,7 +77,9 @@ export function CatalogOnlyCharacterizationPhotosField({
           next.push(compressed);
         } catch (error) {
           enqueueSnackbar(
-            error instanceof Error ? error.message : 'Falha ao processar imagem.',
+            error instanceof Error
+              ? error.message
+              : 'Falha ao processar imagem.',
             { variant: 'error' },
           );
         }
@@ -95,7 +93,7 @@ export function CatalogOnlyCharacterizationPhotosField({
 
   return (
     <Stack spacing={1.5}>
-      <Typography variant="subtitle2">Fotografias para a análise</Typography>
+      <Typography variant="subtitle2" color="text.primary">Fotografias para a análise</Typography>
       <Typography variant="body2" color="text.secondary">
         Selecione fotos cadastradas e/ou adicione fotos temporárias só para esta
         análise (máx. {CATALOG_ONLY_MAX_IMAGES_PER_ANALYSIS}). Fotos temporárias
@@ -122,7 +120,7 @@ export function CatalogOnlyCharacterizationPhotosField({
                   position: 'relative',
                   border: '2px solid',
                   borderColor: selected ? 'primary.main' : 'divider',
-                  borderRadius: 1,
+                  borderRadius: '20px',
                   overflow: 'hidden',
                   opacity: disabled ? 0.6 : 1,
                 }}
@@ -166,7 +164,7 @@ export function CatalogOnlyCharacterizationPhotosField({
                     }}
                   />
                 )}
-                <Button
+                <SActionButton
                   size="small"
                   onClick={() => setPreviewUrl(photo.photoUrl)}
                   sx={{
@@ -174,7 +172,7 @@ export function CatalogOnlyCharacterizationPhotosField({
                     bottom: 0,
                     left: 0,
                     right: 0,
-                    borderRadius: 0,
+                    borderRadius: '999px',
                     bgcolor: 'rgba(0,0,0,0.45)',
                     color: 'common.white',
                     fontSize: 10,
@@ -183,7 +181,7 @@ export function CatalogOnlyCharacterizationPhotosField({
                   }}
                 >
                   Ampliar
-                </Button>
+                </SActionButton>
               </Box>
             );
           })}
@@ -209,7 +207,7 @@ export function CatalogOnlyCharacterizationPhotosField({
                 position: 'relative',
                 border: '2px dashed',
                 borderColor: 'secondary.main',
-                borderRadius: 1,
+                borderRadius: '20px',
                 overflow: 'hidden',
               }}
             >
@@ -241,7 +239,9 @@ export function CatalogOnlyCharacterizationPhotosField({
                 disabled={disabled}
                 onClick={() =>
                   onTemporaryChange(
-                    temporaryImages.filter((item) => item.localId !== image.localId),
+                    temporaryImages.filter(
+                      (item) => item.localId !== image.localId,
+                    ),
                   )
                 }
                 sx={{
@@ -253,7 +253,7 @@ export function CatalogOnlyCharacterizationPhotosField({
               >
                 <CloseIcon fontSize="small" />
               </IconButton>
-              <Button
+              <SActionButton
                 size="small"
                 onClick={() => setPreviewUrl(image.dataUrl)}
                 sx={{
@@ -261,7 +261,7 @@ export function CatalogOnlyCharacterizationPhotosField({
                   bottom: 0,
                   left: 0,
                   right: 0,
-                  borderRadius: 0,
+                  borderRadius: '999px',
                   bgcolor: 'rgba(0,0,0,0.45)',
                   color: 'common.white',
                   fontSize: 10,
@@ -269,7 +269,7 @@ export function CatalogOnlyCharacterizationPhotosField({
                 }}
               >
                 Ampliar
-              </Button>
+              </SActionButton>
             </Box>
           ))}
         </Box>
@@ -284,15 +284,15 @@ export function CatalogOnlyCharacterizationPhotosField({
           hidden
           onChange={(event) => void handleAddFiles(event.target.files)}
         />
-        <Button
-          variant="outlined"
+        <SActionButton
+          appearance="glass"
           size="small"
           startIcon={<AddPhotoAlternateOutlinedIcon />}
           disabled={disabled || busy || remainingSlots <= 0}
           onClick={() => inputRef.current?.click()}
         >
           Adicionar foto para análise
-        </Button>
+        </SActionButton>
       </Box>
 
       <Dialog

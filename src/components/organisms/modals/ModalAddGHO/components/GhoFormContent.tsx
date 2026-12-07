@@ -38,7 +38,6 @@ import {
 } from 'react-hook-form';
 
 import { RiskFactorsAiProvider } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/risk-factors-ai/RiskFactorsAiProvider';
-import { inlineRiskToolHeightSx } from 'pages/dashboard/empresas/[companyId]/novo/[stage]/constants/characterization-inline-layout.constants';
 import { EditGhoSelects } from './EditGhoSelects';
 import { GhoAiAnalysisContent } from './GhoAiAnalysisContent';
 import { RiskToolForGse } from './RiskToolForGse';
@@ -198,7 +197,9 @@ export const GhoFormContent = ({
         </>
       }
     >
-      <Box sx={{ ...hierarchyEditorFieldsSx, px: isPage ? 0 : 2, pt: 6, pb: 4 }}>
+      <Box
+        sx={{ ...hierarchyEditorFieldsSx, px: isPage ? 0 : 2, pt: 6, pb: 4 }}
+      >
         <SFlex gap={8} direction="column">
           <InputForm
             setValue={setValue}
@@ -267,7 +268,9 @@ export const GhoFormContent = ({
         </SFlex>
       </Box>
 
-      <Box sx={{ ...hierarchyEditorFieldsSx, px: isPage ? 0 : 2, pt: 6, pb: 4 }}>
+      <Box
+        sx={{ ...hierarchyEditorFieldsSx, px: isPage ? 0 : 2, pt: 6, pb: 4 }}
+      >
         <HierarchyHomoTable
           onAdd={onAddHierarchy}
           loading={loadingQuery || hierarchyQuery.isLoading}
@@ -287,8 +290,8 @@ export const GhoFormContent = ({
             pb: 0,
             ...(isEdit
               ? {
-                  ...inlineRiskToolHeightSx,
-                  overflow: 'hidden',
+                  height: 'auto',
+                  overflow: 'visible',
                   display: 'flex',
                   flexDirection: 'column',
                 }
@@ -309,8 +312,9 @@ export const GhoFormContent = ({
               </SText>
             </Box>
           ) : (
-            <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+            <Box sx={{ minHeight: 0, overflow: 'visible' }}>
               <RiskFactorsAiProvider
+                scrollWithPage
                 target={{
                   kind: 'gse',
                   companyId,
@@ -338,6 +342,7 @@ export const GhoFormContent = ({
                   riskGroupId={gseAi.riskGroupId || ''}
                 >
                   <RiskToolForGse
+                    flowWithPage
                     companyId={companyId}
                     ghoId={ghoData.id}
                     ghoName={ghoData.name || ghoQuery.name}
@@ -466,10 +471,9 @@ export const GhoFormContent = ({
 
         <Box
           sx={{
-            flex: 1,
+            flex: '0 0 auto',
             minHeight: 0,
-            overflowY: 'auto',
-            overflowX: 'hidden',
+            overflow: 'visible',
             pr: 0.5,
           }}
         >

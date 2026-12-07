@@ -2,7 +2,8 @@
 import React, { InputHTMLAttributes } from 'react';
 import { useWatch } from 'react-hook-form';
 
-import { SButton } from 'components/atoms/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { alpha, useTheme } from '@mui/material/styles';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 import { InputForm } from 'components/molecules/form/input';
@@ -38,6 +39,7 @@ export const RadioInput = ({
   defaultValue: string;
   suggestedValue?: number | null;
 }) => {
+  const theme = useTheme();
   const selected = useWatch({ control, name });
   const selectedNumber =
     selected === '' || selected == null || Number.isNaN(Number(selected))
@@ -59,7 +61,7 @@ export const RadioInput = ({
 
   return (
     <div>
-      <SText color="text.light" fontSize={14}>
+      <SText color="text.primary" fontSize={14}>
         {data.title}
       </SText>
       <SText mb={4} color="text.label" fontSize={12}>
@@ -72,7 +74,15 @@ export const RadioInput = ({
         defaultValue={defaultValue}
         inputProps={{
           optionsFieldName: { contentField: 'name' },
-          itemProps: { sx: { fontSize: 12 } },
+          itemProps: { sx: { fontSize: 12, borderRadius: '20px' } },
+          backgroundColorChecked:
+            theme.palette.mode === 'dark'
+              ? theme.palette.common.black
+              : theme.palette.primary.softBackground,
+          colorChecked:
+            theme.palette.mode === 'dark'
+              ? theme.palette.primary.main
+              : theme.palette.primary.onSoftBackground,
         }}
         inputPropsFunc={(option) =>
           diverges && Number(option?.value) === suggestedValue
@@ -85,17 +95,17 @@ export const RadioInput = ({
         name={name}
         columns={5}
         reset={() => setValue(name, '')}
-        {...(suggestedValue !== undefined
-          ? {
-              sx: {
-                '& input[data-suggested="true"]:not(:checked) + span': {
-                  borderColor: 'info.main',
-                  boxShadow: (theme) =>
-                    `inset 0 0 0 1px ${theme.palette.info.main}`,
-                },
-              },
-            }
-          : {})}
+        sx={{
+          '& input[data-suggested="true"]:not(:checked) + span': {
+            borderColor: 'info.main',
+            boxShadow: (theme) => `inset 0 0 0 1px ${theme.palette.info.main}`,
+          },
+          '& input:checked + span': {
+            borderColor: 'primary.main',
+            boxShadow: (theme) =>
+              `inset 0 0 0 1px ${theme.palette.primary.main}`,
+          },
+        }}
       />
     </div>
   );
@@ -133,53 +143,39 @@ export const ProbabilityForm = (props: IUseProbability) => {
           gap: 3,
           px: 5,
           py: 4,
-          borderRadius: 1,
-          bgcolor: 'primary.main',
+          borderRadius: '20px',
+          bgcolor: 'background.default',
+          border: '1px solid',
+          borderColor: 'divider',
         }}
       >
         <SFlex direction="column" sx={{ flex: '1 1 auto', minWidth: 0 }}>
           {preview ? (
             <>
-              <SText color="text.dark" fontSize={16} fontWeight={600}>
+              <SText color="text.primary" fontSize={16} fontWeight={600}>
                 {`Probabilidade estimada: P${preview.probability}`}
               </SText>
-              <SText color="text.dark" fontSize={13}>
+              <SText color="text.primary" fontSize={13}>
                 {criteriaLabel}
               </SText>
             </>
           ) : (
-            <SText color="text.dark" fontSize={14}>
+            <SText color="text.primary" fontSize={14}>
               Preencha os critérios para visualizar a probabilidade estimada.
             </SText>
           )}
         </SFlex>
-        <SButton
+        <SActionButton
           type="submit"
-          variant="outlined"
-          color="inherit"
+          appearance="brand-heavy"
           loading={loading}
-          sx={{
-            alignSelf: { xs: 'flex-end', sm: 'center' },
-            flexShrink: 0,
-            color: 'common.black',
-            borderColor: 'common.black',
-            bgcolor: 'transparent',
-            '&:hover': {
-              color: 'common.black',
-              borderColor: 'common.black',
-              bgcolor: 'action.hover',
-            },
-            '&.Mui-focusVisible': {
-              color: 'common.black',
-              borderColor: 'common.black',
-            },
-          }}
+          sx={{ alignSelf: { xs: 'flex-end', sm: 'center' }, flexShrink: 0 }}
         >
           Aplicar
-        </SButton>
+        </SActionButton>
       </SFlex>
       <div>
-        <SText color="text.light" fontSize={14}>
+        <SText color="text.primary" fontSize={14}>
           {probabilityQuestionsMap[ProbabilityQuestionEnum.EMPLOYEES].title}
         </SText>
         <SText mb={4} color="text.label" fontSize={12}>
@@ -189,7 +185,7 @@ export const ProbabilityForm = (props: IUseProbability) => {
           sx={{
             display: 'grid',
             gap: '1rem',
-            gridTemplateColumns: '1fr 1fr',
+            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
             '*': { fontSize: '14px !important' },
             mt: 5,
           }}
@@ -220,7 +216,7 @@ export const ProbabilityForm = (props: IUseProbability) => {
       </div>
 
       <div>
-        <SText color="text.light" fontSize={14}>
+        <SText color="text.primary" fontSize={14}>
           {probabilityQuestionsMap[ProbabilityQuestionEnum.DURATION].title}
         </SText>
         <SText mb={4} color="text.label" fontSize={12}>
@@ -255,7 +251,7 @@ export const ProbabilityForm = (props: IUseProbability) => {
           sx={{
             display: 'grid',
             gap: '1rem',
-            gridTemplateColumns: '1fr 1fr',
+            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
             '*': { fontSize: '14px !important' },
             mt: 5,
           }}
@@ -276,13 +272,20 @@ export const ProbabilityForm = (props: IUseProbability) => {
             {props.journeyStatus === 'CONSISTENTE_INCOMPLETO' ? (
               <SText
                 fontSize={12}
-                color="common.black"
+                color="text.primary"
                 sx={{
                   lineHeight: 1.4,
-                  bgcolor: '#FFF8E1',
-                  px: 1.5,
-                  py: 1,
-                  borderRadius: 1,
+                  bgcolor: (theme) =>
+                    alpha(
+                      theme.palette.warning.main,
+                      theme.palette.mode === 'dark' ? 0.12 : 0.08,
+                    ),
+                  border: '1px solid',
+                  borderColor: (theme) =>
+                    alpha(theme.palette.warning.main, 0.4),
+                  px: 5,
+                  py: 4,
+                  borderRadius: '16px',
                 }}
               >
                 <strong>Atenção:</strong>

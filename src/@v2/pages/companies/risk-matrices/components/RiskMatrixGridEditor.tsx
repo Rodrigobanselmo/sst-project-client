@@ -1,10 +1,10 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC, MouseEvent, useState } from 'react';
 
 import CloseIcon from '@mui/icons-material/Close';
 import NotesIcon from '@mui/icons-material/Notes';
 import {
   Box,
-  Button,
   IconButton,
   Popover,
   TextField,
@@ -103,7 +103,16 @@ export const RiskMatrixGridEditor: FC<RiskMatrixGridEditorProps> = ({
   const columnMinWidth = 240;
 
   return (
-    <Box sx={{ overflowX: 'auto' }}>
+    <Box
+      sx={{
+        overflowX: 'auto',
+        minWidth: 0,
+        maxWidth: '100%',
+        borderRadius: '20px',
+        border: '1px solid',
+        borderColor: 'divider',
+      }}
+    >
       <Box
         display="grid"
         sx={{
@@ -117,7 +126,7 @@ export const RiskMatrixGridEditor: FC<RiskMatrixGridEditorProps> = ({
             p: 1.5,
             border: '1px solid',
             borderColor: 'divider',
-            bgcolor: 'grey.50',
+            bgcolor: 'background.default',
           }}
         >
           <Typography variant="caption" color="text.secondary" display="block">
@@ -140,18 +149,27 @@ export const RiskMatrixGridEditor: FC<RiskMatrixGridEditorProps> = ({
             disabled={disabled}
             criteriaDisabled={criteriaDisabled}
             badgeColor={axisLevelColorByValue?.[level.value]}
-            onChangeLabel={(label) => onChangeLabel(level.axis, level.value, label)}
+            onChangeLabel={(label) =>
+              onChangeLabel(level.axis, level.value, label)
+            }
             onChangeCriterion={(coverage, criterion) =>
               onChangeCriterion(level.axis, level.value, coverage, criterion)
             }
             onCopyCriterionToOtherCoverages={(sourceCoverage) =>
-              onCopyCriterionToOtherCoverages(level.axis, level.value, sourceCoverage)
+              onCopyCriterionToOtherCoverages(
+                level.axis,
+                level.value,
+                sourceCoverage,
+              )
             }
           />
         ))}
 
         {rows.map((rowLevel) => (
-          <Box key={`y-row-${rowLevel.axis}-${rowLevel.value}`} display="contents">
+          <Box
+            key={`y-row-${rowLevel.axis}-${rowLevel.value}`}
+            display="contents"
+          >
             <AxisHeader
               title={presentation.yTitle}
               level={rowLevel}
@@ -166,7 +184,12 @@ export const RiskMatrixGridEditor: FC<RiskMatrixGridEditorProps> = ({
                 onChangeLabel(rowLevel.axis, rowLevel.value, label)
               }
               onChangeCriterion={(coverage, criterion) =>
-                onChangeCriterion(rowLevel.axis, rowLevel.value, coverage, criterion)
+                onChangeCriterion(
+                  rowLevel.axis,
+                  rowLevel.value,
+                  coverage,
+                  criterion,
+                )
               }
               onCopyCriterionToOtherCoverages={(sourceCoverage) =>
                 onCopyCriterionToOtherCoverages(
@@ -209,7 +232,9 @@ export const RiskMatrixGridEditor: FC<RiskMatrixGridEditorProps> = ({
                     borderColor: selected ? 'primary.main' : 'divider',
                     borderStyle: classification ? 'solid' : 'dashed',
                     bgcolor: classification?.color || 'transparent',
-                    color: classification ? contrastText(classification.color) : 'text.secondary',
+                    color: classification
+                      ? contrastText(classification.color)
+                      : 'text.secondary',
                     cursor: disabled ? 'default' : 'pointer',
                     textAlign: 'left',
                     display: 'flex',
@@ -218,10 +243,19 @@ export const RiskMatrixGridEditor: FC<RiskMatrixGridEditorProps> = ({
                     gap: 0.75,
                   }}
                 >
-                  <Typography variant="caption" sx={{ opacity: 0.8 }}>
+                  <Typography
+                    color="inherit"
+                    variant="caption"
+                    sx={{ opacity: 0.8 }}
+                  >
                     S{coordinate.severity} × P{coordinate.probability}
                   </Typography>
-                  <Typography variant="body2" fontWeight={600} sx={{ wordBreak: 'break-word' }}>
+                  <Typography
+                    color="inherit"
+                    variant="body2"
+                    fontWeight={600}
+                    sx={{ wordBreak: 'break-word' }}
+                  >
                     {classification
                       ? formatClassificationDisplayLabel({
                           label: classification.label,
@@ -273,7 +307,7 @@ const AxisHeader: FC<{
         p: 1.25,
         border: '1px solid',
         borderColor: 'divider',
-        bgcolor: 'grey.50',
+        bgcolor: 'background.default',
         minWidth: 0,
       }}
     >
@@ -283,7 +317,7 @@ const AxisHeader: FC<{
             minWidth: 24,
             height: 24,
             px: 0.75,
-            borderRadius: 1,
+            borderRadius: '16px',
             bgcolor: badgeColor || 'grey.200',
             color: badgeColor ? contrastText(badgeColor) : 'inherit',
             display: 'flex',
@@ -306,6 +340,13 @@ const AxisHeader: FC<{
         placeholder="Nome metodológico"
         value={level.label}
         disabled={disabled}
+        sx={(theme) => ({
+          '& .MuiOutlinedInput-root': { borderRadius: '16px' },
+          '& .MuiInputBase-input.Mui-disabled': {
+            WebkitTextFillColor: theme.palette.text.primary,
+            color: theme.palette.text.primary,
+          },
+        })}
         onChange={(event) => onChangeLabel(event.target.value)}
       />
       <Box mt={0.75}>
@@ -373,7 +414,7 @@ const CriteriaEditor: FC<{
         }
       >
         <span>
-          <Button
+          <SActionButton
             size="small"
             startIcon={<NotesIcon fontSize="small" />}
             onClick={(event: MouseEvent<HTMLElement>) =>
@@ -383,18 +424,38 @@ const CriteriaEditor: FC<{
             sx={{ minWidth: 0, px: 0.75, whiteSpace: 'nowrap' }}
           >
             {triggerLabel}
-          </Button>
+          </SActionButton>
         </span>
       </Tooltip>
       <Popover
         open={open}
         anchorEl={anchorEl}
         onClose={() => setAnchorEl(null)}
+        PaperProps={{
+          sx: {
+            borderRadius: '24px',
+            color: 'text.primary',
+            '& .MuiOutlinedInput-root': { borderRadius: '20px' },
+          },
+        }}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
       >
-        <Box sx={{ p: 2, width: 520, maxWidth: '90vw', maxHeight: '80vh', overflowY: 'auto' }}>
-          <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
-            <Typography variant="subtitle2">
+        <Box
+          sx={{
+            p: 8,
+            width: 520,
+            maxWidth: '90vw',
+            maxHeight: '80vh',
+            overflowY: 'auto',
+          }}
+        >
+          <Box
+            display="flex"
+            justifyContent="space-between"
+            alignItems="center"
+            mb={1}
+          >
+            <Typography color="text.primary" variant="subtitle2">
               {axisTitle} {levelValue}
               {levelLabel.trim() ? ` — ${levelLabel.trim()}` : ''}
             </Typography>
@@ -402,13 +463,19 @@ const CriteriaEditor: FC<{
               <CloseIcon fontSize="small" />
             </IconButton>
           </Box>
-          <Typography variant="caption" color="text.secondary" display="block" mb={1.5}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            display="block"
+            mb={1.5}
+          >
             Critério deste nível do eixo, por coverage. Não classifica a
             interseção da matriz.
           </Typography>
           {coverageOptions.length === 0 ? (
             <Typography variant="body2" color="text.secondary">
-              Selecione ao menos uma cobertura para descrever o critério deste nível.
+              Selecione ao menos uma cobertura para descrever o critério deste
+              nível.
             </Typography>
           ) : (
             <Box display="flex" flexDirection="column" gap={2}>
@@ -430,7 +497,9 @@ const CriteriaEditor: FC<{
                 if (item.isUndefined) {
                   return (
                     <Box key={item.key}>
-                      <Typography variant="subtitle2">{item.label}</Typography>
+                      <Typography color="text.primary" variant="subtitle2">
+                        {item.label}
+                      </Typography>
                       <Typography variant="body2" color="text.secondary">
                         Não há critério de {axisTitle.toLowerCase()} publicado
                         para esta coverage.
@@ -447,10 +516,14 @@ const CriteriaEditor: FC<{
                         p: 1.25,
                         border: '1px solid',
                         borderColor: 'divider',
-                        borderRadius: 1,
+                        borderRadius: '16px',
                       }}
                     >
-                      <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+                      <Typography
+                        color="text.primary"
+                        variant="subtitle2"
+                        sx={{ mb: 0.5 }}
+                      >
                         {item.label}
                       </Typography>
                       <CriterionHierarchyView criterion={item.criterion} />
@@ -474,22 +547,22 @@ const CriteriaEditor: FC<{
                       }
                     />
                     {canCopy && (
-                      <Button
+                      <SActionButton
                         size="small"
                         sx={{ mt: 0.5 }}
                         onClick={() => onCopyToOtherCoverages(coverage)}
                       >
                         Aplicar às demais coberturas deste nível
-                      </Button>
+                      </SActionButton>
                     )}
-                    <Button
+                    <SActionButton
                       size="small"
                       sx={{ mt: canCopy ? 0 : 0.5 }}
                       disabled={!value}
                       onClick={() => onChange(coverage, '')}
                     >
                       Remover critério
-                    </Button>
+                    </SActionButton>
                   </Box>
                 );
               })}
@@ -507,6 +580,11 @@ function contrastText(hex: string) {
   const r = Number.parseInt(normalized.slice(0, 2), 16);
   const g = Number.parseInt(normalized.slice(2, 4), 16);
   const b = Number.parseInt(normalized.slice(4, 6), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.62 ? '#111111' : '#FFFFFF';
+  const linear = (channel: number) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance =
+    0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+  return luminance > 0.179 ? '#000000' : '#FFFFFF';
 }

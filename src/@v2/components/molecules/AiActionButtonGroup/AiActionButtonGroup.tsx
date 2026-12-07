@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import type { ActionButtonAppearance } from '@v2/components/atoms/SActionButton/SActionButton.styles';
 import { FC } from 'react';
 
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
@@ -8,9 +10,13 @@ import { SButton } from '@v2/components/atoms/SButton/SButton';
 import type { SButtonProps } from '@v2/components/atoms/SButton/SButton.types';
 import { SIconButton } from '@v2/components/atoms/SIconButton/SIconButton';
 
-export type AiActionButtonGroupVariant = 'mui-outlined' | 's-button-shade' | 's-button-contained';
+export type AiActionButtonGroupVariant =
+  | 'mui-outlined'
+  | 's-button-shade'
+  | 's-button-contained';
 
 type AiActionButtonGroupProps = {
+  actionAppearance?: ActionButtonAppearance;
   label: string;
   loading?: boolean;
   disabled?: boolean;
@@ -23,10 +29,14 @@ type AiActionButtonGroupProps = {
   isMaster?: boolean;
   variant?: AiActionButtonGroupVariant;
   size?: 'small' | 'medium';
-  sButtonProps?: Pick<SButtonProps, 'color' | 'minWidth' | 'buttonProps' | 'tooltip'>;
+  sButtonProps?: Pick<
+    SButtonProps,
+    'color' | 'minWidth' | 'buttonProps' | 'tooltip'
+  >;
 };
 
 export const AiActionButtonGroup: FC<AiActionButtonGroupProps> = ({
+  actionAppearance,
   label,
   loading = false,
   disabled = false,
@@ -54,6 +64,15 @@ export const AiActionButtonGroup: FC<AiActionButtonGroupProps> = ({
         >
           <SettingsOutlinedIcon sx={{ fontSize: 18 }} />
         </SIconButton>
+      ) : actionAppearance ? (
+        <SActionButton
+          size={size}
+          startIcon={<SettingsOutlinedIcon />}
+          onClick={onConfigure}
+          disabled={loading}
+        >
+          {configureLabel}
+        </SActionButton>
       ) : variant === 'mui-outlined' ? (
         <Button
           size={size}
@@ -80,18 +99,53 @@ export const AiActionButtonGroup: FC<AiActionButtonGroupProps> = ({
   if (executeIconOnly) {
     return (
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-        <SIconButton size="small" tooltip={label} disabled={isDisabled} onClick={onExecute}
-          iconButtonProps={{ 'aria-label': label, sx: { color: 'text.primary', '&:hover': { backgroundColor: 'action.hover' } } }}>
-          {loading ? <CircularProgress size={16} color="inherit" /> : <AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
+        <SIconButton
+          size="small"
+          tooltip={label}
+          disabled={isDisabled}
+          onClick={onExecute}
+          iconButtonProps={{
+            'aria-label': label,
+            sx: {
+              color: 'text.primary',
+              '&:hover': { backgroundColor: 'action.hover' },
+            },
+          }}
+        >
+          {loading ? (
+            <CircularProgress size={16} color="inherit" />
+          ) : (
+            <AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />
+          )}
         </SIconButton>
         {configureControl}
       </Box>
     );
   }
 
+  if (actionAppearance)
+    return (
+      <Box
+        sx={{ display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}
+      >
+        <SActionButton
+          appearance={actionAppearance}
+          size={size}
+          loading={loading}
+          disabled={isDisabled}
+          onClick={onExecute}
+          startIcon={<AutoAwesomeOutlinedIcon />}
+        >
+          {label}
+        </SActionButton>
+        {configureControl}
+      </Box>
+    );
   if (variant === 's-button-shade' || variant === 's-button-contained') {
     return (
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+      <Box
+        sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}
+      >
         <SButton
           variant={variant === 's-button-contained' ? 'contained' : 'shade'}
           color={sButtonProps?.color ?? 'primary'}
@@ -110,7 +164,9 @@ export const AiActionButtonGroup: FC<AiActionButtonGroupProps> = ({
   }
 
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+    <Box
+      sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}
+    >
       <Button
         size={size}
         variant="outlined"

@@ -52,7 +52,7 @@ export const RiskMatrixColorInput: FC<RiskMatrixColorInputProps> = ({
   };
 
   return (
-    <Box display="flex" alignItems="center" gap={1} minWidth={180}>
+    <Box display="flex" alignItems="center" gap={4} minWidth={180}>
       <Box
         component="button"
         type="button"
@@ -65,7 +65,7 @@ export const RiskMatrixColorInput: FC<RiskMatrixColorInputProps> = ({
         sx={{
           width: 36,
           height: 36,
-          borderRadius: 1,
+          borderRadius: '50%',
           border: '1px solid',
           borderColor: 'grey.400',
           bgcolor: normalized || 'transparent',
@@ -82,12 +82,16 @@ export const RiskMatrixColorInput: FC<RiskMatrixColorInputProps> = ({
         disabled={disabled}
         onChange={handleHexChange}
         onBlur={handleHexBlur}
-        sx={{ width: 120 }}
+        sx={{
+          width: 120,
+          '& .MuiOutlinedInput-root': { borderRadius: '999px' },
+        }}
       />
       <Popover
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}
         onClose={() => setAnchorEl(null)}
+        PaperProps={{ sx: { borderRadius: '20px' } }}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
       >
         <Box sx={{ p: 1.5, maxWidth: 220 }}>

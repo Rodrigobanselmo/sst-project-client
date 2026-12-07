@@ -119,20 +119,19 @@ assert.ok(dialog.includes('CatalogOnlyCharacterizationPhotosField'));
 assert.ok(dialog.includes('Adicionar foto para análise') === false); // texto no child component
 assert.ok(dialog.includes('CatalogOnlyAiIdentificationHistoryPanel'));
 assert.ok(dialog.includes('histórico é referência técnica'));
-assert.ok(dialog.includes('não confirma risco nem inclui fatores automaticamente'));
+assert.ok(dialog.replace(/\s+/g, ' ').includes('não confirma risco nem inclui fatores automaticamente'));
 assert.ok(dialog.includes('handleAddFromHistory'));
 assert.ok(dialog.includes('filterCatalogOnlyHistoryIdsForLink'));
 assert.ok(dialog.includes('onAddSelected={handleAddFromHistory}'));
 assert.ok(dialog.includes('closeOnSuccess: false'));
-// Prioridade visual: Solicitar é secundário; Adicionar no histórico ganha contained quando elegível
+// Solicitar segue a hierarquia compartilhada de ações.
 assert.ok(dialog.includes('Solicitar sugestões'));
 const solicitarIdx = dialog.indexOf('Solicitar sugestões');
 assert.ok(solicitarIdx > 0);
-const solicitarButtonStart = dialog.lastIndexOf('<Button', solicitarIdx);
+const solicitarButtonStart = dialog.lastIndexOf('<SActionButton', solicitarIdx);
 assert.ok(solicitarButtonStart >= 0);
 const solicitarButtonBlock = dialog.slice(solicitarButtonStart, solicitarIdx);
-assert.ok(solicitarButtonBlock.includes('variant="outlined"'));
-assert.ok(solicitarButtonBlock.includes('color="primary"'));
+assert.ok(solicitarButtonBlock.includes('appearance="brand-light"'));
 assert.equal(solicitarButtonBlock.includes('variant="contained"'), false);
 
 // Experimento A/B: model só quando master escolhe; diagnóstico só master

@@ -22,9 +22,11 @@ type RiskToolForGseProps = {
   ghoId: string;
   ghoName?: string;
   gho?: IGho | null;
+  flowWithPage?: boolean;
 };
 
 export const RiskToolForGse = ({
+  flowWithPage = false,
   companyId,
   ghoId,
   ghoName,
@@ -160,21 +162,31 @@ export const RiskToolForGse = ({
   return (
     <Box
       sx={{
-        height: '100%',
+        height: flowWithPage ? 'auto' : '100%',
         minHeight: 0,
-        overflow: 'hidden',
+        overflow: flowWithPage ? 'visible' : 'hidden',
         display: 'flex',
         flexDirection: 'column',
       }}
     >
-      <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+      <Box
+        sx={{
+          flex: flowWithPage ? '0 0 auto' : 1,
+          minHeight: 0,
+          overflow: flowWithPage ? 'visible' : 'hidden',
+        }}
+      >
         <RiskToolV2
           riskGroupId={riskGroupId}
           riskContextCompanyId={companyId}
           embedded
           lockedViewData={ViewsDataEnum.GSE}
           lockedGhoId={ghoId}
-          lockedGhoName={ghoName || gho?.name || ghoAll?.find((item) => item.id === ghoId)?.name}
+          lockedGhoName={
+            ghoName ||
+            gho?.name ||
+            ghoAll?.find((item) => item.id === ghoId)?.name
+          }
           hideViewSwitcher
           hideGhoPicker
           disableEditGho

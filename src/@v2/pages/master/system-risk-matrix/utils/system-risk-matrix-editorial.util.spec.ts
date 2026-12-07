@@ -281,7 +281,7 @@ const pageSource = readFileSync(
   'utf8',
 );
 assert.ok(pageSource.includes('Edição editorial'));
-assert.ok(/Salvar\n\s*<\/Button>/.test(pageSource));
+assert.ok(/Salvar\n\s*<\/SActionButton>/.test(pageSource));
 assert.equal(pageSource.includes('Salvar rascunho'), false);
 assert.equal(pageSource.includes('Somente leitura'), false);
 assert.ok(pageSource.includes('Cores de Severidade e Probabilidade'));
@@ -303,7 +303,7 @@ const gridSource = readFileSync(
   'utf8',
 );
 assert.ok(gridSource.includes('axisLevelColorByValue?:'));
-assert.ok(gridSource.includes("badgeColor || 'grey.200'"));
+assert.ok(gridSource.includes('badgeColor || \'grey.200\''));
 const customEditorSource = readFileSync(
   'src/@v2/pages/companies/risk-matrices/components/RiskMatrixEditorPageContent.tsx',
   'utf8',

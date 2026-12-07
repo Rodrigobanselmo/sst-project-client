@@ -38,6 +38,7 @@ export const CriterionHierarchyView: FC<{ criterion: string }> = ({
             <Typography
               key={`heading-${index}`}
               variant="body2"
+              color="text.primary"
               fontWeight={700}
               sx={{ mt: node.depth === 0 ? 1 : 0.75, pl: node.depth * 1.5 }}
             >

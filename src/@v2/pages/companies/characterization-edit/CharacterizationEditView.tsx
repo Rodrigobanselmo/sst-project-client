@@ -413,8 +413,8 @@ export const CharacterizationEditView = ({
           sx={{
             flex: embedded ? 1 : undefined,
             minHeight: embedded ? 0 : undefined,
-            overflowY: 'auto',
-            overflowX: 'hidden',
+            overflowY: embedded ? 'visible' : 'auto',
+            overflowX: embedded ? 'visible' : 'hidden',
             pr: 0.5,
             display: 'flex',
             flexDirection: 'column',

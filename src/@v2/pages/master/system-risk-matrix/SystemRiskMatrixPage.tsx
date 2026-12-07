@@ -3,7 +3,6 @@ import { FC, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Box,
-  Button,
   Chip,
   CircularProgress,
   Paper,
@@ -13,7 +12,7 @@ import {
 import { useRouter } from 'next/router';
 import { SAuthShow } from 'components/molecules/SAuthShow';
 import { RoutesEnum } from 'core/enums/routes.enums';
-import { getSaveActionColor } from 'core/utils/save-action-color';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { RoleEnum } from 'project/enum/roles.enums';
 
 import { SAccordion } from '@v2/components/organisms/SAccordion/SAccordion';
@@ -171,7 +170,23 @@ export const SystemRiskMatrixPage: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Box sx={{ px: { xs: '16px', md: '24px' }, pb: '32px', pt: '16px' }}>
+      <Box
+        sx={{
+          px: { xs: '16px', md: '24px' },
+          pb: '32px',
+          pt: '16px',
+          minWidth: 0,
+          maxWidth: '100%',
+          color: 'text.primary',
+          '& .MuiOutlinedInput-root': { borderRadius: '20px' },
+          '& .MuiAccordion-root': {
+            borderRadius: '20px !important',
+            overflow: 'hidden',
+            '&:before': { display: 'none' },
+          },
+          '& .MuiAlert-root': { borderRadius: '20px' },
+        }}
+      >
         <Box
           display="flex"
           justifyContent="space-between"
@@ -192,21 +207,20 @@ export const SystemRiskMatrixPage: FC = () => {
             </Box>
           </Box>
           <Box display="flex" gap="16px" flexWrap="wrap">
-            <Button
-              variant="outlined"
+            <SActionButton
+              appearance="brand-light"
               disabled={busy}
               onClick={() => router.push(RoutesEnum.DATABASE)}
             >
               Voltar
-            </Button>
-            <Button
-              variant="contained"
-              color={getSaveActionColor(dirty)}
+            </SActionButton>
+            <SActionButton
+              appearance="brand-heavy"
               disabled={!dirty || busy || !editorial || stale}
               onClick={() => void handleSave()}
             >
               Salvar
-            </Button>
+            </SActionButton>
           </Box>
         </Box>
 
@@ -230,19 +244,19 @@ export const SystemRiskMatrixPage: FC = () => {
             severity="warning"
             sx={{ mb: '16px', '& .MuiAlert-message': { minWidth: 0 } }}
           >
-            <Typography variant="body2">
+            <Typography color="text.primary" variant="body2">
               A matriz foi alterada por outra sessão. Seu rascunho foi mantido e
               não substituiu a versão publicada. Carregar a versão atual
               descarta as alterações não salvas desta tela.
             </Typography>
-            <Button
-              variant="outlined"
+            <SActionButton
+              appearance="brand-light"
               disabled={busy}
               onClick={() => void handleLoadLatest()}
               sx={{ mt: '16px' }}
             >
               Carregar versão atual
-            </Button>
+            </SActionButton>
           </Alert>
         )}
 
@@ -270,16 +284,22 @@ export const SystemRiskMatrixPage: FC = () => {
 
             <Paper
               variant="outlined"
-              sx={{ p: '16px', minWidth: 0 }}
+              sx={{
+                p: { xs: '16px', md: '24px' },
+                minWidth: 0,
+                borderRadius: '24px',
+                color: 'text.primary',
+              }}
               data-testid="system-risk-matrix-name"
             >
-              <Typography variant="subtitle1" gutterBottom>
+              <Typography color="text.primary" variant="subtitle1" gutterBottom>
                 Nome da matriz
               </Typography>
-              <Typography>{editor.name}</Typography>
+              <Typography color="text.primary">{editor.name}</Typography>
               {editor.description && (
                 <>
                   <Typography
+                    color="text.primary"
                     variant="subtitle1"
                     gutterBottom
                     sx={{ mt: '16px' }}
@@ -293,8 +313,16 @@ export const SystemRiskMatrixPage: FC = () => {
               )}
             </Paper>
 
-            <Paper variant="outlined" sx={{ p: '16px', minWidth: 0 }}>
-              <Typography variant="subtitle1" gutterBottom>
+            <Paper
+              variant="outlined"
+              sx={{
+                p: { xs: '16px', md: '24px' },
+                minWidth: 0,
+                borderRadius: '24px',
+                color: 'text.primary',
+              }}
+            >
+              <Typography color="text.primary" variant="subtitle1" gutterBottom>
                 Coberturas
               </Typography>
               <Typography
@@ -327,8 +355,16 @@ export const SystemRiskMatrixPage: FC = () => {
               </Box>
             </Paper>
 
-            <Paper variant="outlined" sx={{ p: '16px', minWidth: 0 }}>
-              <Typography variant="subtitle1" gutterBottom>
+            <Paper
+              variant="outlined"
+              sx={{
+                p: { xs: '16px', md: '24px' },
+                minWidth: 0,
+                borderRadius: '24px',
+                color: 'text.primary',
+              }}
+            >
+              <Typography color="text.primary" variant="subtitle1" gutterBottom>
                 Matriz
               </Typography>
               <Typography
@@ -360,8 +396,16 @@ export const SystemRiskMatrixPage: FC = () => {
               />
             </Paper>
 
-            <Paper variant="outlined" sx={{ p: '16px', minWidth: 0 }}>
-              <Typography variant="subtitle1" gutterBottom>
+            <Paper
+              variant="outlined"
+              sx={{
+                p: { xs: '16px', md: '24px' },
+                minWidth: 0,
+                borderRadius: '24px',
+                color: 'text.primary',
+              }}
+            >
+              <Typography color="text.primary" variant="subtitle1" gutterBottom>
                 Cores de Severidade e Probabilidade
               </Typography>
               <Typography
@@ -386,7 +430,7 @@ export const SystemRiskMatrixPage: FC = () => {
                     gap="16px"
                     flexWrap="wrap"
                   >
-                    <Typography sx={{ minWidth: 148 }}>
+                    <Typography color="text.primary" sx={{ minWidth: 148 }}>
                       Nível {item.value} (S{item.value} = P{item.value})
                     </Typography>
                     <RiskMatrixColorInput
@@ -403,8 +447,16 @@ export const SystemRiskMatrixPage: FC = () => {
               </Box>
             </Paper>
 
-            <Paper variant="outlined" sx={{ p: '16px', minWidth: 0 }}>
-              <Typography variant="subtitle1" gutterBottom>
+            <Paper
+              variant="outlined"
+              sx={{
+                p: { xs: '16px', md: '24px' },
+                minWidth: 0,
+                borderRadius: '24px',
+                color: 'text.primary',
+              }}
+            >
+              <Typography color="text.primary" variant="subtitle1" gutterBottom>
                 Classificações finais
               </Typography>
               <Typography
@@ -445,11 +497,13 @@ export const SystemRiskMatrixPage: FC = () => {
                       minWidth={0}
                     >
                       <Typography
+                        color="text.primary"
                         sx={{ whiteSpace: { xs: 'normal', md: 'nowrap' } }}
                       >
                         {classification.key} — {classification.label}
                       </Typography>
                       <Typography
+                        color="text.primary"
                         variant="body2"
                         fontWeight={600}
                         whiteSpace="nowrap"
@@ -485,8 +539,16 @@ export const SystemRiskMatrixPage: FC = () => {
               </Box>
             </Paper>
 
-            <Paper variant="outlined" sx={{ p: '16px', minWidth: 0 }}>
-              <Typography variant="subtitle1" gutterBottom>
+            <Paper
+              variant="outlined"
+              sx={{
+                p: { xs: '16px', md: '24px' },
+                minWidth: 0,
+                borderRadius: '24px',
+                color: 'text.primary',
+              }}
+            >
+              <Typography color="text.primary" variant="subtitle1" gutterBottom>
                 Critérios metodológicos dos eixos
               </Typography>
               <Typography
@@ -515,7 +577,7 @@ export const SystemRiskMatrixPage: FC = () => {
                     key={coverage}
                     defaultExpanded={false}
                     title={
-                      <Typography variant="subtitle2">
+                      <Typography color="text.primary" variant="subtitle2">
                         {option ? `${option.code} — ${option.title}` : coverage}
                       </Typography>
                     }
@@ -572,10 +634,14 @@ export const SystemRiskMatrixPage: FC = () => {
                                     p: '16px',
                                     border: '1px solid',
                                     borderColor: 'divider',
-                                    borderRadius: 1,
+                                    borderRadius: '20px',
                                   }}
                                 >
-                                  <Typography variant="body2" fontWeight={600}>
+                                  <Typography
+                                    color="text.primary"
+                                    variant="body2"
+                                    fontWeight={600}
+                                  >
                                     {level.value} — {level.label}
                                   </Typography>
                                   <TextField

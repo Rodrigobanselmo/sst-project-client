@@ -1,3 +1,6 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { CatalogRiskCheckbox } from './CatalogRiskCheckbox';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from 'react-query';
 
@@ -5,8 +8,6 @@ import AutoFixHighOutlinedIcon from '@mui/icons-material/AutoFixHighOutlined';
 import {
   Alert,
   Box,
-  Button,
-  Checkbox,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -133,10 +134,7 @@ export function SuggestCatalogRisksWithAiDialog({
   );
 
   const { data: existingRiskData = [], refetch: refetchExisting } =
-    useQueryRiskDataByGho(
-      context?.riskGroupId || '',
-      context?.entityId || '',
-    );
+    useQueryRiskDataByGho(context?.riskGroupId || '', context?.entityId || '');
 
   const existingRiskIds = useMemo(
     () =>
@@ -152,14 +150,11 @@ export function SuggestCatalogRisksWithAiDialog({
     () => new Set((catalogQuery.data || []).map((risk) => risk.id)),
     [catalogQuery.data],
   );
-  const catalogReady =
-    !catalogQuery.isError && catalogQuery.data !== undefined;
+  const catalogReady = !catalogQuery.isError && catalogQuery.data !== undefined;
 
-  const analyzing =
-    gseAnalyze.isPending || characterizationAnalyze.isPending;
+  const analyzing = gseAnalyze.isPending || characterizationAnalyze.isPending;
   const linking = upsertMany.isLoading;
-  const catalogBusy =
-    catalogQuery.isLoading || catalogQuery.isFetching;
+  const catalogBusy = catalogQuery.isLoading || catalogQuery.isFetching;
 
   useEffect(() => {
     if (!open) {
@@ -182,7 +177,9 @@ export function SuggestCatalogRisksWithAiDialog({
     if (!open || !isCharacterization || !context?.entityId) return;
     if (photosHydratedForEntity === context.entityId) return;
     if (characterizationQuery.isLoading) return;
-    setSelectedExistingPhotoIds(new Set(existingPhotos.map((photo) => photo.id)));
+    setSelectedExistingPhotoIds(
+      new Set(existingPhotos.map((photo) => photo.id)),
+    );
     setPhotosHydratedForEntity(context.entityId);
   }, [
     open,
@@ -233,10 +230,9 @@ export function SuggestCatalogRisksWithAiDialog({
     if (!catalogResult.ok) return;
 
     try {
-      const modelOverride =
-        isSystemMaster
-          ? resolveCatalogOnlySessionModelForRequest(sessionModel)
-          : undefined;
+      const modelOverride = isSystemMaster
+        ? resolveCatalogOnlySessionModelForRequest(sessionModel)
+        : undefined;
 
       const body = {
         companyId: context.companyId,
@@ -266,8 +262,7 @@ export function SuggestCatalogRisksWithAiDialog({
               },
             });
 
-      const incoming =
-        result.newRiskSuggestions || result.detailedRisks || [];
+      const incoming = result.newRiskSuggestions || result.detailedRisks || [];
 
       const filtered = filterCatalogOnlyAiSuggestions({
         incoming,
@@ -285,9 +280,7 @@ export function SuggestCatalogRisksWithAiDialog({
 
       const meta = (result.metadata || {}) as Record<string, unknown>;
       setExperimentDiagnostics(
-        isSystemMaster
-          ? resolveCatalogOnlyAiExperimentDiagnostics(meta)
-          : null,
+        isSystemMaster ? resolveCatalogOnlyAiExperimentDiagnostics(meta) : null,
       );
       const feedback = resolveCatalogOnlyAiSuggestionFeedback(filtered, {
         selectedImageCount:
@@ -333,9 +326,7 @@ export function SuggestCatalogRisksWithAiDialog({
 
   const toggleAll = (checked: boolean) => {
     setSelectedIds(
-      checked
-        ? new Set(suggestions.map((risk) => risk.id))
-        : new Set(),
+      checked ? new Set(suggestions.map((risk) => risk.id)) : new Set(),
     );
   };
 
@@ -413,13 +404,24 @@ export function SuggestCatalogRisksWithAiDialog({
       PaperProps={{
         sx: {
           width: '100%',
+          borderRadius: '28px',
+          color: 'text.primary',
+          '& .MuiOutlinedInput-root': { borderRadius: '24px' },
+          '& .MuiFormControlLabel-label': { color: 'text.primary' },
           // ~2× o antigo `sm` (~600px) no desktop, com teto seguro na viewport.
           maxWidth: { xs: '100%', sm: 720, md: 960, lg: 1100 },
           m: { xs: 1, sm: 2 },
         },
       }}
     >
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <DialogTitle
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 4,
+          color: 'text.primary',
+        }}
+      >
         <AutoFixHighOutlinedIcon color="primary" fontSize="small" />
         Sugerir riscos com IA — {titleContext}
       </DialogTitle>
@@ -432,18 +434,16 @@ export function SuggestCatalogRisksWithAiDialog({
           <Stack spacing={2}>
             <Typography variant="body2" color="text.secondary">
               A IA sugere apenas fatores ativos do catálogo SimpleSST. Você
-              escolhe quais vincular. Nenhuma avaliação ou controle é
-              preenchido automaticamente. O histórico é referência técnica —
-              não confirma risco nem inclui fatores automaticamente.
+              escolhe quais vincular. Nenhuma avaliação ou controle é preenchido
+              automaticamente. O histórico é referência técnica — não confirma
+              risco nem inclui fatores automaticamente.
             </Typography>
 
             <CatalogOnlyAiIdentificationHistoryPanel
               open={open}
               companyId={context.companyId}
               workspaceId={context.workspaceId}
-              entityKind={
-                context.kind === 'gse' ? 'GSE' : 'CHARACTERIZATION'
-              }
+              entityKind={context.kind === 'gse' ? 'GSE' : 'CHARACTERIZATION'}
               entityId={context.entityId}
               catalogIds={catalogIds}
               existingDirectRiskIds={existingRiskIds}
@@ -502,11 +502,11 @@ export function SuggestCatalogRisksWithAiDialog({
             />
 
             <Box>
-              <Button
-                variant="outlined"
-                color="primary"
+              <SActionButton
+                appearance="brand-light"
                 startIcon={
-                  analyzing || (catalogBusy && catalogQuery.data === undefined) ? (
+                  analyzing ||
+                  (catalogBusy && catalogQuery.data === undefined) ? (
                     <CircularProgress size={16} color="inherit" />
                   ) : (
                     <AutoFixHighOutlinedIcon />
@@ -522,12 +522,19 @@ export function SuggestCatalogRisksWithAiDialog({
                 }
               >
                 Solicitar sugestões
-              </Button>
+              </SActionButton>
             </Box>
 
             {hasAnalyzed && isSystemMaster && experimentDiagnostics && (
-              <Alert severity="info" sx={{ '& .MuiAlert-message': { width: '100%' } }}>
-                <Typography variant="subtitle2" gutterBottom>
+              <Alert
+                severity="info"
+                sx={{ '& .MuiAlert-message': { width: '100%' } }}
+              >
+                <Typography
+                  color="text.primary"
+                  variant="subtitle2"
+                  gutterBottom
+                >
                   Diagnóstico técnico (master)
                 </Typography>
                 <Box component="ul" sx={{ m: 0, pl: 2.25 }}>
@@ -550,7 +557,7 @@ export function SuggestCatalogRisksWithAiDialog({
             {hasAnalyzed && (
               <Stack spacing={2.5}>
                 <Stack spacing={1}>
-                  <Typography variant="subtitle2">
+                  <Typography color="text.primary" variant="subtitle2">
                     Fatores identificados que já estão vinculados (
                     {recognizedAlreadyLinked.length})
                   </Typography>
@@ -567,7 +574,7 @@ export function SuggestCatalogRisksWithAiDialog({
                         sx={{
                           border: '1px solid',
                           borderColor: 'divider',
-                          borderRadius: 1,
+                          borderRadius: '20px',
                           p: 1.5,
                           bgcolor: 'action.hover',
                         }}
@@ -579,7 +586,7 @@ export function SuggestCatalogRisksWithAiDialog({
                         >
                           Já vinculado
                         </Typography>
-                        <Typography variant="subtitle2">
+                        <Typography color="text.primary" variant="subtitle2">
                           {risk.name}
                           {risk.type ? ` · ${risk.type}` : ''}
                         </Typography>
@@ -592,14 +599,14 @@ export function SuggestCatalogRisksWithAiDialog({
                 </Stack>
 
                 <Stack spacing={1}>
-                  <Typography variant="subtitle2">
+                  <Typography color="text.primary" variant="subtitle2">
                     Novas oportunidades de inclusão ({suggestions.length})
                   </Typography>
 
                   {suggestions.length > 0 && (
                     <FormControlLabel
                       control={
-                        <Checkbox
+                        <CatalogRiskCheckbox
                           checked={
                             suggestions.length > 0 &&
                             selectedIds.size === suggestions.length
@@ -630,13 +637,13 @@ export function SuggestCatalogRisksWithAiDialog({
                         sx={{
                           border: '1px solid',
                           borderColor: 'divider',
-                          borderRadius: 1,
+                          borderRadius: '20px',
                           p: 1.5,
                         }}
                       >
                         <FormControlLabel
                           control={
-                            <Checkbox
+                            <CatalogRiskCheckbox
                               checked={selectedIds.has(risk.id)}
                               onChange={() => toggleId(risk.id)}
                               disabled={linking}
@@ -653,7 +660,10 @@ export function SuggestCatalogRisksWithAiDialog({
                                   risk.suggestionOrigin,
                                 )}
                               </Typography>
-                              <Typography variant="subtitle2">
+                              <Typography
+                                color="text.primary"
+                                variant="subtitle2"
+                              >
                                 {risk.name}
                                 {risk.type ? ` · ${risk.type}` : ''}
                               </Typography>
@@ -700,18 +710,23 @@ export function SuggestCatalogRisksWithAiDialog({
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} disabled={linking}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          onClick={() => void handleConfirm()}
-          disabled={
-            !context || !selectedIds.size || analyzing || linking || !hasAnalyzed
-          }
-        >
-          {linking ? 'Vinculando…' : 'Confirmar inclusão'}
-        </Button>
+        <SModalButtons
+          mt={0}
+          onClose={onClose}
+          buttons={[
+            { text: 'Cancelar', disabled: linking },
+            {
+              text: linking ? 'Vinculando…' : 'Confirmar inclusão',
+              onClick: () => void handleConfirm(),
+              disabled:
+                !context ||
+                !selectedIds.size ||
+                analyzing ||
+                linking ||
+                !hasAnalyzed,
+            },
+          ]}
+        />
       </DialogActions>
     </Dialog>
   );

@@ -70,7 +70,8 @@ const projection: SystemRiskMatrixProjection = {
           { coverageKey: RiskMatrixCoverageKeyEnum.FIS, criterion: 'FIS S1' },
           {
             coverageKey: RiskMatrixCoverageKeyEnum.PSICOSOCIAL,
-            criterion: 'Potencial de dano clínico irrelevante sem repercussão funcional',
+            criterion:
+              'Potencial de dano clínico irrelevante sem repercussão funcional',
           },
         ],
       },
@@ -130,13 +131,16 @@ assert.equal(view.canManageAvailability, false);
 assert.equal(view.canDuplicate, false);
 assert.equal(view.canChangeMatrix, false);
 assert.deepEqual(view.visibleWriteActionLabels, ['Salvar']);
-assert.deepEqual([...SYSTEM_RISK_MATRIX_HIDDEN_ACTION_LABELS], [
-  'Salvar rascunho',
-  'Publicar versão',
-  'Gerenciar disponibilidade',
-  'Duplicar',
-  'Alterar matriz',
-]);
+assert.deepEqual(
+  [...SYSTEM_RISK_MATRIX_HIDDEN_ACTION_LABELS],
+  [
+    'Salvar rascunho',
+    'Publicar versão',
+    'Gerenciar disponibilidade',
+    'Duplicar',
+    'Alterar matriz',
+  ],
+);
 assert.equal(toolbar.visibleWriteActionLabels.length, 1);
 assert.deepEqual(toolbar.visibleWriteActionLabels, ['Salvar']);
 
@@ -150,12 +154,17 @@ assert.equal(
   RiskMatrixYAxisDirectionEnum.DESCENDING_TOP_TO_BOTTOM,
 );
 assert.deepEqual(view.undefinedCoverages, []);
-assert.deepEqual(view.undefinedCoveragesByAxis[RiskMatrixAxisEnum.PROBABILITY], []);
-assert.deepEqual(view.undefinedCoveragesByAxis[RiskMatrixAxisEnum.SEVERITY], []);
+assert.deepEqual(
+  view.undefinedCoveragesByAxis[RiskMatrixAxisEnum.PROBABILITY],
+  [],
+);
+assert.deepEqual(
+  view.undefinedCoveragesByAxis[RiskMatrixAxisEnum.SEVERITY],
+  [],
+);
 assert.equal(
   view.editor.axisLevels.find(
-    (level) =>
-      level.axis === RiskMatrixAxisEnum.SEVERITY && level.value === 1,
+    (level) => level.axis === RiskMatrixAxisEnum.SEVERITY && level.value === 1,
   )?.criteriaByCoverage[RiskMatrixCoverageKeyEnum.PSICOSOCIAL],
   'Potencial de dano clínico irrelevante sem repercussão funcional',
 );
@@ -179,7 +188,8 @@ assert.equal(view.editor.classifications[1].abbreviation, 'B');
 assert.ok(!view.editor.classifications.some((item) => item.sortOrder === 6));
 assert.ok(
   !RISK_MATRIX_SUGGESTED_COLORS.includes(
-    view.editor.classifications[0].color as (typeof RISK_MATRIX_SUGGESTED_COLORS)[number],
+    view.editor.classifications[0]
+      .color as (typeof RISK_MATRIX_SUGGESTED_COLORS)[number],
   ),
 );
 
@@ -204,17 +214,23 @@ for (const label of SYSTEM_RISK_MATRIX_HIDDEN_ACTION_LABELS) {
     `SYSTEM page must not expose "${label}"`,
   );
 }
-assert.equal(pageSource.includes('RiskMatrixWorkspaceAvailabilityDialog'), false);
+assert.equal(
+  pageSource.includes('RiskMatrixWorkspaceAvailabilityDialog'),
+  false,
+);
 assert.equal(pageSource.includes('useMutateReplaceRiskMatrixDraft'), false);
 assert.equal(pageSource.includes('useMutatePublishRiskMatrixVersion'), false);
 assert.equal(pageSource.includes('permanece como lacuna'), false);
-assert.equal(pageSource.includes('Não há critério de probabilidade psicossocial'), false);
+assert.equal(
+  pageSource.includes('Não há critério de probabilidade psicossocial'),
+  false,
+);
 assert.equal(pageSource.includes('FIS/QUI — Físicos e Químicos'), false);
 assert.ok(pageSource.includes('CriterionHierarchyView'));
 assert.ok(pageSource.includes('SAccordion'));
 assert.ok(pageSource.includes('defaultExpanded={false}'));
 assert.ok(pageSource.includes('Edição editorial'));
-assert.ok(/Salvar\n\s*<\/Button>/.test(pageSource));
+assert.ok(/Salvar\n\s*<\/SActionButton>/.test(pageSource));
 assert.equal(pageSource.includes('expanded={'), false);
 assert.equal(pageSource.includes('groupCoverageCriteriaForDisplay'), false);
 assert.equal(pageSource.includes('Salvar rascunho'), false);
@@ -226,7 +242,7 @@ const gridSource = readFileSync(
 );
 assert.ok(gridSource.includes('groupCoverageCriteriaForDisplay'));
 assert.ok(gridSource.includes('CriterionHierarchyView'));
-assert.ok(gridSource.includes("badgeColor || 'grey.200'"));
+assert.ok(gridSource.includes('badgeColor || \'grey.200\''));
 assert.ok(gridSource.includes('axisLevelColorByValue?:'));
 assert.equal(gridSource.includes('FIS/QUI — Físicos e Químicos'), false);
 assert.equal(RiskMatrixCoverageKeyEnum.PSICOSOCIAL, 'PSICOSOCIAL');

@@ -1,5 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
@@ -16,7 +22,7 @@ import type { SystemAiMasterConfig } from '@v2/components/molecules/AiActionButt
 import { SystemAiPromptConfigDialog } from '@v2/components/molecules/SystemAiPromptConfig/SystemAiPromptConfigDialog';
 import { SRiskChip } from '@v2/components/molecules/SRiskChip/SRiskChip';
 import { useConfirmationModal } from '@v2/components/organisms/SModal/hooks/useConfirmationModal';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 import { QueryEnum } from 'core/enums/query.enums';
@@ -78,7 +84,9 @@ import { buildGseAddRiskPayload } from './build-gse-add-risk-payload.util';
 import { buildGseAiAnalyzeRequestBody } from './build-gse-ai-analyze-request.util';
 
 const summarizeRiskDataLabels = (
-  items: Array<{ name?: string; medName?: string; recName?: string }> | undefined,
+  items:
+    | Array<{ name?: string; medName?: string; recName?: string }>
+    | undefined,
   limit = 3,
 ): string => {
   if (!items?.length) return '';
@@ -128,7 +136,8 @@ export const GhoAiAnalysisContent = ({
   const { showConfirmation } = useConfirmationModal();
   const { companyId: contextCompanyId, workspaceId: pageWorkspaceId } =
     useGetCompanyId();
-  const routeWorkspaceId = scopedWorkspaceId || pageWorkspaceId || workspaceIds[0];
+  const routeWorkspaceId =
+    scopedWorkspaceId || pageWorkspaceId || workspaceIds[0];
   const { data: riskGroupData } = useQueryRiskGroupData(companyId || undefined);
   const riskGroupId = useMemo(
     () => getCurrentRiskGroupId(riskGroupData),
@@ -169,28 +178,31 @@ export const GhoAiAnalysisContent = ({
   const { getCurrentRisk } = suggestionEdits;
 
   const [aiConfigDialogOpen, setAiConfigDialogOpen] = useState(false);
-  const [aiMasterConfig, setAiMasterConfig] = useState<SystemAiMasterConfig>({});
-  const applyingLock = useRef<string | null>(null);
-  const [applyingSuggestionKey, setApplyingSuggestionKey] = useState<string | null>(
-    null,
+  const [aiMasterConfig, setAiMasterConfig] = useState<SystemAiMasterConfig>(
+    {},
   );
+  const applyingLock = useRef<string | null>(null);
+  const [applyingSuggestionKey, setApplyingSuggestionKey] = useState<
+    string | null
+  >(null);
   const [guidanceAudioBusy, setGuidanceAudioBusy] = useState(false);
   const analyzeAbortControllerRef = useRef<AbortController | null>(null);
   const analyzeRequestIdRef = useRef(0);
 
   const aiAnalyzeMutation = useMutateAiAnalyzeGse();
   const upsertRiskDataMutation = useMutUpsertRiskData();
-  const {
-    data: existingRiskData = [],
-    refetch: refetchExistingRiskData,
-  } = useQueryRiskDataByGho(riskGroupId || '', gseId || '');
+  const { data: existingRiskData = [], refetch: refetchExistingRiskData } =
+    useQueryRiskDataByGho(riskGroupId || '', gseId || '');
 
   const sortedExistingRiskData = useMemo(
     () => sortExistingRiskData(existingRiskData),
     [existingRiskData],
   );
   const existingRiskIds = useMemo(
-    () => new Set(sortedExistingRiskData.map((item) => item.riskId).filter(Boolean)),
+    () =>
+      new Set(
+        sortedExistingRiskData.map((item) => item.riskId).filter(Boolean),
+      ),
     [sortedExistingRiskData],
   );
   const existingRiskDataByRiskId = useMemo(() => {
@@ -256,7 +268,10 @@ export const GhoAiAnalysisContent = ({
 
   const refreshExistingRisks = useCallback(async () => {
     const companyIdForQuery = companyId || contextCompanyId;
-    await queryClient.invalidateQueries([QueryEnum.RISK_DATA, companyIdForQuery]);
+    await queryClient.invalidateQueries([
+      QueryEnum.RISK_DATA,
+      companyIdForQuery,
+    ]);
     if (riskGroupId && gseId) {
       await queryClient.invalidateQueries([
         QueryEnum.RISK_DATA,
@@ -266,7 +281,13 @@ export const GhoAiAnalysisContent = ({
       ]);
     }
     await refetchExistingRiskData();
-  }, [companyId, contextCompanyId, gseId, refetchExistingRiskData, riskGroupId]);
+  }, [
+    companyId,
+    contextCompanyId,
+    gseId,
+    refetchExistingRiskData,
+    riskGroupId,
+  ]);
 
   const handleCancelAnalyze = () => {
     analyzeAbortControllerRef.current?.abort();
@@ -290,7 +311,10 @@ export const GhoAiAnalysisContent = ({
     analyzeAbortControllerRef.current = abortController;
     const requestId = analyzeRequestIdRef.current + 1;
     analyzeRequestIdRef.current = requestId;
-    const masterOverrides = buildMasterAiRequestOverrides(isMaster, aiMasterConfig);
+    const masterOverrides = buildMasterAiRequestOverrides(
+      isMaster,
+      aiMasterConfig,
+    );
     const requestBody = buildGseAiAnalyzeRequestBody({
       userGuidance,
       temporaryDocumentSource,
@@ -339,7 +363,9 @@ export const GhoAiAnalysisContent = ({
     };
   }, []);
 
-  const handleAddRisk = async (originalRisk: (typeof newRiskSuggestions)[number]) => {
+  const handleAddRisk = async (
+    originalRisk: (typeof newRiskSuggestions)[number],
+  ) => {
     if (!riskGroupId || !gseId) return;
     const risk = getCurrentRisk(originalRisk.id) || originalRisk;
     if (existingRiskIds.has(risk.id)) {
@@ -368,7 +394,9 @@ export const GhoAiAnalysisContent = ({
     if (!riskGroupId || !gseId) return;
     const riskData =
       existingRiskDataByRiskId.get(params.review.riskId) ||
-      sortedExistingRiskData.find((item) => item.id === params.review.riskFactorDataId);
+      sortedExistingRiskData.find(
+        (item) => item.id === params.review.riskFactorDataId,
+      );
     if (!riskData?.id) return;
     if (params.suggestion.field === 'observation') return;
     if (columnForAiField(params.suggestion.field)) return;
@@ -383,52 +411,57 @@ export const GhoAiAnalysisContent = ({
     setApplyingSuggestionKey(suggestionKey);
 
     try {
-    if (
-      params.suggestion.field !== 'probability' &&
-      riskDataAlreadyContainsFieldValue(params.suggestion.field, params.value, riskData)
-    ) {
-      markModularSuggestionApplied(suggestionKey);
-      return;
-    }
+      if (
+        params.suggestion.field !== 'probability' &&
+        riskDataAlreadyContainsFieldValue(
+          params.suggestion.field,
+          params.value,
+          riskData,
+        )
+      ) {
+        markModularSuggestionApplied(suggestionKey);
+        return;
+      }
 
-    const value = await resolveSuggestionApplyValue({
-      intent: params.suggestion.intent,
-      value: params.value,
-      confirmExistence: (measure) => showConfirmation(existenceConfirmationCopy(measure)),
-    });
-    if (value == null) return;
-
-    const confirmedKey = buildModularSuggestionKey(
-      params.review.riskId,
-      params.suggestion.field,
-      value,
-    );
-
-    if (params.suggestion.field === 'probability') {
-      const currentProbability =
-        typeof params.suggestion.currentValues === 'number'
-          ? params.suggestion.currentValues
-          : riskData.probability;
-      const confirmed = await showConfirmation({
-        title: 'Aplicar probabilidade sugerida?',
-        message: `A probabilidade atual (${currentProbability ?? 'não informada'}) será substituída pela sugerida (${value}). Esta ação sobrescreve o valor atual.`,
-        confirmText: 'Aplicar probabilidade',
-        cancelText: 'Cancelar',
-        variant: 'warning',
+      const value = await resolveSuggestionApplyValue({
+        intent: params.suggestion.intent,
+        value: params.value,
+        confirmExistence: (measure) =>
+          showConfirmation(existenceConfirmationCopy(measure)),
       });
-      if (!confirmed) return;
-    }
+      if (value == null) return;
 
-    const payload = buildModularRiskUpsert({
-      field: params.suggestion.field,
-      value,
-      riskData,
-      riskGroupId,
-      companyId,
-      workspaceId: routeWorkspaceId,
-      homogeneousGroupId: gseId,
-    });
-    if (!payload) return;
+      const confirmedKey = buildModularSuggestionKey(
+        params.review.riskId,
+        params.suggestion.field,
+        value,
+      );
+
+      if (params.suggestion.field === 'probability') {
+        const currentProbability =
+          typeof params.suggestion.currentValues === 'number'
+            ? params.suggestion.currentValues
+            : riskData.probability;
+        const confirmed = await showConfirmation({
+          title: 'Aplicar probabilidade sugerida?',
+          message: `A probabilidade atual (${currentProbability ?? 'não informada'}) será substituída pela sugerida (${value}). Esta ação sobrescreve o valor atual.`,
+          confirmText: 'Aplicar probabilidade',
+          cancelText: 'Cancelar',
+          variant: 'warning',
+        });
+        if (!confirmed) return;
+      }
+
+      const payload = buildModularRiskUpsert({
+        field: params.suggestion.field,
+        value,
+        riskData,
+        riskGroupId,
+        companyId,
+        workspaceId: routeWorkspaceId,
+        homogeneousGroupId: gseId,
+      });
+      if (!payload) return;
 
       await upsertRiskDataMutation.mutateAsync(payload);
       const refreshed = await refetchExistingRiskData();
@@ -465,7 +498,9 @@ export const GhoAiAnalysisContent = ({
     sortedExistingRiskData.find((item) => item.id === review.riskFactorDataId);
 
   return (
-    <Box sx={{ px: 0, pt: isRisksTabDialog ? 1 : 6, pb: isRisksTabDialog ? 2 : 4 }}>
+    <Box
+      sx={{ px: 0, pt: isRisksTabDialog ? 1 : 6, pb: isRisksTabDialog ? 2 : 4 }}
+    >
       <SFlex direction="column" gap={isRisksTabDialog ? 3 : 4}>
         {!isRisksTabDialog && (
           <>
@@ -473,23 +508,25 @@ export const GhoAiAnalysisContent = ({
               {GSE_WIZARD_TAB_LABELS.AI_ANALYSIS}
             </SText>
             <SText variant="body2" color="text.secondary">
-              Sugere fatores de risco e melhorias para este GSE técnico com base no
-              nome, descrição, cargos, riscos já vinculados e elementos de origem do
-              Assistente. Nada é persistido automaticamente.
+              Sugere fatores de risco e melhorias para este GSE técnico com base
+              no nome, descrição, cargos, riscos já vinculados e elementos de
+              origem do Assistente. Nada é persistido automaticamente.
             </SText>
           </>
         )}
         {isRisksTabDialog && (
           <SText variant="body2" color="text.secondary">
-            Análise global do GSE: informe contexto opcional, execute a IA e revise
-            as sugestões nas colunas da tabela (borda tracejada). Nada é gravado
-            automaticamente — confirme controles existentes e aceite recomendações
-            item a item.
+            Análise global do GSE: informe contexto opcional, execute a IA e
+            revise as sugestões nas colunas da tabela (borda tracejada). Nada é
+            gravado automaticamente — confirme controles existentes e aceite
+            recomendações item a item.
           </SText>
         )}
 
         {workspaceIds.length === 0 && (
-          <Alert severity="warning">{GSE_AI_ANALYZE_NO_WORKSPACE_MESSAGE}</Alert>
+          <Alert severity="warning">
+            {GSE_AI_ANALYZE_NO_WORKSPACE_MESSAGE}
+          </Alert>
         )}
 
         <AiAnalyzeGuidanceAudioField
@@ -509,7 +546,9 @@ export const GhoAiAnalysisContent = ({
           disabled={aiAnalyzeMutation.isPending || !hasLinkedWorkspace}
           onBusyChange={setGuidanceAudioBusy}
           onTranscription={(text) => {
-            setUserGuidance((current) => appendTranscribedGuidance(current, text));
+            setUserGuidance((current) =>
+              appendTranscribedGuidance(current, text),
+            );
           }}
         />
 
@@ -545,9 +584,15 @@ export const GhoAiAnalysisContent = ({
           }
         />
 
-        <SFlex direction="row" alignItems="center" gap={1} sx={{ flexWrap: 'wrap' }}>
+        <SFlex
+          direction="row"
+          alignItems="center"
+          gap={1}
+          sx={{ flexWrap: 'wrap' }}
+        >
           <AiActionButtonGroup
             variant="s-button-contained"
+            actionAppearance="brand-heavy"
             label={
               newRiskSuggestions.length
                 ? 'Adicionar mais sugestões com IA'
@@ -569,14 +614,13 @@ export const GhoAiAnalysisContent = ({
             }}
           />
           {aiAnalyzeMutation.isPending && (
-            <SButton
-              text="Cancelar análise"
-              variant="outlined"
-              color="primary"
-              size="s"
+            <SActionButton
+              appearance="brand-light"
+              size="small"
               onClick={handleCancelAnalyze}
-              buttonProps={{ sx: { minWidth: 'auto' } }}
-            />
+            >
+              Cancelar análise
+            </SActionButton>
           )}
         </SFlex>
 
@@ -584,7 +628,7 @@ export const GhoAiAnalysisContent = ({
           <Box
             sx={{
               border: '1px solid #e0e0e0',
-              borderRadius: 1,
+              borderRadius: '20px',
               p: 3,
               backgroundColor: 'background.paper',
             }}
@@ -593,8 +637,8 @@ export const GhoAiAnalysisContent = ({
               Riscos já caracterizados neste GSE
             </SText>
             <SText variant="body2" color="text.secondary" mb={2}>
-              A IA não os adicionará novamente como novos. Riscos só nos elementos
-              de origem podem aparecer como candidatos novos.
+              A IA não os adicionará novamente como novos. Riscos só nos
+              elementos de origem podem aparecer como candidatos novos.
             </SText>
             {sortedExistingRiskData.length === 0 ? (
               <SText variant="body2" color="text.secondary">
@@ -609,29 +653,42 @@ export const GhoAiAnalysisContent = ({
                     sx={{
                       border: '1px solid',
                       borderColor: 'divider',
-                      borderRadius: 1,
+                      borderRadius: '20px',
                       '&:before': { display: 'none' },
                       boxShadow: 'none',
                     }}
                   >
                     <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                      <SFlex direction="row" alignItems="center" gap={1} sx={{ width: '100%' }}>
+                      <SFlex
+                        direction="row"
+                        alignItems="center"
+                        gap={1}
+                        sx={{ width: '100%' }}
+                      >
                         {riskData.riskFactor?.type && (
                           <SRiskChip
-                            type={riskData.riskFactor.type as unknown as RiskTypeEnum}
+                            type={
+                              riskData.riskFactor
+                                .type as unknown as RiskTypeEnum
+                            }
                           />
                         )}
                         <SText variant="body2">
                           {riskData.riskFactor?.name || 'Risco sem nome'}
                         </SText>
-                        <Chip size="small" label="Já caracterizado" variant="outlined" />
+                        <Chip
+                          size="small"
+                          label="Já caracterizado"
+                          variant="outlined"
+                        />
                       </SFlex>
                     </AccordionSummary>
                     <AccordionDetails>
                       <SFlex direction="column" gap={0.5}>
                         {typeof riskData.probability === 'number' && (
                           <SText variant="caption" color="text.secondary">
-                            <strong>Probabilidade:</strong> {riskData.probability}
+                            <strong>Probabilidade:</strong>{' '}
+                            {riskData.probability}
                           </SText>
                         )}
                         {summarizeRiskDataLabels(riskData.generateSources) && (
@@ -654,12 +711,16 @@ export const GhoAiAnalysisContent = ({
             ref={summarySectionRef}
             sx={{
               border: '1px solid #e0e0e0',
-              borderRadius: 1,
+              borderRadius: '20px',
               p: 3,
               backgroundColor: 'background.paper',
             }}
           >
-            <SFlex direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
+            <SFlex
+              direction="row"
+              justifyContent="space-between"
+              sx={{ mb: 1 }}
+            >
               <SText variant="subtitle2">
                 {isRisksTabDialog
                   ? 'Resumo das sugestões'
@@ -667,22 +728,20 @@ export const GhoAiAnalysisContent = ({
               </SText>
               {!isRisksTabDialog && modalExistingRiskReviews.length > 0 && (
                 <SFlex direction="row" gap={1}>
-                  <SButton
-                    text="Expandir todos"
-                    variant="outlined"
-                    color="primary"
-                    size="s"
+                  <SActionButton
+                    appearance="glass"
+                    size="small"
                     onClick={() => expandAllSuggestions(reviewAccordionIds)}
-                    buttonProps={{ sx: { minWidth: 'auto' } }}
-                  />
-                  <SButton
-                    text="Recolher todos"
-                    variant="outlined"
-                    color="primary"
-                    size="s"
+                  >
+                    Expandir todos
+                  </SActionButton>
+                  <SActionButton
+                    appearance="glass"
+                    size="small"
                     onClick={() => collapseAllSuggestions(reviewAccordionIds)}
-                    buttonProps={{ sx: { minWidth: 'auto' } }}
-                  />
+                  >
+                    Recolher todos
+                  </SActionButton>
                 </SFlex>
               )}
             </SFlex>
@@ -711,21 +770,20 @@ export const GhoAiAnalysisContent = ({
             )}
             {isRisksTabDialog && onCloseDialog && hasAnalyzed && (
               <SFlex direction="row" justifyContent="flex-end" sx={{ mt: 2 }}>
-                <SButton
-                  text="Ver sugestões na tabela"
-                  variant="contained"
-                  color="primary"
-                  size="s"
+                <SActionButton
+                  appearance="brand-light"
+                  size="small"
                   onClick={onCloseDialog}
-                  buttonProps={{ sx: { minWidth: 'auto' } }}
-                />
+                >
+                  Ver sugestões na tabela
+                </SActionButton>
               </SFlex>
             )}
             {!isRisksTabDialog && modalExistingRiskReviews.length > 0 && (
               <SText variant="body2" color="text.secondary" mb={1}>
                 Probabilidade e observação sugeridas para riscos já
-                caracterizados. Nada é aplicado automaticamente — escolha item
-                a item.
+                caracterizados. Nada é aplicado automaticamente — escolha item a
+                item.
               </SText>
             )}
             {!isRisksTabDialog && visibleExistingRiskReviews.length === 0 ? (
@@ -761,30 +819,32 @@ export const GhoAiAnalysisContent = ({
           <Box
             sx={{
               border: '1px solid #e0e0e0',
-              borderRadius: 1,
+              borderRadius: '20px',
               p: 3,
               backgroundColor: 'background.paper',
             }}
           >
-            <SFlex direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
+            <SFlex
+              direction="row"
+              justifyContent="space-between"
+              sx={{ mb: 2 }}
+            >
               <SText variant="subtitle2">Novos riscos sugeridos pela IA</SText>
               <SFlex direction="row" gap={1}>
-                <SButton
-                  text="Expandir todos"
-                  variant="outlined"
-                  color="primary"
-                  size="s"
+                <SActionButton
+                  appearance="glass"
+                  size="small"
                   onClick={() => expandAllSuggestions(newRiskSuggestionIds)}
-                  buttonProps={{ sx: { minWidth: 'auto' } }}
-                />
-                <SButton
-                  text="Recolher todos"
-                  variant="outlined"
-                  color="primary"
-                  size="s"
+                >
+                  Expandir todos
+                </SActionButton>
+                <SActionButton
+                  appearance="glass"
+                  size="small"
                   onClick={() => collapseAllSuggestions(newRiskSuggestionIds)}
-                  buttonProps={{ sx: { minWidth: 'auto' } }}
-                />
+                >
+                  Recolher todos
+                </SActionButton>
               </SFlex>
             </SFlex>
             <SText variant="body1" color="text.primary" mb={2}>

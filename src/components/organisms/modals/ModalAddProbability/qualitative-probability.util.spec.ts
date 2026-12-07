@@ -530,9 +530,7 @@ assert.doesNotMatch(form, /Math\.ceil/);
 assert.doesNotMatch(form, /percentageCheck/);
 assert.doesNotMatch(form, /onCreate/);
 assert.doesNotMatch(form, /useMutUpsertRiskData/);
-assert.match(form, /bgcolor: 'primary.main'/);
-assert.match(form, /variant="outlined"/);
-assert.match(form, /borderColor: 'common.black'/);
+assert.match(form, /appearance="brand-heavy"/);
 assert.match(form, /type="submit"/);
 assert.match(form, /Jornadas diferentes identificadas/);
 assert.match(
@@ -540,8 +538,7 @@ assert.match(
   /Atenção: jornada identificada para apenas|<strong>Atenção:<\/strong>/,
 );
 assert.match(form, /homogeneidade da exposição/);
-assert.match(form, /#FFF8E1/);
-assert.match(form, /common\.black/);
+assert.match(form, /theme\.palette\.warning\.main/);
 assert.match(form, /journeyStatus === 'CONFLITANTE'/);
 assert.match(form, /journeyStatus === 'CONSISTENTE_INCOMPLETO'/);
 assert.doesNotMatch(form, /Escolha a duração a adotar/);

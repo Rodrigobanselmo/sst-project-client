@@ -2,7 +2,6 @@ import React, { FC, useEffect, useMemo } from 'react';
 
 import {
   Alert,
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -13,7 +12,8 @@ import {
 import { FormProvider, useForm } from 'react-hook-form';
 import { useSnackbar } from 'notistack';
 
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SInputMultilineForm } from '@v2/components/forms/controlled/SInputMultilineForm/SInputMultilineForm';
 import { SSearchSelectForm } from '@v2/components/forms/controlled/SSearchSelectForm/SSearchSelectForm';
@@ -71,7 +71,10 @@ const LEGACY_DEFAULT_MODEL =
   AI_MODEL_OPTIONS.find((option) => option.value === 'gpt-4o-mini') ??
   AI_MODEL_OPTIONS[0];
 
-function resolveFormDefaultModel(defaultModelValue?: string, options = AI_MODEL_OPTIONS): AiModelOption {
+function resolveFormDefaultModel(
+  defaultModelValue?: string,
+  options = AI_MODEL_OPTIONS,
+): AiModelOption {
   if (!defaultModelValue?.trim()) return LEGACY_DEFAULT_MODEL;
   return (
     options.find((option) => option.value === defaultModelValue.trim()) ??
@@ -79,7 +82,9 @@ function resolveFormDefaultModel(defaultModelValue?: string, options = AI_MODEL_
   );
 }
 
-export const SystemAiPromptConfigDialog: FC<SystemAiPromptConfigDialogProps> = ({
+export const SystemAiPromptConfigDialog: FC<
+  SystemAiPromptConfigDialogProps
+> = ({
   open,
   additionalSettings,
   onClose,
@@ -127,8 +132,10 @@ export const SystemAiPromptConfigDialog: FC<SystemAiPromptConfigDialogProps> = (
     fetchEnabled,
   );
 
-  const { mutate: mutateUpsertSystemAiPrompt, isPending: isSavingDefaultPrompt } =
-    useMutateUpsertSystemAiPrompt();
+  const {
+    mutate: mutateUpsertSystemAiPrompt,
+    isPending: isSavingDefaultPrompt,
+  } = useMutateUpsertSystemAiPrompt();
 
   const factoryDefaultContent = useMemo(() => {
     if (promptKey) {
@@ -155,7 +162,7 @@ export const SystemAiPromptConfigDialog: FC<SystemAiPromptConfigDialogProps> = (
     /** Com defaultModelValue, sem model na sessão → padrão pedido; senão preserva legado. */
     const emptySessionModel = defaultModelValue
       ? formDefaultModel
-      : getValues('model') ?? formDefaultModel;
+      : (getValues('model') ?? formDefaultModel);
 
     // Session-applied config wins over persisted SystemAiPrompt / factory.
     if (sessionPrompt || initialConfig?.model) {
@@ -205,7 +212,8 @@ export const SystemAiPromptConfigDialog: FC<SystemAiPromptConfigDialogProps> = (
     promptKey,
     reset,
     systemAiPrompt,
-  ]);  const handleSaveDefaultPrompt = async () => {
+  ]);
+  const handleSaveDefaultPrompt = async () => {
     if (!promptKey) return;
 
     const content = getValues('customPrompt')?.trim();
@@ -246,10 +254,14 @@ export const SystemAiPromptConfigDialog: FC<SystemAiPromptConfigDialogProps> = (
 
   const onSubmit = (formData: SystemAiPromptConfigForm) => {
     onApply({
-      customPrompt: showPrompt ? formData.customPrompt?.trim() || undefined : undefined,
+      customPrompt: showPrompt
+        ? formData.customPrompt?.trim() || undefined
+        : undefined,
       model: formData.model?.value,
     });
-    enqueueSnackbar('Configuração aplicada para esta sessão.', { variant: 'success' });
+    enqueueSnackbar('Configuração aplicada para esta sessão.', {
+      variant: 'success',
+    });
     onClose();
   };
 
@@ -277,24 +289,61 @@ export const SystemAiPromptConfigDialog: FC<SystemAiPromptConfigDialogProps> = (
     Boolean(promptKey) && isLoadingSystemAiPrompt && !hasSessionAppliedConfig;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth={maxWidth} fullWidth
-      PaperProps={{ sx: {
-        borderRadius: '24px', border: '1px solid', borderColor: 'divider', color: 'text.primary',
-        '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none', boxShadow: 'none' },
-        '& .MuiIconButton-root': { borderRadius: '50%' },
-      } }}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth={maxWidth}
+      fullWidth
+      PaperProps={{
+        sx: {
+          borderRadius: '24px',
+          border: '1px solid',
+          borderColor: 'divider',
+          color: 'text.primary',
+          '& .MuiButton-root': {
+            borderRadius: '999px',
+            textTransform: 'none',
+            boxShadow: 'none',
+          },
+          '& .MuiIconButton-root': { borderRadius: '50%' },
+          '& .MuiOutlinedInput-root': { borderRadius: '24px' },
+        },
+      }}
     >
       <FormProvider {...methods}>
-        <form onSubmit={handleFormSubmit} style={{ display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
-          <DialogTitle sx={{ color: 'text.primary', px: 8, pt: 8, pb: 4 }}>{title}</DialogTitle>
-          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 8, px: 8, pt: '12px !important', '& .MuiFormHelperText-root:not(.Mui-error)': { color: 'text.secondary' } }}>
+        <form
+          onSubmit={handleFormSubmit}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 0,
+            overflow: 'hidden',
+          }}
+        >
+          <DialogTitle sx={{ color: 'text.primary', px: 8, pt: 8, pb: 4 }}>
+            {title}
+          </DialogTitle>
+          <DialogContent
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+              px: 8,
+              pt: '12px !important',
+              '& .MuiFormHelperText-root:not(.Mui-error)': {
+                color: 'text.secondary',
+              },
+            }}
+          >
             {additionalSettings}
             {description && (
               <Typography variant="body2" color="text.secondary">
                 {description}
               </Typography>
             )}
-            {fetchErrorMessage && <Alert severity="warning">{fetchErrorMessage}</Alert>}
+            {fetchErrorMessage && (
+              <Alert severity="warning">{fetchErrorMessage}</Alert>
+            )}
             <SSearchSelectForm
               name="model"
               label={modelLabel}
@@ -303,64 +352,78 @@ export const SystemAiPromptConfigDialog: FC<SystemAiPromptConfigDialogProps> = (
               getOptionLabel={(option) => option.label}
               getOptionValue={(option) => option.value}
             />
-            {showPrompt && (isLoadingPrompt ? (
-              <Skeleton variant="rectangular" height={320} />
-            ) : (
-              <SInputMultilineForm
-                name="customPrompt"
-                label={promptLabel}
-                placeholder={
-                  promptKey
-                    ? 'Carregando prompt padrão do sistema...'
-                    : 'Digite instruções específicas para a análise de IA...'
-                }
-                fullWidth
-                inputProps={{ minRows: promptMinRows, maxRows: promptMaxRows }}
-              />
-            ))}
+            {showPrompt &&
+              (isLoadingPrompt ? (
+                <Skeleton variant="rectangular" height={320} />
+              ) : (
+                <SInputMultilineForm
+                  name="customPrompt"
+                  label={promptLabel}
+                  placeholder={
+                    promptKey
+                      ? 'Carregando prompt padrão do sistema...'
+                      : 'Digite instruções específicas para a análise de IA...'
+                  }
+                  fullWidth
+                  inputProps={{
+                    minRows: promptMinRows,
+                    maxRows: promptMaxRows,
+                  }}
+                />
+              ))}
           </DialogContent>
-          <DialogActions sx={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, px: 8, pb: 8, pt: 6, flexShrink: 0 }}>
+          <DialogActions
+            sx={{
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 6,
+              px: 8,
+              pb: 8,
+              pt: 6,
+              flexShrink: 0,
+            }}
+          >
             {showSaveDefault || showRestoreDefault ? (
               <SFlex gap={4} flexWrap="wrap">
                 {showSaveDefault && (
-                  <SButton
-                    variant="outlined"
-                    color="primary"
-                    text="Definir como prompt padrão"
+                  <SActionButton
+                    appearance="brand-light"
                     loading={isSavingDefaultPrompt}
                     disabled={isLoadingPrompt}
-                    buttonProps={{ type: 'button' }}
+                    type="button"
                     onClick={() => void handleSaveDefaultPrompt()}
-                  />
+                  >
+                    Definir como prompt padrão
+                  </SActionButton>
                 )}
                 {showRestoreDefault && (
-                  <Button
+                  <SActionButton
                     type="button"
-                    variant="outlined"
+                    appearance="brand-light"
                     disabled={isLoadingPrompt}
                     onClick={handleRestoreDefaultPrompt}
                   >
                     Restaurar prompt padrão
-                  </Button>
+                  </SActionButton>
                 )}
               </SFlex>
             ) : (
               <span />
             )}
-            <SFlex gap={4} flexWrap="wrap" sx={{ ml: 'auto', justifyContent: 'flex-end' }}>
-              <Button type="button" onClick={onClose}>
-                Cancelar
-              </Button>
-              <SButton
-                variant="contained"
-                text="Aplicar configuração"
-                disabled={isLoadingPrompt}
-                // type="button" avoids native nested-form submit; handleFormSubmit also
-                // stopPropagation for Enter/keyboard submit on the local form.
-                buttonProps={{ type: 'button' }}
-                onClick={() => void handleSubmit(onSubmit)()}
-              />
-            </SFlex>
+            <SModalButtons
+              mt={0}
+              sx={{ ml: 'auto', width: 'auto' }}
+              onClose={onClose}
+              buttons={[
+                { text: 'Cancelar', type: 'button' },
+                {
+                  text: 'Aplicar configuração',
+                  type: 'button',
+                  disabled: isLoadingPrompt,
+                  onClick: () => void handleSubmit(onSubmit)(),
+                },
+              ]}
+            />
           </DialogActions>
         </form>
       </FormProvider>

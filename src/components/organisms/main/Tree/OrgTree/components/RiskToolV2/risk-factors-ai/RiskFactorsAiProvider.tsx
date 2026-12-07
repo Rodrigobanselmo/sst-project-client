@@ -457,12 +457,23 @@ export function RiskFactorsAiProvider({
       )}
       {!individualOnly && (
         <Dialog
+          PaperProps={{
+            sx: {
+              borderRadius: '28px',
+              color: 'text.primary',
+              '& .MuiOutlinedInput-root': { borderRadius: '24px' },
+              '& .MuiInputBase-input': { color: 'text.primary' },
+              '& .MuiTypography-subtitle2': { color: 'text.primary' },
+            },
+          }}
           open={generalOpen}
           onClose={() => setGeneralOpen(false)}
           fullWidth
           maxWidth="md"
         >
-          <DialogTitle>Análise geral com IA</DialogTitle>
+          <DialogTitle sx={{ color: 'text.primary' }}>
+            Análise geral com IA
+          </DialogTitle>
           <DialogContent dividers sx={{ maxHeight: '80vh' }}>
             {generalOpen && renderGeneral
               ? renderGeneral({ onClose: () => setGeneralOpen(false) })
