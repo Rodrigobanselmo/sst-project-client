@@ -59,14 +59,20 @@ export function GridNavigationSelector({
   const router = useRouter();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [search, setSearch] = useState('');
+  const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
+  const [focusedGroup, setFocusedGroup] = useState<string | null>(null);
   const close = () => {
     setAnchor(null);
     setSearch('');
+    setHoveredGroup(null);
+    setFocusedGroup(null);
   };
   useEffect(() => {
     const onRoute = () => {
       setAnchor(null);
       setSearch('');
+      setHoveredGroup(null);
+      setFocusedGroup(null);
     };
     router.events.on('routeChangeStart', onRoute);
     return () => router.events.off('routeChangeStart', onRoute);
@@ -77,6 +83,19 @@ export function GridNavigationSelector({
   );
   const open = Boolean(anchor);
   const grouped = Boolean(groups?.length) && presentation !== 'cards';
+  let activeRootGroup = groups?.find((group) => group.id === active?.group);
+  const visitedGroups = new Set<string>();
+  while (activeRootGroup?.parentId && !visitedGroups.has(activeRootGroup.id)) {
+    visitedGroups.add(activeRootGroup.id);
+    activeRootGroup = groups?.find(
+      (group) => group.id === activeRootGroup?.parentId,
+    );
+  }
+  const interactionGroup = hoveredGroup ?? focusedGroup;
+  const isGroupSpotlit = (groupId: string) =>
+    interactionGroup
+      ? groupId === interactionGroup
+      : groupId === 'companyManagement' || groupId === activeRootGroup?.id;
   const renderCards = (displayItems: GridNavigationItem[]) => (
     <Box
       sx={{
@@ -268,11 +287,43 @@ export function GridNavigationSelector({
         component="section"
         key={group.id}
         aria-labelledby={`${id}-group-${group.id}`}
+        data-menu-focus-group={!nested ? group.id : undefined}
+        data-menu-spotlit={
+          !nested ? String(isGroupSpotlit(group.id)) : undefined
+        }
+        onPointerEnter={
+          !nested
+            ? (event) => {
+                if (
+                  event.pointerType === 'mouse' ||
+                  event.pointerType === 'pen'
+                )
+                  setHoveredGroup(group.id);
+              }
+            : undefined
+        }
+        onPointerLeave={!nested ? () => setHoveredGroup(null) : undefined}
+        onFocusCapture={!nested ? () => setFocusedGroup(group.id) : undefined}
+        onBlurCapture={
+          !nested
+            ? (event) => {
+                if (
+                  !event.currentTarget.contains(
+                    event.relatedTarget as Node | null,
+                  )
+                )
+                  setFocusedGroup(null);
+              }
+            : undefined
+        }
         sx={{
           breakInside: 'avoid',
           minWidth: 0,
           mb: nested ? 0 : 7,
           ...(!nested && {
+            position: 'relative',
+            zIndex: isGroupSpotlit(group.id) ? 2 : 0,
+            bgcolor: 'background.paper',
             border: '1px solid',
             borderColor: (theme) =>
               theme.palette.mode === 'dark'
@@ -280,6 +331,7 @@ export function GridNavigationSelector({
                 : theme.palette.divider,
             borderRadius: '20px',
             transition: 'border-color 160ms',
+            '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
             '&:hover, &:focus-within': {
               borderColor: getCompanyNavigationColor,
             },
@@ -408,6 +460,14 @@ export function GridNavigationSelector({
         open={open}
         anchorEl={anchor}
         onClose={close}
+        BackdropProps={
+          grouped
+            ? {
+                invisible: false,
+                sx: { bgcolor: 'rgba(0, 0, 0, 0.5)' },
+              }
+            : undefined
+        }
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         marginThreshold={12}
@@ -421,6 +481,17 @@ export function GridNavigationSelector({
             maxWidth: 'calc(100vw - 24px)',
             maxHeight: 'calc(100dvh - 32px)',
             ...(grouped && {
+              position: 'absolute',
+              isolation: 'isolate',
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                inset: 0,
+                zIndex: 1,
+                bgcolor: 'rgba(0, 0, 0, 0.5)',
+                pointerEvents: 'none',
+                borderRadius: 'inherit',
+              },
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
@@ -442,6 +513,14 @@ export function GridNavigationSelector({
             gap: 8,
             mb: grouped ? 5 : 10,
             flexShrink: 0,
+            ...(grouped && {
+              '&:focus-within': {
+                position: 'relative',
+                zIndex: 2,
+                bgcolor: 'background.paper',
+                borderRadius: '16px',
+              },
+            }),
           }}
         >
           <Typography
@@ -498,6 +577,14 @@ export function GridNavigationSelector({
             alignItems: 'center',
             gap: 4,
             mt: grouped ? 5 : 9,
+            ...(grouped && {
+              '&:focus-within': {
+                position: 'relative',
+                zIndex: 2,
+                bgcolor: 'background.paper',
+                borderRadius: '16px',
+              },
+            }),
           }}
         >
           <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>

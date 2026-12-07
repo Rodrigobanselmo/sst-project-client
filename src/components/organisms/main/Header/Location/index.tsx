@@ -323,13 +323,6 @@ export function Location(): JSX.Element {
                     />
                   </Link>
                 </NextLink>
-              ) : wheelGroup ? (
-                <BreadcrumbWheel
-                  companyId={companyId}
-                  group={wheelGroup}
-                  label={route.name}
-                  href={'/' + getRoutePath(route, index)}
-                />
               ) : isClickable ? (
                 <NextLink href={'/' + getRoutePath(route, index)} passHref>
                   <Link underline="hover" sx={{ color: 'inherit' }}>

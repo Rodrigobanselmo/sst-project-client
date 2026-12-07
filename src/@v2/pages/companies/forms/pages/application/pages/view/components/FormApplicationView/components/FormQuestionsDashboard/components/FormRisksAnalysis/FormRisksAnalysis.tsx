@@ -3292,9 +3292,10 @@ export const FormRisksAnalysis = ({
         <FrpsOccupationalDistributionSummary distribution={occupationalDistribution} />
       </Box>
       <RiskAiAnalysisSection>
+            <FrpsAiGenerationPermissions companyId={accessCompanyId} />
             <FrpsAiProgress results={formQuestionsAnswersAnalysis?.results ?? []} fetching={fetchingAnalysisStatus} fetchError={analysisStatusError} starting={isAnalyzing} />
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: `${isMaster ? '40px ' : ''}repeat(5, minmax(0, 1fr))` }, gap: '12px', width: '100%', mb: 6, alignItems: 'start', '& > .ai-generation-control > span': { display: 'block', width: '100%' } }}>
-              {isMaster && <Box sx={{ gridColumn: { xs: '1 / -1', lg: '1' }, gridRow: { lg: 1 } }}><SIconButton tooltip="Configurar análise de IA e liberar faixas de risco" onClick={() => setAiConfigDialogOpen(true)} iconButtonProps={{ 'aria-label': 'Configurar análise de IA e liberar faixas de risco', sx: { color: 'text.primary' } }}><SettingsOutlinedIcon /></SIconButton></Box>}
+              {isMaster && <Box sx={{ gridColumn: { xs: '1 / -1', lg: '1' }, gridRow: { lg: 1 } }}><SIconButton tooltip="Configurar análise de IA" onClick={() => setAiConfigDialogOpen(true)} iconButtonProps={{ 'aria-label': 'Configurar análise de IA', sx: { color: 'text.primary' } }}><SettingsOutlinedIcon /></SIconButton></Box>}
               {([
                 { band: 'VERY_HIGH', level: 5, label: 'Muito alto' },
                 { band: 'HIGH', level: 4, label: 'Alto' },
@@ -3567,7 +3568,6 @@ export const FormRisksAnalysis = ({
             defaultModelValue={FRPS_GENERATION_DEFAULT_MODEL}
             modelOptions={FRPS_GENERATION_MODEL_OPTIONS}
             initialConfig={aiMasterConfig}
-            additionalSettings={<FrpsAiGenerationPermissions companyId={accessCompanyId} />}
             promptLabel="Prompt da análise"
             saveDefaultConfirmMessage="O conteúdo atual do prompt será salvo como padrão do sistema para análises de Fontes Geradoras e Recomendações. Deseja continuar?"
             maxWidth="xl"

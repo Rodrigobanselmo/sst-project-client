@@ -49,53 +49,25 @@ export function MainMenuBreadcrumb({
           key={`${index}-${label}`}
           sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}
         >
-          <Box
-            aria-hidden
-            sx={{
-              width: 20,
-              height: '1px',
-              mx: 3,
-              bgcolor: (theme) => getCompanyNavigationColor(theme),
-              opacity: 0.5,
-              flexShrink: 0,
-              position: 'relative',
-              '&::before, &::after': {
-                content: '""',
-                position: 'absolute',
-                height: 5,
-                width: '1px',
-                top: -2,
-                bgcolor: (theme) => getCompanyNavigationColor(theme),
-              },
-              '&::before': { left: 0 },
-              '&::after': { right: 0 },
-            }}
+          <GroupedBreadcrumbArea
+            companyId={companyId}
+            label={label}
+            presentation="line"
+            parentTrail={trail.slice(0, index)}
           />
-          {index === trail.length - 1 ? (
-            <Box
-              sx={{
-                color: (theme) => getCompanyNavigationColor(theme),
-                fontWeight: 700,
-                minWidth: 0,
-              }}
-            >
-              <GroupedBreadcrumbArea
-                companyId={companyId}
-                label={label}
-                presentation="wheel"
-              />
-            </Box>
-          ) : (
-            <Typography
-              sx={{
-                color: 'text.primary',
-                fontSize: '0.825rem',
-                fontWeight: 500,
-              }}
-            >
-              {label}
-            </Typography>
-          )}
+          <Typography
+            component="span"
+            sx={{
+              color:
+                index === trail.length - 1
+                  ? (theme) => getCompanyNavigationColor(theme)
+                  : 'text.primary',
+              fontSize: '0.825rem',
+              fontWeight: index === trail.length - 1 ? 700 : 500,
+            }}
+          >
+            {label}
+          </Typography>
         </Box>
       ))}
     </Box>

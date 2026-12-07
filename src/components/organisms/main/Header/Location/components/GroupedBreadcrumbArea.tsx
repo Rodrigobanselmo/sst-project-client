@@ -13,10 +13,12 @@ export function GroupedBreadcrumbArea({
   companyId,
   label,
   presentation,
+  parentTrail,
 }: {
   companyId: string;
   label: string;
   presentation: 'wheel' | 'line';
+  parentTrail?: string[];
 }) {
   const { sections } = useDrawerItems();
   const { query } = useRouter();
@@ -50,22 +52,31 @@ export function GroupedBreadcrumbArea({
       },
       ...flatten(node.items ?? [], depth + 1),
     ]);
-  const items: BreadcrumbOption[] = sections.flatMap((section) => [
-    ...(!section.data.standalone
-      ? [
-          {
-            id: `group-${section.data.id}`,
-            label: section.data.text,
-            heading: true,
-            depth: 0,
-          },
-        ]
-      : []),
-    ...flatten(section.items, section.data.standalone ? 0 : 1),
-  ]);
+  const parentSection = parentTrail?.length
+    ? sections.find((section) => section.data.text === parentTrail[0])
+    : undefined;
+  let children = parentSection?.items ?? [];
+  for (const part of parentTrail?.slice(1) ?? []) {
+    children = children.find((node) => node.text === part)?.items ?? [];
+  }
+  const items: BreadcrumbOption[] = parentTrail?.length
+    ? flatten(children, 0)
+    : sections.flatMap((section) => [
+        ...(!section.data.standalone
+          ? [
+              {
+                id: `group-${section.data.id}`,
+                label: section.data.text,
+                heading: true,
+                depth: 0,
+              },
+            ]
+          : []),
+        ...flatten(section.items, section.data.standalone ? 0 : 1),
+      ]);
   return (
     <BreadcrumbOptionsLine
-      id={`breadcrumb-area-${presentation}`}
+      id={`breadcrumb-area-${parentTrail?.join('-') ?? 'root'}-${presentation}`}
       label={label}
       items={items}
       trigger={presentation === 'wheel' ? 'label' : 'line'}

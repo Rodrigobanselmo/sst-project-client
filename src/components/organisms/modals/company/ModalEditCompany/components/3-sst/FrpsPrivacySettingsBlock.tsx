@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { STSwitch } from 'components/atoms/SSwitch/styles';
@@ -7,9 +9,7 @@ import {
   Alert,
   Box,
   Checkbox,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControl,
@@ -74,9 +74,16 @@ export function FrpsPrivacySettingsBlock({
   // Apresentação antecipada (antes/sem resposta da API). Fonte de verdade = data.canEdit.
   const canEditHint = isMaster || canManageFrpsRiskAnalysisPrivacy(roles ?? []);
 
-  const { data, isLoading, isFetched, isFetching, refetch } =
+  const { data, isLoading, isFetched, isFetching, isError, refetch } =
     useQueryFrpsPrivacySettings(companyId);
   const mutation = useMutUpdateFrpsPrivacySettings();
+  const [aiLevelsDraft, setAiLevelsDraft] = useState<number[] | null>(null);
+  const aiLevels = aiLevelsDraft ?? data.aiGenerationAdditionalLevels ?? [];
+  const aiLevelsChanged =
+    isMaster &&
+    aiLevelsDraft !== null &&
+    JSON.stringify([...aiLevels].sort()) !==
+      JSON.stringify([...(data.aiGenerationAdditionalLevels ?? [])].sort());
   const [medicalChecks, setMedicalChecks] = useState<
     Record<
       number,
@@ -178,7 +185,12 @@ export function FrpsPrivacySettingsBlock({
 
   const requestSave = (onSaved?: () => void) => {
     if (mutation.isLoading) return;
-    if (!dirty && !partialResultsChanged && !policyChanged) {
+    if (
+      !dirty &&
+      !partialResultsChanged &&
+      !policyChanged &&
+      !aiLevelsChanged
+    ) {
       onSaved?.();
       return;
     }
@@ -206,6 +218,7 @@ export function FrpsPrivacySettingsBlock({
     mutation.mutate(
       {
         companyId,
+        ...(aiLevelsChanged && { aiGenerationAdditionalLevels: aiLevels }),
         ...(policyChanged && {
           restrictParticipantIdentity: restricted,
           participantGrants: grants,
@@ -221,6 +234,7 @@ export function FrpsPrivacySettingsBlock({
         onSuccess: (result) => {
           if (!result) return;
           if (dirty) onPrivacySaved?.(next);
+          setAiLevelsDraft(null);
           setRestrictedDraft(null);
           setGrantsDraft(null);
           setPartialResultsDraft(null);
@@ -240,6 +254,95 @@ export function FrpsPrivacySettingsBlock({
 
   return (
     <Box>
+      <Box
+        sx={{
+          mb: 8,
+          p: 6,
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: '20px',
+        }}
+      >
+        <Typography color="text.primary" fontWeight={400}>
+          Faixas liberadas para geração de FRPS com IA
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ my: 3 }}>
+          Alto e Muito alto estão sempre liberados. As faixas adicionais valem
+          em todos os formulários desta empresa. Se ela é uma consultoria, seus
+          usuários autorizados também podem utilizá-las nos clientes com vínculo
+          ativo, respeitando suas permissões de acesso e de IA.
+        </Typography>
+        {isError && (
+          <Alert severity="error">
+            Não foi possível carregar as liberações de IA.
+          </Alert>
+        )}
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 3,
+            '& .MuiFormControlLabel-label': { color: 'text.primary' },
+          }}
+        >
+          {[
+            { level: 5, label: 'Muito alto' },
+            { level: 4, label: 'Alto' },
+            { level: 3, label: 'Moderado' },
+            { level: 2, label: 'Baixo' },
+            { level: 1, label: 'Muito baixo' },
+          ].map(({ level, label }) => (
+            <FormControlLabel
+              key={level}
+              label={label}
+              control={
+                <Checkbox
+                  icon={<RadioButtonUncheckedIcon />}
+                  checkedIcon={<CheckCircleIcon />}
+                  checked={level >= 4 || aiLevels.includes(level)}
+                  disabled={
+                    level >= 4 ||
+                    !isMaster ||
+                    !isFetched ||
+                    isFetching ||
+                    isError ||
+                    mutation.isLoading
+                  }
+                  onChange={(_, checked) =>
+                    setAiLevelsDraft(
+                      checked
+                        ? [...aiLevels, level]
+                        : aiLevels.filter((value) => value !== level),
+                    )
+                  }
+                />
+              }
+            />
+          ))}
+        </Box>
+        {!isMaster && (
+          <Typography variant="caption" color="text.secondary">
+            Somente o MASTER do sistema pode alterar as liberações de IA.
+          </Typography>
+        )}
+        {data.aiGenerationInheritedSources?.map((source) => (
+          <Typography
+            key={source.companyId}
+            variant="body2"
+            color="text.primary"
+            sx={{ mt: 3 }}
+          >
+            {source.levels
+              .map(
+                (level) =>
+                  ({ 1: 'Muito baixo', 2: 'Baixo', 3: 'Moderado' })[level],
+              )
+              .join(', ')}
+            : autorização da consultoria {source.name}, exclusiva dos usuários
+            autorizados dela. Não altera as liberações próprias deste cliente.
+          </Typography>
+        ))}
+      </Box>
       <Typography color="text.secondary" variant="body2" mb={6}>
         Critérios por resultado e proteção da identidade. Empregados no grupo e
         respondentes são contagens diferentes. Grupos com um único empregado
@@ -403,25 +506,18 @@ export function FrpsPrivacySettingsBlock({
       </Typography>
       <SFlex gap={5} flexWrap="wrap" align="flex-start" mt={5}>
         {canEdit && (
-          <Button
-            variant="contained"
-            size="small"
+          <SActionButton
             disabled={
-              (!dirty && !partialResultsChanged && !policyChanged) ||
+              (!dirty &&
+                !partialResultsChanged &&
+                !policyChanged &&
+                !aiLevelsChanged) ||
               mutation.isLoading
             }
             onClick={() => requestSave()}
-            sx={(theme) => ({
-              '&.Mui-disabled': {
-                ...(theme.palette.mode === 'dark' && {
-                  color: theme.palette.text.secondary,
-                  backgroundColor: theme.palette.background.divider,
-                }),
-              },
-            })}
           >
             Salvar privacidade
-          </Button>
+          </SActionButton>
         )}
       </SFlex>
 
@@ -580,7 +676,7 @@ export function FrpsPrivacySettingsBlock({
                       ))}
                       {isMaster && companyId && (
                         <Box mt={2}>
-                          <Button
+                          <SActionButton
                             disabled={isFetching}
                             onClick={() =>
                               void checkMedicalRegistration(user.userId)
@@ -590,7 +686,7 @@ export function FrpsPrivacySettingsBlock({
                             {medicalChecks[user.userId]?.status === 'loading'
                               ? 'Consultando vínculo médico…'
                               : 'Consultar vínculo médico novamente'}
-                          </Button>
+                          </SActionButton>
                         </Box>
                       )}
                     </Box>
@@ -625,15 +721,18 @@ export function FrpsPrivacySettingsBlock({
                     isMaster &&
                     companyId && (
                       <Box sx={{ flexBasis: '100%' }}>
-                        <Button
-                          component="a"
-                          href={`/dashboard/empresas/${encodeURIComponent(companyId)}/profissionais/todos`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <SActionButton
+                          onClick={() =>
+                            window.open(
+                              `/dashboard/empresas/${encodeURIComponent(companyId)}/profissionais/todos`,
+                              '_blank',
+                              'noopener,noreferrer',
+                            )
+                          }
                           size="small"
                         >
                           Abrir cadastros profissionais para vincular
-                        </Button>
+                        </SActionButton>
                         <Typography
                           display="block"
                           variant="caption"
@@ -729,22 +828,19 @@ export function FrpsPrivacySettingsBlock({
                 : ''}
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ p: 8, pt: 4, gap: 4, flexWrap: 'wrap' }}>
-          <Button variant="outlined" onClick={closeConfirmation}>
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            color="primary"
-            disabled={mutation.isLoading || pendingValue == null}
-            onClick={() =>
-              pendingValue != null &&
-              persist(pendingValue, pendingOnSaved.current)
-            }
-          >
-            Confirmar e salvar
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          sx={{ p: 8, pt: 4 }}
+          buttons={[
+            { text: 'Cancelar', onClick: closeConfirmation },
+            {
+              text: 'Confirmar e salvar',
+              disabled: mutation.isLoading || pendingValue == null,
+              onClick: () =>
+                pendingValue != null &&
+                persist(pendingValue, pendingOnSaved.current),
+            },
+          ]}
+        />
       </Dialog>
     </Box>
   );
