@@ -1,3 +1,4 @@
+import { navigationLineSx } from 'components/organisms/main/CompanyFlow/navigation-connectors';
 import { FormsNavigationBranch } from './FormsNavigationBranch';
 import { Box } from '@mui/material';
 import AssignmentOutlined from '@mui/icons-material/AssignmentOutlined';
@@ -55,10 +56,7 @@ export function FormsNavigation({
           gap: 6,
           '&::before': {
             content: '\"\"',
-            width: 26,
-            height: '1px',
-            bgcolor: 'primary.main',
-            flexShrink: 0,
+            ...navigationLineSx,
           },
         }}
       >

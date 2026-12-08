@@ -1,3 +1,4 @@
+import { navigationContinuationSx, navigationLineSx } from './navigation-connectors';
 import { useMainMenuNavigation } from './hooks/useMainMenuNavigation';
 import { useAccess } from 'core/hooks/useAccess';
 import { PermissionEnum } from 'project/enum/permission.enum';
@@ -52,7 +53,13 @@ export function CompanyWorkspaceContextualNav({
       id="company-area"
       title="Menu principal"
       groups={mainMenu.groups}
-      triggerLabel={`Menu principal · ${mainMenu.items.find((item) => item.id === mainMenu.menuActive?.id)?.label ?? items.find((item) => item.id === activeId)?.label ?? 'Recursos da empresa'}`}
+      triggerLabel={
+        activeId === 'company-home'
+          ? 'Início da empresa'
+          : activeId === 'company-data'
+          ? 'Menu principal'
+          : `Menu principal · ${mainMenu.items.find((item) => item.id === mainMenu.menuActive?.id)?.label ?? items.find((item) => item.id === activeId)?.label ?? 'Recursos da empresa'}`
+      }
       activeId={mainMenu.menuActive?.id ?? null}
       presentation={
         activeId === 'characterization' ||
@@ -85,11 +92,10 @@ export function CompanyWorkspaceContextualNav({
         {areaSelector}
         <Box
           sx={{
-            flex: 1,
+            flex: { xs: '1 1 100%', md: '1 1 0' },
+            maxWidth: 900,
             minWidth: 0,
-            pl: 8,
-            borderLeft: '1px solid',
-            borderColor: 'primary.main',
+            ...navigationContinuationSx,
           }}
         >
           <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
@@ -120,10 +126,7 @@ export function CompanyWorkspaceContextualNav({
       <Box
         aria-hidden
         sx={{
-          width: { xs: 12, sm: 28 },
-          height: '1px',
-          bgcolor: 'primary.main',
-          flexShrink: 0,
+          ...navigationLineSx,
         }}
       />
     );
@@ -159,9 +162,7 @@ export function CompanyWorkspaceContextualNav({
               flex: { xs: '1 1 100%', lg: '1 1 0' },
               minWidth: 0,
               ml: { xs: 0, lg: 8 },
-              pl: 8,
-              borderLeft: '1px solid',
-              borderColor: 'primary.main',
+              ...navigationContinuationSx,
             }}
           >
             <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
@@ -200,9 +201,7 @@ export function CompanyWorkspaceContextualNav({
         <Box
           sx={{
             minWidth: 0,
-            pl: 8,
-            borderLeft: '1px solid',
-            borderColor: 'primary.main',
+            ...navigationContinuationSx,
           }}
         >
           <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
@@ -252,9 +251,7 @@ export function CompanyWorkspaceContextualNav({
           sx={{
             flex: { xs: '1 1 100%', lg: '1 1 0' },
             minWidth: 0,
-            pl: 8,
-            borderLeft: '1px solid',
-            borderColor: 'primary.main',
+            ...navigationContinuationSx,
           }}
         >
           <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>

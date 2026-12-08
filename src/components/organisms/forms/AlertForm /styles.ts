@@ -1,7 +1,9 @@
 import { Box, styled } from '@mui/material';
 
-export const STBox = styled(Box)`
-  /* gap: 1rem 3rem; */
-  /* display: grid; */
-  /* grid-template-columns: 3fr 1fr; */
-`;
+export const STBox = styled(Box)(({ theme }) => ({
+  color: theme.palette.text.primary,
+  '& .MuiSelect-select .MuiTypography-root': {
+    color: theme.palette.text.secondary,
+  },
+  '& .MuiSelect-icon': { color: theme.palette.text.secondary },
+}));

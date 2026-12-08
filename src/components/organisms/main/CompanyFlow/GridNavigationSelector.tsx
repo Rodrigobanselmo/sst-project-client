@@ -364,16 +364,27 @@ export function GridNavigationSelector({
   };
   const rootGroups = groups?.filter((group) => !group.parentId) ?? [];
   const groupColumns = [
-    rootGroups.filter(
-      (group) =>
-        !['librariesAndCuration', 'administration', 'profile'].includes(
-          group.id,
-        ),
-    ),
+    [
+      ...rootGroups.filter((group) => group.id === 'companyManagement'),
+      ...rootGroups.filter((group) => group.id === 'general'),
+      ...rootGroups.filter(
+        (group) =>
+          ![
+            'companyManagement',
+            'general',
+            'librariesAndCuration',
+            'administration',
+            'profile',
+            'technicalRegistrations',
+          ].includes(group.id),
+      ),
+    ],
     rootGroups.filter((group) => group.id === 'librariesAndCuration'),
-    rootGroups.filter((group) =>
-      ['administration', 'profile'].includes(group.id),
-    ),
+    [
+      ...rootGroups.filter((group) => group.id === 'administration'),
+      ...rootGroups.filter((group) => group.id === 'profile'),
+      ...rootGroups.filter((group) => group.id === 'technicalRegistrations'),
+    ],
   ]
     .map((column) => column.map(renderGroup).filter(Boolean))
     .filter((column) => column.length);
@@ -533,7 +544,7 @@ export function GridNavigationSelector({
               color: 'text.primary',
             }}
           >
-            {title}
+            {id === 'company-area' ? 'Central de navegação' : title}
           </Typography>
           <TextField
             autoFocus
@@ -550,6 +561,7 @@ export function GridNavigationSelector({
               ),
             }}
             sx={{
+              order: id === 'company-area' ? -1 : undefined,
               width: { xs: '100%', sm: 240 },
               '& .MuiOutlinedInput-root': { borderRadius: '999px' },
             }}

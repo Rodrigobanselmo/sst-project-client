@@ -51,7 +51,11 @@ export function useMainMenuNavigation() {
         if (!node.href?.includes(':companyId') || companyId) {
           items.push({
             id,
-            label: node.text,
+            label:
+              group === 'companyManagement' &&
+              node.href === RoutesEnum.COMPANY_EDIT
+                ? 'Menu Principal'
+                : node.text,
             href,
             onClick: node.onClick,
             icon: node.Icon,

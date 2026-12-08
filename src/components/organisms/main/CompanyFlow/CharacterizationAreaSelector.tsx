@@ -1,3 +1,4 @@
+import { navigationContinuationSx, navigationLineSx } from './navigation-connectors';
 import HubOutlined from '@mui/icons-material/HubOutlined';
 import { createSvgIcon } from '@mui/material/utils';
 import { getCompanyNavigationColor } from './navigation-colors';
@@ -108,10 +109,7 @@ export function CharacterizationAreaSelector({
     <Box
       aria-hidden
       sx={{
-        width: { xs: 12, sm: 28 },
-        height: '1px',
-        bgcolor: getCompanyNavigationColor,
-        flexShrink: 0,
+        ...navigationLineSx,
       }}
     />
   );
@@ -144,9 +142,7 @@ export function CharacterizationAreaSelector({
             flex: { xs: '1 1 100%', lg: '1 1 0' },
             minWidth: 0,
             ml: { xs: 0, lg: 8 },
-            pl: 8,
-            borderLeft: '1px solid',
-            borderColor: getCompanyNavigationColor,
+            ...navigationContinuationSx,
           }}
         >
           <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
@@ -186,9 +182,7 @@ export function CharacterizationAreaSelector({
               minWidth: 0,
               flex: { xs: '1 1 100%', lg: '1 1 0' },
               ml: { xs: 0, lg: 8 },
-              pl: { xs: 4, sm: 8 },
-              borderLeft: '1px solid',
-              borderColor: getCompanyNavigationColor,
+              ...navigationContinuationSx,
             }}
           >
             <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>

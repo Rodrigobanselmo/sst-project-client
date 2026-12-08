@@ -1,3 +1,5 @@
+import { navigationBranchLineSx } from 'components/organisms/main/CompanyFlow/navigation-connectors';
+import { navigationLineSx } from 'components/organisms/main/CompanyFlow/navigation-connectors';
 import { useRouter } from 'next/router';
 import { ActionPlanContent } from './components/ActionPlanContent/ActionPlanContent';
 import { SContainer } from '@v2/components/atoms/SContainer/SContainer';
@@ -52,10 +54,7 @@ export const ActionPlanPage = () => {
               gap: 6,
               '&::before': {
                 content: '""',
-                width: 26,
-                height: '1px',
-                bgcolor: 'primary.main',
-                flexShrink: 0,
+                ...navigationLineSx,
               },
             }}
           >
@@ -104,13 +103,7 @@ export const ActionPlanPage = () => {
                   <Box
                     aria-hidden
                     sx={{
-                      width: 20,
-                      height: 28,
-                      borderLeft: '1px solid',
-                      borderBottom: '1px solid',
-                      borderColor: getCompanyNavigationColor,
-                      alignSelf: 'flex-start',
-                      flexShrink: 0,
+                      ...navigationBranchLineSx,
                     }}
                   />
                   <Box

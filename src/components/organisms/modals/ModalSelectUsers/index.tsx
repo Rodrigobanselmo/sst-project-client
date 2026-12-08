@@ -1,3 +1,4 @@
+import { userModalSx } from '../ModalAddUsers/userModal.styles';
 import React, { FC, useEffect, useState } from 'react';
 
 import { Box, Checkbox } from '@mui/material';
@@ -97,12 +98,12 @@ export const ModalSelectUsers: FC = () => {
       keepMounted={false}
       onClose={onCloseNoSelect}
     >
-      <SModalPaper center p={8}>
+      <SModalPaper center p={8} sx={userModalSx}>
         <SModalHeader tag={'select'} onClose={onCloseNoSelect} title=" " />
         <Box mt={8}>
           {users && users.length > 0 ? (
             <SFlex direction="column" gap={5}>
-              <SText mt={-4} mr={40}>
+              <SText color="text.primary" mt={-4} mr={40}>
                 {selectData.title}
               </SText>
               {users
@@ -132,7 +133,7 @@ export const ModalSelectUsers: FC = () => {
             </SFlex>
           ) : (
             <>
-              <SText mt={-4} maxWidth="400px">
+              <SText color="text.primary" mt={-4} maxWidth="400px">
                 Nenhum usuário cadastrado, por favor cadastre um usuário
               </SText>
               {/* <SButton /> //! add user button

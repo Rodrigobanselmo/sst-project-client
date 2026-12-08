@@ -655,8 +655,17 @@ export const useLocation = () => {
 
       if (stageConfig) {
         return insertAfterCompany(filtered, [
+          ...(stage === CompanyActionEnum.COMPANY_GROUP_PAGE
+            ? [{
+                name: 'Menu principal',
+                value: 'company-settings-module',
+                action: () => stageConfig.getPath(companyId),
+              }]
+            : []),
           {
-            name: stageConfig.label,
+            name: stage === CompanyActionEnum.COMPANY_GROUP_PAGE
+              ? 'Configurações da empresa'
+              : stageConfig.label,
             value: `company-stage-${stage}`,
             action: () => stageConfig.getPath(companyId),
           },
@@ -670,7 +679,7 @@ export const useLocation = () => {
       return [
         { ...routeMap[RoutesParamsEnum.COMPANY]!, value: companyId },
         {
-          name: pages[0].label,
+          name: 'Menu principal',
           value: 'company-settings-module',
           action: () => pages[0].href,
         },

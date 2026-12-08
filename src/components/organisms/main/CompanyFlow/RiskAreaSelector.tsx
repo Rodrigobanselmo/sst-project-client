@@ -1,3 +1,4 @@
+import { navigationBranchLineSx } from 'components/organisms/main/CompanyFlow/navigation-connectors';
 import {
   RISK_LINKAGE_VIEWS,
   parseRiskLinkageView,
@@ -81,13 +82,7 @@ export function RiskAreaSelector({
           <Box
             aria-hidden
             sx={{
-              width: 20,
-              height: 28,
-              borderLeft: '1px solid',
-              borderBottom: '1px solid',
-              borderColor: getCompanyNavigationColor,
-              alignSelf: 'flex-start',
-              flexShrink: 0,
+              ...navigationBranchLineSx,
             }}
           />
           <Box
@@ -293,13 +288,7 @@ export function RiskAreaSelector({
           <Box
             aria-hidden
             sx={{
-              width: 20,
-              height: 28,
-              borderLeft: '1px solid',
-              borderBottom: '1px solid',
-              borderColor: getCompanyNavigationColor,
-              alignSelf: 'flex-start',
-              flexShrink: 0,
+              ...navigationBranchLineSx,
             }}
           />
           <Box
@@ -359,13 +348,7 @@ export function RiskAreaSelector({
                 <Box
                   aria-hidden
                   sx={{
-                    width: 20,
-                    height: 28,
-                    borderLeft: '1px solid',
-                    borderBottom: '1px solid',
-                    borderColor: getCompanyNavigationColor,
-                    alignSelf: 'flex-start',
-                    flexShrink: 0,
+                    ...navigationBranchLineSx,
                   }}
                 />
                 <Box

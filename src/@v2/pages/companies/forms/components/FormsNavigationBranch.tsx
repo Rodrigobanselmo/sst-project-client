@@ -1,3 +1,4 @@
+import { navigationBranchLineSx } from 'components/organisms/main/CompanyFlow/navigation-connectors';
 import { Box } from '@mui/material';
 import { ReactNode } from 'react';
 import { getCompanyNavigationColor } from 'components/organisms/main/CompanyFlow/navigation-colors';
@@ -26,13 +27,7 @@ export function FormsNavigationBranch({
       <Box
         aria-hidden
         sx={{
-          width: 20,
-          height: 28,
-          borderLeft: '1px solid',
-          borderBottom: '1px solid',
-          borderColor: getCompanyNavigationColor,
-          alignSelf: 'flex-start',
-          flexShrink: 0,
+          ...navigationBranchLineSx,
         }}
       />
       <Box

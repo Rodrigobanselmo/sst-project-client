@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { Cron } from 'react-js-cron';
+import React from 'react';
+import Add from '@mui/icons-material/Add';
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
+import RadioButtonUncheckedRounded from '@mui/icons-material/RadioButtonUncheckedRounded';
 
 import { Box, BoxProps, Icon } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -11,7 +13,6 @@ import { FilterFieldEnum } from 'components/atoms/STable/components/STableFilter
 import { FilterTag } from 'components/atoms/STable/components/STableFilter/FilterTag/FilterTag';
 import SText from 'components/atoms/SText';
 import { UnmountBox } from 'components/molecules/form/unmount-box';
-import { SPageMenu } from 'components/molecules/SPageMenu';
 import dayjs from 'dayjs';
 
 import { SAlertIcon } from 'assets/icons/SAlertIcon';
@@ -49,12 +50,24 @@ export const AlertForm = (props: BoxProps) => {
   return (
     <STBox {...props}>
       {!company.isClinic && (
-        <SPageMenu
-          sx={{ '& > *': { borderRadius: '999px' }, flexWrap: 'wrap' }}
-          active={alertType}
-          options={alertFilterOptionsList}
-          onChange={(option) => setAlertType(option as any)}
-        />
+        <SFlex
+          role="tablist"
+          aria-label="Tipo de alertas"
+          gap={4}
+          sx={{ flexWrap: 'wrap' }}
+        >
+          {alertFilterOptionsList.map((option) => (
+            <SActionButton
+              key={option.value}
+              role="tab"
+              aria-selected={alertType === option.value}
+              appearance={alertType === option.value ? 'brand-light' : 'glass'}
+              onClick={() => setAlertType(option.value as AlertsGroupTypeEnum)}
+            >
+              {option.label}
+            </SActionButton>
+          ))}
+        </SFlex>
       )}
       <SFlex
         sx={{
@@ -81,7 +94,7 @@ export const AlertForm = (props: BoxProps) => {
               })),
             },
             {
-              name: 'Usuários do sistemas',
+              name: 'Usuários do sistema',
               field: AlertsFieldEnum.USER,
               tags: alertValue?.users?.map((v) => ({
                 name: v.email,
@@ -89,7 +102,7 @@ export const AlertForm = (props: BoxProps) => {
               })),
             },
             {
-              name: 'Emails externos',
+              name: 'E-mails externos',
               field: AlertsFieldEnum.EMAIL,
               tags: alertValue?.emails?.map((v) => ({
                 name: v,
@@ -121,7 +134,7 @@ export const AlertForm = (props: BoxProps) => {
                   <Box flex={1}>
                     <SText
                       color="text.primary"
-                      fontWeight={'400'}
+                      fontWeight={600}
                       fontSize={17}
                       mb={2}
                     >
@@ -145,13 +158,29 @@ export const AlertForm = (props: BoxProps) => {
                     <Icon component={SAlertIcon} sx={{ fontSize: '1.4rem' }} />
                   </SIconButton>
                 </SFlex>
-                <SFlex align={'center'} mt={5}>
+                <SFlex
+                  align={'center'}
+                  mt={8}
+                  sx={{ flexWrap: 'wrap', gap: 4 }}
+                >
                   <SText color="text.secondary" fontSize={14} width={55}>
                     A cada
                   </SText>
 
                   <Box sx={{ width: 75, mr: 4 }}>
                     <SSelect
+                      sx={{
+                        borderRadius: '999px',
+                        minHeight: 36,
+                        boxShadow: 'none',
+                      }}
+                      dropDownProps={{
+                        sx: {
+                          borderRadius: '20px',
+                          bgcolor: 'background.paper',
+                          color: 'text.primary',
+                        },
+                      }}
                       superSmall
                       labelPosition="center"
                       disabled={loading}
@@ -176,7 +205,7 @@ export const AlertForm = (props: BoxProps) => {
                         });
                       }}
                       fullWidth
-                      placeholder={''}
+                      placeholder={'—'}
                       label={''}
                       value={String(
                         alertValue?.configJson?.everyNumbersOfWeeks || '',
@@ -188,13 +217,27 @@ export const AlertForm = (props: BoxProps) => {
                     semanas nos dias:
                   </SText>
 
-                  <SFlex align={'center'}>
+                  <SFlex align={'center'} sx={{ flexWrap: 'wrap', gap: 3 }}>
                     {weekDaysShortArr.map((day, index) => {
                       const numDay = index + 1;
 
                       return (
                         <SCheckBox
                           label={day}
+                          icon={<RadioButtonUncheckedRounded />}
+                          checkedIcon={<CheckCircleRounded />}
+                          sx={{
+                            m: 0,
+                            px: 3,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            borderRadius: '999px',
+                            '.MuiFormControlLabel-label': {
+                              color: 'text.primary',
+                              fontSize: 14,
+                              '&.Mui-disabled': { color: 'text.disabled' },
+                            },
+                          }}
                           disabled={loading}
                           checked={alertValue?.configJson?.weekDays?.includes(
                             numDay,
@@ -230,11 +273,23 @@ export const AlertForm = (props: BoxProps) => {
                   </SFlex>
 
                   <SText color="text.secondary" fontSize={14} width={30}>
-                    ás:
+                    às:
                   </SText>
 
                   <Box sx={{ width: 100, mr: 4 }}>
                     <SSelect
+                      sx={{
+                        borderRadius: '999px',
+                        minHeight: 36,
+                        boxShadow: 'none',
+                      }}
+                      dropDownProps={{
+                        sx: {
+                          borderRadius: '20px',
+                          bgcolor: 'background.paper',
+                          color: 'text.primary',
+                        },
+                      }}
                       superSmall
                       labelPosition="center"
                       disabled={loading}
@@ -266,20 +321,42 @@ export const AlertForm = (props: BoxProps) => {
                 </SFlex>
                 {alertValue?.nextAlert && (
                   <SText mb={6} mt={2} color="text.secondary" fontSize={12}>
-                    (Proximo alerta no dia {dateToString(alertValue?.nextAlert)}{' '}
+                    (Próximo alerta no dia {dateToString(alertValue?.nextAlert)}{' '}
                     às {dateToTimeString(alertValue?.nextAlert)})
                   </SText>
                 )}
-                <Box mt={8}>
+                <Box
+                  mt={10}
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: '1fr',
+                      md: 'repeat(3, minmax(0, 1fr))',
+                    },
+                    gap: 6,
+                  }}
+                >
                   {sendEmailsData.map((sendType) => {
                     return (
-                      <Box mt={8} key={sendType.name}>
+                      <Box
+                        key={sendType.name}
+                        sx={{
+                          minWidth: 0,
+                          p: 6,
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          borderRadius: '20px',
+                        }}
+                      >
                         <SFlex gap={5} mb={4}>
                           <SText color="text.primary" fontSize={14}>
                             {sendType.name}
                           </SText>
                           <SActionButton
                             size="small"
+                            aria-label={`Adicionar: ${sendType.name}`}
+                            startIcon={<Add />}
+                            sx={{ minWidth: 36 }}
                             onClick={() =>
                               onAddSave({
                                 companyId: company.id,
@@ -288,10 +365,17 @@ export const AlertForm = (props: BoxProps) => {
                               })
                             }
                           >
-                            +
+                            Adicionar
                           </SActionButton>
                         </SFlex>
-                        <SFlex mt={0} gap={5}>
+                        <SFlex
+                          mt={0}
+                          gap={5}
+                          sx={{
+                            flexWrap: 'wrap',
+                            '& > *': { borderRadius: '999px' },
+                          }}
+                        >
                           {sendType.systemTags?.map((tag) => {
                             return (
                               <FilterTag

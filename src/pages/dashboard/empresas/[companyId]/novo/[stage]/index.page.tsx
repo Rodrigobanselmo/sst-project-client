@@ -187,7 +187,10 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
               flexShrink: 1,
               minWidth: 0,
               maxWidth: '100%',
-              ...(isCharacterizationStage && { width: '100%' }),
+              ...((isCharacterizationStage ||
+                stage === CompanyActionEnum.COMPANY_GROUP_PAGE) && {
+                width: '100%',
+              }),
             }}
           >
             <CompanyWorkspaceContextualNav companyId={company?.id} />

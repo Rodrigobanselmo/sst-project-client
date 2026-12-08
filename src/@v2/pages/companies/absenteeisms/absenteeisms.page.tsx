@@ -1,3 +1,4 @@
+import { navigationLineSx } from 'components/organisms/main/CompanyFlow/navigation-connectors';
 import { SHeader } from '@v2/components/atoms/SHeader/SHeader';
 import { useRouter } from 'next/router';
 import { AbsenteeismContent } from './components/AbsenteeismContent/AbsenteeismContent';
@@ -53,10 +54,7 @@ export const AbsenteeismsPage = () => {
               gap: 6,
               '&::before': {
                 content: '""',
-                width: 26,
-                height: '1px',
-                bgcolor: 'primary.main',
-                flexShrink: 0,
+                ...navigationLineSx,
               },
             }}
           >
