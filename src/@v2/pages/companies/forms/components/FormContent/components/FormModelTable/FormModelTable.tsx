@@ -245,6 +245,14 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
         </STableSearch>
       </Box>
       <Menu
+        PaperProps={{
+          sx: {
+            borderRadius: '24px',
+            color: 'text.primary',
+            '& .MuiListItemText-primary': { color: 'text.primary' },
+            '& .MuiListItemIcon-root': { color: 'text.secondary' },
+          },
+        }}
         anchorEl={addMenuAnchor}
         open={Boolean(addMenuAnchor)}
         onClose={() => setAddMenuAnchor(null)}

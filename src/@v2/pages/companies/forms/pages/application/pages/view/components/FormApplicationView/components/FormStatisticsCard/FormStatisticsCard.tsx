@@ -3,6 +3,7 @@ import React from 'react';
 import GroupIcon from '@mui/icons-material/Group';
 import InsertChartIcon from '@mui/icons-material/InsertChart';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
 
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
@@ -197,6 +198,15 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
                 Tempo Médio
               </SText>
             </SFlex>
+          </SFlex>
+        </SPaper>
+        <SPaper className="polished-form-panel" sx={cardSx}>
+          <SFlex direction="row" gap={4} px={2} align="center">
+            <LinkOutlinedIcon sx={{ fontSize: 26, color: 'text.secondary' }} />
+            <SText sx={{ fontSize: 14, color: 'text.primary' }}>
+              Acesso:{' '}
+              {isShareableLink ? 'Público por link' : 'Identificação exigida'}
+            </SText>
           </SFlex>
         </SPaper>
       </SFlex>

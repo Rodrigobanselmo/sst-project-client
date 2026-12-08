@@ -39,6 +39,7 @@ export const FormRiskSelect = ({
 
   return (
     <SSearchSelectMultipleForm
+      rounded
       boxProps={{ flex: 1 }}
       name={name}
       inputProps={{ disabled }}

@@ -19,6 +19,7 @@ export const FormApplicationColumnMap: Record<
   },
   [FormApplicationColumnsEnum.START_DATE]: { label: 'Início' },
   [FormApplicationColumnsEnum.STATUS]: { label: 'Status' },
+  [FormApplicationColumnsEnum.ACCESS]: { label: 'Acesso' },
   [FormApplicationColumnsEnum.FORM]: {
     label: 'Respostas',
     alwaysVisible: true,

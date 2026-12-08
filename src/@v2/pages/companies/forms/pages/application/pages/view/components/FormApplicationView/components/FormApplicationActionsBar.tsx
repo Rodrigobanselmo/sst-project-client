@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { formApplicationActionButtonSx } from '@v2/pages/companies/forms/pages/application/components/form-application-action-button.styles';
 import { Box, useTheme } from '@mui/material';
 import { SIconShare } from '@v2/assets/icons/SIconShare/SIconShare';
@@ -39,6 +40,7 @@ export const FormApplicationActionsBar = ({
   const showAuditAction = canShowClosingAuditAction({
     isMaster,
     formType: formApplication.form?.type,
+    isShareableLink: formApplication.isShareableLink,
   });
 
   const handleOpenShareModal = () => {
@@ -104,14 +106,12 @@ export const FormApplicationActionsBar = ({
           />
         )}
         {showAuditAction && (
-          <SButton
-            text="Auditar consistência"
-            icon={<FactCheckOutlinedIcon sx={{ fontSize: 18 }} />}
+          <SActionButton
+            startIcon={<FactCheckOutlinedIcon sx={{ fontSize: 18 }} />}
             onClick={() => setAuditOpen(true)}
-            variant="outlined"
-            color="info"
-            schema={infoButtonSchema}
-          />
+          >
+            Auditar consistência
+          </SActionButton>
         )}
       </Box>
       <FormApplicationStatusChange

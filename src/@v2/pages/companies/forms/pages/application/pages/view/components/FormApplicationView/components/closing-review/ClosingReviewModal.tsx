@@ -3,7 +3,6 @@ import {
   Box,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Table,
@@ -14,7 +13,9 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { getCompanyNavigationColor } from 'components/organisms/main/CompanyFlow/navigation-colors';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { useFetchClosingPrecheck } from '@v2/services/forms/form-application/closing-precheck/hooks/useFetchClosingPrecheck';
 import { useMutateResolveClosingDivergences } from '@v2/services/forms/form-application/closing-precheck/hooks/useMutateResolveClosingDivergences';
@@ -62,31 +63,8 @@ const closingReviewDialogSx = (theme: Theme) => ({
   '& .MuiCheckbox-root': {
     color: 'text.secondary',
     '&.Mui-checked, &.MuiCheckbox-indeterminate': {
-      color: theme.palette.mode === 'dark' ? '#F9D43B' : '#1565C0',
+      color: getCompanyNavigationColor(theme),
     },
-  },
-  '&& .MuiButton-root': {
-    borderRadius: '999px',
-    color: 'text.primary',
-    borderColor: 'divider',
-    background:
-      theme.palette.mode === 'dark'
-        ? 'linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.035))'
-        : 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.4))',
-    backdropFilter: 'blur(16px) saturate(140%)',
-    WebkitBackdropFilter: 'blur(16px) saturate(140%)',
-    '&:hover': {
-      color: theme.palette.mode === 'dark' ? '#F9D43B' : '#1565C0',
-      backgroundColor: 'action.hover',
-      borderColor: 'text.secondary',
-    },
-    '&:focus-visible': {
-      outline: '2px solid',
-      outlineColor: 'text.secondary',
-      outlineOffset: 2,
-    },
-    '& *': { color: 'inherit' },
-    '&.Mui-disabled': { color: 'text.disabled', background: 'none' },
   },
 });
 
@@ -210,7 +188,9 @@ export function ClosingReviewModal({
         },
       }}
     >
-      <DialogTitle sx={{ color: 'text.primary' }}>{closingReviewModalTitle(mode)}</DialogTitle>
+      <DialogTitle sx={{ color: 'text.primary' }}>
+        {closingReviewModalTitle(mode)}
+      </DialogTitle>
       <DialogContent sx={{ overflowX: 'hidden' }}>
         {isLoading && (
           <Typography color="text.primary">Carregando revisão…</Typography>
@@ -346,9 +326,7 @@ export function ClosingReviewModal({
                         {selectedCorrectableCount} selecionada
                         {selectedCorrectableCount === 1 ? '' : 's'}
                       </Typography>
-                      <SButton
-                        text={`Corrigir vínculos selecionados (${selectedCorrectableCount})`}
-                        variant="outlined"
+                      <SActionButton
                         onClick={() => {
                           setBatchScope('selected');
                           setConfirmAction('CORRECT');
@@ -358,10 +336,8 @@ export function ClosingReviewModal({
                           selectedCorrectableCount === 0 ||
                           resolveMutation.isPending
                         }
-                      />
-                      <SButton
-                        text={`Corrigir todas as pendências elegíveis (${allCorrectableKeys.length})`}
-                        variant="outlined"
+                      >{`Corrigir vínculos selecionados (${selectedCorrectableCount})`}</SActionButton>
+                      <SActionButton
                         onClick={() => {
                           setBatchScope('allEligible');
                           setConfirmAction('CORRECT');
@@ -371,10 +347,8 @@ export function ClosingReviewModal({
                           allCorrectableKeys.length === 0 ||
                           resolveMutation.isPending
                         }
-                      />
-                      <SButton
-                        text={`Confirmar como legítima (${selectedKeys.length})`}
-                        variant="outlined"
+                      >{`Corrigir todas as pendências elegíveis (${allCorrectableKeys.length})`}</SActionButton>
+                      <SActionButton
                         onClick={() => {
                           setBatchScope('selected');
                           setConfirmAction('CONFIRM_LEGITIMATE');
@@ -383,7 +357,7 @@ export function ClosingReviewModal({
                         disabled={
                           !selectedKeys.length || resolveMutation.isPending
                         }
-                      />
+                      >{`Confirmar como legítima (${selectedKeys.length})`}</SActionButton>
                     </SFlex>
                   )}
                 </SFlex>
@@ -449,27 +423,31 @@ export function ClosingReviewModal({
           </SFlex>
         )}
       </DialogContent>
-      <DialogActions>
-        <SButton
-          text={showComposition ? 'Ocultar composição' : 'Conferir composição'}
-          variant="outlined"
+      <SModalButtons
+        sx={{ px: 12, pb: 8 }}
+        buttons={[
+          { text: closingReviewCloseButtonLabel(mode), onClick: onClose },
+          ...(showContinue
+            ? [
+                {
+                  text: 'Continuar conclusão',
+                  onClick: onContinue,
+                  loading: continuing,
+                  disabled:
+                    !precheck || !canContinue || continuing || !onContinue,
+                  appearance: 'brand-heavy' as const,
+                },
+              ]
+            : []),
+        ]}
+      >
+        <SActionButton
           onClick={() => setShowComposition((value) => !value)}
           disabled={!precheck}
-        />
-        <SButton
-          text={closingReviewCloseButtonLabel(mode)}
-          variant="outlined"
-          onClick={onClose}
-        />
-        {showContinue && (
-          <SButton
-            text="Continuar conclusão"
-            onClick={onContinue}
-            loading={continuing}
-            disabled={!precheck || !canContinue || continuing || !onContinue}
-          />
-        )}
-      </DialogActions>
+        >
+          {showComposition ? 'Ocultar composição' : 'Conferir composição'}
+        </SActionButton>
+      </SModalButtons>
 
       <Dialog
         sx={closingReviewDialogSx}
@@ -496,28 +474,30 @@ export function ClosingReviewModal({
             </Typography>
           )}
         </DialogContent>
-        <DialogActions>
-          <SButton
-            text="Cancelar"
-            variant="outlined"
-            onClick={() => {
-              setConfirmAction(null);
-              setBatchScope(null);
-            }}
-          />
-          <SButton
-            text="Confirmar"
-            loading={resolveMutation.isPending}
-            disabled={!partition?.eligibleCount || resolveMutation.isPending}
-            onClick={() => {
-              if (!confirmAction || !partition) return;
-              void submitResolution(
-                confirmAction,
-                partition.eligible as ClosingPrecheckEmployee[],
-              );
-            }}
-          />
-        </DialogActions>
+        <SModalButtons
+          sx={{ px: 12, pb: 8 }}
+          buttons={[
+            {
+              text: 'Cancelar',
+              onClick: () => {
+                setConfirmAction(null);
+                setBatchScope(null);
+              },
+            },
+            {
+              text: 'Confirmar',
+              loading: resolveMutation.isPending,
+              disabled: !partition?.eligibleCount || resolveMutation.isPending,
+              onClick: () => {
+                if (!confirmAction || !partition) return;
+                void submitResolution(
+                  confirmAction,
+                  partition.eligible as ClosingPrecheckEmployee[],
+                );
+              },
+            },
+          ]}
+        />
       </Dialog>
     </Dialog>
   );
@@ -628,26 +608,24 @@ function EmployeeRow({
             sx={{ width: 'max-content' }}
           >
             {employee.canCorrect && !confirmed && (
-              <SButton
-                text="Corrigir vínculo"
-                variant="outlined"
-                size="s"
-                minWidth={188}
+              <SActionButton
+                size="small"
                 onClick={onCorrect}
                 disabled={resolving}
-                buttonProps={{ sx: { whiteSpace: 'nowrap', flexShrink: 0 } }}
-              />
+                sx={{ minWidth: 188, whiteSpace: 'nowrap', flexShrink: 0 }}
+              >
+                Corrigir vínculo
+              </SActionButton>
             )}
             {employee.canConfirmLegitimate && !confirmed && (
-              <SButton
-                text="Confirmar como legítima"
-                variant="outlined"
-                size="s"
-                minWidth={188}
+              <SActionButton
+                size="small"
                 onClick={onConfirm}
                 disabled={resolving}
-                buttonProps={{ sx: { whiteSpace: 'nowrap', flexShrink: 0 } }}
-              />
+                sx={{ minWidth: 188, whiteSpace: 'nowrap', flexShrink: 0 }}
+              >
+                Confirmar como legítima
+              </SActionButton>
             )}
             {!employee.canCorrect &&
               !employee.canConfirmLegitimate &&

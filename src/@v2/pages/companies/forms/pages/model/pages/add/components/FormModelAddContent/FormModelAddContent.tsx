@@ -1,9 +1,9 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
 import { SForm } from '@v2/components/forms/providers/SFormProvide';
 import {
   Alert,
   Box,
-  Button,
   Chip,
   MenuItem,
   Stack,
@@ -210,17 +210,29 @@ export const FormModelAddContent = ({ companyId }: { companyId: string }) => {
     }
     await addFormMutation.mutateAsync(apiData);
 
-    router.push(PageRoutes.FORMS.FORMS_MODEL.LIST, {
-      pathParams: { companyId },
-    });
+    router.push(
+      PageRoutes.FORMS.FORMS_MODEL.LIST +
+        (router.params.tabWorkspaceId
+          ? `?tabWorkspaceId=${encodeURIComponent(router.params.tabWorkspaceId)}`
+          : ''),
+      {
+        pathParams: { companyId },
+      },
+    );
   };
 
   const handleSubmit = form.handleSubmit(onSubmit);
 
   const onCancel = () => {
-    router.push(PageRoutes.FORMS.FORMS_MODEL.LIST, {
-      pathParams: { companyId },
-    });
+    router.push(
+      PageRoutes.FORMS.FORMS_MODEL.LIST +
+        (router.params.tabWorkspaceId
+          ? `?tabWorkspaceId=${encodeURIComponent(router.params.tabWorkspaceId)}`
+          : ''),
+      {
+        pathParams: { companyId },
+      },
+    );
   };
 
   return (
@@ -255,13 +267,13 @@ export const FormModelAddContent = ({ companyId }: { companyId: string }) => {
                 <MenuItem value="custom">{structure.name}</MenuItem>
               )}
             </TextField>
-            <Button
-              variant="outlined"
+            <SActionButton
+              appearance="glass"
               disabled={active}
               onClick={() => setCustomDialog(true)}
             >
               Criar estrutura
-            </Button>
+            </SActionButton>
           </Stack>
           {library.isError && (
             <Alert severity="error">
@@ -327,13 +339,13 @@ export const FormModelAddContent = ({ companyId }: { companyId: string }) => {
                   </Typography>
                 )}
               </Box>
-              <Button
-                variant="outlined"
+              <SActionButton
+                appearance="glass"
                 disabled={!unlinkedGroups.length}
                 onClick={addSections}
               >
                 Criar uma seção por item restante
-              </Button>
+              </SActionButton>
             </>
           )}
           {setupError && <Alert severity="info">{setupError}</Alert>}

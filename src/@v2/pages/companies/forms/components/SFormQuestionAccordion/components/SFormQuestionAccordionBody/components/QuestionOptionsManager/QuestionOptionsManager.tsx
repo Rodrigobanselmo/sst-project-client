@@ -163,7 +163,7 @@ export const QuestionOptionsManager = ({
                   sx={{
                     cursor: 'pointer',
                     mb: 2,
-                    borderRadius: 1,
+                    borderRadius: '999px',
                     border: '1px solid',
                     width: '150px',
                     borderColor: 'text.label',
@@ -190,7 +190,7 @@ export const QuestionOptionsManager = ({
                   sx={{
                     cursor: 'pointer',
                     mb: 2,
-                    borderRadius: 1,
+                    borderRadius: '999px',
                     mx: 5,
                     '&:hover': {
                       filter: 'brightness(0.8)',

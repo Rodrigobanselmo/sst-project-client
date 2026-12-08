@@ -3,7 +3,6 @@
  */
 import assert from 'node:assert/strict';
 
-import { FormApplicationStatusEnum } from '@v2/models/form/enums/form-status.enum';
 import { FormTypeEnum } from '@v2/models/form/enums/form-type.enum';
 import {
   canContinueClosingReview,
@@ -24,7 +23,6 @@ import {
   LEGACY_CLOSING_REVIEW_MESSAGE,
   REVIEW_NEEDED_EXPLANATION,
   REVIEW_NEEDED_LABEL,
-  shouldOpenClosingReview,
   shouldShowContinueClosingAction,
   TRANSFER_EXPLANATION,
   TRANSFER_LABEL,
@@ -38,33 +36,13 @@ import {
   partitionClosingResolutionSelection,
 } from './closing-review-ui.rules';
 
-assert.equal(
-  shouldOpenClosingReview({
-    formType: FormTypeEnum.PSYCHOSOCIAL,
-    nextStatus: FormApplicationStatusEnum.DONE,
-  }),
-  true,
-);
-assert.equal(
-  shouldOpenClosingReview({
-    formType: FormTypeEnum.PSYCHOSOCIAL,
-    nextStatus: FormApplicationStatusEnum.INACTIVE,
-  }),
-  false,
-);
-assert.equal(
-  shouldOpenClosingReview({
-    formType: FormTypeEnum.NORMAL,
-    nextStatus: FormApplicationStatusEnum.DONE,
-  }),
-  false,
-);
 assert.equal(canContinueClosingReview(0), true);
 assert.equal(canContinueClosingReview(1), false);
 
 assert.equal(
   canShowClosingAuditAction({
     isMaster: true,
+    isShareableLink: false,
     formType: FormTypeEnum.PSYCHOSOCIAL,
   }),
   true,
@@ -72,6 +50,7 @@ assert.equal(
 assert.equal(
   canShowClosingAuditAction({
     isMaster: false,
+    isShareableLink: false,
     formType: FormTypeEnum.PSYCHOSOCIAL,
   }),
   false,
@@ -79,7 +58,17 @@ assert.equal(
 assert.equal(
   canShowClosingAuditAction({
     isMaster: true,
+    isShareableLink: false,
     formType: FormTypeEnum.NORMAL,
+  }),
+  false,
+);
+
+assert.equal(
+  canShowClosingAuditAction({
+    isMaster: true,
+    formType: FormTypeEnum.PSYCHOSOCIAL,
+    isShareableLink: true,
   }),
   false,
 );
@@ -97,10 +86,7 @@ assert.equal(shouldShowContinueClosingAction('audit'), false);
 assert.equal(closingReviewCloseButtonLabel('closing'), 'Voltar');
 assert.equal(closingReviewCloseButtonLabel('audit'), 'Fechar');
 
-assert.equal(
-  closingReviewModalTitle('audit').includes('Auditoria'),
-  true,
-);
+assert.equal(closingReviewModalTitle('audit').includes('Auditoria'), true);
 assert.equal(closingReviewModalTitle('closing').includes('conclusão'), true);
 
 assert.equal(closingReviewVisualKind('MATCH'), 'consistent');
@@ -109,7 +95,10 @@ assert.equal(closingReviewClassificationColor('MATCH'), 'success.main');
 assert.equal(closingReviewClassificationExplanation('MATCH'), null);
 
 assert.equal(closingReviewVisualKind('LIKELY_TRANSFER'), 'transfer');
-assert.equal(closingReviewClassificationLabel('LIKELY_TRANSFER'), TRANSFER_LABEL);
+assert.equal(
+  closingReviewClassificationLabel('LIKELY_TRANSFER'),
+  TRANSFER_LABEL,
+);
 assert.equal(closingReviewClassificationColor('LIKELY_TRANSFER'), 'info.main');
 assert.equal(
   closingReviewClassificationExplanation('LIKELY_TRANSFER'),
@@ -121,13 +110,22 @@ assert.equal(
   closingReviewClassificationLabel('LIKELY_CONTAMINATION'),
   REVIEW_NEEDED_LABEL,
 );
-assert.equal(closingReviewClassificationColor('LIKELY_CONTAMINATION'), 'error.main');
+assert.equal(
+  closingReviewClassificationColor('LIKELY_CONTAMINATION'),
+  'error.main',
+);
 assert.equal(
   closingReviewClassificationExplanation('LIKELY_CONTAMINATION'),
   REVIEW_NEEDED_EXPLANATION,
 );
-assert.equal(closingReviewClassificationLabel('INCONCLUSIVE'), REVIEW_NEEDED_LABEL);
-assert.equal(closingReviewClassificationLabel('UNRESOLVED_SECTOR'), REVIEW_NEEDED_LABEL);
+assert.equal(
+  closingReviewClassificationLabel('INCONCLUSIVE'),
+  REVIEW_NEEDED_LABEL,
+);
+assert.equal(
+  closingReviewClassificationLabel('UNRESOLVED_SECTOR'),
+  REVIEW_NEEDED_LABEL,
+);
 
 assert.equal(
   closingReviewVisualKind('LIKELY_CONTAMINATION', 'CONFIRMED_LEGITIMATE'),
@@ -180,11 +178,11 @@ assert.equal(
   LEGACY_CLOSING_REVIEW_MESSAGE,
 );
 
+assert.equal(/requer revisão/i.test(CONFIRMED_LEGITIMATE_LABEL), false);
 assert.equal(
-  /requer revisão/i.test(CONFIRMED_LEGITIMATE_LABEL),
-  false,
+  CONFIRMED_LEGITIMATE_LABEL.includes('confirmada como legítima'),
+  true,
 );
-assert.equal(CONFIRMED_LEGITIMATE_LABEL.includes('confirmada como legítima'), true);
 
 const userFacing = [
   closingReviewClassificationLabel('MATCH'),
@@ -247,7 +245,9 @@ assert.equal(
   true,
 );
 assert.equal(
-  copy175.some((line) => line.includes('Nenhuma resposta psicossocial será modificada')),
+  copy175.some((line) =>
+    line.includes('Nenhuma resposta psicossocial será modificada'),
+  ),
   true,
 );
 
@@ -258,11 +258,15 @@ const mixedCopy = batchCorrectConfirmationCopy({
   excluded: [
     {
       name: 'Bruno',
-      reason: 'Sem setor válido na data da resposta — correção automática indisponível.',
+      reason:
+        'Sem setor válido na data da resposta — correção automática indisponível.',
     },
   ],
 });
-assert.equal(mixedCopy.some((line) => line.includes('Itens excluídos')), true);
+assert.equal(
+  mixedCopy.some((line) => line.includes('Itens excluídos')),
+  true,
+);
 
 const payload = buildClosingResolutionPayloadItem(
   {
@@ -401,7 +405,9 @@ assert.equal(selected173.includes('fa-none'), false);
 assert.equal(selected173.includes('fa-inconclusive'), false);
 
 const payload173 = homologationEmployees
-  .filter((employee) => selected173.includes(closingReviewEmployeeKey(employee)))
+  .filter((employee) =>
+    selected173.includes(closingReviewEmployeeKey(employee)),
+  )
   .map((employee) => buildClosingResolutionPayloadItem(employee, 'CORRECT'))
   .filter((item): item is NonNullable<typeof item> => Boolean(item));
 assert.equal(payload173.length, 173);
@@ -413,18 +419,19 @@ assert.equal(
 const conflict409 = closingResolutionErrorMessage({
   response: {
     data: {
-      message: 'Nenhuma alteração foi aplicada. Recarregue a revisão e tente novamente.',
+      message:
+        'Nenhuma alteração foi aplicada. Recarregue a revisão e tente novamente.',
       applied: 0,
-      skipped: [
-        { reason: 'STALE_VALUE' },
-        { reason: 'WRONG_APPLICATION' },
-      ],
+      skipped: [{ reason: 'STALE_VALUE' }, { reason: 'WRONG_APPLICATION' }],
     },
   },
 });
 assert.equal(typeof conflict409, 'string');
 assert.equal(conflict409.includes('Nenhuma alteração foi aplicada'), true);
-assert.equal(conflict409.includes('Nenhum item foi alterado (2 inconsistências)'), true);
+assert.equal(
+  conflict409.includes('Nenhum item foi alterado (2 inconsistências)'),
+  true,
+);
 assert.equal(conflict409.includes(CLOSING_RESOLUTION_RELOAD_HINT), true);
 assert.equal(
   typeof closingResolutionErrorMessage({

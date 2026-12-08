@@ -1,4 +1,3 @@
-import { FormApplicationStatusEnum } from '@v2/models/form/enums/form-status.enum';
 import { FormTypeEnum } from '@v2/models/form/enums/form-type.enum';
 import { IErrorResp } from '@v2/types/error.type';
 import { extractApiError } from '@v2/utils/extract-api-error';
@@ -17,7 +16,7 @@ export const TRANSFER_EXPLANATION =
   'O empregado estava neste setor quando respondeu e possui movimentação de lotação posterior.';
 
 export const REVIEW_NEEDED_EXPLANATION =
-  'O setor registrado nesta resposta difere da lotação identificada para o empregado na data do preenchimento. Confira antes de concluir a campanha.';
+  'O setor registrado nesta resposta difere da lotação identificada para o empregado na data do preenchimento. Confira os vínculos registrados nesta resposta.';
 
 export const CONFIRMED_LEGITIMATE_EXPLANATION =
   'Esta divergência foi revisada e confirmada como legítima. Não requer nova ação enquanto a comparação de lotação permanecer a mesma.';
@@ -32,21 +31,16 @@ export type ClosingReviewVisualKind =
 
 export type ClosingReviewModalMode = 'closing' | 'audit';
 
-export function shouldOpenClosingReview(params: {
-  formType?: FormTypeEnum;
-  nextStatus: FormApplicationStatusEnum;
-}): boolean {
-  return (
-    params.formType === FormTypeEnum.PSYCHOSOCIAL &&
-    params.nextStatus === FormApplicationStatusEnum.DONE
-  );
-}
-
 export function canShowClosingAuditAction(params: {
   isMaster: boolean;
   formType?: FormTypeEnum;
+  isShareableLink: boolean;
 }): boolean {
-  return params.isMaster === true && params.formType === FormTypeEnum.PSYCHOSOCIAL;
+  return (
+    params.isMaster === true &&
+    params.formType === FormTypeEnum.PSYCHOSOCIAL &&
+    params.isShareableLink === false
+  );
 }
 
 export function closingReviewModalTitle(mode: ClosingReviewModalMode): string {
@@ -181,10 +175,14 @@ export const CLOSING_RESOLUTION_RELOAD_HINT =
   'Atualize ou reabra a auditoria e tente novamente.';
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
+  return value && typeof value === 'object'
+    ? (value as Record<string, unknown>)
+    : null;
 }
 
-function extractClosingResolutionErrorData(error: unknown): Record<string, unknown> | null {
+function extractClosingResolutionErrorData(
+  error: unknown,
+): Record<string, unknown> | null {
   const root = asRecord(error);
   if (!root) return null;
   const response = asRecord(root.response);
@@ -268,7 +266,10 @@ export type ClosingResolutionSelectionEmployee = {
 export type ClosingResolutionBatchAction = 'CORRECT' | 'CONFIRM_LEGITIMATE';
 
 export function closingReviewEmployeeKey(
-  employee: Pick<ClosingResolutionSelectionEmployee, 'formAnswerId' | 'employeeId'>,
+  employee: Pick<
+    ClosingResolutionSelectionEmployee,
+    'formAnswerId' | 'employeeId'
+  >,
 ): string {
   return employee.formAnswerId || `employee:${employee.employeeId}`;
 }
@@ -336,7 +337,9 @@ export function partitionClosingResolutionSelection(params: {
     params.selectedKeys.includes(closingReviewEmployeeKey(employee)),
   );
   const eligible = selected.filter((employee) =>
-    params.action === 'CORRECT' ? employee.canCorrect : employee.canConfirmLegitimate,
+    params.action === 'CORRECT'
+      ? employee.canCorrect
+      : employee.canConfirmLegitimate,
   );
   const excluded = selected
     .filter((employee) => !eligible.includes(employee))
@@ -360,7 +363,9 @@ export function buildClosingResolutionPayloadItem(
   action: ClosingResolutionBatchAction,
 ) {
   const reference =
-    action === 'CORRECT' ? employee.coveringSectorId : employee.referenceSectorId;
+    action === 'CORRECT'
+      ? employee.coveringSectorId
+      : employee.referenceSectorId;
   if (
     !employee.formAnswerId ||
     !employee.submissionId ||
@@ -376,7 +381,8 @@ export function buildClosingResolutionPayloadItem(
     formAnswerId: employee.formAnswerId,
     expectedPreviousValue: employee.snapshotSectorId,
     expectedReferenceValue: reference,
-    expectedClassification: employee.classification as ClosingConsistencyClassification,
+    expectedClassification:
+      employee.classification as ClosingConsistencyClassification,
   };
 }
 

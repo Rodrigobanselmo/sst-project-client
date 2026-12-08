@@ -22,6 +22,7 @@ export type IFormApplicationBrowseResultModel = {
   companyName?: string | null;
   companyFantasy?: string | null;
   companyInitials?: string | null;
+  isShareableLink?: boolean;
   totalAnswers: number;
   totalParticipants: number;
   averageTimeSpent?: number | null;
@@ -44,6 +45,7 @@ export class FormApplicationBrowseResultModel {
   companyName: string | null;
   companyFantasy: string | null;
   companyInitials: string | null;
+  isShareableLink?: boolean;
   totalAnswers: number;
   totalParticipants: number;
   averageTimeSpent: number | null;
@@ -66,13 +68,21 @@ export class FormApplicationBrowseResultModel {
     this.companyFantasy = params.companyFantasy ?? null;
     this.companyInitials = params.companyInitials ?? null;
 
+    this.isShareableLink = params.isShareableLink;
     this.totalParticipants = params.totalParticipants;
     this.totalAnswers = params.totalAnswers;
     this.averageTimeSpent = params.averageTimeSpent ?? null;
-    this.isBusinessGroupApplication = params.isBusinessGroupApplication ?? false;
+    this.isBusinessGroupApplication =
+      params.isBusinessGroupApplication ?? false;
     this.currentCompanyParticipants = params.currentCompanyParticipants ?? null;
     this.currentCompanyAnswers = params.currentCompanyAnswers ?? null;
     this.form = params.form;
+  }
+
+  get accessLabel() {
+    if (this.isShareableLink === true) return 'Público por link';
+    if (this.isShareableLink === false) return 'Identificação exigida';
+    return 'Não informado';
   }
 
   get formattedStartDate() {

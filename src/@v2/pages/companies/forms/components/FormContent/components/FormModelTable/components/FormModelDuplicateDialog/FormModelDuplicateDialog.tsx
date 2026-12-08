@@ -1,3 +1,4 @@
+import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { useAppRouter } from '@v2/hooks/useAppRouter';
@@ -79,8 +80,22 @@ export const FormModelDuplicateDialog = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Copiar modelo existente</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      PaperProps={{
+        sx: {
+          ...hierarchyEditorFieldsSx,
+          borderRadius: '28px',
+          color: 'text.primary',
+        },
+      }}
+    >
+      <DialogTitle sx={{ color: 'text.primary' }}>
+        Copiar modelo existente
+      </DialogTitle>
       <DialogContent>
         <Autocomplete
           sx={{ mt: 2 }}

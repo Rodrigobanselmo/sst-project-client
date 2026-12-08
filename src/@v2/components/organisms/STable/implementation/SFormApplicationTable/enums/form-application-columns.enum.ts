@@ -4,6 +4,7 @@ export enum FormApplicationColumnsEnum {
   END_DATE = 'END_DATE',
   START_DATE = 'START_DATE',
   STATUS = 'STATUS',
+  ACCESS = 'ACCESS',
   FORM = 'FORM',
   TOTAL_ANSWERS = 'TOTAL_ANSWERS',
 

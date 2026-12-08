@@ -53,7 +53,7 @@ export const schemaFormModelForms = yup.object({
   anonymous: yup.boolean().default(true),
   shareableLink: yup.object({
     value: yup.string().default('true'),
-    label: yup.string().default('Link único compartilhável'),
+    label: yup.string().default('Sem identificação'),
   }),
   type: yup
     .object({
@@ -151,7 +151,7 @@ export const formModelFormsInitialValues: IFormModelForms = {
   anonymous: true,
   shareableLink: {
     value: 'true',
-    label: 'Link único compartilhável',
+    label: 'Sem identificação',
   },
   type: {
     value: FormTypeEnum.NORMAL,

@@ -1,14 +1,14 @@
 import type { FormDimensionSectionAssignment } from '@v2/models/form/form-indicator-hierarchy';
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
 import { Box } from '@mui/material';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SForm } from '@v2/components/forms/providers/SFormProvide';
 import { useConfirmationModal } from '@v2/components/organisms/SModal/hooks/useConfirmationModal';
 import { validateFormOptions } from '@v2/pages/companies/forms/utils/validate-form-options';
 import { useMutateDeleteFormModel } from '@v2/services/forms/form/delete-form-model/hooks/useMutateDeleteFormModel';
 import { useMutateEditFormModel } from '@v2/services/forms/form/edit-form-model/hooks/useMutateEditFormModel';
 import { useForm } from 'react-hook-form';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   IFormModelForms,
   schemaFormModelForms,
@@ -33,9 +33,11 @@ import {
 export const FormModelEditContent = ({
   companyId,
   form,
+  onDirtyChange,
 }: {
   companyId: string;
   form: FormReadModel;
+  onDirtyChange?: (dirty: boolean) => void;
 }) => {
   const router = useAppRouter();
   const { isMaster } = useAccess();
@@ -47,8 +49,8 @@ export const FormModelEditContent = ({
       description: form.description || '',
       anonymous: form.anonymous,
       shareableLink: form.shareable_link
-        ? { value: 'true', label: 'Link único compartilhável' }
-        : { value: 'false', label: 'Link por funcionário' },
+        ? { value: 'true', label: 'Sem identificação' }
+        : { value: 'false', label: 'Com identificação' },
       type: {
         value: form.type,
         label: FormTypeTranslate[form.type],
@@ -118,6 +120,10 @@ export const FormModelEditContent = ({
     changedDimensionNames.length > 0 ||
     draftSectionAssignments !== undefined;
 
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
+
   const persist = async (data: IFormModelForms) => {
     formHook.clearErrors();
 
@@ -164,15 +170,27 @@ export const FormModelEditContent = ({
   const onSubmitExit = formHook.handleSubmit(async (data) => {
     const saved = await persist(data);
     if (!saved) return;
-    router.push(PageRoutes.FORMS.FORMS_MODEL.LIST, {
-      pathParams: { companyId },
-    });
+    router.push(
+      PageRoutes.FORMS.FORMS_MODEL.LIST +
+        (router.params.tabWorkspaceId
+          ? `?tabWorkspaceId=${encodeURIComponent(router.params.tabWorkspaceId)}`
+          : ''),
+      {
+        pathParams: { companyId },
+      },
+    );
   });
 
   const onCancel = () => {
-    router.push(PageRoutes.FORMS.FORMS_MODEL.LIST, {
-      pathParams: { companyId },
-    });
+    router.push(
+      PageRoutes.FORMS.FORMS_MODEL.LIST +
+        (router.params.tabWorkspaceId
+          ? `?tabWorkspaceId=${encodeURIComponent(router.params.tabWorkspaceId)}`
+          : ''),
+      {
+        pathParams: { companyId },
+      },
+    );
   };
 
   const onDelete = async () => {
@@ -190,9 +208,15 @@ export const FormModelEditContent = ({
       { companyId, formId: form.id },
       {
         onSuccess: () => {
-          router.push(PageRoutes.FORMS.FORMS_MODEL.LIST, {
-            pathParams: { companyId },
-          });
+          router.push(
+            PageRoutes.FORMS.FORMS_MODEL.LIST +
+              (router.params.tabWorkspaceId
+                ? `?tabWorkspaceId=${encodeURIComponent(router.params.tabWorkspaceId)}`
+                : ''),
+            {
+              pathParams: { companyId },
+            },
+          );
         },
       },
     );
@@ -231,16 +255,18 @@ export const FormModelEditContent = ({
       />
       {(form.system ? isMaster : form.companyId === companyId) && (
         <Box mt={4} display="flex" justifyContent="flex-end">
-          <SButton
-            text={
-              deleteFormMutation.isPending ? 'Excluindo...' : 'Excluir modelo'
-            }
+          <SActionButton
             onClick={onDelete}
-            color="danger"
-            variant="outlined"
             loading={deleteFormMutation.isPending}
-            buttonProps={{ sx: { width: '200px' } }}
-          />
+            sx={{
+              minWidth: '200px',
+              color: 'error.main',
+              borderColor: 'error.main',
+              '&:hover': { color: 'error.main', borderColor: 'error.main' },
+            }}
+          >
+            {deleteFormMutation.isPending ? 'Excluindo...' : 'Excluir modelo'}
+          </SActionButton>
         </Box>
       )}
     </SForm>

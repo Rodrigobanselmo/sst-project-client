@@ -27,6 +27,7 @@ export const SFormQuestionGroup = ({
   return (
     <>
       <Stack
+        className="form-question-group-header"
         direction="row"
         alignItems="center"
         gap={3}

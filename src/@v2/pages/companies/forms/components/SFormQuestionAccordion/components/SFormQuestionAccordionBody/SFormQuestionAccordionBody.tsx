@@ -114,6 +114,7 @@ export const SFormQuestionAccordionBody = ({
         <SSwitchForm
           name={`sections.${sectionIndex}.items.${questionIndex}.required`}
           label="Obrigatória"
+          color={disableRequiredSwitch ? 'text.secondary' : 'text.primary'}
           fontSize="14px"
           disabled={disableRequiredSwitch}
         />

@@ -10,9 +10,7 @@ import { useMutateEditFormApplication } from '@v2/services/forms/form-applicatio
 import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
-import { ReactNode, useState } from 'react';
-import { ClosingReviewModal } from './closing-review/ClosingReviewModal';
-import { shouldOpenClosingReview } from './closing-review/closing-review-ui.rules';
+import { ReactNode } from 'react';
 
 interface FormApplicationStatusChangeProps {
   formApplication: FormApplicationReadModel;
@@ -38,7 +36,6 @@ export const FormApplicationStatusChange = ({
   const { palette } = useTheme();
   const { mutate: editFormApplication, isPending } =
     useMutateEditFormApplication();
-  const [closingReviewOpen, setClosingReviewOpen] = useState(false);
 
   const applyStatus = (status: FormApplicationStatusEnum) => {
     editFormApplication({
@@ -51,16 +48,6 @@ export const FormApplicationStatusChange = ({
   const handleStatusChange = (newStatus: StatusOption | null) => {
     if (!newStatus) return;
 
-    if (
-      shouldOpenClosingReview({
-        formType: formApplication.form?.type,
-        nextStatus: newStatus.value,
-      })
-    ) {
-      setClosingReviewOpen(true);
-      return;
-    }
-
     applyStatus(newStatus.value);
   };
 
@@ -70,8 +57,14 @@ export const FormApplicationStatusChange = ({
 
   const statusSchema = FormApplicationStatusMap[formApplication.status].schema;
   const buttonSchema =
-    palette.mode === 'dark' && formApplication.status === FormApplicationStatusEnum.PROGRESS
-      ? { ...statusSchema, color: 'info.light', borderColor: 'info.light', iconColor: 'info.light' }
+    palette.mode === 'dark' &&
+    formApplication.status === FormApplicationStatusEnum.PROGRESS
+      ? {
+          ...statusSchema,
+          color: 'info.light',
+          borderColor: 'info.light',
+          iconColor: 'info.light',
+        }
       : statusSchema;
 
   return (
@@ -106,17 +99,6 @@ export const FormApplicationStatusChange = ({
             <SText>{option.label}</SText>
           </SFlex>
         )}
-      />
-      <ClosingReviewModal
-        open={closingReviewOpen}
-        companyId={companyId}
-        applicationId={formApplication.id}
-        continuing={isPending}
-        onClose={() => setClosingReviewOpen(false)}
-        onContinue={() => {
-          applyStatus(FormApplicationStatusEnum.DONE);
-          setClosingReviewOpen(false);
-        }}
       />
     </>
   );

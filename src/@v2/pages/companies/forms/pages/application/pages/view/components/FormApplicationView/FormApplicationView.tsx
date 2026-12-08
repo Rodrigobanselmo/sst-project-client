@@ -1,4 +1,3 @@
-import { SPageHeader } from '@v2/components/molecules/SPageHeader/SPageHeader';
 import { useMemo } from 'react';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { useFetchReadFormApplication } from '@v2/services/forms/form-application/read-form-application/hooks/useFetchReadFormApplication';
@@ -48,12 +47,13 @@ export const FormApplicationView = ({
           boxShadow: 'none',
           overflow: 'hidden',
         },
-        '&&&& .MuiAccordion-root:not(.Mui-expanded), &&&& .MuiAccordionSummary-root:not(.Mui-expanded)': {
-          backgroundColor: 'transparent',
-          backgroundImage: 'none',
-          backdropFilter: 'none',
-          WebkitBackdropFilter: 'none',
-        },
+        '&&&& .MuiAccordion-root:not(.Mui-expanded), &&&& .MuiAccordionSummary-root:not(.Mui-expanded)':
+          {
+            backgroundColor: 'transparent',
+            backgroundImage: 'none',
+            backdropFilter: 'none',
+            WebkitBackdropFilter: 'none',
+          },
         '&&&& .MuiAccordion-root:not(.Mui-expanded)': { overflow: 'visible' },
         '&&&& .MuiAccordionSummary-root:not(.Mui-expanded)': {
           transition: 'box-shadow 180ms ease, border-color 180ms ease',
@@ -63,9 +63,10 @@ export const FormApplicationView = ({
           '&&&& .MuiAccordionSummary-root:not(.Mui-expanded):hover': {
             backgroundColor: 'transparent',
             borderColor: 'text.secondary',
-            boxShadow: (theme) => theme.palette.mode === 'dark'
-              ? '0 3px 10px rgba(0, 0, 0, 0.16)'
-              : '0 3px 10px rgba(15, 23, 42, 0.07)',
+            boxShadow: (theme) =>
+              theme.palette.mode === 'dark'
+                ? '0 3px 10px rgba(0, 0, 0, 0.16)'
+                : '0 3px 10px rgba(15, 23, 42, 0.07)',
           },
         },
         '&&&& button': {
@@ -96,7 +97,6 @@ export const FormApplicationView = ({
       }}
     >
       <SFlex alignItems="center" flexWrap="wrap" gap={6} mb={8}>
-        <SPageHeader mb={0} title="Formulários" />
         {!isLoading && formApplication && (
           <SFlex
             flex={1}

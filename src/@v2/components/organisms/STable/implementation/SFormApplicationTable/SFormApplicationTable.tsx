@@ -1,4 +1,7 @@
-import { outlinedTableHeaderSx, outlinedTableRowSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { Box } from '@mui/material';
 import { FC } from 'react';
 
@@ -67,6 +70,18 @@ export const SFormApplicationTable: FC<IFormApplicationTableTableProps> = ({
         />
       ),
       row: (row) => <STextRow lineNumber={2} text={row.description || '-'} />,
+    },
+
+    {
+      column: '170px',
+      hidden: getHiddenColumn(hiddenColumns, columnsEnum.ACCESS),
+      header: (
+        <FormApplicationHeaderRow
+          text={columnMap[columnsEnum.ACCESS].label}
+          onHidden={() => setHiddenColumns({ [columnsEnum.ACCESS]: true })}
+        />
+      ),
+      row: (row) => <STextRow lineNumber={2} text={row.accessLabel} />,
     },
 
     // STATUS
@@ -198,7 +213,9 @@ export const SFormApplicationTable: FC<IFormApplicationTableTableProps> = ({
         isLoadingMore={isLoading}
         table={tableRows}
         data={data}
-        renderHeader={(headers) => <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>
+        )}
         renderBody={({ data, rows }) => (
           <STableBody
             rows={data}

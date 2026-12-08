@@ -1,3 +1,5 @@
+import { alpha } from '@mui/material/styles';
+import { getCompanyNavigationColor } from 'components/organisms/main/CompanyFlow/navigation-colors';
 import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
 import KeyboardArrowUpOutlinedIcon from '@mui/icons-material/KeyboardArrowUpOutlined';
 import { Box, Stack, Typography } from '@mui/material';
@@ -216,8 +218,33 @@ export const SFormSectionHeader = ({
         close={handleClosePopper}
         anchorEl={anchorRef}
         placement="bottom-end"
+        sx={{
+          borderRadius: '16px',
+          border: '1px solid',
+          borderColor: 'divider',
+          color: 'text.primary',
+        }}
       >
-        <SPopperMenu>
+        <SPopperMenu
+          sx={{
+            px: 2,
+            '& .MuiMenuItem-root': {
+              borderRadius: '10px',
+              color: 'text.primary',
+            },
+            '& .MuiMenuItem-root:hover, & .MuiMenuItem-root:focus, & .MuiMenuItem-root.Mui-focusVisible, & .MuiMenuItem-root.Mui-selected, & .MuiMenuItem-root:active':
+              {
+                backgroundColor: (theme) =>
+                  alpha(
+                    theme.palette.text.primary,
+                    theme.palette.mode === 'dark' ? 0.16 : 0.1,
+                  ),
+                color: 'text.primary',
+                boxShadow: (theme) =>
+                  `inset 3px 0 0 ${getCompanyNavigationColor(theme)}`,
+              },
+          }}
+        >
           {onAddNewQuestion && (
             <SPopperMenuItem
               text="Adicionar pergunta"

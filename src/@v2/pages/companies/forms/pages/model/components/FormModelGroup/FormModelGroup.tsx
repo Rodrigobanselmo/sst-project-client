@@ -1,11 +1,15 @@
+import RadioButtonUncheckedRounded from '@mui/icons-material/RadioButtonUncheckedRounded';
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
+import RemoveCircleRounded from '@mui/icons-material/RemoveCircleRounded';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
+import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
 import {
   Alert,
   Box,
-  Button,
   Chip,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   MenuItem,
@@ -299,16 +303,25 @@ export const FormModelGroup = ({
           );
           const groupIds =
             structureGroupIds ?? (structureGroupId ? [structureGroupId] : []);
-          const usedDimensionIds = new Set(items.map(({ dimensionId }) => dimensionId));
+          const usedDimensionIds = new Set(
+            items.map(({ dimensionId }) => dimensionId),
+          );
           // With one linked dimension, the form assigns it automatically.
-          if (creationStructure?.mode === 'dimensions' && groupIds.length === 1) {
+          if (
+            creationStructure?.mode === 'dimensions' &&
+            groupIds.length === 1
+          ) {
             usedDimensionIds.clear();
             if (items.some(({ content }) => content.trim())) {
               usedDimensionIds.add(groupIds[0]);
             }
           }
           const linkChipColor = (id: string, selected: boolean) =>
-            (creationStructure?.mode === 'dimensions' ? usedDimensionIds.has(id) : selected)
+            (
+              creationStructure?.mode === 'dimensions'
+                ? usedDimensionIds.has(id)
+                : selected
+            )
               ? 'primary'
               : 'default';
           const creationDimensions =
@@ -452,7 +465,12 @@ export const FormModelGroup = ({
                           renderValue: (value) => {
                             const selectedIds = value as string[];
                             return (
-                              <Stack direction="row" useFlexGap flexWrap="wrap" gap={2}>
+                              <Stack
+                                direction="row"
+                                useFlexGap
+                                flexWrap="wrap"
+                                gap={2}
+                              >
                                 {creationStructure.linkOptions
                                   .filter(({ id }) => selectedIds.includes(id))
                                   .map(({ id, name }) => (
@@ -500,7 +518,10 @@ export const FormModelGroup = ({
                             <Chip
                               label={name}
                               size="small"
-                              color={linkChipColor(id, (linkField.value ?? groupIds).includes(id))}
+                              color={linkChipColor(
+                                id,
+                                (linkField.value ?? groupIds).includes(id),
+                              )}
                               sx={sectionLinkChipSx}
                             />
                           </MenuItem>
@@ -509,9 +530,9 @@ export const FormModelGroup = ({
                     )}
                   />
                 ) : hasLayout && sectionId ? (
-                  <Button
+                  <SActionButton
                     type="button"
-                    variant="outlined"
+                    appearance="glass"
                     size="small"
                     aria-haspopup="dialog"
                     disabled={!onChangeSectionAssignments}
@@ -534,7 +555,7 @@ export const FormModelGroup = ({
                       : layoutLinks.length
                         ? `${layoutLinks.length} selecionados`
                         : 'Sem vínculos'}
-                  </Button>
+                  </SActionButton>
                 ) : parentScale ? (
                   <Box>
                     <Typography variant="caption" color="text.secondary">
@@ -687,9 +708,20 @@ export const FormModelGroup = ({
         onClose={() => setLinkDialog(null)}
         fullWidth
         maxWidth="sm"
+        PaperProps={{
+          sx: {
+            ...hierarchyEditorFieldsSx,
+            borderRadius: '28px',
+            color: 'text.primary',
+            '& .MuiFormControlLabel-label': {
+              color: 'text.primary',
+              '&.Mui-disabled': { color: 'text.disabled' },
+            },
+          },
+        }}
         aria-labelledby="section-link-title"
       >
-        <DialogTitle id="section-link-title">
+        <DialogTitle id="section-link-title" sx={{ color: 'text.primary' }}>
           Vincular Seção {linkDialog?.sectionNumber}
         </DialogTitle>
         <DialogContent dividers>
@@ -698,7 +730,7 @@ export const FormModelGroup = ({
             Desmarcar uma dimensão recebida devolve suas perguntas à seção de
             origem.
           </Typography>
-          <Button
+          <SActionButton
             type="button"
             size="small"
             onClick={() =>
@@ -714,7 +746,7 @@ export const FormModelGroup = ({
             {allScalesSelected
               ? 'Limpar seleção'
               : 'Selecionar todas as escalas'}
-          </Button>
+          </SActionButton>
           <Box role="group" aria-labelledby="section-link-title">
             {linkOptions.map((scale) => {
               const scaleKey = `scale:${scale.id}`;
@@ -727,6 +759,9 @@ export const FormModelGroup = ({
                   <FormControlLabel
                     control={
                       <Checkbox
+                        icon={<RadioButtonUncheckedRounded />}
+                        checkedIcon={<CheckCircleRounded />}
+                        indeterminateIcon={<RemoveCircleRounded />}
                         size="small"
                         checked={wholeScale}
                         indeterminate={
@@ -753,6 +788,7 @@ export const FormModelGroup = ({
                         }
                       />
                     }
+                    sx={{ '& .MuiFormControlLabel-label': { fontWeight: 700 } }}
                     label={`Escala — ${scale.name}`}
                   />
                   <Stack sx={{ pl: 12 }}>
@@ -763,6 +799,9 @@ export const FormModelGroup = ({
                           key={dimension.id}
                           control={
                             <Checkbox
+                              icon={<RadioButtonUncheckedRounded />}
+                              checkedIcon={<CheckCircleRounded />}
+                              indeterminateIcon={<RemoveCircleRounded />}
                               size="small"
                               checked={
                                 wholeScale ||
@@ -800,13 +839,17 @@ export const FormModelGroup = ({
             </Alert>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button type="button" onClick={() => setLinkDialog(null)}>
-            Cancelar
-          </Button>
-          <Button
+        <SModalButtons sx={{ p: 8 }} mt={0}>
+          <SActionButton
+            appearance="brand-light"
             type="button"
-            variant="contained"
+            onClick={() => setLinkDialog(null)}
+          >
+            Cancelar
+          </SActionButton>
+          <SActionButton
+            type="button"
+            appearance="brand-heavy"
             disabled={!linkDialog || removingOriginal}
             onClick={() => {
               if (!linkDialog || !onChangeSectionAssignments) return;
@@ -831,8 +874,8 @@ export const FormModelGroup = ({
             }}
           >
             Aplicar vínculos
-          </Button>
-        </DialogActions>
+          </SActionButton>
+        </SModalButtons>
       </Dialog>
     </Box>
   );

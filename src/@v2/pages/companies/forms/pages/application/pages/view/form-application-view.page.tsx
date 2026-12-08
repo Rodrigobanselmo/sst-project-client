@@ -1,3 +1,5 @@
+import { FormsNavigation } from '../../../../components/FormsNavigation';
+import { FormApplicationNavigation } from './components/FormApplicationNavigation';
 import { useQuery } from '@tanstack/react-query';
 import { api } from 'core/services/apiClient';
 import {
@@ -70,6 +72,15 @@ export const FormViewPage = () => {
         }
       />
       <SContainer>
+        <FormsNavigation companyId={companyId}>
+          {context.data && !context.data.internal && (
+            <FormApplicationNavigation
+              key={`${companyId}-${formApplicationId}`}
+              companyId={companyId}
+              applicationId={formApplicationId}
+            />
+          )}
+        </FormsNavigation>
         {context.isError ? (
           <Alert severity="error" sx={{ borderRadius: '24px', my: '24px' }}>
             Não foi possível carregar esta aplicação. Confira seu acesso e tente
@@ -102,6 +113,7 @@ export const FormViewPage = () => {
           />
         ) : (
           <FormApplicationViewClientOnly
+            key={`${companyId}-${formApplicationId}`}
             companyId={companyId}
             formApplicationId={formApplicationId}
           />

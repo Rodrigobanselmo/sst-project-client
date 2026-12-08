@@ -325,7 +325,7 @@ export function Location(): JSX.Element {
                 </NextLink>
               ) : isClickable ? (
                 <NextLink href={'/' + getRoutePath(route, index)} passHref>
-                  <Link underline="hover" sx={{ color: 'inherit' }}>
+                  <Link underline="hover" title={route.name} sx={{ color: 'inherit' }}>
                     <SText
                       sx={{
                         textTransform: 'capitalize',

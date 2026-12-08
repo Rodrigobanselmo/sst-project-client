@@ -1,3 +1,8 @@
+import { useFetchReadFormModel } from '@v2/services/forms/form/read-form-model/hooks/useFetchReadFormModel';
+import { useFetchReadFormPreliminaryLibraryQuestion } from '@v2/services/forms/form-preliminary-library/read-form-preliminary-library-question/hooks/useFetchReadFormPreliminaryLibraryQuestion';
+import { useFetchReadFormPreliminaryLibraryBlock } from '@v2/services/forms/form-preliminary-library/read-form-preliminary-library-block/hooks/useFetchReadFormPreliminaryLibraryBlock';
+import { useFormStructures } from '@v2/services/forms/form-structures/form-structures.service';
+import { useFetchReadFormApplication } from '@v2/services/forms/form-application/read-form-application/hooks/useFetchReadFormApplication';
 import { getCompanySettingsNavItems } from 'core/constants/company-primary-navigation.constants';
 import {
   ESOCIAL_LABEL,
@@ -62,6 +67,7 @@ import {
   getAbsenteeismListPath,
   getAbsenteeismMetricsPath,
   getFormsAppliedListPath,
+  getFormsTabListPath,
   isCompanyFlowPathname,
   normalizeCompanyFlowBreadcrumbs,
 } from 'core/constants/company-breadcrumb.constants';
@@ -105,6 +111,45 @@ export const useLocation = () => {
     () => company.id || (query.companyId as string),
     [company.id, query.companyId],
   );
+
+  const isAppliedFormDetail =
+    pathname === '/dashboard/empresas/[companyId]/formularios/aplicados/[id]';
+  // Observe the detail screen's existing query; never fetch names on unrelated routes.
+  const { formApplication: breadcrumbApplication } =
+    useFetchReadFormApplication(
+      {
+        companyId,
+        applicationId: isAppliedFormDetail ? String(query.id || '') : '',
+      },
+      { enabled: false },
+    );
+
+  const isModelDetail =
+    pathname === '/dashboard/empresas/[companyId]/formularios/modelos/[id]';
+  const { form: breadcrumbModel } = useFetchReadFormModel(
+    { companyId, formId: isModelDetail ? String(query.id || '') : '' },
+    { enabled: false },
+  );
+  const { question: breadcrumbQuestion } =
+    useFetchReadFormPreliminaryLibraryQuestion({
+      companyId,
+      questionId: String(query.questionId || ''),
+      enabled: false,
+    });
+  const { block: breadcrumbBlock } = useFetchReadFormPreliminaryLibraryBlock({
+    companyId,
+    blockId: String(query.blockId || ''),
+    enabled: false,
+  });
+  const { data: breadcrumbStructures } = useFormStructures(companyId, false);
+  const catalogDetailName = query.questionId
+    ? breadcrumbQuestion?.name
+    : query.blockId
+      ? breadcrumbBlock?.name
+      : query.structureId
+        ? breadcrumbStructures?.find((item) => item.id === query.structureId)
+            ?.name
+        : undefined;
 
   const onSelectCompany = useCallback(
     (cb: (company: ICompany) => void) => {
@@ -723,8 +768,8 @@ export const useLocation = () => {
             String(query.tabTableIndex) === '3'
               ? 'Visualização PGR'
               : String(query.tabTableIndex) === '2'
-              ? 'Revisão e aprovação'
-              : 'Visão geral',
+                ? 'Revisão e aprovação'
+                : 'Visão geral',
           value: 'action-plan-page',
           action: () =>
             RoutesEnum.ACTION_PLAN.replace(':companyId', companyId) +
@@ -838,7 +883,99 @@ export const useLocation = () => {
             ).replace('[formTab]', formTab || FORM_TAB_ENUM.APPLIED),
         });
       }
+      if (formTab === FORM_TAB_ENUM.PRELIMINARY_LIBRARY) {
+        const view =
+          query.blockId || (!query.questionId && query.libraryView === 'blocks')
+            ? 'blocks'
+            : 'questions';
+        const workspace =
+          typeof query.tabWorkspaceId === 'string'
+            ? `&tabWorkspaceId=${encodeURIComponent(query.tabWorkspaceId)}`
+            : '';
+        segments.push({
+          name: view === 'blocks' ? 'Blocos' : 'Perguntas',
+          value: `forms-library-${view}`,
+          action: () =>
+            getFormsTabListPath(companyId, FORM_TAB_ENUM.PRELIMINARY_LIBRARY) +
+            `?libraryView=${view}${workspace}`,
+        });
+      }
+      if (query.questionId || query.blockId || query.structureId) {
+        segments.push({
+          name: catalogDetailName || 'Detalhe',
+          value: 'forms-catalog-current',
+          action: () => asPath,
+        });
+      }
       return segments;
+    }
+
+    if (
+      isModelDetail ||
+      pathname === '/dashboard/empresas/[companyId]/formularios/modelos/add'
+    ) {
+      const workspace =
+        typeof query.tabWorkspaceId === 'string'
+          ? `?tabWorkspaceId=${encodeURIComponent(query.tabWorkspaceId)}`
+          : '';
+      const listPath =
+        getFormsTabListPath(companyId, FORM_TAB_ENUM.MODEL) + workspace;
+      return insertAfterCompany(
+        routesPath.filter(
+          (r) =>
+            !['formularios', 'modelos', 'add', String(query.id)].includes(
+              r.value,
+            ),
+        ),
+        [
+          {
+            name: 'Formulários',
+            value: FORMS_MODULE_ROUTE_VALUE,
+            action: () => getFormsAppliedListPath(companyId) + workspace,
+          },
+          {
+            name: 'Modelos de Formulário',
+            value: 'formularios-modelos',
+            action: () => listPath,
+          },
+          {
+            name: isModelDetail
+              ? breadcrumbModel?.name || 'Modelo'
+              : 'Novo modelo',
+            value: 'form-model-current',
+            action: () => asPath,
+          },
+        ],
+      );
+    }
+
+    if (isAppliedFormDetail) {
+      const filtered = routesPath.filter(
+        (r) =>
+          !['formularios', 'aplicados', String(query.id)].includes(r.value),
+      );
+      const workspace =
+        typeof query.tabWorkspaceId === 'string'
+          ? `?tabWorkspaceId=${encodeURIComponent(query.tabWorkspaceId)}`
+          : '';
+      return insertAfterCompany(filtered, [
+        {
+          name: 'Formulários',
+          value: FORMS_MODULE_ROUTE_VALUE,
+          action: () => getFormsAppliedListPath(companyId) + workspace,
+        },
+        {
+          name: 'Formulários aplicados',
+          value: 'formularios-aplicados',
+          action: () => getFormsAppliedListPath(companyId) + workspace,
+        },
+        {
+          name: breadcrumbApplication?.name || 'Campanha',
+          value: 'form-application-current',
+          action: () =>
+            `/dashboard/empresas/${companyId}/formularios/aplicados/${query.id}${workspace}`,
+        },
+      ]);
     }
 
     if (
@@ -892,6 +1029,16 @@ export const useLocation = () => {
     query.active,
     query.formTab,
     query.id,
+    isAppliedFormDetail,
+    breadcrumbApplication?.name,
+    breadcrumbModel?.name,
+    isModelDetail,
+    catalogDetailName,
+    query.questionId,
+    query.blockId,
+    query.structureId,
+    query.libraryView,
+    asPath,
     query.matrixId,
     query.stage,
     query.riskView,

@@ -15,7 +15,9 @@ export const useFormApplicationActions = ({
   };
 
   const onFormApplicationClick = (id: string) => {
-    router.push(PageRoutes.FORMS.FORMS_APPLICATION.VIEW, {
+    const workspace = router.params.tabWorkspaceId;
+    const path = PageRoutes.FORMS.FORMS_APPLICATION.VIEW + (workspace ? `?tabWorkspaceId=${encodeURIComponent(workspace)}` : '');
+    router.push(path, {
       pathParams: { companyId, id },
     });
   };

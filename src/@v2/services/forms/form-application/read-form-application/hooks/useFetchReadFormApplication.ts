@@ -7,8 +7,10 @@ import {
 
 export const useFetchReadFormApplication = (
   params: ReadFormApplicationParams,
+  options?: { enabled?: boolean },
 ) => {
   const { data, ...response } = useFetch({
+    enabled: options?.enabled,
     queryFn: async () => {
       return readFormApplication(params);
     },
