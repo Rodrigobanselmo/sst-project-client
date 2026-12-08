@@ -1,3 +1,4 @@
+import type { RiskInventoryHeaderSetting } from './risk-inventory.types';
 import { RiskInventoryRoutes } from '@v2/constants/routes/risk-inventory.routes';
 import { bindUrlParams } from '@v2/utils/bind-ul-params';
 import { api } from 'core/services/apiClient';
@@ -16,8 +17,11 @@ export async function updateRiskInventoryColumns(params: {
   extraColumns?: RiskInventoryExtraColumnSetting[];
   optionalColumns?: RiskInventoryOptionalColumnSetting[];
   columnOrder?: string[];
+  header?: RiskInventoryHeaderSetting[];
 }): Promise<{ columnPreference: RiskInventoryColumnsPreference | null }> {
-  const response = await api.patch<{ columnPreference: RiskInventoryColumnsPreference | null }>(
+  const response = await api.patch<{
+    columnPreference: RiskInventoryColumnsPreference | null;
+  }>(
     bindUrlParams({
       path: RiskInventoryRoutes.COLUMNS,
       pathParams: {
@@ -31,7 +35,10 @@ export async function updateRiskInventoryColumns(params: {
           columns: params.columns,
           extraColumns: params.extraColumns ?? [],
           optionalColumns: params.optionalColumns ?? [],
-          ...(params.columnOrder?.length ? { columnOrder: params.columnOrder } : {}),
+          header: params.header,
+          ...(params.columnOrder?.length
+            ? { columnOrder: params.columnOrder }
+            : {}),
         },
   );
 

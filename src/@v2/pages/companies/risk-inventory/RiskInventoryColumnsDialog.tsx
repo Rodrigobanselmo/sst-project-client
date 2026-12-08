@@ -166,6 +166,7 @@ export function RiskInventoryColumnsDialog({
           columns === null
             ? undefined
             : (columnPreference?.optionalColumns ?? []),
+        header: columnPreference?.header,
         columnOrder:
           columns === null ? undefined : columnPreference?.columnOrder,
       },
@@ -180,6 +181,7 @@ export function RiskInventoryColumnsDialog({
         columns: currentColumns(),
         extraColumns: columnPreference?.extraColumns ?? [],
         optionalColumns: columnPreference?.optionalColumns ?? [],
+        header: columnPreference?.header,
         columnOrder: columnPreference?.columnOrder,
       },
       {

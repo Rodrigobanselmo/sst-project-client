@@ -1,4 +1,7 @@
-export type RiskInventoryUnitKind = 'REAL_GSE' | 'UNITARY_FALLBACK' | 'LEGACY_SLOT';
+export type RiskInventoryUnitKind =
+  | 'REAL_GSE'
+  | 'UNITARY_FALLBACK'
+  | 'LEGACY_SLOT';
 
 export type RiskInventoryRealAuthority =
   | 'QUANTITATIVE_LEVEL'
@@ -104,8 +107,11 @@ export const RISK_INVENTORY_CONFIGURABLE_COLUMN_KEYS = [
   'RESIDUAL_RISK',
 ] as const;
 
-export type RiskInventoryConfigurableColumnKey = (typeof RISK_INVENTORY_CONFIGURABLE_COLUMN_KEYS)[number];
-export type RiskInventoryColumnKey = RiskInventoryConfigurableColumnKey | 'ORIGIN';
+export type RiskInventoryConfigurableColumnKey =
+  (typeof RISK_INVENTORY_CONFIGURABLE_COLUMN_KEYS)[number];
+export type RiskInventoryColumnKey =
+  | RiskInventoryConfigurableColumnKey
+  | 'ORIGIN';
 export type RiskInventoryColumnOrientation = 'HORIZONTAL' | 'VERTICAL';
 
 export type RiskInventoryColumnSetting = {
@@ -147,7 +153,8 @@ export const RISK_INVENTORY_EXTRA_COLUMN_KEYS = [
   'symptoms',
 ] as const;
 
-export type RiskInventoryExtraColumnKey = (typeof RISK_INVENTORY_EXTRA_COLUMN_KEYS)[number];
+export type RiskInventoryExtraColumnKey =
+  (typeof RISK_INVENTORY_EXTRA_COLUMN_KEYS)[number];
 
 export type RiskInventoryExtraColumnSetting = {
   key: RiskInventoryExtraColumnKey;
@@ -175,7 +182,8 @@ export const RISK_INVENTORY_OPTIONAL_COLUMN_KEYS = [
   'medsImplemented',
 ] as const;
 
-export type RiskInventoryOptionalColumnKey = (typeof RISK_INVENTORY_OPTIONAL_COLUMN_KEYS)[number];
+export type RiskInventoryOptionalColumnKey =
+  (typeof RISK_INVENTORY_OPTIONAL_COLUMN_KEYS)[number];
 
 /** Optional DOCX cell renderers are available. */
 export const RISK_INVENTORY_OPTIONAL_DOCX_RENDERERS_READY = true;
@@ -200,7 +208,21 @@ export type RiskInventoryOrderKey =
   | RiskInventoryExtraColumnKey
   | RiskInventoryOptionalColumnKey;
 
+export const INVENTORY_HEADER_KEYS = [
+  'TITLE',
+  'DESCRIPTION',
+  'SCOPE',
+  'EXPOSED_COUNT',
+] as const;
+export type RiskInventoryHeaderKey = (typeof INVENTORY_HEADER_KEYS)[number];
+export type RiskInventoryHeaderSetting = {
+  key: RiskInventoryHeaderKey;
+  visible: boolean;
+  includeInDocx: boolean;
+};
+
 export type RiskInventoryColumnsPreference = {
+  header?: RiskInventoryHeaderSetting[];
   version: 1;
   columns: RiskInventoryColumnSetting[];
   extraColumns?: RiskInventoryExtraColumnSetting[];

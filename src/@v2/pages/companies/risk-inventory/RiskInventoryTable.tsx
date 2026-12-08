@@ -496,16 +496,19 @@ function UnitHeader({
   unit,
   expanded,
   onToggle,
+  showTitle,
 }: {
   unit: RiskInventoryUnit;
   expanded: boolean;
   onToggle: () => void;
+  showTitle: boolean;
 }) {
   return (
     <Box
       component="button"
       type="button"
       aria-expanded={expanded}
+      aria-label={showTitle ? unit.name : 'Grupo de riscos'}
       onClick={onToggle}
       sx={{
         display: 'flex',
@@ -535,23 +538,24 @@ function UnitHeader({
         }}
       />
       <Typography component="span" variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.3 }}>
-        {unit.name}
+        {showTitle ? unit.name : 'Grupo de riscos'}
       </Typography>
     </Box>
   );
 }
 
-function UnitDetails({ unit }: { unit: RiskInventoryUnit }) {
+function UnitDetails({ unit, preference }: { unit: RiskInventoryUnit; preference: RiskInventoryColumnsPreference | null }) {
+  const visible = (key: string) => preference?.header?.find((item) => item.key === key)?.visible ?? true;
   const scope = inventoryUnitScopeText(unit.scope);
 
   return (
     <Box sx={{ px: 1.5, pt: 1, pb: 1.25 }}>
-      {unit.description ? (
+      {unit.description && visible('DESCRIPTION') ? (
         <Typography variant="body2">
           {unit.description}
         </Typography>
       ) : null}
-      {scope ? (
+      {scope && visible('SCOPE') ? (
         <Typography variant="body2" sx={{ mt: unit.description ? 0.75 : 0 }}>
           <Box component="span" sx={{ fontWeight: 700 }}>
             {INVENTORY_SCOPE_LABEL}{' '}
@@ -559,12 +563,12 @@ function UnitDetails({ unit }: { unit: RiskInventoryUnit }) {
           {scope}
         </Typography>
       ) : null}
-      <Typography variant="body2" sx={{ mt: 0.25 }}>
+      {visible('EXPOSED_COUNT') ? <Typography variant="body2" sx={{ mt: 0.25 }}>
         <Box component="span" sx={{ fontWeight: 700 }}>
           {INVENTORY_EXPOSED_LABEL}{' '}
         </Box>
         {inventoryExposedEmployeeText(unit.exposedEmployeeCount)}
-      </Typography>
+      </Typography> : null}
     </Box>
   );
 }
@@ -649,10 +653,10 @@ export function RiskInventoryTable({
             bgcolor: 'background.paper',
           }}
         >
-          <UnitHeader unit={unit} expanded={expanded} onToggle={() => toggleUnit(unit.id)} />
+          <UnitHeader showTitle={columnPreference?.header?.find((item) => item.key === 'TITLE')?.visible ?? true} unit={unit} expanded={expanded} onToggle={() => toggleUnit(unit.id)} />
           {expanded ? (
           <>
-          <UnitDetails unit={unit} />
+          <UnitDetails unit={unit} preference={columnPreference} />
           {unit.rows.length === 0 ? (
             <Typography variant="body2" color="text.secondary" sx={{ px: 1.5, py: 2 }}>
               Nenhum fator de risco neste grupo.

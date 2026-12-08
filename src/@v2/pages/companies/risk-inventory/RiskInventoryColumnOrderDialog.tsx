@@ -84,6 +84,7 @@ export function RiskInventoryColumnOrderDialog({
           columns === null
             ? undefined
             : (columnPreference?.optionalColumns ?? []),
+        header: columnPreference?.header,
         columnOrder,
       },
       { onSuccess: () => onClose() },
@@ -97,6 +98,7 @@ export function RiskInventoryColumnOrderDialog({
         columns: inventoryNativeColumnSettings(columnPreference),
         extraColumns: columnPreference?.extraColumns ?? [],
         optionalColumns: columnPreference?.optionalColumns ?? [],
+        header: columnPreference?.header,
         columnOrder: draft,
       },
       {

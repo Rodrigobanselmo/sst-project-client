@@ -1,3 +1,4 @@
+import type { RiskInventoryHeaderSetting } from './risk-inventory.types';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -19,16 +20,22 @@ export function useMutateSystemRiskInventoryColumns() {
       extraColumns?: RiskInventoryExtraColumnSetting[];
       optionalColumns?: RiskInventoryOptionalColumnSetting[];
       columnOrder?: string[];
+      header?: RiskInventoryHeaderSetting[];
     }) =>
       updateSystemRiskInventoryColumns({
         columns: params.columns,
         extraColumns: params.extraColumns,
         optionalColumns: params.optionalColumns,
         columnOrder: params.columnOrder,
+        header: params.header,
       }),
     onSuccess: (_result, variables) => {
       queryClient.invalidateQueries({
-        queryKey: [RISK_INVENTORY_QUERY_KEY, variables.companyId, variables.workspaceId],
+        queryKey: [
+          RISK_INVENTORY_QUERY_KEY,
+          variables.companyId,
+          variables.workspaceId,
+        ],
       });
     },
   });

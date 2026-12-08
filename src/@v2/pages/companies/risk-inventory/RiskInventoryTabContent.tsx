@@ -1,3 +1,4 @@
+import { RiskInventoryHeaderDialog } from './RiskInventoryHeaderDialog';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useEffect, useState } from 'react';
 
@@ -23,6 +24,7 @@ export function RiskInventoryTabContent({
   queryEnabled = true,
 }: RiskInventoryTabContentProps) {
   const { companyId } = useGetCompanyId();
+  const [headerOpen, setHeaderOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [optionalColumnsOpen, setOptionalColumnsOpen] = useState(false);
   const [extraColumnsOpen, setExtraColumnsOpen] = useState(false);
@@ -36,6 +38,7 @@ export function RiskInventoryTabContent({
   );
 
   useEffect(() => {
+    setHeaderOpen(false);
     setColumnsOpen(false);
     setOptionalColumnsOpen(false);
     setExtraColumnsOpen(false);
@@ -46,7 +49,9 @@ export function RiskInventoryTabContent({
     return (
       <Box sx={{ p: 2 }}>
         <STableEmpty>
-          <Typography fontSize={13}>Selecione um estabelecimento para ver o inventário.</Typography>
+          <Typography fontSize={13}>
+            Selecione um estabelecimento para ver o inventário.
+          </Typography>
         </STableEmpty>
       </Box>
     );
@@ -63,7 +68,9 @@ export function RiskInventoryTabContent({
   if (isError) {
     return (
       <Box sx={{ p: 2 }}>
-        <Alert severity="error">Não foi possível carregar o inventário de riscos.</Alert>
+        <Alert severity="error">
+          Não foi possível carregar o inventário de riscos.
+        </Alert>
       </Box>
     );
   }
@@ -81,30 +88,64 @@ export function RiskInventoryTabContent({
         }}
       >
         <Typography variant="body2" color="text.secondary">
-          Visão somente leitura do inventário atual. A composição segue o inventário do PGR por GSE.
+          Visão somente leitura do inventário atual. A composição segue o
+          inventário do PGR por GSE.
         </Typography>
         <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
-          <SActionButton appearance="glass" size="small" onClick={() => setColumnsOpen(true)}>
+          <SActionButton size="small" onClick={() => setHeaderOpen(true)}>
+            Configurar cabeçalho
+          </SActionButton>
+          <SActionButton
+            appearance="glass"
+            size="small"
+            onClick={() => setColumnsOpen(true)}
+          >
             Configurar colunas
           </SActionButton>
-          <SActionButton appearance="glass" size="small" onClick={() => setOptionalColumnsOpen(true)}>
+          <SActionButton
+            appearance="glass"
+            size="small"
+            onClick={() => setOptionalColumnsOpen(true)}
+          >
             Colunas opcionais
           </SActionButton>
-          <SActionButton appearance="glass" size="small" onClick={() => setExtraColumnsOpen(true)}>
+          <SActionButton
+            appearance="glass"
+            size="small"
+            onClick={() => setExtraColumnsOpen(true)}
+          >
             Colunas extras
           </SActionButton>
-          <SActionButton appearance="glass" size="small" onClick={() => setColumnOrderOpen(true)}>
+          <SActionButton
+            appearance="glass"
+            size="small"
+            onClick={() => setColumnOrderOpen(true)}
+          >
             Organizar colunas
           </SActionButton>
         </Box>
       </Box>
       {data?.units.length ? (
-        <RiskInventoryTable units={data.units} columnPreference={data.columnPreference} />
+        <RiskInventoryTable
+          units={data.units}
+          columnPreference={data.columnPreference}
+        />
       ) : (
         <STableEmpty>
-          <Typography fontSize={13}>Nenhum risco de inventário neste estabelecimento.</Typography>
+          <Typography fontSize={13}>
+            Nenhum risco de inventário neste estabelecimento.
+          </Typography>
         </STableEmpty>
       )}
+      {companyId && workspaceId && headerOpen ? (
+        <RiskInventoryHeaderDialog
+          open={headerOpen}
+          companyId={companyId}
+          workspaceId={workspaceId}
+          columnPreference={data?.columnPreference ?? null}
+          onClose={() => setHeaderOpen(false)}
+        />
+      ) : null}
       {companyId && workspaceId ? (
         <RiskInventoryColumnsDialog
           open={columnsOpen}
