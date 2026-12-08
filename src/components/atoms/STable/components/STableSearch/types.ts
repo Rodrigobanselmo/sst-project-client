@@ -14,6 +14,7 @@ export type STableButtonProps = Omit<SButtonProps, 'color'> & {
 };
 
 export type STableSearchProps = SInputProps & {
+  roundedActions?: boolean;
   onAddClick?: () => void;
   addText?: ReactNode;
   /** Renders after export/import controls and before the filter icon (e.g. Colunas). */

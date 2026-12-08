@@ -9,7 +9,7 @@ import AnimatedStep from 'components/organisms/main/Wizard/components/AnimatedSt
 
 import {
   documentModelDestructiveButtonSx,
-  getDocumentModelSaveActionButtonSx,
+  documentModelFooterSx,
 } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 
 import { IUseDocumentModel } from '../../hooks/useEditDocumentModel';
@@ -29,8 +29,6 @@ export const DataStep = (data: IUseDocumentModel) => {
     isDirty,
   } = props;
 
-  const saveActionColor = isDirty ? 'error' : 'primary';
-
   const buttons = [
     {
       disabled: saveBusy,
@@ -38,8 +36,7 @@ export const DataStep = (data: IUseDocumentModel) => {
     {
       text: 'Salvar',
       variant: 'contained',
-      color: saveActionColor,
-      sx: getDocumentModelSaveActionButtonSx(saveActionColor),
+      appearance: 'brand-heavy',
       onClick: () => onSubmit(),
       disabled: saveBusy,
       loading: saveLoading,
@@ -47,8 +44,7 @@ export const DataStep = (data: IUseDocumentModel) => {
     {
       text: 'Salvar e sair',
       variant: 'contained',
-      color: saveActionColor,
-      sx: getDocumentModelSaveActionButtonSx(saveActionColor),
+      appearance: 'brand-light',
       onClick: () => onSubmitAndExit(),
       disabled: saveBusy,
       loading: saveAndExitLoading,
@@ -75,10 +71,25 @@ export const DataStep = (data: IUseDocumentModel) => {
         </Box>
       </AnimatedStep>
       <SModalButtons
+        sx={documentModelFooterSx}
         loading={loading}
         onClose={onCloseUnsaved}
         buttons={buttons}
-      />
+      >
+        {isDirty && (
+          <Box
+            role="status"
+            sx={{
+              mr: 'auto',
+              alignSelf: 'center',
+              color: 'text.secondary',
+              fontSize: 12,
+            }}
+          >
+            Alterações não salvas
+          </Box>
+        )}
+      </SModalButtons>
     </SFlex>
   );
 };

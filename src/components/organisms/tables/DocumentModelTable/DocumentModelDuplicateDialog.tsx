@@ -1,3 +1,4 @@
+import { documentModelModalSx } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 import { FC, useEffect, useState } from 'react';
 
 import SText from 'components/atoms/SText';
@@ -77,6 +78,7 @@ export const DocumentModelDuplicateDialog: FC<Props> = ({
   return (
     <SModal open={Boolean(source)} onClose={handleCancel}>
       <SModalPaper
+        sx={documentModelModalSx}
         center
         p={8}
         width="fit-content"
@@ -89,6 +91,7 @@ export const DocumentModelDuplicateDialog: FC<Props> = ({
         <SInput
           autoFocus
           label="Novo nome"
+          labelPosition="center"
           value={name}
           onChange={(event) => setName(event.target.value)}
           sx={{ minWidth: ['100%', 520], mb: 2 }}

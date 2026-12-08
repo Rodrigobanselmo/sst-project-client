@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal';
 /* eslint-disable @next/next/no-img-element */
 import 'react-image-crop/dist/ReactCrop.css';
 
@@ -25,6 +27,7 @@ import { simulateAwait } from 'core/utils/helpers/simulateAwait';
 import { useWindowSize } from 'core/hooks/useWindowSize';
 
 interface SCropImageProps {
+  documentModelPresentation?: boolean;
   file?: File;
   imageUrl?: string;
   freeAspect?: boolean;
@@ -36,6 +39,7 @@ interface SCropImageProps {
 }
 
 export default function SCropImage({
+  documentModelPresentation = false,
   file,
   imageUrl,
   freeAspect,
@@ -176,46 +180,92 @@ export default function SCropImage({
   return (
     <div className="App">
       <div className="Crop-Controls">
-        <SFlex mb={5}>
-          <STagButton
-            large
-            icon={SZooInIcon}
-            text="Ampliar"
-            iconProps={{ sx: { fontSize: 17 } }}
-            onClick={() => setScale(scale + 0.1)}
-          />
-          <STagButton
-            large
-            icon={SZooOutIcon}
-            text="Reduzir"
-            iconProps={{ sx: { fontSize: 17 } }}
-            onClick={() => setScale(scale - 0.1)}
-          />
-          <STagButton
-            tooltipTitle="Rotacionar anti-horário"
-            large
-            icon={SRotateLeftIcon}
-            text=""
-            iconProps={{ sx: { fontSize: 17 } }}
-            onClick={() => setRotate(Number(rotate - 1))}
-          />
-          <STagButton
-            large
-            tooltipTitle="Rotacionar 90° graus"
-            icon={SRotate90Icon}
-            text=""
-            iconProps={{ sx: { fontSize: 17 } }}
-            onClick={() => setRotate(Number(rotate + 90))}
-          />
-          <STagButton
-            tooltipTitle="Rotacionar sentido horário"
-            large
-            icon={SRotateRightIcon}
-            iconProps={{ sx: { fontSize: 17 } }}
-            onClick={() => setRotate(Number(rotate + 1))}
-            mr={20}
-          />
-        </SFlex>
+        {documentModelPresentation ? (
+          <SFlex mb={5} gap={4} flexWrap="wrap">
+            {[
+              {
+                label: 'Ampliar',
+                Icon: SZooInIcon,
+                action: () => setScale(scale + 0.1),
+              },
+              {
+                label: 'Reduzir',
+                Icon: SZooOutIcon,
+                action: () => setScale(scale - 0.1),
+              },
+              {
+                label: 'Rotacionar anti-horário',
+                Icon: SRotateLeftIcon,
+                action: () => setRotate(Number(rotate - 1)),
+                iconOnly: true,
+              },
+              {
+                label: 'Rotacionar 90° graus',
+                Icon: SRotate90Icon,
+                action: () => setRotate(Number(rotate + 90)),
+                iconOnly: true,
+              },
+              {
+                label: 'Rotacionar sentido horário',
+                Icon: SRotateRightIcon,
+                action: () => setRotate(Number(rotate + 1)),
+                iconOnly: true,
+              },
+            ].map(({ label, Icon, action, iconOnly }) => (
+              <SActionButton
+                key={label}
+                aria-label={label}
+                title={label}
+                onClick={action}
+                startIcon={iconOnly ? undefined : <Icon />}
+                sx={iconOnly ? { minWidth: 32, px: 3 } : undefined}
+              >
+                {iconOnly ? <Icon sx={{ fontSize: 17 }} /> : label}
+              </SActionButton>
+            ))}
+          </SFlex>
+        ) : (
+          <SFlex mb={5}>
+            <STagButton
+              large
+              icon={SZooInIcon}
+              text="Ampliar"
+              iconProps={{ sx: { fontSize: 17 } }}
+              onClick={() => setScale(scale + 0.1)}
+            />
+            <STagButton
+              large
+              icon={SZooOutIcon}
+              text="Reduzir"
+              iconProps={{ sx: { fontSize: 17 } }}
+              onClick={() => setScale(scale - 0.1)}
+            />
+            <STagButton
+              tooltipTitle="Rotacionar anti-horário"
+              large
+              icon={SRotateLeftIcon}
+              text=""
+              iconProps={{ sx: { fontSize: 17 } }}
+              onClick={() => setRotate(Number(rotate - 1))}
+            />
+            <STagButton
+              large
+              tooltipTitle="Rotacionar 90° graus"
+              icon={SRotate90Icon}
+              text=""
+              iconProps={{ sx: { fontSize: 17 } }}
+              onClick={() => setRotate(Number(rotate + 90))}
+            />
+            <STagButton
+              tooltipTitle="Rotacionar sentido horário"
+              large
+              icon={SRotateRightIcon}
+              iconProps={{ sx: { fontSize: 17 } }}
+              onClick={() => setRotate(Number(rotate + 1))}
+              mr={20}
+            />
+          </SFlex>
+        )}
         {false && (
           <div>
             <button onClick={handleToggleAspectClick}>
@@ -257,30 +307,52 @@ export default function SCropImage({
           </ReactCrop>
         </div>
       )}
-      <SFlex ml="auto" justifyContent={'end'} mb={5}>
-        {canCancel && (
-          <STagButton
-            text="Cancelar"
-            sx={{
-              '*': { color: '#F44336 !important' },
-              // ml: 'auto'
-            }}
-            iconProps={{ sx: { fontSize: 15 } }}
-            error
-            outline
-            onClick={handleCancelCropImage}
-          />
-        )}
-        <STagButton
-          text="Cortar Imagem"
-          // icon={SDeleteIcon} //!
-          sx={{ '*': { color: 'white !important' } }}
-          iconProps={{ sx: { fontSize: 15 } }}
-          bg="success.main"
-          onClick={handleCropImage}
-          id={IdsEnum.CROP_IMAGE_BUTTON}
+      {documentModelPresentation ? (
+        <SModalButtons
+          buttons={[
+            ...(canCancel
+              ? [
+                  {
+                    text: 'Cancelar',
+                    onClick: handleCancelCropImage,
+                    appearance: 'brand-light' as const,
+                  },
+                ]
+              : []),
+            {
+              text: 'Cortar Imagem',
+              id: IdsEnum.CROP_IMAGE_BUTTON,
+              onClick: handleCropImage,
+              appearance: 'glass' as const,
+            },
+          ]}
         />
-      </SFlex>
+      ) : (
+        <SFlex ml="auto" justifyContent={'end'} mb={5}>
+          {canCancel && (
+            <STagButton
+              text="Cancelar"
+              sx={{
+                '*': { color: '#F44336 !important' },
+                // ml: 'auto'
+              }}
+              iconProps={{ sx: { fontSize: 15 } }}
+              error
+              outline
+              onClick={handleCancelCropImage}
+            />
+          )}
+          <STagButton
+            text="Cortar Imagem"
+            // icon={SDeleteIcon} //!
+            sx={{ '*': { color: 'white !important' } }}
+            iconProps={{ sx: { fontSize: 15 } }}
+            bg="success.main"
+            onClick={handleCropImage}
+            id={IdsEnum.CROP_IMAGE_BUTTON}
+          />
+        </SFlex>
+      )}
     </div>
   );
 }

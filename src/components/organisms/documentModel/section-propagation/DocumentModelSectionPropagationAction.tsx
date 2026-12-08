@@ -1,12 +1,9 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import { Box } from '@mui/material';
-import { STableButton } from 'components/atoms/STable/components/STableButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import SFlex from 'components/atoms/SFlex';
-import {
-  documentModelSidebarActionBoxSx,
-  documentModelSidebarActionButtonSx,
-} from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
+import { documentModelSidebarActionButtonSx } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 import { useAuthShow } from 'components/molecules/SAuthShow';
 import { useDocumentEditorV2Session } from 'components/organisms/documentModel/editor-v2/integration/DocumentEditorV2Session';
 import { selectDocumentSelectItem } from 'store/reducers/document/documentSlice';
@@ -18,12 +15,18 @@ import { SLinkIcon } from 'assets/icons/SLinkIcon';
 
 import { useAppSelector } from 'core/hooks/useAppSelector';
 
-import { useMutGetDocumentModelSectionLinks, useMutRemoveDocumentModelSectionLinkMember } from 'core/services/hooks/mutations/manager/document-model/useMutDocumentModelSectionLinks/useMutDocumentModelSectionLinks';
+import {
+  useMutGetDocumentModelSectionLinks,
+  useMutRemoveDocumentModelSectionLinkMember,
+} from 'core/services/hooks/mutations/manager/document-model/useMutDocumentModelSectionLinks/useMutDocumentModelSectionLinks';
 
 import { DocumentModelSectionLinkAfterSaveDialog } from './DocumentModelSectionLinkAfterSaveDialog';
 import { DocumentModelSectionLinkManageDialog } from './DocumentModelSectionLinkManageDialog';
 import { DocumentModelSectionPropagationDialog } from './DocumentModelSectionPropagationDialog';
-import { LinkedSaveEvent, resolveAfterSaveQueueAdvance } from './section-link-save-diff';
+import {
+  LinkedSaveEvent,
+  resolveAfterSaveQueueAdvance,
+} from './section-link-save-diff';
 import {
   canOpenSectionPropagation,
   DOCUMENT_MODEL_SECTION_PROPAGATION_HEADING_MESSAGE,
@@ -178,47 +181,49 @@ export const DocumentModelSectionPropagationAction: FC<Props> = ({
     <>
       <Box pt={4}>
         <SFlex gap={4} flexDirection="column">
-        <STableButton
-          text="Aplicar seção em outros modelos"
-          icon={SCopyIcon}
-          color="primary.identityBackground"
-          iconColor="primary.identityOn"
-          disabled={!isHeadingSelected || saveBusy}
-          boxProps={{ sx: documentModelSidebarActionBoxSx }}
-          sx={documentModelSidebarActionButtonSx}
-          onClick={() => {
-            if (!gate.ok) {
-              enqueueSnackbar(gate.reason || '', { variant: 'warning' });
-              return;
-            }
-            setApplyOverride(null);
-            setOpen(true);
-          }}
-        />
-        <STableButton
-          text="Gerenciar vínculos da seção"
-          icon={SLinkIcon}
-          color="primary.identityBackground"
-          iconColor="primary.identityOn"
-          disabled={!isHeadingSelected || saveBusy}
-          boxProps={{ sx: documentModelSidebarActionBoxSx }}
-          sx={documentModelSidebarActionButtonSx}
-          onClick={() => {
-            if (!canEdit) {
-              enqueueSnackbar(DOCUMENT_MODEL_SECTION_PROPAGATION_PERMISSION_MESSAGE, {
-                variant: 'warning',
-              });
-              return;
-            }
-            if (!isHeadingSelected) {
-              enqueueSnackbar(DOCUMENT_MODEL_SECTION_PROPAGATION_HEADING_MESSAGE, {
-                variant: 'warning',
-              });
-              return;
-            }
-            setManageOpen(true);
-          }}
-        />
+          <SActionButton
+            startIcon={<SCopyIcon />}
+            disabled={!isHeadingSelected || saveBusy}
+            sx={documentModelSidebarActionButtonSx}
+            onClick={() => {
+              if (!gate.ok) {
+                enqueueSnackbar(gate.reason || '', { variant: 'warning' });
+                return;
+              }
+              setApplyOverride(null);
+              setOpen(true);
+            }}
+          >
+            Aplicar seção em outros modelos
+          </SActionButton>
+          <SActionButton
+            startIcon={<SLinkIcon />}
+            disabled={!isHeadingSelected || saveBusy}
+            sx={documentModelSidebarActionButtonSx}
+            onClick={() => {
+              if (!canEdit) {
+                enqueueSnackbar(
+                  DOCUMENT_MODEL_SECTION_PROPAGATION_PERMISSION_MESSAGE,
+                  {
+                    variant: 'warning',
+                  },
+                );
+                return;
+              }
+              if (!isHeadingSelected) {
+                enqueueSnackbar(
+                  DOCUMENT_MODEL_SECTION_PROPAGATION_HEADING_MESSAGE,
+                  {
+                    variant: 'warning',
+                  },
+                );
+                return;
+              }
+              setManageOpen(true);
+            }}
+          >
+            Gerenciar vínculos da seção
+          </SActionButton>
         </SFlex>
       </Box>
       <DocumentModelSectionPropagationDialog

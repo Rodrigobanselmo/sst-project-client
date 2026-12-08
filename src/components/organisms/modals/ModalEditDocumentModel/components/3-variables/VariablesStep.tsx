@@ -11,6 +11,8 @@ import clone from 'clone';
 import {
   documentModelScopePillBaseSx,
   documentModelTableStepSurfaceSx,
+  documentModelTableChromeSx,
+  documentModelFooterSx,
   getDocumentModelFilterPillSx,
 } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 import { VariablesDocTable } from 'components/organisms/tables/VariablesDocTable/VariablesDocTable';
@@ -45,8 +47,14 @@ export const VariablesStep = (data: IUseDocumentModel) => {
   return (
     <SFlex direction="column" justify="space-between" flex={1}>
       <AnimatedStep>
-        <Box sx={documentModelTableStepSurfaceSx}>
+        <Box
+          sx={{
+            ...documentModelTableStepSurfaceSx,
+            ...documentModelTableChromeSx,
+          }}
+        >
           <VariablesDocTable
+            documentModelPresentation
             data={clone(localVariables) || []}
             variables={data.model?.variables}
             {...(data.model?.variables &&
@@ -76,6 +84,7 @@ export const VariablesStep = (data: IUseDocumentModel) => {
         </Box>
       </AnimatedStep>
       <SModalButtons
+        sx={documentModelFooterSx}
         loading={loading}
         onClose={onCloseUnsaved}
         buttons={buttons}

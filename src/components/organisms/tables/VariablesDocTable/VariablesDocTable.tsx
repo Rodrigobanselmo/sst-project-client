@@ -40,6 +40,7 @@ export interface IVariableDocument {
 export const VariablesDocTable: FC<
   { children?: any } & BoxProps & {
       data: IVariableDocument[];
+      documentModelPresentation?: boolean;
       rowsPerPage?: number;
       onSelectData?: (company: IVariableDocument) => void;
       selectedData?: IVariableDocument[];
@@ -49,6 +50,7 @@ export const VariablesDocTable: FC<
       variables?: IDocumentModelFull['variables'];
     }
 > = ({
+  documentModelPresentation = false,
   rowsPerPage = 12,
   onAdd,
   selectedData,
@@ -102,10 +104,16 @@ export const VariablesDocTable: FC<
 
     onStackOpenModal(ModalEnum.MODAL_BLANK, {
       title: 'Adicionar Variáveis',
+      documentModelPresentation,
       handleOnClose: true,
       onSelect: onAddVar,
       content: () => (
-        <Box minWidth={[500, 600, 700]}>
+        <Box
+          sx={{
+            minWidth: documentModelPresentation ? 0 : [500, 600, 700],
+            width: documentModelPresentation ? ['100%', 560] : undefined,
+          }}
+        >
           <InputForm
             label={'Nome'}
             placeholder={'Nome'}
@@ -170,10 +178,16 @@ export const VariablesDocTable: FC<
 
     onStackOpenModal(ModalEnum.MODAL_BLANK, {
       title: 'Variáveis',
+      documentModelPresentation,
       handleOnClose: true,
       onSelect: onEditVar,
       content: () => (
-        <Box minWidth={[500, 600, 700]}>
+        <Box
+          sx={{
+            minWidth: documentModelPresentation ? 0 : [500, 600, 700],
+            width: documentModelPresentation ? ['100%', 560] : undefined,
+          }}
+        >
           <InputForm
             label={'Nome'}
             placeholder={'Nome'}
@@ -231,6 +245,7 @@ export const VariablesDocTable: FC<
   return (
     <>
       <STableSearch
+        roundedActions={documentModelPresentation}
         onAddClick={onAddVariables}
         onChange={(e) => handleSearchChange(e.target.value)}
         addText=""

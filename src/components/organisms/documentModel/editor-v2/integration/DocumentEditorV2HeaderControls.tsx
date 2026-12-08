@@ -1,7 +1,7 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import React from 'react';
 
 import {
-  Button,
   Stack,
   ToggleButton,
   ToggleButtonGroup,
@@ -91,13 +91,9 @@ export function DocumentEditorV2HeaderControls() {
             {statusMessage}
           </Typography>
           {session.v2LocalDirty ? (
-            <Button
-              color="warning"
-              size="small"
-              onClick={session.discardLocalEdits}
-            >
+            <SActionButton size="small" onClick={session.discardLocalEdits}>
               Descartar experimento
-            </Button>
+            </SActionButton>
           ) : null}
         </Stack>
       ) : null}

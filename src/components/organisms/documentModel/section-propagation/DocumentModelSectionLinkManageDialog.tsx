@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { documentModelModalSx } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import { Box, Button } from '@mui/material';
@@ -46,7 +48,9 @@ export const DocumentModelSectionLinkManageDialog: FC<Props> = ({
   const analyzeMutation = useMutAnalyzeSectionPropagation();
   const [payload, setPayload] = useState<SectionLinkGroupResponse | null>(null);
   const [adding, setAdding] = useState(false);
-  const [addCandidates, setAddCandidates] = useState<SectionPropagationCandidate[]>([]);
+  const [addCandidates, setAddCandidates] = useState<
+    SectionPropagationCandidate[]
+  >([]);
 
   useEffect(() => {
     if (!open || !modelId || !headingId) return;
@@ -68,7 +72,12 @@ export const DocumentModelSectionLinkManageDialog: FC<Props> = ({
   );
 
   const handleClose = () => {
-    if (getMutation.isLoading || addMutation.isLoading || removeMutation.isLoading) return;
+    if (
+      getMutation.isLoading ||
+      addMutation.isLoading ||
+      removeMutation.isLoading
+    )
+      return;
     onClose();
   };
 
@@ -117,7 +126,9 @@ export const DocumentModelSectionLinkManageDialog: FC<Props> = ({
       });
       if (result) {
         setPayload(result);
-        setAddCandidates((current) => current.filter((row) => row.id !== documentModelId));
+        setAddCandidates((current) =>
+          current.filter((row) => row.id !== documentModelId),
+        );
       }
     } catch {
       // snackbar from mutation
@@ -140,8 +151,17 @@ export const DocumentModelSectionLinkManageDialog: FC<Props> = ({
 
   return (
     <SModal open={open} onClose={handleClose}>
-      <SModalPaper center p={8} width={['100%', 720]} loading={loading}>
-        <SModalHeader onClose={handleClose} title="Gerenciar vínculos da seção" />
+      <SModalPaper
+        sx={documentModelModalSx}
+        center
+        p={8}
+        width={['100%', 720]}
+        loading={loading}
+      >
+        <SModalHeader
+          onClose={handleClose}
+          title="Gerenciar vínculos da seção"
+        />
         <SText fontWeight={600} mb={1}>
           Seção
         </SText>
@@ -171,7 +191,11 @@ export const DocumentModelSectionLinkManageDialog: FC<Props> = ({
               {(payload.members || []).map((member) => (
                 <Box
                   key={member.documentModelId}
-                  sx={{ borderBottom: '1px solid', borderColor: 'grey.200', py: 4 }}
+                  sx={{
+                    borderBottom: '1px solid',
+                    borderColor: 'grey.200',
+                    py: 4,
+                  }}
                 >
                   <SFlex justify="space-between" align="flex-start" gap={4}>
                     <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -185,7 +209,9 @@ export const DocumentModelSectionLinkManageDialog: FC<Props> = ({
                         />
                       </Box>
                       <SText fontSize={12} color="text.secondary">
-                        {member.status === StatusEnum.INACTIVE ? 'INACTIVE' : 'ACTIVE'}
+                        {member.status === StatusEnum.INACTIVE
+                          ? 'INACTIVE'
+                          : 'ACTIVE'}
                         {' · '}
                         {member.broken
                           ? 'Vínculo quebrado'
@@ -202,7 +228,11 @@ export const DocumentModelSectionLinkManageDialog: FC<Props> = ({
                       onClick={() => {
                         void handleRemove(member.documentModelId);
                       }}
-                      sx={{ textTransform: 'none', flexShrink: 0 }}
+                      sx={{
+                        borderRadius: '999px',
+                        textTransform: 'none',
+                        flexShrink: 0,
+                      }}
                     >
                       Remover do vínculo
                     </Button>
@@ -217,9 +247,14 @@ export const DocumentModelSectionLinkManageDialog: FC<Props> = ({
                 </SText>
                 {addCandidates.length ? (
                   addCandidates.map((candidate) => (
-                    <SFlex key={candidate.id} justify="space-between" align="center" mb={2}>
+                    <SFlex
+                      key={candidate.id}
+                      justify="space-between"
+                      align="center"
+                      mb={2}
+                    >
                       <SText fontSize={13}>{candidate.name}</SText>
-                      <Button
+                      <SActionButton
                         size="small"
                         onClick={() => {
                           void handleAdd(candidate.id);
@@ -227,7 +262,7 @@ export const DocumentModelSectionLinkManageDialog: FC<Props> = ({
                         sx={{ textTransform: 'none' }}
                       >
                         Adicionar
-                      </Button>
+                      </SActionButton>
                     </SFlex>
                   ))
                 ) : (
@@ -237,7 +272,7 @@ export const DocumentModelSectionLinkManageDialog: FC<Props> = ({
                 )}
               </Box>
             ) : (
-              <Button
+              <SActionButton
                 size="small"
                 onClick={() => {
                   void handleStartAdd();
@@ -245,12 +280,16 @@ export const DocumentModelSectionLinkManageDialog: FC<Props> = ({
                 sx={{ mb: 4, px: 0, minWidth: 0, textTransform: 'none' }}
               >
                 Adicionar modelo
-              </Button>
+              </SActionButton>
             )}
           </>
         )}
 
-        <SModalButtons onClose={handleClose} loading={loading} buttons={buttons} />
+        <SModalButtons
+          onClose={handleClose}
+          loading={loading}
+          buttons={buttons}
+        />
       </SModalPaper>
     </SModal>
   );

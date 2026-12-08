@@ -2,7 +2,7 @@ import { FC, useState } from 'react';
 import { useCallback } from 'react';
 import { useDropzone, FileRejection, Accept } from 'react-dropzone';
 
-import { Box } from '@mui/material';
+import { Box, SxProps, Theme } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 import { useSnackbar } from 'notistack';
@@ -12,6 +12,7 @@ import SUploadFileIcon from 'assets/icons/SUploadFileIcon';
 import { STSFileUploaderContainer } from './styles';
 
 interface ISFileDndUpload {
+  sx?: SxProps<Theme>;
   accept?: string | string[];
   maxFiles?: number;
   onChange: (files: File[]) => void;
@@ -37,6 +38,7 @@ const getFileName = (name: string) => {
 };
 
 export const SFileDndUpload: FC<{ children?: any } & ISFileDndUpload> = ({
+  sx,
   accept,
   maxFiles,
   onChange,
@@ -88,6 +90,7 @@ export const SFileDndUpload: FC<{ children?: any } & ISFileDndUpload> = ({
   return (
     <>
       <STSFileUploaderContainer
+        sx={sx}
         {...getRootProps()}
         is_drag_active={isDragActive ? 1 : 0}
       >

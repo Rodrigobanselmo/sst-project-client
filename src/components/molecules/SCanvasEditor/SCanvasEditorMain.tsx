@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 /* eslint-disable react/display-name */
 import { calculateDimensionsWithMaxSize } from 'core/utils/helpers/calculateDimensionsWithMaxSize';
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
@@ -46,7 +47,17 @@ import { useWindowSize } from 'core/hooks/useWindowSize';
 import { SCanvasBlurBox } from './components/SCanvasBlurBox';
 
 const SCanvasEditorMain = React.forwardRef<any, IImageComponentProps>(
-  ({ imageUrl, minHeight, minWidth, canvasRef, onCrop }, ref) => {
+  (
+    {
+      imageUrl,
+      minHeight,
+      minWidth,
+      canvasRef,
+      onCrop,
+      documentModelPresentation = false,
+    },
+    ref,
+  ) => {
     const [text, setText] = useState('');
     const [selectedItem, setSelectedItem] = React.useState<string | null>(null);
     const [addPaths, setAddPaths] = React.useState(0);
@@ -404,7 +415,12 @@ const SCanvasEditorMain = React.forwardRef<any, IImageComponentProps>(
           flexDirection: 'column',
         }}
       >
-        <SFlex align={'center'} mb={5}>
+        <SFlex
+          align={'center'}
+          mb={5}
+          flexWrap={documentModelPresentation ? 'wrap' : undefined}
+          gap={documentModelPresentation ? 4 : undefined}
+        >
           <SInput
             inputRef={inputRef}
             endAdornment={
@@ -422,30 +438,55 @@ const SCanvasEditorMain = React.forwardRef<any, IImageComponentProps>(
             superSmall
             sx={{ mb: 2 }}
           />
-          <STagButton
-            text={'Texto'}
-            large
-            icon={RttIcon}
-            onClick={handleAddTextBox}
-          />
-          <STagButton
-            text={'Borrão'}
-            large
-            icon={BlurOnIcon}
-            onClick={handleAddBlurBox}
-          />
-          <STagButton
-            large
-            text={'Linhas'}
-            icon={TimelineIcon}
-            onClick={handleAddLine}
-          />
-          <STagButton
-            large
-            text={'Cortar'}
-            icon={CropIcon}
-            onClick={handleCropImage}
-          />
+          {documentModelPresentation ? (
+            <>
+              <SActionButton startIcon={<RttIcon />} onClick={handleAddTextBox}>
+                Texto
+              </SActionButton>
+              <SActionButton
+                startIcon={<BlurOnIcon />}
+                onClick={handleAddBlurBox}
+              >
+                Borrão
+              </SActionButton>
+              <SActionButton
+                startIcon={<TimelineIcon />}
+                onClick={handleAddLine}
+              >
+                Linhas
+              </SActionButton>
+              <SActionButton startIcon={<CropIcon />} onClick={handleCropImage}>
+                Cortar
+              </SActionButton>
+            </>
+          ) : (
+            <>
+              <STagButton
+                text={'Texto'}
+                large
+                icon={RttIcon}
+                onClick={handleAddTextBox}
+              />
+              <STagButton
+                text={'Borrão'}
+                large
+                icon={BlurOnIcon}
+                onClick={handleAddBlurBox}
+              />
+              <STagButton
+                large
+                text={'Linhas'}
+                icon={TimelineIcon}
+                onClick={handleAddLine}
+              />
+              <STagButton
+                large
+                text={'Cortar'}
+                icon={CropIcon}
+                onClick={handleCropImage}
+              />
+            </>
+          )}
           {/* <button type="button" onClick={handleDownloadImage}>
           Download Image
         </button> */}

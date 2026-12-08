@@ -34,7 +34,7 @@ export const DocumentModelClassificationChips: FC<Props> = ({
           key={value}
           sx={{
             ...documentModelNeutralChipSx,
-            borderRadius: 1,
+            borderRadius: '999px',
             fontSize: 10,
             fontWeight: 600,
             px: 4,

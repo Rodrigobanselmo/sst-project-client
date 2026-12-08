@@ -131,6 +131,7 @@ export const DocumentModelTable: FC<
           <STableTitle>{title || 'Modelos de Documentos'}</STableTitle>
         )}
         <STableSearch
+          roundedActions
           onAddClick={onAddModel}
           onChange={(e) => handleSearchChange(e.target.value)}
         />
@@ -160,8 +161,7 @@ export const DocumentModelTable: FC<
                 clickable
                 key={row.id}
                 status={
-                  row.status === StatusEnum.INACTIVE ||
-                  row.status == 'CANCELED'
+                  row.status === StatusEnum.INACTIVE || row.status == 'CANCELED'
                     ? 'inactive'
                     : undefined
                 }

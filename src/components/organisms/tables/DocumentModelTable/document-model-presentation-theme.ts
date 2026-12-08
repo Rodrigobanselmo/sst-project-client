@@ -3,6 +3,9 @@
  * Opt-in local — não altera STagButton, STabs, STable nem o tema global.
  */
 
+import { actionButtonSx } from '@v2/components/atoms/SActionButton/SActionButton.styles';
+import { Theme } from '@mui/material/styles';
+
 import {
   brandIdentityFillHoverSx,
   brandIdentityFillSx,
@@ -33,6 +36,7 @@ export const documentModelIdentityActionButtonSx = {
 /** “+” de adicionar seção no editor — identidade, sem verde de sucesso. */
 export const documentModelAddSectionButtonSx = {
   ...documentModelIdentityActionButtonSx,
+  borderRadius: '999px',
   '& .text_main': { color: 'primary.identityOn' },
 } as const;
 
@@ -47,6 +51,7 @@ export const documentModelClassicEditorInheritTextProps = {
 
 function classicEditorChipPaint(color: string) {
   return {
+    borderRadius: '999px',
     color,
     '&& .text_main, && .icon_main, && .MuiIcon-root, && .MuiSvgIcon-root, && svg':
       {
@@ -110,6 +115,7 @@ const destructiveOnPaint = {
 
 /** Excluir: outlined error sóbrio. Não usar no estado dirty. */
 export const documentModelDestructiveButtonSx = {
+  borderRadius: '999px',
   backgroundColor: 'transparent',
   border: '1px solid',
   borderColor: 'error.main',
@@ -130,7 +136,7 @@ export const documentModelDestructiveButtonSx = {
 
 /** Laterais da aba Documento: mesma largura/altura, texto em duas linhas. */
 export const documentModelSidebarActionButtonSx = {
-  ...documentModelIdentityActionButtonSx,
+  borderRadius: '16px',
   height: 'auto',
   minHeight: 52,
   width: '100%',
@@ -172,17 +178,30 @@ export const documentModelNeutralChipSx = {
 } as const;
 
 export function getDocumentModelFilterPillSx(isActive: boolean) {
-  return isActive ? documentModelIdentityPillSx : documentModelNeutralPillSx;
+  const paint = (theme: Theme) =>
+    actionButtonSx(theme, isActive ? 'brand-light' : 'glass');
+  return {
+    ...documentModelNeutralPillSx,
+    backgroundColor: (theme: Theme) => paint(theme)['&&'].backgroundColor,
+    color: (theme: Theme) => paint(theme)['&&'].color,
+    borderColor: (theme: Theme) => paint(theme)['&&'].borderColor,
+    '&:hover': (theme: Theme) => paint(theme)['&&:hover, &&:active'],
+    '&:focus-visible': {
+      outline: '2px solid',
+      outlineColor: 'primary.main',
+      outlineOffset: 2,
+    },
+  };
 }
 
 export const documentModelFilterPillBaseSx = {
   appearance: 'none',
   cursor: 'pointer',
-  borderRadius: 1,
-  fontSize: 11,
+  borderRadius: '999px',
+  fontSize: 12,
   fontWeight: 600,
   px: 6,
-  py: '4px',
+  py: '6px',
   whiteSpace: 'nowrap',
 } as const;
 
@@ -192,10 +211,18 @@ export const documentModelScopePillBaseSx = {
 } as const;
 
 export const documentModelWizardTabsSx = {
+  mb: 8,
+  '& .MuiTabs-indicator': { display: 'none' },
+  '& .MuiTabs-flexContainer': { gap: '6px' },
   '& .MuiTab-root': {
     color: 'text.secondary',
     fontWeight: 500,
+    borderRadius: '999px',
+    minHeight: 38,
+    textTransform: 'none',
+    px: 10,
     '&.Mui-selected': {
+      backgroundColor: 'background.box',
       color: (theme: { palette: { mode: string } }) =>
         theme.palette.mode === 'light' ? 'text.primary' : 'primary.main',
       fontWeight: 700,
@@ -204,23 +231,28 @@ export const documentModelWizardTabsSx = {
 } as const;
 
 export const documentModelEditorToggleGroupSx = {
+  borderRadius: '999px',
+  overflow: 'hidden',
+  border: '1px solid',
+  borderColor: 'divider',
+  p: '3px',
   '& .MuiToggleButton-root': {
     color: 'text.secondary',
-    borderColor: 'divider',
-    fontWeight: 700,
+    border: '0 !important',
+    borderRadius: '999px !important',
+    fontWeight: 500,
     textTransform: 'none',
+    px: 6,
     '&.Mui-selected': {
-      backgroundColor: 'primary.identityBackground',
-      color: 'primary.identityOn',
-      borderColor: 'primary.border',
-      '&:hover': {
-        backgroundColor: 'primary.identityBackgroundHover',
-        color: 'primary.identityOn',
-      },
-    },
-    '&:hover': {
       backgroundColor: 'background.box',
+      color: (theme: Theme) =>
+        theme.palette.mode === 'dark'
+          ? theme.palette.primary.main
+          : theme.palette.text.primary,
+      fontWeight: 700,
+      '&:hover': { backgroundColor: 'background.box' },
     },
+    '&:hover': { backgroundColor: 'action.hover' },
   },
 } as const;
 
@@ -254,6 +286,7 @@ const v2ToolbarDisabledOnPaint = {
 
 /** Botão outlined/contained da toolbar V2 — neutro em repouso, identidade só se ativo. */
 export const documentModelV2ToolbarButtonSx = {
+  borderRadius: '999px',
   boxShadow: 'none',
   filter: 'none',
   textTransform: 'none',
@@ -294,7 +327,7 @@ export const documentModelV2ToolbarButtonSx = {
 /** Ícone da toolbar V2 — mesma família do outlined, sem cinza apagado. */
 export const documentModelV2ToolbarIconButtonSx = {
   border: '1px solid',
-  borderRadius: 1,
+  borderRadius: '999px',
   boxShadow: 'none',
   filter: 'none',
   '&&': {
@@ -388,8 +421,43 @@ export const documentModelClassicSheetSx = {
 
 export const documentModelTableStepSurfaceSx = {
   bgcolor: 'background.default',
-  borderRadius: 1,
-  p: 4,
+  borderRadius: '20px',
+  p: { xs: 6, md: 10 },
   border: '1px solid',
   borderColor: 'divider',
+} as const;
+
+/** Chrome scoped to this flow; deliberately excludes the document's paper/content. */
+export const documentModelModalSx = {
+  borderRadius: '28px',
+  border: '1px solid',
+  borderColor: 'divider',
+  boxShadow: '0 24px 80px rgba(0,0,0,0.24)',
+  p: { xs: 8, md: 12 },
+  '& > .MuiBox-root:last-child': { flexShrink: 0 },
+  '& .MuiOutlinedInput-root': { borderRadius: '14px' },
+  '& .MuiButton-root': { borderRadius: '999px' },
+  '& > .MuiBox-root:first-child': { mb: 8, gap: 6, alignItems: 'center' },
+  '& > .MuiBox-root:first-child > .MuiBox-root > .MuiTypography-root': {
+    fontWeight: 400,
+  },
+  '& > .MuiBox-root:first-child .MuiIconButton-root': { flexShrink: 0 },
+  '& .MuiPaginationItem-root': { borderRadius: '999px' },
+} as const;
+
+export const documentModelTableChromeSx = {
+  minWidth: 0,
+  '& .MuiTypography-h4': { fontWeight: 400, fontSize: 24, mb: 10 },
+  '& .table_grid': { borderRadius: '16px', boxShadow: 'none' },
+  '& .table_grid + .table_grid': { mt: 3 },
+  '& .MuiOutlinedInput-root': { borderRadius: '14px' },
+  '& .MuiTabs-root': documentModelWizardTabsSx,
+  '& .MuiPaginationItem-root': { borderRadius: '999px' },
+} as const;
+
+export const documentModelFooterSx = {
+  pt: 8,
+  borderTop: '1px solid',
+  borderColor: 'divider',
+  gap: 4,
 } as const;

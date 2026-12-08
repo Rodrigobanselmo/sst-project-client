@@ -147,14 +147,17 @@ export const DataContent = (props: IUseData) => {
   };
 
   return (
-    <SFlex flexDirection="column" flexWrap="wrap" gap={5}>
+    <SFlex flexDirection="column" flexWrap="wrap" gap={8}>
       <InputForm
         defaultValue={data?.name || ''}
         setValue={setValue}
         label="Nome"
         labelPosition="center"
         control={control}
-        sx={{ maxWidth: ['100%', 800] }}
+        sx={{
+          maxWidth: ['100%', 1040],
+          '& .MuiFormHelperText-root': { color: 'text.secondary' },
+        }}
         name="name"
         size="small"
         onChange={(e) => {
@@ -165,11 +168,15 @@ export const DataContent = (props: IUseData) => {
       <InputForm
         defaultValue={data?.description}
         label="Descrição"
+        labelPosition="center"
         setValue={setValue}
         helperText={'descrição do modelo de documento'}
         control={control}
         placeholder={'descrição...'}
-        sx={{ maxWidth: ['100%', 800] }}
+        sx={{
+          maxWidth: ['100%', 1040],
+          '& .MuiFormHelperText-root': { color: 'text.secondary' },
+        }}
         name="description"
         size="small"
         minRows={3}
@@ -190,7 +197,7 @@ export const DataContent = (props: IUseData) => {
           placeholder="selecione..."
           name="type"
           label="Tipo de Documento"
-          labelPosition="top"
+          labelPosition="center"
           onChange={(e) => {
             const newType = e.target.value as typeof data.type;
             const wasSameTypeCopy =
@@ -289,7 +296,7 @@ export const DataContent = (props: IUseData) => {
             query={sameTypeCopyQuery}
             onChange={handleSameTypeCopy}
             inputProps={{
-              labelPosition: 'top',
+              labelPosition: 'center',
               placeholder: 'selecione...',
             }}
             unmountOnChangeDefault
@@ -311,7 +318,7 @@ export const DataContent = (props: IUseData) => {
                   control={control}
                   name="copyFromOtherType"
                   label="Tipo de origem"
-                  labelPosition="top"
+                  labelPosition="center"
                   placeholder="selecione..."
                   size="small"
                   defaultValue={
@@ -336,7 +343,7 @@ export const DataContent = (props: IUseData) => {
                 }
                 onChange={handleOtherTypeModelCopy}
                 inputProps={{
-                  labelPosition: 'top',
+                  labelPosition: 'center',
                   placeholder: 'selecione...',
                 }}
                 unmountOnChangeDefault

@@ -1,3 +1,4 @@
+import { documentModelModalSx } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
@@ -48,6 +49,7 @@ const ModalEditDocumentModelInner = () => {
       }}
     >
       <SModalPaper
+        sx={documentModelModalSx}
         display={'flex'}
         maxHeight={'100%'}
         flexDirection="column"
@@ -59,6 +61,7 @@ const ModalEditDocumentModelInner = () => {
         p={8}
       >
         <SModalHeader
+          tagSx={{ borderRadius: '999px' }}
           tag={'info'}
           onClose={onClose}
           title={data.title + (data.name ? ` - ${data.name}` : '')}

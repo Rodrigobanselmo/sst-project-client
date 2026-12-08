@@ -29,7 +29,8 @@ export const ViewDocumentModelStep = (dataProps: IUseDocumentModel) => {
           position={'absolute'}
           sx={{
             display: 'flex',
-            gap: 10,
+            flexDirection: { xs: 'column', md: 'row' },
+            gap: 8,
             width: '100%',
             height: '100%',
           }}

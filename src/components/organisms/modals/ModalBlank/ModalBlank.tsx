@@ -1,3 +1,4 @@
+import { documentModelModalSx } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { FC, useEffect, useState } from 'react';
 import { UseMutationResult } from 'react-query';
@@ -20,6 +21,7 @@ import { useModal } from 'core/hooks/useModal';
 import { useRegisterModal } from 'core/hooks/useRegisterModal';
 
 export const initialBlankState = {
+  documentModelPresentation: false,
   title: '',
   subtitle: '',
   closeButtonText: 'Calcelar' as string | undefined,
@@ -80,6 +82,9 @@ export const ModalBlank: FC = () => {
     {
       variant: 'outlined',
       text: data.closeButtonText,
+      ...(data.documentModelPresentation && {
+        appearance: 'brand-light' as const,
+      }),
       onClick: () => onCloseNoSelect(),
     },
     {
@@ -97,6 +102,7 @@ export const ModalBlank: FC = () => {
     >
       <SModalPaper
         sx={{
+          ...(data.documentModelPresentation ? documentModelModalSx : {}),
           backgroundColor: 'background.paper',
           color: 'text.primary',
           display: 'flex',

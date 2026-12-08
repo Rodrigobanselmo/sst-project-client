@@ -1,3 +1,4 @@
+import { documentModelModalSx } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 /* eslint-disable react/display-name */
 import React, { FC, useEffect, useRef, useState } from 'react';
 import { DndProvider } from 'react-dnd';
@@ -93,6 +94,7 @@ export interface IUploadPhotoBulkResult {
 }
 
 export const initialPhotoState = {
+  documentModelPresentation: false,
   id: '' as string | number,
   title: '',
   subtitle: '',
@@ -147,8 +149,7 @@ export const ModalUploadPhoto: FC<
 
   const watchedName = watch('name');
   const isPhotoSelected = !!photoData.files.length || !!photoData.url;
-  const isBulkMode =
-    !!photoData.enableBulkUpload && photoData.files.length > 1;
+  const isBulkMode = !!photoData.enableBulkUpload && photoData.files.length > 1;
   const bulkCaptions = isBulkMode
     ? buildSequentialPhotoCaptions(
         String(watchedName ?? photoData.name ?? ''),
@@ -253,7 +254,9 @@ export const ModalUploadPhoto: FC<
 
   const handleRemoveBulkFile = (index: number) => {
     setPhotoData((data) => {
-      const nextFiles = data.files.filter((_, fileIndex) => fileIndex !== index);
+      const nextFiles = data.files.filter(
+        (_, fileIndex) => fileIndex !== index,
+      );
       return { ...data, files: nextFiles };
     });
   };
@@ -472,6 +475,9 @@ export const ModalUploadPhoto: FC<
       disabled: !isPhotoSelected || isBulkMode,
       color: 'error',
       onClick: handleRemove,
+      ...(photoData.documentModelPresentation && {
+        variant: 'outlined' as const,
+      }),
       sx: { mr: 'auto', ...(isBulkMode && { display: 'none' }) },
     },
     {
@@ -497,13 +503,15 @@ export const ModalUploadPhoto: FC<
   const showCrop =
     isPhotoSelected && !completedCrop && !photoData.saveAsIs && !isBulkMode;
   const showEditor = !!completedCrop && !photoData.saveAsIs && !isBulkMode;
-  const showPreview =
-    isPhotoSelected && photoData.saveAsIs && !isBulkMode;
+  const showPreview = isPhotoSelected && photoData.saveAsIs && !isBulkMode;
   const showBulkPreview = isBulkMode;
 
   return (
     <SModal {...registerModal(modalName)} keepMounted={false} onClose={onClose}>
       <SModalPaper
+        sx={
+          photoData.documentModelPresentation ? documentModelModalSx : undefined
+        }
         onSubmit={(event) => {
           if (isBulkMode) {
             event.preventDefault();
@@ -517,7 +525,7 @@ export const ModalUploadPhoto: FC<
         p={8}
         semiFullScreen={isPhotoSelected}
         width={'fit-content'}
-        minWidth={600}
+        minWidth={photoData.documentModelPresentation ? ['95%', 600] : 600}
         {...(isPhotoSelected && {
           display: 'flex',
           flexDirection: 'column',
@@ -532,7 +540,10 @@ export const ModalUploadPhoto: FC<
           label="Legenda"
           labelPosition="center"
           control={control}
-          sx={{ minWidth: ['100%', 600], mb: 5 }}
+          sx={{
+            minWidth: photoData.documentModelPresentation ? 0 : ['100%', 600],
+            mb: 5,
+          }}
           placeholder={
             isBulkMode || photoData.enableBulkUpload
               ? 'legenda-base para todas as fotos (opcional)...'
@@ -550,6 +561,18 @@ export const ModalUploadPhoto: FC<
         {showFileUploader && (
           <DndProvider backend={HTML5Backend}>
             <SFileDndUpload
+              sx={
+                photoData.documentModelPresentation
+                  ? {
+                      borderRadius: '20px',
+                      borderStyle: 'dashed',
+                      borderWidth: '1px',
+                      borderColor: 'divider',
+                      backgroundColor: 'background.box',
+                      boxShadow: 'none',
+                    }
+                  : undefined
+              }
               maxFiles={15}
               accept={photoData.accept}
               onChange={onSetFiles}
@@ -654,6 +677,7 @@ export const ModalUploadPhoto: FC<
         {showCrop && (
           <Box flex={1}>
             <SCropImage
+              documentModelPresentation={photoData.documentModelPresentation}
               maxHeight={520}
               canCancel={!!photoData.id}
               freeAspect={photoData.freeAspect}
@@ -668,6 +692,7 @@ export const ModalUploadPhoto: FC<
 
         {showEditor && (
           <SCanvasEditorMain
+            documentModelPresentation={photoData.documentModelPresentation}
             minHeight={520}
             ref={konvaRef}
             onCrop={handleStartCrop}

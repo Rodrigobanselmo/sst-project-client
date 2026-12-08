@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { documentModelModalSx } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 import { FC } from 'react';
 
 import { Box, Button } from '@mui/material';
@@ -41,7 +43,13 @@ export const DocumentModelSectionLinkAfterSaveDialog: FC<Props> = ({
 
   return (
     <SModal open={open} onClose={onDismiss}>
-      <SModalPaper center p={8} width={['100%', 560]} loading={busy}>
+      <SModalPaper
+        sx={documentModelModalSx}
+        center
+        p={8}
+        width={['100%', 560]}
+        loading={busy}
+      >
         <SModalHeader onClose={onDismiss} title="Seção vinculada alterada" />
         {multiple ? (
           <SText fontWeight={600} mb={2}>
@@ -61,14 +69,13 @@ export const DocumentModelSectionLinkAfterSaveDialog: FC<Props> = ({
         </SText>
         <Box mb={4}>
           <SFlex gap={3} flexWrap="wrap">
-            <Button
-              variant="contained"
+            <SActionButton
               disabled={busy}
               onClick={onApply}
               sx={{ textTransform: 'none' }}
             >
               Aplicar aos modelos vinculados
-            </Button>
+            </SActionButton>
             <Button
               variant="outlined"
               color="error"

@@ -1,6 +1,8 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { documentModelModalSx } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 import { FC, useEffect, useMemo, useState } from 'react';
 
-import { Box, Button, Checkbox, Collapse } from '@mui/material';
+import { Box, Checkbox, Collapse } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 import SModal, {
@@ -88,15 +90,13 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
   const analyzeMutation = useMutAnalyzeSectionPropagation();
   const applyMutation = useMutApplySectionPropagation();
   const createLinkMutation = useMutCreateDocumentModelSectionLink();
-  const [analysis, setAnalysis] = useState<SectionPropagationAnalyzeResponse | null>(
-    null,
-  );
+  const [analysis, setAnalysis] =
+    useState<SectionPropagationAnalyzeResponse | null>(null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [previewId, setPreviewId] = useState<number | null>(null);
   const [confirmApplyOpen, setConfirmApplyOpen] = useState(false);
-  const [applyResult, setApplyResult] = useState<SectionPropagationApplyResponse | null>(
-    null,
-  );
+  const [applyResult, setApplyResult] =
+    useState<SectionPropagationApplyResponse | null>(null);
   const [linkPrompt, setLinkPrompt] = useState(false);
   const [linkDone, setLinkDone] = useState(false);
   const [classificationFilters, setClassificationFilters] = useState<
@@ -133,7 +133,8 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
     [visibleCandidates],
   );
   const selectableIds = useMemo(
-    () => visibleCandidates.filter((row) => row.selectable).map((row) => row.id),
+    () =>
+      visibleCandidates.filter((row) => row.selectable).map((row) => row.id),
     [visibleCandidates],
   );
   const documentType = analysis?.source.type as DocumentTypeEnum | undefined;
@@ -276,6 +277,7 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
   return (
     <SModal open={open} onClose={handleClose}>
       <SModalPaper
+        sx={documentModelModalSx}
         center
         p={8}
         width={['100%', 840]}
@@ -285,7 +287,10 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
           createLinkMutation.isLoading
         }
       >
-        <SModalHeader onClose={handleClose} title="Aplicar seção em outros modelos" />
+        <SModalHeader
+          onClose={handleClose}
+          title="Aplicar seção em outros modelos"
+        />
         <SText color="text.light" mb={2}>
           Seção: {headingLabel || analysis?.source.headingText || '—'}
         </SText>
@@ -305,8 +310,7 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
             <SText fontSize={13}>
               {applyResult.summary.alreadyUpToDate +
                 candidates.filter(
-                  (row) =>
-                    row.alreadyUpToDate && !selectedIds.includes(row.id),
+                  (row) => row.alreadyUpToDate && !selectedIds.includes(row.id),
                 ).length}{' '}
               já estava atualizado
             </SText>
@@ -315,9 +319,11 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
               a análise
             </SText>
             <SText fontSize={13}>
-              {candidates.filter(
-                (row) => !row.selectable && !row.alreadyUpToDate,
-              ).length}{' '}
+              {
+                candidates.filter(
+                  (row) => !row.selectable && !row.alreadyUpToDate,
+                ).length
+              }{' '}
               não selecionáveis por divergência estrutural
             </SText>
             <SText fontSize={13} mb={4}>
@@ -332,11 +338,11 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
             {linkPrompt && !linkDone ? (
               <Box mt={6}>
                 <SText fontWeight={600} mb={2}>
-                  Deseja manter estas seções vinculadas para futuras atualizações?
+                  Deseja manter estas seções vinculadas para futuras
+                  atualizações?
                 </SText>
                 <SFlex gap={3}>
-                  <Button
-                    variant="contained"
+                  <SActionButton
                     disabled={createLinkMutation.isLoading}
                     onClick={() => {
                       void handleKeepLinked();
@@ -344,15 +350,14 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
                     sx={{ textTransform: 'none' }}
                   >
                     Manter vinculadas
-                  </Button>
-                  <Button
-                    variant="outlined"
+                  </SActionButton>
+                  <SActionButton
                     disabled={createLinkMutation.isLoading}
                     onClick={handleSkipLink}
                     sx={{ textTransform: 'none' }}
                   >
                     Agora não
-                  </Button>
+                  </SActionButton>
                 </SFlex>
               </Box>
             ) : null}
@@ -375,16 +380,14 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
               origem. Deseja continuar?
             </SText>
             <SFlex gap={3} justifyContent="flex-end">
-              <Button
-                variant="outlined"
+              <SActionButton
                 disabled={applyMutation.isLoading}
                 onClick={() => setConfirmApplyOpen(false)}
                 sx={{ textTransform: 'none' }}
               >
                 Cancelar
-              </Button>
-              <Button
-                variant="contained"
+              </SActionButton>
+              <SActionButton
                 disabled={applyMutation.isLoading}
                 onClick={() => {
                   void handleApply();
@@ -392,7 +395,7 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
                 sx={{ textTransform: 'none' }}
               >
                 Aplicar
-              </Button>
+              </SActionButton>
             </SFlex>
           </Box>
         ) : (
@@ -405,13 +408,20 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
                   onChange={setClassificationFilters}
                 />
                 {classificationFilters.length ? (
-                  <Button
+                  <SActionButton
                     size="small"
                     onClick={() => setClassificationFilters([])}
-                    sx={{ ml: 2, mt: -2, mb: 2, px: 0, minWidth: 0, textTransform: 'none' }}
+                    sx={{
+                      ml: 2,
+                      mt: -2,
+                      mb: 2,
+                      px: 0,
+                      minWidth: 0,
+                      textTransform: 'none',
+                    }}
                   >
                     Limpar filtros
-                  </Button>
+                  </SActionButton>
                 ) : null}
               </Box>
             ) : null}
@@ -424,11 +434,14 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
                     </SText>
                     {group.candidates.map((candidate) => {
                       const checked = selectedIds.includes(candidate.id);
-                      const disabled = !candidate.selectable && !candidate.alreadyUpToDate;
+                      const disabled =
+                        !candidate.selectable && !candidate.alreadyUpToDate;
                       const currentCount =
-                        candidate.preview.currentCount ?? candidate.preview.current.length;
+                        candidate.preview.currentCount ??
+                        candidate.preview.current.length;
                       const nextCount =
-                        candidate.preview.nextCount ?? candidate.preview.next.length;
+                        candidate.preview.nextCount ??
+                        candidate.preview.next.length;
                       return (
                         <Box
                           key={candidate.id}
@@ -460,37 +473,61 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
                               </Box>
                               <SText
                                 fontSize={12}
-                                color={sectionPropagationStatusColor(candidate.uiStatus)}
+                                color={sectionPropagationStatusColor(
+                                  candidate.uiStatus,
+                                )}
                               >
                                 {candidate.linked ? 'Vinculado · ' : ''}
                                 {candidate.uiLabel}
                               </SText>
-                              {candidate.selectable || candidate.alreadyUpToDate ? (
+                              {candidate.selectable ||
+                              candidate.alreadyUpToDate ? (
                                 <SFlex gap={3} mt={2} align="center">
-                                  <Button
+                                  <SActionButton
                                     size="small"
                                     onClick={() =>
                                       setPreviewId((current) =>
-                                        current === candidate.id ? null : candidate.id,
+                                        current === candidate.id
+                                          ? null
+                                          : candidate.id,
                                       )
                                     }
-                                    sx={{ px: 0, minWidth: 0, textTransform: 'none' }}
+                                    sx={{
+                                      px: 0,
+                                      minWidth: 0,
+                                      textTransform: 'none',
+                                    }}
                                   >
                                     Visualizar
-                                  </Button>
+                                  </SActionButton>
                                 </SFlex>
                               ) : null}
                               <Collapse in={previewId === candidate.id}>
-                                <SText fontSize={12} color="text.secondary" mt={3}>
+                                <SText
+                                  fontSize={12}
+                                  color="text.secondary"
+                                  mt={3}
+                                >
                                   Modelo: {candidate.name}
                                 </SText>
                                 {currentCount !== nextCount ? (
-                                  <SText fontSize={12} color="text.secondary" mt={1}>
-                                    Estrutura: {currentCount} elementos → {nextCount} elementos
+                                  <SText
+                                    fontSize={12}
+                                    color="text.secondary"
+                                    mt={1}
+                                  >
+                                    Estrutura: {currentCount} elementos →{' '}
+                                    {nextCount} elementos
                                   </SText>
                                 ) : null}
-                                {candidate.selectable && !candidate.alreadyUpToDate ? (
-                                  <SText fontSize={12} color="warning.dark" mt={1} mb={2}>
+                                {candidate.selectable &&
+                                !candidate.alreadyUpToDate ? (
+                                  <SText
+                                    fontSize={12}
+                                    color="warning.dark"
+                                    mt={1}
+                                    mb={2}
+                                  >
                                     A seção inteira será substituída.
                                   </SText>
                                 ) : null}
@@ -504,16 +541,16 @@ export const DocumentModelSectionPropagationDialog: FC<Props> = ({
                                     lines={candidate.preview.next}
                                   />
                                 </SFlex>
-                                {candidate.selectable && !candidate.alreadyUpToDate ? (
-                                  <Button
+                                {candidate.selectable &&
+                                !candidate.alreadyUpToDate ? (
+                                  <SActionButton
                                     size="small"
-                                    variant="outlined"
                                     disabled={applyMutation.isLoading}
                                     onClick={() => requestApply([candidate.id])}
                                     sx={{ mt: 4, textTransform: 'none' }}
                                   >
                                     Aplicar neste modelo
-                                  </Button>
+                                  </SActionButton>
                                 ) : null}
                               </Collapse>
                             </Box>

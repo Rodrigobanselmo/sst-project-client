@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import React, { cloneElement, useMemo, useState } from 'react';
 import { SyntheticKeyboardEvent } from 'react-draft-wysiwyg';
 
@@ -64,7 +65,6 @@ import {
   documentModelClassicEditorPrimaryChipSx,
   documentModelClassicEditorSuccessChipSx,
   documentModelDestructiveButtonSx,
-  documentModelIdentityActionButtonSx,
 } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 
 import { RemoveDoubleClickButton } from './RemoveDoubleClickButton';
@@ -698,17 +698,14 @@ export const ItemWrapper: React.FC<{ children?: any } & Props> = ({
             onClickAway={handleClickAway}
           >
             <Box marginBottom={4} marginTop={4}>
-              <SFlex>
-                <STagButton
-                  maxWidth={'300px'}
-                  mr={10}
+              <SFlex flexWrap="wrap" gap={3}>
+                <SActionButton
+                  aria-label="Salvar"
                   onClick={closeEditor}
-                  icon={SSaveIcon}
-                  iconProps={documentModelClassicEditorInheritIconProps}
-                  textProps={documentModelClassicEditorInheritTextProps}
-                  borderActive="primary"
-                  sx={documentModelIdentityActionButtonSx}
-                />
+                  sx={{ mr: 4, minWidth: 32, px: 3 }}
+                >
+                  <SSaveIcon />
+                </SActionButton>
                 {isElement && (
                   <ElementTypeModelSelect
                     elements={elements}
@@ -838,17 +835,14 @@ export const ItemWrapper: React.FC<{ children?: any } & Props> = ({
                   textProps={documentModelClassicEditorInheritTextProps}
                   sx={documentModelDestructiveButtonSx}
                 />
-                <STagButton
-                  maxWidth={'300px'}
+                <SActionButton
+                  appearance="brand-light"
                   onClick={closeEditor}
-                  icon={SSaveIcon}
-                  text={'Salvar'}
-                  iconProps={documentModelClassicEditorInheritIconProps}
-                  textProps={documentModelClassicEditorInheritTextProps}
-                  borderActive="primary"
-                  ml="8px"
-                  sx={documentModelIdentityActionButtonSx}
-                />
+                  startIcon={<SSaveIcon />}
+                  sx={{ ml: 4 }}
+                >
+                  Salvar
+                </SActionButton>
               </SFlex>
               {mapProps[item.type]?.draft && (
                 <>
@@ -927,6 +921,7 @@ export const ItemWrapper: React.FC<{ children?: any } & Props> = ({
               {isImage && (
                 <Box pt={10}>
                   <ImageGalleryTable
+                    documentModelPresentation
                     createTypes={[ImagesTypeEnum.DOCS]}
                     companyId={companyId}
                     hideTitle

@@ -1,3 +1,9 @@
+import {
+  documentModelModalSx,
+  documentModelTableChromeSx,
+  documentModelWizardTabsSx,
+  documentModelFooterSx,
+} from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 import React, { FC, useEffect, useMemo, useState } from 'react';
 import { filterClassificationsForDocumentType } from 'project/enum/document-model-classification.enum';
 
@@ -120,14 +126,19 @@ export const ModalViewDocumentModels: FC = () => {
       onClose={onCloseNoSelect}
     >
       <SModalPaper
-        sx={{ backgroundColor: 'background.default' }}
+        sx={{ ...documentModelModalSx, backgroundColor: 'background.default' }}
         semiFullScreen
         center
         p={8}
       >
-        <SModalHeader tag={'select'} onClose={onCloseNoSelect} title=" " />
+        <SModalHeader
+          tagSx={{ borderRadius: '999px' }}
+          tag={'select'}
+          onClose={onCloseNoSelect}
+          title=" "
+        />
 
-        <Box mt={8} mb={20}>
+        <Box mt={4} mb={10} sx={documentModelTableChromeSx}>
           <DocumentModelTable
             query={tableQuery}
             title={data.title}
@@ -136,6 +147,7 @@ export const ModalViewDocumentModels: FC = () => {
           >
             {!data.query?.type && (
               <STabs
+                sx={documentModelWizardTabsSx}
                 value={activeStep}
                 onChange={(_, value) => {
                   setActiveStep(value);
@@ -178,7 +190,11 @@ export const ModalViewDocumentModels: FC = () => {
           </DocumentModelTable>
         </Box>
 
-        <SModalButtons onClose={onCloseNoSelect} buttons={buttons} />
+        <SModalButtons
+          sx={documentModelFooterSx}
+          onClose={onCloseNoSelect}
+          buttons={buttons}
+        />
       </SModalPaper>
     </SModal>
   );

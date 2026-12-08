@@ -56,7 +56,8 @@ run('neutral pills and chips use mode surfaces', () => {
 });
 
 run('wizard dark selected text is identity yellow', () => {
-  const selected = documentModelWizardTabsSx['& .MuiTab-root']['&.Mui-selected'];
+  const selected =
+    documentModelWizardTabsSx['& .MuiTab-root']['&.Mui-selected'];
   assert.equal(selected.color({ palette: { mode: 'dark' } }), 'primary.main');
   assert.equal(selected.color({ palette: { mode: 'light' } }), 'text.primary');
   assert.equal(selected.fontWeight, 700);
@@ -122,7 +123,9 @@ run('document chrome uses mode surfaces; V2 sheet stays #fff', () => {
   const topButtons = readRel(
     '../../modals/ModalEditDocumentModel/components/2-viewDocumentModelStep/components/TopButtons/TopButtons.tsx',
   );
-  const tree = readRel('../../documentModel/DocumentModelTree/DocumentModelTree.tsx');
+  const tree = readRel(
+    '../../documentModel/DocumentModelTree/DocumentModelTree.tsx',
+  );
   const v2Page = readRel(
     '../../documentModel/editor-v2/integration/document-editor-v2-page-layout-sx.ts',
   );
@@ -132,7 +135,10 @@ run('document chrome uses mode surfaces; V2 sheet stays #fff', () => {
   assert.equal(stepStyles.includes('grey[200]'), false);
   assert.equal(stepStyles.includes('background.paper'), true);
   assert.equal(topButtons.includes("backgroundColor: 'grey.50'"), false);
-  assert.equal(topButtons.includes("backgroundColor: 'background.paper'"), true);
+  assert.equal(
+    topButtons.includes("backgroundColor: 'background.paper'"),
+    true,
+  );
   assert.equal(tree.includes('ThemeProvider'), false);
   assert.equal(tree.includes('CssBaseline'), false);
   assert.equal(v2Page.includes("backgroundColor: '#fff'"), true);
@@ -151,86 +157,97 @@ run('identity action buttons keep dark text on yellow', () => {
   assert.equal(documentModelSidebarActionButtonSx.minHeight, 52);
 });
 
-run('dirty paint is scale orange, delete is outlined error, state mapping unchanged', () => {
-  assert.equal(
-    documentModelDirtyActionButtonSx.backgroundColor,
-    'scale.mediumHigh',
-  );
-  assert.notEqual(
-    documentModelDirtyActionButtonSx.backgroundColor,
-    documentModelIdentityActionButtonSx.backgroundColor,
-  );
-  assert.notEqual(documentModelDirtyActionButtonSx.backgroundColor, 'warning.main');
-  assert.notEqual(documentModelDirtyActionButtonSx.backgroundColor, 'error.main');
-  assert.equal(documentModelDirtyActionButtonSx.color, 'primary.identityOn');
-  assert.equal(
-    documentModelDirtyActionButtonSx['& .MuiIcon-root, & .MuiSvgIcon-root, & svg']
-      .color,
-    documentModelDirtyActionButtonSx.color,
-  );
-  assert.equal(documentModelDestructiveButtonSx.backgroundColor, 'transparent');
-  assert.equal(documentModelDestructiveButtonSx.color, 'error.main');
-  assert.equal(
-    getDocumentModelSaveActionButtonSx('primary.main'),
-    documentModelIdentityActionButtonSx,
-  );
-  assert.equal(
-    getDocumentModelSaveActionButtonSx('error.main'),
-    documentModelDirtyActionButtonSx,
-  );
-  assert.equal(
-    getDocumentModelSaveActionButtonSx('error'),
-    documentModelDirtyActionButtonSx,
-  );
-});
+run(
+  'dirty paint is scale orange, delete is outlined error, state mapping unchanged',
+  () => {
+    assert.equal(
+      documentModelDirtyActionButtonSx.backgroundColor,
+      'scale.mediumHigh',
+    );
+    assert.notEqual(
+      documentModelDirtyActionButtonSx.backgroundColor,
+      documentModelIdentityActionButtonSx.backgroundColor,
+    );
+    assert.notEqual(
+      documentModelDirtyActionButtonSx.backgroundColor,
+      'warning.main',
+    );
+    assert.notEqual(
+      documentModelDirtyActionButtonSx.backgroundColor,
+      'error.main',
+    );
+    assert.equal(documentModelDirtyActionButtonSx.color, 'primary.identityOn');
+    assert.equal(
+      documentModelDirtyActionButtonSx[
+        '& .MuiIcon-root, & .MuiSvgIcon-root, & svg'
+      ].color,
+      documentModelDirtyActionButtonSx.color,
+    );
+    assert.equal(
+      documentModelDestructiveButtonSx.backgroundColor,
+      'transparent',
+    );
+    assert.equal(documentModelDestructiveButtonSx.color, 'error.main');
+    assert.equal(
+      getDocumentModelSaveActionButtonSx('primary.main'),
+      documentModelIdentityActionButtonSx,
+    );
+    assert.equal(
+      getDocumentModelSaveActionButtonSx('error.main'),
+      documentModelDirtyActionButtonSx,
+    );
+    assert.equal(
+      getDocumentModelSaveActionButtonSx('error'),
+      documentModelDirtyActionButtonSx,
+    );
+  },
+);
 
-run('save dirty color is state-driven again; Baixar keeps identity', () => {
-  const blank = readRel('../../modals/ModalBlank/ModalBlank.tsx');
-  const globalModal = fs.readFileSync(
-    path.join(__dirname, '../../../../layouts/default/modal/index.tsx'),
-    'utf8',
-  );
-  const topButtons = readRel(
-    '../../modals/ModalEditDocumentModel/components/2-viewDocumentModelStep/components/TopButtons/TopButtons.tsx',
-  );
-  const dataStep = readRel(
-    '../../modals/ModalEditDocumentModel/components/1-data/DataStep.tsx',
-  );
-  const sidebar = readRel(
-    '../../documentModel/section-propagation/DocumentModelSectionPropagationAction.tsx',
-  );
-  const v2Page = readRel(
-    '../../documentModel/editor-v2/integration/document-editor-v2-page-layout-sx.ts',
-  );
-  const v2View = readRel(
-    '../../documentModel/editor-v2/integration/DocumentEditorV2SectionView.tsx',
-  );
-  assert.equal(blank.includes("backgroundColor: 'grey.200'"), false);
-  assert.equal(blank.includes("backgroundColor: 'background.paper'"), true);
-  assert.equal(globalModal.includes('color="text.primary"'), true);
-  assert.equal(topButtons.includes('saveActionColor'), true);
-  assert.equal(topButtons.includes('error.main'), true);
-  assert.equal(topButtons.includes('isDirty'), true);
-  assert.equal(topButtons.includes('v2Session.v2LocalDirty'), true);
-  assert.equal(topButtons.includes('color={saveActionColor}'), true);
-  assert.equal(
-    topButtons.includes('getDocumentModelSaveActionButtonSx(saveActionColor)'),
-    true,
-  );
-  assert.equal(topButtons.includes("iconColor=\"inherit\""), true);
-  assert.equal(topButtons.includes('documentModelDestructiveButtonSx'), true);
-  assert.equal(dataStep.includes("isDirty ? 'error'"), true);
-  assert.equal(dataStep.includes('color: saveActionColor'), true);
-  assert.equal(
-    dataStep.includes('getDocumentModelSaveActionButtonSx(saveActionColor)'),
-    true,
-  );
-  assert.equal(dataStep.includes('documentModelDestructiveButtonSx'), true);
-  assert.equal(sidebar.includes('documentModelSidebarActionButtonSx'), true);
-  assert.equal(v2Page.includes("backgroundColor: '#fff'"), true);
-  assert.equal(v2View.includes('DocumentModelPrintTheme'), true);
-  assert.equal(v2View.includes('requestSurface'), false);
-});
+run(
+  'save actions use shared weights while preserving dirty and save guards',
+  () => {
+    const blank = readRel('../../modals/ModalBlank/ModalBlank.tsx');
+    const globalModal = fs.readFileSync(
+      path.join(__dirname, '../../../../layouts/default/modal/index.tsx'),
+      'utf8',
+    );
+    const topButtons = readRel(
+      '../../modals/ModalEditDocumentModel/components/2-viewDocumentModelStep/components/TopButtons/TopButtons.tsx',
+    );
+    const dataStep = readRel(
+      '../../modals/ModalEditDocumentModel/components/1-data/DataStep.tsx',
+    );
+    const sidebar = readRel(
+      '../../documentModel/section-propagation/DocumentModelSectionPropagationAction.tsx',
+    );
+    const v2Page = readRel(
+      '../../documentModel/editor-v2/integration/document-editor-v2-page-layout-sx.ts',
+    );
+    const v2View = readRel(
+      '../../documentModel/editor-v2/integration/DocumentEditorV2SectionView.tsx',
+    );
+    assert.equal(blank.includes("backgroundColor: 'grey.200'"), false);
+    assert.equal(blank.includes("backgroundColor: 'background.paper'"), true);
+    assert.equal(globalModal.includes('color="text.primary"'), true);
+    assert.equal(topButtons.includes('SActionButton'), true);
+    assert.equal(topButtons.includes('isDirty'), true);
+    assert.equal(topButtons.includes('v2Session.v2LocalDirty'), true);
+    assert.equal(topButtons.includes('officialSaveDisabled'), true);
+    assert.equal(topButtons.includes('v2Session.reportBlockedSave()'), true);
+    assert.equal(topButtons.includes('Alterações não salvas'), true);
+    assert.equal(topButtons.includes('appearance="brand-heavy"'), true);
+    assert.equal(topButtons.includes('appearance="brand-light"'), true);
+    assert.equal(topButtons.includes('documentModelDestructiveButtonSx'), true);
+    assert.equal(dataStep.includes("appearance: 'brand-heavy'"), true);
+    assert.equal(dataStep.includes("appearance: 'brand-light'"), true);
+    assert.equal(dataStep.includes('Alterações não salvas'), true);
+    assert.equal(dataStep.includes('documentModelDestructiveButtonSx'), true);
+    assert.equal(sidebar.includes('documentModelSidebarActionButtonSx'), true);
+    assert.equal(v2Page.includes("backgroundColor: '#fff'"), true);
+    assert.equal(v2View.includes('DocumentModelPrintTheme'), true);
+    assert.equal(v2View.includes('requestSurface'), false);
+  },
+);
 
 run('v2 toolbar presets apply on the real controls, not only a wrapper', () => {
   assert.equal(documentModelV2ToolbarButtonSx['&&'].color, 'text.secondary');
@@ -261,7 +278,10 @@ run('v2 toolbar presets apply on the real controls, not only a wrapper', () => {
     'text.disabled',
   );
   assert.equal(documentModelV2ToolbarButtonSx['&&.Mui-disabled'].opacity, 1);
-  assert.equal(documentModelV2ToolbarIconButtonSx['&&'].color, 'text.secondary');
+  assert.equal(
+    documentModelV2ToolbarIconButtonSx['&&'].color,
+    'text.secondary',
+  );
   const toolbar = readRel(
     '../../documentModel/editor-v2/integration/DocumentEditorV2Toolbar.tsx',
   );
@@ -273,11 +293,17 @@ run('v2 toolbar presets apply on the real controls, not only a wrapper', () => {
   assert.equal(toolbar.includes('documentModelV2ToolbarIconButtonSx'), true);
   assert.equal(toolbar.includes('documentModelV2ToolbarSelectSx'), true);
   assert.equal(toolbar.includes('documentModelV2ToolbarControlColor'), true);
-  assert.equal(toolbar.includes('color={documentModelV2ToolbarControlColor}'), true);
+  assert.equal(
+    toolbar.includes('color={documentModelV2ToolbarControlColor}'),
+    true,
+  );
   assert.equal(format.includes('documentModelV2ToolbarButtonSx'), true);
   assert.equal(format.includes('documentModelV2ToolbarIconButtonSx'), true);
   assert.equal(format.includes('documentModelV2ToolbarSelectSx'), true);
-  assert.equal(format.includes('color={documentModelV2ToolbarControlColor}'), true);
+  assert.equal(
+    format.includes('color={documentModelV2ToolbarControlColor}'),
+    true,
+  );
   assert.equal(toolbar.includes('createBlockFormatTransaction'), true);
   assert.equal(toolbar.includes('toggleBold'), true);
   assert.equal(toolbar.includes('toggleItalic'), true);
@@ -291,38 +317,47 @@ run('v2 toolbar presets apply on the real controls, not only a wrapper', () => {
   assert.equal(format.includes('disabled={!ui.blockEnabled}'), true);
 });
 
-run('classic paragraph bar reuses approved delete/save paint and unifies icon+text', () => {
-  const item = readRel(
-    '../../documentModel/DocumentModelContent/TypeSectionItem/ItemWrapper.tsx',
-  );
-  const remove = readRel(
-    '../../documentModel/DocumentModelContent/TypeSectionItem/RemoveDoubleClickButton.tsx',
-  );
-  assert.equal(
-    documentModelClassicEditorPrimaryChipSx.color,
-    'primary.identityOn',
-  );
-  assert.equal(documentModelClassicEditorInfoChipSx.color, 'info.dark');
-  assert.equal(documentModelClassicEditorSuccessChipSx.color, 'success.dark');
-  assert.equal(
-    documentModelClassicEditorPrimaryChipSx[
-      '&& .text_main, && .icon_main, && .MuiIcon-root, && .MuiSvgIcon-root, && svg'
-    ].color,
-    documentModelClassicEditorPrimaryChipSx.color,
-  );
-  assert.equal(item.includes('documentModelDestructiveButtonSx'), true);
-  assert.equal(item.includes('documentModelIdentityActionButtonSx'), true);
-  assert.equal(item.includes('documentModelClassicEditorPrimaryChipSx'), true);
-  assert.equal(item.includes('documentModelClassicEditorInfoChipSx'), true);
-  assert.equal(item.includes('documentModelClassicEditorSuccessChipSx'), true);
-  assert.equal(item.includes("color: 'primary.main'"), false);
-  assert.equal(item.includes("color: 'success.main'"), false);
-  assert.equal(item.includes('handleDuplicate'), true);
-  assert.equal(item.includes('closeEditor'), true);
-  assert.equal(item.includes('handleDelete(item)'), true);
-  assert.equal(remove.includes("bg: 'error.dark'"), true);
-  assert.equal(remove.includes('documentModelDestructiveButtonSx'), false);
-});
+run(
+  'classic paragraph bar reuses approved delete/save paint and unifies icon+text',
+  () => {
+    const item = readRel(
+      '../../documentModel/DocumentModelContent/TypeSectionItem/ItemWrapper.tsx',
+    );
+    const remove = readRel(
+      '../../documentModel/DocumentModelContent/TypeSectionItem/RemoveDoubleClickButton.tsx',
+    );
+    assert.equal(
+      documentModelClassicEditorPrimaryChipSx.color,
+      'primary.identityOn',
+    );
+    assert.equal(documentModelClassicEditorInfoChipSx.color, 'info.dark');
+    assert.equal(documentModelClassicEditorSuccessChipSx.color, 'success.dark');
+    assert.equal(
+      documentModelClassicEditorPrimaryChipSx[
+        '&& .text_main, && .icon_main, && .MuiIcon-root, && .MuiSvgIcon-root, && svg'
+      ].color,
+      documentModelClassicEditorPrimaryChipSx.color,
+    );
+    assert.equal(item.includes('documentModelDestructiveButtonSx'), true);
+    assert.equal(item.includes('SActionButton'), true);
+    assert.equal(
+      item.includes('documentModelClassicEditorPrimaryChipSx'),
+      true,
+    );
+    assert.equal(item.includes('documentModelClassicEditorInfoChipSx'), true);
+    assert.equal(
+      item.includes('documentModelClassicEditorSuccessChipSx'),
+      true,
+    );
+    assert.equal(item.includes("color: 'primary.main'"), false);
+    assert.equal(item.includes("color: 'success.main'"), false);
+    assert.equal(item.includes('handleDuplicate'), true);
+    assert.equal(item.includes('closeEditor'), true);
+    assert.equal(item.includes('handleDelete(item)'), true);
+    assert.equal(remove.includes("bg: 'error.dark'"), true);
+    assert.equal(remove.includes('documentModelDestructiveButtonSx'), false);
+  },
+);
 
 run('editor add section button uses identity, not success green', () => {
   assert.equal(
@@ -336,8 +371,8 @@ run('editor add section button uses identity, not success green', () => {
   const search = readRel(
     '../../modals/ModalEditDocumentModel/components/2-viewDocumentModelStep/components/SearchIndex/SearchIndex.tsx',
   );
-  assert.equal(search.includes("bg=\"success.main\""), false);
-  assert.equal(search.includes("bg=\"primary.identityBackground\""), true);
+  assert.equal(search.includes('bg="success.main"'), false);
+  assert.equal(search.includes('bg="primary.identityBackground"'), true);
   assert.equal(search.includes('documentModelAddSectionButtonSx'), true);
   assert.equal(search.includes('setDocumentAddSection'), true);
 });

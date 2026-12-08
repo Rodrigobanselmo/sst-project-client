@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import AddIcon from '@mui/icons-material/Add';
 import React, { FC } from 'react';
 
 import SearchIcon from '@mui/icons-material/Search';
@@ -18,6 +20,7 @@ export const STableAddButton: FC<{ children?: any } & STableSearchProps> = ({
   onAddClick,
   addText,
   identitySquareActions,
+  roundedActions,
 }) => {
   if (!onAddClick) return null;
 
@@ -26,11 +29,17 @@ export const STableAddButton: FC<{ children?: any } & STableSearchProps> = ({
 
   return (
     <Box sx={{ ml: 2 }}>
-      <V2STableAddButton
-        onClick={onAddClick}
-        text={text}
-        identityFill={identitySquareActions}
-      />
+      {roundedActions ? (
+        <SActionButton startIcon={<AddIcon />} onClick={onAddClick}>
+          {text}
+        </SActionButton>
+      ) : (
+        <V2STableAddButton
+          onClick={onAddClick}
+          text={text}
+          identityFill={identitySquareActions}
+        />
+      )}
     </Box>
   );
 };
@@ -51,6 +60,7 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
   controlsAfterSearch,
   toolbarSx,
   identitySquareActions,
+  roundedActions,
   filterButtonSx,
   showFilterPanelActions,
   filterProps,
@@ -108,6 +118,7 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
           onAddClick={onAddClick}
           addText={addText}
           identitySquareActions={identitySquareActions}
+          roundedActions={roundedActions}
         />
       )}
       {toolbarAfterAdd}

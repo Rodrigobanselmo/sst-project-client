@@ -41,6 +41,7 @@ import SCheckBox from 'components/atoms/SCheckBox';
 
 export const ImageGalleryTable: FC<
   { children?: any } & BoxProps & {
+      documentModelPresentation?: boolean;
       rowsPerPage?: number;
       onSelectData?: (group: IImageGallery) => void;
       hideTitle?: boolean;
@@ -51,6 +52,7 @@ export const ImageGalleryTable: FC<
       selectedData?: IImageGallery[];
     }
 > = ({
+  documentModelPresentation = false,
   rowsPerPage = 8,
   onSelectData,
   hideTitle,
@@ -83,6 +85,7 @@ export const ImageGalleryTable: FC<
 
   const onAddImage = () => {
     onStackOpenModal(ModalEnum.UPLOAD_PHOTO, {
+      documentModelPresentation,
       name: '',
       freeAspect,
       compressProps: {
@@ -112,6 +115,7 @@ export const ImageGalleryTable: FC<
 
   const onEditImage = (img: IImageGallery) => {
     onStackOpenModal(ModalEnum.UPLOAD_PHOTO, {
+      documentModelPresentation,
       name: img.name,
       id: img.id,
       freeAspect,
@@ -161,6 +165,7 @@ export const ImageGalleryTable: FC<
         </>
       )}
       <STableSearch
+        roundedActions={documentModelPresentation}
         onAddClick={onAddImage}
         onChange={(e) => handleSearchChange(e.target.value)}
       />

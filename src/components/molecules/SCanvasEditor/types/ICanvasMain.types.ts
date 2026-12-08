@@ -1,4 +1,5 @@
 export interface IImageComponentProps {
+  documentModelPresentation?: boolean;
   imageUrl?: string;
   canvasRef?: React.RefObject<HTMLCanvasElement | null>;
   minWidth?: number;

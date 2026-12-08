@@ -4,7 +4,11 @@ import SFlex from 'components/atoms/SFlex';
 import { SModalButtons } from 'components/molecules/SModal';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
 import AnimatedStep from 'components/organisms/main/Wizard/components/AnimatedStep/AnimatedStep';
-import { documentModelTableStepSurfaceSx } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
+import {
+  documentModelTableStepSurfaceSx,
+  documentModelTableChromeSx,
+  documentModelFooterSx,
+} from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 import { ImageGalleryTable } from 'components/organisms/tables/ImageGalleryTable/ImageGalleryTable';
 import { ImagesTypeEnum } from 'project/enum/imageGallery.enum';
 import { DocumentTypeEnum } from 'project/enum/document.enums';
@@ -38,8 +42,14 @@ export const ImagesStep = (data: IUseDocumentModel) => {
   return (
     <SFlex direction="column" justify="space-between" flex={1}>
       <AnimatedStep>
-        <Box sx={documentModelTableStepSurfaceSx}>
+        <Box
+          sx={{
+            ...documentModelTableStepSurfaceSx,
+            ...documentModelTableChromeSx,
+          }}
+        >
           <ImageGalleryTable
+            documentModelPresentation
             searchTypes={types}
             createTypes={[types.at(-1) as ImagesTypeEnum]}
             companyId={data.data?.companyId}
@@ -48,6 +58,7 @@ export const ImagesStep = (data: IUseDocumentModel) => {
         </Box>
       </AnimatedStep>
       <SModalButtons
+        sx={documentModelFooterSx}
         loading={loading}
         onClose={onCloseUnsaved}
         buttons={buttons}
