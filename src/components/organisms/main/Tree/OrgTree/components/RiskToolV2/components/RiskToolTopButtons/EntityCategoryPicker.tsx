@@ -183,17 +183,37 @@ export function EntityCategoryPicker({
             gap: '8px',
           }}
         >
-          <Typography variant="body2" color="text.primary">
-            <strong>Selecionado:</strong>{' '}
-            {employeeActive
-              ? `${employeeSelection.name} — ${selected.name}`
-              : active === ViewsDataEnum.CHARACTERIZATION
-                ? characterizationDisplayName(
-                    selected.description,
-                    selected.name,
-                  )
-                : selected.name}
-          </Typography>
+          <Box sx={{ minWidth: 0, flex: '1 1 280px' }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              {employeeActive
+                ? 'Funcionário selecionado'
+                : active === ViewsDataEnum.CHARACTERIZATION
+                  ? 'Elemento caracterizado selecionado'
+                  : active === ViewsDataEnum.GSE
+                    ? 'GSE selecionado'
+                    : 'Nível hierárquico selecionado'}
+            </Typography>
+            <Typography
+              component="h2"
+              color="text.primary"
+              sx={{
+                fontWeight: 700,
+                fontSize: { xs: '1rem', sm: '1.125rem' },
+                lineHeight: 1.4,
+                m: 0,
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {employeeActive
+                ? `${employeeSelection.name} — ${selected.name}`
+                : active === ViewsDataEnum.CHARACTERIZATION
+                  ? characterizationDisplayName(
+                      selected.description,
+                      selected.name,
+                    )
+                  : selected.name}
+            </Typography>
+          </Box>
           {renderPicker(employeeActive ? ViewsDataEnum.EMPLOYEE : active, true)}
         </Box>
       )}

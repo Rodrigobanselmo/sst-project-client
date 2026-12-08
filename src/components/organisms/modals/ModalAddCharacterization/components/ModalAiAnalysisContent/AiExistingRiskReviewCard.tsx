@@ -1,3 +1,4 @@
+import { aiRiskAccordionSummarySx } from './ai-risk-accordion.styles';
 import React from 'react';
 
 import {
@@ -7,10 +8,10 @@ import {
   Box,
   Chip,
 } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SRiskChip } from '@v2/components/molecules/SRiskChip/SRiskChip';
 import { RiskTypeEnum } from '@v2/models/security/enums/risk-type.enum';
 import type {
@@ -40,7 +41,10 @@ export type AiExistingRiskReviewCardProps = {
   appliedKeys: Set<string>;
   applyingKey: string | null;
   /** Fator já carregado. "Aplicado" só aparece quando a medida está vinculada nele. */
-  riskData?: Pick<IRiskData, 'generateSources' | 'engs' | 'adms' | 'recs'> | null;
+  riskData?: Pick<
+    IRiskData,
+    'generateSources' | 'engs' | 'adms' | 'recs'
+  > | null;
   onApply: (params: {
     review: ExistingRiskReview;
     suggestion: AiRiskFieldSuggestion;
@@ -74,12 +78,15 @@ export function AiExistingRiskReviewCard({
       sx={{
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: 1,
+        borderRadius: '20px',
         '&:before': { display: 'none' },
         boxShadow: 'none',
       }}
     >
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+      <AccordionSummary
+        expandIcon={<ChevronRightIcon />}
+        sx={aiRiskAccordionSummarySx}
+      >
         <SFlex
           direction="row"
           alignItems="center"
@@ -135,116 +142,115 @@ export function AiExistingRiskReviewCard({
                         review,
                         subgroup.suggestions,
                       ).map(({ suggestion, value, key }) => {
-                          const linked =
-                            suggestion.field !== 'probability' &&
-                            suggestion.field !== 'observation' &&
-                            !!riskData &&
-                            riskDataAlreadyContainsFieldValue(
-                              suggestion.field,
-                              value,
-                              riskData,
-                            );
-                          const isApplied =
-                            suggestion.field === 'probability'
-                              ? appliedKeys.has(key)
-                              : linked;
-                          const isObservation =
-                            suggestion.field === 'observation';
-                          const isProbability =
-                            suggestion.field === 'probability';
-                          const currentLabel = Array.isArray(
-                            suggestion.currentValues,
-                          )
-                            ? suggestion.currentValues.join(', ') || '—'
-                            : suggestion.currentValues ?? '—';
+                        const linked =
+                          suggestion.field !== 'probability' &&
+                          suggestion.field !== 'observation' &&
+                          !!riskData &&
+                          riskDataAlreadyContainsFieldValue(
+                            suggestion.field,
+                            value,
+                            riskData,
+                          );
+                        const isApplied =
+                          suggestion.field === 'probability'
+                            ? appliedKeys.has(key)
+                            : linked;
+                        const isObservation =
+                          suggestion.field === 'observation';
+                        const isProbability =
+                          suggestion.field === 'probability';
+                        const currentLabel = Array.isArray(
+                          suggestion.currentValues,
+                        )
+                          ? suggestion.currentValues.join(', ') || '—'
+                          : (suggestion.currentValues ?? '—');
 
-                          return (
-                            <Box
-                              key={key}
-                              sx={{
-                                border: '1px solid',
-                                borderColor: 'divider',
-                                borderRadius: 1,
-                                p: 1.5,
-                              }}
+                        return (
+                          <Box
+                            key={key}
+                            sx={{
+                              border: '1px solid',
+                              borderColor: 'divider',
+                              borderRadius: '20px',
+                              p: 1.5,
+                            }}
+                          >
+                            <SFlex
+                              direction="row"
+                              alignItems="center"
+                              justifyContent="space-between"
+                              gap={2}
+                              sx={{ flexWrap: 'wrap' }}
                             >
                               <SFlex
-                                direction="row"
-                                alignItems="center"
-                                justifyContent="space-between"
-                                gap={2}
-                                sx={{ flexWrap: 'wrap' }}
+                                direction="column"
+                                gap={0.5}
+                                sx={{ flex: 1, minWidth: 0 }}
                               >
-                                <SFlex
-                                  direction="column"
-                                  gap={0.5}
-                                  sx={{ flex: 1, minWidth: 0 }}
-                                >
-                                  {isApplied && (
-                                    <Chip
-                                      size="small"
-                                      label="Aplicado"
-                                      color="success"
-                                      variant="outlined"
-                                      sx={{ alignSelf: 'flex-start' }}
-                                    />
-                                  )}
-                                  {suggestionIntentLabel(suggestion.intent) && (
-                                    <Chip
-                                      size="small"
-                                      label={suggestionIntentLabel(suggestion.intent)}
-                                      variant="outlined"
-                                      sx={{ alignSelf: 'flex-start' }}
-                                    />
-                                  )}
+                                {isApplied && (
+                                  <Chip
+                                    size="small"
+                                    label="Aplicado"
+                                    color="success"
+                                    variant="outlined"
+                                    sx={{ alignSelf: 'flex-start' }}
+                                  />
+                                )}
+                                {suggestionIntentLabel(suggestion.intent) && (
+                                  <Chip
+                                    size="small"
+                                    label={suggestionIntentLabel(
+                                      suggestion.intent,
+                                    )}
+                                    variant="outlined"
+                                    sx={{ alignSelf: 'flex-start' }}
+                                  />
+                                )}
+                                <SText variant="caption" color="text.secondary">
+                                  Valor atual: {String(currentLabel)}
+                                </SText>
+                                <SText variant="body2" color="text.primary">
+                                  {suggestion.intent === 'implementar'
+                                    ? 'Recomendação'
+                                    : suggestion.intent
+                                      ? 'Medida'
+                                      : 'Sugerido'}
+                                  : {String(value)}
+                                </SText>
+                                {suggestion.rationale && (
                                   <SText
                                     variant="caption"
                                     color="text.secondary"
                                   >
-                                    Valor atual: {String(currentLabel)}
-                                  </SText>
-                                  <SText variant="body2" color="text.primary">
-                                    {suggestion.intent === 'implementar'
-                                      ? 'Recomendação'
+                                    {suggestion.intent === 'verificar'
+                                      ? `Orientação: ${suggestion.rationale}`
                                       : suggestion.intent
-                                        ? 'Medida'
-                                        : 'Sugerido'}
-                                    : {String(value)}
+                                        ? `Justificativa: ${suggestion.rationale}`
+                                        : suggestion.rationale}
                                   </SText>
-                                  {suggestion.rationale && (
-                                    <SText
-                                      variant="caption"
-                                      color="text.secondary"
-                                    >
-                                      {suggestion.intent === 'verificar'
-                                        ? `Orientação: ${suggestion.rationale}`
-                                        : suggestion.intent
-                                          ? `Justificativa: ${suggestion.rationale}`
-                                          : suggestion.rationale}
-                                    </SText>
-                                  )}
-                                  {isProbability && (
-                                    <SText
-                                      variant="caption"
-                                      color="warning.main"
-                                    >
-                                      Aplicar probabilidade sobrescreve o valor
-                                      atual.
-                                    </SText>
-                                  )}
-                                </SFlex>
-                                <SFlex direction="row" gap={1}>
+                                )}
+                                {isProbability && (
+                                  <SText variant="caption" color="warning.main">
+                                    Aplicar probabilidade sobrescreve o valor
+                                    atual.
+                                  </SText>
+                                )}
+                              </SFlex>
+                              <SFlex direction="row" gap={1}>
                                 {!isObservation && (
-                                  <SButton
-                                    text={suggestionApplyLabel(suggestion.intent, isApplied)}
-                                    variant={isApplied ? 'shade' : 'outlined'}
-                                    color="primary"
-                                    size="s"
+                                  <SActionButton
+                                    size="small"
                                     disabled={
                                       isApplied ||
-                                      isEquivalentApplyInFlight(applyingKey, key)
+                                      isEquivalentApplyInFlight(
+                                        applyingKey,
+                                        key,
+                                      )
                                     }
-                                    loading={isEquivalentApplyInFlight(applyingKey, key)}
+                                    loading={isEquivalentApplyInFlight(
+                                      applyingKey,
+                                      key,
+                                    )}
                                     onClick={() =>
                                       onApply({
                                         review,
@@ -252,15 +258,21 @@ export function AiExistingRiskReviewCard({
                                         value,
                                       })
                                     }
-                                    buttonProps={{ sx: { minWidth: 'auto' } }}
-                                  />
+                                    {...{ sx: { minWidth: 'auto' } }}
+                                  >
+                                    {suggestionApplyLabel(
+                                      suggestion.intent,
+                                      isApplied,
+                                    )}
+                                  </SActionButton>
                                 )}
                                 {onDismiss && !isObservation && !isApplied && (
-                                  <SButton
-                                    text="Descartar"
-                                    variant="shade"
-                                    size="s"
-                                    disabled={isEquivalentApplyInFlight(applyingKey, key)}
+                                  <SActionButton
+                                    size="small"
+                                    disabled={isEquivalentApplyInFlight(
+                                      applyingKey,
+                                      key,
+                                    )}
                                     onClick={() =>
                                       onDismiss({
                                         review,
@@ -268,14 +280,16 @@ export function AiExistingRiskReviewCard({
                                         value,
                                       })
                                     }
-                                    buttonProps={{ sx: { minWidth: 'auto' } }}
-                                  />
+                                    {...{ sx: { minWidth: 'auto' } }}
+                                  >
+                                    {'Descartar'}
+                                  </SActionButton>
                                 )}
-                                </SFlex>
                               </SFlex>
-                            </Box>
-                          );
-                        })}
+                            </SFlex>
+                          </Box>
+                        );
+                      })}
                     </SFlex>
                   </Box>
                 ))}

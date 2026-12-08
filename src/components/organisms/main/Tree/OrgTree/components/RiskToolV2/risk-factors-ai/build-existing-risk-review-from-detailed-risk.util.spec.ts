@@ -113,12 +113,20 @@ const elemento = readFileSync(
 assert.ok(provider.includes('RiskFactorAiNewRiskCandidates'));
 assert.ok(candidates.includes('buildCatalogOnlyRiskLinkPayload'));
 assert.ok(candidates.includes('buildExistingRiskReviewFromDetailedRisk'));
-assert.ok(candidates.includes('Adicionar risco'));
+assert.ok(candidates.includes('Incluir fator'));
 assert.ok(candidates.includes('Descartar'));
 assert.equal(candidates.includes('buildGseAddRiskPayload'), false);
 assert.ok(
   gseAdd.includes('probability: params.risk.probability'),
   'payload antigo GSE permanece para a aba antiga',
+);
+assert.ok(
+  gseContent.includes('buildCatalogOnlyRiskLinkPayload'),
+  'modal operacional GSE usa vínculo mínimo',
+);
+assert.ok(
+  gseContent.includes('buildExistingRiskReviewFromDetailedRisk'),
+  'detalhes GSE continuam pendentes nas colunas',
 );
 assert.ok(
   gseContent.includes('buildGseAddRiskPayload'),

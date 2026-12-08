@@ -1,6 +1,13 @@
+import { riskGroupCategory } from 'components/organisms/modals/ModalAddCharacterization/components/ModalAiAnalysisContent/risk-group-category.util';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import {
+  AiRiskTypeGroups,
+  aiRiskTypeGroupKey,
+} from 'components/organisms/modals/ModalAddCharacterization/components/ModalAiAnalysisContent/AiRiskTypeGroups';
+import { RiskEnum } from 'project/enum/risk.enums';
 import React, { FC, useEffect, useMemo } from 'react';
 
-import { Box, Button, LinearProgress } from '@mui/material';
+import { Box, LinearProgress } from '@mui/material';
 import SText from 'components/atoms/SText';
 import { selectGhoFilter } from 'store/reducers/hierarchy/ghoSlice';
 
@@ -26,6 +33,7 @@ import { RiskToolGSEViewProps } from './types';
 
 export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
   riskGroupId,
+  groupByRiskType = false,
   focusedRiskDataId,
   showEffectiveRisks = false,
 }) => {
@@ -126,14 +134,47 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
     joinedRowCount: riskOrderedData.length,
   });
 
-  const knownRowIds = useMemo(
+  const typedRows = useMemo(
     () =>
-      [...groupedRows.direct, ...groupedRows.inherited]
+      groupedRows.direct
+        .filter(
+          ([, risk]) => !(risk.type === RiskEnum.OUTROS && risk.representAll),
+        )
+        .map(([riskData, risk]) => ({
+          type: riskGroupCategory(risk.type, risk.subTypes),
+          riskData,
+          risk,
+        })),
+    [groupedRows.direct],
+  );
+  const typeGroupIds = useMemo(
+    () =>
+      groupByRiskType
+        ? [
+            ...new Set([
+              ...typedRows.map(({ type }) => aiRiskTypeGroupKey(type)),
+              ...inheritedOriginGroups.flatMap((group) =>
+                group.rows.map(
+                  ([, risk]) =>
+                    `${group.key}:${aiRiskTypeGroupKey(riskGroupCategory(risk.type, risk.subTypes))}`,
+                ),
+              ),
+            ]),
+          ]
+        : [],
+    [groupByRiskType, typedRows, inheritedOriginGroups],
+  );
+
+  const knownRowIds = useMemo(
+    () => [
+      ...typeGroupIds,
+      ...[...groupedRows.direct, ...groupedRows.inherited]
         .map(([riskData, risk]) =>
           String(riskData?.id || risk?.id || riskData?.riskId || ''),
         )
         .filter(Boolean),
-    [groupedRows],
+    ],
+    [groupedRows, typeGroupIds],
   );
 
   useEffect(() => {
@@ -166,14 +207,13 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
         }}
       >
         <SText color="text.secondary">{RISK_LINKAGE_LOAD_ERROR_MESSAGE}</SText>
-        <Button
-          variant="outlined"
+        <SActionButton
           size="small"
           sx={{ alignSelf: 'flex-start' }}
           onClick={() => void refetchRiskGho()}
         >
           Tentar novamente
-        </Button>
+        </SActionButton>
       </Box>
     );
   }
@@ -203,7 +243,36 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
           Riscos vinculados diretamente a este GSE
         </SText>
       )}
-      {groupedRows.direct.map(([riskData, risk]) => (
+      {groupByRiskType && (
+        <AiRiskTypeGroups
+          categoryPills
+          indentContent={false}
+          risks={typedRows}
+          expandedKeys={
+            new Set(knownRowIds.filter((id) => expandCtx?.isExpanded(id)))
+          }
+          onExpandedChange={(key) => expandCtx?.toggle(key)}
+          getRiskKey={({ riskData, risk }) => String(riskData?.id || risk.id)}
+          onCategoryExpandedChange={(keys, expanded) =>
+            expandCtx?.setExpanded(keys, expanded)
+          }
+          renderRisk={({ riskData, risk }) => (
+            <RiskToolGSEViewRow
+              key={riskData?.id || risk.id}
+              risk={risk}
+              riskData={riskData}
+              riskGroupId={riskGroupId}
+              cleanHierarchy
+            />
+          )}
+        />
+      )}
+      {(groupByRiskType
+        ? groupedRows.direct.filter(
+            ([, risk]) => risk.type === RiskEnum.OUTROS && risk.representAll,
+          )
+        : groupedRows.direct
+      ).map(([riskData, risk]) => (
         <RiskToolGSEViewRow
           key={riskData?.id || `direct-${risk?.id}`}
           risk={risk}
@@ -229,19 +298,58 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
                 sample={group.sample}
                 isFirst={index === 0}
               />
-              {group.rows.map(([riskData, risk]) => (
-                <RiskToolGSEViewRow
-                  key={
-                    riskData?.id ||
-                    `inherited-${risk?.id}-${riskData?.homogeneousGroupId}`
+              {groupByRiskType ? (
+                <AiRiskTypeGroups
+                  categoryPills
+                  indentContent={false}
+                  groupKeyPrefix={`${group.key}:`}
+                  risks={group.rows.map(([riskData, risk]) => ({
+                    type: riskGroupCategory(risk.type, risk.subTypes),
+                    riskData,
+                    risk,
+                  }))}
+                  expandedKeys={
+                    new Set(
+                      knownRowIds.filter((id) => expandCtx?.isExpanded(id)),
+                    )
                   }
-                  risk={risk}
-                  riskData={riskData}
-                  riskGroupId={riskGroupId}
-                  readOnly
-                  showEditHereAction
+                  onExpandedChange={(key) => expandCtx?.toggle(key)}
+                  getRiskKey={({ riskData, risk }) =>
+                    String(riskData?.id || risk.id)
+                  }
+                  onCategoryExpandedChange={(keys, expanded) =>
+                    expandCtx?.setExpanded(keys, expanded)
+                  }
+                  renderRisk={({ riskData, risk }) => (
+                    <RiskToolGSEViewRow
+                      key={
+                        riskData?.id ||
+                        `inherited-${risk.id}-${riskData?.homogeneousGroupId}`
+                      }
+                      risk={risk}
+                      riskData={riskData}
+                      riskGroupId={riskGroupId}
+                      cleanHierarchy
+                      readOnly
+                      showEditHereAction
+                    />
+                  )}
                 />
-              ))}
+              ) : (
+                group.rows.map(([riskData, risk]) => (
+                  <RiskToolGSEViewRow
+                    key={
+                      riskData?.id ||
+                      `inherited-${risk?.id}-${riskData?.homogeneousGroupId}`
+                    }
+                    risk={risk}
+                    riskData={riskData}
+                    riskGroupId={riskGroupId}
+                    readOnly
+                    showEditHereAction
+                  />
+                ))
+              )}
             </Box>
           ))}
         </>

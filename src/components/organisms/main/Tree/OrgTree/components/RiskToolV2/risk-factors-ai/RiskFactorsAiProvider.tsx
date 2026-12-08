@@ -1,3 +1,5 @@
+import { AiAnalysisPersistenceStatus } from 'components/organisms/modals/ModalAddCharacterization/components/AiSessionAnalysesPanel/AiAnalysisPersistenceStatus';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import {
   riskFactorAiResultPaperSx,
   riskFactorAiResultTitleSx,
@@ -30,6 +32,7 @@ import {
   CircularProgress,
   Dialog,
   DialogContent,
+  DialogActions,
   DialogTitle,
 } from '@mui/material';
 import { SButton } from '@v2/components/atoms/SButton/SButton';
@@ -196,8 +199,10 @@ export function RiskFactorsAiProvider({
   const active = useRef(true);
   const scopeRef = useRef(occurrenceScope);
   const byRiskRef = useRef(byRiskOccurrence);
-  byRiskRef.current = byRiskOccurrence;
-  scopeRef.current = occurrenceScope;
+  useLayoutEffect(() => {
+    byRiskRef.current = byRiskOccurrence;
+    scopeRef.current = occurrenceScope;
+  }, [byRiskOccurrence, occurrenceScope]);
   useLayoutEffect(() => {
     active.current = true;
     return () => {
@@ -325,13 +330,20 @@ export function RiskFactorsAiProvider({
 
   useEffect(() => {
     if (!occurrenceScope) return;
-    if (
-      configureRisk &&
-      !canUseOccurrence(configureRisk.riskId, configureRisk.riskFactorDataId)
-    )
-      setConfigureRisk(null);
-    if (scoped && !canUseOccurrence(scoped.riskId, scoped.riskFactorDataId))
-      setScoped(null);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      if (
+        configureRisk &&
+        !canUseOccurrence(configureRisk.riskId, configureRisk.riskFactorDataId)
+      )
+        setConfigureRisk(null);
+      if (scoped && !canUseOccurrence(scoped.riskId, scoped.riskFactorDataId))
+        setScoped(null);
+    });
+    return () => {
+      active = false;
+    };
   }, [occurrenceScope, configureRisk, scoped, canUseOccurrence]);
 
   useLayoutEffect(
@@ -390,7 +402,9 @@ export function RiskFactorsAiProvider({
 
   return (
     <RiskFactorsAiContext.Provider value={value}>
+      <AiAnalysisPersistenceStatus analysis={target.analysis} />
       <Box
+        inert={target.analysis.persistence?.blocking || undefined}
         sx={{
           display: byRiskOccurrence ? 'contents' : 'flex',
           flexDirection: 'column',
@@ -466,12 +480,16 @@ export function RiskFactorsAiProvider({
               '& .MuiTypography-subtitle2': { color: 'text.primary' },
             },
           }}
+          aria-labelledby="general-ai-analysis-title"
           open={generalOpen}
           onClose={() => setGeneralOpen(false)}
           fullWidth
           maxWidth="md"
         >
-          <DialogTitle sx={{ color: 'text.primary' }}>
+          <DialogTitle
+            id="general-ai-analysis-title"
+            sx={{ color: 'text.primary' }}
+          >
             Análise geral com IA
           </DialogTitle>
           <DialogContent dividers sx={{ maxHeight: '80vh' }}>
@@ -479,6 +497,13 @@ export function RiskFactorsAiProvider({
               ? renderGeneral({ onClose: () => setGeneralOpen(false) })
               : null}
           </DialogContent>
+          <DialogActions sx={{ px: 10, py: 6 }}>
+            <SModalButtons
+              mt={0}
+              onClose={() => setGeneralOpen(false)}
+              buttons={[{ text: 'Fechar', type: 'button' }]}
+            />
+          </DialogActions>
         </Dialog>
       )}
       <Dialog

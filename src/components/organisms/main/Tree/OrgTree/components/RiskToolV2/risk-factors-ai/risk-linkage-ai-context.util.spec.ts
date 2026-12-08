@@ -154,6 +154,8 @@ class HookHarness {
     }
   }
   render(fn: () => any) {
+    // The isolated React hook dispatcher binds the harness currently rendering.
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     current = this;
     this.index = 0;
     const result = fn();
@@ -178,13 +180,20 @@ function loadComponent(file: string, dependencies: Record<string, any>) {
   runInNewContext(js, {
     exports,
     AbortController,
+    queueMicrotask,
     Error,
     require: (name: string) => {
       if (name === 'react') return react;
-      if (name === './risk-factor-ai-result-dialog.styles') return resultDialogStyles;
-      if (name === './AssistantCatalogueDialog') return { AssistantCatalogueDialog: 'AssistantCatalogueDialog' };
-      if (name === './resolve-assistant-catalogue') return { resolveAssistantCatalogue: async () => ({ id: 'catalogue-selected' }) };
-      if (name === 'configs/theme/risk-editor-action') return { riskEditorActionSx: {} };
+      if (name === './risk-factor-ai-result-dialog.styles')
+        return resultDialogStyles;
+      if (name === './AssistantCatalogueDialog')
+        return { AssistantCatalogueDialog: 'AssistantCatalogueDialog' };
+      if (name === './resolve-assistant-catalogue')
+        return {
+          resolveAssistantCatalogue: async () => ({ id: 'catalogue-selected' }),
+        };
+      if (name === 'configs/theme/risk-editor-action')
+        return { riskEditorActionSx: {} };
       if (name in dependencies) return dependencies[name];
       if (name === '@mui/material')
         return new Proxy({}, { get: (_, name) => String(name) });
@@ -461,7 +470,12 @@ async function main() {
       resolveRequest = resolve;
     });
   };
-  const module = loadComponent(base + 'RiskFactorsAiProvider.tsx', {
+  const providerModule = loadComponent(base + 'RiskFactorsAiProvider.tsx', {
+    'components/organisms/modals/ModalAddCharacterization/components/AiSessionAnalysesPanel/AiAnalysisPersistenceStatus':
+      { AiAnalysisPersistenceStatus: 'AiAnalysisPersistenceStatus' },
+    'components/molecules/SModal/components/SModalButtons': {
+      SModalButtons: 'SModalButtons',
+    },
     '@v2/services/security/hierarchy/ai-analyze-hierarchy-risk.service': {
       aiAnalyzeHierarchyRisk: execute,
     },
@@ -484,7 +498,9 @@ async function main() {
     },
     'components/organisms/modals/ModalAddGHO/get-gse-linked-workspace-ids.util':
       { getGseLinkedWorkspaceIds: () => ['legacy-first'] },
-    './merge-probability-suggestion-actions.util': await import('./merge-probability-suggestion-actions.util'),
+    './merge-probability-suggestion-actions.util': await import(
+      './merge-probability-suggestion-actions.util'
+    ),
     './probability-ai-result.util': await import(
       './probability-ai-result.util'
     ),
@@ -531,7 +547,7 @@ async function main() {
     };
     const render = () =>
       mount.render(() =>
-        module.RiskFactorsAiProvider({
+        providerModule.RiskFactorsAiProvider({
           target,
           individualOnly: true,
           occurrenceScope: scope,
@@ -550,11 +566,14 @@ async function main() {
     assert.equal(tree.props.value.openGeneral, undefined);
     tree.type.context.value = tree.props.value;
     const boundary = new HookHarness().render(() =>
-      module.RiskFactorAiOccurrenceBoundary({ riskData: row, children: 'row' }),
+      providerModule.RiskFactorAiOccurrenceBoundary({
+        riskData: row,
+        children: 'row',
+      }),
     );
     const bound = boundary.props.value;
     const denied = new HookHarness().render(() =>
-      module.RiskFactorAiOccurrenceBoundary({
+      providerModule.RiskFactorAiOccurrenceBoundary({
         riskData: { ...row, isDirect: false },
         children: 'inherited row',
       }),
@@ -620,7 +639,7 @@ async function main() {
   };
   const charRender = () =>
     charMount.render(() =>
-      module.RiskFactorsAiProvider({
+      providerModule.RiskFactorsAiProvider({
         target: charTarget,
         individualOnly: true,
         occurrenceScope: { context: char, rows: [charRow] },
@@ -630,7 +649,7 @@ async function main() {
   let charTree = charRender();
   charTree.type.context.value = charTree.props.value;
   const charBoundary = new HookHarness().render(() =>
-    module.RiskFactorAiOccurrenceBoundary({
+    providerModule.RiskFactorAiOccurrenceBoundary({
       riskData: charRow,
       children: 'row',
     }),
@@ -689,10 +708,21 @@ async function main() {
   }));
   const ownerRefreshes: any[] = [];
   const adapterModule = loadComponent(base + 'RiskLinkageAiProvider.tsx', {
-    './LinkageGeneralAnalysis': { LinkageGeneralAnalysis: 'LinkageGeneralAnalysis' },
+    './LinkageGeneralAnalysis': {
+      LinkageGeneralAnalysis: 'LinkageGeneralAnalysis',
+    },
     'core/enums/query.enums': { QueryEnum: { GHO: 'gho' } },
-    'core/services/queryClient': { queryClient: { invalidateQueries: (key: any) => { ownerRefreshes.push(key); return Promise.resolve(); } } },
-    './EditorProbabilityAiScope': { EditorProbabilityAiScope: 'EditorProbabilityAiScope' },
+    'core/services/queryClient': {
+      queryClient: {
+        invalidateQueries: (key: any) => {
+          ownerRefreshes.push(key);
+          return Promise.resolve();
+        },
+      },
+    },
+    './EditorProbabilityAiScope': {
+      EditorProbabilityAiScope: 'EditorProbabilityAiScope',
+    },
     'core/hooks/useAppSelector': {
       useAppSelector: (select: any) => select(state),
     },
@@ -760,7 +790,7 @@ async function main() {
         }),
       ),
     );
-  let adapterTree = renderAdapter();
+  const adapterTree = renderAdapter();
   let provider = nodes(adapterTree).find(
     (node) => node.type === 'RiskFactorsAiProvider',
   );
@@ -768,28 +798,57 @@ async function main() {
   assert.equal(provider.props.target.workspaceId, 'ws-2');
   assert.equal(provider.props.individualOnly, true);
   Object.assign(state.riskAdd, { viewType: 'SIMPLE_BY_GROUP' });
-  const generalProvider = nodes(renderAdapter()).find((node) => node.type === 'RiskFactorsAiProvider');
+  const generalProvider = nodes(renderAdapter()).find(
+    (node) => node.type === 'RiskFactorsAiProvider',
+  );
   assert.equal(generalProvider.props.individualOnly, false);
-  const generalDialog = generalProvider.props.renderGeneral({ onClose: () => undefined });
+  assert.equal(
+    sessionParams.at(-1).sessionNamespace,
+    undefined,
+    'general entity view shares editor analysis',
+  );
+  assert.equal(sessionParams.at(-1).occurrenceSignature, undefined);
+  assert.equal(
+    buildAiRiskAnalysisSessionKey(sessionParams.at(-1)),
+    'gse-ai-risk-analysis:company:ws-2:gse-a:group',
+  );
+  const generalDialog = generalProvider.props.renderGeneral({
+    onClose: () => undefined,
+  });
   assert.equal(generalDialog.props.context.workspaceId, 'ws-2');
   assert.equal(generalDialog.props.context.entityId, 'gse-a');
   Object.assign(state.riskAdd, { viewType: 'SIMPLE_BY_RISK' });
-  assert.equal(nodes(renderAdapter()).find((node) => node.type === 'RiskFactorsAiProvider').props.individualOnly, true);
-  const probabilityScope = nodes(adapterTree).find((node) => node.type === 'EditorProbabilityAiScope');
+  assert.equal(
+    nodes(renderAdapter()).find((node) => node.type === 'RiskFactorsAiProvider')
+      .props.individualOnly,
+    true,
+  );
+  const probabilityScope = nodes(adapterTree).find(
+    (node) => node.type === 'EditorProbabilityAiScope',
+  );
   assert.equal(probabilityScope.props.kind, 'GSE');
   assert.equal(probabilityScope.props.ownerId, 'gse-a');
   assert.equal(probabilityScope.props.workspaceId, 'ws-2');
   assert.equal(probabilityScope.props.jointWorkspaceScoped, true);
-  assert.equal(ownerRefreshes.length, 0, 'existing GSE cache policy remains unchanged');
+  assert.equal(
+    ownerRefreshes.length,
+    0,
+    'existing GSE cache policy remains unchanged',
+  );
   assert.equal(sessionParams.at(-1).sessionNamespace, 'risk-linkage-v1');
   state = {
     gho: { selected: { id: 'char-a' } },
-    riskAdd: { viewData: 'CHARACTERIZATION' },
+    riskAdd: { viewData: 'CHARACTERIZATION', viewType: 'SIMPLE_BY_GROUP' },
   };
   provider = nodes(renderAdapter()).find(
     (node) => node.type === 'RiskFactorsAiProvider',
   );
   assert.equal(provider.props.target.kind, 'characterization');
+  assert.equal(sessionParams.at(-1).sessionNamespace, undefined);
+  assert.equal(
+    buildAiRiskAnalysisSessionKey(sessionParams.at(-1)),
+    'characterization-ai-risk-analysis:company:ws-2:char-a:group',
+  );
   detailWorkspace = 'wrong-workspace';
   assert.equal(
     nodes(renderAdapter()).some(
@@ -822,7 +881,9 @@ async function main() {
       riskAdd: { viewData: 'SIMPLE_BY_GROUP' },
     };
     const linkageHierarchyTree = renderAdapter();
-    const probabilityScope = nodes(linkageHierarchyTree).find((node) => node.type === 'EditorProbabilityAiScope');
+    const probabilityScope = nodes(linkageHierarchyTree).find(
+      (node) => node.type === 'EditorProbabilityAiScope',
+    );
     assert.equal(probabilityScope.props.kind, 'HIERARCHY');
     assert.equal(probabilityScope.props.ownerId, entity.id);
     assert.equal(probabilityScope.props.hierarchyType, entity.type);
@@ -832,7 +893,10 @@ async function main() {
     assert.equal(hierarchyProvider.props.target.kind, 'hierarchy');
     assert.equal(hierarchyProvider.props.target.hierarchyType, entity.type);
     assert.equal(sessionParams.at(-1).hierarchyId, entity.id);
-    assert.equal(JSON.stringify(ownerRefreshes.at(-1)), JSON.stringify(['gho', 'company']));
+    assert.equal(
+      JSON.stringify(ownerRefreshes.at(-1)),
+      JSON.stringify(['gho', 'company']),
+    );
     assert.equal(sessionParams.at(-1).gseId, undefined);
     const hierarchyContext = {
       ...context,
@@ -899,7 +963,7 @@ async function main() {
     );
     const hierarchyMount = new HookHarness();
     const hierarchyTree = hierarchyMount.render(() =>
-      module.RiskFactorsAiProvider({
+      providerModule.RiskFactorsAiProvider({
         target: {
           ...hierarchyProvider.props.target,
           analysis: {
@@ -919,7 +983,7 @@ async function main() {
       field: 'generateSource',
     });
     const withDialog = hierarchyMount.render(() =>
-      module.RiskFactorsAiProvider({
+      providerModule.RiskFactorsAiProvider({
         target: {
           ...hierarchyProvider.props.target,
           analysis: {
@@ -961,6 +1025,11 @@ async function main() {
     wrote = 0,
     failureMessages = 0;
   let openConfirmation: (...args: any[]) => Promise<boolean> = async () => true;
+  if (process.argv.includes('--session-sharing-only')) {
+    console.log('risk-linkage session sharing and occurrence scope: OK');
+    return;
+  }
+
   const modalState: any = {
     modals: [],
     setModals: (modals: any[]) => {
@@ -1237,7 +1306,7 @@ async function main() {
   };
   const byRiskMount = new HookHarness();
   let byRiskTree = byRiskMount.render(() =>
-    module.RiskFactorsAiProvider(byRiskProps),
+    providerModule.RiskFactorsAiProvider(byRiskProps),
   );
   assert.equal(
     nodes(byRiskTree).some(
@@ -1251,7 +1320,7 @@ async function main() {
     riskName: 'Ruído',
   });
   byRiskTree = byRiskMount.render(() =>
-    module.RiskFactorsAiProvider(byRiskProps),
+    providerModule.RiskFactorsAiProvider(byRiskProps),
   );
   assert.ok(
     nodes(byRiskTree).some(
@@ -1260,7 +1329,7 @@ async function main() {
   );
   inactive();
   byRiskTree = byRiskMount.render(() =>
-    module.RiskFactorsAiProvider(byRiskProps),
+    providerModule.RiskFactorsAiProvider(byRiskProps),
   );
   assert.equal(
     nodes(byRiskTree).some(
@@ -1273,9 +1342,9 @@ async function main() {
     riskFactorDataId: row.id,
   });
   byRiskTree = byRiskMount.render(() =>
-    module.RiskFactorsAiProvider(byRiskProps),
+    providerModule.RiskFactorsAiProvider(byRiskProps),
   );
-  let byRiskDialog = nodes(byRiskTree).find(
+  const byRiskDialog = nodes(byRiskTree).find(
     (node) =>
       typeof node.type === 'function' && node.type.name === 'ScopedAiDialog',
   );
@@ -1433,8 +1502,16 @@ async function main() {
     timeline.push('write');
     patches.push(payload);
     metadata.push(context);
-    if (payload.adms) saved = { ...row, adms: [{ id: 'catalogue-selected', medName: control.value }] };
-    else if (payload.recs) saved = { ...row, recs: [{ id: 'catalogue-selected', recName: suggestion.value }] };
+    if (payload.adms)
+      saved = {
+        ...row,
+        adms: [{ id: 'catalogue-selected', medName: control.value }],
+      };
+    else if (payload.recs)
+      saved = {
+        ...row,
+        recs: [{ id: 'catalogue-selected', recName: suggestion.value }],
+      };
     else if (payload.admsAddOnly)
       saved = { ...row, adms: [{ medName: control.value }] };
     else if (payload.recAddOnly)
@@ -1494,7 +1571,7 @@ async function main() {
   byRiskActionsMount.unmount();
 
   const legacy = new HookHarness().render(() =>
-    module.RiskFactorsAiProvider({
+    providerModule.RiskFactorsAiProvider({
       target: {
         kind: 'gse',
         companyId: 'company',
@@ -1508,7 +1585,10 @@ async function main() {
     }),
   );
   assert.equal(typeof legacy.props.value.openGeneral, 'function');
-  assert.equal(nodes(legacy).some((node) => node.props?.text === 'Análise geral com IA'), false);
+  assert.equal(
+    nodes(legacy).some((node) => node.props?.text === 'Análise geral com IA'),
+    false,
+  );
   assert.ok(
     nodes(legacy).some((node) => node.type === 'RiskFactorAiNewRiskCandidates'),
   );

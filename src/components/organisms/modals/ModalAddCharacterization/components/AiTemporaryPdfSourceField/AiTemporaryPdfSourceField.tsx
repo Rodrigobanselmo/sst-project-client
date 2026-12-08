@@ -137,7 +137,10 @@ export const AiTemporaryPdfSourceField: React.FC<Props> = ({
 
   return (
     <Box sx={{ mt: 2 }}>
-      <SText variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
+      <SText
+        variant="body2"
+        sx={{ fontWeight: 400, color: 'text.primary', mb: 4 }}
+      >
         Documento PDF temporário (opcional)
       </SText>
 
@@ -157,7 +160,23 @@ export const AiTemporaryPdfSourceField: React.FC<Props> = ({
       )}
 
       {!value && (
-        <Box sx={{ '& > .MuiBox-root': { borderRadius: '24px' } }}>
+        <Box
+          sx={{
+            '& > .MuiBox-root': {
+              borderRadius: '24px',
+              height: 'auto',
+              minHeight: '120px',
+              padding: { xs: '24px 16px', sm: '32px' },
+              textAlign: 'center',
+              boxSizing: 'border-box',
+            },
+            '& > .MuiBox-root > .MuiBox-root': { minWidth: 0, width: '100%' },
+            '& > .MuiBox-root > .MuiBox-root > .MuiBox-root': {
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+            },
+          }}
+        >
           <SInputFileDropZone
             accept={{ 'application/pdf': ['.pdf'] }}
             label="Arraste um PGR/PDF de apoio ou clique para selecionar (1 arquivo)"

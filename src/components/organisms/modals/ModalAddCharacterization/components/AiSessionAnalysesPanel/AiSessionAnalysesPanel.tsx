@@ -13,6 +13,7 @@ export const AI_SESSION_ANALYSES_EMPTY_MESSAGE =
 
 type Props = {
   summary: AiSessionAnalysisSummary;
+  durable?: boolean;
   /** Rola até o resumo já renderizado no modal (operação local). */
   onViewSummary?: () => void;
   /**
@@ -63,6 +64,7 @@ function formatCountLine(summary: AiSessionAnalysisSummary): string {
  */
 export function AiSessionAnalysesPanel({
   summary,
+  durable = false,
   onViewSummary,
   onReturnToTable,
 }: Props) {
@@ -78,18 +80,21 @@ export function AiSessionAnalysesPanel({
       data-testid="ai-session-analyses-panel"
     >
       <SText variant="subtitle2" color="text.primary" mb={0.5}>
-        Análises desta sessão
+        {durable ? 'Análise salva da entidade' : 'Análises desta sessão'}
       </SText>
 
       {!summary.hasRecoverableAnalysis ? (
         <SText variant="body2" color="text.secondary">
-          {AI_SESSION_ANALYSES_EMPTY_MESSAGE}
+          {durable
+            ? 'Nenhuma análise salva para esta entidade.'
+            : AI_SESSION_ANALYSES_EMPTY_MESSAGE}
         </SText>
       ) : (
         <SFlex direction="column" gap={1.5}>
           <SText variant="body2" color="text.secondary">
-            Retome a revisão sem executar novamente a IA. Nada é gravado
-            automaticamente.
+            {durable
+              ? 'Retome a revisão sem executar novamente a IA. A revisão é salva automaticamente; as sugestões só alteram o inventário após confirmação.'
+              : 'Retome a revisão sem executar novamente a IA. Nada é gravado automaticamente.'}
           </SText>
           <SText variant="body2" color="text.primary">
             {formatCountLine(summary)}

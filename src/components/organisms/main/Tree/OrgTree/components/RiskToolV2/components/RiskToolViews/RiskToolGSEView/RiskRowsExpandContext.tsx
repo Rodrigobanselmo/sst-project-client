@@ -10,6 +10,7 @@ import React, {
 type RiskRowsExpandContextValue = {
   isExpanded: (riskRowId: string) => boolean;
   toggle: (riskRowId: string) => void;
+  setExpanded: (ids: string[], expanded: boolean) => void;
   setKnownRowIds: (riskRowIds: string[]) => void;
   expandAll: () => void;
   collapseAll: () => void;
@@ -73,6 +74,14 @@ export function RiskRowsExpandProvider({
     });
   }, []);
 
+  const setExpanded = useCallback((ids: string[], expanded: boolean) => {
+    setExpandedIds((previous) => {
+      const next = new Set(previous);
+      ids.forEach((id) => (expanded ? next.add(id) : next.delete(id)));
+      return next;
+    });
+  }, []);
+
   const expandAll = useCallback(() => {
     setExpandedIds(new Set(knownRowIds));
   }, [knownRowIds]);
@@ -91,6 +100,7 @@ export function RiskRowsExpandProvider({
     () => ({
       isExpanded,
       toggle,
+      setExpanded,
       setKnownRowIds,
       expandAll,
       collapseAll,
@@ -106,6 +116,7 @@ export function RiskRowsExpandProvider({
       isExpanded,
       knownRowIds.length,
       setKnownRowIds,
+      setExpanded,
       toggle,
     ],
   );

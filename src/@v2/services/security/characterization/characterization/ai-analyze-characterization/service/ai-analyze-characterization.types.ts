@@ -17,7 +17,14 @@ export interface AiAnalyzeCharacterizationParams {
   scope?: 'general' | 'risk' | 'field';
   riskId?: string;
   /** Somente scope risk; ausente mantém o comportamento legado. */
-  selectedFields?: Array<'fonteGeradora' | 'medidasEngenhariaExistentes' | 'medidasAdministrativasExistentes' | 'medidasEngenhariaRecomendadas' | 'medidasAdministrativasRecomendadas' | 'probabilidade'>;
+  selectedFields?: Array<
+    | 'fonteGeradora'
+    | 'medidasEngenhariaExistentes'
+    | 'medidasAdministrativasExistentes'
+    | 'medidasEngenhariaRecomendadas'
+    | 'medidasAdministrativasRecomendadas'
+    | 'probabilidade'
+  >;
   field?:
     | 'fonteGeradora'
     | 'medidasEngenhariaExistentes'
@@ -57,6 +64,8 @@ export type CatalogOnlyTechnicalConsideration =
   | 'INCONCLUSIVE';
 
 export type DetailedRisk = {
+  /** Legacy combined controls returned by the operational analysis parser. */
+  existingControls?: string;
   id: string;
   name: string;
   type: string;
@@ -130,7 +139,10 @@ export type Result = {
   description: string; // Descrição extraída das fotos e informações
   workProcess: WorkProcessItem[]; // Processo de trabalho extraído
   metadata?: Record<string, any>;
-  emptyReason?: 'missing_generate_source' | 'insufficient_context' | 'exhausted';
+  emptyReason?:
+    | 'missing_generate_source'
+    | 'insufficient_context'
+    | 'exhausted';
   characterization: {
     id: string;
     name: string;

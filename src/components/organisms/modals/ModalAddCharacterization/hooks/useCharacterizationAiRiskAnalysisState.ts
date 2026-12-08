@@ -1,9 +1,26 @@
+import {
+  durableSnapshot,
+  readRiskAiState,
+  riskAiStatePath,
+  writeRiskAiState,
+} from './durable-ai-state/risk-ai-state.service';
+import {
+  RiskAiStateWriter,
+  PersistenceStatus,
+} from './durable-ai-state/risk-ai-state-writer';
 import { RiskByOccurrenceAiSession } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/risk-factors-ai/by-risk-occurrence/risk-by-occurrence-ai-session.util';
 import {
   AiRiskOccurrenceIdentity,
   aiRiskOccurrenceContextKey,
 } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/risk-factors-ai/by-risk-occurrence/ai-risk-occurrence.identity';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useLayoutEffect,
+} from 'react';
 
 import {
   AiTemporaryDocumentSource,
@@ -46,34 +63,9 @@ export const useCharacterizationAiRiskAnalysisState = (
     controller: RiskByOccurrenceAiSession;
   },
 ) => {
-  const sessionKey = useMemo(
-    () =>
-      occurrenceSession
-        ? aiRiskOccurrenceContextKey(occurrenceSession.identity)
-        : buildAiRiskAnalysisSessionKey({
-            sessionNamespace: params.sessionNamespace,
-            occurrenceSignature: params.occurrenceSignature,
-            characterizationId: params.characterizationId,
-            gseId: params.gseId,
-            hierarchyId: params.hierarchyId,
-            hierarchyType: params.hierarchyType,
-            riskGroupId: params.riskGroupId,
-            companyId: params.companyId,
-            workspaceId: params.workspaceId,
-          }),
-    [
-      occurrenceSession?.identity,
-      params.sessionNamespace,
-      params.occurrenceSignature,
-      params.characterizationId,
-      params.gseId,
-      params.hierarchyId,
-      params.hierarchyType,
-      params.riskGroupId,
-      params.companyId,
-      params.workspaceId,
-    ],
-  );
+  const sessionKey = occurrenceSession
+    ? aiRiskOccurrenceContextKey(occurrenceSession.identity)
+    : buildAiRiskAnalysisSessionKey(params);
 
   const [suggestions, setSuggestions] = useState<DetailedRisk[]>(
     () => createEmptyState().suggestions,
@@ -107,51 +99,149 @@ export const useCharacterizationAiRiskAnalysisState = (
   const [hasAnalyzed, setHasAnalyzed] = useState(
     () => createEmptyState().hasAnalyzed,
   );
+  const remotePath = occurrenceSession ? null : riskAiStatePath(params);
+  const [persistence, setPersistence] = useState<PersistenceStatus>({
+    status: remotePath ? 'loading' : 'saved',
+  });
+  const [reloadCount, setReloadCount] = useState(0);
+  const writerRef = useRef<RiskAiStateWriter | null>(null);
+  const loadedPathRef = useRef<string | null>(null);
+  const [loadedPath, setLoadedPath] = useState<string | null>(null);
+  const reloadPersistence = useCallback(
+    () => setReloadCount((value) => value + 1),
+    [],
+  );
+  const retryPersistence = useCallback(() => {
+    if (writerRef.current) writerRef.current.retry();
+    else reloadPersistence();
+  }, [reloadPersistence]);
+
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!sessionKey) {
-      const emptyState = createEmptyState();
-      setSuggestions(emptyState.suggestions);
-      setExistingRiskReviews(emptyState.existingRiskReviews);
-      setAddedRiskIds(emptyState.addedRiskIds);
-      setDismissedRiskIds(emptyState.dismissedRiskIds);
-      setModifiedRisks(emptyState.modifiedRisks);
-      setUserGuidance(emptyState.userGuidance);
-      setTemporaryDocumentSource(emptyState.temporaryDocumentSource);
-      setExpandedSuggestionIds(emptyState.expandedSuggestionIds);
-      setAppliedModularSuggestionKeys(emptyState.appliedModularSuggestionKeys);
-      setDismissedModularSuggestionKeys(
-        emptyState.dismissedModularSuggestionKeys,
-      );
-      setHasAnalyzed(emptyState.hasAnalyzed);
-      setHydratedKey(null);
-      return;
-    }
+    let active = true;
+    const hydrate = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      if (!sessionKey) {
+        writerRef.current?.observe();
+        writerRef.current = null;
+        loadedPathRef.current = null;
+        setLoadedPath(null);
+        const emptyState = createEmptyState();
+        setSuggestions(emptyState.suggestions);
+        setExistingRiskReviews(emptyState.existingRiskReviews);
+        setAddedRiskIds(emptyState.addedRiskIds);
+        setDismissedRiskIds(emptyState.dismissedRiskIds);
+        setModifiedRisks(emptyState.modifiedRisks);
+        setUserGuidance(emptyState.userGuidance);
+        setTemporaryDocumentSource(emptyState.temporaryDocumentSource);
+        setExpandedSuggestionIds(emptyState.expandedSuggestionIds);
+        setAppliedModularSuggestionKeys(
+          emptyState.appliedModularSuggestionKeys,
+        );
+        setDismissedModularSuggestionKeys(
+          emptyState.dismissedModularSuggestionKeys,
+        );
+        setHasAnalyzed(emptyState.hasAnalyzed);
+        setHydratedKey(null);
+        return;
+      }
 
-    if (hydratedKey === sessionKey) return;
+      if (
+        hydratedKey === sessionKey &&
+        (!remotePath || loadedPathRef.current === remotePath) &&
+        reloadCount === 0
+      )
+        return;
 
-    const restored = occurrenceSession
-      ? {
-          ...createEmptyState(),
-          ...occurrenceSession.controller.readPending(
-            occurrenceSession.identity,
-          ),
-        }
-      : readAiRiskAnalysisSession(sessionKey) || createEmptyState();
-    setSuggestions(restored.suggestions);
-    setExistingRiskReviews(restored.existingRiskReviews);
-    setAddedRiskIds(restored.addedRiskIds);
-    setDismissedRiskIds(restored.dismissedRiskIds);
-    setModifiedRisks(restored.modifiedRisks);
-    setUserGuidance(restored.userGuidance);
-    setTemporaryDocumentSource(restored.temporaryDocumentSource);
-    setExpandedSuggestionIds(restored.expandedSuggestionIds);
-    setAppliedModularSuggestionKeys(restored.appliedModularSuggestionKeys);
-    setDismissedModularSuggestionKeys(restored.dismissedModularSuggestionKeys);
-    setHasAnalyzed(restored.hasAnalyzed);
-    setHydratedKey(sessionKey);
-  }, [hydratedKey, sessionKey]);
+      const localState = occurrenceSession
+        ? {
+            ...createEmptyState(),
+            ...occurrenceSession.controller.readPending(
+              occurrenceSession.identity,
+            ),
+          }
+        : readAiRiskAnalysisSession(sessionKey) || createEmptyState();
+      const restore = (restored: AiRiskAnalysisSessionSnapshot) => {
+        setSuggestions(restored.suggestions);
+        setExistingRiskReviews(restored.existingRiskReviews);
+        setAddedRiskIds(restored.addedRiskIds);
+        setDismissedRiskIds(restored.dismissedRiskIds);
+        setModifiedRisks(restored.modifiedRisks);
+        setUserGuidance(restored.userGuidance);
+        setTemporaryDocumentSource(restored.temporaryDocumentSource);
+        setExpandedSuggestionIds(restored.expandedSuggestionIds);
+        setAppliedModularSuggestionKeys(restored.appliedModularSuggestionKeys);
+        setDismissedModularSuggestionKeys(
+          restored.dismissedModularSuggestionKeys,
+        );
+        setHasAnalyzed(restored.hasAnalyzed);
+        setHydratedKey(sessionKey);
+      };
+      if (!remotePath) {
+        restore(localState);
+        return;
+      }
+      setPersistence({ status: 'loading' });
+      loadedPathRef.current = null;
+      setLoadedPath(null);
+      writerRef.current?.observe();
+      writerRef.current = null;
+      readRiskAiState(remotePath)
+        .then((result) => {
+          if (!active) return;
+          const restored = result.snapshot
+            ? {
+                ...result.snapshot,
+                temporaryDocumentSource: localState.temporaryDocumentSource,
+              }
+            : localState;
+          restore(restored);
+          // An empty server record can import the existing browser-session review once.
+          const initial = durableSnapshot(
+            result.snapshot ? restored : createEmptyState(),
+          );
+          const writer = new RiskAiStateWriter(
+            result.revision,
+            initial,
+            (revision, snapshot) =>
+              writeRiskAiState(remotePath, revision, snapshot),
+            setPersistence,
+          );
+          writerRef.current = writer;
+          loadedPathRef.current = remotePath;
+          setLoadedPath(remotePath);
+          setPersistence({ status: 'saved' });
+          writer.save(durableSnapshot(restored));
+        })
+        .catch(() => {
+          if (active)
+            setPersistence({
+              status: 'error',
+              message:
+                'Não foi possível carregar a análise salva. Tente novamente antes de revisar.',
+            });
+        });
+    };
+    void hydrate();
+    return () => {
+      active = false;
+      writerRef.current?.observe();
+    };
+  }, [sessionKey, remotePath, reloadCount]);
+
+  useEffect(() => {
+    if (!remotePath) return;
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      if (writerRef.current?.unsaved) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', beforeUnload);
+    return () => window.removeEventListener('beforeunload', beforeUnload);
+  }, [remotePath]);
 
   useEffect(() => {
     if (!sessionKey || hydratedKey !== sessionKey) return;
@@ -178,8 +268,26 @@ export const useCharacterizationAiRiskAnalysisState = (
       dismissedModularSuggestionKeys,
       hasAnalyzed,
     });
+    if (remotePath && loadedPathRef.current === remotePath) {
+      writerRef.current?.save(
+        durableSnapshot({
+          suggestions,
+          existingRiskReviews,
+          addedRiskIds,
+          dismissedRiskIds,
+          modifiedRisks,
+          userGuidance,
+          temporaryDocumentSource,
+          expandedSuggestionIds,
+          appliedModularSuggestionKeys,
+          dismissedModularSuggestionKeys,
+          hasAnalyzed,
+        }),
+      );
+    }
   }, [
     sessionKey,
+    remotePath,
     hydratedKey,
     suggestions,
     existingRiskReviews,
@@ -219,7 +327,9 @@ export const useCharacterizationAiRiskAnalysisState = (
   const hasVisibleSuggestions = visibleSuggestions.length > 0;
 
   const dismissedRiskIdsRef = useRef(dismissedRiskIds);
-  dismissedRiskIdsRef.current = dismissedRiskIds;
+  useLayoutEffect(() => {
+    dismissedRiskIdsRef.current = dismissedRiskIds;
+  }, [dismissedRiskIds]);
 
   const mergeIncomingSuggestions = useCallback((incoming: DetailedRisk[]) => {
     setSuggestions((current) =>
@@ -357,9 +467,18 @@ export const useCharacterizationAiRiskAnalysisState = (
         createEmptyState(),
       );
     else clearAiRiskAnalysisSession(sessionKey);
-  }, [sessionKey]);
+  }, [sessionKey, occurrenceSession]);
 
   return {
+    persistence: {
+      ...persistence,
+      enabled: !!remotePath,
+      retry: retryPersistence,
+      reload: reloadPersistence,
+      blocking:
+        !!remotePath &&
+        (persistence.status === 'loading' || loadedPath !== remotePath),
+    },
     suggestions,
     existingRiskReviews,
     visibleSuggestions,

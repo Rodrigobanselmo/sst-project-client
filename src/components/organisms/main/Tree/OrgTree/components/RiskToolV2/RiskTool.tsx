@@ -660,6 +660,10 @@ export const RiskToolV2 = ({
                     selectExpanded={!!selectExpanded}
                     riskGroupId={riskGroupIdMemo}
                     showEffectiveRisks={showEffectiveRisks}
+                    groupByRiskType={[
+                      ViewsDataEnum.CHARACTERIZATION,
+                      ViewsDataEnum.GSE,
+                    ].includes(effectiveViewDataType)}
                     focusedRiskDataId={focusedRiskDataId}
                     fillParent={embedded}
                   >
@@ -714,6 +718,7 @@ export const RiskToolV2 = ({
 };
 
 function RiskToolStackBody({
+  groupByRiskType = false,
   viewType,
   selectExpanded,
   riskGroupId,
@@ -722,6 +727,7 @@ function RiskToolStackBody({
   fillParent = false,
   children,
 }: {
+  groupByRiskType?: boolean;
   viewType: ViewTypeEnum;
   selectExpanded: boolean;
   riskGroupId: string;
@@ -753,6 +759,7 @@ function RiskToolStackBody({
       {children}
       {viewType === ViewTypeEnum.SIMPLE_BY_GROUP && (
         <RiskToolGSEView
+          groupByRiskType={groupByRiskType && !focusedRiskDataId}
           riskGroupId={riskGroupId}
           showEffectiveRisks={showEffectiveRisks}
           focusedRiskDataId={focusedRiskDataId}

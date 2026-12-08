@@ -26,12 +26,19 @@ import { useModal } from 'core/hooks/useModal';
 import { useAppSelector } from 'core/hooks/useAppSelector';
 import { useMutDeleteManyRiskData } from 'core/services/hooks/mutations/checklist/riskData/useMutDeleteManyRiskData';
 import { useMutUpsertRiskData } from 'core/services/hooks/mutations/checklist/riskData/useMutUpsertRiskData';
-import { resolveDisplayedOccupationalRisk, resolveDisplayedResidualOccupationalRisk } from 'core/utils/helpers/matriz';
+import {
+  resolveDisplayedOccupationalRisk,
+  resolveDisplayedResidualOccupationalRisk,
+} from 'core/utils/helpers/matriz';
 import { resolveQuantitativeCollapsedPresentationFromSnapshot } from 'core/utils/helpers/format-quantitative-evidence.util';
 import { useSystemRiskMatrixPresentation } from '@v2/services/security/risk-matrix/hooks/useSystemRiskMatrixPresentation';
 import { resolveDisplayedAxisLevelChipColors } from '@v2/services/security/risk-matrix/presentation/system-risk-matrix-presentation.util';
 
-import { canEditGseEffectiveOccurrenceHere, getGseEffectiveOriginReturnTo, resolveGseEffectiveOriginAction } from '../../open-gse-effective-origin.util';
+import {
+  canEditGseEffectiveOccurrenceHere,
+  getGseEffectiveOriginReturnTo,
+  resolveGseEffectiveOriginAction,
+} from '../../open-gse-effective-origin.util';
 import { GseEffectiveOriginActionButtons } from '../../GseEffectiveOriginActionButtons';
 import { GseInheritedRiskEditModal } from '../../GseInheritedRiskEditModal';
 import { formatGseEffectiveOriginLabel } from '../../split-effective-gse-rows.util';
@@ -63,6 +70,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
   showEditHereAction = false,
   headerTitle,
   hideRiskAiButton = false,
+  hideRiskTypeTag = false,
 }) => {
   const deleteMutation = useMutDeleteManyRiskData();
   const upsertMutation = useMutUpsertRiskData();
@@ -146,7 +154,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
     if (!data?.subTypes?.length) return '';
     const names = [
       ...new Set(
-        data.subTypes
+        data?.subTypes
           .map((s) => s?.sub_type?.name)
           .filter(
             (n): n is string => typeof n === 'string' && n.trim().length > 0,
@@ -180,7 +188,8 @@ export const RiskToolGSEViewRowRiskBox: FC<
         matrixEvaluatedAt: riskData?.matrixEvaluatedAt,
         resolvedLabel: riskData?.resolvedLabel,
         resolvedColor: riskData?.resolvedColor,
-        classificationPresentationColor: riskData?.classificationPresentationColor,
+        classificationPresentationColor:
+          riskData?.classificationPresentationColor,
         resolvedLegacyBand: riskData?.resolvedLegacyBand,
       }),
     [
@@ -201,7 +210,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
   const quantitativePresentation = useMemo(() => {
     if (!riskData?.isQuantity) return null;
     return resolveQuantitativeCollapsedPresentationFromSnapshot(
-      riskData.determiningEvidences,
+      riskData?.determiningEvidences,
     );
   }, [riskData?.determiningEvidences, riskData?.isQuantity]);
 
@@ -234,7 +243,6 @@ export const RiskToolGSEViewRowRiskBox: FC<
       severity,
       inherentMatrix,
       hasRecs,
-      residualProbability,
       riskData?.probabilityAfter,
       riskData?.isQuantity,
       riskData?.matrixSource,
@@ -242,6 +250,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
       riskData?.matrixEvaluatedAt,
       riskData?.residualLabel,
       riskData?.residualColor,
+      riskData?.residualClassificationPresentationColor,
       riskData?.residualLegacyBand,
     ],
   );
@@ -251,321 +260,364 @@ export const RiskToolGSEViewRowRiskBox: FC<
 
   return (
     <>
-    <STBoxItem
-      inactive={riskData?.endDate ? 1 : 0}
-      collapsed={expanded ? 0 : 1}
-      framed={framed ? 1 : 0}
-    >
-      <SFlex
-        className="item_box"
-        direction="row"
-        align="center"
-        gap={3}
-        sx={{
-          width: '100%',
-          flexWrap: { xs: 'wrap', md: 'nowrap' },
-          cursor: onToggleExpand ? 'pointer' : 'default',
-          userSelect: 'none',
-        }}
-        onClick={() => onToggleExpand?.()}
+      <STBoxItem
+        inactive={riskData?.endDate ? 1 : 0}
+        collapsed={expanded ? 0 : 1}
+        framed={framed ? 1 : 0}
       >
-        {onToggleExpand && (
-          <ExpandMoreIcon
-            sx={{
-              fontSize: '1.4rem',
-              color: 'text.secondary',
-              flexShrink: 0,
-              transform: expanded ? 'rotate(0deg)' : 'rotate(-90deg)',
-              transition: 'transform 0.15s ease',
-            }}
+        <SFlex
+          className="item_box"
+          direction="row"
+          align="center"
+          gap={3}
+          sx={{
+            width: '100%',
+            flexWrap: { xs: 'wrap', md: 'nowrap' },
+            cursor: onToggleExpand ? 'pointer' : 'default',
+            userSelect: 'none',
+          }}
+          onClick={() => onToggleExpand?.()}
+        >
+          {onToggleExpand && (
+            <IconButton
+              aria-label={`${expanded ? 'Recolher' : 'Expandir'} ${headerTitle || riskName || 'Informações gerais'}`}
+              aria-expanded={expanded}
+              size="small"
+              onClick={(event) => {
+                event.stopPropagation();
+                onToggleExpand();
+              }}
+              sx={{ flexShrink: 0 }}
+            >
+              <ExpandMoreIcon
+                sx={{
+                  fontSize: '1.4rem',
+                  color: 'text.secondary',
+                  flexShrink: 0,
+                  transform: expanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+                  transition: 'transform 0.15s ease',
+                }}
+              />
+            </IconButton>
+          )}
+
+          <SFlex
+            align="center"
+            gap={2}
+            flexWrap="wrap"
+            sx={{ minWidth: 0, flex: { xs: '1 1 calc(100% - 40px)', md: 1 } }}
+          >
+            {headerTitle ? (
+              <>
+                {!readOnly &&
+                  !hideRiskAiButton &&
+                  !isRepresentAll &&
+                  riskData?.canEditOnThisEntity !== false && (
+                    <RiskFactorRiskAiButton
+                      riskId={data.id}
+                      riskName={riskName}
+                      originName={headerTitle}
+                    />
+                  )}
+                <STooltip
+                  minLength={20}
+                  placement="top"
+                  enterDelay={800}
+                  title={headerTitle}
+                >
+                  <SText
+                    fontSize={14}
+                    fontWeight={600}
+                    sx={{
+                      wordBreak: 'break-word',
+                      lineHeight: 1.35,
+                      minWidth: 0,
+                    }}
+                  >
+                    {headerTitle}
+                  </SText>
+                </STooltip>
+              </>
+            ) : (
+              <>
+                {!hideRiskTypeTag && (
+                  <STooltip title={riskChipTooltip} placement="top" arrow>
+                    <Box
+                      sx={{
+                        flexShrink: 0,
+                        px: 4,
+                        py: '1px',
+                        borderRadius: 3,
+                        fontSize: '12px',
+                        ...(!isRepresentAll
+                          ? isPsicologico
+                            ? {
+                                backgroundColor: 'risk.psic',
+                                color: 'grey.900',
+                                border: '1px solid',
+                                borderColor: 'risk.erg',
+                                fontWeight: 600,
+                              }
+                            : {
+                                backgroundColor: riskTypeKey
+                                  ? `risk.${riskTypeKey}`
+                                  : 'grey.400',
+                                color: 'common.white',
+                              }
+                          : {}),
+                        ...(isRepresentAll
+                          ? {
+                              backgroundColor: isPsicologico
+                                ? 'risk.psic'
+                                : 'risk.all',
+                              border: '1px solid',
+                              borderColor: riskTypeKey
+                                ? `risk.${riskTypeKey}`
+                                : 'grey.400',
+                              color: riskTypeKey
+                                ? `risk.${riskTypeKey}`
+                                : 'grey.700',
+                            }
+                          : {}),
+                      }}
+                    >
+                      {!isRepresentAll
+                        ? isPsicologico
+                          ? 'PSIC'
+                          : riskTypeLabel
+                        : 'PADRÃO'}
+                    </Box>
+                  </STooltip>
+                )}
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: { xs: 'wrap', md: 'nowrap' },
+                    alignItems: 'flex-start',
+                    gap: 0.5,
+                    minWidth: 0,
+                  }}
+                >
+                  {!readOnly &&
+                    !hideRiskAiButton &&
+                    !isRepresentAll &&
+                    riskData?.canEditOnThisEntity !== false && (
+                      <Box sx={{ flexShrink: 0, mt: '-2px' }}>
+                        <RiskFactorRiskAiButton
+                          riskId={data.id}
+                          riskName={riskName}
+                        />
+                      </Box>
+                    )}
+                  <STooltip
+                    minLength={20}
+                    placement="top"
+                    enterDelay={800}
+                    title={riskName}
+                  >
+                    <SText
+                      fontSize={14}
+                      fontWeight={700}
+                      sx={{
+                        wordBreak: 'break-word',
+                        lineHeight: 1.35,
+                        minWidth: 0,
+                        flex: { xs: '1 1 200px', md: 'initial' },
+                      }}
+                    >
+                      {!isRepresentAll
+                        ? riskName || 'Risco sem nome'
+                        : 'Informações gerais'}
+                    </SText>
+                  </STooltip>
+                </Box>
+              </>
+            )}
+          </SFlex>
+
+          <SFlex
+            align="center"
+            gap={2}
+            flexWrap="wrap"
+            justifyContent="flex-end"
+            sx={{ flexShrink: 0, maxWidth: { xs: '100%', md: '58%' } }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {showCollapsedSummary ? (
+              <SFlex
+                align="center"
+                gap={3}
+                flexWrap="wrap"
+                justifyContent="flex-end"
+                sx={{ rowGap: 1 }}
+              >
+                <MatrixEquation
+                  label="Inerente"
+                  isQuantity={!!riskData?.isQuantity}
+                  quantitativePresentation={quantitativePresentation}
+                  probability={
+                    riskData?.isQuantity ? undefined : riskData?.probability
+                  }
+                  severity={riskData?.isQuantity ? undefined : severity}
+                  resultLabel={inherentMatrix?.label}
+                  resultLevel={inherentMatrix?.level}
+                  resultColor={inherentMatrix?.color}
+                  matrixSource={riskData?.matrixSource}
+                  axisLevelColors={riskData?.pinnedAxisLevelColors}
+                  pinnedAxisLevels={riskData?.pinnedAxisLevels}
+                  evaluatedCoverageKey={riskData?.evaluatedCoverageKey}
+                  riskType={data?.type}
+                  riskSubTypes={data?.subTypes}
+                />
+                <MatrixEquation
+                  label="Residual"
+                  matrixSource={riskData?.matrixSource}
+                  axisLevelColors={riskData?.pinnedAxisLevelColors}
+                  pinnedAxisLevels={riskData?.pinnedAxisLevels}
+                  evaluatedCoverageKey={riskData?.evaluatedCoverageKey}
+                  riskType={data?.type}
+                  riskSubTypes={data?.subTypes}
+                  probability={residualProbability}
+                  severity={severity}
+                  resultLabel={residualMatrix?.label}
+                  resultLevel={residualMatrix?.level}
+                  resultColor={residualMatrix?.color}
+                  empty={!residualMatrix}
+                />
+              </SFlex>
+            ) : (
+              !isRepresentAll &&
+              !!severity && (
+                <STag
+                  text={`Severidade ${severity}`}
+                  action={severityAction(severity)}
+                  chipColors={resolveDisplayedAxisLevelChipColors({
+                    value: severity,
+                    matrixSource: riskData?.matrixSource,
+                    axisLevelColors: riskData?.pinnedAxisLevelColors,
+                    systemPresentation: presentation,
+                  })}
+                  sx={{
+                    minWidth: OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
+                    width: OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
+                    height: 24,
+                    maxHeight: 24,
+                    boxSizing: 'border-box',
+                    flexShrink: 0,
+                    px: 1,
+                    py: 0,
+                    '& .MuiTypography-root': {
+                      fontSize: 10,
+                      fontWeight: 600,
+                      lineHeight: 1.1,
+                    },
+                    whiteSpace: 'nowrap',
+                    borderRadius: '999px',
+                  }}
+                />
+              )
+            )}
+            {!hide && hasData && data && !readOnly && (
+              <STooltip withWrapper title={'Limpar dados'}>
+                <SIconButton
+                  loading={deleteMutation.isLoading}
+                  onClick={() => cleanData(data)}
+                  size="small"
+                >
+                  <Icon component={SDeleteIcon} sx={{ fontSize: '1.2rem' }} />
+                </SIconButton>
+              </STooltip>
+            )}
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                flexShrink: 0,
+                gap: 1,
+              }}
+            >
+              {hasData && !isRepresentAll && (
+                <Tooltip
+                  title={`Vigência da avaliação (eSocial) — início: ${assessmentPeriodCivilDate(riskData?.startDate)?.format('DD/MM/YYYY') || 'não informado'} · ${riskData?.endDate ? `válido antes de: ${assessmentPeriodCivilDate(riskData.endDate)?.format('DD/MM/YYYY') || ''}` : 'fim: em aberto'}`}
+                >
+                  <IconButton
+                    aria-label={
+                      readOnly
+                        ? 'Vigência da avaliação (eSocial)'
+                        : 'Editar vigência da avaliação (eSocial)'
+                    }
+                    type="button"
+                    size="small"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (!readOnly) onEditDate();
+                    }}
+                    sx={{ flexShrink: 0, color: 'text.secondary' }}
+                  >
+                    <CalendarMonthIcon sx={{ fontSize: 19 }} />
+                  </IconButton>
+                </Tooltip>
+              )}
+              {companyId && riskData?.id && historyAccess.canRead && (
+                <Tooltip title={historyLabel}>
+                  <IconButton
+                    aria-label={historyLabel}
+                    type="button"
+                    size="small"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setHistoryOpen(true);
+                    }}
+                    sx={{ flexShrink: 0, p: 0.5, color: 'text.secondary' }}
+                  >
+                    <HistoryIcon sx={{ fontSize: 17 }} />
+                  </IconButton>
+                </Tooltip>
+              )}
+            </Box>
+            {showEditHere && (
+              <GseEffectiveOriginActionButtons
+                onEditHere={() => setEditHereOpen(true)}
+              />
+            )}
+          </SFlex>
+        </SFlex>
+        {!!originLabel && (
+          <SFlex
+            align="center"
+            justify="space-between"
+            gap={2}
+            flexWrap="wrap"
+            sx={{ px: 1, pt: 1, pb: expanded ? 0 : 1 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <SText fontSize={12} color="text.secondary">
+              {originLabel}
+            </SText>
+            {showOpenOrigin && (
+              <GseEffectiveOriginActionButtons onOpenOrigin={onOpenOrigin} />
+            )}
+          </SFlex>
+        )}
+        {historyOpen && historyAccess.canRead && companyId && riskData?.id && (
+          <HistoryView
+            companyId={companyId}
+            table="RiskFactorData"
+            id={riskData.id}
+            onClose={() => setHistoryOpen(false)}
           />
         )}
-
-        <SFlex
-          align="center"
-          gap={2}
-          flexWrap="wrap"
-          sx={{ minWidth: 0, flex: { xs: '1 1 calc(100% - 40px)', md: 1 } }}
-        >
-          {headerTitle ? (
-            <>
-              {!readOnly && !hideRiskAiButton && !isRepresentAll && riskData?.canEditOnThisEntity !== false && (
-                <RiskFactorRiskAiButton riskId={data.id} riskName={riskName} originName={headerTitle} />
-              )}
-              <STooltip
-                minLength={20}
-                placement="top"
-                enterDelay={800}
-                title={headerTitle}
-              >
-                <SText
-                  fontSize={14}
-                  fontWeight={600}
-                  sx={{ wordBreak: 'break-word', lineHeight: 1.35, minWidth: 0 }}
-                >
-                  {headerTitle}
-                </SText>
-              </STooltip>
-            </>
-          ) : (
-          <>
-          <STooltip title={riskChipTooltip} placement="top" arrow>
-          <Box
-            sx={{
-              flexShrink: 0,
-              px: 4,
-              py: '1px',
-              borderRadius: 3,
-              fontSize: '12px',
-              ...(!isRepresentAll
-                ? isPsicologico
-                  ? {
-                      backgroundColor: 'risk.psic',
-                      color: 'grey.900',
-                      border: '1px solid',
-                      borderColor: 'risk.erg',
-                      fontWeight: 600,
-                    }
-                  : {
-                      backgroundColor: riskTypeKey
-                        ? `risk.${riskTypeKey}`
-                        : 'grey.400',
-                      color: 'common.white',
-                    }
-                : {}),
-              ...(isRepresentAll
-                ? {
-                    backgroundColor: isPsicologico ? 'risk.psic' : 'risk.all',
-                    border: '1px solid',
-                    borderColor: riskTypeKey
-                      ? `risk.${riskTypeKey}`
-                      : 'grey.400',
-                    color: riskTypeKey ? `risk.${riskTypeKey}` : 'grey.700',
-                  }
-                : {}),
-            }}
-          >
-            {!isRepresentAll
-              ? isPsicologico
-                ? 'PSIC'
-                : riskTypeLabel
-              : 'PADRÃO'}
-          </Box>
-          </STooltip>
-          <Box
-            sx={{
-              display: 'flex',
-              flexWrap: { xs: 'wrap', md: 'nowrap' },
-              alignItems: 'flex-start',
-              gap: 0.5,
-              minWidth: 0,
-            }}
-          >
-            {!readOnly && !hideRiskAiButton && !isRepresentAll && riskData?.canEditOnThisEntity !== false && (
-              <Box sx={{ flexShrink: 0, mt: '-2px' }}>
-                <RiskFactorRiskAiButton riskId={data.id} riskName={riskName} />
-              </Box>
-            )}
-            <STooltip
-              minLength={20}
-              placement="top"
-              enterDelay={800}
-              title={riskName}
-            >
-              <SText
-                fontSize={14}
-                fontWeight={600}
-                sx={{
-                  wordBreak: 'break-word',
-                  lineHeight: 1.35,
-                  minWidth: 0,
-                  flex: { xs: '1 1 200px', md: 'initial' },
-                }}
-              >
-                {!isRepresentAll
-                  ? riskName || 'Risco sem nome'
-                  : 'Informações gerais'}
-              </SText>
-            </STooltip>
-
-          </Box>
-          </>
-          )}
-        </SFlex>
-
-        <SFlex
-          align="center"
-          gap={2}
-          flexWrap="wrap"
-          justifyContent="flex-end"
-          sx={{ flexShrink: 0, maxWidth: { xs: '100%', md: '58%' } }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {showCollapsedSummary ? (
-            <SFlex
-              align="center"
-              gap={3}
-              flexWrap="wrap"
-              justifyContent="flex-end"
-              sx={{ rowGap: 1 }}
-            >
-              <MatrixEquation
-                label="Inerente"
-                isQuantity={!!riskData?.isQuantity}
-                quantitativePresentation={quantitativePresentation}
-                probability={
-                  riskData?.isQuantity ? undefined : riskData?.probability
-                }
-                severity={riskData?.isQuantity ? undefined : severity}
-                resultLabel={inherentMatrix?.label}
-                resultLevel={inherentMatrix?.level}
-                resultColor={inherentMatrix?.color}
-                matrixSource={riskData?.matrixSource}
-                axisLevelColors={riskData?.pinnedAxisLevelColors}
-                pinnedAxisLevels={riskData?.pinnedAxisLevels}
-                evaluatedCoverageKey={riskData?.evaluatedCoverageKey}
-                riskType={data?.type}
-                riskSubTypes={data?.subTypes}
-              />
-              <MatrixEquation
-                label="Residual"
-                matrixSource={riskData?.matrixSource}
-                axisLevelColors={riskData?.pinnedAxisLevelColors}
-                pinnedAxisLevels={riskData?.pinnedAxisLevels}
-                evaluatedCoverageKey={riskData?.evaluatedCoverageKey}
-                riskType={data?.type}
-                riskSubTypes={data?.subTypes}
-                probability={residualProbability}
-                severity={severity}
-                resultLabel={residualMatrix?.label}
-                resultLevel={residualMatrix?.level}
-                resultColor={residualMatrix?.color}
-                empty={!residualMatrix}
-              />
-            </SFlex>
-          ) : (
-            !isRepresentAll &&
-            !!severity && (
-              <STag
-                text={`Severidade ${severity}`}
-                action={severityAction(severity)}
-                chipColors={resolveDisplayedAxisLevelChipColors({
-                  value: severity,
-                  matrixSource: riskData?.matrixSource,
-                  axisLevelColors: riskData?.pinnedAxisLevelColors,
-                  systemPresentation: presentation,
-                })}
-                sx={{
-                  minWidth: OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
-                  width: OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
-                  height: 24,
-                  maxHeight: 24,
-                  boxSizing: 'border-box',
-                  flexShrink: 0,
-                  px: 1,
-                  py: 0,
-                  '& .MuiTypography-root': {
-                    fontSize: 10,
-                    fontWeight: 600,
-                    lineHeight: 1.1,
-                  },
-                  whiteSpace: 'nowrap',
-                  borderRadius: '999px',
-                }}
-              />
-            )
-          )}
-          {!hide && hasData && data && !readOnly && (
-            <STooltip withWrapper title={'Limpar dados'}>
-              <SIconButton
-                loading={deleteMutation.isLoading}
-                onClick={() => cleanData(data)}
-                size="small"
-              >
-                <Icon component={SDeleteIcon} sx={{ fontSize: '1.2rem' }} />
-              </SIconButton>
-            </STooltip>
-          )}
-          <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, gap: 1 }}>
-          {hasData && !isRepresentAll && (
-            <Tooltip
-              title={`Vigência da avaliação (eSocial) — início: ${assessmentPeriodCivilDate(riskData?.startDate)?.format('DD/MM/YYYY') || 'não informado'} · ${riskData?.endDate ? `válido antes de: ${assessmentPeriodCivilDate(riskData.endDate)?.format('DD/MM/YYYY') || ''}` : 'fim: em aberto'}`}
-            >
-              <IconButton
-                aria-label={readOnly ? 'Vigência da avaliação (eSocial)' : 'Editar vigência da avaliação (eSocial)'}
-                type="button"
-                size="small"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  if (!readOnly) onEditDate();
-                }}
-                sx={{ flexShrink: 0, color: 'text.secondary' }}
-              >
-                <CalendarMonthIcon sx={{ fontSize: 19 }} />
-              </IconButton>
-            </Tooltip>
-          )}
-            {companyId && riskData?.id && historyAccess.canRead && (
-              <Tooltip title={historyLabel}>
-                <IconButton
-                  aria-label={historyLabel}
-                  type="button"
-                  size="small"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setHistoryOpen(true);
-                  }}
-                  sx={{ flexShrink: 0, p: 0.5, color: 'text.secondary' }}
-                >
-                  <HistoryIcon sx={{ fontSize: 17 }} />
-                </IconButton>
-              </Tooltip>
-            )}
-
-          </Box>
-          {showEditHere && (
-            <GseEffectiveOriginActionButtons
-              onEditHere={() => setEditHereOpen(true)}
-            />
-          )}
-        </SFlex>
-      </SFlex>
-      {!!originLabel && (
-        <SFlex
-          align="center"
-          justify="space-between"
-          gap={2}
-          flexWrap="wrap"
-          sx={{ px: 1, pt: 1, pb: expanded ? 0 : 1 }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <SText fontSize={12} color="text.secondary">
-            {originLabel}
-          </SText>
-          {showOpenOrigin && (
-            <GseEffectiveOriginActionButtons onOpenOrigin={onOpenOrigin} />
-          )}
-        </SFlex>
+      </STBoxItem>
+      {showEditHere && riskData && (
+        <GseInheritedRiskEditModal
+          open={editHereOpen}
+          onClose={() => setEditHereOpen(false)}
+          risk={data}
+          riskData={riskData}
+          riskGroupId={riskGroupId}
+        />
       )}
-    {historyOpen && historyAccess.canRead && companyId && riskData?.id && (
-      <HistoryView
-        companyId={companyId}
-        table="RiskFactorData"
-        id={riskData.id}
-        onClose={() => setHistoryOpen(false)}
-      />
-    )}
-    </STBoxItem>
-    {showEditHere && riskData && (
-      <GseInheritedRiskEditModal
-        open={editHereOpen}
-        onClose={() => setEditHereOpen(false)}
-        risk={data}
-        riskData={riskData}
-        riskGroupId={riskGroupId}
-      />
-    )}
     </>
   );
 };

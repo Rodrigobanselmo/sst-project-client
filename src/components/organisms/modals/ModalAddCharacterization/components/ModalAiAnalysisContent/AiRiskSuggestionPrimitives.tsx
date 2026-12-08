@@ -20,12 +20,12 @@ export const AiRiskSectionHeader: React.FC<AiRiskSectionHeaderProps> = ({
   return (
     <Box
       sx={{
-        backgroundColor: isPrimary ? 'grey.50' : 'transparent',
+        backgroundColor: isPrimary ? 'background.default' : 'transparent',
         border: isPrimary ? '1px solid' : undefined,
-        borderColor: isPrimary ? 'grey.200' : 'transparent',
+        borderColor: isPrimary ? 'divider' : 'transparent',
         px: isPrimary ? 4 : 0,
         mt: isPrimary ? 8 : 0,
-        borderRadius: 1,
+        borderRadius: '20px',
         mb: isPrimary ? 4 : 2,
       }}
     >
@@ -34,21 +34,23 @@ export const AiRiskSectionHeader: React.FC<AiRiskSectionHeaderProps> = ({
           display: 'flex',
           alignItems: 'center',
           gap: 4,
-          backgroundColor: isPrimary ? 'grey.50' : 'transparent',
+          backgroundColor: isPrimary ? 'background.default' : 'transparent',
           py: 2,
         }}
       >
         {icon && (
-          <Box sx={{ color: isPrimary ? 'grey.600' : 'grey.600' }}>{icon}</Box>
+          <Box sx={{ color: isPrimary ? 'text.secondary' : 'text.secondary' }}>
+            {icon}
+          </Box>
         )}
 
         <SText
           variant="body2"
           sx={{
-            color: isPrimary ? 'grey.700' : 'grey.700',
+            color: isPrimary ? 'text.primary' : 'text.primary',
             fontSize: isPrimary ? '13px' : '12px',
-            fontWeight: 600,
-            textTransform: 'uppercase',
+            fontWeight: 400,
+            textTransform: 'none',
             letterSpacing: '0.5px',
           }}
         >
@@ -102,8 +104,11 @@ export const AiRiskRemovableTag: React.FC<AiRiskRemovableTagProps> = ({
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
+      e.stopPropagation();
+      e.preventDefault();
       handleSave();
     } else if (e.key === 'Escape') {
+      e.stopPropagation();
       handleCancel();
     }
   };
@@ -118,34 +123,32 @@ export const AiRiskRemovableTag: React.FC<AiRiskRemovableTagProps> = ({
     <Box
       sx={{
         display: 'flex',
-        alignItems: 'center',
-        gap: 1.5,
-        px: 2,
-        py: 1,
-        borderRadius: 1,
-        border: '1px solid',
-        borderColor: isEditing ? 'primary.200' : 'grey.200',
+        alignItems: 'flex-start',
+        gap: 4,
+        px: 0,
+        py: 2,
+        border: 0,
+        backgroundColor: 'transparent',
         width: '100%',
-        mb: 1,
-        cursor: editable && onEdit ? 'pointer' : 'default',
-        '&:hover': {
-          backgroundColor: isEditing ? 'primary.50' : 'grey.100',
-          borderColor: isEditing ? 'primary.200' : 'grey.300',
-        },
+        minWidth: 0,
+        mb: 0,
       }}
     >
       <IconButton
         size="small"
+        aria-label={`Remover ${label}`}
         onClick={onRemove}
         sx={{
           p: 0.5,
           minWidth: 'auto',
           width: 24,
           height: 24,
-          color: 'grey.500',
+          order: 2,
+          flexShrink: 0,
+          color: 'text.secondary',
           '&:hover': {
-            backgroundColor: 'grey.200',
-            color: 'grey.700',
+            backgroundColor: 'divider',
+            color: 'text.primary',
           },
         }}
       >
@@ -160,6 +163,8 @@ export const AiRiskRemovableTag: React.FC<AiRiskRemovableTagProps> = ({
           onBlur={handleSave}
           onKeyDown={handleKeyDown}
           variant="standard"
+          multiline
+          inputProps={{ 'aria-label': 'Editar sugestão' }}
           size="small"
           sx={{
             flex: 1,
@@ -187,17 +192,37 @@ export const AiRiskRemovableTag: React.FC<AiRiskRemovableTagProps> = ({
         <SText
           variant="body2"
           onClick={handleClick}
+          role={editable && onEdit ? 'button' : undefined}
+          tabIndex={editable && onEdit ? 0 : undefined}
+          aria-label={
+            editable && onEdit ? `Editar sugestão: ${label}` : undefined
+          }
+          onKeyDown={(event) => {
+            if (
+              editable &&
+              onEdit &&
+              (event.key === 'Enter' || event.key === ' ')
+            ) {
+              event.preventDefault();
+              handleClick();
+            }
+          }}
           sx={{
             color: 'text.primary',
             fontSize: '0.875rem',
             flex: 1,
             wordBreak: 'break-word',
-            lineHeight: 1.4,
+            lineHeight: 1.65,
+            minWidth: 0,
+            outlineOffset: '4px',
             cursor: editable && onEdit ? 'pointer' : 'default',
-            '&:hover':
+            '&:hover, &:focus-visible':
               editable && onEdit
                 ? {
-                    color: 'primary.main',
+                    textDecoration: 'underline',
+                    textDecorationStyle: 'dotted',
+                    textDecorationColor: 'text.secondary',
+                    textUnderlineOffset: '4px',
                   }
                 : {},
           }}

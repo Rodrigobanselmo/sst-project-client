@@ -218,8 +218,14 @@ function ScopedLinkageAi({
       : context.kind === 'gse'
         ? { gseId: context.entityId }
         : { characterizationId: context.entityId }),
-    sessionNamespace: 'risk-linkage-v1',
-    occurrenceSignature: signature,
+    // General entity analysis belongs to the entity, regardless of entry screen.
+    // Occurrence-specific views retain their scope/signature isolation.
+    ...(canShowGeneral
+      ? {}
+      : {
+          sessionNamespace: 'risk-linkage-v1',
+          occurrenceSignature: signature,
+        }),
   });
   const target =
     context.kind === 'hierarchy'

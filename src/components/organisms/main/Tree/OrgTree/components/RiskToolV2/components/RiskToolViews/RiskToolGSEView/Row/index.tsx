@@ -1,5 +1,3 @@
-/* eslint-disable react/display-name */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useMemo } from 'react';
 
 import { Box } from '@mui/material';
@@ -18,7 +16,15 @@ import { SideRowProps } from './types';
 // STBoxStack é flex column com altura fixa. overflow≠visible no filho zera
 // min-height automático → flex-shrink esmaga o corpo. Ver flexShrink:0 abaixo.
 export const RiskToolGSEViewRow = React.memo<SideRowProps>(
-  ({ risk, riskData, riskGroupId, readOnly = false, showOrigin = false, showEditHereAction = false }) => {
+  ({
+    risk,
+    riskData,
+    riskGroupId,
+    cleanHierarchy = false,
+    readOnly = false,
+    showOrigin = false,
+    showEditHereAction = false,
+  }) => {
     const searchSelected = useAppSelector((state) => state?.gho.searchRisk);
     const expandCtx = useRiskRowsExpandOptional();
     const dnd = useRiskCatalogDndOptional();
@@ -30,8 +36,7 @@ export const RiskToolGSEViewRow = React.memo<SideRowProps>(
 
     if (!risk?.id) return null;
 
-    const isRepresentAll =
-      risk.type === RiskEnum.OUTROS && !!risk.representAll;
+    const isRepresentAll = risk.type === RiskEnum.OUTROS && !!risk.representAll;
 
     const isToFilter =
       !!searchSelected &&
@@ -49,98 +54,109 @@ export const RiskToolGSEViewRow = React.memo<SideRowProps>(
       isBatchSelecting && dnd?.batchSession?.sourceRiskId !== risk.id;
 
     return (
-      <RiskFactorAiOccurrenceBoundary riskData={riskData} disabled={readOnly || isRepresentAll}>
-      <Box
-        key={risk.id}
-        sx={{
-          display: isToFilter ? 'none' : 'block',
-          width: '100%',
-          mb: 4,
-          border: '1px solid',
-          borderColor: isBatchDestination
-            ? 'primary.main'
-            : isBatchSource
-              ? 'warning.main'
-              : borderColor,
-          borderRadius: expanded ? '24px' : '999px',
-          '&& .item_box': {
-            borderRadius: expanded ? '24px 24px 0 0' : '999px',
-            borderBottom: 'none',
-            paddingLeft: '12px',
-            paddingRight: '12px',
-          },
-          backgroundColor: isBatchDestination
-            ? 'rgba(25, 118, 210, 0.04)'
-            : 'transparent',
-          boxShadow: isBatchDestination
-            ? '0 0 0 1px rgba(25, 118, 210, 0.25)'
-            : undefined,
-          transition:
-            'border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease, opacity 120ms ease',
-          // Crítico: não deixar o flex pai (STBoxStack) esmagar esta linha.
-          flexShrink: 0,
-          overflow: 'visible',
-          cursor: isBatchDestination ? 'copy' : undefined,
-        }}
+      <RiskFactorAiOccurrenceBoundary
+        riskData={riskData}
+        disabled={readOnly || isRepresentAll}
       >
         <Box
+          key={risk.id}
           sx={{
-            ...(isBatchDestination
-              ? {
-                  backgroundColor: 'rgba(25, 118, 210, 0.06)',
-                  borderBottom: '1px solid',
-                  borderColor: 'primary.light',
-                }
-              : {}),
-            ...(isBatchSource
-              ? {
-                  backgroundColor: 'rgba(237, 108, 2, 0.06)',
-                }
-              : {}),
+            display: isToFilter ? 'none' : 'block',
+            width: '100%',
+            mb: 4,
+            border: cleanHierarchy ? 0 : '1px solid',
+            borderColor: isBatchDestination
+              ? 'primary.main'
+              : isBatchSource
+                ? 'warning.main'
+                : borderColor,
+            borderRadius: cleanHierarchy ? 0 : expanded ? '24px' : '999px',
+            '&& .item_box': {
+              borderRadius: cleanHierarchy
+                ? 0
+                : expanded
+                  ? '24px 24px 0 0'
+                  : '999px',
+              borderBottom: cleanHierarchy ? '2px solid' : 'none',
+              borderColor,
+              paddingTop: cleanHierarchy ? '12px' : undefined,
+              paddingBottom: cleanHierarchy ? '12px' : undefined,
+              paddingLeft: '12px',
+              paddingRight: '12px',
+            },
+            backgroundColor: isBatchDestination
+              ? 'rgba(25, 118, 210, 0.04)'
+              : 'transparent',
+            boxShadow: isBatchDestination
+              ? '0 0 0 1px rgba(25, 118, 210, 0.25)'
+              : undefined,
+            transition:
+              'border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease, opacity 120ms ease',
+            // Crítico: não deixar o flex pai (STBoxStack) esmagar esta linha.
+            flexShrink: 0,
+            overflow: 'visible',
+            cursor: isBatchDestination ? 'copy' : undefined,
           }}
         >
-          <RiskToolGSEViewRowRiskBox
-            riskData={riskData}
-            data={risk}
-            hide={false}
-            riskGroupId={riskGroupId}
-            isRepresentAll={isRepresentAll}
-            expanded={expanded}
-            framed
-            readOnly={readOnly}
-            showOrigin={showOrigin}
-            showOriginActions={false}
-            showEditHereAction={showEditHereAction}
-            onToggleExpand={
-              expandCtx && rowId
-                ? () => expandCtx.toggle(rowId)
-                : undefined
-            }
-          />
-        </Box>
-        {expanded && (
           <Box
             sx={{
-              width: '100%',
-              borderRadius: 0,
-              overflowX: 'auto',
-              overflowY: 'visible',
-              backgroundColor: isBatchDestination
-                ? 'rgba(25, 118, 210, 0.03)'
-                : 'transparent',
+              ...(isBatchDestination
+                ? {
+                    backgroundColor: 'rgba(25, 118, 210, 0.06)',
+                    borderBottom: '1px solid',
+                    borderColor: 'primary.light',
+                  }
+                : {}),
+              ...(isBatchSource
+                ? {
+                    backgroundColor: 'rgba(237, 108, 2, 0.06)',
+                  }
+                : {}),
             }}
           >
-            <RiskToolSingleRiskRow
+            <RiskToolGSEViewRowRiskBox
+              riskData={riskData}
+              data={risk}
               hide={false}
               riskGroupId={riskGroupId}
-              risk={risk}
-              riskData={riskData}
               isRepresentAll={isRepresentAll}
+              expanded={expanded}
+              framed
+              hideRiskTypeTag={cleanHierarchy}
               readOnly={readOnly}
+              showOrigin={showOrigin}
+              showOriginActions={false}
+              showEditHereAction={showEditHereAction}
+              onToggleExpand={
+                expandCtx && rowId ? () => expandCtx.toggle(rowId) : undefined
+              }
             />
           </Box>
-        )}
-      </Box>
+          {expanded && (
+            <Box
+              sx={{
+                width: '100%',
+                borderRadius: 0,
+                // Match the header's 10px inset: 2px here + 8px in RowColumns.
+                px: cleanHierarchy ? '2px' : undefined,
+                overflowX: 'auto',
+                overflowY: 'visible',
+                backgroundColor: isBatchDestination
+                  ? 'rgba(25, 118, 210, 0.03)'
+                  : 'transparent',
+              }}
+            >
+              <RiskToolSingleRiskRow
+                hide={false}
+                riskGroupId={riskGroupId}
+                risk={risk}
+                riskData={riskData}
+                isRepresentAll={isRepresentAll}
+                readOnly={readOnly}
+              />
+            </Box>
+          )}
+        </Box>
       </RiskFactorAiOccurrenceBoundary>
     );
   },

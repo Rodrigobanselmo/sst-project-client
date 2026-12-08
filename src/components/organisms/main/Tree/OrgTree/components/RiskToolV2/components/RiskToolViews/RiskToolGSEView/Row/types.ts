@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { IGhoState } from 'store/reducers/hierarchy/ghoSlice';
 
 import { IGho } from 'core/interfaces/api/IGho';
@@ -9,6 +8,7 @@ export interface SideRowProps {
   risk: IRiskFactors;
   riskData?: IRiskData;
   riskGroupId: string;
+  cleanHierarchy?: boolean;
   readOnly?: boolean;
   showOrigin?: boolean;
   showEditHereAction?: boolean;

@@ -1,3 +1,4 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useMemo, useRef, useState } from 'react';
 
@@ -9,6 +10,8 @@ import {
   Chip,
   Dialog,
   DialogContent,
+  DialogActions,
+  DialogTitle,
   IconButton,
   Stack,
   Typography,
@@ -93,7 +96,9 @@ export function CatalogOnlyCharacterizationPhotosField({
 
   return (
     <Stack spacing={1.5}>
-      <Typography variant="subtitle2" color="text.primary">Fotografias para a análise</Typography>
+      <Typography variant="subtitle2" color="text.primary">
+        Fotografias para a análise
+      </Typography>
       <Typography variant="body2" color="text.secondary">
         Selecione fotos cadastradas e/ou adicione fotos temporárias só para esta
         análise (máx. {CATALOG_ONLY_MAX_IMAGES_PER_ANALYSIS}). Fotos temporárias
@@ -127,6 +132,19 @@ export function CatalogOnlyCharacterizationPhotosField({
               >
                 <Box
                   component="img"
+                  role="button"
+                  tabIndex={disabled ? -1 : 0}
+                  aria-label={`Selecionar foto: ${photo.name || 'Foto da caracterização'}`}
+                  aria-pressed={selected}
+                  onKeyDown={(event) => {
+                    if (
+                      !disabled &&
+                      (event.key === 'Enter' || event.key === ' ')
+                    ) {
+                      event.preventDefault();
+                      onToggleExisting(photo.id);
+                    }
+                  }}
                   src={photo.photoUrl}
                   alt={photo.name || 'Foto da caracterização'}
                   onClick={() => !disabled && onToggleExisting(photo.id)}
@@ -168,16 +186,10 @@ export function CatalogOnlyCharacterizationPhotosField({
                   size="small"
                   onClick={() => setPreviewUrl(photo.photoUrl)}
                   sx={{
-                    position: 'absolute',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
+                    width: '100%',
                     borderRadius: '999px',
-                    bgcolor: 'rgba(0,0,0,0.45)',
-                    color: 'common.white',
                     fontSize: 10,
                     py: 0.25,
-                    '&:hover': { bgcolor: 'rgba(0,0,0,0.6)' },
                   }}
                 >
                   Ampliar
@@ -235,6 +247,7 @@ export function CatalogOnlyCharacterizationPhotosField({
                 }}
               />
               <IconButton
+                aria-label={`Remover foto temporária: ${image.fileName}`}
                 size="small"
                 disabled={disabled}
                 onClick={() =>
@@ -248,7 +261,8 @@ export function CatalogOnlyCharacterizationPhotosField({
                   position: 'absolute',
                   top: 2,
                   right: 2,
-                  bgcolor: 'rgba(255,255,255,0.85)',
+                  bgcolor: 'common.white',
+                  color: 'common.black',
                 }}
               >
                 <CloseIcon fontSize="small" />
@@ -257,13 +271,8 @@ export function CatalogOnlyCharacterizationPhotosField({
                 size="small"
                 onClick={() => setPreviewUrl(image.dataUrl)}
                 sx={{
-                  position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
+                  width: '100%',
                   borderRadius: '999px',
-                  bgcolor: 'rgba(0,0,0,0.45)',
-                  color: 'common.white',
                   fontSize: 10,
                   py: 0.25,
                 }}
@@ -296,12 +305,17 @@ export function CatalogOnlyCharacterizationPhotosField({
       </Box>
 
       <Dialog
+        aria-labelledby="ai-photo-preview-title"
+        PaperProps={{ sx: { borderRadius: '28px' } }}
         open={Boolean(previewUrl)}
         onClose={() => setPreviewUrl(null)}
         maxWidth="md"
         fullWidth
       >
-        <DialogContent sx={{ p: 1 }}>
+        <DialogTitle id="ai-photo-preview-title">
+          Fotografia para análise
+        </DialogTitle>
+        <DialogContent sx={{ p: 4 }}>
           {previewUrl && (
             <Box
               component="img"
@@ -311,6 +325,13 @@ export function CatalogOnlyCharacterizationPhotosField({
             />
           )}
         </DialogContent>
+        <DialogActions sx={{ px: 8, pb: 6 }}>
+          <SModalButtons
+            mt={0}
+            onClose={() => setPreviewUrl(null)}
+            buttons={[{ text: 'Fechar', type: 'button' }]}
+          />
+        </DialogActions>
       </Dialog>
     </Stack>
   );

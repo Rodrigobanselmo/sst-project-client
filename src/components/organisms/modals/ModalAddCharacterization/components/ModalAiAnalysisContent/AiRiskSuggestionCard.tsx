@@ -1,3 +1,8 @@
+import { AiRiskDisclosure } from './AiRiskDisclosure';
+import {
+  aiRiskAccordionSummarySx,
+  aiRiskHierarchyLineColor,
+} from './ai-risk-accordion.styles';
 import React from 'react';
 
 import {
@@ -6,24 +11,19 @@ import {
   AccordionSummary,
   Box,
 } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import RecommendIcon from '@mui/icons-material/Recommend';
 import SourceIcon from '@mui/icons-material/Source';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
-import { SRiskChip } from '@v2/components/molecules/SRiskChip/SRiskChip';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import type { DetailedRisk } from '@v2/services/security/characterization/characterization/ai-analyze-characterization/service/ai-analyze-characterization.types';
 
 import { getAiRiskProbabilityColor } from './get-ai-risk-probability-color.util';
-import { mapAiRiskTypeToEnum } from './map-ai-risk-type-to-enum.util';
 import type { AiRiskSuggestionEdits } from './useAiRiskSuggestionEdits';
-import {
-  AiRiskRemovableTag,
-  AiRiskSectionHeader,
-} from './AiRiskSuggestionPrimitives';
+import { AiRiskRemovableTag } from './AiRiskSuggestionPrimitives';
 
 export type AiRiskSuggestionCardProps = {
   risk: DetailedRisk;
@@ -33,6 +33,10 @@ export type AiRiskSuggestionCardProps = {
   onDismiss: () => void;
   onAdd: () => void;
   edits: AiRiskSuggestionEdits;
+  loading?: boolean;
+  disabled?: boolean;
+  addLabel?: string;
+  dismissLabel?: string;
 };
 
 export function AiRiskSuggestionCard({
@@ -43,24 +47,32 @@ export function AiRiskSuggestionCard({
   onDismiss,
   onAdd,
   edits,
+  loading = false,
+  disabled = false,
+  addLabel = 'Adicionar Risco',
+  dismissLabel = 'Remover da lista',
 }: AiRiskSuggestionCardProps) {
   return (
     <Accordion
       expanded={expanded}
       onChange={(_, isExpanded) => onExpandedChange(isExpanded)}
       sx={{
-        border: '1px solid',
+        border: 0,
         borderColor: isAdded ? 'success.main' : 'divider',
-        borderRadius: 1,
+        borderRadius: 0,
         mb: 2,
         '&:before': { display: 'none' },
-        boxShadow: isAdded ? '0 2px 8px rgba(76, 175, 80, 0.2)' : 1,
+        boxShadow: 'none',
+        backgroundColor: 'transparent',
       }}
     >
       <AccordionSummary
-        expandIcon={<ExpandMoreIcon />}
+        expandIcon={<ChevronRightIcon />}
         sx={{
-          backgroundColor: 'background.paper',
+          ...aiRiskAccordionSummarySx,
+          borderBottom: '2px solid',
+          borderColor: aiRiskHierarchyLineColor,
+          backgroundColor: 'transparent',
           '&.Mui-expanded': {
             minHeight: 48,
           },
@@ -73,13 +85,13 @@ export function AiRiskSuggestionCard({
           direction="row"
           alignItems="center"
           gap={2}
-          sx={{ width: '100%' }}
+          sx={{ width: '100%', minWidth: 0, flexWrap: 'wrap' }}
         >
           <SFlex
             direction="row"
             alignItems="flex-start"
             gap={2}
-            sx={{ flex: 1 }}
+            sx={{ flex: 1, minWidth: 0, flexBasis: { xs: '100%', sm: 0 } }}
           >
             {isAdded && (
               <Box
@@ -99,44 +111,39 @@ export function AiRiskSuggestionCard({
                 ✓
               </Box>
             )}
-            <SRiskChip type={mapAiRiskTypeToEnum(risk.type)} size="lg" />
-            <SText
-              variant="subtitle2"
-              sx={{ fontWeight: isAdded ? 600 : 500 }}
-            >
+            <SText variant="subtitle2" sx={{ fontWeight: 700 }}>
               {risk.name}
             </SText>
           </SFlex>
-          <SButton
-            text="Remover da lista"
-            variant="shade"
-            color="danger"
-            size="s"
+          <SActionButton
+            size="small"
+            disabled={disabled || loading}
             onClick={(event) => {
               event.stopPropagation();
               onDismiss();
             }}
-            buttonProps={{
+            {...{
               sx: {
                 minWidth: 'auto',
                 px: 2,
                 py: 0.5,
                 mr: 1,
+                color: 'error.main',
                 fontSize: '0.75rem',
               },
             }}
-          />
-          <SButton
-            text={isAdded ? '✓ Adicionado' : 'Adicionar Risco'}
-            variant={isAdded ? 'contained' : 'shade'}
-            color="success"
-            size="s"
-            disabled={isAdded}
+          >
+            {dismissLabel}
+          </SActionButton>
+          <SActionButton
+            size="small"
+            disabled={isAdded || disabled}
+            loading={loading}
             onClick={(event) => {
               event.stopPropagation();
               onAdd();
             }}
-            buttonProps={{
+            {...{
               sx: {
                 minWidth: 'auto',
                 px: 2,
@@ -145,15 +152,14 @@ export function AiRiskSuggestionCard({
                 fontSize: '0.75rem',
               },
             }}
-          />
+          >
+            {isAdded ? '✓ Adicionado' : addLabel}
+          </SActionButton>
         </SFlex>
       </AccordionSummary>
-      <AccordionDetails>
-        <SFlex direction="column" gap={2}>
-          <Box>
-            <SText variant="body2" color="text.primary">
-              <strong>Explicação:</strong>
-            </SText>
+      <AccordionDetails sx={{ px: { xs: 0, sm: 8 } }}>
+        <SFlex direction="column" gap={0}>
+          <AiRiskDisclosure title="Explicação" defaultExpanded={false}>
             <SText variant="body2" color="text.secondary">
               {risk.explanation}
             </SText>
@@ -170,15 +176,38 @@ export function AiRiskSuggestionCard({
               *A IA tem {Math.round(risk.confidence * 100)}% de confiança nesta
               análise.
             </SText>
-          </Box>
+          </AiRiskDisclosure>
 
-          <Box>
-            <AiRiskSectionHeader
-              variant="primary"
-              icon={<AssessmentIcon sx={{ fontSize: 18 }} />}
-            >
-              Probabilidade
-            </AiRiskSectionHeader>
+          <AiRiskDisclosure
+            title="Probabilidade"
+            defaultExpanded={false}
+            collapsedSummary={
+              [1, 2, 3, 4, 5].includes(risk.probability) ? (
+                <Box
+                  component="span"
+                  aria-label={`Probabilidade selecionada: ${risk.probability}`}
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 24,
+                    height: 24,
+                    flexShrink: 0,
+                    borderRadius: '50%',
+                    backgroundColor: getAiRiskProbabilityColor(
+                      risk.probability,
+                    ),
+                    color: 'common.white',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  {risk.probability}
+                </Box>
+              ) : null
+            }
+            icon={<AssessmentIcon sx={{ fontSize: 18 }} />}
+          >
             <SFlex direction="row" alignItems="center" gap={2} sx={{ mt: 1 }}>
               <SFlex direction="row" gap={0.5}>
                 {[1, 2, 3, 4, 5].map((level) => (
@@ -192,12 +221,12 @@ export function AiRiskSuggestionCard({
                       backgroundColor:
                         risk.probability == level
                           ? getAiRiskProbabilityColor(level)
-                          : 'grey.200',
+                          : 'divider',
                       border: '2px solid',
                       borderColor:
                         risk.probability == level
                           ? getAiRiskProbabilityColor(level)
-                          : 'grey.300',
+                          : 'divider',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -217,38 +246,31 @@ export function AiRiskSuggestionCard({
                 ))}
               </SFlex>
             </SFlex>
-          </Box>
+          </AiRiskDisclosure>
 
           {risk.generateSource && (
-            <Box>
-              <AiRiskSectionHeader
-                variant="primary"
-                icon={<SourceIcon sx={{ fontSize: 15 }} />}
-              >
-                Fonte Geradora
-              </AiRiskSectionHeader>
+            <AiRiskDisclosure
+              title="Fonte Geradora"
+              icon={<SourceIcon sx={{ fontSize: 15 }} />}
+            >
               <AiRiskRemovableTag
                 label={risk.generateSource}
                 onRemove={() => edits.removeGenerateSource(risk.id)}
-                onEdit={(newValue) => edits.editGenerateSource(risk.id, newValue)}
+                onEdit={(newValue) =>
+                  edits.editGenerateSource(risk.id, newValue)
+                }
               />
-            </Box>
+            </AiRiskDisclosure>
           )}
 
           {(risk.existingEngineeringMeasures.length > 0 ||
             risk.existingAdministrativeMeasures.length > 0) && (
-            <Box>
-              <AiRiskSectionHeader
-                variant="primary"
-                icon={<AdminPanelSettingsIcon sx={{ fontSize: 15 }} />}
-              >
-                Controles Existentes
-              </AiRiskSectionHeader>
+            <AiRiskDisclosure
+              title="Controles Existentes"
+              icon={<AdminPanelSettingsIcon sx={{ fontSize: 15 }} />}
+            >
               {risk.existingEngineeringMeasures.length > 0 && (
-                <Box mb={4}>
-                  <AiRiskSectionHeader variant="secondary">
-                    Medidas de Engenharia
-                  </AiRiskSectionHeader>
+                <AiRiskDisclosure title="Medidas de Engenharia">
                   <SFlex direction="column" gap={2}>
                     {risk.existingEngineeringMeasures.map((measure, idx) => (
                       <AiRiskRemovableTag
@@ -267,13 +289,10 @@ export function AiRiskSuggestionCard({
                       />
                     ))}
                   </SFlex>
-                </Box>
+                </AiRiskDisclosure>
               )}
               {risk.existingAdministrativeMeasures.length > 0 && (
-                <Box mb={4}>
-                  <AiRiskSectionHeader variant="secondary">
-                    Medidas Administrativas
-                  </AiRiskSectionHeader>
+                <AiRiskDisclosure title="Medidas Administrativas">
                   <SFlex direction="column" gap={2}>
                     {risk.existingAdministrativeMeasures.map((measure, idx) => (
                       <AiRiskRemovableTag
@@ -295,25 +314,19 @@ export function AiRiskSuggestionCard({
                       />
                     ))}
                   </SFlex>
-                </Box>
+                </AiRiskDisclosure>
               )}
-            </Box>
+            </AiRiskDisclosure>
           )}
 
           {(risk.recommendedEngineeringMeasures.length > 0 ||
             risk.recommendedAdministrativeMeasures.length > 0) && (
-            <Box>
-              <AiRiskSectionHeader
-                variant="primary"
-                icon={<RecommendIcon sx={{ fontSize: 15 }} />}
-              >
-                Medidas Recomendadas
-              </AiRiskSectionHeader>
+            <AiRiskDisclosure
+              title="Medidas Recomendadas"
+              icon={<RecommendIcon sx={{ fontSize: 15 }} />}
+            >
               {risk.recommendedEngineeringMeasures.length > 0 && (
-                <Box mb={2}>
-                  <AiRiskSectionHeader variant="secondary">
-                    Medidas de Engenharia
-                  </AiRiskSectionHeader>
+                <AiRiskDisclosure title="Medidas de Engenharia">
                   <SFlex direction="column" gap={2}>
                     {risk.recommendedEngineeringMeasures.map((measure, idx) => (
                       <AiRiskRemovableTag
@@ -335,13 +348,10 @@ export function AiRiskSuggestionCard({
                       />
                     ))}
                   </SFlex>
-                </Box>
+                </AiRiskDisclosure>
               )}
               {risk.recommendedAdministrativeMeasures.length > 0 && (
-                <Box mb={2}>
-                  <AiRiskSectionHeader variant="secondary">
-                    Medidas Administrativas
-                  </AiRiskSectionHeader>
+                <AiRiskDisclosure title="Medidas Administrativas">
                   <SFlex direction="column" gap={2}>
                     {risk.recommendedAdministrativeMeasures.map(
                       (measure, idx) => (
@@ -365,9 +375,9 @@ export function AiRiskSuggestionCard({
                       ),
                     )}
                   </SFlex>
-                </Box>
+                </AiRiskDisclosure>
               )}
-            </Box>
+            </AiRiskDisclosure>
           )}
         </SFlex>
       </AccordionDetails>
