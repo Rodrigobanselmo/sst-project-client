@@ -34,7 +34,21 @@ export function environmentWorkspaceId(
       : undefined;
   return workspaces.length === 1 ? workspaces[0].id : undefined;
 }
-export function environmentGroups(
+export const CHARACTERIZABLE_TYPES = [
+  HomoTypeEnum.ENVIRONMENT,
+  HomoTypeEnum.ACTIVITIES,
+  HomoTypeEnum.EQUIPMENT,
+  HomoTypeEnum.WORKSTATION,
+] as const;
+export function isCharacterizableType(
+  type: HomoTypeEnum | undefined,
+): type is HomoTypeEnum {
+  return (
+    type !== undefined &&
+    (CHARACTERIZABLE_TYPES as readonly HomoTypeEnum[]).includes(type)
+  );
+}
+export function characterizationGroups(
   groups: IGho[],
   companyId: string,
   workspaceId?: string,
@@ -43,11 +57,20 @@ export function environmentGroups(
   return groups.filter(
     (g) =>
       g.companyId === companyId &&
-      g.type === HomoTypeEnum.ENVIRONMENT &&
+      isCharacterizableType(g.type) &&
       g.status === 'ACTIVE' &&
       !(g as IGho & { deletedAt?: unknown }).deletedAt &&
       (g.workspaceIds?.includes(workspaceId) ||
         g.workspaces?.some((w) => w.id === workspaceId)),
+  );
+}
+export function environmentGroups(
+  groups: IGho[],
+  companyId: string,
+  workspaceId?: string,
+): IGho[] {
+  return characterizationGroups(groups, companyId, workspaceId).filter(
+    (g) => g.type === HomoTypeEnum.ENVIRONMENT,
   );
 }
 /** Closing/switching a tool must not remove the header's workspace or other page context. */
@@ -58,7 +81,7 @@ export function withoutOrgRiskPanel(query: ParsedUrlQuery): ParsedUrlQuery {
 }
 
 /** Only the clicked workspace is editable; existing links from other workspaces stay in the PATCH. */
-export function canLinkEnvironmentAtWorkspace(
+export function canLinkCharacterizationAtWorkspace(
   group: IGho,
   companyId: string,
   query: ParsedUrlQuery,
@@ -68,6 +91,18 @@ export function canLinkEnvironmentAtWorkspace(
   return (
     explicit.length === 1 &&
     treeNodeId.split('//')[1] === explicit[0] &&
-    environmentGroups([group], companyId, explicit[0]).length === 1
+    characterizationGroups([group], companyId, explicit[0]).length === 1
+  );
+}
+
+export function canLinkEnvironmentAtWorkspace(
+  group: IGho,
+  companyId: string,
+  query: ParsedUrlQuery,
+  treeNodeId: string,
+): boolean {
+  return (
+    group.type === HomoTypeEnum.ENVIRONMENT &&
+    canLinkCharacterizationAtWorkspace(group, companyId, query, treeNodeId)
   );
 }

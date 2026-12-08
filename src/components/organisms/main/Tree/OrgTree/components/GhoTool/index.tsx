@@ -1,11 +1,16 @@
 import { gsePanelContrastSx } from '../GseVisualAssistance/gse-review-theme';
 import { GseSaveConfirmation } from '../GseVisualAssistance/GseSaveConfirmation';
-import { GseFloatingPanel, OrgFloatingPanel } from '../GseVisualAssistance/GseFloatingPanel';
+import {
+  GseFloatingPanel,
+  OrgFloatingPanel,
+} from '../GseVisualAssistance/GseFloatingPanel';
 import { Alert, TextField, MenuItem } from '@mui/material';
 import {
   eligibleEnvironmentWorkspaces,
   environmentWorkspaceId,
-  environmentGroups,
+  characterizationGroups,
+  CHARACTERIZABLE_TYPES,
+  isCharacterizableType,
 } from '../../org-panels.model';
 import { useOrgPanelBusy } from '../../hooks/useOrgPanelBusy';
 import { applyOrgWorkspaceFilterToQuery } from 'core/utils/org-workspace-query';
@@ -72,7 +77,9 @@ const homoCharacterizationTabs = new Set<HomoTypeEnum>([
 
 const EnvironmentPanelFrame = ({ children }: { children: React.ReactNode }) =>
   children ? (
-    <OrgFloatingPanel id="environment-floating-panel">{children}</OrgFloatingPanel>
+    <OrgFloatingPanel id="environment-floating-panel">
+      {children}
+    </OrgFloatingPanel>
   ) : null;
 
 const modalPayloadForHomoFilter = (
@@ -122,7 +129,7 @@ export const GhoTool = ({
     query,
     eligibleWorkspaces,
   );
-  const scopedEnvironments = environmentGroups(
+  const scopedEnvironments = characterizationGroups(
     allGroups,
     company.id,
     environmentWorkspace,
@@ -212,15 +219,24 @@ export const GhoTool = ({
   };
 
   const handleEditGHO = (data: IGho) => {
-    if (assistance?.active && !assistance.groups.some((g) => g.id === data.id)) return;
+    if (assistance?.active && !assistance.groups.some((g) => g.id === data.id))
+      return;
     if (panelBusy || assistance?.persistenceBusy) return;
     if (environmentOnly) {
-      if (!scopedEnvironments.some((g) => g.id === data.id)) return;
+      if (
+        !isCharacterizableType(data.type) ||
+        !scopedEnvironments.some((g) => g.id === data.id)
+      )
+        return;
       onOpenModal(ModalEnum.CHARACTERIZATION_ADD, {
         id: data.characterization?.id || data.id,
         companyId: company.id,
         workspaceId: environmentWorkspace,
-        characterizationType: 'environment',
+        ...modalPayloadForHomoFilter(
+          data.type,
+          company.id,
+          environmentWorkspace!,
+        ),
       });
       return;
     }
@@ -235,15 +251,21 @@ export const GhoTool = ({
 
   const handleDeleteGHO = useCallback(
     (id: string, data?: IGho) => {
-      if (assistance?.active && !assistance.groups.some((g) => g.id === id)) return;
+      if (assistance?.active && !assistance.groups.some((g) => g.id === id))
+        return;
       if (panelBusy || assistance?.persistenceBusy) return;
       if (environmentOnly && !scopedEnvironments.some((g) => g.id === id))
         return;
       if (isOrgMultiWorkspace) return;
       preventDelete(
         async () => {
-          const removed = await deleteMutation.mutateAsync(id).catch(() => null);
-          if (removed) dispatch(setGhoState({ hierarchies: [], data: null, selected: null }));
+          const removed = await deleteMutation
+            .mutateAsync(id)
+            .catch(() => null);
+          if (removed)
+            dispatch(
+              setGhoState({ hierarchies: [], data: null, selected: null }),
+            );
         },
         <span>
           <p style={{ fontWeight: 600, fontSize: '0.95rem' }}>
@@ -318,7 +340,22 @@ export const GhoTool = ({
   );
 
   const handleFilter = (filter: HomoTypeEnum | null) => {
-    if (!environmentOnly) setFilter(filter);
+    if (
+      panelBusy ||
+      (environmentOnly &&
+        (filter == null || !homoCharacterizationTabs.has(filter)))
+    )
+      return;
+    dispatch(
+      setGhoState({
+        data: null,
+        selected: null,
+        hierarchies: [],
+        search: '',
+        searchSelect: '',
+      }),
+    );
+    setFilter(filter);
   };
 
   const isOrgHierarquiaContext =
@@ -365,8 +402,8 @@ export const GhoTool = ({
       },
     } as typeof initialWorkspaceSelectState);
   }, [
-    company?.id,
-    company?.workspace,
+    company.id,
+    company.workspace,
     filter,
     isOrgMultiWorkspace,
     onOpenModal,
@@ -377,182 +414,243 @@ export const GhoTool = ({
   ]);
 
   const floating = true;
-  const PanelFrame = environmentOnly ? EnvironmentPanelFrame : assistance?.active ? React.Fragment : GseFloatingPanel;
-  const showPanel = assistance?.active || (isGhoOpen && (environmentOnly || !isOrgMultiWorkspace));
+  const PanelFrame = environmentOnly
+    ? EnvironmentPanelFrame
+    : assistance?.active
+      ? React.Fragment
+      : GseFloatingPanel;
+  const showPanel =
+    assistance?.active ||
+    (isGhoOpen && (environmentOnly || !isOrgMultiWorkspace));
   return (
     <>
-      <PanelFrame>{showPanel && (
-        <STBoxContainer
-          expanded={!assistance?.active && selectExpanded ? 1 : 0}
-          sx={
-            floating
-              ? {
-                  ...(!environmentOnly ? gsePanelContrastSx : {}),
-                  m: 0,
-                  width: '100%',
-                  height: 'calc(100dvh - 216px)',
-                  maxHeight: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  boxSizing: 'border-box',
-                  minHeight: 0,
-                }
-              : undefined
-          }
-        >
-          <GhoToolTopButtons
-            handleSelectGHO={handleSelectGHO}
-            environmentOnly={environmentOnly}
-            archiveAction={company?.id && (
-              <StructuralArchivedButton
-                companyId={company.id}
-                iconOnly
-                table={
-                  environmentOnly || (filter != null && homoCharacterizationTabs.has(filter))
-                    ? 'CompanyCharacterization'
-                    : 'HomogeneousGroup'
-                }
-                workspaceId={environmentOnly ? environmentWorkspace : tabWorkspaceId}
-                label={
-                  environmentOnly || (filter != null && homoCharacterizationTabs.has(filter))
-                    ? 'Consultar ambientes e atividades encerrados'
-                    : 'Consultar GSEs encerrados'
-                }
-              />
-            )}
-          />
-          {environmentOnly && <Box id="environment-link-navigation-slot" />}
-          {assistance?.active && (
-            <Box
-              sx={{
-                flexShrink: 0,
-                pb: 1,
-                borderBottom: 1,
-                borderColor: 'divider',
-                mb: 1,
-              }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 4,
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <GseGroupLegend />
-                <GseAssistanceLegend />
-              </Box>
-              <Box id="gse-review-navigation-slot" />
-              <GseAssistanceInfo />
-            </Box>
-          )}
-          <STTableContainer
+      <PanelFrame>
+        {showPanel && (
+          <STBoxContainer
+            expanded={!assistance?.active && selectExpanded ? 1 : 0}
             sx={
               floating
                 ? {
-                    display: 'block',
-                    flex: 1,
-                    minWidth: 0,
-                    minHeight: 0,
-                    overflowY: 'auto',
-                    overflowX: 'hidden',
-                    overscrollBehavior: 'contain',
-                    scrollbarGutter: 'stable',
-                    ...(environmentOnly && {
-                      '& [data-gho-row]': {
-                        width: '100%',
-                        minWidth: 0,
-                        gridTemplateColumns: 'minmax(0, 1fr)',
+                    ...(!environmentOnly ? gsePanelContrastSx : {}),
+                    ...{
+                      '&&&& .MuiOutlinedInput-root': {
+                        borderRadius: '999px',
+                        boxShadow: 'none',
+                        backgroundColor: 'transparent',
                       },
-                    }),
+                      '&&&& .MuiOutlinedInput-notchedOutline': {
+                        borderColor: 'divider',
+                      },
+                      '&&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+                        { borderColor: 'primary.main' },
+                      '& .MuiInputBase-input::placeholder': {
+                        color: 'text.secondary',
+                        opacity: 1,
+                      },
+                    },
+                    m: 0,
+                    width: '100%',
+                    height: 'calc(100dvh - 216px)',
+                    maxHeight: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    boxSizing: 'border-box',
+                    minHeight: 0,
                   }
                 : undefined
             }
           >
-            {assistance?.active && <GseAssistanceControls />}
-            {environmentOnly && !assistance?.active && (
-              <Box sx={{ pt: 5, mb: 2 }}>
-                {!environmentWorkspace && (
-                  <Alert severity="info">
-                    Selecione um estabelecimento para gerenciar Ambientes.
-                  </Alert>
-                )}
-                <TextField
-                  select
-                  fullWidth
-                  size="small"
-                  label="Estabelecimento"
-                  value={environmentWorkspace || ''}
-                  disabled={panelBusy || !eligibleWorkspaces.length}
-                  onChange={(e) => chooseEnvironmentWorkspace(e.target.value)}
+            <GhoToolTopButtons
+              handleSelectGHO={handleSelectGHO}
+              environmentOnly={environmentOnly}
+              archiveAction={
+                company?.id && (
+                  <StructuralArchivedButton
+                    companyId={company.id}
+                    iconOnly
+                    table={
+                      environmentOnly ||
+                      (filter != null && homoCharacterizationTabs.has(filter))
+                        ? 'CompanyCharacterization'
+                        : 'HomogeneousGroup'
+                    }
+                    workspaceId={
+                      environmentOnly ? environmentWorkspace : tabWorkspaceId
+                    }
+                    label={
+                      environmentOnly ||
+                      (filter != null && homoCharacterizationTabs.has(filter))
+                        ? 'Consultar elementos caracterizáveis encerrados'
+                        : 'Consultar GSEs encerrados'
+                    }
+                  />
+                )
+              }
+            />
+            {environmentOnly && <Box id="environment-link-navigation-slot" />}
+            {assistance?.active && (
+              <Box
+                sx={{
+                  flexShrink: 0,
+                  pb: 1,
+                  borderBottom: 1,
+                  borderColor: 'divider',
+                  mb: 1,
+                }}
+              >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 4,
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}
                 >
-                  {eligibleWorkspaces.map((w) => (
-                    <MenuItem key={w.id} value={w.id}>
-                      {w.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                  <GseGroupLegend />
+                  <GseAssistanceLegend />
+                </Box>
+                <Box id="gse-review-navigation-slot" />
+                <GseAssistanceInfo />
               </Box>
             )}
-            {(!environmentOnly || !!environmentWorkspace) && (
-              <GhoToolHeader
-                fillPanelWidth={floating}
-                handleSelectGHO={handleSelectGHO}
-                handleEditGHO={handleEditGHO}
-                handleAddGHO={handleAddGHO}
-                handleAddCharacterization={
-                  !assistance?.active &&
-                  filter != null &&
-                  homoCharacterizationTabs.has(filter)
-                    ? handleAddCharacterization
-                    : undefined
-                }
-                isAddLoading={addMutation.isLoading}
-                inputRef={inputRef}
-                filter={filter}
-              />
-            )}
-
-            <STBoxStack
-              expanded={selectExpanded ? 1 : 0}
+            <STTableContainer
               sx={
                 floating
                   ? {
-                      minHeight: 0,
-                      width: '100%',
-                      maxHeight: 'none',
+                      display: 'block',
+                      flex: 1,
                       minWidth: 0,
-                      overflow: 'visible',
+                      minHeight: 0,
+                      overflowY: 'auto',
+                      overflowX: 'hidden',
                       overscrollBehavior: 'contain',
                       scrollbarGutter: 'stable',
-                      '&::-webkit-scrollbar': { width: 8 },
-                      '&::-webkit-scrollbar-thumb': {
-                        backgroundColor: 'grey.500',
-                      },
+                      ...(environmentOnly && {
+                        '& [data-gho-row]': {
+                          width: '100%',
+                          minWidth: 0,
+                          gridTemplateColumns: 'minmax(0, 1fr)',
+                        },
+                      }),
                     }
                   : undefined
               }
             >
-              <GhoToolView
-                handleEditGHO={handleEditGHO}
-                environmentOnly={environmentOnly}
-                environmentWorkspaceId={environmentWorkspace}
-                environmentCompanyId={company.id}
-                handleSelectGHO={handleSelectGHO}
-                handleDeleteGHO={handleDeleteGHO}
-                selectedGhoId={selectedGhoId}
-                isDeleteLoading={deleteMutation.isLoading}
-                handleFilter={handleFilter}
-                filter={filter}
-              />
-            </STBoxStack>
-            <GhoToolTreeFilter fillPanelWidth={floating} />
-          </STTableContainer>
-          {assistance?.active && <GseSaveConfirmation />}
-        </STBoxContainer>
-      )}</PanelFrame>
+              {assistance?.active && <GseAssistanceControls />}
+              {environmentOnly && !assistance?.active && (
+                <Box sx={{ pt: 5, mb: 2 }}>
+                  {!environmentWorkspace && (
+                    <Alert severity="info">
+                      Selecione um estabelecimento para gerenciar elementos
+                      caracterizáveis.
+                    </Alert>
+                  )}
+                  <TextField
+                    select
+                    fullWidth
+                    size="small"
+                    label="Estabelecimento"
+                    value={environmentWorkspace || ''}
+                    disabled={panelBusy || !eligibleWorkspaces.length}
+                    onChange={(e) => chooseEnvironmentWorkspace(e.target.value)}
+                  >
+                    {eligibleWorkspaces.map((w) => (
+                      <MenuItem key={w.id} value={w.id}>
+                        {w.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Box>
+              )}
+              {environmentOnly && !assistance?.active && (
+                <TextField
+                  select
+                  fullWidth
+                  size="small"
+                  label="Tipo de elemento"
+                  value={filter ?? HomoTypeEnum.ENVIRONMENT}
+                  disabled={panelBusy}
+                  onChange={(event) =>
+                    handleFilter(event.target.value as HomoTypeEnum)
+                  }
+                  sx={{
+                    my: 5,
+                    '&&&& .MuiOutlinedInput-root': { borderRadius: '999px' },
+                  }}
+                >
+                  {CHARACTERIZABLE_TYPES.map((type) => (
+                    <MenuItem key={type} value={type}>
+                      {
+                        {
+                          ENVIRONMENT: 'Ambientes',
+                          ACTIVITIES: 'Atividades',
+                          EQUIPMENT: 'Equipamentos',
+                          WORKSTATION: 'Postos de Trabalho',
+                        }[type]
+                      }
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+              {(!environmentOnly || !!environmentWorkspace) && (
+                <GhoToolHeader
+                  fillPanelWidth={floating}
+                  handleSelectGHO={handleSelectGHO}
+                  handleEditGHO={handleEditGHO}
+                  handleAddGHO={handleAddGHO}
+                  handleAddCharacterization={
+                    !assistance?.active &&
+                    filter != null &&
+                    homoCharacterizationTabs.has(filter)
+                      ? handleAddCharacterization
+                      : undefined
+                  }
+                  isAddLoading={addMutation.isLoading}
+                  inputRef={inputRef}
+                  filter={filter}
+                />
+              )}
+
+              <STBoxStack
+                expanded={selectExpanded ? 1 : 0}
+                sx={
+                  floating
+                    ? {
+                        minHeight: 0,
+                        width: '100%',
+                        maxHeight: 'none',
+                        minWidth: 0,
+                        overflow: 'visible',
+                        overscrollBehavior: 'contain',
+                        scrollbarGutter: 'stable',
+                        '&::-webkit-scrollbar': { width: 8 },
+                        '&::-webkit-scrollbar-thumb': {
+                          backgroundColor: 'grey.500',
+                        },
+                      }
+                    : undefined
+                }
+              >
+                <GhoToolView
+                  handleEditGHO={handleEditGHO}
+                  environmentOnly={environmentOnly}
+                  environmentWorkspaceId={environmentWorkspace}
+                  environmentCompanyId={company.id}
+                  handleSelectGHO={handleSelectGHO}
+                  handleDeleteGHO={handleDeleteGHO}
+                  selectedGhoId={selectedGhoId}
+                  isDeleteLoading={deleteMutation.isLoading}
+                  handleFilter={handleFilter}
+                  filter={filter}
+                />
+              </STBoxStack>
+              <GhoToolTreeFilter fillPanelWidth={floating} />
+            </STTableContainer>
+            {assistance?.active && <GseSaveConfirmation />}
+          </STBoxContainer>
+        )}
+      </PanelFrame>
       <ModalAddProbability />
       <ModalExcelHierarchies />
       <ModalHierarchySanitization />

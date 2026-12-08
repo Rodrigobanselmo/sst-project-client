@@ -1,3 +1,6 @@
+import RestartAltRounded from '@mui/icons-material/RestartAltRounded';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { useRestorePanelPosition } from '../../../GseVisualAssistance/GseFloatingPanel';
 import { GseAssistanceToolbar } from '../../../GseVisualAssistance/GseVisualAssistance';
 import { useOrgPanelBusy } from '../../../../hooks/useOrgPanelBusy';
 import { useGseVisualAssistance } from '../../../GseVisualAssistance/GseVisualAssistance.context';
@@ -17,12 +20,16 @@ import { useAppDispatch } from 'core/hooks/useAppDispatch';
 import { GhoToolTopProps } from './types';
 
 export const GhoToolTopButtons: FC<
-  GhoToolTopProps & { environmentOnly?: boolean; archiveAction?: React.ReactNode }
+  GhoToolTopProps & {
+    environmentOnly?: boolean;
+    archiveAction?: React.ReactNode;
+  }
 > = ({ handleSelectGHO, environmentOnly = false, archiveAction }) => {
   const assistance = useGseVisualAssistance();
   const dispatch = useAppDispatch();
   const busy = useOrgPanelBusy();
   const floating = true;
+  const restorePosition = useRestorePanelPosition();
 
   const handleCloseRisk = () => {
     if (busy) return;
@@ -50,7 +57,7 @@ export const GhoToolTopButtons: FC<
       <SIconButton
         aria-label={
           environmentOnly
-            ? 'Fechar painel de ambientes'
+            ? 'Fechar painel de elementos caracterizáveis'
             : 'Fechar painel de GSEs'
         }
         disabled={busy}
@@ -64,8 +71,25 @@ export const GhoToolTopButtons: FC<
         fontSize="0.9rem"
         color={floating ? 'text.primary' : 'GrayText'}
       >
-        {environmentOnly ? 'Ambientes' : 'Grupo similar de exposição'}
+        {environmentOnly
+          ? 'Elementos caracterizáveis'
+          : 'Grupo similar de exposição'}
       </SText>
+      {restorePosition && (
+        <Tooltip title="Restaurar posição">
+          <span>
+            <SActionButton
+              aria-label="Restaurar posição"
+              disabled={busy}
+              onClick={restorePosition}
+              size="small"
+              sx={{ minWidth: 32, width: 32, height: 32, p: 0 }}
+            >
+              <RestartAltRounded fontSize="small" />
+            </SActionButton>
+          </span>
+        </Tooltip>
+      )}
       {archiveAction}
       {!environmentOnly && !assistance?.active && <GseAssistanceToolbar />}
       {floating && (

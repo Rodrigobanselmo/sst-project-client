@@ -39,12 +39,7 @@ const companyId = 'company-test';
 const primary = getCompanyPrimaryNavItems(companyId);
 assert.deepEqual(
   primary.map((i) => i.label),
-  [
-    'Cadastro e configurações da empresa',
-    'Funcionários',
-    'Caracterização',
-    'Programas e Laudos',
-  ],
+  ['Gestão da empresa', 'Funcionários', 'Caracterização', 'Programas e Laudos'],
 );
 
 const contextual = getCompanyWorkspaceContextualNavItems({ companyId });
@@ -53,7 +48,7 @@ assert.deepEqual(
   contextual.map((i) => i.label),
   [
     'Início da empresa',
-    'Cadastro e configurações da empresa',
+    'Gestão da empresa',
     'Funcionários',
     'Caracterização',
     'Programas e Laudos',
@@ -219,7 +214,7 @@ assert.ok(
 );
 assert.equal(
   COMPANY_PRIMARY_STAGE_LABELS[CompanyActionEnum.COMPANY_GROUP_PAGE],
-  'Cadastro e configurações da empresa',
+  'Gestão da empresa',
 );
 
 const esocialPages = getEsocialPageNavItems(companyId);

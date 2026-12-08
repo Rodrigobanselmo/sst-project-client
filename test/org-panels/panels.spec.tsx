@@ -1,3 +1,4 @@
+import { StatusEnum } from '../../src/project/enum/status.enum';
 import { GseAssistanceToolbar } from '../../src/components/organisms/main/Tree/OrgTree/components/GseVisualAssistance/GseVisualAssistance';
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -16,6 +17,8 @@ import {
   eligibleEnvironmentWorkspaces,
   environmentWorkspaceId,
   environmentGroups,
+  characterizationGroups,
+  canLinkCharacterizationAtWorkspace,
   nextOrgPanel,
   withoutOrgRiskPanel,
   canLinkEnvironmentAtWorkspace,
@@ -173,15 +176,23 @@ test('help opens assistance and clears manual selection', () => {
   fixture.state.gho.data = environment();
   fixture.state.gho.hierarchies = ['role//w'];
   capture(() => GseAssistanceToolbar());
-  find(captured, p => p['aria-label'] === 'Assistência de GSEs — prévia visual')!.props.onClick();
+  find(
+    captured,
+    (p) => p['aria-label'] === 'Assistência de GSEs — prévia visual',
+  )!.props.onClick();
   assert.equal(fixture.assistance.active, true);
   assert.equal(fixture.state.gho.open, false);
   assert.equal(fixture.state.gho.data, null);
   assert.deepEqual(fixture.state.gho.hierarchies, []);
 });
 test('traditional GSE list accepts legacy groups without type and excludes environments', () => {
-  fixture.groups = [environment(), environment('legacy-gse', { type: null, name: 'Legacy GSE' })];
-  const html = capture(() => GhoToolView({ ...viewProps, environmentOnly: false, filter: H.GSE }));
+  fixture.groups = [
+    environment(),
+    environment('legacy-gse', { type: null, name: 'Legacy GSE' }),
+  ];
+  const html = capture(() =>
+    GhoToolView({ ...viewProps, environmentOnly: false, filter: H.GSE }),
+  );
   assert.ok(html.includes('Legacy GSE'));
   assert.ok(!html.includes('env ('));
 });
@@ -189,12 +200,18 @@ test('Environment button closes assistance and opens conventional panel exclusiv
   fixture.assistance.active = true;
   fixture.state.gho.open = false;
   capture(() => BottomButton({}));
-  const button = find(captured, (p) => p['aria-label'] === 'Ambiente')!;
+  const button = find(
+    captured,
+    (p) => p['aria-label'] === 'Elementos caracterizáveis',
+  )!;
   button.props.onClick();
   assert.equal(fixture.assistance.active, false);
   assert.equal(fixture.state.gho.open, true);
   capture(() => BottomButton({}));
-  find(captured, (p) => p['aria-label'] === 'Ambiente')!.props.onClick();
+  find(
+    captured,
+    (p) => p['aria-label'] === 'Elementos caracterizáveis',
+  )!.props.onClick();
   assert.equal(fixture.state.gho.open, false);
 });
 test('both buttons remain available with empty environment list and while assistance is active', () => {
@@ -202,29 +219,40 @@ test('both buttons remain available with empty environment list and while assist
   fixture.assistance.active = true;
   const html = capture(() => BottomButton({}));
   assert.ok(html.includes('aria-label="GSE"'));
-  assert.ok(html.includes('aria-label="Ambiente"'));
+  assert.ok(html.includes('aria-label="Elementos caracterizáveis"'));
   assert.ok(html.includes('aria-label="Fatores de Risco"'));
   assert.doesNotMatch(html, />\s*(GSE|Ambiente|Fatores de Risco)\s*</);
   const source = readFileSync(
     'src/components/organisms/main/Tree/OrgTree/OrgTree.tsx',
     'utf8',
   );
-  const toolbar = source.slice(source.indexOf('<HierarchyFilter'), source.indexOf('</HierarchyFilter>'));
+  const toolbar = source.slice(
+    source.indexOf('<HierarchyFilter'),
+    source.indexOf('</HierarchyFilter>'),
+  );
   assert.match(toolbar, /showGHO && [(]\s*<BottomButton/);
   assert.match(toolbar, /<StructuralArchivedButton[\s\S]*?iconOnly/);
 });
 test('inventory opens exclusively and closes when switching to Environment', () => {
   let inventoryOpen = false;
-  const onInventoryChange = (open: boolean) => { inventoryOpen = open; };
+  const onInventoryChange = (open: boolean) => {
+    inventoryOpen = open;
+  };
   fixture.assistance.active = true;
   capture(() => BottomButton({ inventoryOpen, onInventoryChange }));
-  find(captured, (p) => p['aria-label'] === 'Importar Inventário / PGR')!.props.onClick();
+  find(
+    captured,
+    (p) => p['aria-label'] === 'Importar Inventário / PGR',
+  )!.props.onClick();
   assert.equal(inventoryOpen, true);
   assert.equal(fixture.assistance.active, false);
   assert.equal(fixture.state.gho.open, false);
 
   capture(() => BottomButton({ inventoryOpen, onInventoryChange }));
-  find(captured, (p) => p['aria-label'] === 'Ambiente')!.props.onClick();
+  find(
+    captured,
+    (p) => p['aria-label'] === 'Elementos caracterizáveis',
+  )!.props.onClick();
   assert.equal(inventoryOpen, false);
   assert.equal(fixture.state.gho.open, true);
 });
@@ -232,7 +260,10 @@ test('additive persistence blocks switching and closing without discarding assis
   fixture.assistance.active = true;
   fixture.assistance.persistenceBusy = true;
   capture(() => BottomButton({}));
-  const button = find(captured, (p) => p['aria-label'] === 'Ambiente')!;
+  const button = find(
+    captured,
+    (p) => p['aria-label'] === 'Elementos caracterizáveis',
+  )!;
   assert.equal(button.props['aria-disabled'], true);
   button.props.onClick();
   assert.equal(fixture.assistance.active, true);
@@ -288,7 +319,10 @@ test('switching away from risks removes only its panel parameter', () => {
   fixture.router.query.riskGroupId = 'risk';
   fixture.router.query.custom = 'keep';
   capture(() => BottomButton({}));
-  find(captured, (p) => p['aria-label'] === 'Ambiente')!.props.onClick();
+  find(
+    captured,
+    (p) => p['aria-label'] === 'Elementos caracterizáveis',
+  )!.props.onClick();
   assert.deepEqual(fixture.navigations[0].query, {
     companyId: 'c',
     tabWorkspaceId: 'w',
@@ -299,7 +333,7 @@ test('workspace resolver prioritizes explicit header scope and handles sole elig
   const eligible = eligibleEnvironmentWorkspaces(
     [
       workspace(),
-      workspace('inactive', { status: 'INACTIVE' }),
+      workspace('inactive', { status: StatusEnum.INACTIVE }),
       workspace('foreign', { companyId: 'other' }),
     ],
     'c',
@@ -428,6 +462,59 @@ test('environment linking preserves explicit server links and refuses cross-work
       'new//w',
     ),
     false,
+  );
+});
+test('all characterizable types stay scoped and reject foreign, inactive and cross-workspace links', () => {
+  for (const type of [
+    H.ENVIRONMENT,
+    H.ACTIVITIES,
+    H.EQUIPMENT,
+    H.WORKSTATION,
+  ]) {
+    const group = environment(String(type), { type });
+    assert.deepEqual(characterizationGroups([group], 'c', 'w'), [group]);
+    assert.equal(characterizationGroups([group], 'other', 'w').length, 0);
+    assert.equal(characterizationGroups([group], 'c', 'second').length, 0);
+    assert.equal(
+      characterizationGroups(
+        [{ ...group, status: StatusEnum.INACTIVE }],
+        'c',
+        'w',
+      ).length,
+      0,
+    );
+    assert.equal(
+      canLinkCharacterizationAtWorkspace(
+        group,
+        'c',
+        { tabWorkspaceId: 'w' },
+        'new//w',
+      ),
+      true,
+    );
+    assert.equal(
+      canLinkCharacterizationAtWorkspace(
+        group,
+        'c',
+        { tabWorkspaceId: 'w' },
+        'new//second',
+      ),
+      false,
+    );
+    assert.equal(
+      canLinkCharacterizationAtWorkspace(
+        group,
+        'other',
+        { tabWorkspaceId: 'w' },
+        'new//w',
+      ),
+      false,
+    );
+  }
+  assert.equal(
+    characterizationGroups([environment('gse', { type: H.GSE })], 'c', 'w')
+      .length,
+    0,
   );
 });
 test('transition and URL helpers never mutate context', () => {

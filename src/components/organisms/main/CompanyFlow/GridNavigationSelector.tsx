@@ -42,6 +42,7 @@ export function GridNavigationSelector({
   groups,
   id,
   presentation = 'popover',
+  navigationCenter = false,
 }: {
   items: GridNavigationItem[];
   activeId: string | null;
@@ -55,6 +56,7 @@ export function GridNavigationSelector({
   }>;
   id: string;
   presentation?: 'popover' | 'node' | 'cards';
+  navigationCenter?: boolean;
 }) {
   const router = useRouter();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -544,7 +546,7 @@ export function GridNavigationSelector({
               color: 'text.primary',
             }}
           >
-            {id === 'company-area' ? 'Central de navegação' : title}
+            {navigationCenter ? 'Central de navegação' : title}
           </Typography>
           <TextField
             autoFocus
@@ -561,7 +563,7 @@ export function GridNavigationSelector({
               ),
             }}
             sx={{
-              order: id === 'company-area' ? -1 : undefined,
+              order: navigationCenter ? -1 : undefined,
               width: { xs: '100%', sm: 240 },
               '& .MuiOutlinedInput-root': { borderRadius: '999px' },
             }}

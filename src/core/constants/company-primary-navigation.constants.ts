@@ -22,10 +22,12 @@ export const COMPANY_PRIMARY_STAGES = [
 
 export type CompanyPrimaryStage = (typeof COMPANY_PRIMARY_STAGES)[number];
 
+export const COMPANY_MANAGEMENT_PAGE_LABEL = 'Gestão da empresa';
+export const COMPANY_ACTIONS_ESTABLISHMENTS_LABEL = 'Ações e Estabelecimentos';
+
 export const COMPANY_PRIMARY_STAGE_LABELS: Record<CompanyPrimaryStage, string> =
   {
-    [CompanyActionEnum.COMPANY_GROUP_PAGE]:
-      'Cadastro e configurações da empresa',
+    [CompanyActionEnum.COMPANY_GROUP_PAGE]: COMPANY_MANAGEMENT_PAGE_LABEL,
     [CompanyActionEnum.EMPLOYEES_GROUP_PAGE]: 'Funcionários',
     [CompanyActionEnum.SST_GROUP_PAGE]: 'Caracterização',
     [CompanyActionEnum.DOCUMENTS_GROUP_PAGE]: 'Programas e Laudos',
@@ -147,7 +149,7 @@ export const COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS: CompanyWorkspaceContextualN
     },
     {
       id: 'company-data',
-      label: 'Cadastro e configurações da empresa',
+      label: COMPANY_MANAGEMENT_PAGE_LABEL,
       group: 'management',
       matchPathnames: [
         '/dashboard/empresas/[companyId]/novo/empresa',
@@ -388,7 +390,7 @@ export function getCompanySettingsNavItems(companyId: string) {
   return [
     {
       id: 'settings',
-      label: 'Cadastro e configurações da empresa',
+      label: COMPANY_ACTIONS_ESTABLISHMENTS_LABEL,
       href: companyPrimaryStagePath(
         companyId,
         CompanyActionEnum.COMPANY_GROUP_PAGE,

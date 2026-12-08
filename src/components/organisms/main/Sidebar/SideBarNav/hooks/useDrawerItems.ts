@@ -1,3 +1,4 @@
+import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
 import {
   companyModuleIcons,
   companyModuleImages,
@@ -41,7 +42,11 @@ import { useAccess } from 'core/hooks/useAccess';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { useModal } from 'core/hooks/useModal';
 import { useQueryCompany } from 'core/services/hooks/queries/useQueryCompany';
-import { COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL } from 'core/constants/company-primary-navigation.constants';
+import {
+  COMPANY_MANAGEMENT_PAGE_LABEL,
+  COMPANY_ACTIONS_ESTABLISHMENTS_LABEL,
+  COMPANY_MANAGEMENT_SIDEBAR_SECTION_LABEL,
+} from 'core/constants/company-primary-navigation.constants';
 
 import { DrawerItemsEnum } from './drawer.enum';
 import { PermissionCompanyEnum } from 'project/enum/permissionsCompany';
@@ -373,7 +378,7 @@ export const useDrawerItems = () => {
       },
     },
     [DrawerItemsEnum.companiesData]: {
-      text: 'Cadastro e configurações da empresa',
+      text: COMPANY_MANAGEMENT_PAGE_LABEL,
       description: 'Cadastro e configurações da empresa',
       Icon: SCompanyIcon,
       href: RoutesEnum.COMPANY_EDIT,
@@ -392,12 +397,28 @@ export const useDrawerItems = () => {
       shouldMatchExactHref: false,
     },
     [DrawerItemsEnum.companyManagementCompanyData]: {
-      text: 'Cadastro e configurações da empresa',
+      text: COMPANY_MANAGEMENT_PAGE_LABEL,
       description: 'Cadastro, estabelecimentos, permissões e configurações',
       Icon: companyModuleIcons['company-data'],
       href: RoutesEnum.COMPANY_EDIT,
       activePrefix: RoutesEnum.COMPANY_EDIT,
       items: [
+        {
+          text: COMPANY_ACTIONS_ESTABLISHMENTS_LABEL,
+          items: [
+            {
+              text: 'Organograma',
+              description: 'Cargos, setores e vínculos do organograma',
+              href: RoutesEnum.HIERARCHY,
+              Icon: AccountTreeOutlined,
+              shouldMatchExactHref: true,
+            },
+          ],
+          description: 'Ações de gestão e gerenciamento dos estabelecimentos',
+          href: RoutesEnum.COMPANY_EDIT,
+          Icon: companyModuleIcons['company-data'],
+          shouldMatchExactHref: true,
+        },
         {
           text: 'Alertas',
           description: 'Configuração dos alertas da empresa',

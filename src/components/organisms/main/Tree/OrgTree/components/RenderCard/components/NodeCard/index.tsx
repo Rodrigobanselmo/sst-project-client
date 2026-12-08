@@ -1,7 +1,10 @@
 import { NodeLabel } from './NodeLabel';
 import { useRouter } from 'next/router';
 import { HomoTypeEnum } from 'core/enums/homo-type.enum';
-import { canLinkEnvironmentAtWorkspace } from '../../../../org-panels.model';
+import {
+  canLinkCharacterizationAtWorkspace,
+  isCharacterizableType,
+} from '../../../../org-panels.model';
 import { useGseVisualAssistance } from '../../../GseVisualAssistance/GseVisualAssistance.context';
 import { GseAssistanceIndicator } from '../../../GseVisualAssistance/GseAssistanceIndicator';
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -141,13 +144,8 @@ export const NodeCard: FC<{ children?: any } & INodeCardProps> = ({
   const assisted = !!useGseVisualAssistance()?.active;
   const { onOpenModal } = useModal();
   const updateMutation = useMutUpdateGho();
-  const {
-    editNodes,
-    createEmptyCard,
-    getPathById,
-    isChild,
-    getChildren,
-  } = useHierarchyTreeActions();
+  const { editNodes, createEmptyCard, getPathById, isChild, getChildren } =
+    useHierarchyTreeActions();
   const isSelectedGho = useAppSelector(
     selectGhoHierarchy(getPathById(node.id) as string[]),
   );
@@ -172,8 +170,8 @@ export const NodeCard: FC<{ children?: any } & INodeCardProps> = ({
     const selectedGroup = (store.getState().gho as IGhoState).data;
     if (!selectedGroup || selectedGroup.id !== GhoId) return;
     if (
-      selectedGroup.type === HomoTypeEnum.ENVIRONMENT &&
-      !canLinkEnvironmentAtWorkspace(
+      isCharacterizableType(selectedGroup.type) &&
+      !canLinkCharacterizationAtWorkspace(
         selectedGroup,
         String(query.companyId || ''),
         query,
@@ -313,11 +311,23 @@ export const NodeCard: FC<{ children?: any } & INodeCardProps> = ({
           gap={1}
           sx={{ minHeight: 16 }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0, textAlign: 'left', flexShrink: 0, mr: '4px' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              minWidth: 0,
+              textAlign: 'left',
+              flexShrink: 0,
+              mr: '4px',
+            }}
+          >
             <NodeTypeHeader type={node.type} treeId={node.id} />
           </Box>
           <Box sx={{ flex: '1 1 0', minWidth: 0, textAlign: 'left' }}>
-            <NodeLabel label={node.label} groupKey={`${node.parentId || 'root'}:${node.type}`} />
+            <NodeLabel
+              label={node.label}
+              groupKey={`${node.parentId || 'root'}:${node.type}`}
+            />
           </Box>
           <SFlex
             gap={1}
@@ -353,7 +363,11 @@ export const NodeCard: FC<{ children?: any } & INodeCardProps> = ({
                   />
                 )}
                 {(showGhoSelect || showCornerGhoBadge) && (
-                  <GhoSelectCard node={node} cornerBadge sx={hierarchyCardControlSx} />
+                  <GhoSelectCard
+                    node={node}
+                    cornerBadge
+                    sx={hierarchyCardControlSx}
+                  />
                 )}
                 {showOptionsSelect && (
                   <OptionsHelpSelect
@@ -429,13 +443,21 @@ export const NodeCard: FC<{ children?: any } & INodeCardProps> = ({
 
       {node.missingWorkspace && (
         <STooltip title="Cadastro sem vínculo com estabelecimento. Exibido diretamente na empresa para identificação e regularização.">
-          <Box component="span" sx={{color:'warning.main',fontSize:11,fontWeight:600}}>Sem estabelecimento</Box>
+          <Box
+            component="span"
+            sx={{ color: 'warning.main', fontSize: 11, fontWeight: 600 }}
+          >
+            Sem estabelecimento
+          </Box>
         </STooltip>
       )}
 
       {showRefSelect && (
         <Box sx={{ width: '100%', minWidth: 0, textAlign: 'left' }}>
-          <NodeLabel label={node.label} groupKey={`${node.parentId || 'root'}:${node.type}`} />
+          <NodeLabel
+            label={node.label}
+            groupKey={`${node.parentId || 'root'}:${node.type}`}
+          />
         </Box>
       )}
 

@@ -12,7 +12,11 @@ import React, { FC, useCallback } from 'react';
 import { Icon, IconButton, Tooltip } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import { useRouter } from 'next/router';
-import { selectGhoOpen, selectGhoPanel, setGhoState } from 'store/reducers/hierarchy/ghoSlice';
+import {
+  selectGhoOpen,
+  selectGhoPanel,
+  setGhoState,
+} from 'store/reducers/hierarchy/ghoSlice';
 
 import SGhoIcon from 'assets/icons/SGhoIcon';
 import SRiskFactorIcon from 'assets/icons/SRiskFactorIcon';
@@ -40,7 +44,9 @@ export const BottomButton: FC<{
     ? 'GSE'
     : isGhoOpen
       ? panel
-      : inventoryOpen ? 'INVENTORY' : null;
+      : inventoryOpen
+        ? 'INVENTORY'
+        : null;
   const openPanel = (requested: Exclude<OrgPanel, null>) => {
     if (busy) return;
     const next = nextOrgPanel(current, requested, false);
@@ -101,19 +107,43 @@ export const BottomButton: FC<{
   ]);
 
   const panelActions = [
-    { panel: 'GSE', label: 'GSE', title: 'Gestão de GSEs', icon: <Icon component={SGhoIcon} /> },
-    { panel: 'ENVIRONMENT', label: 'Ambiente', title: 'Gestão de Ambientes', icon: <LandscapeOutlinedIcon /> },
-    ...(onInventoryChange ? [{
-      panel: 'INVENTORY' as const,
-      label: 'Importar Inventário / PGR',
-      title: 'Importar Inventário / PGR',
-      icon: <UploadFileOutlinedIcon />,
-    }] : []),
+    {
+      panel: 'GSE',
+      label: 'GSE',
+      title: 'Gestão de GSEs',
+      icon: <Icon component={SGhoIcon} />,
+    },
+    {
+      panel: 'ENVIRONMENT',
+      label: 'Elementos caracterizáveis',
+      title: 'Elementos caracterizáveis',
+      icon: <LandscapeOutlinedIcon />,
+    },
+    ...(onInventoryChange
+      ? [
+          {
+            panel: 'INVENTORY' as const,
+            label: 'Importar Inventário / PGR',
+            title: 'Importar Inventário / PGR',
+            icon: <UploadFileOutlinedIcon />,
+          },
+        ]
+      : []),
   ] as const;
 
   return (
-    <SFlex role="group" aria-label="Atalhos do organograma" sx={{ flexWrap: 'wrap', gap: 2 }}>
-      <Tooltip title={isOrgMultiWorkspace ? ORG_MULTI_WORKSPACE_DISABLED_HINT : 'Fatores de Risco · Ir para Vínculo de Riscos'}>
+    <SFlex
+      role="group"
+      aria-label="Atalhos do organograma"
+      sx={{ flexWrap: 'wrap', gap: 2 }}
+    >
+      <Tooltip
+        title={
+          isOrgMultiWorkspace
+            ? ORG_MULTI_WORKSPACE_DISABLED_HINT
+            : 'Fatores de Risco · Ir para Vínculo de Riscos'
+        }
+      >
         <span>
           <IconButton
             aria-label="Fatores de Risco"

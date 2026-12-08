@@ -1,4 +1,4 @@
-import { environmentGroups } from '../../../../org-panels.model';
+import { characterizationGroups } from '../../../../org-panels.model';
 import { useGseVisualAssistance } from '../../../GseVisualAssistance/GseVisualAssistance.context';
 import React, { FC, useEffect, useMemo } from 'react';
 
@@ -69,7 +69,7 @@ export const GhoToolView: FC<{ children?: any } & RiskToolRiskViewProps> = ({
     if (assistance?.active) return assistance.rows;
     if (!ghoQuery) return [];
     const source = environmentOnly
-      ? environmentGroups(
+      ? characterizationGroups(
           ghoQuery,
           environmentCompanyId,
           environmentWorkspaceId,
@@ -157,7 +157,11 @@ export const GhoToolView: FC<{ children?: any } & RiskToolRiskViewProps> = ({
         </SFlex>
       )}
       {ghoOrderedData.map((gho, index) => {
-        if (!assistance?.active && (gho.type || HomoTypeEnum.GSE) !== filter && !selectedGhoId)
+        if (
+          !assistance?.active &&
+          (gho.type || HomoTypeEnum.GSE) !== filter &&
+          !selectedGhoId
+        )
           return null;
 
         return (

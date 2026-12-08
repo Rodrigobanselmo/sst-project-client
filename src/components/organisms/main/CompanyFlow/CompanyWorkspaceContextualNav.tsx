@@ -1,4 +1,11 @@
-import { navigationContinuationSx, navigationLineSx } from './navigation-connectors';
+import { getCompanyNavigationColor } from './navigation-colors';
+import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
+import { RoutesEnum } from 'core/enums/routes.enums';
+import {
+  navigationContinuationSx,
+  navigationBranchLineSx,
+  navigationLineSx,
+} from './navigation-connectors';
 import { useMainMenuNavigation } from './hooks/useMainMenuNavigation';
 import { useAccess } from 'core/hooks/useAccess';
 import { PermissionEnum } from 'project/enum/permission.enum';
@@ -49,40 +56,55 @@ export function CompanyWorkspaceContextualNav({
     stage: typeof router.query.stage === 'string' ? router.query.stage : null,
   });
   const areaSelector = (
-    <GridNavigationSelector
-      id="company-area"
-      title="Menu principal"
-      groups={mainMenu.groups}
-      triggerLabel={
-        activeId === 'company-home'
-          ? 'Início da empresa'
-          : activeId === 'company-data'
-          ? 'Menu principal'
-          : `Menu principal · ${mainMenu.items.find((item) => item.id === mainMenu.menuActive?.id)?.label ?? items.find((item) => item.id === activeId)?.label ?? 'Recursos da empresa'}`
-      }
-      activeId={mainMenu.menuActive?.id ?? null}
-      presentation={
-        activeId === 'characterization' ||
-        activeId === 'programs' ||
-        activeId === 'ho-monitoring' ||
-        activeId === 'action-plan' ||
-        activeId === 'absenteeism' ||
-        activeId === 'forms' ||
-        activeId === 'esocial'
-          ? 'node'
-          : 'popover'
-      }
-      items={mainMenu.items}
-    />
+    <Box
+      sx={{
+        alignSelf: 'flex-start',
+        flexShrink: 0,
+        mt: '20px',
+        maxWidth: '100%',
+      }}
+    >
+      <GridNavigationSelector
+        id="company-area"
+        navigationCenter
+        title="Central de navegação"
+        groups={mainMenu.groups}
+        triggerLabel={
+          router.pathname.endsWith('/hierarquia')
+            ? 'Gestão da empresa'
+            : (mainMenu.items.find(
+                (item) => item.id === mainMenu.menuActive?.id,
+              )?.label ??
+              items.find((item) => item.id === activeId)?.label ??
+              'Recursos da empresa')
+        }
+        activeId={mainMenu.menuActive?.id ?? null}
+        presentation={
+          activeId === 'characterization' ||
+          activeId === 'programs' ||
+          activeId === 'ho-monitoring' ||
+          activeId === 'action-plan' ||
+          activeId === 'absenteeism' ||
+          activeId === 'forms' ||
+          activeId === 'esocial'
+            ? 'node'
+            : 'popover'
+        }
+        items={mainMenu.items}
+      />
+    </Box>
   );
-  if (activeId === 'company-data') {
+  if (
+    activeId === 'company-data' ||
+    router.pathname === '/dashboard/empresas/[companyId]/hierarquia'
+  ) {
     return (
       <Box
         component="nav"
         aria-label="Níveis de navegação da empresa"
         sx={{
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           flexWrap: 'wrap',
           gap: 6,
           width: '100%',
@@ -96,14 +118,27 @@ export function CompanyWorkspaceContextualNav({
             maxWidth: 900,
             minWidth: 0,
             ...navigationContinuationSx,
+            '&::before': {
+              ...navigationContinuationSx['&::before'],
+              top: { xs: '20px', md: '50px' },
+            },
+            '&&&& nav[aria-label="Ações e Estabelecimentos"] > div': {
+              gridTemplateColumns: 'minmax(0, 1fr)',
+            },
+            '& nav[aria-label="Páginas de Gestão da empresa"] > div': {
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                sm: 'repeat(2, minmax(0, 1fr))',
+              },
+            },
           }}
         >
           <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
-            Páginas de Cadastro e configurações
+            Páginas de Gestão da empresa
           </Box>
           <GridNavigationSelector
             id="company-settings-page"
-            title="Páginas de Cadastro e configurações"
+            title="Páginas de Gestão da empresa"
             presentation="cards"
             activeId={
               router.pathname.endsWith('/alertas') ? 'alerts' : 'settings'
@@ -116,6 +151,46 @@ export function CompanyWorkspaceContextualNav({
               )
               .map((item) => ({ ...item, icon: BusinessRounded }))}
           />
+          {!router.pathname.endsWith('/alertas') && (
+            <Box sx={{ display: 'flex', ml: 8, mt: 2 }}>
+              <Box aria-hidden sx={navigationBranchLineSx} />
+              <Box
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  mt: 6,
+                  pl: 6,
+                  borderLeft: '1px solid',
+                  borderColor: getCompanyNavigationColor,
+                }}
+              >
+                <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+                  Ações e Estabelecimentos
+                </Box>
+                <GridNavigationSelector
+                  id="company-organogram"
+                  title="Ações e Estabelecimentos"
+                  presentation="cards"
+                  activeId={
+                    router.pathname.endsWith('/hierarquia')
+                      ? 'organogram'
+                      : null
+                  }
+                  items={[
+                    {
+                      id: 'organogram',
+                      label: 'Organograma',
+                      icon: AccountTreeOutlined,
+                      href: RoutesEnum.HIERARCHY.replace(
+                        ':companyId',
+                        effectiveCompanyId,
+                      ),
+                    },
+                  ]}
+                />
+              </Box>
+            </Box>
+          )}
         </Box>
       </Box>
     );

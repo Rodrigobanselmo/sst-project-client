@@ -1,3 +1,5 @@
+import { SContainer } from 'components/atoms/SContainer';
+import { CompanyWorkspaceContextualNav } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNav';
 import { Alert, Box, Button, CircularProgress, Stack } from '@mui/material';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import OrgTreeComponent from 'components/organisms/main/Tree/OrgTree';
@@ -53,7 +55,7 @@ const Hierarchy: NextPage = () => {
   if (isLoading) {
     return (
       <>
-        <SHeaderTag title={'Cargos'} />
+        <SHeaderTag title={'Organograma'} />
         <Stack alignItems="center" justifyContent="center" sx={{ py: 12 }}>
           <CircularProgress size={36} />
           <Box sx={{ mt: 2 }}>Carregando estrutura organizacional…</Box>
@@ -65,7 +67,7 @@ const Hierarchy: NextPage = () => {
   if (isError) {
     return (
       <>
-        <SHeaderTag title={'Cargos'} />
+        <SHeaderTag title={'Organograma'} />
         <Stack spacing={2} sx={{ p: 4, maxWidth: 560 }}>
           <Alert severity="error">
             Não foi possível carregar a estrutura organizacional.
@@ -86,7 +88,7 @@ const Hierarchy: NextPage = () => {
   if (!company) {
     return (
       <>
-        <SHeaderTag title={'Cargos'} />
+        <SHeaderTag title={'Organograma'} />
         <Alert severity="warning" sx={{ m: 4 }}>
           Empresa não disponível para carregar a estrutura organizacional.
         </Alert>
@@ -96,7 +98,10 @@ const Hierarchy: NextPage = () => {
 
   return (
     <>
-      <SHeaderTag title={'Cargos'} />
+      <SHeaderTag title={'Organograma'} />
+      <SContainer sx={{ pb: 3 }}>
+        <CompanyWorkspaceContextualNav />
+      </SContainer>
       {isEmpty ? (
         <Alert severity="info" sx={{ m: 2 }}>
           Nenhuma estrutura organizacional cadastrada neste estabelecimento.

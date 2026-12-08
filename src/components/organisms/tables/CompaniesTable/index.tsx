@@ -144,7 +144,7 @@ export const CompaniesTable: FC<
   const { push } = useRouter();
 
   const handleGoToCompany = (companyId: string) => {
-    push(RoutesEnum.COMPANY.replace(':companyId', companyId));
+    push(RoutesEnum.COMPANY_EDIT.replace(':companyId', companyId));
   };
 
   const onSelectRow = (company: ICompany) => {

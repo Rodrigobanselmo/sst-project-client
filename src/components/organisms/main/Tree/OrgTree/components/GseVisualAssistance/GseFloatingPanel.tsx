@@ -1,7 +1,15 @@
 import { gsePanelContrastSx } from './gse-review-theme';
-import React, { useEffect, useRef, useState } from 'react';
-import { Box, Button, type Theme } from '@mui/material';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { Box, type Theme } from '@mui/material';
 import type { SystemStyleObject } from '@mui/system';
+const PanelPositionContext = createContext<(() => void) | null>(null);
+export const useRestorePanelPosition = () => useContext(PanelPositionContext);
 export function clampPanelPosition(
   x: number,
   y: number,
@@ -192,34 +200,32 @@ export function OrgFloatingPanel({
         ...sx,
       }}
     >
-      <Button
-        size="small"
-        onClick={() => {
+      <PanelPositionContext.Provider
+        value={() => {
           const r = ref.current?.getBoundingClientRect();
-          if (r) {
-            manualPosition.current = false;
-            const top = usefulOrganogramTop(ref.current);
-            setDefaultTop(top);
-            setPosition(
-              initialGsePanelPosition(
-                r.width,
-                r.height,
-                innerWidth,
-                innerHeight,
-                top,
-              ),
-            );
-          }
+          if (!r) return;
+          manualPosition.current = false;
+          const top = usefulOrganogramTop(ref.current);
+          setDefaultTop(top);
+          setPosition(
+            initialGsePanelPosition(
+              r.width,
+              r.height,
+              innerWidth,
+              innerHeight,
+              top,
+            ),
+          );
         }}
-        sx={{ alignSelf: 'flex-end', bgcolor: 'background.paper' }}
       >
-        Restaurar posição
-      </Button>
-      {children}
+        {children}
+      </PanelPositionContext.Provider>
     </Box>
   );
 }
 
 export function GseFloatingPanel({ children }: { children: React.ReactNode }) {
-  return <OrgFloatingPanel id="gse-floating-panel">{children}</OrgFloatingPanel>;
+  return (
+    <OrgFloatingPanel id="gse-floating-panel">{children}</OrgFloatingPanel>
+  );
 }

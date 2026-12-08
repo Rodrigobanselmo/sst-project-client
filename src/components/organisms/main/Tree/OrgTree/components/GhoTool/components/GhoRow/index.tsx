@@ -50,7 +50,9 @@ export const GhoRow = React.memo<GhoRowProps>(
           key={gho.id}
           ref={ref}
           sx={{
-            gridTemplateColumns: fillPanelWidth ? 'minmax(0, 1fr)' : '285px 1fr',
+            gridTemplateColumns: fillPanelWidth
+              ? 'minmax(0, 1fr)'
+              : '285px 1fr',
             width: fillPanelWidth ? '100%' : undefined,
             minWidth: fillPanelWidth ? 0 : undefined,
             display: displayNone ? 'none' : 'grid',
@@ -70,11 +72,15 @@ export const GhoRow = React.memo<GhoRowProps>(
         </SFlex>
         <SPopperHelper
           show={!assisted && isFirst && !isOrgMultiWorkspace}
-          content="Click aqui para adicionar setores e cargos ao GSE"
+          content={
+            gho.type
+              ? 'Clique aqui para vincular o elemento aos setores e cargos'
+              : 'Clique aqui para adicionar setores e cargos ao GSE'
+          }
           isOpen={!assisted && isOpen && !isOrgMultiWorkspace}
           close={close}
           anchorEl={anchorEl}
-          minWidth={'400px'}
+          minWidth={'min(400px, calc(100vw - 32px))'}
         />
       </>
     );

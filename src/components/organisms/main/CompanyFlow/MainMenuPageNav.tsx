@@ -9,7 +9,7 @@ export function MainMenuPageNav() {
   return (
     <Box
       component="nav"
-      aria-label="Menu principal e localização atual"
+      aria-label="Central de navegação e localização atual"
       sx={{
         px: [10, 10, 15],
         pt: 8,
@@ -23,8 +23,9 @@ export function MainMenuPageNav() {
     >
       <GridNavigationSelector
         id="main-menu-page"
-        title="Menu principal"
-        triggerLabel={`Menu principal · ${active.trail[active.trail.length - 1]}`}
+        navigationCenter
+        title="Central de navegação"
+        triggerLabel={active.trail[active.trail.length - 1]}
         activeId={active.id}
         items={items}
         groups={groups}

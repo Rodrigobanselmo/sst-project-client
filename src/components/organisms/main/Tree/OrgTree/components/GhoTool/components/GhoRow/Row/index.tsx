@@ -1,3 +1,4 @@
+import { isCharacterizableType } from '../../../../../org-panels.model';
 import { DescriptionTextActions } from '@v2/components/molecules/DescriptionTextActions/DescriptionTextActions';
 import { gseReviewTone } from '../../../../GseVisualAssistance/gse-review-theme';
 import { useTheme } from '@mui/material/styles';
@@ -63,22 +64,21 @@ export const Row: FC<{ children?: any } & RowItemsProps> = ({
   const actionHint = isOrgMultiWorkspace
     ? ORG_MULTI_WORKSPACE_DISABLED_HINT
     : undefined;
-  const isEnvironment = data.type === HomoTypeEnum.ENVIRONMENT;
+  const isEnvironment = isCharacterizableType(data.type);
   const environmentLinkLabel = isSelected
-    ? 'Fechar seleção de vínculos do ambiente'
-    : 'Localizar vínculos do ambiente na árvore';
-  const hierarchies =
-    isEnvironment
-      ? explicitGhoSelectionTreeIds(data)
-      : data.hierarchies
-        ? data.hierarchies
-            .map((value) =>
-              data?.workspaceIds?.map(
-                (workspaceId) => value.id + '//' + workspaceId,
-              ),
-            )
-            .flat(1)
-        : [];
+    ? 'Fechar seleção de vínculos do elemento'
+    : 'Localizar vínculos do elemento na árvore';
+  const hierarchies = isEnvironment
+    ? explicitGhoSelectionTreeIds(data)
+    : data.hierarchies
+      ? data.hierarchies
+          .map((value) =>
+            data?.workspaceIds?.map(
+              (workspaceId) => value.id + '//' + workspaceId,
+            ),
+          )
+          .flat(1)
+      : [];
 
   return (
     <STBoxItem
@@ -93,12 +93,26 @@ export const Row: FC<{ children?: any } & RowItemsProps> = ({
           backgroundColor: displayTone.background,
           color: displayTone.color,
           '& .MuiTypography-root': { color: 'inherit' },
-          '& .MuiIconButton-root, & .MuiIconButton-root .MuiSvgIcon-root': { color: 'inherit' },
+          '& .MuiIconButton-root, & .MuiIconButton-root .MuiSvgIcon-root': {
+            color: 'inherit',
+          },
           '& .MuiIconButton-root.Mui-disabled': { color: 'text.disabled' },
           display: 'grid',
           gridTemplateColumns: 'minmax(0, 1fr) auto',
           gap: 0.5,
         }),
+        ...(isEnvironment &&
+          !assisted && {
+            borderRadius: '24px',
+            backgroundColor: 'transparent',
+            borderColor: isSelected ? 'primary.main' : 'divider',
+            boxShadow: 'none',
+            px: 6,
+            py: 4,
+            gap: 3,
+            '&:hover, &:focus-within': { borderColor: 'primary.main' },
+          }),
+        borderRadius: '24px',
         minHeight: '46px',
       }}
     >
@@ -136,16 +150,20 @@ export const Row: FC<{ children?: any } & RowItemsProps> = ({
         </Typography>
       )}
       <SFlex sx={assisted ? { gridColumn: 2, gridRow: 1 } : undefined}>
-        {(assisted || !hide) && (
+        {(assisted || !data.type || isEnvironment || !hide) && (
           <>
             {(!assisted || !proposed) && (
               <>
                 <STooltip withWrapper title={actionHint || 'Deletar'}>
                   <SIconButton
+                    aria-label={`Excluir ${data.name}`}
                     loading={isDeleteLoading}
-                    disabled={isOrgMultiWorkspace || !!assistance?.persistenceBusy}
+                    disabled={
+                      isOrgMultiWorkspace || !!assistance?.persistenceBusy
+                    }
                     onClick={() => {
-                      if (isOrgMultiWorkspace || assistance?.persistenceBusy) return;
+                      if (isOrgMultiWorkspace || assistance?.persistenceBusy)
+                        return;
                       handleDeleteGHO(data.id, data);
                     }}
                     size="small"
@@ -156,9 +174,13 @@ export const Row: FC<{ children?: any } & RowItemsProps> = ({
                 {handleEditGHO && (
                   <STooltip withWrapper title={actionHint || 'Editar'}>
                     <SIconButton
-                      disabled={isOrgMultiWorkspace || !!assistance?.persistenceBusy}
+                      aria-label={`Editar ${data.name}`}
+                      disabled={
+                        isOrgMultiWorkspace || !!assistance?.persistenceBusy
+                      }
                       onClick={() => {
-                        if (isOrgMultiWorkspace || assistance?.persistenceBusy) return;
+                        if (isOrgMultiWorkspace || assistance?.persistenceBusy)
+                          return;
                         handleEditGHO?.(data);
                       }}
                       size="small"
@@ -174,7 +196,10 @@ export const Row: FC<{ children?: any } & RowItemsProps> = ({
               title={
                 assisted
                   ? 'Visualizar e revisar vínculos na árvore'
-                  : actionHint || (isEnvironment ? environmentLinkLabel : 'Adicionar cargos ao GSE')
+                  : actionHint ||
+                    (isEnvironment
+                      ? environmentLinkLabel
+                      : 'Adicionar cargos ao GSE')
               }
             >
               <SIconButton
@@ -187,7 +212,8 @@ export const Row: FC<{ children?: any } & RowItemsProps> = ({
                 }
                 disabled={isOrgMultiWorkspace || !!assistance?.persistenceBusy}
                 onClick={() => {
-                  if (isOrgMultiWorkspace || assistance?.persistenceBusy) return;
+                  if (isOrgMultiWorkspace || assistance?.persistenceBusy)
+                    return;
                   if (assisted)
                     assistance?.selectGroup(isSelected ? null : data.id);
                   else handleSelectGHO(isSelected ? null : data, hierarchies);
@@ -220,7 +246,9 @@ export const Row: FC<{ children?: any } & RowItemsProps> = ({
             '& .MuiInputBase-input, & .MuiInputLabel-root, & .MuiButton-root': {
               color: displayTone.color,
             },
-            '& .MuiOutlinedInput-notchedOutline': { borderColor: displayTone.color },
+            '& .MuiOutlinedInput-notchedOutline': {
+              borderColor: displayTone.color,
+            },
             '& .Mui-disabled': { opacity: 0.55 },
           }}
         >
@@ -254,7 +282,11 @@ export const Row: FC<{ children?: any } & RowItemsProps> = ({
               },
             }}
           />
-          <DescriptionTextActions text={proposed.description || ''} label="descrição sugerida do GSE" contextKey={String(data.id)} />
+          <DescriptionTextActions
+            text={proposed.description || ''}
+            label="descrição sugerida do GSE"
+            contextKey={String(data.id)}
+          />
           <SFlex sx={{ flexWrap: 'wrap', gap: 1 }}>
             {proposed.decision === 'pending' && (
               <>

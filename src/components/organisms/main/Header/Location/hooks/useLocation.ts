@@ -3,7 +3,11 @@ import { useFetchReadFormPreliminaryLibraryQuestion } from '@v2/services/forms/f
 import { useFetchReadFormPreliminaryLibraryBlock } from '@v2/services/forms/form-preliminary-library/read-form-preliminary-library-block/hooks/useFetchReadFormPreliminaryLibraryBlock';
 import { useFormStructures } from '@v2/services/forms/form-structures/form-structures.service';
 import { useFetchReadFormApplication } from '@v2/services/forms/form-application/read-form-application/hooks/useFetchReadFormApplication';
-import { getCompanySettingsNavItems } from 'core/constants/company-primary-navigation.constants';
+import {
+  COMPANY_MANAGEMENT_PAGE_LABEL,
+  COMPANY_ACTIONS_ESTABLISHMENTS_LABEL,
+  getCompanySettingsNavItems,
+} from 'core/constants/company-primary-navigation.constants';
 import {
   ESOCIAL_LABEL,
   ESOCIAL_COMPANY_PATHNAME,
@@ -656,16 +660,19 @@ export const useLocation = () => {
       if (stageConfig) {
         return insertAfterCompany(filtered, [
           ...(stage === CompanyActionEnum.COMPANY_GROUP_PAGE
-            ? [{
-                name: 'Menu principal',
-                value: 'company-settings-module',
-                action: () => stageConfig.getPath(companyId),
-              }]
+            ? [
+                {
+                  name: COMPANY_MANAGEMENT_PAGE_LABEL,
+                  value: 'company-settings-module',
+                  action: () => stageConfig.getPath(companyId),
+                },
+              ]
             : []),
           {
-            name: stage === CompanyActionEnum.COMPANY_GROUP_PAGE
-              ? 'Configurações da empresa'
-              : stageConfig.label,
+            name:
+              stage === CompanyActionEnum.COMPANY_GROUP_PAGE
+                ? COMPANY_ACTIONS_ESTABLISHMENTS_LABEL
+                : stageConfig.label,
             value: `company-stage-${stage}`,
             action: () => stageConfig.getPath(companyId),
           },
@@ -674,12 +681,33 @@ export const useLocation = () => {
       return filtered;
     }
 
+    if (pathname === '/dashboard/empresas/[companyId]/hierarquia') {
+      const pages = getCompanySettingsNavItems(companyId);
+      return [
+        { ...routeMap[RoutesParamsEnum.COMPANY]!, value: companyId },
+        {
+          name: COMPANY_MANAGEMENT_PAGE_LABEL,
+          value: 'company-settings-module',
+          action: () => pages[0].href,
+        },
+        {
+          name: COMPANY_ACTIONS_ESTABLISHMENTS_LABEL,
+          value: 'company-actions-establishments',
+          action: () => pages[0].href,
+        },
+        {
+          name: 'Organograma',
+          value: 'company-organogram',
+          action: () => RoutesEnum.HIERARCHY.replace(':companyId', companyId),
+        },
+      ];
+    }
     if (pathname === '/dashboard/empresas/[companyId]/alertas') {
       const pages = getCompanySettingsNavItems(companyId);
       return [
         { ...routeMap[RoutesParamsEnum.COMPANY]!, value: companyId },
         {
-          name: 'Menu principal',
+          name: COMPANY_MANAGEMENT_PAGE_LABEL,
           value: 'company-settings-module',
           action: () => pages[0].href,
         },

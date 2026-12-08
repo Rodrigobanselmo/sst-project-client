@@ -1,9 +1,10 @@
+import AddRounded from '@mui/icons-material/AddRounded';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useGseVisualAssistance } from '../../../GseVisualAssistance/GseVisualAssistance.context';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useRef } from 'react';
 import { Box } from '@mui/material';
 
-import { SEndButton } from 'components/atoms/SIconButton/SEndButton';
 import STooltip from 'components/atoms/STooltip';
 import { SPopperHelper } from 'components/molecules/SPopperArrow/SPopperHelper';
 import { selectGhoData } from 'store/reducers/hierarchy/ghoSlice';
@@ -60,14 +61,19 @@ export const GhoSearchInput = React.forwardRef<any, GhoInputProps>(
               {topAddHandler && (
                 <STooltip withWrapper title={topAddTooltip}>
                   <div ref={anchorEl}>
-                    <SEndButton
-                      bg={'tag.add'}
+                    <SActionButton
+                      appearance="brand-heavy"
+                      aria-label={topAddTooltip}
                       disabled={isOrgMultiWorkspace}
-                      onClick={(e) => {
+                      loading={isAddLoading}
+                      onClick={(event) => {
                         if (isOrgMultiWorkspace) return;
-                        (topAddHandler as any)(e);
+                        (topAddHandler as any)(event);
                       }}
-                    />{' '}
+                      sx={{ minWidth: 32, width: 32, height: 32, p: 0 }}
+                    >
+                      <AddRounded fontSize="small" />
+                    </SActionButton>
                   </div>
                 </STooltip>
               )}
