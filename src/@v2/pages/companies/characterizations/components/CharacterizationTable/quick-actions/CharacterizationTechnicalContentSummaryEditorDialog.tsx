@@ -1,10 +1,9 @@
+import { SModalButtons } from 'components/molecules/SModal';
 import { DescriptionTextActions } from '@v2/components/molecules/DescriptionTextActions/DescriptionTextActions';
 import { useEffect, useState } from 'react';
 
 import {
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   TextField,
@@ -41,11 +40,17 @@ export function CharacterizationTechnicalContentSummaryEditorDialog({
   }, [open, value]);
 
   const trimmed = draft.trim();
-  const canSave = trimmed !== String(value || '').trim() && trimmed.length <= maxLength;
+  const canSave =
+    trimmed !== String(value || '').trim() && trimmed.length <= maxLength;
 
   return (
-    <Dialog open={open} onClose={saving ? undefined : onClose} fullWidth maxWidth="sm">
-      <DialogTitle>{title}</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={saving ? undefined : onClose}
+      fullWidth
+      maxWidth="sm"
+    >
+      <DialogTitle sx={{ color: 'text.primary' }}>{title}</DialogTitle>
       <DialogContent dividers>
         <TextField
           fullWidth
@@ -58,22 +63,32 @@ export function CharacterizationTechnicalContentSummaryEditorDialog({
           helperText={`${draft.length}/${maxLength}`}
         />
         <DescriptionTextActions text={draft} label={title} active={open} />
-        <Typography variant="caption" color="text.secondary" display="block" mt={1}>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          display="block"
+          mt={1}
+        >
           O resumo é derivado de Descrição, Processos e Considerações.
         </Typography>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={saving}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          disabled={saving || !canSave}
-          onClick={() => void onSave(trimmed)}
-        >
-          {saving ? 'Salvando…' : 'Salvar'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        sx={{ px: 6, pb: 6 }}
+        buttons={[
+          {
+            text: 'Cancelar',
+            onClick: onClose,
+            disabled: saving,
+            appearance: 'brand-light',
+          },
+          {
+            text: saving ? 'Salvando…' : 'Salvar',
+            onClick: () => void onSave(trimmed),
+            disabled: saving || !canSave,
+            appearance: 'brand-heavy',
+          },
+        ]}
+      />
     </Dialog>
   );
 }

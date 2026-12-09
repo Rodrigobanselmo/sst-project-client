@@ -20,6 +20,7 @@ type CharacterizationEnvironmentsTabContentProps = {
 
 type EditSession = {
   id: string;
+  companyId: string;
   workspaceId: string;
   wizardStep?: number;
   initialAiAction?: CharacterizationInitialAiAction;
@@ -44,12 +45,6 @@ export const CharacterizationEnvironmentsTabContent = ({
     return () => setInlineEditOpen(false);
   }, [editSession, setInlineEditOpen]);
 
-  useEffect(() => {
-    if (!editSession) return;
-    if (companyId && editSession.workspaceId) return;
-    setEditSession(null);
-  }, [companyId, editSession]);
-
   const openEditor = useCallback(
     (
       id: string,
@@ -58,7 +53,13 @@ export const CharacterizationEnvironmentsTabContent = ({
       initialAiAction?: CharacterizationInitialAiAction,
     ) => {
       if (!companyId || !workspaceId || !id) return;
-      setEditSession({ id, workspaceId, wizardStep, initialAiAction });
+      setEditSession({
+        id,
+        companyId,
+        workspaceId,
+        wizardStep,
+        initialAiAction,
+      });
     },
     [companyId],
   );
@@ -101,7 +102,11 @@ export const CharacterizationEnvironmentsTabContent = ({
     setEditSession(null);
   }, [companyId, editSession]);
 
-  if (editSession && companyId && editSession.workspaceId) {
+  if (
+    editSession &&
+    companyId === editSession.companyId &&
+    tabWorkspaceId === editSession.workspaceId
+  ) {
     return (
       <Box
         sx={{
@@ -118,6 +123,7 @@ export const CharacterizationEnvironmentsTabContent = ({
           companyId={companyId}
           workspaceId={editSession.workspaceId}
           characterizationId={editSession.id}
+          onSelectRecord={(id) => openEditor(id, editSession.workspaceId)}
           embedded
           initialWizardStep={editSession.wizardStep}
           initialAiAction={editSession.initialAiAction}

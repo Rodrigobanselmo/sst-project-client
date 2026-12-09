@@ -56,6 +56,7 @@ const STablePagination: FC<{ children?: any } & STablePaginationProps> = ({
 
   return (
     <SFlex
+      data-table-pagination
       direction={['column', 'row']}
       gap={6}
       mt={8}

@@ -1,4 +1,13 @@
-import { navigationContinuationSx, navigationLineSx } from './navigation-connectors';
+import {
+  navigationContinuationSx,
+  navigationLineSx,
+} from './navigation-connectors';
+import {
+  useCharacterizationRecord,
+  CharacterizationRecordOutlet,
+  CharacterizationRecordPagesOutlet,
+} from './CharacterizationRecordContext';
+import { RecordNavigationBranch } from './RecordNavigationBranch';
 import HubOutlined from '@mui/icons-material/HubOutlined';
 import { createSvgIcon } from '@mui/material/utils';
 import { getCompanyNavigationColor } from './navigation-colors';
@@ -46,6 +55,7 @@ export function CharacterizationAreaSelector({
   root: React.ReactNode;
 }) {
   const router = useRouter();
+  const record = useCharacterizationRecord();
   const { isMaster } = useAccess();
   const tabWorkspaceId =
     typeof router.query.tabWorkspaceId === 'string'
@@ -101,6 +111,11 @@ export function CharacterizationAreaSelector({
       href,
       icon: icons[index],
       shallow: !external && item.kind === 'tab',
+      ...(record?.kind === 'element' &&
+      item.kind === 'tab' &&
+      item.tab === Tab.ENVIRONMENTS
+        ? { onClick: () => record.goBack() }
+        : {}),
     };
   });
   const isRisk = !external && riskTabs.includes(tab);
@@ -110,6 +125,8 @@ export function CharacterizationAreaSelector({
       aria-hidden
       sx={{
         ...navigationLineSx,
+        // Match the selector's 8px top padding and 44px button center.
+        mt: '30px',
       }}
     />
   );
@@ -119,7 +136,7 @@ export function CharacterizationAreaSelector({
       aria-label="Níveis de navegação da empresa"
       sx={{
         display: 'flex',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         flexWrap: { xs: 'wrap', lg: 'nowrap' },
         width: '100%',
         minWidth: 0,
@@ -129,13 +146,46 @@ export function CharacterizationAreaSelector({
     >
       {root}
       {connector}
-      <GridNavigationSelector
-        id="characterization-area"
-        title="Seções de Caracterização"
-        activeId={activeId}
-        items={items}
-        presentation="node"
-      />
+      <Box
+        sx={{
+          minWidth: 0,
+          ...(isGse || (record?.kind === 'element' && tab === Tab.ENVIRONMENTS)
+            ? { flex: '1 1 0' }
+            : {}),
+        }}
+      >
+        <GridNavigationSelector
+          id="characterization-area"
+          title="Seções de Caracterização"
+          activeId={activeId}
+          items={items}
+          presentation="node"
+        />
+        {isGse && (
+          <RecordNavigationBranch columns={1} compact>
+            <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 1 }}>
+              Páginas de GSE
+            </Box>
+            <GseAreaSelector companyId={companyId} />
+            {record?.kind === 'gse' && !external && (
+              <RecordNavigationBranch columns={2} compact>
+                <CharacterizationRecordOutlet />
+                <RecordNavigationBranch columns={1}>
+                  <CharacterizationRecordPagesOutlet />
+                </RecordNavigationBranch>
+              </RecordNavigationBranch>
+            )}
+          </RecordNavigationBranch>
+        )}
+        {record?.kind === 'element' && tab === Tab.ENVIRONMENTS && (
+          <RecordNavigationBranch columns={1}>
+            <CharacterizationRecordOutlet />
+            <RecordNavigationBranch columns={1}>
+              <CharacterizationRecordPagesOutlet />
+            </RecordNavigationBranch>
+          </RecordNavigationBranch>
+        )}
+      </Box>
       {external === 'chemical-products' && (
         <Box
           sx={{
@@ -175,7 +225,7 @@ export function CharacterizationAreaSelector({
           />
         </Box>
       )}
-      {(isRisk || isGse) && (
+      {isRisk && (
         <>
           <Box
             sx={{
@@ -186,13 +236,9 @@ export function CharacterizationAreaSelector({
             }}
           >
             <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
-              Páginas de {isGse ? 'GSE' : 'Riscos'}
+              Páginas de Riscos
             </Box>
-            {isGse ? (
-              <GseAreaSelector companyId={companyId} />
-            ) : (
-              <RiskAreaSelector companyId={companyId} inline />
-            )}
+            <RiskAreaSelector companyId={companyId} inline />
           </Box>
         </>
       )}

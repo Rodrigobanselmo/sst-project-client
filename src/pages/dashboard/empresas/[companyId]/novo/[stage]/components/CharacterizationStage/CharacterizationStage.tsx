@@ -58,6 +58,7 @@ function CharacterizationSubTabPanel(props: {
     case CharacterizationSubTabEnum.ENVIRONMENTS:
       return (
         <CharacterizationEnvironmentsTabContent
+          key={props.workspaceId || 'no-workspace'}
           companyFlowSticky
           companyFlowBelowTabs
         />
@@ -131,7 +132,7 @@ export const CharacterizationStage = ({
       }}
     >
       <CharacterizationSubTabPanel
-        key={activeTab}
+        key={`${companyId}:${activeTab}`}
         tab={activeTab}
         workspaceId={workspaceId}
         isWorkspaceFilterReady={isWorkspaceFilterReady}

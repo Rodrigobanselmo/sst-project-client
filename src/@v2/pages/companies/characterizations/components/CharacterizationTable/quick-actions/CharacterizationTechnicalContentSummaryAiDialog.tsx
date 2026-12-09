@@ -1,12 +1,11 @@
+import { SModalButtons } from 'components/molecules/SModal';
 import { DescriptionTextActions } from '@v2/components/molecules/DescriptionTextActions/DescriptionTextActions';
 import { useEffect, useRef, useState } from 'react';
 
 import {
   Alert,
-  Button,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   TextField,
@@ -86,8 +85,15 @@ export function CharacterizationTechnicalContentSummaryAiDialog({
   const canApply = !!suggestion.trim() && !busy;
 
   return (
-    <Dialog open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Resumo do Inventário (IA)</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={busy ? undefined : onClose}
+      fullWidth
+      maxWidth="sm"
+    >
+      <DialogTitle sx={{ color: 'text.primary' }}>
+        Resumo do Inventário (IA)
+      </DialogTitle>
       <DialogContent dividers>
         {mutation.isPending && !suggestion && !error ? (
           <Alert severity="info" icon={<CircularProgress size={18} />}>
@@ -112,25 +118,40 @@ export function CharacterizationTechnicalContentSummaryAiDialog({
               helperText={`${suggestion.length}/1000`}
               inputProps={{ maxLength: 1000 }}
             />
-            <DescriptionTextActions text={suggestion} label="resumo sugerido" active={open} contextKey={`${companyId}:${characterizationId}`} />
-            <Typography variant="caption" color="text.secondary" display="block" mt={1}>
+            <DescriptionTextActions
+              text={suggestion}
+              label="resumo sugerido"
+              active={open}
+              contextKey={`${companyId}:${characterizationId}`}
+            />
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              display="block"
+              mt={1}
+            >
               Revise o texto antes de aplicar. Nada é salvo até você confirmar.
             </Typography>
           </>
         ) : null}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={busy}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          disabled={!canApply}
-          onClick={() => void onApply(suggestion.trim())}
-        >
-          {applying ? 'Aplicando…' : 'Aplicar'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        sx={{ px: 6, pb: 6 }}
+        buttons={[
+          {
+            text: 'Cancelar',
+            onClick: onClose,
+            disabled: busy,
+            appearance: 'brand-light',
+          },
+          {
+            text: applying ? 'Aplicando…' : 'Aplicar',
+            onClick: () => void onApply(suggestion.trim()),
+            disabled: !canApply,
+            appearance: 'brand-heavy',
+          },
+        ]}
+      />
     </Dialog>
   );
 }

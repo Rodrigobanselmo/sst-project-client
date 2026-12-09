@@ -1,8 +1,7 @@
+import { riskEditorSaveActionSx } from 'configs/theme/risk-editor-action';
+import { CharacterizationRecordNavigation } from 'components/organisms/main/CompanyFlow/CharacterizationRecordNavigation';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
-import {
-  riskEditorActionSx,
-  riskEditorSaveActionSx,
-} from 'configs/theme/risk-editor-action';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useState } from 'react';
 import { useWatch } from 'react-hook-form';
@@ -11,7 +10,6 @@ import { Alert, Box, Button, CircularProgress } from '@mui/material';
 import { SContainer } from '@v2/components/atoms/SContainer/SContainer';
 import { SHeader } from '@v2/components/atoms/SHeader/SHeader';
 import { SPageHeader } from '@v2/components/molecules/SPageHeader/SPageHeader';
-import { SButton } from 'components/atoms/SButton';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 import { ModalCharacterizationContent } from 'components/organisms/modals/ModalAddCharacterization/components/ModalCharacterizationContent';
@@ -36,6 +34,7 @@ export type CharacterizationEditViewProps = {
   workspaceId: string;
   characterizationId: string;
   onBack: () => void;
+  onSelectRecord?: (id: string) => void;
   /** Sem `SHeader` global; integrado à aba de Caracterização. */
   embedded?: boolean;
   /** Abre wizard em aba específica (`CHARACTERIZATION_WIZARD_STEP`). */
@@ -73,6 +72,7 @@ export const CharacterizationEditView = ({
   characterizationId,
   onBack,
   embedded = false,
+  onSelectRecord,
   initialWizardStep,
   initialAiAction,
   onRetry,
@@ -274,61 +274,63 @@ export const CharacterizationEditView = ({
       justifyContent="flex-end"
       sx={{
         flexShrink: 0,
+        ml: 'auto',
       }}
     >
-      <SButton
-        sx={riskEditorActionSx}
-        variant="outlined"
+      <SActionButton
+        appearance="brand-light"
         style={{ minWidth: 100 }}
         id={IdsEnum.CANCEL_BUTTON}
         onClick={onCloseUnsaved}
       >
         Cancelar
-      </SButton>
-      <SButton
-        sx={riskEditorActionSx}
+      </SActionButton>
+      <SActionButton
+        appearance="glass"
         type="submit"
-        variant="outlined"
         id={IdsEnum.ADD_RISK_CHARACTERIZATION_ID}
         style={{ display: 'none' }}
         onClick={() => (saveRef.current = 'risk')}
       >
         Salvar
-      </SButton>
-      <SButton
-        sx={riskEditorActionSx}
+      </SActionButton>
+      <SActionButton
+        appearance="glass"
         type="submit"
-        variant="outlined"
         id={IdsEnum.ADD_PROFILE_CHARACTERIZATION_ID}
         style={{ display: 'none' }}
         onClick={() => null}
       >
         Salvar Perfil
-      </SButton>
-      <SButton
-        variant="outlined"
+      </SActionButton>
+      <SActionButton
         type="submit"
         style={{ minWidth: 100 }}
         id={IdsEnum.ADD_CHARACTERIZATION_ID}
-        color={saveActionColor}
-        sx={riskEditorSaveActionSx(saveActionColor === 'error')}
+        sx={
+          saveActionColor === 'error' ? riskEditorSaveActionSx(true) : undefined
+        }
+        appearance="brand-light"
         disabled={saveDisabled}
         onClick={() => (saveRef.current = true)}
       >
         Salvar
-      </SButton>
-      <SButton
-        variant="contained"
+      </SActionButton>
+      <SActionButton
         type="submit"
         style={{ minWidth: 100 }}
-        color={saveActionColor}
-        sx={riskEditorSaveActionSx(saveActionColor === 'error', true)}
+        sx={
+          saveActionColor === 'error'
+            ? riskEditorSaveActionSx(true, true)
+            : undefined
+        }
+        appearance="brand-heavy"
         loading={loading}
         disabled={saveDisabled}
         onClick={() => (saveRef.current = false)}
       >
         {characterizationData.id ? 'Salvar e Sair' : 'Criar'}
-      </SButton>
+      </SActionButton>
     </SFlex>
   );
 
@@ -341,12 +343,14 @@ export const CharacterizationEditView = ({
       flexWrap="wrap"
       sx={{ flexShrink: 0 }}
     >
-      <SPageHeader
-        mb={0}
-        title={title}
-        contextName={headerContextName}
-        onBack={embedded ? onCloseUnsaved : onBack}
-      />
+      {(!embedded || isNew) && (
+        <SPageHeader
+          mb={0}
+          title={title}
+          contextName={headerContextName}
+          onBack={onCloseUnsaved}
+        />
+      )}
 
       {actionButtons}
     </SFlex>
@@ -388,25 +392,43 @@ export const CharacterizationEditView = ({
               }),
         }}
       >
-        {headerRow}
+        {embedded && !isNew && onSelectRecord && (
+          <CharacterizationRecordNavigation
+            kind="element"
+            companyId={companyId}
+            workspaceId={workspaceId}
+            value={{ id: characterizationId, name: elementName }}
+            disabled={loading || !!isDetailLoading}
+            onBack={onCloseUnsaved}
+            onSelect={(id) => props.navigateUnsaved(() => onSelectRecord(id))}
+          />
+        )}
+        {(!embedded || !isEditEntity || isDetailLoading || isDetailError) &&
+          headerRow}
         {isEditEntity && !isDetailLoading && !isDetailError && (
-          <RiskEditorSection
-            title="Histórico e revisão do cadastro"
-            description="Períodos, participações e cadastros encerrados"
-          >
-            {isEditEntity && !isDetailLoading && !isDetailError && (
-              <StructuralSourceActions
-                compact
-                companyId={companyId}
-                target={{
-                  table: 'CompanyCharacterization',
-                  id: characterizationData.id,
-                }}
-                disabled={!!hasUnsavedChanges || loading}
-                onChanged={onBack}
-              />
-            )}
-          </RiskEditorSection>
+          <Box sx={{ mt: embedded ? 8 : 0, mb: 0, pl: embedded ? 6 : 0 }}>
+            <RiskEditorSection
+              borderlessCollapsed
+              stableToolbar={embedded}
+              toolbarInline={embedded}
+              toolbar={embedded ? actionButtons : undefined}
+              title="Histórico e revisão do cadastro"
+              description="Períodos, participações e cadastros encerrados"
+            >
+              {isEditEntity && !isDetailLoading && !isDetailError && (
+                <StructuralSourceActions
+                  compact
+                  companyId={companyId}
+                  target={{
+                    table: 'CompanyCharacterization',
+                    id: characterizationData.id,
+                  }}
+                  disabled={!!hasUnsavedChanges || loading}
+                  onChanged={onBack}
+                />
+              )}
+            </RiskEditorSection>
+          </Box>
         )}
 
         <Box

@@ -32,6 +32,7 @@ export interface SSearchSelectProps<Value> {
   }) => ReactNode;
   onSearch?: (value: string) => void;
   popperStartCompoent?: React.ReactNode;
+  popperFooterStart?: (close: () => void) => ReactNode;
   closeOnSelect?: boolean;
   popperSelected?: Value[];
   onPopperClean?: (event: React.SyntheticEvent) => void;
@@ -65,6 +66,7 @@ export function SSearchSelect<T>({
   boxProps,
   onSearch,
   popperStartCompoent,
+  popperFooterStart,
   disabled,
   renderStartAdornment,
   hideSearchInput,
@@ -91,6 +93,7 @@ export function SSearchSelect<T>({
       <PopperSelect
         disabled={disabled}
         startCompoent={popperStartCompoent}
+        footerStart={popperFooterStart}
         loading={loading}
         renderItem={renderItem}
         renderFullOption={renderFullOption}

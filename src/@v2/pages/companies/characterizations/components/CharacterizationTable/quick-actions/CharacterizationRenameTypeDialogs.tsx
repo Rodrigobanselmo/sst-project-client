@@ -1,10 +1,10 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { SModalButtons } from 'components/molecules/SModal';
+import { usePreventAction } from 'core/hooks/usePreventAction';
+import { FormEvent, useState } from 'react';
 
 import {
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   MenuItem,
@@ -26,7 +26,16 @@ type RenameDialogProps = {
   row: CharacterizationBrowseResultModel | null;
 };
 
-export function CharacterizationRenameDialog({
+export function CharacterizationRenameDialog(props: RenameDialogProps) {
+  return props.open ? (
+    <CharacterizationRenameDialogContent
+      key={props.row?.id || 'rename'}
+      {...props}
+    />
+  ) : null;
+}
+
+function CharacterizationRenameDialogContent({
   open,
   onClose,
   companyId,
@@ -34,15 +43,8 @@ export function CharacterizationRenameDialog({
   row,
 }: RenameDialogProps) {
   const upsertMutation = useMutUpsertCharacterization();
-  const [name, setName] = useState('');
+  const [name, setName] = useState(row?.name || '');
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (open) {
-      setName(row?.name || '');
-      setError('');
-    }
-  }, [open, row?.name]);
 
   const onSubmit = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -73,9 +75,19 @@ export function CharacterizationRenameDialog({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
+    <Dialog
+      open={open}
+      onClose={upsertMutation.isLoading ? undefined : onClose}
+      fullWidth
+      maxWidth="xs"
+      PaperProps={{ sx: { borderRadius: '24px', color: 'text.primary' } }}
+    >
       <form onSubmit={onSubmit}>
-        <DialogTitle>Renomear elemento</DialogTitle>
+        <DialogTitle
+          sx={{ color: 'text.primary', fontSize: 18, fontWeight: 600 }}
+        >
+          Renomear elemento
+        </DialogTitle>
         <DialogContent>
           <TextField
             autoFocus
@@ -94,16 +106,21 @@ export function CharacterizationRenameDialog({
             }}
           />
         </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>Cancelar</Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={upsertMutation.isLoading}
-          >
-            Salvar
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          sx={{ px: 12, pb: 10, mt: 4 }}
+          buttons={[
+            {
+              text: 'Cancelar',
+              onClick: onClose,
+              disabled: upsertMutation.isLoading,
+            },
+            {
+              text: 'Salvar',
+              type: 'submit',
+              loading: upsertMutation.isLoading,
+            },
+          ]}
+        />
       </form>
     </Dialog>
   );
@@ -119,7 +136,16 @@ type TypeDialogProps = {
 
 const TYPE_OPTIONS = Object.values(CharacterizationTypeEnum);
 
-export function CharacterizationTypeDialog({
+export function CharacterizationTypeDialog(props: TypeDialogProps) {
+  return props.open ? (
+    <CharacterizationTypeDialogContent
+      key={props.row?.id || 'type'}
+      {...props}
+    />
+  ) : null;
+}
+
+function CharacterizationTypeDialogContent({
   open,
   onClose,
   companyId,
@@ -127,11 +153,10 @@ export function CharacterizationTypeDialog({
   row,
 }: TypeDialogProps) {
   const upsertMutation = useMutUpsertCharacterization();
-  const [type, setType] = useState<CharacterizationTypeEnum | ''>('');
-
-  useEffect(() => {
-    if (open) setType(row?.type || '');
-  }, [open, row?.type]);
+  const { preventWarn } = usePreventAction();
+  const [type, setType] = useState<CharacterizationTypeEnum | ''>(
+    row?.type || '',
+  );
 
   const onSave = async () => {
     if (!row || !type || type === row.type) {
@@ -142,13 +167,21 @@ export function CharacterizationTypeDialog({
     const crossesFamily =
       getIsEnvironment(row.type) !== getIsEnvironment(type as any);
 
-    const confirmed = window.confirm(
+    preventWarn(
       crossesFamily
-        ? 'Esta troca altera a família do elemento (ambiente ↔ atividade/equipamento/posto) e pode afetar a classificação no GSE. Deseja continuar?'
+        ? 'Esta troca altera a família do elemento e pode afetar sua classificação no GSE. Deseja continuar?'
         : 'Alterar o tipo do elemento pode afetar classificações e vínculos. Deseja continuar?',
+      () => void saveType(),
+      {
+        title: 'Confirmar alteração de tipo',
+        confirmText: 'Alterar tipo',
+        confirmCancel: 'Cancelar',
+      },
     );
-    if (!confirmed) return;
+  };
 
+  const saveType = async () => {
+    if (!row || !type) return;
     await upsertMutation
       .mutateAsync({
         id: row.id,
@@ -169,14 +202,36 @@ export function CharacterizationTypeDialog({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
-      <DialogTitle>Alterar tipo</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={upsertMutation.isLoading ? undefined : onClose}
+      fullWidth
+      maxWidth="xs"
+      PaperProps={{ sx: { borderRadius: '24px', color: 'text.primary' } }}
+    >
+      <DialogTitle
+        sx={{ color: 'text.primary', fontSize: 18, fontWeight: 600 }}
+      >
+        Alterar tipo
+      </DialogTitle>
       <DialogContent>
         <TextField
           select
           fullWidth
           margin="dense"
           label="Tipo"
+          SelectProps={{
+            MenuProps: {
+              PaperProps: {
+                sx: {
+                  borderRadius: '16px',
+                  bgcolor: 'background.paper',
+                  color: 'text.primary',
+                },
+              },
+            },
+          }}
+          disabled={upsertMutation.isLoading}
           value={type}
           onChange={(e) => setType(e.target.value as CharacterizationTypeEnum)}
         >
@@ -187,20 +242,26 @@ export function CharacterizationTypeDialog({
           ))}
         </TextField>
         <Box mt={1} color="text.secondary" fontSize={12}>
-          A alteração reutiliza o mesmo contrato da edição completa. Nenhum
-          dado é apagado automaticamente.
+          A mudança de tipo pode afetar a classificação do elemento e seus
+          vínculos com GSEs. Os dados cadastrados são preservados.
         </Box>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancelar</Button>
-        <Button
-          variant="contained"
-          onClick={onSave}
-          disabled={upsertMutation.isLoading || !type}
-        >
-          Salvar
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        sx={{ px: 12, pb: 10, mt: 4 }}
+        buttons={[
+          {
+            text: 'Cancelar',
+            onClick: onClose,
+            disabled: upsertMutation.isLoading,
+          },
+          {
+            text: 'Salvar',
+            onClick: onSave,
+            loading: upsertMutation.isLoading,
+            disabled: !type,
+          },
+        ]}
+      />
     </Dialog>
   );
 }

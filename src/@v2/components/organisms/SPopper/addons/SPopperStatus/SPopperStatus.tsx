@@ -1,4 +1,5 @@
-import { Box, Button, Input } from '@mui/material';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { Box, Input } from '@mui/material';
 import { SDivider } from '@v2/components/atoms/SDivider/SDivider';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
@@ -72,12 +73,19 @@ export function SPopperStatus({
           isOpen={selectSate.isOpen}
           close={selectSate.close}
           color="paper"
+          sx={{
+            borderRadius: '20px',
+            border: '1px solid',
+            borderColor: 'divider',
+            color: 'text.primary',
+            maxWidth: 'calc(100vw - 24px)',
+          }}
         >
-          <SFlex direction="column" width={200} gap={0}>
+          <SFlex direction="column" width={240} gap={4} p={6}>
             <SText
               sx={{
                 alignItems: 'center',
-                color: 'text.light',
+                color: 'text.secondary',
                 display: 'flex',
                 fontSize: '11px',
                 height: '26px',
@@ -95,9 +103,13 @@ export function SPopperStatus({
               disableUnderline
               fullWidth
               onChange={(e) => onSearch(e.target.value)}
-              placeholder="procurar ou adicionar"
+              placeholder="Pesquisar etapas"
+              inputProps={{ 'aria-label': 'Pesquisar etapas' }}
               sx={{
-                border: 'none',
+                border: '1px solid',
+                borderColor: 'divider',
+                borderRadius: '12px',
+                color: 'text.primary',
                 outline: 'none',
                 display: 'inline-block',
                 fontSize: '11px',
@@ -123,15 +135,20 @@ export function SPopperStatus({
                       title={isEmpty ? '' : item.name}
                       placement="left-start"
                     >
-                      <SFlex
-                        center
+                      <Box
+                        component="button"
+                        type="button"
                         onClick={() => handleSelect(item)}
                         sx={{
                           borderWidth: '1px',
                           borderStyle: 'solid',
-                          borderColor: 'grey.300',
-                          color: isEmpty ? 'text.light' : 'white',
-                          backgroundColor: item.color || 'grey.100',
+                          borderColor: 'divider',
+                          borderRadius: '999px',
+                          minHeight: 32,
+                          color: item.color
+                            ? contrastColor({ bgColor: item.color })
+                            : 'text.primary',
+                          backgroundColor: item.color || 'background.paper',
                           padding: '4px 8px',
                           fontSize: '13px',
                           fontWeight: 700,
@@ -150,45 +167,22 @@ export function SPopperStatus({
                           lineNumber={1}
                           textAlign={'center'}
                           sx={{
-                            color: contrastColor({
-                              bgColor: item.color || 'white',
-                            }),
+                            color: 'inherit',
                             fontSize: '13px',
                             fontWeight: 400,
                           }}
                         >
-                          {item.name}
+                          {isEmpty ? 'Sem etapa' : item.name}
                         </SText>
-                      </SFlex>
+                      </Box>
                     </STooltip>
                   );
                 },
               )}
             </SFlex>
-            <Button
-              disableRipple
-              onClick={editState.toggle}
-              sx={{
-                fontSize: '11px',
-                textDecoration: 'underline dotted',
-                color: 'text.light',
-                padding: '8px 12px',
-                fontWeight: 400,
-                textTransform: 'none',
-                '&:hover': {
-                  textDecoration: 'underline',
-                  color: 'primary.main',
-                  backgroundColor: 'transparent',
-                },
-                '&:active': {
-                  textDecoration: 'underline',
-                  color: 'primary.dark',
-                  backgroundColor: 'transparent',
-                },
-              }}
-            >
+            <SActionButton size="small" onClick={editState.toggle}>
               Adicionar/editar
-            </Button>
+            </SActionButton>
           </SFlex>
         </SPopperArrow>
       )}

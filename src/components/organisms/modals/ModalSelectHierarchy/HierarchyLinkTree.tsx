@@ -1,3 +1,7 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleIcon from '@mui/icons-material/RemoveCircle';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
@@ -19,6 +23,7 @@ import {
 const ROW_HEIGHT = 32;
 
 type HierarchyLinkTreeProps = {
+  modern?: boolean;
   nodes: HierarchyLinkTreeNode[];
   modalSelectIds: string[];
   workspaceId: string;
@@ -35,6 +40,7 @@ function rowDomId(id: string) {
 }
 
 export function HierarchyLinkTree({
+  modern = false,
   nodes,
   modalSelectIds,
   workspaceId,
@@ -45,6 +51,7 @@ export function HierarchyLinkTree({
   onRestoreSelection,
   renderRowEnd,
 }: HierarchyLinkTreeProps) {
+  const RoutineButton = modern ? SActionButton : Button;
   const [search, setSearch] = useState('');
   const [collapsedIds, setCollapsedIds] = useState<string[]>([]);
   const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -99,7 +106,9 @@ export function HierarchyLinkTree({
 
   const toggleCollapsed = (id: string) => {
     setCollapsedIds((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
     );
   };
 
@@ -164,47 +173,58 @@ export function HierarchyLinkTree({
         size="small"
         fullWidth
         value={search}
+        label={modern ? 'Pesquisar cargos e setores' : undefined}
         placeholder="Pesquisar por nome..."
         onChange={(event) => setSearch(event.target.value)}
         inputProps={{ 'aria-label': 'Pesquisar por nome na hierarquia' }}
         sx={{
           mb: 1,
-          '& .MuiInputBase-root': { minHeight: 36 },
+          '& .MuiInputBase-root': {
+            minHeight: 36,
+            ...(modern ? { borderRadius: '16px' } : {}),
+          },
         }}
       />
       <SFlex align="center" gap={1} mb={1} flexWrap="wrap">
-        <Button
+        <RoutineButton
           size="small"
           onClick={() => setCollapsedIds([])}
           sx={{ minHeight: 28, py: 0, textTransform: 'none' }}
         >
           Expandir todos
-        </Button>
-        <Button
+        </RoutineButton>
+        <RoutineButton
           size="small"
           onClick={() =>
-            setCollapsedIds(model.rows.filter((row) => row.hasChildren).map((row) => row.id))
+            setCollapsedIds(
+              model.rows.filter((row) => row.hasChildren).map((row) => row.id),
+            )
           }
           sx={{ minHeight: 28, py: 0, textTransform: 'none' }}
         >
           Recolher todos
-        </Button>
-        {onEmployeeAdd && (
-          <STagButton
-            tooltipTitle="Criar cargo desenvolvido"
-            text={'Funcionários'}
-            large
-            onClick={onEmployeeAdd}
-          />
-        )}
+        </RoutineButton>
+        {onEmployeeAdd &&
+          (modern ? (
+            <SActionButton size="small" onClick={onEmployeeAdd}>
+              Funcionários
+            </SActionButton>
+          ) : (
+            <STagButton
+              tooltipTitle="Criar cargo desenvolvido"
+              text={'Funcionários'}
+              large
+              onClick={onEmployeeAdd}
+            />
+          ))}
         {onRestoreSelection && (
-          <Button
+          <RoutineButton
             size="small"
             onClick={onRestoreSelection}
             sx={{ minHeight: 28, py: 0, textTransform: 'none' }}
           >
             Editar ativos
-          </Button>
+          </RoutineButton>
         )}
         {onClearWorkspace && (
           <Button
@@ -229,7 +249,7 @@ export function HierarchyLinkTree({
           overflow: 'auto',
           border: '1px solid',
           borderColor: 'divider',
-          borderRadius: 1,
+          borderRadius: modern ? '20px' : 1,
         }}
       >
         {model.rows.length === 0 && (
@@ -272,7 +292,8 @@ export function HierarchyLinkTree({
                 tabIndex={row.id === activeFocusId ? 0 : -1}
                 onClick={(event) => {
                   const target = event.target as HTMLElement;
-                  if (target.closest('[data-tree-expand], [data-tree-ignore]')) return;
+                  if (target.closest('[data-tree-expand], [data-tree-ignore]'))
+                    return;
                   if (row.selectable) onToggle(row.id, row.visualState);
                 }}
                 onKeyDown={(event) => onRowKeyDown(event, row, index)}
@@ -281,17 +302,22 @@ export function HierarchyLinkTree({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 0.5,
-                  minHeight: ROW_HEIGHT,
-                  height: ROW_HEIGHT,
+                  minHeight: modern ? 44 : ROW_HEIGHT,
+                  ...(modern
+                    ? { borderRadius: '12px', mx: 2, my: 1 }
+                    : { height: ROW_HEIGHT }),
                   pl: 1 + row.depth * 2,
                   pr: 1,
                   cursor: row.selectable ? 'pointer' : 'default',
                   bgcolor: checked ? 'action.selected' : 'transparent',
                   color:
-                    row.visualState === 'inherited' || row.visualState === 'contained'
+                    row.visualState === 'inherited' ||
+                    row.visualState === 'contained'
                       ? 'text.secondary'
                       : 'text.primary',
-                  '&:hover': { bgcolor: checked ? 'action.selected' : 'action.hover' },
+                  '&:hover': {
+                    bgcolor: checked ? 'action.selected' : 'action.hover',
+                  },
                   '&:focus-visible': {
                     outline: '2px solid',
                     outlineColor: 'primary.main',
@@ -304,7 +330,9 @@ export function HierarchyLinkTree({
                     component="button"
                     type="button"
                     data-tree-expand
-                    aria-label={isOpen ? `Recolher ${row.name}` : `Expandir ${row.name}`}
+                    aria-label={
+                      isOpen ? `Recolher ${row.name}` : `Expandir ${row.name}`
+                    }
                     tabIndex={-1}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -337,6 +365,11 @@ export function HierarchyLinkTree({
                 {row.selectable ? (
                   <Checkbox
                     size="small"
+                    icon={modern ? <RadioButtonUncheckedIcon /> : undefined}
+                    checkedIcon={modern ? <CheckCircleIcon /> : undefined}
+                    indeterminateIcon={
+                      modern ? <RemoveCircleIcon /> : undefined
+                    }
                     checked={checked}
                     indeterminate={indeterminate}
                     tabIndex={-1}
@@ -354,11 +387,16 @@ export function HierarchyLinkTree({
                       height: 16,
                       mx: '5px',
                       flexShrink: 0,
-                      borderRadius: row.visualState === 'inherited' ? '50%' : '2px',
+                      borderRadius:
+                        modern || row.visualState === 'inherited'
+                          ? '50%'
+                          : '2px',
                       border: '2px solid',
                       borderColor: 'text.disabled',
                       bgcolor:
-                        row.visualState === 'inherited' ? 'action.selected' : 'transparent',
+                        row.visualState === 'inherited'
+                          ? 'action.selected'
+                          : 'transparent',
                     }}
                   />
                 )}
@@ -374,7 +412,8 @@ export function HierarchyLinkTree({
                   fontSize={13}
                   noBreak
                   color={
-                    row.visualState === 'inherited' || row.visualState === 'contained'
+                    row.visualState === 'inherited' ||
+                    row.visualState === 'contained'
                       ? 'text.secondary'
                       : 'text.primary'
                   }
@@ -397,7 +436,9 @@ export function HierarchyLinkTree({
                     parcial
                   </SText>
                 )}
-                {renderRowEnd && <Box data-tree-ignore>{renderRowEnd(row.id)}</Box>}
+                {renderRowEnd && (
+                  <Box data-tree-ignore>{renderRowEnd(row.id)}</Box>
+                )}
               </Box>
             </STooltip>
           );

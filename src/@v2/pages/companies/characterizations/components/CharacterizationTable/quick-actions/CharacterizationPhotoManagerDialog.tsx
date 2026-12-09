@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import CloseIcon from '@mui/icons-material/Close';
@@ -5,7 +6,6 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import {
   Alert,
   Box,
-  Button,
   CircularProgress,
   Dialog,
   DialogContent,
@@ -199,12 +199,7 @@ export function CharacterizationPhotoManagerDialog({
       setBulkSummary(null);
       return;
     }
-    if (
-      !preferAdd ||
-      !characterizationId ||
-      isLoading ||
-      didAutoAddRef.current
-    )
+    if (!preferAdd || !characterizationId || isLoading || didAutoAddRef.current)
       return;
     didAutoAddRef.current = true;
     onAddPhotoUnitary();
@@ -230,8 +225,16 @@ export function CharacterizationPhotoManagerDialog({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ pr: 6 }}>
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      fullWidth
+      maxWidth="sm"
+      PaperProps={{ sx: { borderRadius: '24px', color: 'text.primary' } }}
+    >
+      <DialogTitle
+        sx={{ pr: 24, color: 'text.primary', fontSize: 18, fontWeight: 600 }}
+      >
         Fotos — {row?.name || 'Elemento'}
         <IconButton
           aria-label="Fechar"
@@ -243,15 +246,14 @@ export function CharacterizationPhotoManagerDialog({
       </DialogTitle>
       <DialogContent dividers>
         <Box mb={2} display="flex" alignItems="center" gap={1.5}>
-          <Button
-            variant="contained"
-            color="success"
+          <SActionButton
+            appearance="glass"
             size="small"
             onClick={onAddPhotosBulk}
             disabled={addPhotoMutation.isLoading || bulkBusy}
           >
             Adicionar fotografias
-          </Button>
+          </SActionButton>
           {bulkBusy && <CircularProgress size={18} />}
         </Box>
         {bulkSummary && (
@@ -314,7 +316,12 @@ export function CharacterizationPhotoManagerDialog({
                     mb: 0.5,
                   }}
                 />
-                <Typography noWrap fontSize={12}>
+                <Typography
+                  noWrap
+                  fontSize={12}
+                  color="text.primary"
+                  title={photo.name || 'Sem nome'}
+                >
                   {photo.name || 'Sem nome'}
                 </Typography>
                 <Tooltip title="Excluir fotografia">

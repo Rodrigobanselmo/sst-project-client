@@ -1,17 +1,10 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { DescriptionTextActions } from '@v2/components/molecules/DescriptionTextActions/DescriptionTextActions';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import {
-  Box,
-  Button,
-  Chip,
-  Link,
-  Paper,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+import { Box, Chip, Link, Paper, Tooltip, Typography } from '@mui/material';
 
 import { COCKPIT_FIELD_COLLAPSED_LINES } from './technical-content.util';
 
@@ -43,12 +36,12 @@ function EmptyState({ variant }: { variant: TechnicalContentEmptyVariant }) {
   if (variant === 'summary-unavailable') {
     return (
       <Box>
-        <Typography fontSize={15} fontWeight={600} color="text.secondary">
+        <Typography fontSize={15} fontWeight={600} color="text.primary">
           Resumo indisponível
         </Typography>
         <Typography
           fontSize={12.5}
-          color="text.disabled"
+          color="text.secondary"
           sx={{ mt: 0.75, lineHeight: 1.45 }}
         >
           O resumo poderá ser gerado após existir conteúdo em Descrição,
@@ -61,12 +54,12 @@ function EmptyState({ variant }: { variant: TechnicalContentEmptyVariant }) {
   if (variant === 'summary-pending') {
     return (
       <Box>
-        <Typography fontSize={15} fontWeight={600} color="text.secondary">
+        <Typography fontSize={15} fontWeight={600} color="text.primary">
           Resumo ainda não gerado
         </Typography>
         <Typography
           fontSize={12.5}
-          color="text.disabled"
+          color="text.secondary"
           sx={{ mt: 0.75, lineHeight: 1.45 }}
         >
           Utilize IA para gerar a partir do conteúdo técnico ou Editar para
@@ -78,12 +71,12 @@ function EmptyState({ variant }: { variant: TechnicalContentEmptyVariant }) {
 
   return (
     <Box>
-      <Typography fontSize={15} fontWeight={600} color="text.secondary">
+      <Typography fontSize={15} fontWeight={600} color="text.primary">
         Nenhum conteúdo cadastrado
       </Typography>
       <Typography
         fontSize={12.5}
-        color="text.disabled"
+        color="text.secondary"
         sx={{ mt: 0.75, lineHeight: 1.45 }}
       >
         Utilize Editar para preencher manualmente ou IA para gerar um rascunho
@@ -133,11 +126,14 @@ export function CharacterizationTechnicalContentFieldCard({
   }, [content, expanded, hasContent]);
 
   const chipLabel =
-    statusLabel || (filled ? 'Preenchido' : emptyVariant === 'summary-unavailable'
-      ? 'Indisponível'
-      : emptyVariant === 'summary-pending'
-        ? 'Pendente'
-        : 'Vazio');
+    statusLabel ||
+    (filled
+      ? 'Preenchido'
+      : emptyVariant === 'summary-unavailable'
+        ? 'Indisponível'
+        : emptyVariant === 'summary-pending'
+          ? 'Pendente'
+          : 'Vazio');
   const chipColor =
     statusColor ||
     (filled
@@ -223,7 +219,6 @@ export function CharacterizationTechnicalContentFieldCard({
                   mt: 0.75,
                   fontSize: 12.5,
                   fontWeight: 500,
-                  color: 'text.secondary',
                   cursor: 'pointer',
                   border: 0,
                   background: 'none',
@@ -239,7 +234,11 @@ export function CharacterizationTechnicalContentFieldCard({
         )}
       </Box>
 
-      <DescriptionTextActions text={content} label={title} contextKey={contextKey} />
+      <DescriptionTextActions
+        text={content}
+        label={title}
+        contextKey={contextKey}
+      />
       <Box
         display="flex"
         gap={0.75}
@@ -251,40 +250,34 @@ export function CharacterizationTechnicalContentFieldCard({
           mt: 'auto',
         }}
       >
-        <Button
+        <SActionButton
           size="small"
-          variant="text"
-          color="inherit"
           startIcon={<EditOutlinedIcon sx={{ fontSize: 16 }} />}
           onClick={onEdit}
           disabled={editDisabled}
           sx={{
-            color: 'text.secondary',
             fontWeight: 500,
             textTransform: 'none',
             px: 1,
           }}
         >
           Editar
-        </Button>
+        </SActionButton>
         <Tooltip title={aiDisabled ? aiDisabledTooltip || '' : aiLabel}>
           <span>
-            <Button
+            <SActionButton
               size="small"
-              variant="text"
-              color="inherit"
               startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 16 }} />}
               onClick={onAi}
               disabled={aiDisabled}
               sx={{
-                color: aiDisabled ? undefined : 'text.secondary',
                 fontWeight: 500,
                 textTransform: 'none',
                 px: 1,
               }}
             >
               IA
-            </Button>
+            </SActionButton>
           </span>
         </Tooltip>
       </Box>

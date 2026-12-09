@@ -578,7 +578,7 @@ export const ModalSelectHierarchyData: FC<
   }, [company?.workspace, selectedData?.workspaceIdsFilter]);
 
   return (
-    <Box mt={8} maxHeight={'calc(95vh - 150px)'} overflow="auto">
+    <Box sx={isCharacterizationCargoSelect ? { '& .MuiOutlinedInput-root': { borderRadius: '16px' } } : undefined} mt={8} maxHeight={'calc(95vh - 150px)'} overflow="auto">
       <SFlex direction="column" gap={5}>
         <Box minWidth={300} maxWidth={400} mt={3}>
           <SSearchSelect
@@ -599,6 +599,7 @@ export const ModalSelectHierarchyData: FC<
         </Box>
         {isUnifiedHierarchyTree && workspaceSelected?.id && (
           <HierarchyLinkTree
+            modern={isCharacterizationCargoSelect}
             nodes={unifiedHierarchyNodes}
             modalSelectIds={modalSelectIds}
             workspaceId={workspaceSelected.id}

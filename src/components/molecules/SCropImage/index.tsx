@@ -9,7 +9,7 @@ import ReactCrop, { Crop, PixelCrop } from 'react-image-crop';
 import SFlex from 'components/atoms/SFlex';
 import { STagButton } from 'components/atoms/STagButton';
 
-import defaultTheme from 'configs/theme';
+import { useTheme } from '@mui/material';
 
 import { SDeleteIcon } from 'assets/icons/SDeleteIcon';
 import SRotate90Icon from 'assets/icons/SRotate90Icon';
@@ -49,6 +49,7 @@ export default function SCropImage({
   canCancel,
   preserveAlpha = false,
 }: SCropImageProps) {
+  const theme = useTheme();
   const [imgSrc, setImgSrc] = useState('');
   const imgRef = useRef<HTMLImageElement>(null);
   const [crop, setCrop] = useState<Crop>();
@@ -281,9 +282,9 @@ export default function SCropImage({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: defaultTheme.palette.grey[200],
+            backgroundColor: theme.palette.background.box,
             marginBottom: '10px',
-            border: '1px solid #ddd',
+            border: `1px solid ${theme.palette.divider}`,
           }}
         >
           <ReactCrop

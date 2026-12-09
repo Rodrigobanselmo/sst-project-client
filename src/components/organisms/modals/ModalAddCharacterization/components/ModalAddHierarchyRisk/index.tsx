@@ -1,3 +1,4 @@
+import { CharacterizationRecordPages } from 'components/organisms/main/CompanyFlow/CharacterizationRecordPages';
 import { EditorProbabilityAiScope } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/risk-factors-ai/EditorProbabilityAiScope';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { ReactNode, useEffect, useMemo } from 'react';
@@ -218,6 +219,28 @@ export const ModalAddHierarchyRisk = (
   // e desmontar Elementos Caracterizados (tela branca no 1º acesso à Análise de Riscos IA).
   const canApplyStep = stepGate.ok;
 
+  const pageOptions = [
+    { label: CHARACTERIZATION_WIZARD_TAB_LABELS.DATA },
+    {
+      label: CHARACTERIZATION_WIZARD_TAB_LABELS.CARGOS,
+      disabled: isDisable,
+    },
+    {
+      label: CHARACTERIZATION_WIZARD_TAB_LABELS.MEDIA,
+      disabled: isDisable,
+    },
+    {
+      label: CHARACTERIZATION_WIZARD_TAB_LABELS.TRACEABILITY,
+      disabled: isDisable || !isEdit,
+    },
+    {
+      label: CHARACTERIZATION_WIZARD_TAB_LABELS.RISKS,
+      disabled: isDisable || !isEdit,
+    },
+    // Aba "Análise de Riscos IA" oculta — step/conteúdo preservados no Wizard.
+    // Para reexibir: restaurar o option AI_ANALYSIS aqui (ícone AutoFixHigh).
+  ];
+
   return (
     <Box
       mt={embedded ? 0 : mt}
@@ -241,29 +264,16 @@ export const ModalAddHierarchyRisk = (
               requestedStep={requestedStep}
               enabled={canApplyStep}
             />
-            <WizardTabs
-              onChangeTab={(v, cb) => (!isDisable ? cb(v) : undefined)}
-              options={[
-                { label: CHARACTERIZATION_WIZARD_TAB_LABELS.DATA },
-                {
-                  label: CHARACTERIZATION_WIZARD_TAB_LABELS.CARGOS,
-                  disabled: isDisable,
-                },
-                {
-                  label: CHARACTERIZATION_WIZARD_TAB_LABELS.MEDIA,
-                  disabled: isDisable,
-                },
-                {
-                  label: CHARACTERIZATION_WIZARD_TAB_LABELS.TRACEABILITY,
-                  disabled: isDisable || !isEdit,
-                },
-                {
-                  label: CHARACTERIZATION_WIZARD_TAB_LABELS.RISKS,
-                  disabled: isDisable || !isEdit,
-                },
-                // Aba "Análise de Riscos IA" oculta — step/conteúdo preservados no Wizard.
-                // Para reexibir: restaurar o option AI_ANALYSIS aqui (ícone AutoFixHigh).
-              ]}
+            <CharacterizationRecordPages
+              kind="element"
+              enabled={embedded && !!isEdit}
+              options={pageOptions}
+              fallback={
+                <WizardTabs
+                  onChangeTab={(v, cb) => (!isDisable ? cb(v) : undefined)}
+                  options={pageOptions}
+                />
+              }
             />
           </>
         }
@@ -293,6 +303,7 @@ export const ModalAddHierarchyRisk = (
           }}
         >
           <HierarchyHomoTable
+            inlineTools={embedded && !!isEdit}
             onAdd={onAddHierarchy}
             loading={characterizationLoading || hierarchyQuery.isLoading}
             hierarchies={hierarchies as any}
@@ -398,6 +409,8 @@ export const ModalAddHierarchyRisk = (
           sx={{
             px: embedded ? 0 : 5,
             pb: 0,
+            // Balance the risk table's own top spacing with the history header.
+            mt: embedded ? -6 : 0,
             ...(isEdit && {
               ...(embedded
                 ? { height: 'auto', minHeight: 0 }
@@ -454,79 +467,88 @@ export const ModalAddHierarchyRisk = (
               </SText>
             </Box>
           )}
-          {isEdit && !isDetailLoading && !isDetailError && isLoadingRiskGroup && (
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                minHeight: 200,
-              }}
-            >
-              <CircularProgress />
-            </Box>
-          )}
-          {isEdit && !isDetailLoading && !isDetailError && !isLoadingRiskGroup && !riskGroupId && (
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                minHeight: 200,
-              }}
-            >
-              <SText variant="body1" textAlign="center">
-                Nenhum grupo de risco encontrado.
-              </SText>
-            </Box>
-          )}
-          {isEdit && !isDetailLoading && !isDetailError && !isLoadingRiskGroup && riskGroupId && (
-            <Box
-              sx={{
-                flex: embedded ? '0 0 auto' : 1,
-                minHeight: 0,
-                overflow: embedded ? 'visible' : 'hidden',
-              }}
-            >
-              <RiskFactorsAiProvider
-                scrollWithPage={embedded}
-                target={{
-                  kind: 'characterization',
-                  companyId: data.companyId || '',
-                  workspaceId: data.workspaceId || '',
-                  characterizationId: data.id,
-                  riskGroupId,
-                  analysis: props.aiRiskAnalysis,
+          {isEdit &&
+            !isDetailLoading &&
+            !isDetailError &&
+            isLoadingRiskGroup && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  minHeight: 200,
                 }}
-                renderGeneral={({ onClose }) => (
-                  <ModalAiAnalysisContent
-                    {...props}
-                    onCloseDialog={onClose}
-                  />
-                )}
               >
-                <EditorProbabilityAiScope
-                  kind="CHARACTERIZATION"
-                  companyId={data.companyId || ''}
-                  workspaceId={data.workspaceId}
-                  ownerId={data.id}
-                  riskGroupId={riskGroupId}
+                <CircularProgress />
+              </Box>
+            )}
+          {isEdit &&
+            !isDetailLoading &&
+            !isDetailError &&
+            !isLoadingRiskGroup &&
+            !riskGroupId && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  minHeight: 200,
+                }}
+              >
+                <SText variant="body1" textAlign="center">
+                  Nenhum grupo de risco encontrado.
+                </SText>
+              </Box>
+            )}
+          {isEdit &&
+            !isDetailLoading &&
+            !isDetailError &&
+            !isLoadingRiskGroup &&
+            riskGroupId && (
+              <Box
+                sx={{
+                  flex: embedded ? '0 0 auto' : 1,
+                  minHeight: 0,
+                  overflow: embedded ? 'visible' : 'hidden',
+                }}
+              >
+                <RiskFactorsAiProvider
+                  scrollWithPage={embedded}
+                  target={{
+                    kind: 'characterization',
+                    companyId: data.companyId || '',
+                    workspaceId: data.workspaceId || '',
+                    characterizationId: data.id,
+                    riskGroupId,
+                    analysis: props.aiRiskAnalysis,
+                  }}
+                  renderGeneral={({ onClose }) => (
+                    <ModalAiAnalysisContent
+                      {...props}
+                      onCloseDialog={onClose}
+                    />
+                  )}
                 >
-                  <RiskToolForCharacterization
-                    flowWithPage={embedded}
+                  <EditorProbabilityAiScope
+                    kind="CHARACTERIZATION"
+                    companyId={data.companyId || ''}
+                    workspaceId={data.workspaceId}
+                    ownerId={data.id}
                     riskGroupId={riskGroupId}
-                    characterizationId={data.id}
-                    characterizationName={data.name}
-                    riskContextCompanyId={data.companyId}
-                  />
-                </EditorProbabilityAiScope>
-              </RiskFactorsAiProvider>
-            </Box>
-          )}
+                  >
+                    <RiskToolForCharacterization
+                      flowWithPage={embedded}
+                      riskGroupId={riskGroupId}
+                      characterizationId={data.id}
+                      characterizationName={data.name}
+                      riskContextCompanyId={data.companyId}
+                    />
+                  </EditorProbabilityAiScope>
+                </RiskFactorsAiProvider>
+              </Box>
+            )}
         </Box>
-        <CharacterizationEditStepErrorBoundary
-          title="Não foi possível abrir a Análise de Riscos IA."
-        >
+        <CharacterizationEditStepErrorBoundary title="Não foi possível abrir a Análise de Riscos IA.">
           <ModalAiAnalysisContent {...props} />
         </CharacterizationEditStepErrorBoundary>
       </Wizard>

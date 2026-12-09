@@ -465,7 +465,8 @@ export const RiskToolGhoHorizontal: FC<
         </SFlex>
       </SFlex>
       <RiskEditorSection
-        title="Ferramentas dos fatores de risco"
+        borderlessCollapsed
+          title="Ferramentas dos fatores de risco"
         description="Pesquisa, inclusão de riscos, análises com IA e opções de visualização"
         expanded={toolsExpanded}
         onExpandedChange={setToolsExpanded}

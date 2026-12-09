@@ -1,3 +1,5 @@
+import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
+import { resolveGseAiWorkspaceId } from 'components/organisms/modals/ModalAddGHO/resolve-gse-ai-workspace.util';
 import { AiAnalysisPersistenceStatus } from 'components/organisms/modals/ModalAddCharacterization/components/AiSessionAnalysesPanel/AiAnalysisPersistenceStatus';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import {
@@ -40,7 +42,6 @@ import { SText } from '@v2/components/atoms/SText/SText';
 import { useMutateAiAnalyzeCharacterization } from '@v2/services/security/characterization/characterization/ai-analyze-characterization/hooks/useMutateAiAnalyzeCharacterization';
 import { isAiAnalyzeRequestCanceled } from '@v2/services/security/characterization/characterization/ai-analyze-characterization/service/is-ai-analyze-request-canceled.util';
 import { useMutateAiAnalyzeGse } from '@v2/services/security/homogeneous-group/ai-analyze-gse/hooks/useMutateAiAnalyzeGse';
-import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import type { IRiskData } from 'core/interfaces/api/IRiskData';
 import { IGho } from 'core/interfaces/api/IGho';
 import { useQueryRiskDataByGho } from 'core/services/hooks/queries/useQueryRiskDataByGho';
@@ -195,7 +196,7 @@ export function RiskFactorsAiProvider({
   );
   const [generalOpen, setGeneralOpen] = useState(false);
   const [scoped, setScoped] = useState<ScopedPanel | null>(null);
-  const { workspaceId: pageWorkspaceId } = useGetCompanyId();
+  const { workspaceId: pageWorkspaceId } = useTabWorkspaceId();
   const active = useRef(true);
   const scopeRef = useRef(occurrenceScope);
   const byRiskRef = useRef(byRiskOccurrence);
@@ -269,7 +270,10 @@ export function RiskFactorsAiProvider({
       target.ghoData,
       target.ghoQuery,
     );
-    const apiWorkspaceId = pageWorkspaceId || workspaceIds[0];
+    const apiWorkspaceId = resolveGseAiWorkspaceId(
+      workspaceIds,
+      pageWorkspaceId,
+    );
     return {
       kind: 'gse',
       companyId: target.companyId,
@@ -402,7 +406,7 @@ export function RiskFactorsAiProvider({
 
   return (
     <RiskFactorsAiContext.Provider value={value}>
-      <AiAnalysisPersistenceStatus analysis={target.analysis} />
+      <AiAnalysisPersistenceStatus analysis={target.analysis} hideSaved />
       <Box
         inert={target.analysis.persistence?.blocking || undefined}
         sx={{

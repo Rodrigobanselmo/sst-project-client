@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
+import { resolveGseAiWorkspaceId } from '../resolve-gse-ai-workspace.util';
 
 import { IGho } from 'core/interfaces/api/IGho';
 import { useQueryRiskGroupData } from 'core/services/hooks/queries/useQueryRiskGroupData';
@@ -14,8 +16,15 @@ export function useGseAiRiskAnalysis(params: {
   ghoData: typeof initialAddGhoState;
   ghoQuery: IGho;
 }) {
-  const workspaceIds = getGseLinkedWorkspaceIds(params.ghoData, params.ghoQuery);
-  const sessionWorkspaceKey = workspaceIds.slice().sort().join(',') || 'gse';
+  const workspaceIds = getGseLinkedWorkspaceIds(
+    params.ghoData,
+    params.ghoQuery,
+  );
+  const { workspaceId: selectedWorkspaceId } = useTabWorkspaceId();
+  const workspaceId = resolveGseAiWorkspaceId(
+    workspaceIds,
+    selectedWorkspaceId,
+  );
   const { data: riskGroupData } = useQueryRiskGroupData(
     params.companyId || undefined,
   );
@@ -28,7 +37,7 @@ export function useGseAiRiskAnalysis(params: {
     gseId: params.ghoData.id,
     riskGroupId,
     companyId: params.companyId,
-    workspaceId: sessionWorkspaceKey,
+    workspaceId,
   });
 
   return { analysis, riskGroupId };

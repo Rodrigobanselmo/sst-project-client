@@ -1,9 +1,8 @@
+import { CharacterizationRecordPages } from 'components/organisms/main/CompanyFlow/CharacterizationRecordPages';
+import { riskEditorSaveActionSx } from 'configs/theme/risk-editor-action';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
-import {
-  riskEditorActionSx,
-  riskEditorSaveActionSx,
-} from 'configs/theme/risk-editor-action';
 import { HierarchyDescriptionAssistant } from 'components/organisms/main/Tree/OrgTree/components/ModalEditCard/components/HierarchyDescriptionAssistant';
 import { EditorProbabilityAiScope } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/risk-factors-ai/EditorProbabilityAiScope';
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -13,7 +12,6 @@ import { Wizard } from 'react-use-wizard';
 import AutoFixHighOutlinedIcon from '@mui/icons-material/AutoFixHighOutlined';
 import { Box } from '@mui/material';
 import { SPageHeader } from '@v2/components/molecules/SPageHeader/SPageHeader';
-import { SButton } from 'components/atoms/SButton';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 import { InputForm } from 'components/molecules/form/input';
@@ -184,15 +182,22 @@ export const GhoFormContent = ({
             }
             enabled={canApplyInitialStep}
           />
-          <WizardTabs
-            shadow
-            {...(isPage && {
-              onChangeTab: (index, cb) =>
-                risksTabDisabled && index >= GSE_WIZARD_STEP.RISKS
-                  ? undefined
-                  : cb(index),
-            })}
+          <CharacterizationRecordPages
+            kind="gse"
+            enabled={isPage && isEdit}
             options={wizardTabsOptions}
+            fallback={
+              <WizardTabs
+                shadow
+                {...(isPage && {
+                  onChangeTab: (index, cb) =>
+                    risksTabDisabled && index >= GSE_WIZARD_STEP.RISKS
+                      ? undefined
+                      : cb(index),
+                })}
+                options={wizardTabsOptions}
+              />
+            }
           />
         </>
       }
@@ -272,6 +277,7 @@ export const GhoFormContent = ({
         sx={{ ...hierarchyEditorFieldsSx, px: isPage ? 0 : 2, pt: 6, pb: 4 }}
       >
         <HierarchyHomoTable
+          inlineTools={isPage && isEdit}
           onAdd={onAddHierarchy}
           loading={loadingQuery || hierarchyQuery.isLoading}
           hierarchies={hierarchies as any}
@@ -365,6 +371,67 @@ export const GhoFormContent = ({
     </Wizard>
   );
 
+  const pageActions = (
+    <SFlex
+      align="center"
+      gap={3}
+      flexWrap="wrap"
+      justifyContent="flex-end"
+      sx={{
+        flexShrink: 0,
+        ml: 'auto',
+      }}
+    >
+      {ghoData.id && (
+        <SActionButton appearance="glass" onClick={onRemove}>
+          Excluir
+        </SActionButton>
+      )}
+      <SActionButton
+        appearance="brand-light"
+        style={{ minWidth: 100 }}
+        id={IdsEnum.CANCEL_BUTTON}
+        onClick={onCloseUnsaved}
+      >
+        Cancelar
+      </SActionButton>
+      <SActionButton
+        type="submit"
+        sx={
+          saveActionColor === 'error' ? riskEditorSaveActionSx(true) : undefined
+        }
+        appearance="brand-light"
+        style={{ minWidth: 100 }}
+        loading={loading}
+        disabled={loading}
+        onClick={() => {
+          setSaveIntent?.('stay');
+          setGhoData({ ...ghoData });
+        }}
+      >
+        Salvar
+      </SActionButton>
+      <SActionButton
+        type="submit"
+        sx={
+          saveActionColor === 'error'
+            ? riskEditorSaveActionSx(true, true)
+            : undefined
+        }
+        appearance="brand-heavy"
+        style={{ minWidth: 100 }}
+        loading={loading}
+        disabled={loading}
+        onClick={() => {
+          setSaveIntent?.('exit');
+          setGhoData({ ...ghoData });
+        }}
+      >
+        {exitLabel}
+      </SActionButton>
+    </SFlex>
+  );
+
   if (isPage) {
     return (
       <Box
@@ -378,95 +445,48 @@ export const GhoFormContent = ({
           width: '100%',
         }}
       >
-        <SFlex
-          align="flex-start"
-          justify="space-between"
-          gap={3}
-          flexWrap="wrap"
-          sx={{ flexShrink: 0, mb: 4 }}
-        >
-          <SPageHeader
-            mb={0}
-            title={title}
-            contextName={headerContextName}
-            onBack={onCloseUnsaved}
-          />
-
+        {!isEdit && (
           <SFlex
-            align="center"
+            align="flex-start"
+            justify="space-between"
             gap={3}
             flexWrap="wrap"
-            justifyContent="flex-end"
-            sx={{
-              flexShrink: 0,
-            }}
+            sx={{ flexShrink: 0, mb: 4 }}
           >
-            {ghoData.id && (
-              <SButton
-                sx={riskEditorActionSx}
-                variant="outlined"
-                onClick={onRemove}
-              >
-                Excluir
-              </SButton>
-            )}
-            <SButton
-              sx={riskEditorActionSx}
-              variant="outlined"
-              style={{ minWidth: 100 }}
-              id={IdsEnum.CANCEL_BUTTON}
-              onClick={onCloseUnsaved}
-            >
-              Cancelar
-            </SButton>
-            <SButton
-              variant="outlined"
-              type="submit"
-              color={saveActionColor}
-              sx={riskEditorSaveActionSx(saveActionColor === 'error')}
-              style={{ minWidth: 100 }}
-              loading={loading}
-              disabled={loading}
-              onClick={() => {
-                setSaveIntent?.('stay');
-                setGhoData({ ...ghoData });
-              }}
-            >
-              Salvar
-            </SButton>
-            <SButton
-              variant="contained"
-              type="submit"
-              color={saveActionColor}
-              sx={riskEditorSaveActionSx(saveActionColor === 'error', true)}
-              style={{ minWidth: 100 }}
-              loading={loading}
-              disabled={loading}
-              onClick={() => {
-                setSaveIntent?.('exit');
-                setGhoData({ ...ghoData });
-              }}
-            >
-              {exitLabel}
-            </SButton>
-          </SFlex>
-        </SFlex>
-
-        {ghoData.id && (
-          <RiskEditorSection
-            title="Histórico e revisão do cadastro"
-            description="Períodos, participações e cadastros encerrados"
-          >
-            {ghoData.id && (
-              <StructuralSourceActions
-                compact
-                companyId={companyId}
-                target={{ table: 'HomogeneousGroup', id: ghoData.id }}
-                disabled={isDirty || loading}
-                onChanged={onCloseUnsaved}
+            {!isEdit && (
+              <SPageHeader
+                mb={0}
+                title={title}
+                contextName={headerContextName}
+                onBack={onCloseUnsaved}
               />
             )}
-          </RiskEditorSection>
+
+            {pageActions}
+          </SFlex>
+        )}
+
+        {ghoData.id && (
+          <Box sx={{ mt: 8, mb: 4, pl: 6 }}>
+            <RiskEditorSection
+              borderlessCollapsed
+              stableToolbar
+              toolbarInline
+              toolbar={pageActions}
+              title="Histórico e revisão do cadastro"
+              description="Períodos, participações e cadastros encerrados"
+            >
+              {ghoData.id && (
+                <StructuralSourceActions
+                  compact
+                  companyId={companyId}
+                  target={{ table: 'HomogeneousGroup', id: ghoData.id }}
+                  disabled={isDirty || loading}
+                  onChanged={onCloseUnsaved}
+                />
+              )}
+            </RiskEditorSection>
+          </Box>
         )}
 
         <Box

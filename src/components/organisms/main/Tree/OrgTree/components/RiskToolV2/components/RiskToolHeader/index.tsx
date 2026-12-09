@@ -71,6 +71,7 @@ export const RiskToolHeader: FC<{ children?: any } & RiskToolProps> = ({
       )}
       {viewType !== ViewTypeEnum.SIMPLE_BY_GROUP && (
         <RiskEditorSection
+          borderlessCollapsed
           title="Ferramentas dos fatores de risco"
           description="Inclusão de riscos e análise com IA"
           toolbarInline

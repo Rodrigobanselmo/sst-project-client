@@ -1,7 +1,7 @@
 import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { useStore } from 'react-redux';
 
-import { Box } from '@mui/material';
+import { Box, Chip, Typography } from '@mui/material';
 import SModal, {
   SModalButtons,
   SModalHeader,
@@ -144,14 +144,17 @@ export const ModalSelectHierarchy: FC = () => {
       return [
         {},
         {
-          text: 'Selecionar Ativos',
+          text: selectData.characterizationCargoSelect
+            ? 'Confirmar seleção'
+            : 'Selecionar Ativos',
+          appearance: 'brand-heavy',
           variant: 'contained',
           onClick: () => handleSelect(),
         },
       ] as IModalButton[];
     return [{}] as IModalButton[];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [company, data, handleSelect]);
+  }, [company, data, handleSelect, selectData.characterizationCargoSelect]);
 
   const workspaceSlected = company?.workspace?.find(
     (workspace) => workspace.id === selectData.workspaceId,
@@ -163,11 +166,61 @@ export const ModalSelectHierarchy: FC = () => {
       keepMounted={false}
       onClose={onCloseNoSelect}
     >
-      <SModalPaper semiFullScreen={hasWorkspace && hasHierarchy} center p={8}>
+      <SModalPaper
+        semiFullScreen={hasWorkspace && hasHierarchy}
+        center
+        p={8}
+        sx={
+          selectData.characterizationCargoSelect
+            ? {
+                borderRadius: '24px',
+                color: 'text.primary',
+                border: '1px solid',
+                borderColor: 'divider',
+              }
+            : undefined
+        }
+      >
         <SModalHeader
-          tag={'select'}
+          tag={selectData.characterizationCargoSelect ? 'none' : 'select'}
           onClose={onCloseNoSelect}
-          title={selectData.title || ' '}
+          title={
+            selectData.characterizationCargoSelect ? (
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: 4,
+                  pr: 6,
+                }}
+              >
+                <Chip
+                  label="Selecionar"
+                  size="small"
+                  variant="outlined"
+                  sx={{
+                    borderRadius: '999px',
+                    color: 'text.secondary',
+                    borderColor: 'divider',
+                  }}
+                />
+                <Typography
+                  component="h2"
+                  sx={{
+                    fontSize: 18,
+                    fontWeight: 600,
+                    color: 'text.primary',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {selectData.title || 'Selecionar cargos'}
+                </Typography>
+              </Box>
+            ) : (
+              selectData.title || ' '
+            )
+          }
         />
         <Box mt={8}>
           {hasWorkspace && hasHierarchy && !isLoading && workspaceSlected && (

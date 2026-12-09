@@ -61,6 +61,7 @@ import { getCompanyName } from 'core/utils/helpers/companyName';
 import { SActionButton } from '../../../../../../components/atoms/SActionButton';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { CompanyHomeSummaryCards } from 'components/organisms/main/CompanyFlow/CompanyHomeSummaryCards';
+import { CharacterizationRecordProvider } from 'components/organisms/main/CompanyFlow/CharacterizationRecordContext';
 import { CompanyWorkspaceContextualNav } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNav';
 import { principalBrandButtonSx } from 'components/organisms/main/CompanyFlow/company-flow-compact-shortcuts.styles';
 import {
@@ -71,10 +72,7 @@ import { CharacterizationStage } from './components/CharacterizationStage/Charac
 import { CompanyStage } from './components/CompanyStage/CompanyStage';
 import { DocumentsStage } from './components/DocumentsStage /DocumentsStage';
 import { EmployeeStage } from './components/EmployeeStage/EmployeeStage';
-import {
-  CharacterizationInlineEditorProvider,
-  useCharacterizationInlineEditor,
-} from './context/CharacterizationInlineEditorContext';
+import { CharacterizationInlineEditorProvider } from './context/CharacterizationInlineEditorContext';
 import { SCompanyPermissions } from 'components/molecules/SCompanyPermissions/SCompanyPermissions';
 import { SButton } from 'components/atoms/SButton';
 import { useModal } from 'core/hooks/useModal';
@@ -127,9 +125,11 @@ const CompanyPageInner = () => {
       <SHeaderTag hideInitial title={pageTitle} />
 
       <SContainer>
-        <CharacterizationInlineEditorProvider>
-          <CompanyPageLayout {...props} />
-        </CharacterizationInlineEditorProvider>
+        <CharacterizationRecordProvider>
+          <CharacterizationInlineEditorProvider>
+            <CompanyPageLayout {...props} />
+          </CharacterizationInlineEditorProvider>
+        </CharacterizationRecordProvider>
       </SContainer>
     </>
   );
@@ -137,7 +137,6 @@ const CompanyPageInner = () => {
 
 const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
   const { onStackOpenModal } = useModal();
-  const { isInlineEditOpen } = useCharacterizationInlineEditor();
   const { collapsed: summaryCollapsed, setCollapsed } =
     useCompanyWorkspaceCardsCollapsed();
 
@@ -170,8 +169,7 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
     stage === CompanyActionEnum.DOCUMENTS_GROUP_PAGE;
   const isCompanyHome = stage === CompanyActionEnum.HOME_PAGE;
   const hideHomeSummaryCards = !isCompanyHome || summaryCollapsed;
-  const showCompanySummaryCardsToggle =
-    isPrimaryCompanyStage && !(isCharacterizationStage && isInlineEditOpen);
+  const showCompanySummaryCardsToggle = isPrimaryCompanyStage;
 
   return (
     <>

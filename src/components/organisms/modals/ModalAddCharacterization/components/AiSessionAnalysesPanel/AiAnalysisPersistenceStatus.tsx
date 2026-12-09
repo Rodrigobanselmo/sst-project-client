@@ -3,11 +3,14 @@ import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton'
 import type { CharacterizationAiRiskAnalysisState } from '../../hooks/useCharacterizationAiRiskAnalysisState';
 export function AiAnalysisPersistenceStatus({
   analysis,
+  hideSaved = false,
 }: {
   analysis: CharacterizationAiRiskAnalysisState;
+  hideSaved?: boolean;
 }) {
   const state = analysis.persistence;
   if (!state?.enabled) return null;
+  if (hideSaved && state.status === 'saved') return null;
   if (state.status === 'error')
     return (
       <Alert severity="warning" sx={{ my: 4 }}>

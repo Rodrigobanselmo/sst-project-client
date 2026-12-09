@@ -15,6 +15,7 @@ const PaginationItem: FC<{ children?: any } & PaginationItemProps> = ({
 }) => {
   return (
     <STagButton
+      data-pagination-item
       onClick={() => {
         if (!isCurrent) onPageChange(pageNumber);
       }}

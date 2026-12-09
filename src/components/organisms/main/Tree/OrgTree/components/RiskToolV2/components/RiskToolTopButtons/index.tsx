@@ -94,6 +94,10 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
 
   const severity = selectedRisks.length > 1 ? '-' : selectedRisk?.severity;
 
+  // Record pages already identify the entity in their central navigation.
+  if (hideViewSwitcher && hideCloseButton && !entityPicker && !enableViewModes)
+    return null;
+
   return (
     <SFlex direction="column">
       {enableViewModes && !hideViewModeNavigation && (

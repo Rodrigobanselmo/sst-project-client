@@ -7,10 +7,12 @@ export function RiskEditorSection({
   title,
   description,
   variant = 'pill',
+  borderlessCollapsed = false,
   children,
   toolbar,
   toolbarBelowTitle = false,
   toolbarInline = false,
+  stableToolbar = false,
   defaultExpanded = false,
   expanded: controlledExpanded,
   onExpandedChange,
@@ -18,11 +20,15 @@ export function RiskEditorSection({
   title: string;
   description?: string;
   variant?: 'pill' | 'line';
+  /** Hide only the collapsed outline while preserving expanded styling and spacing. */
+  borderlessCollapsed?: boolean;
   children?: React.ReactNode;
   /** Tools remain accessible in both disclosure layouts. */
   toolbar?: React.ReactNode;
   toolbarBelowTitle?: boolean;
   toolbarInline?: boolean;
+  /** Keep header actions at the same vertical position across disclosure states. */
+  stableToolbar?: boolean;
   defaultExpanded?: boolean;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
@@ -31,7 +37,20 @@ export function RiskEditorSection({
   const expanded = controlledExpanded ?? internalExpanded;
   const id = useId();
   return (
-    <Box sx={{ width: '100%', minWidth: 0 }}>
+    <Box
+      sx={{
+        width: '100%',
+        minWidth: 0,
+        ...(stableToolbar && toolbarInline
+          ? {
+              display: { sm: 'grid' },
+              gridTemplateColumns: 'fit-content(70%) minmax(0, 1fr)',
+              columnGap: 4,
+              alignItems: 'start',
+            }
+          : {}),
+      }}
+    >
       <Box
         sx={
           toolbar
@@ -39,16 +58,20 @@ export function RiskEditorSection({
                 display: 'flex',
                 flexWrap: toolbarInline ? { xs: 'wrap', sm: 'nowrap' } : 'wrap',
                 alignItems: 'center',
-                border: expanded ? 0 : '1px solid',
-                borderColor: 'divider',
+                border: expanded || stableToolbar ? 0 : '1px solid',
+                borderColor:
+                  borderlessCollapsed && !expanded ? 'transparent' : 'divider',
                 borderRadius: expanded
                   ? 0
                   : toolbarInline
                     ? { xs: '24px', sm: '999px' }
                     : '999px',
-                px: expanded ? 0 : 6,
-                py: expanded ? 0 : 3,
+                px: expanded || borderlessCollapsed ? 0 : 6,
+                py: expanded || stableToolbar ? 0 : 3,
                 gap: 4,
+                ...(stableToolbar && toolbarInline
+                  ? { display: { xs: 'flex', sm: 'contents' } }
+                  : {}),
               }
             : undefined
         }
@@ -70,25 +93,37 @@ export function RiskEditorSection({
             ...(toolbarInline ? { flex: '1 1 auto', minWidth: 0 } : {}),
             justifyContent: 'flex-start',
             textAlign: 'left',
-            gap: 3,
+            gap: borderlessCollapsed && !expanded ? 4 : 3,
             py: 5,
             px: 8,
+            ...(borderlessCollapsed && !expanded
+              ? { pl: toolbar ? 0 : 6 }
+              : {}),
             color: 'text.primary',
             border: toolbar || variant === 'line' ? 0 : '1px solid',
             borderBottom:
               variant === 'line'
                 ? '3px solid'
-                : toolbar && expanded
+                : toolbar && (expanded || stableToolbar)
                   ? '1px solid'
                   : undefined,
-            borderColor: expanded ? 'transparent' : 'divider',
-            borderBottomColor: variant === 'line' ? 'text.primary' : 'divider',
+            borderColor:
+              expanded || borderlessCollapsed ? 'transparent' : 'divider',
+            borderBottomColor:
+              borderlessCollapsed && !expanded
+                ? 'transparent'
+                : variant === 'line'
+                  ? 'text.primary'
+                  : 'divider',
             borderRadius: variant === 'line' || expanded ? 0 : '999px',
             transition: 'background-color 180ms ease, border-color 180ms ease',
             '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
             '&:hover': {
               bgcolor: 'transparent',
-              borderColor: expanded ? 'transparent' : 'text.secondary',
+              borderColor:
+                expanded || borderlessCollapsed
+                  ? 'transparent'
+                  : 'text.secondary',
               borderBottomColor:
                 variant === 'line'
                   ? 'text.primary'
@@ -104,7 +139,7 @@ export function RiskEditorSection({
         >
           <ChevronRightRoundedIcon
             sx={{
-              fontSize: 20,
+              fontSize: borderlessCollapsed && !expanded ? 24 : 20,
               flexShrink: 0,
               transform: expanded ? 'rotate(90deg)' : 'none',
             }}
@@ -139,6 +174,9 @@ export function RiskEditorSection({
               minWidth: 0,
               width: toolbarInline ? 'auto' : '100%',
               py: toolbarInline ? 0 : expanded ? 6 : 0,
+              ...(stableToolbar && toolbarInline
+                ? { justifySelf: 'end', alignSelf: 'center' }
+                : {}),
             }}
           >
             {toolbar}
@@ -146,7 +184,14 @@ export function RiskEditorSection({
         )}
       </Box>
       {children && (
-        <Collapse in={expanded}>
+        <Collapse
+          in={expanded}
+          sx={
+            stableToolbar && toolbarInline
+              ? { gridColumn: 1, width: 'max-content', maxWidth: '100%' }
+              : undefined
+          }
+        >
           <Box id={id} sx={{ py: 6, pl: { xs: 2, sm: 12 }, pr: 2 }}>
             {children}
           </Box>

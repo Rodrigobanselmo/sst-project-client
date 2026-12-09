@@ -22,6 +22,7 @@ export interface PopperSelectBaseProps<Value> {
   disabled?: boolean;
   rounded?: boolean;
   startCompoent?: ReactNode;
+  footerStart?: (close: () => void) => ReactNode;
   hideSearchInput?: boolean;
   getOptionLabel: (option: Value) => ReactNode | string;
   getOptionValue: (option: Value) => string | number | boolean;
@@ -87,6 +88,7 @@ export function PopperSelectComponent<T>({
   loading,
   onScrollEnd,
   startCompoent,
+  footerStart,
   popperItemProps,
   disabled,
   hideSearchInput,
@@ -336,10 +338,11 @@ export function PopperSelectComponent<T>({
                 ))}
             </SPopperSelect>
           </SFlex>
-          {(onClean || closeOnSelect) && (
+          {(onClean || closeOnSelect || footerStart) && (
             <Box sx={{ flexShrink: 0, bgcolor: 'background.paper' }}>
               <SDivider sx={{ mb: 3 }} />
-              <SFlex px={4} pb={4}>
+              <SFlex px={4} pb={4} align="center" gap={4}>
+                {footerStart?.(handleClose)}
                 {onClean && (
                   <SText
                     color={'text.secondary'}

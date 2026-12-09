@@ -1,6 +1,13 @@
+import { SModalButtons } from 'components/molecules/SModal';
 import { useEffect, useState } from 'react';
 
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
+import {
+  Box,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  Typography,
+} from '@mui/material';
 import { CharacterizationContentEditor } from 'components/organisms/characterization-content-editor/CharacterizationContentEditor';
 import { sameCharacterizationContent } from 'components/organisms/characterization-content-editor/characterization-content.adapter';
 import { ParagraphEnum } from 'project/enum/paragraph.enum';
@@ -48,8 +55,13 @@ export function CharacterizationTechnicalContentArrayEditorDialog({
   };
 
   return (
-    <Dialog open={open} onClose={saving ? undefined : onClose} fullWidth maxWidth="md">
-      <DialogTitle>{title}</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={saving ? undefined : onClose}
+      fullWidth
+      maxWidth="md"
+    >
+      <DialogTitle sx={{ color: 'text.primary' }}>{title}</DialogTitle>
       <DialogContent dividers>
         <Box display="flex" flexDirection="column" gap={1}>
           <CharacterizationContentEditor
@@ -64,18 +76,23 @@ export function CharacterizationTechnicalContentArrayEditorDialog({
           </Typography>
         </Box>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={saving}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          onClick={() => void handleSave()}
-          disabled={saving || !changed}
-        >
-          {saving ? 'Salvando…' : 'Salvar'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        sx={{ px: 6, pb: 6 }}
+        buttons={[
+          {
+            text: 'Cancelar',
+            onClick: onClose,
+            disabled: saving,
+            appearance: 'brand-light',
+          },
+          {
+            text: saving ? 'Salvando…' : 'Salvar',
+            onClick: () => void handleSave(),
+            disabled: saving || !changed,
+            appearance: 'brand-heavy',
+          },
+        ]}
+      />
     </Dialog>
   );
 }

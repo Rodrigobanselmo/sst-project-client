@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import AddIcon from '@mui/icons-material/Add';
 import { FC, useCallback, useMemo, useState } from 'react';
 
 import { Box, BoxProps, Chip, IconButton } from '@mui/material';
@@ -60,6 +62,8 @@ const DEFAULT_HIERARCHY_HOMO_PAGE_SIZE = 15;
 export const HierarchyHomoTable: FC<
   { children?: any } & BoxProps & {
       rowsPerPage?: number;
+      /** Page navigation already identifies Cargos; keep its tools visible above the list. */
+      inlineTools?: boolean;
       onSelectData?: (company: IHierarchy) => void;
       selectedData?: IHierarchy[];
       // query?: IQueryExam;
@@ -89,6 +93,7 @@ export const HierarchyHomoTable: FC<
     }
 > = ({
   rowsPerPage: rowsPerPageProp,
+  inlineTools = false,
   fixedRowsPerPage,
   onAdd,
   selectedData,
@@ -383,8 +388,28 @@ export const HierarchyHomoTable: FC<
     });
   }, [rowsData, collapsedNodes]);
 
+  const toolsInGroupHeader = inlineTools && ['group', 'workspace'].includes((visibleRows[0] as any)?.kind);
+  const inlineToolbar = (
+          <STableSearch
+            autoFocus={false}
+            mb={0}
+            placeholder="Pesquisar cargos..."
+            boxProps={{ sx: { width: { xs: '100%', sm: 340 }, maxWidth: '100%' } }}
+            sx={{ ...riskEditorSearchSx, width: '100%' }}
+            toolbarSx={{ justifyContent: 'flex-end', flexWrap: 'wrap', gap: 4, width: { xs: '100%', sm: 'auto' }, maxWidth: '100%' }}
+            onChange={(e) => handleSearchChange(e.target.value)}
+          >
+            {onAdd && <SActionButton appearance="brand-light" startIcon={<AddIcon />} onClick={onAddExam} disabled={loading}>Editar cargos</SActionButton>}
+          </STableSearch>
+  );
+
   return (
     <>
+      {inlineTools && !toolsInGroupHeader ? (
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 6 }}>
+          {inlineToolbar}
+        </Box>
+      ) : !inlineTools ? (
       <Box sx={{ mb: 8 }}>
       <RiskEditorSection title="Cargos e hierarquia" variant="line">
       <STableSearch
@@ -398,6 +423,7 @@ export const HierarchyHomoTable: FC<
       />
       </RiskEditorSection>
       </Box>
+      ) : null}
       <STable
         loading={loading}
         rowsNumber={pageSize}
@@ -423,12 +449,15 @@ export const HierarchyHomoTable: FC<
             if (row.kind === 'group' || row.kind === 'workspace') {
               return (
                 <STableRow sx={row.kind === 'workspace' || !groupBySector ? workspaceRowSx : sectorRowSx} key={row.id} clickable={false}>
-                  <Box sx={{ gridColumn: '1 / -1', py: 1, display: 'flex', alignItems: 'center', minWidth: 0 }}>
+                  <Box sx={{ gridColumn: '1 / -1', py: 1, display: 'flex', alignItems: 'center', minWidth: 0, ...(inlineTools ? { flexWrap: 'wrap', rowGap: 4, pt: 4, pb: 6 } : {}) }}>
                     {disclosure(String(row.id), row.workspaceGroupName)}
                     {hierarchyTag(row.kind === 'workspace' || !groupBySector ? 'Estabelecimento' : 'Setor')}
                     <SText fontWeight="600" fontSize={13}>
                       {row.workspaceGroupName}
                     </SText>
+                    {toolsInGroupHeader && row === visibleRows[0] && (
+                      <Box sx={{ ml: 'auto', maxWidth: '100%' }} onClick={(event) => event.stopPropagation()}>{inlineToolbar}</Box>
+                    )}
                   </Box>
                 </STableRow>
               );

@@ -585,7 +585,7 @@ export const useEditCharacterization = (
     [modalName, onCloseModal, push, reset, onCloseOverride],
   );
 
-  const onCloseUnsaved = () => {
+  const navigateUnsaved = (navigate: () => void) => {
     const values = getValues();
     const dirty = isCharacterizationEditorDirty({
       current: characterizationData,
@@ -607,9 +607,11 @@ export const useEditCharacterization = (
           ? (editorBaseline as { photos: number }).photos
           : undefined,
     });
-    if (preventDiscardIf(dirty, onClose)) return;
-    onClose();
+    if (preventDiscardIf(dirty, navigate)) return;
+    navigate();
   };
+
+  const onCloseUnsaved = () => navigateUnsaved(onClose);
 
   const changeProfile = () => {
     const profileSource =
@@ -1427,6 +1429,7 @@ export const useEditCharacterization = (
     onChangeProfile,
     onClose,
     onCloseUnsaved,
+    navigateUnsaved,
     onDeleteArray,
     onEditArray,
     onEditArrayContent,

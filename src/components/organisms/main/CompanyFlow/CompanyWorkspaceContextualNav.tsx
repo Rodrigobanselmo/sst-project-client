@@ -60,7 +60,7 @@ export function CompanyWorkspaceContextualNav({
       sx={{
         alignSelf: 'flex-start',
         flexShrink: 0,
-        mt: '20px',
+        mt: activeId === 'characterization' ? 0 : '20px',
         maxWidth: '100%',
       }}
     >

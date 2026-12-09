@@ -46,13 +46,17 @@ export function PopperColorPicker({ onSelect }: PopperColorPickerProps) {
         color="paper"
         sx={{
           transform: 'translateY(10px)',
+          borderRadius: '20px',
+          border: '1px solid',
+          borderColor: 'divider',
+          color: 'text.primary',
         }}
       >
         <Box width={243} py={3} pb={8} px={8}>
           <SFlex align="center" justify="space-between" mb={4}>
-            <SText color="text.light">Cor</SText>
+            <SText color="text.primary">Cor</SText>
             <SIconButton size="small" onClick={state.close}>
-              <SIconClose fontSize={17} color="text.priamry" />
+              <SIconClose fontSize={17} color="text.primary" />
             </SIconButton>
           </SFlex>
           <ColorPickerList onSelectedColor={handleSelect} />

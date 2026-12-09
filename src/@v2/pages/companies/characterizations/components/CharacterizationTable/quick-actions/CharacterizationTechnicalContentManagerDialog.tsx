@@ -278,6 +278,9 @@ export function CharacterizationTechnicalContentManagerDialog({
             width: '100%',
             maxWidth: { xs: '100%', md: 1100, lg: 1200 },
             m: { xs: 4, sm: 8 },
+            borderRadius: '24px',
+            bgcolor: 'background.paper',
+            color: 'text.primary',
           },
         }}
       >
@@ -293,7 +296,12 @@ export function CharacterizationTechnicalContentManagerDialog({
           }}
         >
           <Box>
-            <Typography component="span" fontWeight={700} fontSize={18}>
+            <Typography
+              component="span"
+              fontWeight={700}
+              fontSize={18}
+              color="text.primary"
+            >
               Conteúdo Técnico
             </Typography>
             {row?.name ? (

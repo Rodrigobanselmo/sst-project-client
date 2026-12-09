@@ -2,7 +2,7 @@ import React, { FC } from 'react';
 
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import { Button } from '@mui/material';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import SFlex from 'components/atoms/SFlex';
 import SIconButton from 'components/atoms/SIconButton';
 
@@ -21,10 +21,15 @@ export const GseEffectiveOriginActionButtons: FC<{
   if (!onOpenOrigin && !onEditHere) return null;
 
   return (
-    <SFlex align="center" gap={2} flexWrap="wrap">
+    <SFlex
+      align="center"
+      gap={2}
+      flexWrap="wrap"
+      sx={{ ml: 'auto', flexShrink: 0, justifyContent: 'flex-end' }}
+    >
       {onOpenOrigin && (
-        <Button
-          variant="outlined"
+        <SActionButton
+          appearance="brand-light"
           size="small"
           startIcon={<OpenInNewIcon sx={{ fontSize: '1rem' }} />}
           sx={actionButtonSx}
@@ -34,7 +39,7 @@ export const GseEffectiveOriginActionButtons: FC<{
           }}
         >
           Abrir na origem
-        </Button>
+        </SActionButton>
       )}
       {onEditHere && (
         <SIconButton

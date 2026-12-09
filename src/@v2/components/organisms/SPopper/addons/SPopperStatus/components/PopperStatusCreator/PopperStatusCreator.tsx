@@ -2,7 +2,7 @@ import SubdirectoryArrowLeftIcon from '@mui/icons-material/SubdirectoryArrowLeft
 import { Box, CircularProgress, Input } from '@mui/material';
 import { SIconAdd } from '@v2/assets/icons/SIconAdd/SIconAdd';
 import { SIconDelete } from '@v2/assets/icons/SIconDelete/SIconDelete';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SIconButton } from '@v2/components/atoms/SIconButton/SIconButton';
 import { SText } from '@v2/components/atoms/SText/SText';
@@ -101,6 +101,13 @@ export function PopperStatusCreator({
       isOpen={isOpen}
       close={close}
       color="paper"
+      sx={{
+        borderRadius: '20px',
+        border: '1px solid',
+        borderColor: 'divider',
+        color: 'text.primary',
+        maxWidth: 'calc(100vw - 24px)',
+      }}
     >
       <SFlex direction="column" width={300} gap={0} px={5} pt={5} pb={4}>
         <SFlex align="center" justify="space-between" mb={4}>
@@ -111,7 +118,7 @@ export function PopperStatusCreator({
             mb={3}
             sx={{
               cursor: 'pointer',
-              color: 'text.light',
+              color: 'text.secondary',
               '&:hover': {
                 color: 'text.primary',
               },
@@ -148,7 +155,8 @@ export function PopperStatusCreator({
               inputRef={addInputRef}
               disableUnderline
               disabled={loadingAdd || isLoading}
-              placeholder="..."
+              placeholder="Nome da etapa"
+              inputProps={{ 'aria-label': 'Nome da nova etapa' }}
               fullWidth
               onBlur={(e) => e?.target?.value && handleAdd(e.target.value)}
               onKeyDown={(e) => {
@@ -159,8 +167,9 @@ export function PopperStatusCreator({
               sx={{
                 fontSize: '13px',
                 border: '1px solid',
-                borderColor: 'grey.300',
-                borderRadius: 1,
+                borderColor: 'divider',
+                borderRadius: '12px',
+                color: 'text.primary',
               }}
               startAdornment={
                 <Box
@@ -225,8 +234,9 @@ export function PopperStatusCreator({
                 sx={{
                   fontSize: '13px',
                   border: '1px solid',
-                  borderColor: 'grey.300',
-                  borderRadius: 1,
+                  borderColor: 'divider',
+                  borderRadius: '12px',
+                  color: 'text.primary',
                 }}
                 startAdornment={
                   <Box
@@ -273,19 +283,13 @@ export function PopperStatusCreator({
             );
           })}
         </SFlex>
-        <SButton
+        <SActionButton
+          size="small"
+          startIcon={<SIconAdd fontSize={18} />}
           onClick={() => setAdding(true)}
-          buttonProps={{ sx: { height: 25, width: 100 } }}
-          text={'Adicionar'}
-          color="paper"
-          icon={<SIconAdd fontSize={18} />}
-        />
-        {/* <SButton
-              // buttonProps={{ sx: { mt: 4, width: 100, ml: 'auto' } }}
-              onClick={() => null}
-              text={'Salvar'}
-              color="primary"
-            /> */}
+        >
+          Adicionar etapa
+        </SActionButton>
       </SFlex>
     </SPopperArrow>
   );

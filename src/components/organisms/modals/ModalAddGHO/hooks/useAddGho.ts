@@ -528,7 +528,7 @@ export const useAddGho = () => {
     }
   }, [formValues, ghoData, getValues]);
 
-  const onCloseUnsaved = () => {
+  const navigateUnsaved = (navigate: () => void) => {
     const values = getValues();
     if (
       preventDiscardIf(
@@ -536,12 +536,13 @@ export const useAddGho = () => {
           getGhoEditorSnapshot(ghoData, values),
           initialDataRef.current,
         ),
-        onClose,
+        navigate,
       )
     )
       return;
-    onClose();
+    navigate();
   };
+  const onCloseUnsaved = () => navigateUnsaved(onClose);
 
   const cargoBaseline = useMemo(() => {
     const querySettled =
@@ -691,6 +692,7 @@ export const useAddGho = () => {
   return {
     registerModal,
     onCloseUnsaved,
+    navigateUnsaved,
     onSubmit,
     onClose,
     isDirty,

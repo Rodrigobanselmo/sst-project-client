@@ -6,7 +6,7 @@ import { useRef } from 'react';
 import { SEditButtonRow } from '../SEditButtonRow/SEditButtonRow';
 import { STableButton } from '../../addons-table/STableSearch/components/STableButton/STableButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SModalButtons } from 'components/molecules/SModal';
 
 export interface SInputNumberButtonRowProps {
   label: string;
@@ -43,24 +43,44 @@ export function SInputNumberButtonRow({
         isOpen={isOpen}
         close={close}
         color="paper"
+        sx={{
+          borderRadius: '20px',
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+          color: 'text.primary',
+        }}
       >
-        <SFlex px={5} py={5} gap={4}>
+        <SFlex px={6} py={6} gap={4} align="flex-end">
           <SInput
             inputRef={inputRef}
             autoFocus
-            placeholder="Posição"
+            label="Posição"
+            labelShrink="Posição"
+            textFieldProps={{ inputProps: { 'aria-label': 'Posição' } }}
             size="sm"
             type="number"
-            sx={{ width: '100px' }}
-          />
-          <SButton
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              handleSelect(inputRef.current.value);
+            sx={{
+              width: '124px',
+              '& input': {
+                color: 'text.primary',
+                colorScheme: (theme) => theme.palette.mode,
+              },
             }}
-            text={'Salvar'}
-            color="primary"
+          />
+          <SModalButtons
+            sx={{ mt: 0, width: 'auto' }}
+            buttons={[
+              {
+                text: 'Salvar',
+                appearance: 'brand-heavy',
+                onClick: (e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                  handleSelect(inputRef.current.value);
+                },
+              },
+            ]}
           />
         </SFlex>
       </SPopperArrow>

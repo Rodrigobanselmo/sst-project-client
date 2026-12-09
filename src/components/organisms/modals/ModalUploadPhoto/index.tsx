@@ -470,19 +470,15 @@ export const ModalUploadPhoto: FC<
   const buttons = [
     {
       text: 'Substituir Foto',
-      variant: 'contained',
-      type: 'submit',
+      appearance: 'glass',
+      type: 'button',
       disabled: !isPhotoSelected || isBulkMode,
-      color: 'error',
       onClick: handleRemove,
-      ...(photoData.documentModelPresentation && {
-        variant: 'outlined' as const,
-      }),
       sx: { mr: 'auto', ...(isBulkMode && { display: 'none' }) },
     },
     {
       text: 'Cancelar',
-      variant: 'outlined',
+      appearance: 'brand-light',
       type: 'button',
     },
     {
@@ -491,10 +487,9 @@ export const ModalUploadPhoto: FC<
         : photoData.saveAsIs || completedCrop
           ? 'Salvar'
           : 'Cortar e Salvar',
-      variant: 'contained',
+      appearance: 'brand-heavy',
       type: isBulkMode ? 'button' : 'submit',
       disabled: !isPhotoSelected || isLoading,
-      color: 'primary',
       onClick: isBulkMode ? () => handleBulkSave() : () => {},
     },
   ] as IModalButton[];
@@ -509,9 +504,7 @@ export const ModalUploadPhoto: FC<
   return (
     <SModal {...registerModal(modalName)} keepMounted={false} onClose={onClose}>
       <SModalPaper
-        sx={
-          photoData.documentModelPresentation ? documentModelModalSx : undefined
-        }
+        sx={{ ...documentModelModalSx, outline: 'none', color: 'text.primary' }}
         onSubmit={(event) => {
           if (isBulkMode) {
             event.preventDefault();
@@ -525,7 +518,8 @@ export const ModalUploadPhoto: FC<
         p={8}
         semiFullScreen={isPhotoSelected}
         width={'fit-content'}
-        minWidth={photoData.documentModelPresentation ? ['95%', 600] : 600}
+        minWidth={{ xs: 'calc(100vw - 32px)', sm: 600 }}
+        maxWidth="calc(100vw - 32px)"
         {...(isPhotoSelected && {
           display: 'flex',
           flexDirection: 'column',
@@ -541,7 +535,7 @@ export const ModalUploadPhoto: FC<
           labelPosition="center"
           control={control}
           sx={{
-            minWidth: photoData.documentModelPresentation ? 0 : ['100%', 600],
+            minWidth: 0,
             mb: 5,
           }}
           placeholder={
@@ -561,25 +555,21 @@ export const ModalUploadPhoto: FC<
         {showFileUploader && (
           <DndProvider backend={HTML5Backend}>
             <SFileDndUpload
-              sx={
-                photoData.documentModelPresentation
-                  ? {
-                      borderRadius: '20px',
-                      borderStyle: 'dashed',
-                      borderWidth: '1px',
-                      borderColor: 'divider',
-                      backgroundColor: 'background.box',
-                      boxShadow: 'none',
-                    }
-                  : undefined
-              }
+              sx={{
+                borderRadius: '20px',
+                borderStyle: 'dashed',
+                borderWidth: '1px',
+                borderColor: 'divider',
+                backgroundColor: 'background.box',
+                boxShadow: 'none',
+              }}
               maxFiles={15}
               accept={photoData.accept}
               onChange={onSetFiles}
               text={
                 photoData.enableBulkUpload
-                  ? 'Arraste ou click aqui \n para adicionar uma ou mais fotos'
-                  : 'Arraste ou click aqui \n para adicionar uma foto'
+                  ? 'Arraste ou clique aqui \n para adicionar uma ou mais fotos'
+                  : 'Arraste ou clique aqui \n para adicionar uma foto'
               }
             />
           </DndProvider>
@@ -609,7 +599,7 @@ export const ModalUploadPhoto: FC<
                   flexDirection: 'column',
                   gap: 1,
                   position: 'relative',
-                  backgroundColor: 'grey.100',
+                  backgroundColor: 'background.box',
                 }}
               >
                 <IconButton
@@ -621,8 +611,8 @@ export const ModalUploadPhoto: FC<
                     position: 'absolute',
                     top: 4,
                     right: 4,
-                    backgroundColor: 'common.white',
-                    '&:hover': { backgroundColor: 'grey.200' },
+                    backgroundColor: 'background.paper',
+                    '&:hover': { backgroundColor: 'background.box' },
                   }}
                   aria-label={`Remover ${file.name}`}
                 >
@@ -636,7 +626,7 @@ export const ModalUploadPhoto: FC<
                     justifyContent: 'center',
                     overflow: 'hidden',
                     borderRadius: 1,
-                    backgroundColor: 'grey.200',
+                    backgroundColor: 'background.box',
                   }}
                 >
                   <BulkPhotoPreviewThumb file={file} alt={file.name} />
@@ -677,7 +667,7 @@ export const ModalUploadPhoto: FC<
         {showCrop && (
           <Box flex={1}>
             <SCropImage
-              documentModelPresentation={photoData.documentModelPresentation}
+              documentModelPresentation
               maxHeight={520}
               canCancel={!!photoData.id}
               freeAspect={photoData.freeAspect}
@@ -692,7 +682,7 @@ export const ModalUploadPhoto: FC<
 
         {showEditor && (
           <SCanvasEditorMain
-            documentModelPresentation={photoData.documentModelPresentation}
+            documentModelPresentation
             minHeight={520}
             ref={konvaRef}
             onCrop={handleStartCrop}
@@ -709,7 +699,7 @@ export const ModalUploadPhoto: FC<
             justifyContent="center"
             sx={{
               maxHeight: 520,
-              backgroundColor: 'grey.200',
+              backgroundColor: 'background.box',
               borderRadius: 2,
               p: 2,
               mb: 2,
@@ -730,8 +720,7 @@ export const ModalUploadPhoto: FC<
         <StyledCanvas
           ref={canvasRef}
           style={{
-            width: 0,
-            height: 0,
+            display: 'none',
           }}
         />
         <SModalButtons

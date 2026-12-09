@@ -262,9 +262,33 @@ export function CharacterizationCargoManagerDialog({
       onClose={handleClose}
       fullWidth
       maxWidth="md"
+      PaperProps={{
+        sx: {
+          borderRadius: '24px',
+          '& [data-table-pagination] [data-pagination-item]': {
+            borderRadius: '50%',
+            width: '32px',
+            height: '32px',
+            minHeight: '32px',
+            maxHeight: '32px',
+            minWidth: '32px',
+            p: 0,
+          },
+          bgcolor: 'background.paper',
+          color: 'text.primary',
+        },
+      }}
       onClick={(e) => e.stopPropagation()}
     >
-      <DialogTitle sx={{ pr: 6 }}>
+      <DialogTitle
+        sx={{
+          pr: '56px',
+          color: 'text.primary',
+          fontSize: 18,
+          fontWeight: 600,
+          overflowWrap: 'anywhere',
+        }}
+      >
         Cargos — {row?.name || 'Elemento'}
         <IconButton
           aria-label="Fechar"
