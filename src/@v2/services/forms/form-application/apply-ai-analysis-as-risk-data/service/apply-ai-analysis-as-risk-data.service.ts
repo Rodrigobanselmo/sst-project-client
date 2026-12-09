@@ -10,18 +10,21 @@ export interface ApplyAiAnalysisAsRiskDataParams {
   hierarchyId: string;
   riskId: string;
   probability?: number;
-  generateSourcesAddOnly?: { name: string }[];
+  generateSourcesAddOnly?: { name: string; catalogId?: string }[];
   engsAddOnly?: {
+    catalogId?: string;
     medName?: string;
     medType?: MedTypeEnum;
     companyId?: string;
   }[];
   recAddOnly?: {
+    catalogId?: string;
     recName?: string;
     recType?: RecTypeEnum;
     companyId?: string;
   }[];
   admsAddOnly?: {
+    catalogId?: string;
     recName?: string;
     recType?: RecTypeEnum;
     companyId?: string;

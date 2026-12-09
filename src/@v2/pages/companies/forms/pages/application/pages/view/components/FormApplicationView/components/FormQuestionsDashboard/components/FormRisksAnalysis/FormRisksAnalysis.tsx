@@ -615,9 +615,9 @@ export const FormRisksAnalysis = ({
         analysis?: Record<string, unknown> | null;
       },
       items: {
-        fontesGeradoras?: { nome: string }[];
-        medidasEngenharia?: { nome: string }[];
-        medidasAdministrativas?: { nome: string }[];
+        fontesGeradoras?: { nome: string; catalogId?: string | null }[];
+        medidasEngenharia?: { nome: string; catalogId?: string | null }[];
+        medidasAdministrativas?: { nome: string; catalogId?: string | null }[];
       },
       options?: {
         skipMarkAnalysisApplied?: boolean;
@@ -639,14 +639,17 @@ export const FormRisksAnalysis = ({
         probability: analysis.probability,
         generateSourcesAddOnly: items.fontesGeradoras?.map((fonte) => ({
           name: fonte.nome,
+          catalogId: fonte.catalogId ?? undefined,
         })),
         recAddOnly: [
           ...(items.medidasAdministrativas?.map((medida) => ({
             recName: medida.nome,
+            catalogId: medida.catalogId ?? undefined,
             recType: RecTypeEnum.ADM,
           })) ?? []),
           ...(items.medidasEngenharia?.map((medida) => ({
             recName: medida.nome,
+            catalogId: medida.catalogId ?? undefined,
             recType: RecTypeEnum.ENG,
           })) ?? []),
         ],
@@ -729,7 +732,7 @@ export const FormRisksAnalysis = ({
       analysis: any,
       itemType: AnalysisItemType,
       itemIndex: number,
-      item: { nome: string },
+      item: { nome: string; catalogId?: string | null },
       options?: { skipMarkAnalysisApplied?: boolean },
     ) => {
       if (!analysis.hierarchyId || !analysis.riskId) {
@@ -1123,7 +1126,7 @@ export const FormRisksAnalysis = ({
     );
   };
 
-  const filterPendingAnalysisItems = <T extends { nome: string }>(
+  const filterPendingAnalysisItems = <T extends { nome: string; catalogId?: string | null }>(
     items: T[] | undefined,
     entries: AnalysisItemInventoryEntry[] | undefined,
   ): T[] | undefined => {
@@ -1150,7 +1153,7 @@ export const FormRisksAnalysis = ({
       return;
     }
 
-    const filterPendingForTarget = <T extends { nome: string }>(
+    const filterPendingForTarget = <T extends { nome: string; catalogId?: string | null }>(
       items: T[] | undefined,
       itemType: AnalysisItemType,
     ): T[] | undefined => {
@@ -1242,7 +1245,7 @@ export const FormRisksAnalysis = ({
         },
         { skipMarkAnalysisApplied: options?.skipMarkAnalysisApplied },
       );
-      const itemLists: Array<[AnalysisItemType, Array<{ nome: string }> | undefined]> = [
+      const itemLists: Array<[AnalysisItemType, Array<{ nome: string; catalogId?: string | null }> | undefined]> = [
         ['fontesGeradoras', fontesGeradoras],
         ['medidasEngenhariaRecomendadas', medidasEngenharia],
         ['medidasAdministrativasRecomendadas', medidasAdministrativas],
@@ -1250,7 +1253,7 @@ export const FormRisksAnalysis = ({
       let failedAcceptances = 0;
       for (const [itemType, includedItems] of itemLists) {
         if (!includedItems?.length) continue;
-        const originalItems: Array<{ nome: string }> = analysis.analysis?.[itemType] ?? [];
+        const originalItems: Array<{ nome: string; catalogId?: string | null }> = analysis.analysis?.[itemType] ?? [];
         for (const [itemIndex, item] of originalItems.entries()) {
           if (!includedItems.includes(item)) continue;
           try {
@@ -1659,9 +1662,9 @@ export const FormRisksAnalysis = ({
         analysis.analysis
           ? countPendingTargetAnalysisItems({
               analysisContent: analysis.analysis as {
-                fontesGeradoras?: Array<{ nome: string }>;
-                medidasEngenhariaRecomendadas?: Array<{ nome: string }>;
-                medidasAdministrativasRecomendadas?: Array<{ nome: string }>;
+                fontesGeradoras?: Array<{ nome: string; catalogId?: string | null }>;
+                medidasEngenhariaRecomendadas?: Array<{ nome: string; catalogId?: string | null }>;
+                medidasAdministrativasRecomendadas?: Array<{ nome: string; catalogId?: string | null }>;
               },
               riskId: analysis.riskId,
               targetHierarchyId: analysis.hierarchyId,
@@ -1716,7 +1719,7 @@ export const FormRisksAnalysis = ({
       memberEntityIds: string[],
       itemType: AnalysisItemType,
       itemIndex: number,
-      item: { nome: string },
+      item: { nome: string; catalogId?: string | null },
     ) => {
       const analysisResults = formQuestionsAnswersAnalysis?.results ?? [];
       const successes: string[] = [];
@@ -2015,15 +2018,15 @@ export const FormRisksAnalysis = ({
           {
             fontesGeradoras:
               entry.itemType === 'fontesGeradoras'
-                ? [{ nome: entry.nome }]
+                ? [{ nome: entry.nome, catalogId: itemStatus?.catalogId ?? memberResolved.analysis.analysis?.[entry.itemType]?.[entry.itemIndex]?.catalogId }]
                 : undefined,
             medidasEngenharia:
               entry.itemType === 'medidasEngenhariaRecomendadas'
-                ? [{ nome: entry.nome }]
+                ? [{ nome: entry.nome, catalogId: itemStatus?.catalogId ?? memberResolved.analysis.analysis?.[entry.itemType]?.[entry.itemIndex]?.catalogId }]
                 : undefined,
             medidasAdministrativas:
               entry.itemType === 'medidasAdministrativasRecomendadas'
-                ? [{ nome: entry.nome }]
+                ? [{ nome: entry.nome, catalogId: itemStatus?.catalogId ?? memberResolved.analysis.analysis?.[entry.itemType]?.[entry.itemIndex]?.catalogId }]
                 : undefined,
           },
           {
@@ -2412,7 +2415,7 @@ export const FormRisksAnalysis = ({
           { type: 'medidasEngenhariaRecomendadas' as const, items: target.analysis?.medidasEngenhariaRecomendadas ?? [] },
           { type: 'medidasAdministrativasRecomendadas' as const, items: target.analysis?.medidasAdministrativasRecomendadas ?? [] },
         ] : [];
-        const pending = (type: AnalysisItemType, items: Array<{ nome: string }>) => items.filter((item, itemIndex) => resolveTargetAnalysisItemStatus({
+        const pending = (type: AnalysisItemType, items: Array<{ nome: string; catalogId?: string | null }>) => items.filter((item, itemIndex) => resolveTargetAnalysisItemStatus({
           riskId, targetHierarchyId: hierarchyId, itemType: type, itemName: item.nome, itemIndex,
           sourceAnalysisId: source!.id, results: formQuestionsAnswersAnalysis?.results ?? [], analysisInventoryStatus,
           riskDataForHierarchy: riskDataByHierarchyId.get(hierarchyId), locallyAppliedItemKeys,
