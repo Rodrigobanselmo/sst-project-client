@@ -1,8 +1,9 @@
+import { SectorStructureSelector } from './SectorStructureSelector';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { ConsolidateSectorGroup } from './ConsolidateSectorGroup';
 import { useEffect, useRef, useState } from 'react';
 import {
   Box,
-  Button,
   Chip,
   Stack,
   TextField,
@@ -68,19 +69,28 @@ function GroupRespondentCount({
 }
 
 export function SectorGroupingPlanner({
-  sectors,
+  sectors: prioritySectors,
+  otherSectors = [],
   consolidated,
   companyId,
   applicationId,
   existingGroupMemberIds,
 }: {
   sectors: Sector[];
+  otherSectors?: Sector[];
   consolidated: boolean;
   companyId: string;
   applicationId: string;
   existingGroupMemberIds: string[];
 }) {
   const theme = useTheme();
+  const [savedMemberIds, setSavedMemberIds] = useState<string[]>([]);
+  const sectors = [...prioritySectors, ...otherSectors].filter(
+    (sector) =>
+      !existingGroupMemberIds.includes(sector.id) &&
+      !savedMemberIds.includes(sector.id),
+  );
+  const [includedIds, setIncludedIds] = useState<string[]>([]);
   const dragPreview = useRef<HTMLCanvasElement | null>(null);
   const clearDragPreview = () => {
     dragPreview.current?.remove();
@@ -136,7 +146,7 @@ export function SectorGroupingPlanner({
       key={sector.id}
       draggable
       label={`${sector.name}${consolidated && sector.establishment ? ` · ${sector.establishment}` : ''}`}
-      title={`${sector.responded} respondente(s). Arraste ou selecione e escolha um destino.`}
+      title={`${otherSectors.some((item) => item.id === sector.id) ? 'Com diagnóstico. ' : 'Sem diagnóstico. '}${sector.responded} respondente(s). Arraste ou selecione e escolha um destino.`}
       aria-pressed={selected === sector.id}
       onClick={() => setSelected(selected === sector.id ? null : sector.id)}
       onDragStart={(event) => {
@@ -237,6 +247,12 @@ export function SectorGroupingPlanner({
     const id = dragging.current;
     if (id) move(id, destination);
   };
+  const remaining = sectors.filter((sector) => !assigned.has(sector.id));
+  const visible = remaining.filter(
+    (sector) =>
+      prioritySectors.some((item) => item.id === sector.id) ||
+      includedIds.includes(sector.id),
+  );
   return (
     <Box
       data-report-controls
@@ -277,21 +293,42 @@ export function SectorGroupingPlanner({
         }}
       >
         <Typography fontWeight={700} color="text.primary" sx={{ mb: 4 }}>
-          Setores disponíveis ·{' '}
-          {sectors.filter((sector) => !assigned.has(sector.id)).length}
+          Setores disponíveis · {visible.length}
         </Typography>
+        <SectorStructureSelector
+          companyId={companyId}
+          applicationId={applicationId}
+          availableIds={remaining.map((sector) => sector.id)}
+          unavailableDiagnosticIds={prioritySectors.map((sector) => sector.id)}
+          onSelect={(ids) =>
+            setIncludedIds((current) => [...new Set([...current, ...ids])])
+          }
+        />
         <Stack direction="row" flexWrap="wrap" gap={3}>
-          {sectors.filter((sector) => !assigned.has(sector.id)).map(pill)}
+          {visible.map((sector) => (
+            <Box key={sector.id} sx={{ maxWidth: '100%' }}>
+              {pill(sector)}
+              {otherSectors.some((item) => item.id === sector.id) && (
+                <Typography
+                  variant="caption"
+                  component="p"
+                  color="text.secondary"
+                >
+                  Com diagnóstico
+                </Typography>
+              )}
+            </Box>
+          ))}
         </Stack>
         {selected && assigned.has(selected) && (
-          <Button onClick={() => move(selected, null)}>
+          <SActionButton onClick={() => move(selected, null)}>
             Devolver setor selecionado
-          </Button>
+          </SActionButton>
         )}
-        {sectors.every((sector) => assigned.has(sector.id)) && (
+        {!visible.length && (
           <Typography color="text.secondary">
-            Todos os setores foram distribuídos. Arraste uma pílula para cá para
-            devolvê-la.
+            Todos os setores disponíveis foram distribuídos. Use o seletor para
+            incluir outros setores.
           </Typography>
         )}
       </Box>
@@ -360,20 +397,24 @@ export function SectorGroupingPlanner({
               </Typography>
             )}
             {selected && (
-              <Button
+              <SActionButton
                 size="small"
                 onClick={() => move(selected, group.id)}
                 sx={{ mt: 4 }}
               >
                 Adicionar setor selecionado
-              </Button>
+              </SActionButton>
             )}
             {!!group.sectorIds.length && (
               <Box sx={{ mt: 4 }}>
                 <ConsolidateSectorGroup
                   companyId={companyId}
                   applicationId={applicationId}
-                  onConsolidated={() => {
+                  onConsolidated={(memberIds) => {
+                    setSavedMemberIds(memberIds);
+                    setIncludedIds((current) =>
+                      current.filter((id) => !memberIds.includes(id)),
+                    );
                     setGroups((current) =>
                       current.map((item) =>
                         item.id === group.id
@@ -399,9 +440,8 @@ export function SectorGroupingPlanner({
               </Box>
             )}
             {!!group.sectorIds.length && (
-              <Button
+              <SActionButton
                 size="small"
-                color="inherit"
                 onClick={() => {
                   setGroups((current) =>
                     current.map((item) =>
@@ -415,12 +455,12 @@ export function SectorGroupingPlanner({
                 sx={{ mt: 4 }}
               >
                 Esvaziar grupo
-              </Button>
+              </SActionButton>
             )}
           </Box>
         ))}
       </Box>
-      <Button
+      <SActionButton
         onClick={() => {
           const id = sequence.current++;
           setGroups((current) => [...current, { id, name: '', sectorIds: [] }]);
@@ -428,7 +468,7 @@ export function SectorGroupingPlanner({
         sx={{ mt: 6 }}
       >
         Adicionar espaço de grupo
-      </Button>
+      </SActionButton>
       <Typography variant="caption" component="p" color="text.secondary">
         O total de planejamento soma os respondentes dos setores selecionados; a
         base final é conferida ao consolidar. Valide a compatibilidade das

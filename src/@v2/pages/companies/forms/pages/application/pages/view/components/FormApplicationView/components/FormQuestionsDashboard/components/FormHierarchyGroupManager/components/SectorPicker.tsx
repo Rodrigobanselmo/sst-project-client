@@ -1,3 +1,5 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { HierarchyLabel } from './HierarchyLabel';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
@@ -35,12 +37,16 @@ export function SectorPicker({
   selected,
   onChange,
   disabled = false,
+  circularSelection = false,
+  diagnosticAvailability,
   onVisibilityChange,
 }: {
   options: HierarchyGroupOption[];
   selected: string[];
   onChange: (ids: string[]) => void;
   disabled?: boolean;
+  circularSelection?: boolean;
+  diagnosticAvailability?: Map<string, boolean>;
   onVisibilityChange?: (visibility: SectorVisibility) => void;
 }) {
   const [companies, setCompanies] = useState<string[]>([]),
@@ -48,6 +54,7 @@ export function SectorPicker({
     [ancestors, setAncestors] = useState<Record<string, string[]>>({}),
     [search, setSearch] = useState(''),
     [order, setOrder] = useState('structure');
+  const [diagnosticFilter, setDiagnosticFilter] = useState('all');
   const [visibility, setVisibility] = useState<SectorVisibility>({
     hideCompany: false,
     hideEstablishment: false,
@@ -121,6 +128,10 @@ export function SectorPicker({
       scoped
         .filter(
           (o) =>
+            (!diagnosticAvailability ||
+              diagnosticFilter === 'all' ||
+              diagnosticAvailability.get(o.id) ===
+                (diagnosticFilter === 'available')) &&
             (visibility.hideEstablishment ||
               !establishments.length ||
               establishments.includes(o.establishment ?? '')) &&
@@ -145,7 +156,17 @@ export function SectorPicker({
             a.id.localeCompare(b.id)
           );
         }),
-    [options, companies, establishments, ancestors, search, order, visibility],
+    [
+      options,
+      companies,
+      establishments,
+      ancestors,
+      search,
+      order,
+      visibility,
+      diagnosticAvailability,
+      diagnosticFilter,
+    ],
   );
   return (
     <Stack spacing={6} sx={{ minWidth: 0 }}>
@@ -347,6 +368,22 @@ export function SectorPicker({
             />
           );
         })}
+        {diagnosticAvailability && (
+          <TextField
+            select
+            label="Disponibilidade do diagnóstico"
+            value={diagnosticFilter}
+            disabled={disabled}
+            onChange={(event) => setDiagnosticFilter(event.target.value)}
+            helperText="Considera as regras de proteção e a base válida do relatório. Os filtros preservam as seleções."
+          >
+            <MenuItem value="all">Todos os setores</MenuItem>
+            <MenuItem value="available">Com diagnóstico</MenuItem>
+            <MenuItem value="unavailable">
+              Sem diagnóstico — protegido ou sem base válida
+            </MenuItem>
+          </TextField>
+        )}
         <TextField
           select
           label="Organizar por"
@@ -423,6 +460,14 @@ export function SectorPicker({
                 disabled={disabled}
                 control={
                   <Checkbox
+                    icon={
+                      circularSelection ? (
+                        <RadioButtonUncheckedIcon />
+                      ) : undefined
+                    }
+                    checkedIcon={
+                      circularSelection ? <CheckCircleIcon /> : undefined
+                    }
                     checked={selected.includes(o.id)}
                     onChange={(_, checked) =>
                       onChange(

@@ -10,14 +10,17 @@ export const useMutateUpsertHierarchyGroups = () => {
     mutationFn: upsertHierarchyGroups,
     invalidateManyQueryKeys: (_, variables) => [
       [
-        QueryKeyFormEnum.FORM_HIERARCHY_GROUPS,
+        'psychosocial-report',
+        'v5',
         variables.companyId,
         variables.applicationId,
       ],
       [
-        QueryKeyFormEnum.FORM_QUESTIONS_ANSWERS_RISKS,
+        QueryKeyFormEnum.FORM_HIERARCHY_GROUPS,
         variables.companyId,
+        variables.applicationId,
       ],
+      [QueryKeyFormEnum.FORM_QUESTIONS_ANSWERS_RISKS, variables.companyId],
     ],
     onSuccess: () =>
       onSuccessMessage('Agrupamentos de setores atualizados com sucesso'),

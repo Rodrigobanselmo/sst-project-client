@@ -21,7 +21,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { useEffect, useMemo, useState } from 'react';
 import { sortHierarchyGroupOptionsByLabel } from '../helpers/formatHierarchyGroupOptionLabel';
@@ -348,23 +348,17 @@ export const UpsertHierarchyGroupModal = ({
       </DialogContent>
 
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <SButton
-          onClick={handleClose}
-          text="Cancelar"
-          variant="outlined"
-          schema={{ color: 'text.primary', borderColor: 'divider' }}
-          textProps={{ color: 'text.primary' }}
-          buttonProps={{
-            sx: { '&:hover': { backgroundColor: 'action.hover' } },
-          }}
-        />
-        <SButton
-          onClick={handleSave}
-          text={isEditing ? 'Salvar Alterações' : 'Adicionar'}
-          variant="contained"
-          color="primary"
-          disabled={!isValid}
+        <SModalButtons
+          mt={0}
           loading={loading}
+          buttons={[
+            { text: 'Cancelar', onClick: handleClose },
+            {
+              text: isEditing ? 'Salvar Alterações' : 'Adicionar',
+              onClick: handleSave,
+              disabled: !isValid,
+            },
+          ]}
         />
       </DialogActions>
     </Dialog>

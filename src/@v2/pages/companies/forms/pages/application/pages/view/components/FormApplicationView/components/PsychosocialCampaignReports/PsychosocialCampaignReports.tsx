@@ -1,3 +1,5 @@
+import { browseHierarchyGroups } from '@v2/services/forms/hierarchy-group/browse-hierarchy-groups/service/browse-hierarchy-groups.service';
+import { getKeyBrowseHierarchyGroups } from '@v2/services/forms/hierarchy-group/browse-hierarchy-groups/hooks/useFetchBrowseHierarchyGroups';
 import { createTheme, ThemeProvider, useTheme } from '@mui/material/styles';
 import { SectorGroupingPlanner } from './SectorGroupingPlanner';
 import { useSystemRiskMatrixPresentation } from '@v2/services/security/risk-matrix/hooks/useSystemRiskMatrixPresentation';
@@ -314,6 +316,11 @@ export function PsychosocialCampaignReports({
   companyId: string;
   applicationId: string;
 }) {
+  const currentGroups = useQuery({
+    queryKey: getKeyBrowseHierarchyGroups({ companyId, applicationId }),
+    queryFn: () => browseHierarchyGroups({ companyId, applicationId }),
+    refetchOnMount: 'always',
+  });
   const [dimensionScales, setDimensionScales] = useState<string[]>(['all']);
   const [unit, setUnit] = useState<string | undefined>();
   const [presentation, setPresentation] = useState(true);
@@ -508,9 +515,12 @@ export function PsychosocialCampaignReports({
     );
   const factors = s.factors;
   const classified = factors.filter((f) => !f.protected && f.level != null);
-  const groupedMembers = new Set(
-    s.hierarchyGroups.flatMap((group) => group.hierarchyIds),
-  );
+  const groupedMembers = new Set([
+    ...s.hierarchyGroups.flatMap((group) => group.hierarchyIds),
+    ...(!archived
+      ? (currentGroups.data ?? []).flatMap((group) => group.hierarchyIds)
+      : []),
+  ]);
   const sectorAssessments = s.sectors
     .filter((sector) => !groupedMembers.has(sector.id))
     .map((sector) => {
@@ -1595,6 +1605,9 @@ export function PsychosocialCampaignReports({
                     <SectorGroupingPlanner
                       key={`${s.applicationId}:${s.unit.key}`}
                       sectors={unavailableSectors}
+                      otherSectors={sectorAssessments.filter(
+                        (sector) => !sector.anonymityBlocked,
+                      )}
                       existingGroupMemberIds={[...groupedMembers]}
                       companyId={companyId}
                       applicationId={applicationId}

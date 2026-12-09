@@ -1,7 +1,8 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { api } from 'core/services/apiClient';
 import type { PsychContext } from './psychosocial-report.types';
 import { useState } from 'react';
-import { Alert, Button } from '@mui/material';
+import { Alert } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   browseHierarchyGroups,
@@ -24,7 +25,7 @@ export function ConsolidateSectorGroup({
   companyId: string;
   applicationId: string;
   draft: { name: string; hierarchyIds: string[] };
-  onConsolidated: () => void;
+  onConsolidated: (memberIds: string[]) => void;
 }) {
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -89,8 +90,8 @@ export function ConsolidateSectorGroup({
   }
   return (
     <>
-      <Button
-        variant="outlined"
+      <SActionButton
+        appearance="brand-heavy"
         size="small"
         onClick={launch}
         disabled={
@@ -102,7 +103,7 @@ export function ConsolidateSectorGroup({
         }
       >
         {loading ? 'Carregando cadastro…' : 'Consolidar agrupamento'}
-      </Button>
+      </SActionButton>
       {!!error && <Alert severity="error">{error}</Alert>}
       <UpsertHierarchyGroupModal
         open={open}
@@ -132,16 +133,14 @@ export function ConsolidateSectorGroup({
               ],
             },
             {
-              onSuccess: async () => {
+              onSuccess: async (saved: HierarchyGroupResult[]) => {
                 setOpen(false);
-                onConsolidated();
+                onConsolidated(saved.flatMap((group) => group.hierarchyIds));
                 await client.invalidateQueries({
-                  queryKey: [
-                    'psychosocial-report',
-                    'v4',
-                    companyId,
-                    applicationId,
-                  ],
+                  predicate: (query) =>
+                    query.queryKey[0] === 'psychosocial-report' &&
+                    query.queryKey[2] === companyId &&
+                    query.queryKey[3] === applicationId,
                 });
               },
             },
