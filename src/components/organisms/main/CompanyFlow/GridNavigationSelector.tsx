@@ -16,6 +16,12 @@ import AppsRounded from '@mui/icons-material/AppsRounded';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
 import CheckRounded from '@mui/icons-material/CheckRounded';
 import SearchRounded from '@mui/icons-material/SearchRounded';
+import StarRounded from '@mui/icons-material/StarRounded';
+import StarBorderRounded from '@mui/icons-material/StarBorderRounded';
+import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
+import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
+import { internalNavigationFavoriteId } from './internal-navigation-favorites';
+import { useNavigationFavorites } from './useNavigationFavorites';
 import { alpha } from '@mui/material/styles';
 import { SvgIconComponent } from '@mui/icons-material';
 const normalize = (value: string) =>
@@ -25,6 +31,8 @@ const normalize = (value: string) =>
     .toLocaleLowerCase('pt-BR');
 export type GridNavigationItem = {
   id: string;
+  /** Stable across permission-filtered menu positions and company changes. */
+  favoriteId?: string;
   label: string;
   href: string;
   icon?: SvgIconComponent;
@@ -43,6 +51,8 @@ export function GridNavigationSelector({
   id,
   presentation = 'popover',
   navigationCenter = false,
+  favoriteUserId,
+  favoriteCatalog = items,
 }: {
   items: GridNavigationItem[];
   activeId: string | null;
@@ -57,8 +67,15 @@ export function GridNavigationSelector({
   id: string;
   presentation?: 'popover' | 'node' | 'cards';
   navigationCenter?: boolean;
+  favoriteUserId?: number;
+  favoriteCatalog?: GridNavigationItem[];
 }) {
   const router = useRouter();
+  const favorites = useNavigationFavorites(favoriteUserId);
+  const canFavorite = navigationCenter || favoriteUserId != null;
+  const favoriteKey = (item: GridNavigationItem) =>
+    item.favoriteId ??
+    (navigationCenter ? item.id : internalNavigationFavoriteId(id, item.id));
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [search, setSearch] = useState('');
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
@@ -98,7 +115,18 @@ export function GridNavigationSelector({
     interactionGroup
       ? groupId === interactionGroup
       : groupId === 'companyManagement' || groupId === activeRootGroup?.id;
-  const renderCards = (displayItems: GridNavigationItem[]) => (
+  const favoriteItems = favorites.ids.flatMap((key) => {
+    const item = favoriteCatalog.find(
+      (candidate) =>
+        favoriteKey(candidate) === key &&
+        normalize(candidate.label).includes(normalize(search.trim())),
+    );
+    return item ? [item] : [];
+  });
+  const renderCards = (
+    displayItems: GridNavigationItem[],
+    favoriteSection = false,
+  ) => (
     <Box
       sx={{
         display: 'grid',
@@ -123,156 +151,264 @@ export function GridNavigationSelector({
           '@media (max-width:359px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
           gap: 3,
         }),
+        ...(favoriteSection
+          ? {
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                sm: 'repeat(3, minmax(0, 1fr))',
+                lg: 'repeat(4, minmax(0, 1fr))',
+              },
+            }
+          : {}),
       }}
     >
       {displayItems.map((item) => {
         const Icon = item.icon;
         const selected = item.id === activeId;
         return (
-          <ButtonBase
+          <Box
             key={item.id}
-            component={item.onClick ? 'button' : NextLink}
-            href={item.onClick ? undefined : item.href}
-            shallow={item.shallow}
-            onClick={(event) => {
-              close();
-              if (item.onClick) {
-                event.preventDefault();
-                item.onClick();
-              }
-            }}
-            title={item.description}
-            data-nav-id={item.id}
-            data-nav-active={selected ? 'true' : 'false'}
-            aria-current={selected ? 'page' : undefined}
             sx={{
-              display: 'flex',
               position: 'relative',
-              flexDirection: { xs: 'column', sm: 'row' },
-              alignItems: { xs: 'flex-start', sm: 'center' },
-              justifyContent: 'flex-start',
-              gap: 5,
-              textAlign: 'left',
+              display: 'flex',
+              flexDirection: 'column',
               minWidth: 0,
-              maxWidth: '100%',
-              minHeight: 88,
-              p: 8,
-              borderRadius: '20px',
-              border: '1px solid',
-              borderColor: (theme) =>
-                selected
-                  ? getCompanyNavigationColor(theme)
-                  : grouped && theme.palette.mode === 'dark'
-                    ? alpha(theme.palette.common.white, 0.12)
-                    : theme.palette.divider,
-              color: (theme) =>
-                selected
-                  ? getCompanyNavigationColor(theme)
-                  : theme.palette.text.primary,
-              bgcolor: grouped
-                ? 'transparent'
-                : (theme) =>
-                    alpha(theme.palette.primary.main, selected ? 0.12 : 0.025),
-              transition: 'background-color 160ms, border-color 160ms',
-              ...(presentation !== 'cards' && {
-                '@media (max-width:359px)': {
-                  minHeight: 64,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  pr: selected ? 20 : 8,
-                },
-              }),
-              ...(grouped && {
-                minHeight: 52,
-                p: { xs: '8px', sm: '8px 10px' },
-                borderRadius: '16px',
-                gap: 3,
-                flexDirection: 'row',
-                alignItems: 'center',
-                pr: selected
-                  ? { xs: '24px', sm: '32px' }
-                  : { xs: '8px', sm: '12px' },
-              }),
-              ...(presentation === 'cards' && {
-                minHeight: { xs: 44, md: 34 },
-                p: '6px 10px',
-                borderRadius: '999px',
-                gap: 3,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                whiteSpace: 'normal',
-              }),
-              '&:hover': {
-                bgcolor: grouped
-                  ? 'transparent'
-                  : (theme) => alpha(theme.palette.primary.main, 0.1),
-                borderColor: getCompanyNavigationColor,
-              },
-              '&.Mui-focusVisible': {
-                outline: '2px solid',
-                outlineColor: getCompanyNavigationColor,
-                outlineOffset: 2,
-              },
             }}
           >
-            {item.image ? (
-              <Box
-                component="img"
-                src={item.image}
-                alt=""
-                aria-hidden
-                sx={{
-                  width: grouped ? 20 : 24,
-                  height: grouped ? 20 : 24,
-                  flexShrink: 0,
-                  objectFit: item.id === 'esocial' ? 'cover' : 'contain',
-                  objectPosition: 'left center',
-                }}
-              />
-            ) : (
-              Icon && (
-                <Icon
-                  sx={{
-                    fontSize: presentation === 'cards' ? 17 : grouped ? 20 : 24,
-                    flexShrink: 0,
-                  }}
-                />
-              )
-            )}
-            <Typography
-              component="span"
+            <ButtonBase
+              key={item.id}
+              component={item.onClick ? 'button' : NextLink}
+              href={item.onClick ? undefined : item.href}
+              shallow={item.shallow}
+              onClick={(event) => {
+                close();
+                if (item.onClick) {
+                  event.preventDefault();
+                  item.onClick();
+                }
+              }}
+              title={item.description}
+              data-nav-id={item.id}
+              data-nav-active={selected ? 'true' : 'false'}
+              aria-current={selected ? 'page' : undefined}
               sx={{
-                fontSize:
-                  presentation === 'cards'
-                    ? 12
-                    : { xs: grouped ? 12 : 13, sm: 14 },
+                display: 'flex',
+                position: 'relative',
+                flexDirection: { xs: 'column', sm: 'row' },
+                alignItems: { xs: 'flex-start', sm: 'center' },
+                justifyContent: 'flex-start',
+                gap: 5,
+                textAlign: 'left',
                 minWidth: 0,
-                overflowWrap: grouped ? 'normal' : 'anywhere',
-                whiteSpace: 'normal',
-                color: 'inherit',
-                fontWeight: selected ? 600 : 500,
-                lineHeight: 1.4,
-                flexGrow: 1,
+                maxWidth: '100%',
+                minHeight: 88,
+                p: 8,
+                borderRadius: '20px',
+                border: '1px solid',
+                borderColor: (theme) =>
+                  selected
+                    ? getCompanyNavigationColor(theme)
+                    : grouped && theme.palette.mode === 'dark'
+                      ? alpha(theme.palette.common.white, 0.12)
+                      : theme.palette.divider,
+                color: (theme) =>
+                  selected
+                    ? getCompanyNavigationColor(theme)
+                    : theme.palette.text.primary,
+                bgcolor: grouped
+                  ? 'transparent'
+                  : (theme) =>
+                      alpha(
+                        theme.palette.primary.main,
+                        selected ? 0.12 : 0.025,
+                      ),
+                transition: 'background-color 160ms, border-color 160ms',
+                ...(presentation !== 'cards' && {
+                  '@media (max-width:359px)': {
+                    minHeight: 64,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    pr: selected ? 20 : 8,
+                  },
+                }),
+                ...(grouped && {
+                  minHeight: 52,
+                  p: { xs: '8px', sm: '8px 10px' },
+                  borderRadius: '16px',
+                  gap: 3,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  pr: selected
+                    ? { xs: '24px', sm: '32px' }
+                    : { xs: '8px', sm: '12px' },
+                }),
+                ...(presentation === 'cards' && {
+                  minHeight: { xs: 44, md: 34 },
+                  p: '6px 10px',
+                  borderRadius: '999px',
+                  gap: 3,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  whiteSpace: 'normal',
+                }),
+                '&:hover': {
+                  bgcolor: grouped
+                    ? 'transparent'
+                    : (theme) => alpha(theme.palette.primary.main, 0.1),
+                  borderColor: getCompanyNavigationColor,
+                },
+                '&.Mui-focusVisible': {
+                  outline: '2px solid',
+                  outlineColor: getCompanyNavigationColor,
+                  outlineOffset: 2,
+                },
+                ...(canFavorite ? { pr: '34px' } : {}),
+                ...(navigationCenter
+                  ? { width: '100%', flex: 1, pr: '42px' }
+                  : {}),
               }}
             >
-              {item.label}
-            </Typography>
-            {selected && (
-              <CheckRounded
+              {item.image ? (
+                <Box
+                  component="img"
+                  src={item.image}
+                  alt=""
+                  aria-hidden
+                  sx={{
+                    width: grouped ? 20 : 24,
+                    height: grouped ? 20 : 24,
+                    flexShrink: 0,
+                    objectFit: item.id === 'esocial' ? 'cover' : 'contain',
+                    objectPosition: 'left center',
+                  }}
+                />
+              ) : (
+                Icon && (
+                  <Icon
+                    sx={{
+                      fontSize:
+                        presentation === 'cards' ? 17 : grouped ? 20 : 24,
+                      flexShrink: 0,
+                    }}
+                  />
+                )
+              )}
+              <Typography
+                component="span"
                 sx={{
-                  display: presentation === 'cards' ? 'none' : undefined,
-                  fontSize: 18,
-                  flexShrink: 0,
-                  position: grouped
-                    ? 'absolute'
-                    : { xs: 'absolute', sm: 'static' },
-                  top: 12,
-                  right: 12,
+                  fontSize:
+                    presentation === 'cards'
+                      ? 12
+                      : { xs: grouped ? 12 : 13, sm: 14 },
+                  minWidth: 0,
+                  overflowWrap:
+                    navigationCenter || !grouped ? 'anywhere' : 'normal',
+                  whiteSpace: 'normal',
+                  color: 'inherit',
+                  fontWeight: selected ? 600 : 500,
+                  lineHeight: 1.4,
+                  flexGrow: 1,
                 }}
-              />
+              >
+                {item.label}
+              </Typography>
+              {selected && !canFavorite && (
+                <CheckRounded
+                  sx={{
+                    display: presentation === 'cards' ? 'none' : undefined,
+                    fontSize: 18,
+                    flexShrink: 0,
+                    position: grouped
+                      ? 'absolute'
+                      : { xs: 'absolute', sm: 'static' },
+                    top: 12,
+                    right: 12,
+                  }}
+                />
+              )}
+            </ButtonBase>
+            {canFavorite && (
+              <ButtonBase
+                type="button"
+                aria-label={`${favorites.ids.includes(favoriteKey(item)) ? 'Remover' : 'Adicionar'} ${item.label} ${favorites.ids.includes(favoriteKey(item)) ? 'dos' : 'aos'} favoritos`}
+                title={
+                  favorites.ids.includes(favoriteKey(item))
+                    ? 'Remover dos favoritos'
+                    : 'Adicionar aos favoritos'
+                }
+                aria-pressed={favorites.ids.includes(favoriteKey(item))}
+                disabled={!favorites.enabled}
+                onClick={() => favorites.toggle(favoriteKey(item))}
+                sx={{
+                  position: 'absolute',
+                  right: '5px',
+                  bottom: favoriteSection ? '37px' : '5px',
+                  width: 24,
+                  height: 24,
+                  p: 0,
+                  color: 'divider',
+                  borderRadius: '4px',
+                  '&:hover': { color: 'text.secondary' },
+                  '&.Mui-focusVisible': {
+                    outline: '2px solid',
+                    outlineColor: getCompanyNavigationColor,
+                  },
+                  '&.Mui-disabled': { opacity: 0.4 },
+                }}
+              >
+                {favorites.ids.includes(favoriteKey(item)) ? (
+                  <StarRounded sx={{ fontSize: 16 }} />
+                ) : (
+                  <StarBorderRounded sx={{ fontSize: 16 }} />
+                )}
+              </ButtonBase>
             )}
-          </ButtonBase>
+            {favoriteSection && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  gap: 2,
+                  mt: 2,
+                }}
+              >
+                <SActionButton
+                  size="small"
+                  aria-label={`Mover ${item.label} para antes`}
+                  disabled={displayItems[0].id === item.id || !!search.trim()}
+                  onClick={() =>
+                    favorites.move(
+                      favoriteKey(item),
+                      -1,
+                      displayItems.map(favoriteKey),
+                    )
+                  }
+                  sx={{ minWidth: 30, minHeight: 28, p: 0 }}
+                >
+                  <ArrowBackRounded sx={{ fontSize: 17 }} />
+                </SActionButton>
+                <SActionButton
+                  size="small"
+                  aria-label={`Mover ${item.label} para depois`}
+                  disabled={
+                    displayItems[displayItems.length - 1].id === item.id ||
+                    !!search.trim()
+                  }
+                  onClick={() =>
+                    favorites.move(
+                      favoriteKey(item),
+                      1,
+                      displayItems.map(favoriteKey),
+                    )
+                  }
+                  sx={{ minWidth: 30, minHeight: 28, p: 0 }}
+                >
+                  <ArrowForwardRounded sx={{ fontSize: 17 }} />
+                </SActionButton>
+              </Box>
+            )}
+          </Box>
         );
       })}
     </Box>
@@ -490,7 +626,7 @@ export function GridNavigationSelector({
           'aria-labelledby': `${id}-title`,
           sx: {
             mt: 4,
-            width: grouped ? 'min(1600px, 90vw)' : 640,
+            width: grouped ? 'min(1600px, 90vw)' : canFavorite ? 720 : 640,
             maxWidth: 'calc(100vw - 24px)',
             maxHeight: 'calc(100dvh - 32px)',
             ...(grouped && {
@@ -569,6 +705,46 @@ export function GridNavigationSelector({
             }}
           />
         </Box>
+        {navigationCenter && (
+          <Box
+            component="section"
+            aria-label="Favoritos"
+            sx={{
+              flexShrink: 0,
+              position: 'relative',
+              zIndex: 2,
+              bgcolor: 'background.paper',
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: '20px',
+              p: { xs: 5, sm: 7 },
+              mb: 5,
+              maxHeight: '30vh',
+              overflowY: 'auto',
+            }}
+          >
+            <Typography
+              component="h3"
+              sx={{
+                fontSize: 15,
+                fontWeight: 600,
+                color: 'text.primary',
+                mb: 4,
+              }}
+            >
+              Favoritos
+            </Typography>
+            {favoriteItems.length ? (
+              renderCards(favoriteItems, true)
+            ) : (
+              <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+                {search.trim()
+                  ? 'Nenhum favorito corresponde à pesquisa.'
+                  : 'Marque a estrela de um acesso para adicioná-lo aqui.'}
+              </Typography>
+            )}
+          </Box>
+        )}
         <Box
           sx={
             grouped

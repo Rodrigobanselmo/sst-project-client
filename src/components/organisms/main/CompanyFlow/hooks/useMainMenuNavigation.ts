@@ -1,3 +1,6 @@
+import { useAccess } from 'core/hooks/useAccess';
+import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
+import { getInternalNavigationFavorites } from '../internal-navigation-favorites';
 import { RoutesEnum } from 'core/enums/routes.enums';
 import { useRouter } from 'next/router';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
@@ -17,6 +20,8 @@ const reviewedGroups = new Set([
 /** Derive navigation and location from the permission-filtered sidebar catalogue. */
 export function useMainMenuNavigation() {
   const router = useRouter();
+  const { isMaster } = useAccess();
+  const { workspaceId } = useTabWorkspaceId();
   const { companyId = '' } = useGetCompanyId();
   const { sections } = useDrawerItems();
   const items: GridNavigationItem[] = [];
@@ -51,6 +56,7 @@ export function useMainMenuNavigation() {
         if (!node.href?.includes(':companyId') || companyId) {
           items.push({
             id,
+            favoriteId: `${section}:${nextTrail.join('>')}`,
             label: node.text,
             href,
             onClick: node.onClick,
@@ -109,5 +115,21 @@ export function useMainMenuNavigation() {
     menuActive && reviewedGroups.has(menuActive.section)
       ? menuActive
       : undefined;
-  return { items, groups, active, menuActive, companyId };
+  const internalFavorites = items.some(
+    (item) => item.label === 'Caracterização',
+  )
+    ? getInternalNavigationFavorites({
+        companyId,
+        tabWorkspaceId: workspaceId || undefined,
+        showAiProfiles: isMaster,
+      })
+    : [];
+  return {
+    items,
+    groups,
+    active,
+    menuActive,
+    companyId,
+    favoriteCatalog: [...items, ...internalFavorites],
+  };
 }

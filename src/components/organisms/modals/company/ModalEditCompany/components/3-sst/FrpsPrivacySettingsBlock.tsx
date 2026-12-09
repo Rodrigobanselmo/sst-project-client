@@ -60,7 +60,7 @@ function buildReduceConfirmMessage(next: FrpsRiskAnalysisAiMinParticipants) {
     `Você está definindo o mínimo da Análise de Riscos com IA para ${next} participante(s).`,
     'Grupos menores aumentam o risco de identificação indireta dos respondentes.',
     'A empresa assume a decisão de reduzir o mínimo e deve manter o controle de acesso e o sigilo dos dados sensíveis. A confirmação não afasta as obrigações de proteção dos dados nem autoriza a divulgação de respostas individuais.',
-    'Esta alteração afeta somente fatores de risco. Não altera as proteções das perguntas e dos indicadores nem libera setores com um único empregado.',
+    'Esta alteração afeta somente fatores de risco. Ao definir o mínimo de 1, resultados de setores com um único empregado e uma resposta válida também serão liberados, podendo ser atribuídos a essa pessoa. As proteções de perguntas, gráficos e indicadores permanecem inalteradas.',
   ].join('\n\n');
 }
 
@@ -345,8 +345,10 @@ export function FrpsPrivacySettingsBlock({
       </Box>
       <Typography color="text.secondary" variant="body2" mb={6}>
         Critérios por resultado e proteção da identidade. Empregados no grupo e
-        respondentes são contagens diferentes. Grupos com um único empregado
-        permanecem protegidos.
+        respondentes são contagens diferentes. Perguntas, gráficos e indicadores
+        mantêm a proteção de grupos com um único empregado. Nos fatores de
+        risco, o mínimo autorizado de 1 permite resultados nesses grupos, com
+        ciência e responsabilidade da empresa.
       </Typography>
       <Box
         sx={{
@@ -439,7 +441,9 @@ export function FrpsPrivacySettingsBlock({
           </FormControl>
           <Typography variant="caption" color="text.secondary">
             Padrão: 3. A redução exige confirmação do Administrador Máximo ou
-            MASTER e fica registrada.
+            MASTER e fica registrada. O mínimo de 1 também permite resultado de
+            fator de risco em setor com um único empregado; a empresa assume o
+            risco de atribuição do resultado a essa pessoa.
           </Typography>
         </Box>
         <Box
@@ -487,14 +491,16 @@ export function FrpsPrivacySettingsBlock({
             Fatores de risco · identidade protegida
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Pelo menos 2 empregados no grupo. Não exige mínimo de 2 ou 3
-            respondentes; é necessária ao menos uma resposta válida para
-            cálculo.
+            Com identidade protegida, é necessária ao menos uma resposta válida
+            e pelo menos 2 empregados no grupo. Exceção: se a empresa autorizar
+            o mínimo de 1 para fatores de risco, um grupo com um único empregado
+            também poderá ter seu resultado exibido.
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            Grupos com um único empregado ou população não verificável
-            permanecem protegidos. O acesso individual continua restrito a
-            médicos autorizados.
+            A exceção para um único empregado vale somente com o mínimo de 1
+            expressamente autorizado. População não verificável permanece
+            protegida. Isso não libera respostas individuais nem altera as
+            permissões de acesso à identidade dos participantes.
           </Typography>
         </Box>
       </Box>

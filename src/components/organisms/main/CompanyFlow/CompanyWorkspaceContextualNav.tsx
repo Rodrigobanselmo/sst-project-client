@@ -32,6 +32,7 @@ import {
   resolveCompanyWorkspaceContextualActiveId,
 } from 'core/constants/company-primary-navigation.constants';
 import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
+import { useAuth } from 'core/contexts/AuthContext';
 
 export function CompanyWorkspaceContextualNav({
   companyId,
@@ -40,6 +41,7 @@ export function CompanyWorkspaceContextualNav({
 }) {
   const router = useRouter();
   const mainMenu = useMainMenuNavigation();
+  const { user } = useAuth();
   const { isValidPermissions } = useAccess();
   const { workspaceId: tabWorkspaceId } = useTabWorkspaceId();
   const effectiveCompanyId =
@@ -67,6 +69,8 @@ export function CompanyWorkspaceContextualNav({
       <GridNavigationSelector
         id="company-area"
         navigationCenter
+        favoriteUserId={user?.id}
+        favoriteCatalog={mainMenu.favoriteCatalog}
         title="Central de navegação"
         groups={mainMenu.groups}
         triggerLabel={
@@ -355,6 +359,7 @@ export function CompanyWorkspaceContextualNav({
   }
   return activeId === 'characterization' ? (
     <CharacterizationAreaSelector
+      favoriteUserId={user?.id}
       companyId={effectiveCompanyId}
       root={areaSelector}
     />

@@ -29,9 +29,11 @@ const icons = [
 export function RiskAreaSelector({
   companyId,
   inline = false,
+  favoriteUserId,
 }: {
   companyId: string;
   inline?: boolean;
+  favoriteUserId?: number;
 }) {
   const router = useRouter();
   const active = parseCharacterizationActiveTab(router.query.active);
@@ -64,6 +66,7 @@ export function RiskAreaSelector({
   return (
     <Box sx={{ width: '100%', minWidth: 0 }}>
       <GridNavigationSelector
+        favoriteUserId={favoriteUserId}
         presentation={inline ? 'cards' : 'popover'}
         id="risk-area"
         title="Páginas de Riscos"
@@ -99,6 +102,7 @@ export function RiskAreaSelector({
               Visualizações de Vínculo de riscos
             </Box>
             <GridNavigationSelector
+              favoriteUserId={favoriteUserId}
               presentation="cards"
               id="risk-linkage-view"
               title="Visualizações de Vínculo de riscos"
@@ -162,6 +166,7 @@ export function RiskAreaSelector({
               Visualizações de Priorização
             </Box>
             <GridNavigationSelector
+              favoriteUserId={favoriteUserId}
               presentation="cards"
               id="risk-prioritization-view"
               title="Visualizações de Priorização"
@@ -237,6 +242,7 @@ export function RiskAreaSelector({
               Tipos de importação
             </Box>
             <GridNavigationSelector
+              favoriteUserId={favoriteUserId}
               presentation="cards"
               id="risk-import-view"
               title="Tipos de importação"
@@ -305,6 +311,7 @@ export function RiskAreaSelector({
               Visualizações de Visão geral
             </Box>
             <GridNavigationSelector
+              favoriteUserId={favoriteUserId}
               presentation="cards"
               id="risk-overview-view"
               title="Visualizações de Visão geral"
@@ -365,6 +372,7 @@ export function RiskAreaSelector({
                     Famílias de Dados Técnicos
                   </Box>
                   <GridNavigationSelector
+                    favoriteUserId={favoriteUserId}
                     presentation="cards"
                     id="risk-technical-family"
                     title="Famílias de Dados Técnicos"

@@ -5,7 +5,13 @@ import AutoAwesomeOutlined from '@mui/icons-material/AutoAwesomeOutlined';
 import { getGseAreaNavItems } from 'core/constants/gse-area-navigation.constants';
 import { GridNavigationSelector } from './GridNavigationSelector';
 
-export function GseAreaSelector({ companyId }: { companyId: string }) {
+export function GseAreaSelector({
+  companyId,
+  favoriteUserId,
+}: {
+  companyId: string;
+  favoriteUserId?: number;
+}) {
   const router = useRouter();
   const record = useCharacterizationRecord();
   const assistant = router.pathname.includes('/assistente-gse');
@@ -18,6 +24,7 @@ export function GseAreaSelector({ companyId }: { companyId: string }) {
   });
   return (
     <GridNavigationSelector
+      favoriteUserId={favoriteUserId}
       id="gse-area"
       title="Páginas de GSE"
       presentation="cards"

@@ -1545,7 +1545,7 @@ export function PsychosocialCampaignReports({
                       Cobertura do diagnóstico e decisões de agrupamento
                     </Typography>
                     {paragraph(
-                      `${number(unavailableSectors.length)} setores com resultados protegidos ou sem base válida. Com identidade protegida, são necessários pelo menos dois empregados no grupo e uma resposta válida para cálculo. Sem essa proteção, vale o mínimo de respondentes configurado pela empresa. Grupos com um único empregado permanecem protegidos.`,
+                      `${number(unavailableSectors.length)} setores com resultados protegidos ou sem base válida. Com identidade protegida, são necessários pelo menos dois empregados no grupo e uma resposta válida para cálculo. Sem essa proteção, vale o mínimo de respondentes configurado pela empresa. Com mínimo de 1 expressamente autorizado pela empresa, fatores de risco também podem ser exibidos para grupos com um único empregado e uma resposta válida. As proteções de perguntas, gráficos e indicadores permanecem inalteradas.`,
                     )}
                     {unavailableSectors.length ? (
                       <>

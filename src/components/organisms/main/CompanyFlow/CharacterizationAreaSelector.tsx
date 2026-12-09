@@ -50,9 +50,11 @@ const ChemicalPriorityIcon = createSvgIcon(
 export function CharacterizationAreaSelector({
   companyId,
   root,
+  favoriteUserId,
 }: {
   companyId: string;
   root: React.ReactNode;
+  favoriteUserId?: number;
 }) {
   const router = useRouter();
   const record = useCharacterizationRecord();
@@ -155,6 +157,7 @@ export function CharacterizationAreaSelector({
         }}
       >
         <GridNavigationSelector
+          favoriteUserId={favoriteUserId}
           id="characterization-area"
           title="Seções de Caracterização"
           activeId={activeId}
@@ -166,7 +169,10 @@ export function CharacterizationAreaSelector({
             <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 1 }}>
               Páginas de GSE
             </Box>
-            <GseAreaSelector companyId={companyId} />
+            <GseAreaSelector
+              companyId={companyId}
+              favoriteUserId={favoriteUserId}
+            />
             {record?.kind === 'gse' && !external && (
               <RecordNavigationBranch columns={2} compact>
                 <CharacterizationRecordOutlet />
@@ -199,6 +205,7 @@ export function CharacterizationAreaSelector({
             Páginas de Produtos Químicos
           </Box>
           <GridNavigationSelector
+            favoriteUserId={favoriteUserId}
             id="chemical-products-view"
             title="Páginas de Produtos Químicos"
             presentation="cards"
@@ -238,7 +245,11 @@ export function CharacterizationAreaSelector({
             <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
               Páginas de Riscos
             </Box>
-            <RiskAreaSelector companyId={companyId} inline />
+            <RiskAreaSelector
+              companyId={companyId}
+              favoriteUserId={favoriteUserId}
+              inline
+            />
           </Box>
         </>
       )}
