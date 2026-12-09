@@ -1,3 +1,10 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleIcon from '@mui/icons-material/RemoveCircle';
+import {
+  ImportRiskModalHeader,
+  importRiskModalSx,
+} from './ImportRiskModalHeader';
 import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
@@ -14,7 +21,6 @@ import { STagRisk } from 'components/atoms/STagRisk';
 import SText from 'components/atoms/SText';
 import SModal, {
   SModalButtons,
-  SModalHeader,
   SModalPaper,
 } from 'components/molecules/SModal';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
@@ -66,9 +72,9 @@ export const ModalCopyRiskSelect: FC = () => {
   const { registerModal, getModalData, findModalData, currentModal } =
     useRegisterModal();
   const { onCloseModal } = useModal();
-  const [selectData, setSelectData] = useState<Partial<ModalCopyRiskSelectModalData>>(
-    initialCopyRiskSelectState,
-  );
+  const [selectData, setSelectData] = useState<
+    Partial<ModalCopyRiskSelectModalData>
+  >(initialCopyRiskSelectState);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [submitting, setSubmitting] = useState(false);
 
@@ -144,8 +150,7 @@ export const ModalCopyRiskSelect: FC = () => {
   }, [activeRisks]);
 
   const allSelected =
-    activeRisks.length > 0 &&
-    activeRisks.every((r) => selectedIds.has(r.id));
+    activeRisks.length > 0 && activeRisks.every((r) => selectedIds.has(r.id));
 
   const someSelected = activeRisks.some((r) => selectedIds.has(r.id));
 
@@ -197,9 +202,16 @@ export const ModalCopyRiskSelect: FC = () => {
       onClose={onCloseNoSelect}
       sx={{ zIndex: 5000 }}
     >
-      <SModalPaper sx={{ minWidth: ['95%', '95%', 900] }} center p={8}>
-        <SModalHeader
-          tag="select"
+      <SModalPaper
+        sx={{
+          ...importRiskModalSx,
+          width: 'min(900px, calc(100vw - 32px))',
+          minWidth: 0,
+        }}
+        center
+        p={8}
+      >
+        <ImportRiskModalHeader
           onClose={onCloseNoSelect}
           title="Selecione os riscos a importar"
         />
@@ -207,12 +219,16 @@ export const ModalCopyRiskSelect: FC = () => {
           <FormControlLabel
             control={
               <Checkbox
+                icon={<RadioButtonUncheckedIcon />}
+                checkedIcon={<CheckCircleIcon />}
+                indeterminateIcon={<RemoveCircleIcon />}
                 checked={allSelected}
                 indeterminate={someSelected && !allSelected}
                 onChange={toggleAll}
               />
             }
             label="Selecionar todos"
+            sx={{ color: 'text.primary' }}
           />
         </Box>
         <Box mt={2} maxHeight={420} overflow="auto">
@@ -227,13 +243,13 @@ export const ModalCopyRiskSelect: FC = () => {
               {isLoading ? (
                 <TableRow>
                   <TableCell colSpan={2}>
-                    <SText color="text.light">Carregando…</SText>
+                    <SText color="text.primary">Carregando…</SText>
                   </TableCell>
                 </TableRow>
               ) : activeRisks.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={2}>
-                    <SText color="text.light">
+                    <SText color="text.primary">
                       Nenhum risco ativo encontrado neste grupo.
                     </SText>
                   </TableCell>
@@ -243,6 +259,12 @@ export const ModalCopyRiskSelect: FC = () => {
                   <TableRow key={row.id} hover>
                     <TableCell padding="checkbox">
                       <Checkbox
+                        icon={<RadioButtonUncheckedIcon />}
+                        checkedIcon={<CheckCircleIcon />}
+                        indeterminateIcon={<RemoveCircleIcon />}
+                        inputProps={{
+                          'aria-label': `Selecionar ${getImportRiskRowLabel(row)}`,
+                        }}
                         checked={selectedIds.has(row.id)}
                         onChange={() => toggleOne(row.id)}
                       />
@@ -260,13 +282,11 @@ export const ModalCopyRiskSelect: FC = () => {
                           alignItems: 'center',
                           gap: 1.5,
                           minWidth: 0,
+                          flexWrap: 'wrap',
                         }}
                       >
                         {row.riskFactor?.type ? (
-                          <STagRisk
-                            riskFactor={row.riskFactor}
-                            hideRiskName
-                          />
+                          <STagRisk riskFactor={row.riskFactor} hideRiskName />
                         ) : null}
                         <SText
                           component="span"

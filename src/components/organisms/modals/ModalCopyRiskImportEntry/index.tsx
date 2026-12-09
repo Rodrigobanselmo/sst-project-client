@@ -1,4 +1,8 @@
-import React, { FC, useEffect, useMemo, useState } from 'react';
+import {
+  ImportRiskModalHeader,
+  importRiskModalSx,
+} from '../ModalCopyRiskSelect/ImportRiskModalHeader';
+import React, { FC, useMemo, useState } from 'react';
 
 import {
   Autocomplete,
@@ -9,7 +13,6 @@ import {
 import SText from 'components/atoms/SText';
 import SModal, {
   SModalButtons,
-  SModalHeader,
   SModalPaper,
 } from 'components/molecules/SModal';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
@@ -56,8 +59,7 @@ const workspaceAutocompletePopperProps = {
 } as const;
 
 export const ModalCopyRiskImportEntry: FC = () => {
-  const { registerModal, getModalData, findModalData, currentModal } =
-    useRegisterModal();
+  const { registerModal, currentModal } = useRegisterModal();
   const { onCloseModal } = useModal();
   const [selectData, setSelectData] = useState(initialCopyRiskImportEntryState);
   const [sourceCompanyId, setSourceCompanyId] = useState('');
@@ -70,26 +72,21 @@ export const ModalCopyRiskImportEntry: FC = () => {
     setCompanySearch(value.trim());
   }, 300);
 
-  useEffect(() => {
-    const fromTop = getModalData(
-      modalName,
-    ) as typeof initialCopyRiskImportEntryState;
-    const fromStack = findModalData(
-      modalName,
-    ) as typeof initialCopyRiskImportEntryState;
-    const initialData =
-      fromTop && Object.keys(fromTop).length ? fromTop : fromStack;
-
-    if (
-      initialData &&
-      Object.keys(initialData).length &&
-      !(initialData as any).passBack
-    ) {
-      setSelectData((prev) => ({ ...prev, ...initialData }));
+  const incomingEntry = currentModal.find(
+    (entry) => entry.name === modalName,
+  )?.data;
+  const [previousEntry, setPreviousEntry] = useState<unknown>(null);
+  if (incomingEntry !== previousEntry) {
+    setPreviousEntry(incomingEntry);
+    if (incomingEntry && !(incomingEntry as any).passBack) {
+      const initialData =
+        incomingEntry as typeof initialCopyRiskImportEntryState;
+      setSelectData({ ...initialCopyRiskImportEntryState, ...initialData });
       setSourceCompanyId(initialData.defaultCompanyId || '');
       setWorkspaceId(initialData.defaultWorkspaceId);
+      setCompanyInputDirty(false);
     }
-  }, [currentModal, findModalData, getModalData]);
+  }
 
   const { companies, isLoading: companiesLoading } = useQueryCompanies(
     1,
@@ -109,7 +106,10 @@ export const ModalCopyRiskImportEntry: FC = () => {
     },
   );
 
-  const workspaces = (sourceCompany as ICompany | undefined)?.workspace || [];
+  const workspaces = useMemo(
+    () => (sourceCompany as ICompany | undefined)?.workspace || [],
+    [sourceCompany],
+  );
 
   const selectedCompany = useMemo(() => {
     return (
@@ -120,21 +120,23 @@ export const ModalCopyRiskImportEntry: FC = () => {
 
   const companyOptions = useMemo(() => {
     if (!selectedCompany?.id) return companies;
-    if (companies.some((company) => String(company.id) === String(selectedCompany.id))) {
+    if (
+      companies.some(
+        (company) => String(company.id) === String(selectedCompany.id),
+      )
+    ) {
       return companies;
     }
     return [selectedCompany, ...companies];
   }, [companies, selectedCompany]);
 
-  useEffect(() => {
-    if (companyInputDirty) return;
-    if (!selectedCompany) return;
-    const label =
-      getCompanyName(selectedCompany) ||
-      selectedCompany.name ||
-      selectedCompany.id;
-    setCompanyInputValue(label);
-  }, [companyInputDirty, selectedCompany]);
+  const displayedCompanyInput = companyInputDirty
+    ? companyInputValue
+    : selectedCompany
+      ? getCompanyName(selectedCompany) ||
+        selectedCompany.name ||
+        selectedCompany.id
+      : '';
 
   const sortedWorkspaces = useMemo(
     () =>
@@ -158,38 +160,14 @@ export const ModalCopyRiskImportEntry: FC = () => {
   }, [selectData.defaultWorkspaceId, sortedWorkspaces]);
 
   const effectiveWorkspaceId = useMemo(() => {
-    if (!workspaces.length) return undefined;
-    if (workspaces.length === 1) return String(workspaces[0].id);
-    if (workspaceId) return String(workspaceId);
-    return preferredWorkspaceId;
-  }, [workspaces, workspaceId, preferredWorkspaceId]);
-
-  useEffect(() => {
-    if (!showWorkspaceSelect || !sortedWorkspaces.length) return;
-
-    const current =
-      workspaceId !== undefined && workspaceId !== null
-        ? String(workspaceId)
-        : undefined;
-    const currentExists = current
-      ? sortedWorkspaces.some((w) => String(w.id) === current)
-      : false;
-
-    if (currentExists) return;
-
-    if (preferredWorkspaceId) {
-      setWorkspaceId(preferredWorkspaceId);
-      return;
-    }
-
-    // Fallback only when the current workspace is unavailable in the source list.
-    setWorkspaceId(String(sortedWorkspaces[0].id));
-  }, [
-    preferredWorkspaceId,
-    showWorkspaceSelect,
-    sortedWorkspaces,
-    workspaceId,
-  ]);
+    if (!sortedWorkspaces.length) return undefined;
+    const current = sortedWorkspaces.find(
+      (workspace) => String(workspace.id) === workspaceId,
+    );
+    return current
+      ? String(current.id)
+      : (preferredWorkspaceId ?? String(sortedWorkspaces[0].id));
+  }, [sortedWorkspaces, workspaceId, preferredWorkspaceId]);
 
   const resetCompanySearchState = () => {
     setCompanyInputValue('');
@@ -232,7 +210,8 @@ export const ModalCopyRiskImportEntry: FC = () => {
       text: 'Continuar',
       variant: 'contained',
       onClick: handleContinue,
-      disabled: !sourceCompanyId || (showWorkspaceSelect && !effectiveWorkspaceId),
+      disabled:
+        !sourceCompanyId || (showWorkspaceSelect && !effectiveWorkspaceId),
     },
   ] as IModalButton[];
 
@@ -243,9 +222,16 @@ export const ModalCopyRiskImportEntry: FC = () => {
       onClose={onCloseNoSelect}
       sx={{ zIndex: 5000 }}
     >
-      <SModalPaper sx={{ minWidth: ['95%', 480, 520] }} center p={8}>
-        <SModalHeader
-          tag="select"
+      <SModalPaper
+        sx={{
+          ...importRiskModalSx,
+          width: 'min(520px, calc(100vw - 32px))',
+          minWidth: 0,
+        }}
+        center
+        p={8}
+      >
+        <ImportRiskModalHeader
           onClose={onCloseNoSelect}
           title={selectData.title}
         />
@@ -260,7 +246,7 @@ export const ModalCopyRiskImportEntry: FC = () => {
               getCompanyName(company) || company.name || company.id
             }
             value={selectedCompany}
-            inputValue={companyInputValue}
+            inputValue={displayedCompanyInput}
             onInputChange={(_, value, reason) => {
               if (reason === 'reset') return;
               setCompanyInputDirty(true);
@@ -302,8 +288,9 @@ export const ModalCopyRiskImportEntry: FC = () => {
               filterOptions={workspaceFilterOptions}
               getOptionLabel={(w) => w.name || w.id}
               value={
-                sortedWorkspaces.find((w) => String(w.id) === workspaceId) ??
-                null
+                sortedWorkspaces.find(
+                  (w) => String(w.id) === effectiveWorkspaceId,
+                ) ?? null
               }
               onChange={(_, option) => {
                 setWorkspaceId(option ? String(option.id) : undefined);
@@ -323,7 +310,7 @@ export const ModalCopyRiskImportEntry: FC = () => {
             />
           ) : null}
 
-          <SText fontSize={12} color="text.light" mt={4}>
+          <SText fontSize={12} color="text.primary" mt={4}>
             {selectData.helperText}
           </SText>
         </Box>

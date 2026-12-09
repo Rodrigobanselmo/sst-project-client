@@ -112,7 +112,7 @@ export const FourthModalCompanyStep = (props: IUseAddCompany) => {
               sx={{ minWidth: ['100%', 600] }}
               placeholder={'horário de funcionamento da empresa...'}
               name="operationTime"
-              helperText="Exemplo: De Segunda-Feira a Sexta-Feira: Das 08:00 às 12:00 e das 13:00 às 17:48"
+              helperText="Exemplo: De segunda a sexta-feira, das 08:00 às 12:00 e das 13:00 às 17:24 (42 horas semanais)."
               size="small"
             />
 

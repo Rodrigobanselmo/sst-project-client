@@ -1,14 +1,16 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { FC, useEffect, useState } from 'react';
+import {
+  ImportRiskModalHeader,
+  importRiskModalSx,
+} from '../ModalCopyRiskSelect/ImportRiskModalHeader';
+import React, { FC, useState } from 'react';
 
 import { Box, Checkbox } from '@mui/material';
-import { SButton } from 'components/atoms/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import SFlex from 'components/atoms/SFlex';
 import { STableRow } from 'components/atoms/STable';
 import SText from 'components/atoms/SText';
 import SModal, {
   SModalButtons,
-  SModalHeader,
   SModalPaper,
 } from 'components/molecules/SModal';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
@@ -42,27 +44,19 @@ export const ModalSelectGho: FC = () => {
   const { data: company } = useQueryCompany();
   const [selectData, setSelectData] = useState(initialGhoSelectState);
 
-  useEffect(() => {
-    const initialData = getModalData(
-      ModalEnum.HOMOGENEOUS_SELECT,
-    ) as typeof initialGhoSelectState;
-
-    // eslint-disable-next-line prettier/prettier
-    if (
-      initialData &&
-      Object.keys(initialData)?.length &&
-      !(initialData as any).passBack
-    ) {
-      setSelectData((oldData) => {
-        const newData = {
-          ...oldData,
-          ...initialData,
-        };
-
-        return newData;
-      });
+  const incomingEntry = getModalData(
+    ModalEnum.HOMOGENEOUS_SELECT,
+  ) as typeof initialGhoSelectState;
+  const entryPayload = Object.keys(incomingEntry ?? {}).length
+    ? incomingEntry
+    : null;
+  const [previousEntry, setPreviousEntry] = useState<unknown>(null);
+  if (entryPayload !== previousEntry) {
+    setPreviousEntry(entryPayload);
+    if (entryPayload && !(entryPayload as any).passBack) {
+      setSelectData({ ...initialGhoSelectState, ...entryPayload });
     }
-  }, [getModalData]);
+  }
 
   const stackPayload = findModalData<typeof initialGhoSelectState>(
     ModalEnum.HOMOGENEOUS_SELECT,
@@ -114,13 +108,13 @@ export const ModalSelectGho: FC = () => {
       keepMounted={false}
       onClose={onCloseNoSelect}
     >
-      <SModalPaper center p={8}>
-        <SModalHeader tag={'select'} onClose={onCloseNoSelect} title=" " />
+      <SModalPaper center p={8} sx={importRiskModalSx}>
+        <ImportRiskModalHeader onClose={onCloseNoSelect} title=" " />
 
         <Box mt={8} mb={20}>
           {company.workspace && company.workspace.length > 0 ? (
             <SFlex direction="column" gap={5}>
-              <SText mt={-4} mr={40}>
+              <SText color="text.primary" mt={-4} mr={40}>
                 {selectData.title}
               </SText>
               <GhoAllTable
@@ -153,17 +147,17 @@ export const ModalSelectGho: FC = () => {
             </SFlex>
           ) : (
             <>
-              <SText mt={-4} maxWidth="400px">
+              <SText color="text.primary" mt={-4} maxWidth="400px">
                 Nenhum estabelecimento cadastrado, por favor cadastre antes de
                 gerar um novo documento
               </SText>
-              <SButton
+              <SActionButton
                 onClick={handleAddMissingData}
-                color="secondary"
+                appearance="brand-heavy"
                 sx={{ mt: 5 }}
               >
                 Cadastrar Estabelecimento
-              </SButton>
+              </SActionButton>
             </>
           )}
         </Box>

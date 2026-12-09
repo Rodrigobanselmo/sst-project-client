@@ -14,6 +14,7 @@ import { STableButtonDivider } from '../STableSearch/components/STableButtonDivi
 export interface STableSelectionProps {
   children: ReactNode;
   rounded?: boolean;
+  modernActions?: boolean;
   table: TablesSelectEnum;
 }
 
@@ -21,6 +22,7 @@ export const STableSelection = ({
   children,
   table,
   rounded = false,
+  modernActions = false,
 }: STableSelectionProps) => {
   useTableSelect((state) => state.versions[table]);
   const selectedIds = useTableSelect((state) => state.getIds)(table)();
@@ -45,18 +47,22 @@ export const STableSelection = ({
           ? {
               border: '1px solid',
               borderColor: 'divider',
-              '& .MuiButton-root': {
-                borderRadius: '999px',
-                borderColor: 'divider',
-                backgroundColor: 'transparent',
-                color: 'text.primary',
-              },
-              '& .MuiButton-root:hover': {
-                backgroundColor: 'action.hover',
-                borderColor: 'text.secondary',
-              },
-              '& .MuiButton-root .MuiTypography-root, & .MuiButton-root svg, & .MuiButton-root .MuiBox-root':
-                { color: 'inherit' },
+              ...(!modernActions
+                ? {
+                    '& .MuiButton-root': {
+                      borderRadius: '999px',
+                      borderColor: 'divider',
+                      backgroundColor: 'transparent',
+                      color: 'text.primary',
+                    },
+                    '& .MuiButton-root:hover': {
+                      backgroundColor: 'action.hover',
+                      borderColor: 'text.secondary',
+                    },
+                    '& .MuiButton-root .MuiTypography-root, & .MuiButton-root svg, & .MuiButton-root .MuiBox-root':
+                      { color: 'inherit' },
+                  }
+                : {}),
             }
           : undefined
       }
@@ -65,6 +71,7 @@ export const STableSelection = ({
       py={6}
     >
       <STableSelectionItems
+        modern={modernActions}
         selectedNumber={selectedIds.length}
         onClick={clear}
       />

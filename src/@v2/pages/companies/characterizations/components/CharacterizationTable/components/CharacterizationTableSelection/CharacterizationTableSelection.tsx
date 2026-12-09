@@ -1,8 +1,7 @@
 import { SIconStatus } from '@v2/assets/icons/SIconStatus/SIconStatus';
 import { SIconDelete } from '@v2/assets/icons/SIconDelete/SIconDelete';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
-import { SSearchSelectRenderOptionStatusRenderOptionStatus } from '@v2/components/forms/fields/SSearchSelect/addons/render-option/RenderOptionStatus/RenderOptionStatus';
-import { SSearchSelect } from '@v2/components/forms/fields/SSearchSelect/SSearchSelect';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { Box, Menu, MenuItem } from '@mui/material';
 import { STableSelection } from '@v2/components/organisms/STable/addons/addons-table/STableSelectionUpdate/STableSelectionUpdate';
 import {
   TablesSelectEnum,
@@ -77,6 +76,25 @@ export const CharacterizationTableSelection = ({
   const { preventDelete } = usePreventAction();
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  const [stageAnchor, setStageAnchor] = useState<HTMLElement | null>(null);
+  const [statusAnchor, setStatusAnchor] = useState<HTMLElement | null>(null);
+  const menuPaper = {
+    sx: {
+      borderRadius: '20px',
+      bgcolor: 'background.paper',
+      color: 'text.primary',
+      border: '1px solid',
+      borderColor: 'divider',
+      minWidth: 240,
+      maxWidth: 'calc(100vw - 32px)',
+      '& .MuiMenuItem-root': {
+        mx: 2,
+        my: 1,
+        borderRadius: '16px',
+        whiteSpace: 'normal',
+      },
+    },
+  };
 
   const selectedRows = rows.filter((row) => selectedIds.includes(row.id));
   const linkStats = countActiveLinksFromBrowseRows(selectedRows);
@@ -176,56 +194,89 @@ export const CharacterizationTableSelection = ({
   };
 
   return (
-    <STableSelection table={table}>
-      <SSearchSelect
-        inputProps={{ sx: { width: 300 } }}
-        component={() => (
-          <SButton
-            icon={<SIconStatus />}
-            color="paper"
-            variant="outlined"
-            text="Atualizar etapa"
-          />
-        )}
-        renderItem={SSearchSelectRenderOptionStatusRenderOptionStatus}
-        label="Etapa"
-        getOptionLabel={(option) => option.name}
-        getOptionValue={(option) => option?.id}
-        onChange={(option) => {
-          onEditMany({ ids: selectedIds, stageId: option?.id || null });
-        }}
-        options={stages}
-        placeholder="selecione a etapa do fluxo"
-      />
-      {canBulkStatus && onBulkStatus && previewBulkStatus ? (
-        <SSearchSelect
-          inputProps={{ sx: { width: 260 } }}
-          component={() => (
-            <SButton
-              icon={<ToggleOnIcon fontSize="small" />}
-              color="paper"
-              variant="outlined"
-              text="Atualizar Status"
-              disabled={busy || selectedIds.length === 0}
-            />
-          )}
-          label="Status operacional"
-          getOptionLabel={(option) => option.name}
-          getOptionValue={(option) => option?.id}
-          onChange={(option) => {
-            if (!option?.id || busy) return;
-            void handleOperationalStatus(option.id);
+    <STableSelection rounded modernActions table={table}>
+      <SActionButton
+        startIcon={<SIconStatus />}
+        disabled={busy || selectedIds.length === 0}
+        aria-haspopup="menu"
+        aria-expanded={!!stageAnchor}
+        onClick={(event) => setStageAnchor(event.currentTarget)}
+      >
+        Atualizar etapa
+      </SActionButton>
+      <Menu
+        anchorEl={stageAnchor}
+        open={!!stageAnchor}
+        onClose={() => setStageAnchor(null)}
+        PaperProps={menuPaper}
+        MenuListProps={{ 'aria-label': 'Atualizar etapa' }}
+      >
+        <MenuItem
+          onClick={() => {
+            setStageAnchor(null);
+            onEditMany({ ids: selectedIds, stageId: null });
           }}
-          options={OPERATIONAL_STATUS_OPTIONS}
-          placeholder="Ativar ou Inativar"
-        />
+        >
+          Sem etapa
+        </MenuItem>
+        {stages.map((stage) => (
+          <MenuItem
+            key={stage.id}
+            onClick={() => {
+              setStageAnchor(null);
+              onEditMany({ ids: selectedIds, stageId: stage.id });
+            }}
+          >
+            <Box
+              component="span"
+              sx={{
+                width: '10px',
+                height: '10px',
+                borderRadius: '50%',
+                bgcolor: stage.color || 'text.secondary',
+                mr: 4,
+                flexShrink: 0,
+              }}
+            />
+            {stage.name}
+          </MenuItem>
+        ))}
+      </Menu>
+      {canBulkStatus && onBulkStatus && previewBulkStatus ? (
+        <>
+          <SActionButton
+            startIcon={<ToggleOnIcon fontSize="small" />}
+            disabled={busy || selectedIds.length === 0}
+            aria-haspopup="menu"
+            aria-expanded={!!statusAnchor}
+            onClick={(event) => setStatusAnchor(event.currentTarget)}
+          >
+            Atualizar status
+          </SActionButton>
+          <Menu
+            anchorEl={statusAnchor}
+            open={!!statusAnchor}
+            onClose={() => setStatusAnchor(null)}
+            PaperProps={menuPaper}
+            MenuListProps={{ 'aria-label': 'Status operacional' }}
+          >
+            {OPERATIONAL_STATUS_OPTIONS.map((option) => (
+              <MenuItem
+                key={option.id}
+                onClick={() => {
+                  setStatusAnchor(null);
+                  void handleOperationalStatus(option.id);
+                }}
+              >
+                {option.name}
+              </MenuItem>
+            ))}
+          </Menu>
+        </>
       ) : null}
       {canBulkUnlink && onBulkUnlink ? (
-        <SButton
-          icon={<LinkOffIcon fontSize="small" />}
-          color="paper"
-          variant="outlined"
-          text="Remover vínculos de cargos"
+        <SActionButton
+          startIcon={<LinkOffIcon fontSize="small" />}
           disabled={busy || selectedIds.length === 0}
           onClick={() => {
             const texts = CHARACTERIZATION_LINK_CLEANUP_TEXTS.bulkUnlink;
@@ -248,13 +299,12 @@ export const CharacterizationTableSelection = ({
               },
             );
           }}
-        />
+        >
+          Remover vínculos de cargos
+        </SActionButton>
       ) : null}
-      <SButton
-        icon={<SIconDelete />}
-        color="paper"
-        variant="outlined"
-        text="Excluir"
+      <SActionButton
+        startIcon={<SIconDelete />}
         disabled={busy || selectedIds.length === 0}
         onClick={() => {
           const texts = CHARACTERIZATION_LINK_CLEANUP_TEXTS.deleteWithCleanup;
@@ -280,7 +330,9 @@ export const CharacterizationTableSelection = ({
             },
           );
         }}
-      />
+      >
+        Excluir
+      </SActionButton>
     </STableSelection>
   );
 };
