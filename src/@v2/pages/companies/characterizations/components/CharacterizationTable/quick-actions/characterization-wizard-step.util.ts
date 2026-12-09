@@ -67,3 +67,14 @@ export function canApplyCharacterizationWizardStep(params: {
   }
   return { ok: true };
 }
+
+/** New records start with identification; existing records prioritize risk editing. */
+export function resolveCharacterizationEntryStep(
+  isEdit: boolean,
+  requestedStep?: number,
+): number {
+  if (!isEdit) return CHARACTERIZATION_WIZARD_STEP.DATA;
+  return requestedStep == null
+    ? CHARACTERIZATION_WIZARD_STEP.RISKS
+    : clampCharacterizationWizardStep(requestedStep);
+}

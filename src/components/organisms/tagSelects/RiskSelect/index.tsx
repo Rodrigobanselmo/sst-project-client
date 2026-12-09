@@ -50,6 +50,7 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
   linkageContext,
   polished = false,
   actionAppearance,
+  actionIcon,
   hideRiskIcon = false,
   handleSelect,
   selectedRiskIds,
@@ -203,9 +204,9 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
                 disabled: props.disabled,
                 size: 'small' as const,
                 onClick: onClick as any,
-                startIcon: hideRiskIcon ? undefined : (
-                  <ReportProblemOutlinedIcon />
-                ),
+                startIcon:
+                  actionIcon ??
+                  (hideRiskIcon ? undefined : <ReportProblemOutlinedIcon />),
                 endIcon: <ExpandMoreIcon />,
               };
               const geometry = {
@@ -388,7 +389,11 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
       }}
       optionsFieldName={{ valueField: 'id', contentField: 'name' }}
       {...props}
-      menuProps={{ polishedLayout: polishedAppearance, circularCheckboxes: true, ...props.menuProps }}
+      menuProps={{
+        polishedLayout: polishedAppearance,
+        circularCheckboxes: true,
+        ...props.menuProps,
+      }}
     />
   );
 };

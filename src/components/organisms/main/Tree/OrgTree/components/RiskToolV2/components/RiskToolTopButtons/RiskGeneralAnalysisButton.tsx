@@ -13,12 +13,11 @@ export function RiskGeneralAnalysisButton() {
       title={
         <Box sx={{ maxWidth: 330 }}>
           <Box component="strong" sx={{ display: 'block', mb: 3 }}>
-            Análise geral com IA
+            Adicionar e caracterizar riscos com IA
           </Box>
-          Analisa o contexto de forma ampla e pode propor vários fatores de
-          risco, fontes geradoras, medidas de controle e recomendações. Os
-          campos sugeridos dependem dos dados disponíveis e do escopo da
-          análise. Revise as sugestões antes de aplicá-las.
+          Sugere riscos e sua caracterização, incluindo fontes geradoras,
+          medidas de controle, recomendações e probabilidade, conforme os dados
+          disponíveis. Revise as sugestões antes de aplicá-las.
         </Box>
       }
     >
@@ -29,7 +28,7 @@ export function RiskGeneralAnalysisButton() {
         startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
         onClick={ai.openGeneral}
       >
-        Análise geral com IA
+        Adicionar e caracterizar riscos com IA
       </SActionButton>
     </STooltip>
   );

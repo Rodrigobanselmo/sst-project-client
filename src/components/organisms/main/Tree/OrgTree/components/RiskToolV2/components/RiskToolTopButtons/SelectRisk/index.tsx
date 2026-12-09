@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import React, { FC } from 'react';
 import { useStore } from 'react-redux';
 
@@ -123,6 +123,9 @@ export const RiskToolTopButtonsSelectRisk: FC<
       polished
       actionAppearance={isViewTypeGroup ? 'brand-light' : undefined}
       hideRiskIcon
+      actionIcon={
+        isViewTypeGroup ? <AddOutlinedIcon sx={{ fontSize: 18 }} /> : undefined
+      }
       key={
         enableViewModes
           ? `${companyId}:${workspaceId || 'company'}:${viewType}`
@@ -151,14 +154,16 @@ export const RiskToolTopButtonsSelectRisk: FC<
       disabled={!!isRiskAddUnavailable}
       active={!!selectedRisk?.type || !!(isViewTypeGroup && selectedGho)}
       tooltipTitle={
-        isViewTypeSelect &&
-        selectedRisk && (
-          <Box sx={{ maxHeight: 400, overflow: 'auto' }}>
-            {selectedRisks.map((risk) => (
-              <p key={risk.id}>{risk.name}</p>
-            ))}
-          </Box>
-        )
+        isViewTypeGroup
+          ? 'Escolha os riscos do catálogo para adicionar manualmente. A caracterização deve ser preenchida por você.'
+          : isViewTypeSelect &&
+            selectedRisk && (
+              <Box sx={{ maxHeight: 400, overflow: 'auto' }}>
+                {selectedRisks.map((risk) => (
+                  <p key={risk.id}>{risk.name}</p>
+                ))}
+              </Box>
+            )
       }
       bg={
         selectedRisk?.type
@@ -168,7 +173,7 @@ export const RiskToolTopButtonsSelectRisk: FC<
       handleSelect={(options) => handleSelectRisk(options as string[])}
       text={
         isViewTypeGroup
-          ? 'Adicionar riscos'
+          ? 'Adicionar risco manualmente'
           : selectedRisk
             ? textRisk
             : 'Selecionar risco'

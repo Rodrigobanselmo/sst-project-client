@@ -1,3 +1,4 @@
+import { resolveGseEntryStep } from '../gse-wizard-steps';
 import { CharacterizationRecordPages } from 'components/organisms/main/CompanyFlow/CharacterizationRecordPages';
 import { riskEditorSaveActionSx } from 'configs/theme/risk-editor-action';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -42,7 +43,6 @@ import { RiskToolForGse } from './RiskToolForGse';
 import { ApplyGseWizardStep } from './ApplyGseWizardStep';
 import { initialAddGhoState } from '../hooks/useAddGho';
 import {
-  clampGseWizardStep,
   getGseWizardTabOptions,
   GSE_WIZARD_STEP,
   GSE_WIZARD_STEP_QUERY_KEY,
@@ -149,7 +149,7 @@ export const GhoFormContent = ({
     queryStep: router.query[GSE_WIZARD_STEP_QUERY_KEY],
   });
   const requestedStep = isPage
-    ? (returnWizardStep ?? clampGseWizardStep(ghoData.initialWizardStep))
+    ? resolveGseEntryStep(isEdit, returnWizardStep ?? ghoData.initialWizardStep)
     : GSE_WIZARD_STEP.DATA;
   const canApplyInitialStep = isPage && isEdit;
   const wizardTabsOptions = getGseWizardTabOptions({
@@ -175,11 +175,7 @@ export const GhoFormContent = ({
       header={
         <>
           <ApplyGseWizardStep
-            requestedStep={
-              canApplyInitialStep
-                ? (returnWizardStep ?? ghoData.initialWizardStep)
-                : undefined
-            }
+            requestedStep={canApplyInitialStep ? requestedStep : undefined}
             enabled={canApplyInitialStep}
           />
           <CharacterizationRecordPages

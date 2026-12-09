@@ -1,3 +1,4 @@
+import { resolveCharacterizationEntryStep } from '@v2/pages/companies/characterizations/components/CharacterizationTable/quick-actions/characterization-wizard-step.util';
 import { CharacterizationRecordPages } from 'components/organisms/main/CompanyFlow/CharacterizationRecordPages';
 import { EditorProbabilityAiScope } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/risk-factors-ai/EditorProbabilityAiScope';
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -38,10 +39,7 @@ import { useAppSelector } from 'core/hooks/useAppSelector';
 import { IGho } from 'core/interfaces/api/IGho';
 import { ApplyCharacterizationWizardStep } from '@v2/pages/companies/characterization-edit/ApplyCharacterizationWizardStep';
 import { CharacterizationEditStepErrorBoundary } from '@v2/pages/companies/characterization-edit/CharacterizationEditStepErrorBoundary';
-import {
-  canApplyCharacterizationWizardStep,
-  clampCharacterizationWizardStep,
-} from '@v2/pages/companies/characterizations/components/CharacterizationTable/quick-actions/characterization-wizard-step.util';
+import { canApplyCharacterizationWizardStep } from '@v2/pages/companies/characterizations/components/CharacterizationTable/quick-actions/characterization-wizard-step.util';
 import {
   CHARACTERIZATION_WIZARD_STEP,
   CHARACTERIZATION_WIZARD_TAB_LABELS,
@@ -205,7 +203,10 @@ export const ModalAddHierarchyRisk = (
     hierarchyQuery.isSuccess,
   ]);
 
-  const requestedStep = clampCharacterizationWizardStep(initialWizardStep);
+  const requestedStep = resolveCharacterizationEntryStep(
+    !!isEdit,
+    initialWizardStep,
+  );
   const stepGate = canApplyCharacterizationWizardStep({
     requestedStep,
     hasType: !!data?.type,

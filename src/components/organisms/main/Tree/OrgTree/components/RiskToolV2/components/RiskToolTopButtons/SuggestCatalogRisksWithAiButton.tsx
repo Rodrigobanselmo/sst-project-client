@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useMemo, useState } from 'react';
 
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
@@ -141,28 +142,23 @@ export function SuggestCatalogRisksWithAiButton({
           title={
             <Box sx={{ maxWidth: 330 }}>
               <Box component="strong" sx={{ display: 'block', mb: 3 }}>
-                Sugerir riscos com IA
+                Adicionar risco com IA
               </Box>
               {disabledReason ||
-                'Abre o modal de sugestão de fatores do catálogo para o contexto selecionado. Você revisa e escolhe quais vincular, como em Adicionar riscos. Não preenche fontes geradoras, medidas de controle, recomendações ou probabilidades; para sugestões desses detalhes, use Análise geral com IA.'}
+                'Sugere riscos do catálogo para você revisar e adicionar, sem preencher sua caracterização. Para incluir também fontes geradoras, medidas de controle, recomendações e probabilidade, use “Adicionar e caracterizar riscos com IA”.'}
             </Box>
           }
         >
-          <IconButton
+          <SActionButton
             type="button"
-            aria-label="Sugerir riscos com IA"
+            appearance="brand-light"
+            size="small"
             disabled={!!disabledReason}
             onClick={() => setOpen(true)}
-            sx={{
-              width: 34,
-              height: 34,
-              border: '1px solid',
-              borderColor: 'divider',
-              color: 'primary.main',
-            }}
+            startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
           >
-            <AutoAwesomeOutlinedIcon sx={{ fontSize: 19 }} />
-          </IconButton>
+            Adicionar risco com IA
+          </SActionButton>
         </STooltip>
         {masterConfigControl}
       </SFlex>

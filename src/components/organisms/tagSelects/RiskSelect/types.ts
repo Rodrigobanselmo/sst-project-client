@@ -9,6 +9,7 @@ export interface ITypeSelectProps extends BoxProps {
   polished?: boolean;
   actionAppearance?: ActionButtonAppearance;
   hideRiskIcon?: boolean;
+  actionIcon?: ReactNode;
   linkageContext?: {
     companyId: string;
     workspaceId?: string;

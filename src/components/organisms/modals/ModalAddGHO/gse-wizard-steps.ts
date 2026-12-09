@@ -18,7 +18,7 @@ export type GseAddLayout = 'modal' | 'page';
 
 export const GSE_EDITOR_STEP_COUNT = 4;
 
-/** Query do editor GSE na home SST. Ausente = usa `initialWizardStep` (lista continua em Dados). */
+/** Query do editor GSE na home SST. Ausente = usa `initialWizardStep` (edição abre em Fatores de Riscos). */
 export const GSE_WIZARD_STEP_QUERY_KEY = 'gseWizardStep';
 
 function firstQueryString(
@@ -57,9 +57,7 @@ export function resolveGseWizardStepFromQuery(params: {
 
 export type GseTableOpenAction = 'row' | 'edit' | 'cargos' | 'risks' | 'ai';
 
-export function clampGseWizardStep(
-  step: number | undefined | null,
-): number {
+export function clampGseWizardStep(step: number | undefined | null): number {
   if (typeof step !== 'number' || !Number.isFinite(step)) {
     return GSE_WIZARD_STEP.DATA;
   }
@@ -74,14 +72,12 @@ export function clampGseWizardStep(
   return rounded;
 }
 
-export function resolveGseTableOpenStep(
-  action: GseTableOpenAction,
-): number {
+export function resolveGseTableOpenStep(action: GseTableOpenAction): number {
   if (action === 'cargos') return GSE_WIZARD_STEP.CARGOS;
   if (action === 'risks') return GSE_WIZARD_STEP.RISKS;
   // Ação legada "ai" → Fatores (Análise geral com IA).
   if (action === 'ai') return GSE_WIZARD_STEP.RISKS;
-  return GSE_WIZARD_STEP.DATA;
+  return GSE_WIZARD_STEP.RISKS;
 }
 
 export type ApplyGseWizardStepDecision = {
@@ -140,4 +136,14 @@ export function getGseWizardTabOptions(params: {
     { label: GSE_WIZARD_TAB_LABELS.CARGOS },
     { label: GSE_WIZARD_TAB_LABELS.RISKS, disabled: laterDisabled },
   ];
+}
+
+export function resolveGseEntryStep(
+  isEdit: boolean,
+  requestedStep?: number,
+): number {
+  if (!isEdit) return GSE_WIZARD_STEP.DATA;
+  return requestedStep == null
+    ? GSE_WIZARD_STEP.RISKS
+    : clampGseWizardStep(requestedStep);
 }

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { FC } from 'react';
 
 import { Divider, Icon } from '@mui/material';
@@ -240,6 +239,12 @@ export function RiskToolActions({
     >
       {importAction}
       <RiskGeneralAnalysisButton />
+      <SuggestCatalogRisksWithAiButton
+        companyId={companyId}
+        riskGroupId={riskGroupId}
+        viewType={viewType}
+        viewDataType={viewDataType}
+      />
       {!hideRiskSelector && (
         <RiskToolTopButtonsSelectRisk
           companyId={companyId}
@@ -248,12 +253,6 @@ export function RiskToolActions({
           enableViewModes={enableViewModes}
         />
       )}
-      <SuggestCatalogRisksWithAiButton
-        companyId={companyId}
-        riskGroupId={riskGroupId}
-        viewType={viewType}
-        viewDataType={viewDataType}
-      />
     </SFlex>
   );
 }

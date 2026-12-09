@@ -494,7 +494,7 @@ export function RiskFactorsAiProvider({
             id="general-ai-analysis-title"
             sx={{ color: 'text.primary' }}
           >
-            Análise geral com IA
+            Adicionar e caracterizar riscos com IA
           </DialogTitle>
           <DialogContent dividers sx={{ maxHeight: '80vh' }}>
             {generalOpen && renderGeneral

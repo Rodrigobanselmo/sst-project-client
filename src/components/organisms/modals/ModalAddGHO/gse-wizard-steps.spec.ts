@@ -80,10 +80,13 @@ assert.equal(CHARACTERIZATION_WIZARD_TAB_ORDER.length, 6);
 assert.equal(clampGseWizardStep(undefined), GSE_WIZARD_STEP.DATA);
 assert.equal(clampGseWizardStep(GSE_WIZARD_STEP.CARGOS), 1);
 assert.equal(clampGseWizardStep(GSE_WIZARD_STEP.RISKS), 2);
-assert.equal(clampGseWizardStep(GSE_WIZARD_STEP.AI_ANALYSIS), GSE_WIZARD_STEP.RISKS);
+assert.equal(
+  clampGseWizardStep(GSE_WIZARD_STEP.AI_ANALYSIS),
+  GSE_WIZARD_STEP.RISKS,
+);
 assert.equal(clampGseWizardStep(CHARACTERIZATION_WIZARD_STEP.AI_ANALYSIS), 0);
-assert.equal(resolveGseTableOpenStep('row'), GSE_WIZARD_STEP.DATA);
-assert.equal(resolveGseTableOpenStep('edit'), GSE_WIZARD_STEP.DATA);
+assert.equal(resolveGseTableOpenStep('row'), GSE_WIZARD_STEP.RISKS);
+assert.equal(resolveGseTableOpenStep('edit'), GSE_WIZARD_STEP.RISKS);
 assert.equal(resolveGseTableOpenStep('cargos'), GSE_WIZARD_STEP.CARGOS);
 assert.equal(resolveGseTableOpenStep('risks'), GSE_WIZARD_STEP.RISKS);
 assert.equal(resolveGseTableOpenStep('ai'), GSE_WIZARD_STEP.RISKS);
@@ -176,7 +179,24 @@ const elementSession = buildAiRiskAnalysisSessionKey({
   workspaceId: 'ws-1',
 });
 assert.equal(gseSession?.startsWith('gse-ai-risk-analysis:'), true);
-assert.equal(elementSession?.startsWith('characterization-ai-risk-analysis:'), true);
+assert.equal(
+  elementSession?.startsWith('characterization-ai-risk-analysis:'),
+  true,
+);
 assert.notEqual(gseSession, elementSession);
 
 console.log('gse-wizard-steps.spec.ts ok');
+
+import { resolveGseEntryStep } from './gse-wizard-steps';
+import { resolveCharacterizationEntryStep } from '@v2/pages/companies/characterizations/components/CharacterizationTable/quick-actions/characterization-wizard-step.util';
+for (const [resolveEntry, steps] of [
+  [resolveGseEntryStep, GSE_WIZARD_STEP],
+  [resolveCharacterizationEntryStep, CHARACTERIZATION_WIZARD_STEP],
+] as const) {
+  assert.equal(resolveEntry(false), steps.DATA);
+  assert.equal(resolveEntry(false, steps.RISKS), steps.DATA);
+  assert.equal(resolveEntry(true), steps.RISKS);
+  assert.equal(resolveEntry(true, steps.DATA), steps.DATA);
+  assert.equal(resolveEntry(true, steps.CARGOS), steps.CARGOS);
+  assert.equal(resolveEntry(true), steps.RISKS); // Reopening is independent of the previous tab.
+}

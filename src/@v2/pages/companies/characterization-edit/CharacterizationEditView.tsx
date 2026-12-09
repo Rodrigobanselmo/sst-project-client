@@ -1,3 +1,4 @@
+import { resolveCharacterizationEntryStep } from '@v2/pages/companies/characterizations/components/CharacterizationTable/quick-actions/characterization-wizard-step.util';
 import { riskEditorSaveActionSx } from 'configs/theme/risk-editor-action';
 import { CharacterizationRecordNavigation } from 'components/organisms/main/CompanyFlow/CharacterizationRecordNavigation';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -24,10 +25,7 @@ import { isCharacterizationEditorDirty } from 'components/organisms/modals/Modal
 
 import { StructuralSourceActions } from '@v2/features/sst-operational/StructuralSourceActions';
 import { CharacterizationEditStepErrorBoundary } from './CharacterizationEditStepErrorBoundary';
-import {
-  canApplyCharacterizationWizardStep,
-  clampCharacterizationWizardStep,
-} from '../characterizations/components/CharacterizationTable/quick-actions/characterization-wizard-step.util';
+import { canApplyCharacterizationWizardStep } from '../characterizations/components/CharacterizationTable/quick-actions/characterization-wizard-step.util';
 
 export type CharacterizationEditViewProps = {
   companyId: string;
@@ -80,7 +78,10 @@ export const CharacterizationEditView = ({
   const isNew = !characterizationId || characterizationId === 'new';
   const hasMinimumContext =
     !!companyId && !!workspaceId && !!characterizationId;
-  const requestedStep = clampCharacterizationWizardStep(initialWizardStep);
+  const requestedStep = resolveCharacterizationEntryStep(
+    !isNew,
+    initialWizardStep,
+  );
   const [localRetryKey, setLocalRetryKey] = useState(0);
 
   const initialData = useMemo<Partial<typeof initialCharacterizationState>>(
