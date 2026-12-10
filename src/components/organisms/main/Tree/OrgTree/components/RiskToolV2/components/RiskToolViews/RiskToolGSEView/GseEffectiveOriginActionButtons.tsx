@@ -29,7 +29,7 @@ export const GseEffectiveOriginActionButtons: FC<{
     >
       {onOpenOrigin && (
         <SActionButton
-          appearance="brand-light"
+          appearance="command"
           size="small"
           startIcon={<OpenInNewIcon sx={{ fontSize: '1rem' }} />}
           sx={actionButtonSx}

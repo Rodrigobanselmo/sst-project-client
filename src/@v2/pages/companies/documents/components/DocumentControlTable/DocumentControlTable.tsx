@@ -9,7 +9,7 @@ import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addo
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
 import { STableSearchContent } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableSearchContent/STableSearchContent';
 import { STableSearch } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch';
-import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { useTableState } from '@v2/components/organisms/STable/hooks/useTableState';
 import { DocumentControlColumnsEnum } from '@v2/components/organisms/STable/implementation/SDocumentControlTable/enums/document-control-columns.enum';
 import { commentColumns } from '@v2/components/organisms/STable/implementation/SDocumentControlTable/maps/document-control-column-map';
@@ -39,7 +39,10 @@ export const DocumentControlTable = ({
   workspaceId: string;
   companyId: string;
 }) => {
-  const documentsConsultation = useModuleConsultation(companyId, PermissionCompanyEnum.document);
+  const documentsConsultation = useModuleConsultation(
+    companyId,
+    PermissionCompanyEnum.document,
+  );
   const [hiddenColumns, setHiddenColumns] = usePersistedState<
     Record<DocumentControlColumnsEnum, boolean>
   >(persistKeys.COLUMNS_DOCUMENT_CONTROL, {} as any);
@@ -141,7 +144,12 @@ export const DocumentControlTable = ({
         sx={{
           mt: 12,
           '& > div': { flexWrap: 'wrap', gap: 4 },
-          '& > div > div:last-child': { flexWrap: 'wrap', minWidth: 0 },
+          '& > div > div:last-child': {
+            flexWrap: 'wrap',
+            minWidth: 0,
+            ml: 0,
+            gap: 4,
+          },
         }}
       >
         <STableSearch
@@ -151,21 +159,13 @@ export const DocumentControlTable = ({
               'aria-label': 'Pesquisar no acervo técnico',
               style: { height: '13px', fontSize: '14px', minWidth: 0 },
             },
+            subVariant: 'standard',
+            placeholder: 'Pesquisar no acervo técnico...',
             sx: {
-              width: { xs: '100%', sm: 320 },
+              ...editorCommandSearchSx,
+              width: { xs: '100%', sm: 280 },
               maxWidth: '100%',
-              flex: { xs: '1 1 100%', sm: '0 1 320px' },
-              '&&&& .MuiOutlinedInput-root': {
-                borderRadius: '999px',
-                boxShadow: 'none',
-              },
-              '&&&& .MuiOutlinedInput-notchedOutline': {
-                borderRadius: '999px',
-                borderWidth: '1px',
-                borderColor: 'divider',
-              },
-              '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-                { borderWidth: '1px', borderColor: 'primary.main' },
+              flex: { xs: '1 1 100%', sm: '0 1 280px' },
             },
           }}
           search={queryParams.search}
@@ -174,7 +174,7 @@ export const DocumentControlTable = ({
           <STableSearchContent>
             <ConsultationLockedAction locked={documentsConsultation}>
               <SActionButton
-                appearance="brand-heavy"
+                appearance="brand-icon"
                 startIcon={<AddIcon />}
                 onClick={onDocumentControlAdd}
                 disabled={documentsConsultation}
@@ -183,17 +183,13 @@ export const DocumentControlTable = ({
               </SActionButton>
             </ConsultationLockedAction>
             <STableColumnsButton
-              rounded
               showLabel
               hiddenColumns={hiddenColumns}
               setHiddenColumns={setHiddenColumns}
               columns={commentColumns}
-              tableButtonProps={tableUtilityPillButtonProps}
+              tableButtonProps={{ command: true }}
             />
-            <STableFilterButton
-              rounded
-              tableButtonProps={tableUtilityPillButtonProps}
-            >
+            <STableFilterButton tableButtonProps={{ command: true }}>
               <DocumentControlTableFilter
                 data={documentControl?.filters}
                 onFilterData={onFilterData}

@@ -1,3 +1,7 @@
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC } from 'react';
 
@@ -47,7 +51,10 @@ export const CatsTable: FC<
       companyId?: string;
     }
 > = ({ rowsPerPage = 8, onSelectData, hideTitle, companyId }) => {
-  const catConsultation = useModuleConsultation(companyId, PermissionCompanyEnum.cat);
+  const catConsultation = useModuleConsultation(
+    companyId,
+    PermissionCompanyEnum.cat,
+  );
   const { handleSearchChange, search, page, setPage } = useTableSearchAsync();
 
   const {
@@ -93,10 +100,16 @@ export const CatsTable: FC<
       <>
         {!hideTitle && <STableTitle>CAT</STableTitle>}
         <STableSearch
+          autoFocus={false}
+          boxProps={{ sx: editorCommandSearchBoxSx }}
+          inputProps={{ 'aria-label': 'Pesquisar CAT' }}
+          placeholder="Pesquisar CAT..."
+          subVariant="standard"
+          sx={editorCommandSearchSx}
           toolbarAfterAdd={
             <ConsultationLockedAction locked={catConsultation}>
               <SActionButton
-                appearance="brand-heavy"
+                appearance="brand-icon"
                 startIcon={<SAddIcon />}
                 onClick={onAddCat}
                 disabled={catConsultation}

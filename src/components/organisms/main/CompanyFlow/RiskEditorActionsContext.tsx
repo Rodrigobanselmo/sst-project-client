@@ -1,0 +1,174 @@
+import SaveOutlined from '@mui/icons-material/SaveOutlined';
+import ExitToAppOutlined from '@mui/icons-material/ExitToAppOutlined';
+import CloseRounded from '@mui/icons-material/CloseRounded';
+import DeleteOutline from '@mui/icons-material/DeleteOutline';
+import {
+  SActionButton,
+  SActionButtonProps,
+} from '@v2/components/atoms/SActionButton/SActionButton';
+import { Tooltip } from '@mui/material';
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useState,
+  useEffect,
+} from 'react';
+import { useWizard } from 'react-use-wizard';
+import { createPortal } from 'react-dom';
+import { Box } from '@mui/material';
+
+const RiskEditorActionsContext = createContext<{
+  auxiliaryTarget: HTMLDivElement | null;
+  setAuxiliaryTarget: (target: HTMLDivElement | null) => void;
+  compactActive: boolean;
+  setCompactActive: (active: boolean) => void;
+  target: HTMLDivElement | null;
+  setTarget: (target: HTMLDivElement | null) => void;
+} | null>(null);
+
+/** Keep native submit actions inside the editor form, beside the active risk tools. */
+export function RiskEditorActionsProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [auxiliaryTarget, setAuxiliaryTarget] = useState<HTMLDivElement | null>(
+    null,
+  );
+  const [compactActive, setCompactActive] = useState(false);
+  const [target, setTarget] = useState<HTMLDivElement | null>(null);
+  return (
+    <RiskEditorActionsContext.Provider
+      value={{
+        target,
+        setTarget,
+        compactActive,
+        setCompactActive,
+        auxiliaryTarget,
+        setAuxiliaryTarget,
+      }}
+    >
+      {children}
+    </RiskEditorActionsContext.Provider>
+  );
+}
+
+export function RiskEditorPageActions({ children }: { children: ReactNode }) {
+  const context = useContext(RiskEditorActionsContext);
+  return context?.target ? (
+    createPortal(children, context.target)
+  ) : (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 4,
+        mt: 4,
+        mb: 4,
+      }}
+    >
+      <Box
+        ref={context?.setAuxiliaryTarget}
+        sx={{ flex: '1 1 auto', minWidth: 0 }}
+      />
+      {children}
+    </Box>
+  );
+}
+
+export function RiskEditorActionsOutlet() {
+  const context = useContext(RiskEditorActionsContext);
+  if (!context) return null;
+  return (
+    <Box
+      ref={context.setTarget}
+      sx={{ ml: 'auto', minWidth: 0, maxWidth: '100%' }}
+    />
+  );
+}
+
+export function RiskEditorRecordAction({
+  command,
+  pendingChanges = false,
+  children,
+  ...props
+}: SActionButtonProps & {
+  command: 'save' | 'exit' | 'cancel' | 'delete';
+  pendingChanges?: boolean;
+}) {
+  const context = useContext(RiskEditorActionsContext);
+  if (!context || (!context.target && !context.compactActive))
+    return <SActionButton {...props}>{children}</SActionButton>;
+  if (command === 'exit') return null;
+  const Icon = {
+    save: SaveOutlined,
+    exit: ExitToAppOutlined,
+    cancel: CloseRounded,
+    delete: DeleteOutline,
+  }[command];
+  const label =
+    command === 'cancel'
+      ? 'Fechar'
+      : typeof children === 'string'
+        ? children
+        : 'Salvar';
+  return (
+    <Tooltip title={label}>
+      <span
+        style={{
+          display: 'inline-flex',
+          order: { delete: 0, save: 1, exit: 2, cancel: 3 }[command],
+        }}
+      >
+        <SActionButton
+          {...props}
+          appearance={command === 'delete' ? 'command' : 'brand-icon'}
+          aria-label={label}
+          style={{ ...props.style, width: 36, minWidth: 36, height: 36 }}
+          sx={{
+            p: 0,
+            borderRadius: '50%',
+            ...(command === 'save' &&
+              pendingChanges && {
+                '&&, &&:hover, &&:active': { color: 'error.main' },
+              }),
+          }}
+        >
+          <Icon sx={{ fontSize: 20 }} />
+        </SActionButton>
+      </span>
+    </Tooltip>
+  );
+}
+
+/** Apply icon actions only to the explicitly selected editor tabs. */
+export function RiskEditorTabActionsScope({
+  steps,
+}: {
+  steps: readonly number[];
+}) {
+  const { activeStep } = useWizard();
+  const context = useContext(RiskEditorActionsContext);
+  const setCompactActive = context?.setCompactActive;
+  const compact = steps.includes(activeStep);
+  useEffect(() => {
+    setCompactActive?.(compact);
+    return () => setCompactActive?.(false);
+  }, [compact, setCompactActive]);
+  return null;
+}
+
+export function RiskEditorAuxiliaryAction({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const context = useContext(RiskEditorActionsContext);
+  return context?.auxiliaryTarget ? (
+    createPortal(children, context.auxiliaryTarget)
+  ) : (
+    <>{children}</>
+  );
+}

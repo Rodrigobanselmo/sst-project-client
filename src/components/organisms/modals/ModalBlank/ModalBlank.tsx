@@ -22,6 +22,7 @@ import { useRegisterModal } from 'core/hooks/useRegisterModal';
 
 export const initialBlankState = {
   documentModelPresentation: false,
+  roundedPresentation: false,
   title: '',
   subtitle: '',
   closeButtonText: 'Calcelar' as string | undefined,
@@ -103,6 +104,12 @@ export const ModalBlank: FC = () => {
       <SModalPaper
         sx={{
           ...(data.documentModelPresentation ? documentModelModalSx : {}),
+          ...(data.roundedPresentation && {
+            borderRadius: '32px',
+            '& .MuiOutlinedInput-root, & .MuiOutlinedInput-notchedOutline': {
+              borderRadius: '999px',
+            },
+          }),
           backgroundColor: 'background.paper',
           color: 'text.primary',
           display: 'flex',

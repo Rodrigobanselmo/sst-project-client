@@ -1,3 +1,6 @@
+import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { MetricOptions as SButtonGroup } from '../../../MetricOptions';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
@@ -189,8 +192,9 @@ export const TableHierarchyTotal = ({ companyId, ...props }: Props) => {
             mb: 10,
           }}
         />
-        <SFlex gap={6} flexWrap="wrap">
+        <SFlex gap={6} align="center" flexWrap="wrap">
           <SSearchSelect
+            boxProps={{ sx: { display: 'flex', alignItems: 'center' } }}
             inputProps={{ sx: { width: 300 } }}
             options={data?.typeList || []}
             label="Status"
@@ -202,7 +206,11 @@ export const TableHierarchyTotal = ({ companyId, ...props }: Props) => {
               onFilterData({ type: option });
             }}
             component={() => (
-              <SActionButton>
+              <SActionButton
+                appearance="command"
+                startIcon={<AccountTreeOutlinedIcon />}
+                endIcon={<ExpandMoreIcon />}
+              >
                 {params.type
                   ? AbsenteeismHierarchyTypeTranslation[params.type]
                   : 'Setor'}
@@ -243,8 +251,11 @@ export const TableHierarchyTotal = ({ companyId, ...props }: Props) => {
           inputProps: {
             style: { height: '13px', fontSize: '14px', minWidth: 0 },
           },
+          subVariant: 'standard',
+          placeholder: 'Pesquisar cargos e setores...',
           sx: {
-            width: { xs: '100%', sm: 300 },
+            ...editorCommandSearchSx,
+            width: { xs: '100%', sm: 280 },
             maxWidth: '100%',
             '& input::placeholder': { color: 'text.secondary', opacity: 1 },
           },
@@ -255,6 +266,7 @@ export const TableHierarchyTotal = ({ companyId, ...props }: Props) => {
       >
         <STableSearchContent>
           <SActionButton
+            appearance="command"
             onClick={onCreateGraphs}
             loading={isLoading}
             startIcon={<AutoGraphIcon sx={{ fontSize: 16 }} />}

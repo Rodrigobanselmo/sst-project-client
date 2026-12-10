@@ -12,7 +12,7 @@ import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addo
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
 import { STableSearchContent } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableSearchContent/STableSearchContent';
 import { STableSearch } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch';
-import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { useTableState } from '@v2/components/organisms/STable/hooks/useTableState';
 import { FormApplicationColumnsEnum } from '@v2/components/organisms/STable/implementation/SFormApplicationTable/enums/form-application-columns.enum';
 import { commentColumns } from '@v2/components/organisms/STable/implementation/SFormApplicationTable/maps/fomr-application-column-map';
@@ -135,31 +135,18 @@ export const FormApplicationTable = ({ companyId }: { companyId: string }) => {
         para o plano de ação. Clique no nome de uma verificação para preencher o
         checklist e acompanhar suas revisões e histórico.
       </Typography>
-      <Box
-        sx={{
-          '&&&& button:not([data-primary-action])': {
-            borderRadius: '999px',
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
-            boxShadow: 'none',
-          },
-        }}
-      >
+      <Box sx={{}}>
         <STableSearch
           autoFocus={false}
           inputProps={{
+            subVariant: 'standard',
+            placeholder: 'Pesquisar formulários aplicados...',
+            inputProps: { 'aria-label': 'Pesquisar formulários aplicados' },
             sx: {
-              '&&&& .MuiOutlinedInput-root': {
-                borderRadius: '999px',
-                boxShadow: 'none',
-              },
-              '&&&& .MuiOutlinedInput-notchedOutline': {
-                borderRadius: '999px',
-                borderWidth: '1px',
-                borderColor: 'divider',
-              },
-              '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-                { borderWidth: '1px', borderColor: 'primary.main' },
+              ...editorCommandSearchSx,
+              width: { xs: '100%', sm: 280 },
+              maxWidth: '100%',
+              flexShrink: 1,
             },
           }}
           search={queryParams.search}
@@ -172,11 +159,9 @@ export const FormApplicationTable = ({ companyId }: { companyId: string }) => {
                 hiddenColumns={hiddenColumns}
                 setHiddenColumns={setHiddenColumns}
                 columns={commentColumns}
-                tableButtonProps={tableUtilityPillButtonProps}
+                tableButtonProps={{ command: true }}
               />
-              <STableFilterButton
-                tableButtonProps={tableUtilityPillButtonProps}
-              >
+              <STableFilterButton tableButtonProps={{ command: true }}>
                 <FormApplicationTableFilter
                   data={formApplication?.filters}
                   onFilterData={onFilterData}
@@ -188,7 +173,7 @@ export const FormApplicationTable = ({ companyId }: { companyId: string }) => {
             <ConsultationLockedAction locked={formsConsultation}>
               <SActionButton
                 data-primary-action
-                appearance="brand-heavy"
+                appearance="brand-icon"
                 sx={{ height: '30px', minHeight: '30px' }}
                 startIcon={<Add />}
                 disabled={formsConsultation}

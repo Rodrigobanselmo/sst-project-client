@@ -1,3 +1,4 @@
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { FormLibraryNavigation } from '../../../FormLibraryNavigation';
 import { useRouter } from 'next/router';
 import { FormCatalogPicker } from '../../../FormCatalogPicker';
@@ -294,9 +295,16 @@ export const PreliminaryLibraryContent = ({
                     </InputAdornment>
                   ),
                 }}
-                sx={{ minWidth: 260 }}
+                sx={{
+                  ...editorCommandSearchSx,
+                  width: { xs: '100%', sm: 280 },
+                }}
               />
-              <FormControl size="small" sx={{ minWidth: 200 }}>
+              <FormControl
+                variant="standard"
+                size="small"
+                sx={{ minWidth: 200 }}
+              >
                 <Select
                   displayEmpty
                   value={categoryFilter}
@@ -314,7 +322,7 @@ export const PreliminaryLibraryContent = ({
               </FormControl>
               <Box flex={1} sx={{ minWidth: 8 }} />
               <SActionButton
-                appearance="brand-heavy"
+                appearance="brand-icon"
                 startIcon={<Add />}
                 sx={{ height: '30px', minHeight: '30px' }}
                 onClick={() => setCreateQuestionOpen(true)}
@@ -439,11 +447,14 @@ export const PreliminaryLibraryContent = ({
                     </InputAdornment>
                   ),
                 }}
-                sx={{ minWidth: 260 }}
+                sx={{
+                  ...editorCommandSearchSx,
+                  width: { xs: '100%', sm: 280 },
+                }}
               />
               <Box flex={1} sx={{ minWidth: 8 }} />
               <SActionButton
-                appearance="brand-heavy"
+                appearance="brand-icon"
                 startIcon={<Add />}
                 sx={{ height: '30px', minHeight: '30px' }}
                 onClick={() => setCreateBlockOpen(true)}

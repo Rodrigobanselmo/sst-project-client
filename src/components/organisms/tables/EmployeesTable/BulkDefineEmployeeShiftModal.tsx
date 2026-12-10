@@ -1,7 +1,6 @@
 import { FC, useState } from 'react';
 
 import {
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -9,9 +8,13 @@ import {
   MenuItem,
   TextField,
 } from '@mui/material';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import SText from 'components/atoms/SText';
 
-import { CompanyShift, useQueryCompanyShifts } from 'core/services/hooks/queries/useQueryCompanyShifts';
+import {
+  CompanyShift,
+  useQueryCompanyShifts,
+} from 'core/services/hooks/queries/useQueryCompanyShifts';
 
 type Props = {
   open: boolean;
@@ -65,12 +68,14 @@ export const BulkDefineEmployeeShiftModal: FC<Props> = ({
         </SText>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} disabled={isSaving}>
-          Cancelar
-        </Button>
-        <Button variant="contained" onClick={onSubmit} disabled={isSaving}>
-          Confirmar
-        </Button>
+        <SModalButtons
+          mt={0}
+          loading={isSaving}
+          buttons={[
+            { text: 'Cancelar', onClick: onClose, disabled: isSaving },
+            { text: 'Confirmar', onClick: onSubmit, disabled: isSaving },
+          ]}
+        />
       </DialogActions>
     </Dialog>
   );

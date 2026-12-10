@@ -1,3 +1,8 @@
+import {
+  RiskEditorActionsProvider,
+  RiskEditorPageActions,
+  RiskEditorRecordAction,
+} from 'components/organisms/main/CompanyFlow/RiskEditorActionsContext';
 import { resolveCharacterizationEntryStep } from '@v2/pages/companies/characterizations/components/CharacterizationTable/quick-actions/characterization-wizard-step.util';
 import { riskEditorSaveActionSx } from 'configs/theme/risk-editor-action';
 import { CharacterizationRecordNavigation } from 'components/organisms/main/CompanyFlow/CharacterizationRecordNavigation';
@@ -281,14 +286,15 @@ export const CharacterizationEditView = ({
         ml: 'auto',
       }}
     >
-      <SActionButton
+      <RiskEditorRecordAction
+        command="cancel"
         appearance="brand-light"
         style={{ minWidth: 100 }}
         id={IdsEnum.CANCEL_BUTTON}
         onClick={onCloseUnsaved}
       >
         Cancelar
-      </SActionButton>
+      </RiskEditorRecordAction>
       <SActionButton
         appearance="glass"
         type="submit"
@@ -307,7 +313,9 @@ export const CharacterizationEditView = ({
       >
         Salvar Perfil
       </SActionButton>
-      <SActionButton
+      <RiskEditorRecordAction
+        command="save"
+        pendingChanges={saveActionColor === 'error'}
         type="submit"
         style={{ minWidth: 100 }}
         id={IdsEnum.ADD_CHARACTERIZATION_ID}
@@ -319,8 +327,9 @@ export const CharacterizationEditView = ({
         onClick={() => (saveRef.current = true)}
       >
         Salvar
-      </SActionButton>
-      <SActionButton
+      </RiskEditorRecordAction>
+      <RiskEditorRecordAction
+        command="exit"
         type="submit"
         style={{ minWidth: 100 }}
         sx={
@@ -334,7 +343,7 @@ export const CharacterizationEditView = ({
         onClick={() => (saveRef.current = false)}
       >
         {characterizationData.id ? 'Salvar e Sair' : 'Criar'}
-      </SActionButton>
+      </RiskEditorRecordAction>
     </SFlex>
   );
 
@@ -423,16 +432,7 @@ export const CharacterizationEditView = ({
               onChanged={onBack}
             />
             {embedded && (
-              <Box
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                  mt: 4,
-                  mb: 4,
-                }}
-              >
-                {actionButtons}
-              </Box>
+              <RiskEditorPageActions>{actionButtons}</RiskEditorPageActions>
             )}
           </>
         )}
@@ -481,7 +481,7 @@ export const CharacterizationEditView = ({
           bgcolor: 'transparent',
         }}
       >
-        {content}
+        <RiskEditorActionsProvider>{content}</RiskEditorActionsProvider>
       </Box>
     );
   }

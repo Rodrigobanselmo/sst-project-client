@@ -1,5 +1,8 @@
+import UnfoldLessIcon from '@mui/icons-material/UnfoldLess';
+import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
+import OpenInFullIcon from '@mui/icons-material/OpenInFull';
+import CloseFullscreenIcon from '@mui/icons-material/CloseFullscreen';
 import { useRiskTableStickyTop } from '@v2/pages/companies/risks/useRiskTableStickyTop';
-import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import React, { FC, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Box, Button, LinearProgress, TextField } from '@mui/material';
@@ -163,41 +166,40 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
           inputProps={{ 'aria-label': `Pesquisar ${groupLabel}` }}
         />
       </SFlex>
-      <RiskEditorSection
-        title="Ferramentas dos vínculos"
-        description="Opções de visualização e ações sobre os vínculos"
-        toolbarInline
-        toolbar={
-          <SFlex align="center" justify="flex-end" gap={4} flexWrap="wrap">
-            {expandCtx?.hasRows && (
-              <SActionButton
-                appearance="glass"
-                size="small"
-                onClick={() =>
-                  expandCtx.allExpanded
-                    ? expandCtx.collapseAll()
-                    : expandCtx.expandAll()
-                }
-              >
-                {expandCtx.allExpanded ? 'Recolher todos' : 'Expandir todos'}
-              </SActionButton>
-            )}
-            {wideCtx && (
-              <SActionButton
-                appearance={wideCtx.wideView ? 'brand-light' : 'glass'}
-                size="small"
-                aria-pressed={wideCtx.wideView}
-                onClick={() => wideCtx.toggleWideView()}
-              >
-                {wideCtx.wideView
-                  ? 'Sair da visualização ampla'
-                  : 'Visualização ampla'}
-              </SActionButton>
-            )}
-            {extraActions}
-          </SFlex>
-        }
-      />
+      <SFlex align="center" justify="flex-end" gap={4} flexWrap="wrap">
+        {expandCtx?.hasRows && (
+          <SActionButton
+            appearance="command"
+            startIcon={
+              expandCtx.allExpanded ? <UnfoldLessIcon /> : <UnfoldMoreIcon />
+            }
+            size="small"
+            onClick={() =>
+              expandCtx.allExpanded
+                ? expandCtx.collapseAll()
+                : expandCtx.expandAll()
+            }
+          >
+            {expandCtx.allExpanded ? 'Recolher todos' : 'Expandir todos'}
+          </SActionButton>
+        )}
+        {wideCtx && (
+          <SActionButton
+            appearance="command"
+            startIcon={
+              wideCtx.wideView ? <CloseFullscreenIcon /> : <OpenInFullIcon />
+            }
+            size="small"
+            aria-pressed={wideCtx.wideView}
+            onClick={() => wideCtx.toggleWideView()}
+          >
+            {wideCtx.wideView
+              ? 'Sair da visualização ampla'
+              : 'Visualização ampla'}
+          </SActionButton>
+        )}
+        {extraActions}
+      </SFlex>
 
       {!expandCtx?.allCollapsed && (
         <Box

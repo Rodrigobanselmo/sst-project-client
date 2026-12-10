@@ -1,7 +1,8 @@
-import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { Tooltip } from '@mui/material';
+import type { MouseEventHandler } from 'react';
 
 import { Box, BoxProps } from '@mui/material';
-import { CompanyWorkspaceActionButton } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceActionButton';
 import SFlex from 'components/atoms/SFlex';
 import STableTitle from 'components/atoms/STable/components/STableTitle';
 import SText from 'components/atoms/SText';
@@ -105,39 +106,79 @@ export const DocumentsStage = ({
           alignItems: 'start',
           gap: COMPANY_HOME_CARDS_GRID_GAP,
           mt: 0,
-          mb: 12,
+          mb: 18,
           position: 'relative',
           zIndex: 1,
         }}
       >
-        <RiskEditorSection title="Controle de Vencimento" defaultExpanded>
+        <Box component="section">
           <SFlex
-            mt={0.75}
+            align="center"
             gap={COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP}
             flexWrap="wrap"
           >
-            {documentsStepMemo.map((actionProps) => (
-              <CompanyWorkspaceActionButton
-                key={actionProps.text}
-                {...actionProps}
-              />
-            ))}
+            <SText fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
+              Controle de Vencimento:
+            </SText>
+            {documentsStepMemo.map((actionProps) => {
+              const ActionIcon = actionProps.icon;
+              return (
+                <Tooltip
+                  key={actionProps.text}
+                  title={actionProps.tooltipText || ''}
+                >
+                  <span>
+                    <SActionButton
+                      appearance="command"
+                      startIcon={<ActionIcon />}
+                      disabled={actionProps.disabled}
+                      loading={actionProps.loading}
+                      onClick={
+                        actionProps.onClick as unknown as MouseEventHandler<HTMLButtonElement>
+                      }
+                    >
+                      {actionProps.text}
+                    </SActionButton>
+                  </span>
+                </Tooltip>
+              );
+            })}
           </SFlex>
-        </RiskEditorSection>
-        <RiskEditorSection title="Modelos" defaultExpanded>
+        </Box>
+        <Box component="section">
           <SFlex
-            mt={0.75}
+            align="center"
             gap={COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP}
             flexWrap="wrap"
           >
-            {documentsModelsStepMemo.map((actionProps) => (
-              <CompanyWorkspaceActionButton
-                key={actionProps.text}
-                {...actionProps}
-              />
-            ))}
+            <SText fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
+              Modelos:
+            </SText>
+            {documentsModelsStepMemo.map((actionProps) => {
+              const ActionIcon = actionProps.icon;
+              return (
+                <Tooltip
+                  key={actionProps.text}
+                  title={actionProps.tooltipText || ''}
+                >
+                  <span>
+                    <SActionButton
+                      appearance="command"
+                      startIcon={<ActionIcon />}
+                      disabled={actionProps.disabled}
+                      loading={actionProps.loading}
+                      onClick={
+                        actionProps.onClick as unknown as MouseEventHandler<HTMLButtonElement>
+                      }
+                    >
+                      {actionProps.text}
+                    </SActionButton>
+                  </span>
+                </Tooltip>
+              );
+            })}
           </SFlex>
-        </RiskEditorSection>
+        </Box>
       </Box>
       {isLoadingAllWorkspaces && <SSkeleton height={280} />}
       {!isLoadingAllWorkspaces && !workspaces?.results?.length && (

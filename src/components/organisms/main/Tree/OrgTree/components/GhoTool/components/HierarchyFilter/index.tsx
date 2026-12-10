@@ -1,3 +1,9 @@
+import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
+import { OrgCommandGroup } from '../../../OrgCommandGroup';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { Tooltip } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
+import { editorCommandSearchBoxSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { FC, useCallback, useEffect, useRef } from 'react';
 
@@ -46,8 +52,9 @@ export const HierarchyFilter: FC<
     children?: React.ReactNode;
     renderedIds?: ReadonlySet<string | number>;
     actionsOnly?: boolean;
+    importActions?: React.ReactNode;
   } & GhoHeaderProps
-> = ({ children, renderedIds, actionsOnly }) => {
+> = ({ children, renderedIds, actionsOnly, importActions }) => {
   const dispatch = useAppDispatch();
   const { onOpenModal } = useModal();
   const { isValidPermissions } = useAccess();
@@ -239,7 +246,7 @@ export const HierarchyFilter: FC<
   const selectedCount = selectedNodeIds.length;
 
   return (
-    <SFlex align="center" gap={4} ml={13} mt={10} flexWrap="wrap">
+    <SFlex align="center" gap={4} ml={13} mt={4} flexWrap="wrap">
       {/* Preserve the action positions while the editing controls are unavailable. */}
       <Box
         inert={actionsOnly}
@@ -248,59 +255,59 @@ export const HierarchyFilter: FC<
           visibility: actionsOnly ? 'hidden' : undefined,
         }}
       >
-        <STSInput
-          size="small"
-          inputRef={ref}
-          onChange={(e) => handleSearch(e.target.value)}
-          placeholder={'Pesquisar no organograma...'}
-          subVariant="search"
-          fullWidth
-        />
+        <Box sx={editorCommandSearchBoxSx}>
+          <STSInput
+            startAdornment={
+              <SearchIcon sx={{ fontSize: 19, color: 'text.secondary' }} />
+            }
+            inputProps={{ 'aria-label': 'Pesquisar no organograma' }}
+            size="small"
+            inputRef={ref}
+            onChange={(e) => handleSearch(e.target.value)}
+            placeholder={'Pesquisar no organograma...'}
+            subVariant="standard"
+            fullWidth
+          />
+        </Box>
 
         <HierarchyDndModeToggle />
 
         {!selectionMode && (
           <>
-            <STagButton
-              sx={{
-                borderRadius: '999px',
-                boxShadow: 'none',
-                px: 5,
-                minWidth: 32,
-              }}
-              large
-              text="Selecionar"
-              tooltipTitle="Selecionar (Shift + clique)"
-              icon={SCheckIcon}
-              onClick={handleEnterSelectionMode}
-            />
-            <STagButton
-              sx={{
-                borderRadius: '999px',
-                boxShadow: 'none',
-                px: 5,
-                minWidth: 32,
-              }}
-              large
-              tooltipTitle="Importar e exportar o organograma da empresa por planilhas"
-              icon={SUploadIcon}
-              onClick={handleOpenHierarchyModal}
-            />
-            {canSanitize && (
-              <STagButton
-                sx={{
-                  borderRadius: '999px',
-                  boxShadow: 'none',
-                  px: 5,
-                  minWidth: 32,
-                }}
-                large
-                text="Sanitizar organograma"
-                tooltipTitle="Localizar e excluir cargos sem utilização (comuns e desenvolvidos)"
-                icon={SDeleteIcon}
-                onClick={handleOpenSanitizationModal}
-              />
-            )}
+            <OrgCommandGroup label="Ferramentas" icon={<BuildOutlinedIcon />}>
+              <Tooltip title="Selecionar (Shift + clique)">
+                <SActionButton
+                  appearance="command"
+                  startIcon={<SCheckIcon />}
+                  onClick={handleEnterSelectionMode}
+                >
+                  Selecionar
+                </SActionButton>
+              </Tooltip>
+              {canSanitize && (
+                <Tooltip title="Localizar e excluir cargos sem utilização (comuns e desenvolvidos)">
+                  <SActionButton
+                    appearance="command"
+                    startIcon={<SDeleteIcon />}
+                    onClick={handleOpenSanitizationModal}
+                  >
+                    Sanitizar organograma
+                  </SActionButton>
+                </Tooltip>
+              )}
+            </OrgCommandGroup>
+            <OrgCommandGroup label="Importar/Exportar" icon={<SUploadIcon />}>
+              <Tooltip title="Importar e exportar o organograma da empresa por planilhas">
+                <SActionButton
+                  appearance="command"
+                  startIcon={<SUploadIcon />}
+                  onClick={handleOpenHierarchyModal}
+                >
+                  Planilha do organograma
+                </SActionButton>
+              </Tooltip>
+              {importActions}
+            </OrgCommandGroup>
           </>
         )}
 

@@ -1,3 +1,4 @@
+import { resolveCompaniesPage } from 'core/constants/companies-navigation.constants';
 import { useAccess } from 'core/hooks/useAccess';
 import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
 import { getInternalNavigationFavorites } from '../internal-navigation-favorites';
@@ -37,6 +38,7 @@ export function useMainMenuNavigation() {
     trail: string[];
     section: string;
     exact?: boolean;
+    companiesPage?: string;
   }> = [];
   const resolveHref = (href: string) =>
     href.replace(':companyId', companyId).replace(':stage', 'empresa');
@@ -72,6 +74,9 @@ export function useMainMenuNavigation() {
                 ? resolveHref(node.activePrefix)
                 : href
               ).split('?')[0],
+              companiesPage: href.startsWith(`${RoutesEnum.COMPANIES}?active=`)
+                ? new URLSearchParams(href.split('?')[1]).get('active') || '0'
+                : undefined,
               trail: nextTrail,
               section,
               exact: node.shouldMatchExactHref,
@@ -104,11 +109,17 @@ export function useMainMenuNavigation() {
   const menuActive = destinations
     .filter(
       (item) =>
-        path === item.href ||
-        // MASTER/consultancy dashboard renders the same CompaniesWizard.
-        // Match only when Empresas is present in the permitted menu.
-        (path === RoutesEnum.DASHBOARD && item.href === RoutesEnum.COMPANIES) ||
-        (!item.exact && path.startsWith(`${item.href}/`)),
+        (item.companiesPage === undefined ||
+          item.companiesPage ===
+            (resolveCompaniesPage(router.query.active).id === 'groups'
+              ? '1'
+              : '0')) &&
+        (path === item.href ||
+          // MASTER/consultancy dashboard renders the same CompaniesWizard.
+          // Match only when Empresas is present in the permitted menu.
+          (path === RoutesEnum.DASHBOARD &&
+            item.href === RoutesEnum.COMPANIES) ||
+          (!item.exact && path.startsWith(`${item.href}/`))),
     )
     .sort((a, b) => b.href.length - a.href.length)[0];
   const active =

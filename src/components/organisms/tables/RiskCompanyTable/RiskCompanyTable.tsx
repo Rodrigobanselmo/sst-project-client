@@ -1,6 +1,13 @@
+import { RemoveRiskOriginButton } from './RemoveRiskOriginButton';
+import AddIcon from '@mui/icons-material/Add';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { AddRiskFlowModal } from './AddRiskFlowModal';
 import { useRouter } from 'next/router';
 import { matrixRiskMap } from 'core/constants/maps/matriz-risk.constant';
-import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { FC, useCallback, useMemo, useState } from 'react';
 
 import {
@@ -11,7 +18,6 @@ import {
   ToggleButtonGroup,
 } from '@mui/material';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
-import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
 import SCheckBox from 'components/atoms/SCheckBox';
 import SFlex from 'components/atoms/SFlex';
 import { SSwitch } from 'components/atoms/SSwitch';
@@ -142,6 +148,10 @@ export const RiskCompanyTable: FC<
   isAllEstablishments = false,
   openRiskToolByRiskV2 = false,
 }) => {
+  const [addRiskFlowOpen, setAddRiskFlowOpen] = useState(false);
+  const [addRiskFlowRisk, setAddRiskFlowRisk] = useState<
+    IRiskFactors | undefined
+  >();
   const [showOrigins, setShowRiskExam] = useState(false);
   const { query } = useRouter();
   const presenceView =
@@ -216,7 +226,10 @@ export const RiskCompanyTable: FC<
   };
 
   const onAddRisk = () => {
-    handleOpenAddRiskModal();
+    if (openRiskToolByRiskV2) {
+      setAddRiskFlowRisk(undefined);
+      setAddRiskFlowOpen(true);
+    } else handleOpenAddRiskModal();
   };
 
   const onSelectRow = (risk: IRiskFactors) => {
@@ -335,12 +348,37 @@ export const RiskCompanyTable: FC<
         );
       }
       return (
-        <TextIconRow
+        <Box
           key="name"
-          clickable
-          color="text.secondary"
-          text={row.name || '-'}
-        />
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 4,
+            minWidth: 0,
+          }}
+        >
+          <TextIconRow
+            clickable
+            color="text.secondary"
+            text={row.name || '-'}
+          />
+          {openRiskToolByRiskV2 && !isSelect && (
+            <SActionButton
+              appearance="command"
+              startIcon={<AddIcon />}
+              aria-label={`Adicionar risco em uma origem: ${row.name}`}
+              onMouseDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                setAddRiskFlowRisk(row);
+                setAddRiskFlowOpen(true);
+              }}
+            >
+              Adicionar risco em uma origem
+            </SActionButton>
+          )}
+        </Box>
       );
     });
 
@@ -435,50 +473,24 @@ export const RiskCompanyTable: FC<
 
   const tableControls = (
     <>
-      <Box
-        sx={{
-          '&&&& button': {
-            borderRadius: '999px',
-            minHeight: 32,
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-          },
-        }}
-      >
+      {addRiskFlowOpen && (
+        <AddRiskFlowModal
+          initialRisk={addRiskFlowRisk}
+          initialGroupId={addRiskFlowRisk ? riskGroupId : undefined}
+          onClose={() => setAddRiskFlowOpen(false)}
+        />
+      )}
+      <Box>
         <STableSearch
           autoFocus={false}
-          toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
-          boxProps={{
-            sx: {
-              width: { xs: '100%', sm: 360 },
-              maxWidth: '100%',
-              flexShrink: 1,
-            },
-          }}
-          inputProps={{ style: { height: '13px', fontSize: '14px' } }}
-          sx={{
-            '&&&& .MuiOutlinedInput-root': {
-              borderRadius: '999px',
-              boxShadow: 'none',
-              backgroundColor: 'background.paper',
-            },
-            '&&&& .MuiOutlinedInput-notchedOutline': {
-              borderWidth: '1px',
-              borderColor: 'divider',
-              borderRadius: '999px',
-            },
-            '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-              {
-                borderWidth: '1px',
-                borderColor: 'primary.main',
-              },
-          }}
+          commandActions
+          toolbarSx={{ flexWrap: 'wrap', gap: 3 }}
+          boxProps={{ sx: editorCommandSearchBoxSx }}
+          sx={editorCommandSearchSx}
           onAddClick={onAddRisk}
           onChange={(e) => handleSearchChange(e.target.value)}
           loadingReload={loadRisks || isFetching || isRefetching}
           onReloadClick={onRefetchThrottle}
-          identitySquareActions
           pinToolbarWithFilter
           mb={2}
           toolbarBeforeFilter={
@@ -491,43 +503,44 @@ export const RiskCompanyTable: FC<
                     hiddenColumns as Record<RiskIdentifiedColumnId, boolean>
                   }
                   setHiddenColumns={setHiddenColumnsFromPicker}
-                  tableButtonProps={tableUtilityPillButtonProps}
+                  tableButtonProps={{ command: true }}
                 />
               )}
-              <SFlex
-                justify="flex-end"
-                align="center"
-                sx={{ flexShrink: 0, ml: 4 }}
-              >
-                <SSwitch
-                  onChange={() => {
-                    setShowRiskExam(!showOrigins);
-                    setExpandedRisks({});
-                  }}
-                  label="Expandir Todos"
-                  checked={showOrigins}
-                  sx={{
-                    mr: 0,
-                    '& .MuiSwitch-track': {
-                      border: '1px solid',
-                      borderColor: (theme) =>
-                        theme.palette.mode === 'dark'
-                          ? 'primary.main'
-                          : 'text.primary',
-                    },
-                    '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                      borderColor: (theme) =>
-                        theme.palette.mode === 'dark'
-                          ? 'text.secondary'
-                          : 'primary.main',
-                    },
-                  }}
-                  color="text.secondary"
-                />
-              </SFlex>
             </SFlex>
           }
-        />
+        >
+          <SFlex
+            justify="flex-end"
+            align="center"
+            sx={{ flexShrink: 0, ml: 'auto' }}
+          >
+            <SSwitch
+              onChange={() => {
+                setShowRiskExam(!showOrigins);
+                setExpandedRisks({});
+              }}
+              label="Expandir Todos"
+              checked={showOrigins}
+              sx={{
+                mr: 0,
+                '& .MuiSwitch-track': {
+                  border: '1px solid',
+                  borderColor: (theme) =>
+                    theme.palette.mode === 'dark'
+                      ? 'primary.main'
+                      : 'text.primary',
+                },
+                '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                  borderColor: (theme) =>
+                    theme.palette.mode === 'dark'
+                      ? 'text.secondary'
+                      : 'primary.main',
+                },
+              }}
+              color="text.secondary"
+            />
+          </SFlex>
+        </STableSearch>
       </Box>
     </>
   );
@@ -535,17 +548,7 @@ export const RiskCompanyTable: FC<
   const tableChrome = isSelect ? (
     tableControls
   ) : (
-    <Box sx={{ pt: 8 }}>
-      <RiskEditorSection
-        title="Perigo ou Fator de Risco Ocupacional (P/FRO)"
-        description="Pesquisa, inclusão de riscos e opções de visualização"
-        defaultExpanded
-      >
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {tableControls}
-        </Box>
-      </RiskEditorSection>
-    </Box>
+    <Box sx={{ pt: 8 }}>{tableControls}</Box>
   );
 
   const tableHeader = (
@@ -629,17 +632,17 @@ export const RiskCompanyTable: FC<
               key={row.id}
               minHeight={48}
               sx={{
-                borderRadius: isOpen ? '24px' : '999px',
-                border: '1px solid',
+                borderRadius: 0,
+                border: 'none',
+                borderBottom: '1px solid',
                 borderColor: 'divider',
                 boxShadow: 'none',
                 px: 5,
                 backgroundColor: 'transparent',
                 '& .table-row-checkbox': { backgroundColor: 'transparent' },
-                transition: 'border-color 150ms ease',
+                transition: 'background-color 150ms ease',
                 '&:hover': {
-                  backgroundColor: 'transparent',
-                  borderColor: 'primary.border',
+                  backgroundColor: 'action.hover',
                   '& .table-row-checkbox': { backgroundColor: 'transparent' },
                 },
               }}
@@ -727,6 +730,11 @@ export const RiskCompanyTable: FC<
                             />
                           </Box>
                         </Tooltip>
+                        <RemoveRiskOriginButton
+                          riskData={riskData}
+                          riskName={row.name}
+                          riskGroupId={riskGroupId}
+                        />
                         <SText lineHeight="1.4rem" fontSize={11} mt={0}>
                           <b>Origem:</b>{' '}
                           <SText

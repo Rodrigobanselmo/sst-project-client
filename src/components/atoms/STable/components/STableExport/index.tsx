@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { FC, MouseEvent, useState } from 'react';
 
 import { Box, Icon } from '@mui/material';
@@ -19,6 +21,7 @@ import { STableExportProps } from './types';
 export const STableExport: FC<{ children?: any } & STableExportProps> = ({
   onExportClick,
   onInportClick,
+  command,
   sx,
   iconColor,
   ...props
@@ -49,36 +52,52 @@ export const STableExport: FC<{ children?: any } & STableExportProps> = ({
 
   return (
     <Box>
-      <STooltip title="Importar e Exportar">
-        <div>
-          <SButton
-            {...props}
-            onClick={handleSelectButton}
-            {...(onExportClick && !onInportClick && { onClick: onExportClick })}
-            sx={{
-              height: 38,
-              minWidth: 38,
-              maxWidth: 38,
-              borderRadius: 1,
-              m: 0,
-              backgroundColor: 'grey.700',
-              '&:hover': {
-                backgroundColor: 'grey.800',
-              },
-              ml: 1,
-              ...sx,
-            }}
-          >
-            <Icon
-              component={SUploadIcon}
+      {command ? (
+        <SActionButton
+          appearance="command"
+          startIcon={<SUploadIcon />}
+          endIcon={onInportClick ? <ExpandMoreIcon /> : undefined}
+          onClick={
+            onExportClick && !onInportClick ? onExportClick : handleSelectButton
+          }
+          aria-haspopup={onInportClick ? 'menu' : undefined}
+          aria-expanded={Boolean(anchorEl)}
+        >
+          {onInportClick ? 'Planilhas' : 'Exportar'}
+        </SActionButton>
+      ) : (
+        <STooltip title="Importar e Exportar">
+          <div>
+            <SButton
+              {...props}
+              onClick={handleSelectButton}
+              {...(onExportClick &&
+                !onInportClick && { onClick: onExportClick })}
               sx={{
-                fontSize: ['1.2rem'],
-                color: iconColor || 'common.white',
+                height: 38,
+                minWidth: 38,
+                maxWidth: 38,
+                borderRadius: 1,
+                m: 0,
+                backgroundColor: 'grey.700',
+                '&:hover': {
+                  backgroundColor: 'grey.800',
+                },
+                ml: 1,
+                ...sx,
               }}
-            />
-          </SButton>
-        </div>
-      </STooltip>
+            >
+              <Icon
+                component={SUploadIcon}
+                sx={{
+                  fontSize: ['1.2rem'],
+                  color: iconColor || 'common.white',
+                }}
+              />
+            </SButton>
+          </div>
+        </STooltip>
+      )}
       <SMenu
         close={handleClose}
         isOpen={Boolean(anchorEl)}

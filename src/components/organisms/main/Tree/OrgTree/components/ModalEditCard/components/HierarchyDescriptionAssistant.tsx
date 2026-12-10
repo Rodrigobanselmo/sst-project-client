@@ -23,6 +23,7 @@ export const HIERARCHY_DESCRIPTION_RH_NOTICE =
   'Importante: esta descrição foi elaborada com auxílio de inteligência artificial. Solicite ao RH ou ao responsável da empresa a validação das informações antes de utilizá-las em documentos oficiais.';
 
 type Props = {
+  inline?: boolean;
   companyId: string;
   unavailableMessage?: string;
   input?: OrganizationalDescriptionInput;
@@ -31,6 +32,7 @@ type Props = {
 };
 
 export function HierarchyDescriptionAssistant({
+  inline = false,
   companyId,
   unavailableMessage = 'Informe o nome e salve os vínculos superiores para usar a IA.',
   input,
@@ -129,8 +131,8 @@ export function HierarchyDescriptionAssistant({
       sx={{
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'flex-end',
-        mb: 2,
+        justifyContent: inline ? 'flex-start' : 'flex-end',
+        mb: inline ? 0 : 2,
         gap: 1,
         flexWrap: 'wrap',
       }}
@@ -142,7 +144,7 @@ export function HierarchyDescriptionAssistant({
       )}
       <SActionButton
         size="small"
-        appearance="glass"
+        appearance={inline ? 'command' : 'glass'}
         startIcon={<AutoAwesomeOutlinedIcon />}
         disabled={!companyId || !input || busy}
         onClick={() => setOpen(true)}

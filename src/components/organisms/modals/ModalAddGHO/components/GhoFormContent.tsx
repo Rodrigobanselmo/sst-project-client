@@ -1,3 +1,9 @@
+import { RiskEditorTabActionsScope } from 'components/organisms/main/CompanyFlow/RiskEditorActionsContext';
+import {
+  RiskEditorActionsProvider,
+  RiskEditorPageActions,
+  RiskEditorRecordAction,
+} from 'components/organisms/main/CompanyFlow/RiskEditorActionsContext';
 import { resolveGseEntryStep } from '../gse-wizard-steps';
 import { CharacterizationRecordPages } from 'components/organisms/main/CompanyFlow/CharacterizationRecordPages';
 import { riskEditorSaveActionSx } from 'configs/theme/risk-editor-action';
@@ -173,6 +179,9 @@ export const GhoFormContent = ({
       startIndex={canApplyInitialStep ? requestedStep : GSE_WIZARD_STEP.DATA}
       header={
         <>
+          <RiskEditorTabActionsScope
+            steps={[GSE_WIZARD_STEP.DATA, GSE_WIZARD_STEP.CARGOS]}
+          />
           <ApplyGseWizardStep
             requestedStep={canApplyInitialStep ? requestedStep : undefined}
             enabled={canApplyInitialStep}
@@ -201,47 +210,83 @@ export const GhoFormContent = ({
         sx={{ ...hierarchyEditorFieldsSx, px: isPage ? 0 : 2, pt: 6, pb: 4 }}
       >
         <SFlex gap={8} direction="column">
-          <InputForm
-            setValue={setValue}
-            autoFocus
-            defaultValue={ghoData.name}
-            minRows={2}
-            maxRows={4}
-            label="Nome"
-            control={control}
-            sx={{ width: '100%' }}
-            placeholder="nome do GSE..."
-            name="name"
-            size="small"
-          />
           <Box>
-            {ghoData.id && !loadingQuery && ghoQuery.id === ghoData.id && (
-              <HierarchyDescriptionAssistant
-                key={JSON.stringify([ghoData.id, gseWorkspaceIds, hierarchies])}
-                companyId={companyId}
-                unavailableMessage="Informe o nome e salve as alterações nos estabelecimentos antes de gerar a descrição."
-                input={
-                  descriptionName?.trim() &&
-                  (!ghoData.workspaceIdsTouched ||
-                    JSON.stringify([...ghoData.workspaceIds].sort()) ===
-                      JSON.stringify(
-                        (ghoQuery.workspaces || [])
-                          .map((workspace) => workspace.id)
-                          .sort(),
-                      ))
-                    ? { gseId: ghoData.id, name: descriptionName.trim() }
-                    : undefined
-                }
-                description={currentDescription || ''}
-                onApply={(description) =>
-                  setValue('description', description, {
-                    shouldDirty: true,
-                    shouldTouch: true,
-                    shouldValidate: true,
-                  })
-                }
-              />
-            )}
+            <SText fontSize={14} fontWeight={600} sx={{ mb: 2 }}>
+              Nome
+            </SText>
+            <InputForm
+              setValue={setValue}
+              autoFocus
+              defaultValue={ghoData.name}
+              minRows={2}
+              maxRows={4}
+              label=""
+              inputProps={{ 'aria-label': 'Nome' }}
+              control={control}
+              sx={{
+                width: '100%',
+                '&&&& .MuiOutlinedInput-root': {
+                  borderRadius: 0,
+                  backgroundColor: 'transparent',
+                  boxShadow: 'none',
+                  '&:hover, &.Mui-focused': { backgroundColor: 'transparent' },
+                },
+                '&&&& .MuiOutlinedInput-notchedOutline': {
+                  border: 0,
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
+                  borderRadius: 0,
+                },
+                '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline':
+                  { borderColor: 'text.secondary' },
+                '&&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+                  { borderBottomWidth: 2, borderColor: 'primary.main' },
+                '&&&& .MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline':
+                  { borderColor: 'error.main' },
+              }}
+              placeholder="nome do GSE..."
+              name="name"
+              size="small"
+            />
+          </Box>
+          <Box>
+            <SFlex align="center" flexWrap="wrap" gap={2} mb={2}>
+              <SText fontSize={14} fontWeight={600}>
+                Descrição
+              </SText>
+              {ghoData.id && !loadingQuery && ghoQuery.id === ghoData.id && (
+                <HierarchyDescriptionAssistant
+                  inline
+                  key={JSON.stringify([
+                    ghoData.id,
+                    gseWorkspaceIds,
+                    hierarchies,
+                  ])}
+                  companyId={companyId}
+                  unavailableMessage="Informe o nome e salve as alterações nos estabelecimentos antes de gerar a descrição."
+                  input={
+                    descriptionName?.trim() &&
+                    (!ghoData.workspaceIdsTouched ||
+                      JSON.stringify([...ghoData.workspaceIds].sort()) ===
+                        JSON.stringify(
+                          (ghoQuery.workspaces || [])
+                            .map((workspace) => workspace.id)
+                            .sort(),
+                        ))
+                      ? { gseId: ghoData.id, name: descriptionName.trim() }
+                      : undefined
+                  }
+                  description={currentDescription || ''}
+                  onApply={(description) =>
+                    setValue('description', description, {
+                      shouldDirty: true,
+                      shouldTouch: true,
+                      shouldValidate: true,
+                    })
+                  }
+                />
+              )}
+            </SFlex>
             <InputForm
               multiline
               defaultValue={ghoData.description || ghoQuery.description}
@@ -250,7 +295,8 @@ export const GhoFormContent = ({
               maxRows={4}
               textActions
               textActionsContext={`${companyId}:${ghoData.id}`}
-              label="Descrição"
+              label=""
+              inputProps={{ 'aria-label': 'Descrição' }}
               control={control}
               sx={{ width: '100%' }}
               placeholder="descrição do GSE..."
@@ -378,19 +424,26 @@ export const GhoFormContent = ({
       }}
     >
       {ghoData.id && (
-        <SActionButton appearance="glass" onClick={onRemove}>
+        <RiskEditorRecordAction
+          command="delete"
+          appearance="glass"
+          onClick={onRemove}
+        >
           Excluir
-        </SActionButton>
+        </RiskEditorRecordAction>
       )}
-      <SActionButton
+      <RiskEditorRecordAction
+        command="cancel"
         appearance="brand-light"
         style={{ minWidth: 100 }}
         id={IdsEnum.CANCEL_BUTTON}
         onClick={onCloseUnsaved}
       >
         Cancelar
-      </SActionButton>
-      <SActionButton
+      </RiskEditorRecordAction>
+      <RiskEditorRecordAction
+        command="save"
+        pendingChanges={saveActionColor === 'error'}
         type="submit"
         sx={
           saveActionColor === 'error' ? riskEditorSaveActionSx(true) : undefined
@@ -405,8 +458,9 @@ export const GhoFormContent = ({
         }}
       >
         Salvar
-      </SActionButton>
-      <SActionButton
+      </RiskEditorRecordAction>
+      <RiskEditorRecordAction
+        command="exit"
         type="submit"
         sx={
           saveActionColor === 'error'
@@ -423,73 +477,71 @@ export const GhoFormContent = ({
         }}
       >
         {exitLabel}
-      </SActionButton>
+      </RiskEditorRecordAction>
     </SFlex>
   );
 
   if (isPage) {
     return (
-      <Box
-        component="form"
-        onSubmit={(handleSubmit as any)(onSubmit)}
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          flex: 1,
-          minHeight: 0,
-          width: '100%',
-        }}
-      >
-        {!isEdit && (
-          <SFlex
-            align="flex-start"
-            justify="space-between"
-            gap={3}
-            flexWrap="wrap"
-            sx={{ flexShrink: 0, mb: 4 }}
-          >
-            {!isEdit && (
-              <SPageHeader
-                mb={0}
-                title={title}
-                contextName={headerContextName}
-                onBack={onCloseUnsaved}
-              />
-            )}
-
-            {pageActions}
-          </SFlex>
-        )}
-
-        {ghoData.id && (
-          <>
-            <StructuralSourceActions
-              compact
-              navigation
-              companyId={companyId}
-              target={{ table: 'HomogeneousGroup', id: ghoData.id }}
-              disabled={isDirty || loading}
-              onChanged={onCloseUnsaved}
-            />
-            <Box
-              sx={{ display: 'flex', justifyContent: 'flex-end', mt: 4, mb: 4 }}
-            >
-              {pageActions}
-            </Box>
-          </>
-        )}
-
+      <RiskEditorActionsProvider>
         <Box
+          component="form"
+          onSubmit={(handleSubmit as any)(onSubmit)}
           sx={{
-            flex: '0 0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            flex: 1,
             minHeight: 0,
-            overflow: 'visible',
-            pr: 0.5,
+            width: '100%',
           }}
         >
-          {wizard}
+          {!isEdit && (
+            <SFlex
+              align="flex-start"
+              justify="space-between"
+              gap={3}
+              flexWrap="wrap"
+              sx={{ flexShrink: 0, mb: 4 }}
+            >
+              {!isEdit && (
+                <SPageHeader
+                  mb={0}
+                  title={title}
+                  contextName={headerContextName}
+                  onBack={onCloseUnsaved}
+                />
+              )}
+
+              {pageActions}
+            </SFlex>
+          )}
+
+          {ghoData.id && (
+            <>
+              <StructuralSourceActions
+                compact
+                navigation
+                companyId={companyId}
+                target={{ table: 'HomogeneousGroup', id: ghoData.id }}
+                disabled={isDirty || loading}
+                onChanged={onCloseUnsaved}
+              />
+              <RiskEditorPageActions>{pageActions}</RiskEditorPageActions>
+            </>
+          )}
+
+          <Box
+            sx={{
+              flex: '0 0 auto',
+              minHeight: 0,
+              overflow: 'visible',
+              pr: 0.5,
+            }}
+          >
+            {wizard}
+          </Box>
         </Box>
-      </Box>
+      </RiskEditorActionsProvider>
     );
   }
 

@@ -106,21 +106,41 @@ export const usePushRoute = () => {
     } as Partial<typeof initialDocPgrSelectState>);
   };
 
-  const handleOpenAddRiskModal = useCallback(() => {
-    onStackOpenModal(ModalEnum.DOC_PGR_SELECT, {
-      title:
-        'Selecione para qual Sistema de Gestão SST deseja adicionar os fatores de risco',
-      onSelect: (docPgr: IRiskGroupData) =>
-        onOpenRiskToolSelected({
-          riskGroupId: docPgr.id,
-          viewsDataInit: ViewsDataEnum.HIERARCHY,
-          viewTypeInit: ViewTypeEnum.SIMPLE_BY_GROUP,
-        }),
-    } as Partial<typeof initialDocPgrSelectState>);
-  }, [onOpenRiskToolSelected, onStackOpenModal]);
+  const openAddRiskModal = useCallback(
+    (byRiskV2: boolean) => {
+      onStackOpenModal(ModalEnum.DOC_PGR_SELECT, {
+        title:
+          'Selecione para qual Sistema de Gestão SST deseja adicionar os fatores de risco',
+        onSelect: (docPgr: IRiskGroupData) =>
+          onOpenRiskToolSelected({
+            riskGroupId: docPgr.id,
+            viewsDataInit: byRiskV2
+              ? ViewsDataEnum.GSE
+              : ViewsDataEnum.HIERARCHY,
+            viewTypeInit: byRiskV2
+              ? ViewTypeEnum.SIMPLE_BY_RISK
+              : ViewTypeEnum.SIMPLE_BY_GROUP,
+            ...(byRiskV2 ? { byRiskV2: true } : {}),
+          }),
+      } as Partial<typeof initialDocPgrSelectState>);
+    },
+    [onOpenRiskToolSelected, onStackOpenModal],
+  );
+
+  const handleOpenAddRiskModal = useCallback(
+    () => openAddRiskModal(false),
+    [openAddRiskModal],
+  );
+  const handleOpenAddRiskModalByRiskV2 = useCallback(
+    () => openAddRiskModal(true),
+    [openAddRiskModal],
+  );
 
   const handleDocumentControl = useCallback(() => {
-    const pathname = PageRoutes.DOCUMENTS.LIST.replace('[companyId]', company.id);
+    const pathname = PageRoutes.DOCUMENTS.LIST.replace(
+      '[companyId]',
+      company.id,
+    );
     const tabWorkspaceId = query.tabWorkspaceId as string | undefined;
 
     if (tabWorkspaceId) {
@@ -144,6 +164,7 @@ export const usePushRoute = () => {
     handleEditDocumentModel,
     handleGoToRisk,
     handleOpenAddRiskModal,
+    handleOpenAddRiskModalByRiskV2,
     handleDocumentControl,
   };
 };

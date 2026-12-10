@@ -1,5 +1,9 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
+import AddIcon from '@mui/icons-material/Add';
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 
 import ReplayOutlined from '@mui/icons-material/ReplayOutlined';
@@ -8,12 +12,7 @@ import { Box, BoxProps, FormControl, MenuItem, Select } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material/Select';
 import { alpha } from '@mui/material/styles';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
-import {
-  brandIdentityFillSx,
-  brandIdentityToolbarAddSx,
-  BRAND_IDENTITY_TOOLBAR_ACTION_HEIGHT,
-  tableUtilityPillButtonProps,
-} from 'configs/theme/brand-identity-fill';
+
 import SFlex from 'components/atoms/SFlex';
 import {
   STable,
@@ -24,7 +23,6 @@ import {
 } from 'components/atoms/STable';
 import IconButtonRow from 'components/atoms/STable/components/Rows/IconButtonRow';
 import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
-import { STableButton } from 'components/atoms/STable/components/STableButton';
 import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
 import { STagButton } from 'components/atoms/STagButton';
@@ -121,33 +119,6 @@ const FAMILY_FILTER_LABELS: Record<DocTableFamilyFilter, string> = {
   official: 'Oficial',
 };
 
-const pgrResetInteractPaint = {
-  filter: 'none',
-  ...brandIdentityFillSx,
-  '& .MuiSvgIcon-root, & .MuiIcon-root, & svg, & .MuiBox-root': {
-    color: 'primary.identityOn',
-  },
-} as const;
-
-/**
- * STableButton outlined cai em MuiButton-outlinedPrimary.
- * O hover global de outlinedPrimary empata/vence `&&:hover` e mantém o
- * fill soft — por isso o reset parecia neutro no mouse.
- */
-const pgrResetOperationalSx = {
-  ...brandIdentityToolbarAddSx,
-  '& .MuiSvgIcon-root, & .MuiIcon-root, & svg': {
-    fontSize: 16,
-    color: 'inherit',
-  },
-  '&&&:hover': pgrResetInteractPaint,
-  '&&&:focus-visible': pgrResetInteractPaint,
-  '&&&:active': pgrResetInteractPaint,
-  '&&.MuiButton-outlinedPrimary:hover': pgrResetInteractPaint,
-  '&&.MuiButton-outlinedPrimary:focus-visible': pgrResetInteractPaint,
-  '&&.MuiButton-outlinedPrimary:active': pgrResetInteractPaint,
-} as const;
-
 const EXPIRED_DOWNLOAD_TOOLTIP =
   'Arquivo expirado. Use Editar revisão para regerar com base nos dados atuais do sistema.';
 
@@ -200,7 +171,6 @@ export const DocTable: FC<
   const { handleSearchChange, search, setSearch, page, setPage } =
     useTableSearchAsync();
   const [searchInputKey, setSearchInputKey] = useState(0);
-  const [versionsExpanded, setVersionsExpanded] = useState(true);
   const [sort, setSort] = useState<StoredDocVersionsSort | null>(() =>
     loadDocVersionsSort(),
   );
@@ -941,145 +911,117 @@ export const DocTable: FC<
   };
 
   const tableChrome = (
-    <RiskEditorSection
-      title={
-        hideTitle ? 'Versões' : `Versões (${documentMap[type]?.title || type})`
-      }
-      expanded={versionsExpanded}
-      onExpandedChange={setVersionsExpanded}
-      toolbarInline={!versionsExpanded}
-      toolbarBelowTitle={versionsExpanded}
-      toolbar={
-        <Box
-          sx={{
-            width: '100%',
-            '&&&& button:not([data-doc-add])': {
-              borderRadius: '999px',
-              minHeight: 32,
-              borderColor: 'divider',
-              backgroundColor: 'background.paper',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-            },
+    <Box component="section">
+      <Box sx={{ width: '100%' }}>
+        <STableSearch
+          mb={0}
+          autoFocus={false}
+          commandActions
+          boxProps={{ sx: editorCommandSearchBoxSx }}
+          inputProps={{ 'aria-label': 'Pesquisar versões' }}
+          placeholder="Pesquisar versões..."
+          subVariant="standard"
+          sx={editorCommandSearchSx}
+          toolbarSx={{ flexWrap: 'wrap', gap: 3 }}
+          key={searchInputKey}
+          onChange={(e) => handleSearchChange(e.target.value)}
+          pinToolbarWithFilter
+          onReloadClick={() => {
+            refetch();
+            queryClient.invalidateQueries([QueryEnum.DOCUMENT_VERSION]);
           }}
-        >
-          <STableSearch
-            mb={0}
-            autoFocus={false}
-            boxProps={{ sx: { width: { xs: 200, md: 340 }, flexShrink: 0 } }}
-            inputProps={{ style: { height: '13px', fontSize: '14px' } }}
-            sx={{
-              '&&&& .MuiOutlinedInput-root': {
-                borderRadius: '999px',
-                boxShadow: 'none',
-                backgroundColor: 'background.paper',
-              },
-              '&&&& .MuiOutlinedInput-notchedOutline': {
-                borderWidth: '1px',
-                borderColor: 'divider',
-                borderRadius: '999px',
-              },
-              '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-                {
-                  borderWidth: '1px',
-                  borderColor: 'primary.main',
-                },
-            }}
-            key={searchInputKey}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            identitySquareActions
-            pinToolbarWithFilter
-            onReloadClick={() => {
-              refetch();
-              queryClient.invalidateQueries([QueryEnum.DOCUMENT_VERSION]);
-            }}
-            loadingReload={isLoading || isFetching || isRefetching}
-            toolbarAfterAdd={
-              <>
-                <STableColumnsButton<DocTableColumnId>
-                  showLabel
-                  rounded
-                  columns={columnPickerItems}
-                  hiddenColumns={
-                    hiddenColumns as Record<DocTableColumnId, boolean>
-                  }
-                  setHiddenColumns={setHiddenColumnsFromPicker}
-                  tableButtonProps={tableUtilityPillButtonProps}
-                />
-                <FormControl size="small" sx={{ minWidth: 130, ml: 2 }}>
-                  <Select
-                    value={familyFilter}
-                    onChange={onFamilyFilterChange}
-                    displayEmpty
-                    sx={{
-                      borderRadius: '999px',
-                      backgroundColor: 'background.paper',
-                      '& fieldset': { borderColor: 'divider' },
-                      height: BRAND_IDENTITY_TOOLBAR_ACTION_HEIGHT,
-                      fontSize: 13,
-                      '& .MuiSelect-select': { py: 0.5 },
-                    }}
-                  >
-                    <MenuItem value="all">
-                      Tipo: {FAMILY_FILTER_LABELS.all}
-                    </MenuItem>
-                    <MenuItem value="test">
-                      Tipo: {FAMILY_FILTER_LABELS.test}
-                    </MenuItem>
-                    <MenuItem value="official">
-                      Tipo: {FAMILY_FILTER_LABELS.official}
-                    </MenuItem>
-                  </Select>
-                </FormControl>
-              </>
-            }
-            toolbarBeforeFilter={
-              <SActionButton
-                data-doc-add
-                appearance="brand-heavy"
+          loadingReload={isLoading || isFetching || isRefetching}
+          toolbarAfterAdd={
+            <>
+              <FormControl
+                variant="standard"
                 size="small"
-                onClick={() => onGenerateVersion()}
+                sx={{ minWidth: 130, ml: 2 }}
               >
-                + Adicionar
-              </SActionButton>
-            }
-            toolbarAfterReload={
-              workspaceId && documentData?.id ? (
-                <>
-                  <STableButton
-                    tooltip="Reiniciar versões de teste"
-                    text="Reset teste"
-                    icon={ReplayOutlined}
-                    onClick={handleResetUnofficialVersions}
-                    loading={resetUnofficialVersions.isLoading}
-                    disabled={unofficialVersions.length === 0}
-                    variant="outlined"
-                    color="transparent"
-                    iconColor="inherit"
-                    sx={pgrResetOperationalSx}
-                  />
-                  <STableButton
-                    tooltip={
-                      activeOfficialVersions.length === 0
-                        ? 'Não há versões oficiais na série atual. O reset inicia uma nova série e não exclui arquivos de séries anteriores.'
-                        : 'Iniciar nova série oficial, preservando os arquivos existentes'
-                    }
-                    text="Reset oficial"
-                    icon={ReplayOutlined}
-                    onClick={handleResetOfficialSeries}
-                    loading={resetOfficialSeries.isLoading}
-                    disabled={activeOfficialVersions.length === 0}
-                    variant="outlined"
-                    color="transparent"
-                    iconColor="inherit"
-                    sx={pgrResetOperationalSx}
-                  />
-                </>
-              ) : undefined
-            }
-          />
-        </Box>
-      }
-    />
+                <Select
+                  value={familyFilter}
+                  onChange={onFamilyFilterChange}
+                  displayEmpty
+                  sx={{
+                    height: 38,
+                    fontSize: 13,
+                    '&&': {
+                      backgroundColor: 'transparent',
+                      backgroundImage: 'none',
+                      boxShadow: 'none',
+                      borderRadius: 0,
+                    },
+                    '&& .MuiSelect-select': {
+                      backgroundColor: 'transparent',
+                      boxShadow: 'none',
+                    },
+                    '&& .MuiSelect-select:focus': {
+                      backgroundColor: 'transparent',
+                    },
+                  }}
+                >
+                  <MenuItem value="all">
+                    Tipo: {FAMILY_FILTER_LABELS.all}
+                  </MenuItem>
+                  <MenuItem value="test">
+                    Tipo: {FAMILY_FILTER_LABELS.test}
+                  </MenuItem>
+                  <MenuItem value="official">
+                    Tipo: {FAMILY_FILTER_LABELS.official}
+                  </MenuItem>
+                </Select>
+              </FormControl>
+              <STableColumnsButton<DocTableColumnId>
+                showLabel
+                columns={columnPickerItems}
+                hiddenColumns={
+                  hiddenColumns as Record<DocTableColumnId, boolean>
+                }
+                setHiddenColumns={setHiddenColumnsFromPicker}
+                tableButtonProps={{ command: true }}
+              />
+            </>
+          }
+          toolbarBeforeFilter={
+            <SActionButton
+              data-doc-add
+              appearance="brand-icon"
+              startIcon={<AddIcon />}
+              size="small"
+              onClick={() => onGenerateVersion()}
+            >
+              Adicionar
+            </SActionButton>
+          }
+          toolbarAfterReload={
+            workspaceId && documentData?.id ? (
+              <>
+                <SActionButton
+                  appearance="command"
+                  startIcon={<ReplayOutlined />}
+                  onClick={handleResetUnofficialVersions}
+                  loading={resetUnofficialVersions.isLoading}
+                  disabled={unofficialVersions.length === 0}
+                  title="Reiniciar versões de teste"
+                >
+                  Reset teste
+                </SActionButton>
+                <SActionButton
+                  appearance="command"
+                  startIcon={<ReplayOutlined />}
+                  onClick={handleResetOfficialSeries}
+                  loading={resetOfficialSeries.isLoading}
+                  disabled={activeOfficialVersions.length === 0}
+                  title="Iniciar nova série oficial, preservando os arquivos existentes"
+                >
+                  Reset oficial
+                </SActionButton>
+              </>
+            ) : undefined
+          }
+        />
+      </Box>
+    </Box>
   );
 
   const tableHeader = (

@@ -1,11 +1,24 @@
+import FilterListIcon from '@mui/icons-material/FilterList';
+import { OrgCommandGroup } from './components/OrgCommandGroup';
+import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 import { GseFloatingPanel } from './components/GseVisualAssistance/GseFloatingPanel';
 import { GseReviewNavigation } from './components/GseVisualAssistance/GseReviewNavigation';
-import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { Box, Icon, Stack } from '@mui/material';
 import SSlider from 'components/atoms/SSlider';
 import { useRouter } from 'next/router';
-import { selectGhoOpen, selectGhoPanel } from 'store/reducers/hierarchy/ghoSlice';
+import {
+  selectGhoOpen,
+  selectGhoPanel,
+} from 'store/reducers/hierarchy/ghoSlice';
 import {
   clearSelectedNodeIds,
   selectAllHierarchyTreeNodes,
@@ -32,7 +45,10 @@ import { GhoTool } from './components/GhoTool';
 import { HierarchyFilter } from './components/GhoTool/components/HierarchyFilter';
 import { HierarchyLegend } from './components/HierarchyLegend';
 import { TreeTypeEnum } from './enums/tree-type.enums';
-import { membershipHiddenIds, MembershipFilter } from './utils/filter-hierarchy-membership';
+import {
+  membershipHiddenIds,
+  MembershipFilter,
+} from './utils/filter-hierarchy-membership';
 import { projectVisibleHierarchy } from './utils/project-visible-hierarchy';
 import { LoadingFeedback } from './components/LoadingFeedback';
 import { MouseControl } from './components/MouseControl';
@@ -69,16 +85,29 @@ const OrgTreeView: FC<{ children?: any } & IOrgTreeProps> = ({
   const { query, pathname } = useRouter();
   const { isMaster, isValidPermissions } = useAccess();
   const companyId = typeof query.companyId === 'string' ? query.companyId : '';
-  const canReviewInventory = Boolean(companyId) && pathname.endsWith('/hierarquia') &&
-    (isMaster || (isValidPermissions([PermissionEnum.EMPLOYEE]) &&
-      isValidPermissions([PermissionEnum.HOMO_GROUP])));
-  const scope = JSON.stringify([companyId, query.tabWorkspaceGroupId, query.tabWorkspaceId, query.tabWorkspaceIds]);
+  const canReviewInventory =
+    Boolean(companyId) &&
+    pathname.endsWith('/hierarquia') &&
+    (isMaster ||
+      (isValidPermissions([PermissionEnum.EMPLOYEE]) &&
+        isValidPermissions([PermissionEnum.HOMO_GROUP])));
+  const scope = JSON.stringify([
+    companyId,
+    query.tabWorkspaceGroupId,
+    query.tabWorkspaceId,
+    query.tabWorkspaceIds,
+  ]);
   const [inventoryScope, setInventoryScope] = useState<string | null>(null);
-  const [inventoryCanvas, setInventoryCanvas] = useState<HTMLDivElement | null>(null);
+  const [inventoryCanvas, setInventoryCanvas] = useState<HTMLDivElement | null>(
+    null,
+  );
   const inventoryOpen = canReviewInventory && inventoryScope === scope;
-  const onInventoryChange = useCallback((open: boolean) => {
-    setInventoryScope(open ? scope : null);
-  }, [scope]);
+  const onInventoryChange = useCallback(
+    (open: boolean) => {
+      setInventoryScope(open ? scope : null);
+    },
+    [scope],
+  );
   useEffect(() => setInventoryScope(null), [scope]);
   const nodes = useAppSelector(selectAllHierarchyTreeNodes);
   const [hiddenLevels, setHiddenLevels] = useState<Set<TreeTypeEnum>>(
@@ -86,13 +115,19 @@ const OrgTreeView: FC<{ children?: any } & IOrgTreeProps> = ({
   );
   useEffect(() => setHiddenLevels(new Set()), [query.companyId]);
 
-  const [hiddenMemberships, setHiddenMemberships] = useState<Set<MembershipFilter>>(() => new Set());
+  const [hiddenMemberships, setHiddenMemberships] = useState<
+    Set<MembershipFilter>
+  >(() => new Set());
   useEffect(() => setHiddenMemberships(new Set()), [companyId]);
-  const excludedIds = useMemo(() => membershipHiddenIds(nodes, hiddenMemberships), [nodes, hiddenMemberships]);
+  const excludedIds = useMemo(
+    () => membershipHiddenIds(nodes, hiddenMemberships),
+    [nodes, hiddenMemberships],
+  );
   const visibleHierarchy = useMemo(
-    () => hiddenLevels.size || hiddenMemberships.size
-      ? projectVisibleHierarchy(nodes, hiddenLevels, collapsable, excludedIds)
-      : undefined,
+    () =>
+      hiddenLevels.size || hiddenMemberships.size
+        ? projectVisibleHierarchy(nodes, hiddenLevels, collapsable, excludedIds)
+        : undefined,
     [nodes, hiddenLevels, hiddenMemberships, collapsable, excludedIds],
   );
 
@@ -139,42 +174,73 @@ const OrgTreeView: FC<{ children?: any } & IOrgTreeProps> = ({
         onChangeZoom={onChangeZoom}
         onRevealTarget={revealLinkLevel}
         environmentWorkspaceId={
-          showGHO && !assisted && isGhoOpen && panel === 'ENVIRONMENT' && !isRiskOpen && !isOrgMultiWorkspace &&
+          showGHO &&
+          !assisted &&
+          isGhoOpen &&
+          panel === 'ENVIRONMENT' &&
+          !isRiskOpen &&
+          !isOrgMultiWorkspace &&
           typeof query.tabWorkspaceId === 'string'
             ? query.tabWorkspaceId
             : undefined
         }
       />
-      <HierarchyFilter renderedIds={visibleHierarchy?.renderedIds} actionsOnly={assisted}>
-        {companyId && (
-          <StructuralArchivedButton
-            companyId={companyId}
-            table="Hierarchy"
-            label="Consultar cargos e setores encerrados"
-            iconOnly
+      <HierarchyFilter
+        renderedIds={visibleHierarchy?.renderedIds}
+        actionsOnly={assisted}
+        importActions={
+          showGHO && canReviewInventory ? (
+            <BottomButton
+              importsOnly
+              inventoryOpen={inventoryOpen}
+              onInventoryChange={onInventoryChange}
+            />
+          ) : undefined
+        }
+      >
+        <OrgCommandGroup label="Consultas" icon={<AccountTreeOutlinedIcon />}>
+          {showGHO && (
+            <BottomButton
+              inventoryOpen={inventoryOpen}
+              onInventoryChange={
+                canReviewInventory ? onInventoryChange : undefined
+              }
+            />
+          )}
+          {companyId && (
+            <StructuralArchivedButton
+              companyId={companyId}
+              table="Hierarchy"
+              label="Cargos e setores encerrados"
+              command
+            />
+          )}
+        </OrgCommandGroup>
+        <OrgCommandGroup
+          label="Filtros"
+          icon={<FilterListIcon />}
+          closeOnAction={false}
+        >
+          <HierarchyLegend
+            hiddenLevels={hiddenLevels}
+            hiddenMemberships={hiddenMemberships}
+            onToggleMembership={(key) => {
+              dispatch(clearSelectedNodeIds());
+              setHiddenMemberships((previous) => {
+                const next = new Set(previous);
+                if (!next.delete(key)) next.add(key);
+                return next;
+              });
+            }}
+            onToggle={toggleLevel}
+            onReset={() => {
+              dispatch(clearSelectedNodeIds());
+              setHiddenLevels(new Set());
+              setHiddenMemberships(new Set());
+            }}
           />
-        )}
-        {showGHO && (
-          <BottomButton
-            inventoryOpen={inventoryOpen}
-            onInventoryChange={canReviewInventory ? onInventoryChange : undefined}
-          />
-        )}
+        </OrgCommandGroup>
       </HierarchyFilter>
-      <HierarchyLegend
-        hiddenLevels={hiddenLevels}
-        hiddenMemberships={hiddenMemberships}
-        onToggleMembership={(key) => {
-          dispatch(clearSelectedNodeIds());
-          setHiddenMemberships(previous => { const next = new Set(previous); if (!next.delete(key)) next.add(key); return next; });
-        }}
-        onToggle={toggleLevel}
-        onReset={() => {
-          dispatch(clearSelectedNodeIds());
-          setHiddenLevels(new Set());
-          setHiddenMemberships(new Set());
-        }}
-      />
       <Box sx={{ width: 278, ml: 17 }}>
         <Stack spacing={5} direction="row" sx={{ mb: 1 }} alignItems="center">
           <SSlider
@@ -232,8 +298,13 @@ const OrgTreeView: FC<{ children?: any } & IOrgTreeProps> = ({
               horizontal={horizontal}
             >
               {inventoryOpen && (
-                <Box ref={setInventoryCanvas}
-                  sx={{ '&:not(:empty) + [data-live-hierarchy]': { display: 'none' } }}
+                <Box
+                  ref={setInventoryCanvas}
+                  sx={{
+                    '&:not(:empty) + [data-live-hierarchy]': {
+                      display: 'none',
+                    },
+                  }}
                 />
               )}
               <Box data-live-hierarchy>
@@ -270,8 +341,9 @@ const OrgTreeView: FC<{ children?: any } & IOrgTreeProps> = ({
           <GhoTool />
         </GseFloatingPanel>
       )}
-      {showGHO && !assisted && (
-        isRiskOpen ? (
+      {showGHO &&
+        !assisted &&
+        (isRiskOpen ? (
           <STGhoBox
             expanded={selectExpanded ? 1 : 0}
             gho={isGhoOpen ? 1 : 0}
@@ -281,8 +353,7 @@ const OrgTreeView: FC<{ children?: any } & IOrgTreeProps> = ({
           </STGhoBox>
         ) : (
           <GhoTool key={panel} environmentOnly={panel === 'ENVIRONMENT'} />
-        )
-      )}
+        ))}
     </Box>
   );
 };

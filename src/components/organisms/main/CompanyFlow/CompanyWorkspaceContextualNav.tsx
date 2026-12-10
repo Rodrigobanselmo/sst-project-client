@@ -1,3 +1,9 @@
+import {
+  getAlertsNavItems,
+  resolveAlertsGroup,
+} from 'core/constants/alerts-navigation.constants';
+import LocalHospitalOutlined from '@mui/icons-material/LocalHospitalOutlined';
+import { AlertsGroupTypeEnum } from 'core/constants/maps/alert.map';
 import { getCompanyNavigationColor } from './navigation-colors';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
 import { RoutesEnum } from 'core/enums/routes.enums';
@@ -49,12 +55,16 @@ export function CompanyWorkspaceContextualNav({
   const effectiveCompanyId =
     companyId || (router.query.companyId as string | undefined) || '';
   const { data: company } = useQueryCompany(effectiveCompanyId || null);
-  const { data: moduleAccess } = useCommercialModuleAccess(effectiveCompanyId || null);
+  const { data: moduleAccess } = useCommercialModuleAccess(
+    effectiveCompanyId || null,
+  );
   if (!effectiveCompanyId) return null;
   const items = getCompanyWorkspaceContextualNavItems({
     companyId: effectiveCompanyId,
     tabWorkspaceId: tabWorkspaceId || undefined,
-    permissions: Array.isArray(company?.permissions) ? company.permissions : undefined,
+    permissions: Array.isArray(company?.permissions)
+      ? company.permissions
+      : undefined,
     moduleAccess,
   });
   const activeId = resolveCompanyWorkspaceContextualActiveId({
@@ -161,6 +171,56 @@ export function CompanyWorkspaceContextualNav({
               )
               .map((item) => ({ ...item, icon: BusinessRounded }))}
           />
+          {router.pathname.endsWith('/alertas') && (
+            <Box
+              sx={{
+                display: 'flex',
+                // Alertas is the second card on wider layouts and the second row on mobile.
+                ml: { xs: 8, sm: 'calc(50% + 12px)' },
+                mt: 2,
+                '& nav[aria-label="Tipos de alertas"] > div': {
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                },
+              }}
+            >
+              <Box aria-hidden sx={navigationBranchLineSx} />
+              <Box
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  mt: 6,
+                  pl: 6,
+                  borderLeft: '1px solid',
+                  borderColor: getCompanyNavigationColor,
+                }}
+              >
+                <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+                  Alertas
+                </Box>
+                <GridNavigationSelector
+                  id="alerts-group"
+                  title="Tipos de alertas"
+                  presentation="cards"
+                  activeId={resolveAlertsGroup(
+                    router.query.alertGroup,
+                    company.isClinic,
+                  )}
+                  items={getAlertsNavItems(
+                    effectiveCompanyId,
+                    company.isClinic,
+                    tabWorkspaceId || undefined,
+                  ).map((item) => ({
+                    ...item,
+                    shallow: true,
+                    icon:
+                      item.id === AlertsGroupTypeEnum.CLINIC
+                        ? LocalHospitalOutlined
+                        : BusinessRounded,
+                  }))}
+                />
+              </Box>
+            </Box>
+          )}
           {!router.pathname.endsWith('/alertas') && (
             <Box sx={{ display: 'flex', ml: 8, mt: 2 }}>
               <Box aria-hidden sx={navigationBranchLineSx} />

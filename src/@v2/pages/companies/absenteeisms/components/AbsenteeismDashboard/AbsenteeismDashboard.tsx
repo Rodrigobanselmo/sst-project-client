@@ -1,3 +1,4 @@
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { Box } from '@mui/material';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SDatePicker } from '@v2/components/forms/fields/SDatePicker/SDatePicker';
@@ -28,18 +29,11 @@ export const AbsenteeismDashboard = ({ companyId }: { companyId: string }) => {
     <Box
       width={'100%'}
       sx={{
-        '&&&& .MuiOutlinedInput-root': {
-          borderRadius: '999px',
-          boxShadow: 'none',
-          backgroundColor: 'background.paper',
+        ...editorCommandSearchSx,
+        '&&': { width: '100%' },
+        '& .MuiInputLabel-root.MuiInputLabel-shrink': {
+          transform: 'translate(0, -8px) scale(0.75)',
         },
-        '&&&& .MuiOutlinedInput-notchedOutline': {
-          borderRadius: '999px',
-          borderWidth: '1px',
-          borderColor: 'divider',
-        },
-        '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-          { borderWidth: '1px', borderColor: 'primary.main' },
         minWidth: 0,
         color: 'text.primary',
         '& .MuiInputBase-input, & .MuiInputLabel-root': {

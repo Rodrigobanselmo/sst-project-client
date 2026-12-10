@@ -10,10 +10,12 @@ import { InputForm } from 'components/molecules/form/input';
 import { floatMask } from 'core/utils/masks/float.mask';
 
 export const ModalParametersContentBasic = ({
+  sectionHeading = false,
   control,
   data,
   setValue,
 }: {
+  sectionHeading?: boolean;
   setValue: UseFormSetValue<FieldValues>;
   control: Control<any, object>;
   data: {
@@ -25,7 +27,12 @@ export const ModalParametersContentBasic = ({
 }) => {
   return (
     <>
-      <SText color="text.label" fontSize={14}>
+      <SText
+        component={sectionHeading ? 'h2' : 'p'}
+        color={sectionHeading ? 'text.primary' : 'text.label'}
+        fontSize={14}
+        fontWeight={sectionHeading ? 600 : 400}
+      >
         Parâmetros ambientais
       </SText>
       <SFlex gap={8} flexWrap="wrap">

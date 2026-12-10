@@ -1,3 +1,4 @@
+import { RiskCommandMenu } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import React, { FC } from 'react';
 
 import { Divider, Icon } from '@mui/material';
@@ -226,20 +227,20 @@ export function RiskToolActions({
   viewDataType,
   enableViewModes,
   importAction,
-}: { importAction?: React.ReactNode; hideRiskSelector?: boolean } & Pick<
+  compactCommands = false,
+}: {
+  compactCommands?: boolean;
+  importAction?: React.ReactNode;
+  hideRiskSelector?: boolean;
+} & Pick<
   SideTopProps,
   'companyId' | 'riskGroupId' | 'viewType' | 'viewDataType' | 'enableViewModes'
 >) {
-  return (
-    <SFlex
-      align="center"
-      flexWrap="wrap"
-      gap={4}
-      sx={{ ml: 'auto', maxWidth: '100%', justifyContent: 'flex-end' }}
-    >
-      {importAction}
-      <RiskGeneralAnalysisButton />
+  const additions = (
+    <>
+      <RiskGeneralAnalysisButton command={compactCommands} />
       <SuggestCatalogRisksWithAiButton
+        command={compactCommands}
         companyId={companyId}
         riskGroupId={riskGroupId}
         viewType={viewType}
@@ -247,12 +248,33 @@ export function RiskToolActions({
       />
       {!hideRiskSelector && (
         <RiskToolTopButtonsSelectRisk
+          command={compactCommands}
           companyId={companyId}
           riskGroupId={riskGroupId}
           viewType={viewType}
           enableViewModes={enableViewModes}
         />
       )}
+    </>
+  );
+  return compactCommands ? (
+    <SFlex align="center" gap={4}>
+      <RiskCommandMenu>
+        <SFlex direction="column" align="flex-start" gap={4}>
+          {additions}
+        </SFlex>
+      </RiskCommandMenu>
+      {importAction}
+    </SFlex>
+  ) : (
+    <SFlex
+      align="center"
+      flexWrap="wrap"
+      gap={4}
+      sx={{ ml: 'auto', maxWidth: '100%', justifyContent: 'flex-end' }}
+    >
+      {importAction}
+      {additions}
     </SFlex>
   );
 }

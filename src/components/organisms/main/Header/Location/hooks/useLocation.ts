@@ -1,3 +1,7 @@
+import {
+  getAlertsNavItems,
+  resolveAlertsGroup,
+} from 'core/constants/alerts-navigation.constants';
 import { useFetchReadFormModel } from '@v2/services/forms/form/read-form-model/hooks/useFetchReadFormModel';
 import { useFetchReadFormPreliminaryLibraryQuestion } from '@v2/services/forms/form-preliminary-library/read-form-preliminary-library-question/hooks/useFetchReadFormPreliminaryLibraryQuestion';
 import { useFetchReadFormPreliminaryLibraryBlock } from '@v2/services/forms/form-preliminary-library/read-form-preliminary-library-block/hooks/useFetchReadFormPreliminaryLibraryBlock';
@@ -704,6 +708,10 @@ export const useLocation = () => {
     }
     if (pathname === '/dashboard/empresas/[companyId]/alertas') {
       const pages = getCompanySettingsNavItems(companyId);
+      const alertPage = getAlertsNavItems(companyId, company.isClinic).find(
+        (item) =>
+          item.id === resolveAlertsGroup(query.alertGroup, company.isClinic),
+      )!;
       return [
         { ...routeMap[RoutesParamsEnum.COMPANY]!, value: companyId },
         {
@@ -715,6 +723,11 @@ export const useLocation = () => {
           name: pages[1].label,
           value: 'company-settings-page-alerts',
           action: () => pages[1].href,
+        },
+        {
+          name: alertPage.label,
+          value: 'alerts-group',
+          action: () => alertPage.href,
         },
       ];
     }
@@ -1060,7 +1073,9 @@ export const useLocation = () => {
     );
   }, [
     companyId,
+    company.isClinic,
     pathname,
+    query.alertGroup,
     query.event,
     query.absenteeismsTab,
     query.active,

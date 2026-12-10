@@ -1,20 +1,30 @@
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import {
+  RiskCommandBar,
+  RiskCommandButton,
+  RiskCommandMenu,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import SyncOutlined from '@mui/icons-material/SyncOutlined';
+import GridOnOutlined from '@mui/icons-material/GridOnOutlined';
+import UnfoldMoreRounded from '@mui/icons-material/UnfoldMoreRounded';
+import UnfoldLessRounded from '@mui/icons-material/UnfoldLessRounded';
+import OpenInFullRounded from '@mui/icons-material/OpenInFullRounded';
+import CloseFullscreenRounded from '@mui/icons-material/CloseFullscreenRounded';
+import BuildOutlined from '@mui/icons-material/BuildOutlined';
+import FileDownloadOutlined from '@mui/icons-material/FileDownloadOutlined';
 import { useRiskTableStickyTop } from '@v2/pages/companies/risks/useRiskTableStickyTop';
 
-import React, {
-  FC,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { FC, useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { RiskEditorActionsOutlet } from 'components/organisms/main/CompanyFlow/RiskEditorActionsContext';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { Box, Icon } from '@mui/material';
 import { useRouter } from 'next/router';
 import { useSnackbar } from 'notistack';
-import { SButton } from 'components/atoms/SButton';
 import SFlex from 'components/atoms/SFlex';
 import { SEndButton } from 'components/atoms/SIconButton/SEndButton';
 import { SInput } from 'components/atoms/SInput';
@@ -30,10 +40,7 @@ import {
 } from 'store/reducers/hierarchy/ghoSlice';
 
 import { SCopyIcon } from 'assets/icons/SCopyIcon';
-import {
-  riskEditorSearchSx,
-  riskEditorActionSx as tableUtilityPillSx,
-} from 'configs/theme/risk-editor-action';
+import { riskEditorSearchSx } from 'configs/theme/risk-editor-action';
 
 import {
   isSupportedHierarchyType,
@@ -365,30 +372,24 @@ export const RiskToolGhoHorizontal: FC<
   });
   const isHierarchy = viewDataType == ViewsDataEnum.HIERARCHY;
 
-  const [toolsExpanded, setToolsExpanded] = useState(false);
   const riskActions = React.isValidElement(actions)
     ? React.cloneElement(
         actions as React.ReactElement<{
           importAction?: React.ReactNode;
+          compactCommands?: boolean;
         }>,
         {
+          compactCommands: true,
           importAction: (
-            <SButton
+            <RiskCommandButton
+              label="Importar riscos"
+              icon={<FileDownloadOutlined />}
               onClick={() => {
                 selected && handleCopyGHO(selected);
               }}
               loading={loadingCopy}
               disabled={!selected}
-              variant="outlined"
-              sx={{
-                ...tableUtilityPillSx,
-                minWidth: 'auto',
-                height: 30,
-              }}
-            >
-              <SText sx={{ mr: 5 }}>Importar riscos</SText>
-              <Icon component={SCopyIcon} sx={{ fontSize: '1.2rem' }} />
-            </SButton>
+            />
           ),
         },
       )
@@ -464,29 +465,16 @@ export const RiskToolGhoHorizontal: FC<
           )}
         </SFlex>
       </SFlex>
-      <RiskEditorSection
-        borderlessCollapsed
-          title="Ferramentas dos fatores de risco"
-        description="Pesquisa, inclusão de riscos, análises com IA e opções de visualização"
-        expanded={toolsExpanded}
-        onExpandedChange={setToolsExpanded}
-        toolbarInline={!toolsExpanded}
-        toolbar={!toolsExpanded ? riskActions : undefined}
-      >
-        <SFlex align="center" flexWrap="wrap" gap={4}>
+      <Box sx={{ mt: 8, pt: 8 }}>
+        <RiskCommandBar>
           {selected && (
-            <Box
-              sx={{
-                minWidth: 220,
-                maxWidth: 400,
-                flex: '1 1 220px',
-              }}
-            >
+            <Box sx={editorCommandSearchBoxSx}>
               <SideInput
+                commandSearch
                 onSearch={(value) => dispatch(setGhoSearchRisk(value))}
                 handleSelectGHO={handleSelectGHO}
                 handleEditGHO={disableEditGho ? () => undefined : handleEditGHO}
-                placeholder="Pesquisar por risco"
+                placeholder="Pesquisar riscos"
                 {...{
                   subVariant: 'standard' as const,
                   startAdornment: (
@@ -495,140 +483,106 @@ export const RiskToolGhoHorizontal: FC<
                     />
                   ),
                   inputProps: { 'aria-label': 'Pesquisar por risco' },
-                  sx: {
-                    '&&': { width: '100%' },
-                    '&&&& .MuiOutlinedInput-root': {
-                      borderRadius: '999px',
-                      height: 38,
-                      backgroundColor: 'background.paper',
-                      boxShadow: 'none',
-                      WebkitBoxShadow: 'none',
-                      fontSize: 13,
-                    },
-                    '&&&& .MuiOutlinedInput-notchedOutline': {
-                      borderColor: 'divider',
-                    },
-                    '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline':
-                      {
-                        borderColor: 'text.secondary',
-                      },
-                    '&&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-                      {
-                        borderColor: 'primary.main',
-                      },
-                  },
+                  sx: editorCommandSearchSx,
                 }}
               />
             </Box>
           )}
-        </SFlex>
-        <SFlex align="center" flexWrap="wrap" gap={4} sx={{ mt: 6 }}>
-          {showSyncPlanButton && (
-            <SButton
-              variant="outlined"
-              sx={{ ...tableUtilityPillSx, minWidth: 'auto', height: 30 }}
-              disabled={
-                syncPlanMutation.isLoading ||
-                !planWorkspaceId ||
-                !riskGroupId ||
-                !selected
-              }
-              onClick={() => void handleSyncWithPlan()}
-            >
-              <SText sx={{ mr: 5 }}>
-                {syncPlanMutation.isLoading
-                  ? 'Sincronizando…'
-                  : 'Sincronizar com o plano'}
-              </SText>
-            </SButton>
-          )}
-          {showApplyMatrixButton && (
-            <SButton
-              variant="outlined"
-              sx={{ ...tableUtilityPillSx, minWidth: 'auto', height: 30 }}
-              disabled={
-                applyMatrixMutation.isLoading ||
-                applyMatrixToGseMutation.isLoading ||
-                !riskGroupId ||
-                !homoIdForRefetch ||
-                (viewDataType === ViewsDataEnum.GSE && !planWorkspaceId)
-              }
-              onClick={() => void handleApplyCurrentRiskMatrix()}
-            >
-              <SText sx={{ mr: 5 }}>
-                {applyMatrixMutation.isLoading ||
-                applyMatrixToGseMutation.isLoading
-                  ? 'Aplicando matriz…'
-                  : 'Aplicar matriz de risco'}
-              </SText>
-            </SButton>
-          )}
+          {riskActions}
+          <RiskCommandMenu label="Ferramentas" icon={<BuildOutlined />}>
+            <SFlex direction="column" gap={4}>
+              {showSyncPlanButton && (
+                <SActionButton
+                  appearance="command"
+                  startIcon={<SyncOutlined />}
+                  sx={{
+                    minWidth: 'auto',
+                    height: 36,
+                    justifyContent: 'flex-start',
+                  }}
+                  disabled={
+                    syncPlanMutation.isLoading ||
+                    !planWorkspaceId ||
+                    !riskGroupId ||
+                    !selected
+                  }
+                  onClick={() => void handleSyncWithPlan()}
+                >
+                  <SText sx={{ mr: 5 }}>
+                    {syncPlanMutation.isLoading
+                      ? 'Sincronizando…'
+                      : 'Sincronizar com o plano'}
+                  </SText>
+                </SActionButton>
+              )}
+              {showApplyMatrixButton && (
+                <SActionButton
+                  appearance="command"
+                  startIcon={<GridOnOutlined />}
+                  sx={{
+                    minWidth: 'auto',
+                    height: 36,
+                    justifyContent: 'flex-start',
+                  }}
+                  disabled={
+                    applyMatrixMutation.isLoading ||
+                    applyMatrixToGseMutation.isLoading ||
+                    !riskGroupId ||
+                    !homoIdForRefetch ||
+                    (viewDataType === ViewsDataEnum.GSE && !planWorkspaceId)
+                  }
+                  onClick={() => void handleApplyCurrentRiskMatrix()}
+                >
+                  <SText sx={{ mr: 5 }}>
+                    {applyMatrixMutation.isLoading ||
+                    applyMatrixToGseMutation.isLoading
+                      ? 'Aplicando matriz…'
+                      : 'Aplicar matriz de risco'}
+                  </SText>
+                </SActionButton>
+              )}
+            </SFlex>
+          </RiskCommandMenu>
           {selected && expandCtx?.hasRows && (
-            <SButton
-              variant="outlined"
-              sx={{ ...tableUtilityPillSx, height: 30 }}
+            <RiskCommandButton
+              label={
+                expandCtx.allExpanded ? 'Recolher todos' : 'Expandir todos'
+              }
+              icon={
+                expandCtx.allExpanded ? (
+                  <UnfoldLessRounded />
+                ) : (
+                  <UnfoldMoreRounded />
+                )
+              }
               onClick={() =>
                 expandCtx.allExpanded
                   ? expandCtx.collapseAll()
                   : expandCtx.expandAll()
               }
-            >
-              <SText sx={{ mr: 5 }}>
-                {expandCtx.allExpanded ? 'Recolher todos' : 'Expandir todos'}
-              </SText>
-            </SButton>
+            />
           )}
           {wideCtx && (
-            <STooltip
-              title={
+            <RiskCommandButton
+              label={
                 wideCtx.wideView
                   ? 'Sair da visualização ampla'
                   : 'Visualização ampla'
               }
-            >
-              <SButton
-                variant="outlined"
-                sx={{
-                  ...tableUtilityPillSx,
-                  minWidth: 'auto',
-                  height: 30,
-                  ...(wideCtx.wideView
-                    ? {
-                        '&&': {
-                          backgroundColor: 'primary.identityBackground',
-                          color: 'primary.identityOn',
-                          borderColor: 'primary.border',
-                        },
-                        '&:hover': {
-                          backgroundColor: 'primary.identityBackgroundHover',
-                          color: 'primary.identityOn',
-                          borderColor: 'primary.border',
-                        },
-                        '&&:hover': {
-                          backgroundColor: 'primary.identityBackgroundHover',
-                          color: 'primary.identityOn',
-                          borderColor: 'primary.border',
-                        },
-                      }
-                    : {}),
-                }}
-                onClick={() => wideCtx.toggleWideView()}
-              >
-                <SText
-                  color={wideCtx.wideView ? 'common.black' : 'inherit'}
-                  sx={{ mr: 5 }}
-                >
-                  {wideCtx.wideView
-                    ? 'Sair da visualização ampla'
-                    : 'Visualização ampla'}
-                </SText>
-              </SButton>
-            </STooltip>
+              icon={
+                wideCtx.wideView ? (
+                  <CloseFullscreenRounded />
+                ) : (
+                  <OpenInFullRounded />
+                )
+              }
+              aria-pressed={wideCtx.wideView}
+              onClick={() => wideCtx.toggleWideView()}
+            />
           )}
-
-          {toolsExpanded && riskActions}
-        </SFlex>
-      </RiskEditorSection>
+          <RiskEditorActionsOutlet />
+        </RiskCommandBar>
+      </Box>
 
       {selected && !expandCtx?.allCollapsed && (
         <Box

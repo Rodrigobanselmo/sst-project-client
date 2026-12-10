@@ -1,4 +1,4 @@
-import { SButtonProps } from '@v2/components/atoms/SButton/SButton.types';
+import { STableButtonProps } from '../../STableButtonProps.types';
 
 export type STableFilterButtonProps = {
   rounded?: boolean;
@@ -7,5 +7,5 @@ export type STableFilterButtonProps = {
   popperTile?: string;
   children: React.ReactNode;
   /** Opt-in visual (ex.: pílula de utilidade). Default: visual legado. */
-  tableButtonProps?: Partial<SButtonProps>;
+  tableButtonProps?: Partial<STableButtonProps>;
 };

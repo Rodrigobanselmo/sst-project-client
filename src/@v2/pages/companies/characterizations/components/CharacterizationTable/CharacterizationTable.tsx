@@ -1,8 +1,4 @@
-import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
-import {
-  riskEditorActionSx,
-  riskEditorSearchSx,
-} from 'configs/theme/risk-editor-action';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { useRouter } from 'next/router';
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
 
@@ -10,18 +6,12 @@ import { Alert, Box, Button } from '@mui/material';
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
 import { STableFilterChipList } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChipList/STableFilterChipList';
 import { STableInfoSection } from '@v2/components/organisms/STable/addons/addons-table/STableInfoSection/STableInfoSection';
-import { STableAddButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableAddButton/STableAddButton';
+import AddIcon from '@mui/icons-material/Add';
 import { STableButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/STableButton';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import { STableExportButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableExportButton/STableExportButton';
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
-import { STableButtonDivider } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButtonDivider/STableButtonDivider';
-import { STableSearchContent } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableSearchContent/STableSearchContent';
 import { STableSearch } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch';
-import {
-  tableOperationalButtonProps,
-  tableUtilityPillButtonProps,
-} from 'configs/theme/brand-identity-fill';
 import { TablesSelectEnum } from '@v2/components/organisms/STable/hooks/useTableSelect';
 import { useTableState } from '@v2/components/organisms/STable/hooks/useTableState';
 import { CharacterizationColumnsEnum } from '@v2/components/organisms/STable/implementation/SCharacterizationTable/enums/characterization-columns.enum';
@@ -462,21 +452,50 @@ export const CharacterizationTable = ({
 
   const tableChrome = (
     <>
-      <RiskEditorSection title="Elementos Caracterizados">
-        <Box sx={{ '& > div:first-of-type': { flexWrap: 'wrap', gap: 4 }, '& > div:first-of-type > div:last-child': { flexWrap: 'wrap', gap: 4, ml: 0 } }}>
+      <Box
+        sx={{
+          mt: 8,
+          pt: 8,
+          '& > div:first-of-type': { flexWrap: 'wrap', gap: 4 },
+          '& > div:first-of-type > div:last-child': {
+            flexWrap: 'wrap',
+            gap: 4,
+            ml: 0,
+          },
+        }}
+      >
         <STableSearch
           autoFocus={false}
           mb={0}
-          inputProps={{ subVariant: 'standard', sx: { ...riskEditorSearchSx, width: { xs: '100%', sm: 280 }, maxWidth: '100%', flexShrink: 1 } }}
+          inputProps={{
+            subVariant: 'standard',
+            placeholder: 'Pesquisar elementos caracterizados...',
+            inputProps: { 'aria-label': 'Pesquisar elementos caracterizados' },
+            sx: {
+              ...editorCommandSearchSx,
+              width: { xs: '100%', sm: 280 },
+              maxWidth: '100%',
+              flexShrink: 1,
+            },
+          }}
           search={queryParams.search}
           onSearch={(search) => onFilterData({ search, page: 1 })}
         >
-          <STableSearchContent>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flex: 1,
+              flexWrap: 'wrap',
+              gap: 4,
+            }}
+          >
             {hasWorkspaceSelected && (
               <>
-                <STableAddButton
-                  polished
-                  identityFill
+                <STableButton
+                  command
+                  text="Adicionar"
+                  icon={<AddIcon sx={{ fontSize: 18 }} />}
                   onClick={handleCharacterizationAdd}
                 />
                 <STableButton
@@ -484,8 +503,7 @@ export const CharacterizationTable = ({
                   text="Importar caracterização"
                   tooltip="Importe uma caracterização existente, trazendo seus dados, fotos e riscos para este estabelecimento."
                   icon={<ContentCopyOutlinedIcon sx={{ fontSize: 16 }} />}
-                  {...tableOperationalButtonProps}
-                  buttonProps={{ sx: riskEditorActionSx }}
+                  command
                 />
               </>
             )}
@@ -494,15 +512,25 @@ export const CharacterizationTable = ({
               hiddenColumns={hiddenColumns}
               setHiddenColumns={setHiddenColumns}
               columns={characterizationColumns}
-              tableButtonProps={tableUtilityPillButtonProps}
+              tableButtonProps={{ command: true }}
             />
-            <STableFilterButton tableButtonProps={tableUtilityPillButtonProps}>
+            <STableFilterButton tableButtonProps={{ command: true }}>
               <CharacterizationTableFilter
                 onFilterData={onFilterData}
                 selectedStages={selectedStages}
                 stages={stages}
               />
             </STableFilterButton>
+
+            {hasWorkspaceSelected && (
+              <>
+                <STableExportButton
+                  onClick={handleCharacterizationExport}
+                  tableButtonProps={{ command: true }}
+                />
+              </>
+            )}
+            <Box sx={{ flex: 1 }} />
             {hasWorkspaceSelected && (
               <SSwitch
                 label="Exibir inativos"
@@ -510,18 +538,26 @@ export const CharacterizationTable = ({
                 switchProps={{
                   sx: {
                     mr: 2,
-                    '& .MuiSwitch-track': {
+                    '&& .MuiSwitch-switchBase': { color: 'text.primary' },
+                    '&& .MuiSwitch-track': {
                       border: '1px solid',
-                      borderColor: (theme) => theme.palette.mode === 'dark' ? 'primary.main' : 'text.primary',
+                      borderColor: 'text.primary',
+                      backgroundColor: 'transparent',
                     },
-                    '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                      borderColor: 'primary.main',
+                    '&& .MuiSwitch-switchBase.Mui-checked': {
+                      color: 'background.paper',
+                    },
+                    '&& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                      borderColor: 'text.primary',
+                      backgroundColor: 'text.primary',
                     },
                   },
                 }}
                 value={queryParams.includeInactive === true}
                 fontSize="13px"
-                formControlProps={{ sx: { mx: 1, ml: 2, whiteSpace: 'nowrap' } }}
+                formControlProps={{
+                  sx: { mx: 1, ml: 2, whiteSpace: 'nowrap' },
+                }}
                 onChange={(e) =>
                   onFilterData({
                     includeInactive: e.target.checked,
@@ -530,37 +566,27 @@ export const CharacterizationTable = ({
                 }
               />
             )}
-            {hasWorkspaceSelected && (
-              <>
-                <STableButtonDivider />
-                <STableExportButton
-                  onClick={handleCharacterizationExport}
-                  tableButtonProps={tableUtilityPillButtonProps}
-                />
-              </>
-            )}
-          </STableSearchContent>
-        </STableSearch>
-        </Box>
-        {!hasWorkspaceSelected && (
-          <Box mb={2} mt={1} color="text.secondary" fontSize={13}>
-            Selecione um estabelecimento no header para carregar os elementos
-            caracterizados.
           </Box>
-        )}
-        <STableInfoSection>
-          <STableFilterChipList onClean={onCleanData}>
-            {[...orderChipList, ...paramsChipList]?.map((chip) => (
-              <STableFilterChip
-                key={1}
-                leftLabel={chip.leftLabel}
-                label={chip.label}
-                onDelete={chip.onDelete}
-              />
-            ))}
-          </STableFilterChipList>
-        </STableInfoSection>
-      </RiskEditorSection>
+        </STableSearch>
+      </Box>
+      {!hasWorkspaceSelected && (
+        <Box mb={2} mt={1} color="text.secondary" fontSize={13}>
+          Selecione um estabelecimento no header para carregar os elementos
+          caracterizados.
+        </Box>
+      )}
+      <STableInfoSection>
+        <STableFilterChipList onClean={onCleanData}>
+          {[...orderChipList, ...paramsChipList]?.map((chip) => (
+            <STableFilterChip
+              key={1}
+              leftLabel={chip.leftLabel}
+              label={chip.label}
+              onDelete={chip.onDelete}
+            />
+          ))}
+        </STableFilterChipList>
+      </STableInfoSection>
       <STableInfoSection>
         <CharacterizationTableSelection
           onEditMany={handleCharacterizationEditMany}
@@ -609,7 +635,10 @@ export const CharacterizationTable = ({
     },
     onReanalyze: (row) => {
       if (!hasWorkspaceSelected || row.isInactive) return;
-      if ((row.activeDevelopmentWaiverCount ?? 0) > 0 || row.stageSource === 'MANUAL') {
+      if (
+        (row.activeDevelopmentWaiverCount ?? 0) > 0 ||
+        row.stageSource === 'MANUAL'
+      ) {
         setReanalyzeRow(row);
         return;
       }

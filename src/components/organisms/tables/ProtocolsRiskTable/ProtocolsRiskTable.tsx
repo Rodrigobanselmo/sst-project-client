@@ -1,3 +1,7 @@
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import Add from '@mui/icons-material/Add';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC } from 'react';
@@ -16,7 +20,6 @@ import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import { STableButton } from 'components/atoms/STable/components/STableButton';
 import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
-import STableTitle from 'components/atoms/STable/components/STableTitle';
 import SText from 'components/atoms/SText';
 import { CompanyFlowTableSection } from 'components/organisms/main/CompanyFlow/CompanyFlowTableSection';
 import { initialProtocolRiskState } from 'components/organisms/modals/ModalEditProtocolRisk/hooks/useEditProtocols';
@@ -40,7 +43,6 @@ import { IQueryProtocol } from 'core/services/hooks/queries/useQueryProtocols/us
 import { useQueryProtocolsRisk } from 'core/services/hooks/queries/useQueryProtocolsRisk/useQueryProtocolsRisk';
 import { queryClient } from 'core/services/queryClient';
 import { getCompanyName } from 'core/utils/helpers/companyName';
-import SProtocolIcon from 'assets/icons/SProtocolIcon';
 
 export const ProtocolsRiskTable: FC<
   { children?: any } & BoxProps & {
@@ -132,58 +134,29 @@ export const ProtocolsRiskTable: FC<
   const tableChrome = (
     <>
       {!isSelect && (
-        <STableTitle
-          subtitle={
-            <>
-              Aqui você pode relacionar protocolos a riscos especificos
-              <SText fontSize={11}>
-                (Exemplo: Todos os cargos que possuirem o risco de Trabalho em
-                altura e tiver um protocolo vinculado, todos os empregados terão
-                essa indicação no ASO)
-              </SText>
-            </>
-          }
-          icon={SProtocolIcon}
-        >
-          Relação de Protocolos
-        </STableTitle>
+        <Box sx={{ mt: 10, mb: 8, color: 'text.primary' }}>
+          Aqui você pode relacionar protocolos a riscos especificos
+          <SText fontSize={11}>
+            (Exemplo: Todos os cargos que possuirem o risco de Trabalho em
+            altura e tiver um protocolo vinculado, todos os empregados terão
+            essa indicação no ASO)
+          </SText>
+        </Box>
       )}
-      <Box
-        sx={{
-          '&&&& button:not([data-primary-action])': {
-            borderRadius: '999px',
-            minHeight: 32,
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-          },
-        }}
-      >
+      <Box>
         <STableSearch
           autoFocus={false}
-          boxProps={{ sx: { width: { xs: 200, md: 340 }, flexShrink: 0 } }}
-          inputProps={{ style: { height: '13px', fontSize: '14px' } }}
-          sx={{
-            '&&&& .MuiOutlinedInput-root': {
-              borderRadius: '999px',
-              boxShadow: 'none',
-              backgroundColor: 'background.paper',
-            },
-            '&&&& .MuiOutlinedInput-notchedOutline': {
-              borderWidth: '1px',
-              borderColor: 'divider',
-              borderRadius: '999px',
-            },
-            '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-              {
-                borderWidth: '1px',
-                borderColor: 'primary.main',
-              },
-          }}
+          commandActions
+          boxProps={{ sx: editorCommandSearchBoxSx }}
+          inputProps={{ 'aria-label': 'Pesquisar protocolos' }}
+          placeholder="Pesquisar protocolos..."
+          subVariant="standard"
+          sx={editorCommandSearchSx}
+          toolbarSx={{ flexWrap: 'wrap', gap: 3 }}
           toolbarAfterAdd={
             <SActionButton
               data-primary-action
-              appearance="brand-heavy"
+              appearance="command"
               startIcon={<Add />}
               onClick={onAddProtocol}
               sx={{ ml: 2, height: '30px', minHeight: '30px' }}
@@ -195,60 +168,93 @@ export const ProtocolsRiskTable: FC<
           onReloadClick={onRefetchThrottle}
           loadingReload={loadProtocols || isFetching || isRefetching}
           onChange={(e) => handleSearchChange(e.target.value)}
-          identitySquareActions
         />
       </Box>
     </>
   );
   const tableHeader = (
-    <STableHeader sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
+    <STableHeader
+      sx={{
+        borderBottom: '2px solid',
+        borderColor: 'text.primary',
+        '& p': { color: 'text.primary', fontWeight: 600 },
+      }}
+    >
       {selectedData && <STableHRow></STableHRow>}
-      <STableHRow>Protocolo</STableHRow>
-      <STableHRow>Risco</STableHRow>
-      <STableHRow justifyContent="center">Editar</STableHRow>
+      <STableHRow sx={{ color: 'text.primary', fontWeight: 600 }}>
+        Protocolo
+      </STableHRow>
+      <STableHRow sx={{ color: 'text.primary', fontWeight: 600 }}>
+        Risco
+      </STableHRow>
+      <STableHRow
+        justifyContent="center"
+        sx={{ color: 'text.primary', fontWeight: 600 }}
+      >
+        Editar
+      </STableHRow>
     </STableHeader>
   );
   const tableBody = (
-    <STableBody<(typeof protocols)[0]>
-      rowsData={protocols}
-      hideLoadMore
-      rowsInitialNumber={rowsPerPage}
-      renderRow={(row) => {
-        return (
-          <STableRow
-            onClick={() => onSelectRow(row)}
-            clickable
-            sx={{
-              borderRadius: '999px',
-              border: '1px solid',
-              borderColor: 'divider',
-              boxShadow: 'none',
-              minHeight: 48,
-              px: 5,
-            }}
-            key={row.id}
-          >
-            {selectedData && (
-              <SCheckBox
-                label=""
-                checked={
-                  !!selectedData.find((protocol) => protocol.id === row.id)
-                }
-              />
-            )}
-            <TextIconRow clickable text={row.protocol?.name || '-'} />
-            <TextIconRow clickable text={row.risk?.name || '-'} />
-            <IconButtonRow
-              icon={<EditIcon />}
-              onClick={(e) => {
-                e.stopPropagation();
-                onEditProtocol(row);
+    <>
+      {!protocols.length && (
+        <Box
+          sx={{
+            py: 10,
+            px: 5,
+            color: 'text.secondary',
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          Nenhum protocolo encontrado
+        </Box>
+      )}
+      <STableBody<(typeof protocols)[0]>
+        rowsData={protocols}
+        hideEmpty
+        hideLoadMore
+        rowsInitialNumber={rowsPerPage}
+        renderRow={(row) => {
+          return (
+            <STableRow
+              onClick={() => onSelectRow(row)}
+              clickable
+              sx={{
+                borderRadius: 0,
+                border: 0,
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+                backgroundColor: 'transparent',
+                '&:hover': { backgroundColor: 'action.hover' },
+                boxShadow: 'none',
+                minHeight: 48,
+                px: 5,
               }}
-            />
-          </STableRow>
-        );
-      }}
-    />
+              key={row.id}
+            >
+              {selectedData && (
+                <SCheckBox
+                  label=""
+                  checked={
+                    !!selectedData.find((protocol) => protocol.id === row.id)
+                  }
+                />
+              )}
+              <TextIconRow clickable text={row.protocol?.name || '-'} />
+              <TextIconRow clickable text={row.risk?.name || '-'} />
+              <IconButtonRow
+                icon={<EditIcon />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEditProtocol(row);
+                }}
+              />
+            </STableRow>
+          );
+        }}
+      />
+    </>
   );
   const tablePagination = (
     <Box

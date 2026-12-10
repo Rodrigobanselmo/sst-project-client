@@ -1,3 +1,12 @@
+import SearchIcon from '@mui/icons-material/Search';
+import AddIcon from '@mui/icons-material/Add';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
+import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
+import StarOutlineIcon from '@mui/icons-material/StarOutline';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
@@ -10,6 +19,7 @@ import {
   Box,
   Chip,
   FormControl,
+  InputAdornment,
   InputLabel,
   MenuItem,
   Select,
@@ -206,7 +216,7 @@ export function CharacterizationAiProfilesPageContent({
         alignItems="center"
         mb={2}
         gap={2}
-        mt={2}
+        mt={10}
         flexWrap="wrap"
       >
         <Box>
@@ -217,14 +227,16 @@ export function CharacterizationAiProfilesPageContent({
         </Box>
         <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap>
           <SActionButton
-            appearance="glass"
+            appearance="command"
+            startIcon={<TuneOutlinedIcon />}
             onClick={() => setTypeDefaultsOpen(true)}
             disabled={!activeProfiles.length}
           >
             Defaults por tipo
           </SActionButton>
           <SActionButton
-            appearance="glass"
+            appearance="command"
+            startIcon={<AutoAwesomeOutlinedIcon />}
             onClick={() => {
               setEditingProfile(null);
               setAssistedOpen(true);
@@ -233,7 +245,8 @@ export function CharacterizationAiProfilesPageContent({
             Criar com assistência
           </SActionButton>
           <SActionButton
-            appearance="brand-heavy"
+            appearance="brand-icon"
+            startIcon={<AddIcon />}
             onClick={() => {
               setEditingProfile(null);
               setFormOpen(true);
@@ -244,15 +257,23 @@ export function CharacterizationAiProfilesPageContent({
         </Stack>
       </SFlex>
 
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mb={2}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={6} mb={8}>
         <TextField
-          label="Buscar"
+          placeholder="Pesquisar especialistas..."
+          inputProps={{ 'aria-label': 'Pesquisar especialistas de IA' }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon sx={{ fontSize: 20 }} />
+              </InputAdornment>
+            ),
+          }}
           size="small"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          sx={{ minWidth: 220 }}
+          sx={{ ...editorCommandSearchSx, width: { xs: '100%', sm: 280 } }}
         />
-        <FormControl size="small" sx={{ minWidth: 160 }}>
+        <FormControl variant="standard" size="small" sx={{ minWidth: 160 }}>
           <InputLabel id="active-filter-label">Status</InputLabel>
           <Select
             labelId="active-filter-label"
@@ -291,44 +312,42 @@ export function CharacterizationAiProfilesPageContent({
       ) : null}
 
       {!isLoading && !isError && profiles.length === 0 ? (
-        <Alert severity="info">
+        <Box
+          sx={{
+            py: 8,
+            color: 'text.secondary',
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
           Nenhum especialista encontrado. Crie um especialista manualmente ou
           use a assistência para gerar um rascunho.
-        </Alert>
+        </Box>
       ) : null}
 
       {!isLoading && !isError && profiles.length > 0 ? (
         <Box
           sx={{
             overflowX: 'auto',
-            borderRadius: '28px',
-            border: '1px solid',
-            borderColor: 'divider',
-            p: 4,
           }}
         >
           <Table
             size="small"
             sx={{
-              borderCollapse: 'separate',
-              borderSpacing: '0 8px',
+              borderCollapse: 'collapse',
               bgcolor: 'transparent',
+              '& thead th': {
+                color: 'text.primary',
+                fontWeight: 600,
+                borderBottom: '2px solid',
+                borderColor: 'text.primary',
+              },
               '& tbody td': {
-                borderTop: '1px solid',
                 borderBottom: '1px solid',
                 borderColor: 'divider',
                 py: 6,
               },
-              '& tbody td:first-of-type': {
-                borderLeft: '1px solid',
-                borderColor: 'divider',
-                borderRadius: '28px 0 0 28px',
-              },
-              '& tbody td:last-of-type': {
-                borderRight: '1px solid',
-                borderColor: 'divider',
-                borderRadius: '0 28px 28px 0',
-              },
+              '& tbody tr:hover': { bgcolor: 'action.hover' },
             }}
           >
             <TableHead>
@@ -389,12 +408,16 @@ export function CharacterizationAiProfilesPageContent({
                     >
                       <SActionButton
                         size="small"
+                        appearance="command"
+                        startIcon={<EditOutlinedIcon />}
                         onClick={() => handleEdit(profile)}
                       >
                         Editar
                       </SActionButton>
                       <SActionButton
                         size="small"
+                        appearance="command"
+                        startIcon={<ContentCopyOutlinedIcon />}
                         onClick={() => void handleDuplicate(profile)}
                         disabled={duplicate.isPending}
                       >
@@ -402,6 +425,8 @@ export function CharacterizationAiProfilesPageContent({
                       </SActionButton>
                       <SActionButton
                         size="small"
+                        appearance="command"
+                        startIcon={<PowerSettingsNewIcon />}
                         onClick={() => void handleToggleStatus(profile)}
                         disabled={setStatus.isPending}
                       >
@@ -409,6 +434,8 @@ export function CharacterizationAiProfilesPageContent({
                       </SActionButton>
                       <SActionButton
                         size="small"
+                        appearance="command"
+                        startIcon={<StarOutlineIcon />}
                         onClick={() => void handleSetDefault(profile)}
                         disabled={setDefault.isPending || !profile.isActive}
                       >

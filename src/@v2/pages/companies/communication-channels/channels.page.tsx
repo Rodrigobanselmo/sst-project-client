@@ -1,3 +1,5 @@
+import AddCommentOutlinedIcon from '@mui/icons-material/AddCommentOutlined';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
@@ -229,13 +231,14 @@ export function CommunicationChannelsPage() {
             Receba, organize e acompanhe comunicações com acesso restrito.
           </Typography>
         </Box>
-        <Button
-          variant="contained"
+        <SActionButton
+          appearance="brand-icon"
+          startIcon={<AddCommentOutlinedIcon />}
           disabled={!me || busy}
           onClick={() => openEditor()}
         >
           Criar canal
-        </Button>
+        </SActionButton>
       </Stack>
       {error && (
         <Alert severity="error" sx={{ mb: '16px' }}>

@@ -58,7 +58,9 @@ const CharacterizationParagraph = Paragraph.extend({
         default: 'normal',
         keepOnSplit: true,
         parseHTML: (element: HTMLElement) =>
-          element.getAttribute('data-spacing') === 'simple' ? 'simple' : 'normal',
+          element.getAttribute('data-spacing') === 'simple'
+            ? 'simple'
+            : 'normal',
         renderHTML: (attributes: { spacing?: string }) => ({
           'data-spacing': attributes.spacing === 'simple' ? 'simple' : 'normal',
         }),
@@ -128,11 +130,15 @@ function currentSpacing(editor: Editor): 'normal' | 'simple' {
 function applySpacing(editor: Editor, spacing: 'normal' | 'simple') {
   const { state } = editor;
   const positions: { pos: number; attrs: Record<string, unknown> }[] = [];
-  state.doc.nodesBetween(state.selection.from, state.selection.to, (node, pos) => {
-    if (node.type.name === 'paragraph') {
-      positions.push({ pos, attrs: { ...node.attrs } });
-    }
-  });
+  state.doc.nodesBetween(
+    state.selection.from,
+    state.selection.to,
+    (node, pos) => {
+      if (node.type.name === 'paragraph') {
+        positions.push({ pos, attrs: { ...node.attrs } });
+      }
+    },
+  );
 
   if (!positions.length) {
     const { $from } = state.selection;
@@ -164,11 +170,15 @@ function applyBlockType(
 ) {
   const { state } = editor;
   const positions: { pos: number; attrs: Record<string, unknown> }[] = [];
-  state.doc.nodesBetween(state.selection.from, state.selection.to, (node, pos) => {
-    if (node.type.name === 'paragraph') {
-      positions.push({ pos, attrs: { ...node.attrs } });
-    }
-  });
+  state.doc.nodesBetween(
+    state.selection.from,
+    state.selection.to,
+    (node, pos) => {
+      if (node.type.name === 'paragraph') {
+        positions.push({ pos, attrs: { ...node.attrs } });
+      }
+    },
+  );
 
   if (!positions.length) {
     const { $from } = state.selection;
@@ -198,6 +208,7 @@ function applyBlockType(
 
 type Props = {
   label?: string;
+  sectionHeading?: boolean;
   value: string[];
   onChange: (value: string[]) => void;
   placeholder?: string;
@@ -207,6 +218,7 @@ type Props = {
 
 export function CharacterizationContentEditor({
   label,
+  sectionHeading = false,
   textActionsContext,
   value,
   onChange,
@@ -239,7 +251,8 @@ export function CharacterizationContentEditor({
         handleKeyDown: (_view, event) => {
           if (event.key !== 'Tab') return false;
           const current = editorRef.current;
-          if (!current || current.isDestroyed || !current.isEditable) return false;
+          if (!current || current.isDestroyed || !current.isEditable)
+            return false;
           event.preventDefault();
           applyBlockType(current, (blockType) =>
             indentBlockType(blockType, event.shiftKey ? 'out' : 'in'),
@@ -287,7 +300,9 @@ export function CharacterizationContentEditor({
     ready && editor && !editor.isDestroyed
       ? currentBlockType(editor)
       : ParagraphEnum.PARAGRAPH;
-  const boldActive = Boolean(ready && editor && !editor.isDestroyed && editor.isActive('bold'));
+  const boldActive = Boolean(
+    ready && editor && !editor.isDestroyed && editor.isActive('bold'),
+  );
   const superscriptActive = Boolean(
     ready && editor && !editor.isDestroyed && editor.isActive('superscript'),
   );
@@ -296,10 +311,8 @@ export function CharacterizationContentEditor({
   );
   const spacing =
     ready && editor && !editor.isDestroyed ? currentSpacing(editor) : 'normal';
-  const canIndent =
-    indentBlockType(blockType, 'in') !== blockType;
-  const canOutdent =
-    indentBlockType(blockType, 'out') !== blockType;
+  const canIndent = indentBlockType(blockType, 'in') !== blockType;
+  const canOutdent = indentBlockType(blockType, 'out') !== blockType;
 
   const run = (action: (current: Editor) => void) => {
     if (!editor || editor.isDestroyed || disabled) return;
@@ -310,7 +323,16 @@ export function CharacterizationContentEditor({
   return (
     <Box sx={{ mt: label ? 1 : 0, mb: 1 }} data-toolbar={toolbarVersion}>
       {label ? (
-        <Typography sx={{ color: 'text.secondary', fontSize: 14, mb: 0.75 }}>
+        <Typography
+          component={sectionHeading ? 'h2' : 'div'}
+          sx={{
+            color: sectionHeading ? 'text.primary' : 'text.secondary',
+            fontSize: 14,
+            fontWeight: sectionHeading ? 600 : 400,
+            m: 0,
+            mb: 0.75,
+          }}
+        >
           {label}
         </Typography>
       ) : null}
@@ -418,14 +440,16 @@ export function CharacterizationContentEditor({
                   current.state.selection.from,
                   current.state.selection.to,
                   (node) => {
-                    if (node.type.name === 'paragraph') positions.push(node.attrs);
+                    if (node.type.name === 'paragraph')
+                      positions.push(node.attrs);
                   },
                 );
                 const selected = positions.length
                   ? positions
                   : [{ spacing: currentSpacing(current) }];
                 const next = selected.every(
-                  (attrs) => asCharacterizationSpacing(attrs.spacing) === 'simple',
+                  (attrs) =>
+                    asCharacterizationSpacing(attrs.spacing) === 'simple',
                 )
                   ? 'normal'
                   : 'simple';
@@ -523,19 +547,22 @@ const BULLET_LEVELS = [
   ParagraphEnum.BULLET_4,
 ];
 
-const bulletStyles = BULLET_LEVELS.reduce<Record<string, object>>((styles, type, index) => {
-  const selector = `& .ProseMirror p[data-block-type="${type}"]`;
-  styles[selector] = {
-    position: 'relative',
-    paddingLeft: `${1.15 + index * 1.15}rem`,
-  };
-  styles[`${selector}::before`] = {
-    content: '"•"',
-    position: 'absolute',
-    left: `${0.2 + index * 1.15}rem`,
-  };
-  return styles;
-}, {});
+const bulletStyles = BULLET_LEVELS.reduce<Record<string, object>>(
+  (styles, type, index) => {
+    const selector = `& .ProseMirror p[data-block-type="${type}"]`;
+    styles[selector] = {
+      position: 'relative',
+      paddingLeft: `${1.15 + index * 1.15}rem`,
+    };
+    styles[`${selector}::before`] = {
+      content: '"•"',
+      position: 'absolute',
+      left: `${0.2 + index * 1.15}rem`,
+    };
+    return styles;
+  },
+  {},
+);
 
 function ToolbarButton({
   label,

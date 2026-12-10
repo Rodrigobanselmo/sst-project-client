@@ -1,10 +1,23 @@
 import { alpha, Theme } from '@mui/material/styles';
 
-export type ActionButtonAppearance = 'glass' | 'brand-light' | 'brand-heavy';
+export type ActionButtonAppearance = 'glass' | 'brand-light' | 'brand-heavy' | 'command' | 'brand-icon';
 
 /** Three visual weights, always resolved from the active company theme. */
 export const actionButtonSx = (theme: Theme, appearance: ActionButtonAppearance) => {
   const primary = theme.palette.primary;
+  // Opt-in, borderless commands for editor toolbars; existing actions keep their weights.
+  if (appearance === 'command' || appearance === 'brand-icon') {
+    const color = appearance === 'brand-icon'
+      ? (theme.palette.mode === 'dark' ? primary.main : primary.border)
+      : theme.palette.text.primary;
+    return {
+      borderRadius: '999px', textTransform: 'none' as const, minHeight: '32px', px: '12px',
+      '&&': { color, backgroundColor: 'transparent', backgroundImage: 'none', borderColor: 'transparent', borderWidth: 0, boxShadow: 'none', backdropFilter: 'none', WebkitBackdropFilter: 'none' },
+      '&&:hover, &&:active': { color, backgroundColor: theme.palette.action.hover, borderColor: 'transparent' },
+      '&&:focus-visible': { outline: '2px solid', outlineColor: primary.main, outlineOffset: 2 },
+      '&&.Mui-disabled': { color: theme.palette.text.disabled, backgroundColor: 'transparent', borderColor: 'transparent', boxShadow: 'none' },
+    };
+  }
   const dark = theme.palette.mode === 'dark';
   const glass = appearance === 'glass';
   const heavy = appearance === 'brand-heavy';

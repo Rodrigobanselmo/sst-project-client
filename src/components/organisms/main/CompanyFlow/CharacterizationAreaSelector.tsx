@@ -253,9 +253,33 @@ export function CharacterizationAreaSelector({
               flex: { xs: '1 1 100%', lg: '1 1 0' },
               ml: { xs: 0, lg: 8 },
               ...navigationContinuationSx,
+              // Anchor to the selector row, never to the height of its descendants.
+              '&::before': {
+                ...navigationContinuationSx['&::before'],
+                top: '30px',
+              },
+              '&::after': {
+                content: '""',
+                position: 'absolute',
+                pointerEvents: 'none',
+                left: '26px',
+                top: '30px',
+                width: '12px',
+                height: { xs: '14px', md: '9px' },
+                borderLeft: '1px solid',
+                borderBottom: '1px solid',
+                borderColor: navigationLineSx.bgcolor,
+              },
             }}
           >
-            <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+            <Box
+              sx={{
+                color: 'text.secondary',
+                fontSize: 11,
+                lineHeight: '16px',
+                mb: 3,
+              }}
+            >
               Páginas de Riscos
             </Box>
             <RiskAreaSelector

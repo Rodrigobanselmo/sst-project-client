@@ -5,9 +5,10 @@ import {
   aiRiskTypeGroupKey,
 } from 'components/organisms/modals/ModalAddCharacterization/components/ModalAiAnalysisContent/AiRiskTypeGroups';
 import { RiskEnum } from 'project/enum/risk.enums';
-import React, { FC, useEffect, useMemo } from 'react';
+import React, { FC, useEffect, useMemo, useState, useId } from 'react';
 
-import { Box, LinearProgress } from '@mui/material';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { Box, Collapse, LinearProgress } from '@mui/material';
 import SText from 'components/atoms/SText';
 import { selectGhoFilter } from 'store/reducers/hierarchy/ghoSlice';
 
@@ -37,6 +38,8 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
   focusedRiskDataId,
   showEffectiveRisks = false,
 }) => {
+  const [otherOriginsExpanded, setOtherOriginsExpanded] = useState(false);
+  const otherOriginsId = useId();
   const selectedGhoFilter = useAppSelector(selectGhoFilter);
   const selectedGho = useAppSelector((state) => state.gho.selected);
   const expandCtx = useRiskRowsExpandOptional();
@@ -233,16 +236,6 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
 
   return (
     <>
-      {showInheritedSection && (
-        <SText
-          color="text.secondary"
-          fontSize={13}
-          fontWeight={600}
-          sx={{ px: 1, pt: 1, pb: 1 }}
-        >
-          Riscos vinculados diretamente a este GSE
-        </SText>
-      )}
       {groupByRiskType && (
         <AiRiskTypeGroups
           categoryPills
@@ -282,76 +275,109 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
       ))}
       {showInheritedSection && (
         <>
-          <SText
-            color="text.secondary"
-            fontSize={13}
-            fontWeight={600}
-            sx={{ px: 1, pt: 3, pb: 1 }}
+          <Box
+            sx={{
+              px: 1,
+              mt: 8,
+              pt: 8,
+              pb: 4,
+              borderTop: '1px solid',
+              borderColor: 'divider',
+            }}
           >
-            Riscos provenientes de outras origens
-          </SText>
-          {inheritedOriginGroups.map((group, index) => (
-            <Box key={group.key} sx={{ mb: 1 }}>
-              <GseInheritedOriginGroupHeader
-                originTypeLabel={group.originTypeLabel}
-                originName={group.originName}
-                sample={group.sample}
-                isFirst={index === 0}
-              />
-              {groupByRiskType ? (
-                <AiRiskTypeGroups
-                  categoryPills
-                  indentContent={false}
-                  groupKeyPrefix={`${group.key}:`}
-                  risks={group.rows.map(([riskData, risk]) => ({
-                    type: riskGroupCategory(risk.type, risk.subTypes),
-                    riskData,
-                    risk,
-                  }))}
-                  expandedKeys={
-                    new Set(
-                      knownRowIds.filter((id) => expandCtx?.isExpanded(id)),
-                    )
-                  }
-                  onExpandedChange={(key) => expandCtx?.toggle(key)}
-                  getRiskKey={({ riskData, risk }) =>
-                    String(riskData?.id || risk.id)
-                  }
-                  onCategoryExpandedChange={(keys, expanded) =>
-                    expandCtx?.setExpanded(keys, expanded)
-                  }
-                  renderRisk={({ riskData, risk }) => (
+            <SText component="h2" sx={{ m: 0 }}>
+              <SActionButton
+                appearance="command"
+                aria-expanded={otherOriginsExpanded}
+                aria-controls={otherOriginsId}
+                onClick={() => setOtherOriginsExpanded((expanded) => !expanded)}
+                startIcon={
+                  <ChevronRightIcon
+                    sx={{
+                      transform: otherOriginsExpanded
+                        ? 'rotate(90deg)'
+                        : 'none',
+                      transition: 'transform 150ms ease',
+                    }}
+                  />
+                }
+                sx={{
+                  fontSize: 18,
+                  fontWeight: 600,
+                  color: 'text.primary',
+                  justifyContent: 'flex-start',
+                  textAlign: 'left',
+                  whiteSpace: 'normal',
+                }}
+              >
+                Riscos provenientes de outras origens
+              </SActionButton>
+            </SText>
+          </Box>
+          <Collapse in={otherOriginsExpanded} id={otherOriginsId}>
+            {inheritedOriginGroups.map((group, index) => (
+              <Box key={group.key} sx={{ mb: 1 }}>
+                <GseInheritedOriginGroupHeader
+                  originTypeLabel={group.originTypeLabel}
+                  originName={group.originName}
+                  sample={group.sample}
+                  isFirst={index === 0}
+                />
+                {groupByRiskType ? (
+                  <AiRiskTypeGroups
+                    categoryPills
+                    indentContent={false}
+                    groupKeyPrefix={`${group.key}:`}
+                    risks={group.rows.map(([riskData, risk]) => ({
+                      type: riskGroupCategory(risk.type, risk.subTypes),
+                      riskData,
+                      risk,
+                    }))}
+                    expandedKeys={
+                      new Set(
+                        knownRowIds.filter((id) => expandCtx?.isExpanded(id)),
+                      )
+                    }
+                    onExpandedChange={(key) => expandCtx?.toggle(key)}
+                    getRiskKey={({ riskData, risk }) =>
+                      String(riskData?.id || risk.id)
+                    }
+                    onCategoryExpandedChange={(keys, expanded) =>
+                      expandCtx?.setExpanded(keys, expanded)
+                    }
+                    renderRisk={({ riskData, risk }) => (
+                      <RiskToolGSEViewRow
+                        key={
+                          riskData?.id ||
+                          `inherited-${risk.id}-${riskData?.homogeneousGroupId}`
+                        }
+                        risk={risk}
+                        riskData={riskData}
+                        riskGroupId={riskGroupId}
+                        cleanHierarchy
+                        readOnly
+                        showEditHereAction
+                      />
+                    )}
+                  />
+                ) : (
+                  group.rows.map(([riskData, risk]) => (
                     <RiskToolGSEViewRow
                       key={
                         riskData?.id ||
-                        `inherited-${risk.id}-${riskData?.homogeneousGroupId}`
+                        `inherited-${risk?.id}-${riskData?.homogeneousGroupId}`
                       }
                       risk={risk}
                       riskData={riskData}
                       riskGroupId={riskGroupId}
-                      cleanHierarchy
                       readOnly
                       showEditHereAction
                     />
-                  )}
-                />
-              ) : (
-                group.rows.map(([riskData, risk]) => (
-                  <RiskToolGSEViewRow
-                    key={
-                      riskData?.id ||
-                      `inherited-${risk?.id}-${riskData?.homogeneousGroupId}`
-                    }
-                    risk={risk}
-                    riskData={riskData}
-                    riskGroupId={riskGroupId}
-                    readOnly
-                    showEditHereAction
-                  />
-                ))
-              )}
-            </Box>
-          ))}
+                  ))
+                )}
+              </Box>
+            ))}
+          </Collapse>
         </>
       )}
     </>

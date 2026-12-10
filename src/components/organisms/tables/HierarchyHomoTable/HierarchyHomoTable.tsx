@@ -1,12 +1,23 @@
-import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import AddIcon from '@mui/icons-material/Add';
+import {
+  RiskCommandBar,
+  RiskCommandButton,
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import { RiskEditorActionsOutlet } from 'components/organisms/main/CompanyFlow/RiskEditorActionsContext';
+import { SInput } from 'components/atoms/SInput';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import { SvgIcon } from '@mui/material';
 import { FC, useCallback, useMemo, useState } from 'react';
 
 import { Box, BoxProps, Chip, IconButton } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
-import { riskEditorSearchSx, riskEditorActionSx } from 'configs/theme/risk-editor-action';
+import {
+  riskEditorSearchSx,
+  riskEditorActionSx,
+} from 'configs/theme/risk-editor-action';
 import SCheckBox from 'components/atoms/SCheckBox';
 import { STable, STableBody, STableRow } from 'components/atoms/STable';
 import IconButtonRow from 'components/atoms/STable/components/Rows/IconButtonRow';
@@ -117,18 +128,48 @@ export const HierarchyHomoTable: FC<
         : DEFAULT_HIERARCHY_HOMO_PAGE_SIZE,
   );
 
-  const [collapsedNodes, setCollapsedNodes] = useState<Set<string>>(() => new Set());
-  const toggleNode = (id: string) => setCollapsedNodes((previous) => {
-    const next = new Set(previous);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
+  const [collapsedNodes, setCollapsedNodes] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const toggleNode = (id: string) =>
+    setCollapsedNodes((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const hierarchyTag = (label: string) => (
-    <Chip label={label} size="small" variant="outlined" sx={{ borderRadius: '999px', height: 22, fontSize: 11, bgcolor: 'transparent', borderColor: 'divider', color: 'text.secondary', mr: 3 }} />
+    <Chip
+      label={label}
+      size="small"
+      variant="outlined"
+      sx={{
+        borderRadius: '999px',
+        height: 22,
+        fontSize: 11,
+        bgcolor: 'transparent',
+        borderColor: 'divider',
+        color: 'text.secondary',
+        mr: 3,
+      }}
+    />
   );
   const disclosure = (id: string, label: string) => (
-    <IconButton type="button" size="small" aria-label={`${collapsedNodes.has(id) ? 'Expandir' : 'Recolher'} ${label}`} aria-expanded={!collapsedNodes.has(id)} onClick={(event) => { event.stopPropagation(); toggleNode(id); }}>
-      {collapsedNodes.has(id) ? <ChevronRightIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+    <IconButton
+      type="button"
+      size="small"
+      aria-label={`${collapsedNodes.has(id) ? 'Expandir' : 'Recolher'} ${label}`}
+      aria-expanded={!collapsedNodes.has(id)}
+      onClick={(event) => {
+        event.stopPropagation();
+        toggleNode(id);
+      }}
+    >
+      {collapsedNodes.has(id) ? (
+        <ChevronRightIcon fontSize="small" />
+      ) : (
+        <ExpandMoreIcon fontSize="small" />
+      )}
     </IconButton>
   );
   const hierarchyRowSx = {
@@ -178,7 +219,9 @@ export const HierarchyHomoTable: FC<
   const linkIdOf = (h: { id?: number | string; linkId?: number | null }) =>
     h.linkId ?? h.id;
 
-  const onEdit = (h: IHierarchy & IHierarchyOnHomogeneous & { linkId?: number | null }) => {
+  const onEdit = (
+    h: IHierarchy & IHierarchyOnHomogeneous & { linkId?: number | null },
+  ) => {
     const linkId = linkIdOf(h);
     if (linkId == null || linkId === '') return;
     selectStartEndDate(
@@ -221,11 +264,9 @@ export const HierarchyHomoTable: FC<
         const workspaceGroupId = resolveHierarchyWorkspaceGroupId({
           hierarchyWorkspaceIds: [
             ...((row.workspaceIds || []) as string[]),
-            ...(
-              (row.workspaces || []).map(
-                (workspace: { id: string }) => workspace.id,
-              ) || []
-            ),
+            ...((row.workspaces || []).map(
+              (workspace: { id: string }) => workspace.id,
+            ) || []),
           ],
           gseWorkspaceIds: linkedWorkspaceIds,
           preferredWorkspaceId,
@@ -288,8 +329,9 @@ export const HierarchyHomoTable: FC<
 
     const removedId = linkIdOf(h);
     const remainingActiveBefore = data.filter(
-      (row: IHierarchy & IHierarchyOnHomogeneous & { linkId?: number | null }) =>
-        !row.endDate && linkIdOf(row) !== removedId && row.id !== h.id,
+      (
+        row: IHierarchy & IHierarchyOnHomogeneous & { linkId?: number | null },
+      ) => !row.endDate && linkIdOf(row) !== removedId && row.id !== h.id,
     ).length;
 
     deleteMutation.mutate(
@@ -317,9 +359,10 @@ export const HierarchyHomoTable: FC<
   const { handleSearchChange, results, page, setPage } = useTableSearch({
     rowsPerPage: groupByWorkspace || groupBySector ? 0 : pageSize,
     data: searchableData,
-    keys: groupByWorkspace || groupBySector
-      ? ['name', 'label', 'displayName', 'workspaceGroupName', 'searchText']
-      : ['name', 'label'],
+    keys:
+      groupByWorkspace || groupBySector
+        ? ['name', 'label', 'displayName', 'workspaceGroupName', 'searchText']
+        : ['name', 'label'],
     shouldSort: !(groupByWorkspace || groupBySector),
   });
 
@@ -328,9 +371,7 @@ export const HierarchyHomoTable: FC<
 
   const onRegistersPerPageChange = useCallback(
     (size: number) => {
-      if (
-        !(HIERARCHY_HOMO_PAGE_SIZES as readonly number[]).includes(size)
-      ) {
+      if (!(HIERARCHY_HOMO_PAGE_SIZES as readonly number[]).includes(size)) {
         return;
       }
       setPageSize(size);
@@ -388,41 +429,66 @@ export const HierarchyHomoTable: FC<
     });
   }, [rowsData, collapsedNodes]);
 
-  const toolsInGroupHeader = inlineTools && ['group', 'workspace'].includes((visibleRows[0] as any)?.kind);
   const inlineToolbar = (
-          <STableSearch
+    <Box sx={{ mt: 8, pt: 8, mb: 6 }}>
+      <RiskCommandBar>
+        <Box sx={editorCommandSearchBoxSx}>
+          <SInput
             autoFocus={false}
-            mb={0}
+            fullWidth
+            size="small"
+            variant="outlined"
+            subVariant="standard"
             placeholder="Pesquisar cargos..."
-            boxProps={{ sx: { width: { xs: '100%', sm: 340 }, maxWidth: '100%' } }}
-            sx={{ ...riskEditorSearchSx, width: '100%' }}
-            toolbarSx={{ justifyContent: 'flex-end', flexWrap: 'wrap', gap: 4, width: { xs: '100%', sm: 'auto' }, maxWidth: '100%' }}
+            inputProps={{ 'aria-label': 'Pesquisar cargos' }}
+            startAdornment={
+              <SearchRoundedIcon
+                sx={{ fontSize: 19, color: 'text.secondary' }}
+              />
+            }
+            sx={editorCommandSearchSx}
             onChange={(e) => handleSearchChange(e.target.value)}
-          >
-            {onAdd && <SActionButton appearance="brand-light" startIcon={<AddIcon />} onClick={onAddExam} disabled={loading}>Editar cargos</SActionButton>}
-          </STableSearch>
+          />
+        </Box>
+        {onAdd && (
+          <RiskCommandButton
+            label="Editar cargos"
+            icon={
+              <SvgIcon>
+                <path d="M11 3h2v6h6v2h-6v6h-2v-6H5V9h6zM5 20h14v2H5z" />
+              </SvgIcon>
+            }
+            onClick={onAddExam}
+            disabled={loading}
+          />
+        )}
+        <RiskEditorActionsOutlet />
+      </RiskCommandBar>
+    </Box>
   );
 
   return (
     <>
-      {inlineTools && !toolsInGroupHeader ? (
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 6 }}>
-          {inlineToolbar}
-        </Box>
+      {inlineTools ? (
+        inlineToolbar
       ) : !inlineTools ? (
-      <Box sx={{ mb: 8 }}>
-      <RiskEditorSection title="Cargos e hierarquia" variant="line">
-      <STableSearch
-        autoFocus={false}
-        mb={0}
-        sx={riskEditorSearchSx}
-        toolbarSx={{ flexWrap: 'wrap', gap: 4, '& button': riskEditorActionSx }}
-        onAddClick={onAddExam}
-        onChange={(e) => handleSearchChange(e.target.value)}
-        addText="Editar cargos"
-      />
-      </RiskEditorSection>
-      </Box>
+        <Box sx={{ mb: 8 }}>
+          <RiskEditorSection title="Cargos e hierarquia" variant="line">
+            <STableSearch
+              autoFocus={false}
+              mb={0}
+              sx={riskEditorSearchSx}
+              toolbarSx={{
+                flexWrap: 'wrap',
+                gap: 4,
+                '& button': riskEditorActionSx,
+              }}
+              onAddClick={onAddExam}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              addText="Editar cargos"
+            />
+          </RiskEditorSection>
+        </Box>
       ) : null}
       <STable
         loading={loading}
@@ -448,16 +514,36 @@ export const HierarchyHomoTable: FC<
           renderRow={(row) => {
             if (row.kind === 'group' || row.kind === 'workspace') {
               return (
-                <STableRow sx={row.kind === 'workspace' || !groupBySector ? workspaceRowSx : sectorRowSx} key={row.id} clickable={false}>
-                  <Box sx={{ gridColumn: '1 / -1', py: 1, display: 'flex', alignItems: 'center', minWidth: 0, ...(inlineTools ? { flexWrap: 'wrap', rowGap: 4, pt: 4, pb: 6 } : {}) }}>
+                <STableRow
+                  sx={
+                    row.kind === 'workspace' || !groupBySector
+                      ? workspaceRowSx
+                      : sectorRowSx
+                  }
+                  key={row.id}
+                  clickable={false}
+                >
+                  <Box
+                    sx={{
+                      gridColumn: '1 / -1',
+                      py: 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      minWidth: 0,
+                      ...(inlineTools
+                        ? { flexWrap: 'wrap', rowGap: 4, pt: 4, pb: 6 }
+                        : {}),
+                    }}
+                  >
                     {disclosure(String(row.id), row.workspaceGroupName)}
-                    {hierarchyTag(row.kind === 'workspace' || !groupBySector ? 'Estabelecimento' : 'Setor')}
+                    {hierarchyTag(
+                      row.kind === 'workspace' || !groupBySector
+                        ? 'Estabelecimento'
+                        : 'Setor',
+                    )}
                     <SText fontWeight="600" fontSize={13}>
                       {row.workspaceGroupName}
                     </SText>
-                    {toolsInGroupHeader && row === visibleRows[0] && (
-                      <Box sx={{ ml: 'auto', maxWidth: '100%' }} onClick={(event) => event.stopPropagation()}>{inlineToolbar}</Box>
-                    )}
                   </Box>
                 </STableRow>
               );
@@ -478,14 +564,25 @@ export const HierarchyHomoTable: FC<
                   onClick={() => onSelectRow(row)}
                 >
                   <Box sx={{ pl: 2 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
-                    {isAncestorLink && disclosure(String(row.id), row.displayName || row.name)}
-                    {hierarchyTag(row.typeLabel || originRiskMap[row.type]?.name || 'Cargo')}
-                    <TextIconRow
-                      clickable
-                      textProps={{ fontWeight: 600 }}
-                      text={row.displayName || row.name}
-                    />
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      {isAncestorLink &&
+                        disclosure(String(row.id), row.displayName || row.name)}
+                      {hierarchyTag(
+                        row.typeLabel ||
+                          originRiskMap[row.type]?.name ||
+                          'Cargo',
+                      )}
+                      <TextIconRow
+                        clickable
+                        textProps={{ fontWeight: 600 }}
+                        text={row.displayName || row.name}
+                      />
                     </Box>
                     <SText fontSize={11} color="text.secondary" sx={{ pl: 1 }}>
                       {isAncestorLink
@@ -507,7 +604,9 @@ export const HierarchyHomoTable: FC<
                       disabled={!canUnlink || row.linkId == null}
                       tooltipTitle={
                         !canUnlink
-                          ? formatGseUnlinkOtherWorkspaceTooltip(row.workspaceGroupName)
+                          ? formatGseUnlinkOtherWorkspaceTooltip(
+                              row.workspaceGroupName,
+                            )
                           : isAncestorLink
                             ? `Remover o vínculo com ${row.displayName}`
                             : 'deletar'
@@ -515,13 +614,17 @@ export const HierarchyHomoTable: FC<
                       sx={{ svg: { fontSize: 18 }, height: 20 }}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (!canUnlink || isCreate || row.linkId == null) return;
-                        const texts = CHARACTERIZATION_LINK_CLEANUP_TEXTS.quickUnlink;
+                        if (!canUnlink || isCreate || row.linkId == null)
+                          return;
+                        const texts =
+                          CHARACTERIZATION_LINK_CLEANUP_TEXTS.quickUnlink;
                         const body = isAncestorLink
                           ? `A exclusão remove o vínculo com ${row.displayName}. Os cargos abrangidos só por esse vínculo deixam de aparecer. Não será criada uma exceção por cargo.`
                           : `${texts.body}\n\nCargo: ${row.name || '-'}`;
                         preventDelete(() => onDelete(row), body, {
-                          title: isAncestorLink ? 'Remover vínculo ancestral' : texts.title,
+                          title: isAncestorLink
+                            ? 'Remover vínculo ancestral'
+                            : texts.title,
                           confirmText: texts.confirm,
                           confirmCancel: texts.cancel,
                         });
@@ -535,7 +638,15 @@ export const HierarchyHomoTable: FC<
             if (row.kind === 'covered') {
               return (
                 <STableRow sx={cargoRowSx} key={row.id} clickable={false}>
-                  <Box sx={{ pl: 8, display: 'flex', alignItems: 'center', minWidth: 0, '& > .MuiChip-root': { flexShrink: 0 } }}>
+                  <Box
+                    sx={{
+                      pl: 8,
+                      display: 'flex',
+                      alignItems: 'center',
+                      minWidth: 0,
+                      '& > .MuiChip-root': { flexShrink: 0 },
+                    }}
+                  >
                     {hierarchyTag('Cargo')}
                     <TextIconRow
                       clickable={false}
@@ -553,7 +664,15 @@ export const HierarchyHomoTable: FC<
             if (row.kind === 'sector') {
               return (
                 <STableRow sx={sectorRowSx} key={row.id} clickable={false}>
-                  <Box sx={{ gridColumn: '1 / -1', py: 0.5, pl: 2, display: 'flex', alignItems: 'center' }}>
+                  <Box
+                    sx={{
+                      gridColumn: '1 / -1',
+                      py: 0.5,
+                      pl: 2,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
                     {disclosure(String(row.id), row.sectorGroupName)}
                     {hierarchyTag('Setor')}
                     <SText fontWeight="600" fontSize={13}>
@@ -564,16 +683,17 @@ export const HierarchyHomoTable: FC<
               );
             }
 
-            const cargoRow = groupByWorkspace || groupBySector
-              ? row
-              : { ...row, ...getName(row) };
-            const displayName = groupByWorkspace || groupBySector
-              ? cargoRow.displayName || cargoRow.cargoName || cargoRow.name
-              : cargoRow.name;
-            const fullPath = cargoRow.fullPath || [
-              cargoRow,
-              ...(cargoRow.parents || []),
-            ].reverse();
+            const cargoRow =
+              groupByWorkspace || groupBySector
+                ? row
+                : { ...row, ...getName(row) };
+            const displayName =
+              groupByWorkspace || groupBySector
+                ? cargoRow.displayName || cargoRow.cargoName || cargoRow.name
+                : cargoRow.name;
+            const fullPath =
+              cargoRow.fullPath ||
+              [cargoRow, ...(cargoRow.parents || [])].reverse();
             const contextLabel = groupByWorkspace
               ? formatHierarchyFullContextLabel({
                   workspaceName: cargoRow.workspaceGroupName,
@@ -589,12 +709,11 @@ export const HierarchyHomoTable: FC<
 
             const isInherited = cargoRow.origin === 'inherited';
             const isCoverageRow = cargoRow.origin === 'direct' || isInherited;
-            const indentSx =
-              coverageRows
-                ? { pl: 5 }
-                : groupByWorkspace || groupBySector
-                  ? { pl: 3 }
-                  : undefined;
+            const indentSx = coverageRows
+              ? { pl: 5 }
+              : groupByWorkspace || groupBySector
+                ? { pl: 3 }
+                : undefined;
 
             return (
               <STableRow
@@ -610,41 +729,56 @@ export const HierarchyHomoTable: FC<
                 {selectedData && (
                   <SCheckBox
                     label=""
-                    checked={!!selectedData.find((exam) => exam.id === cargoRow.id)}
+                    checked={
+                      !!selectedData.find((exam) => exam.id === cargoRow.id)
+                    }
                   />
                 )}
                 <Box sx={{ ...indentSx, minWidth: 0 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0, '& > .MuiChip-root': { flexShrink: 0 } }}>
-                  {hierarchyTag(originRiskMap[cargoRow.type]?.name || 'Cargo')}
-                  <TextIconRow
-                    clickable={!isInherited}
-                    tooltipTitle={
-                      <Box>
-                        {groupByWorkspace && contextLabel && (
-                          <SText fontSize={12} color="white" mb={1}>
-                            {contextLabel}
-                          </SText>
-                        )}
-                        {cargoRow.originLabel && (
-                          <SText fontSize={12} color="white" mb={1}>
-                            {cargoRow.originLabel}
-                          </SText>
-                        )}
-                        {fullPath.map((p: IHierarchy) => (
-                          <SText fontSize={10} color="white" key={p.name}>
-                            {originRiskMap[p.type]?.name || p.type}:{' '}
-                            <SText color="white" component="span" fontSize={12}>
-                              {p.name}
-                            </SText>
-                          </SText>
-                        ))}
-                      </Box>
-                    }
-                    text={displayName || '-'}
-                    tooltipProps={{
-                      minLength: 10,
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      minWidth: 0,
+                      '& > .MuiChip-root': { flexShrink: 0 },
                     }}
-                  />
+                  >
+                    {hierarchyTag(
+                      originRiskMap[cargoRow.type]?.name || 'Cargo',
+                    )}
+                    <TextIconRow
+                      clickable={!isInherited}
+                      tooltipTitle={
+                        <Box>
+                          {groupByWorkspace && contextLabel && (
+                            <SText fontSize={12} color="white" mb={1}>
+                              {contextLabel}
+                            </SText>
+                          )}
+                          {cargoRow.originLabel && (
+                            <SText fontSize={12} color="white" mb={1}>
+                              {cargoRow.originLabel}
+                            </SText>
+                          )}
+                          {fullPath.map((p: IHierarchy) => (
+                            <SText fontSize={10} color="white" key={p.name}>
+                              {originRiskMap[p.type]?.name || p.type}:{' '}
+                              <SText
+                                color="white"
+                                component="span"
+                                fontSize={12}
+                              >
+                                {p.name}
+                              </SText>
+                            </SText>
+                          ))}
+                        </Box>
+                      }
+                      text={displayName || '-'}
+                      tooltipProps={{
+                        minLength: 10,
+                      }}
+                    />
                   </Box>
                   {cargoRow.originLabel && (
                     <SText fontSize={11} color="text.secondary" sx={{ pl: 1 }}>
@@ -663,7 +797,9 @@ export const HierarchyHomoTable: FC<
                 {!isCreate && (!isCoverageRow || cargoRow.canUnlinkSource) && (
                   <IconButtonRow
                     icon={<SDeleteIcon />}
-                    disabled={!canUnlink || (isCoverageRow && cargoRow.linkId == null)}
+                    disabled={
+                      !canUnlink || (isCoverageRow && cargoRow.linkId == null)
+                    }
                     tooltipTitle={
                       !canUnlink
                         ? formatGseUnlinkOtherWorkspaceTooltip(
@@ -678,7 +814,8 @@ export const HierarchyHomoTable: FC<
                       e.stopPropagation();
                       if (!canUnlink || isCreate) return;
                       if (isCoverageRow && cargoRow.linkId == null) return;
-                      const texts = CHARACTERIZATION_LINK_CLEANUP_TEXTS.quickUnlink;
+                      const texts =
+                        CHARACTERIZATION_LINK_CLEANUP_TEXTS.quickUnlink;
                       const body = isInherited
                         ? `Este cargo é abrangido por um vínculo ancestral (${cargoRow.originLabel}). A exclusão remove esse vínculo e os cargos que dependem só dele. Não será criada uma exceção para este cargo.`
                         : `${texts.body}\n\nCargo: ${cargoRow.name || '-'}`;
@@ -692,17 +829,48 @@ export const HierarchyHomoTable: FC<
                     }}
                   />
                 )}
-                {!isCreate && isCoverageRow && !cargoRow.canUnlinkSource && <Box />}
+                {!isCreate && isCoverageRow && !cargoRow.canUnlinkSource && (
+                  <Box />
+                )}
               </STableRow>
             );
           }}
         />
       </STable>
       {!loading && visibleRows.length === 0 && (
-        <STableEmpty sx={{ border: 0, borderBottom: '1px solid', borderBottomColor: 'divider', borderRadius: 0, backgroundColor: 'transparent', boxShadow: 'none', py: 4, px: 6 }} />
+        <STableEmpty
+          sx={{
+            border: 0,
+            borderBottom: '1px solid',
+            borderBottomColor: 'divider',
+            borderRadius: 0,
+            backgroundColor: 'transparent',
+            boxShadow: 'none',
+            py: 4,
+            px: 6,
+          }}
+        />
       )}
       <STablePagination
         mt={2}
+        sx={
+          inlineTools
+            ? {
+                '&& [data-pagination-item]': {
+                  borderRadius: '50%',
+                  width: 36,
+                  minWidth: 36,
+                  maxWidth: 36,
+                  height: 36,
+                  minHeight: 36,
+                  maxHeight: 36,
+                  boxSizing: 'border-box',
+                  flexShrink: 0,
+                  p: 0,
+                },
+              }
+            : undefined
+        }
         registersPerPage={pageSize}
         totalCountOfRegisters={loading ? undefined : data.length}
         currentPage={page}

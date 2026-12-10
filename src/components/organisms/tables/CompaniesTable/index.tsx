@@ -1,13 +1,15 @@
 import {
-  outlinedTableHeaderSx,
-  outlinedTableRowSx,
-} from '@v2/components/organisms/STable/common/outlined-table.styles';
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import { outlinedTableHeaderSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { FC, Fragment, useCallback, useMemo, useState } from 'react';
 
 import BusinessTwoToneIcon from '@mui/icons-material/BusinessTwoTone';
-import { Box, BoxProps, FormControlLabel, Switch } from '@mui/material';
+import { Box, BoxProps } from '@mui/material';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import SCheckBox from 'components/atoms/SCheckBox';
+import { SSwitch } from '@v2/components/forms/fields/SSwitch/SSwitch';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import {
@@ -43,10 +45,6 @@ import {
   useQueryCompanies,
 } from 'core/services/hooks/queries/useQueryCompanies';
 import { cnpjMask } from 'core/utils/masks/cnpj.mask';
-import {
-  tableUtilityPillButtonProps,
-  tableUtilityPillSx,
-} from 'configs/theme/brand-identity-fill';
 
 import { CompanyActionsRow } from './CompanyActionsRow';
 import {
@@ -309,65 +307,23 @@ export const CompaniesTable: FC<
       {!isSelect && !hideTitle && (
         <STableTitle icon={BusinessTwoToneIcon}>Empresas</STableTitle>
       )}
-      <Box
-        sx={{
-          '&&&& button': {
-            borderRadius: '999px',
-            minHeight: 32,
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-          },
-        }}
-      >
+      <Box>
         <STableSearch
           key={searchInputKey}
           autoFocus={false}
-          boxProps={{ sx: { width: { xs: 200, md: 340 }, flexShrink: 0 } }}
-          inputProps={{ style: { height: '13px', fontSize: '14px' } }}
-          sx={{
-            '&&&& .MuiOutlinedInput-root': {
-              borderRadius: '999px',
-              boxShadow: 'none',
-              backgroundColor: 'background.paper',
-            },
-            '&&&& .MuiOutlinedInput-notchedOutline': {
-              borderWidth: '1px',
-              borderColor: 'divider',
-              borderRadius: '999px',
-            },
-            '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-              {
-                borderWidth: '1px',
-                borderColor: 'primary.main',
-              },
-          }}
+          boxProps={{ sx: editorCommandSearchBoxSx }}
+          placeholder="Pesquisar empresas"
+          inputProps={{ 'aria-label': 'Pesquisar empresas' }}
+          sx={editorCommandSearchSx}
           filterProps={{
             filters: companyFilterList,
             ...filterProps,
             polished: true,
           }}
-          filterButtonSx={tableUtilityPillSx}
           {...(!isSelect && {
-            identitySquareActions: true,
+            commandActions: true,
             pinToolbarWithFilter: true,
             onAddClick: () => onStackOpenModal(ModalEnum.COMPANY_EDIT),
-            toolbarAfterAdd: isMaster ? (
-              <FormControlLabel
-                sx={{ mr: 0, ml: 2, whiteSpace: 'nowrap' }}
-                control={
-                  <Switch
-                    size="small"
-                    checked={includeInactive}
-                    onChange={(e) => {
-                      setIncludeInactive(e.target.checked);
-                      setPage(1);
-                    }}
-                  />
-                }
-                label="Incluir inativas"
-              />
-            ) : undefined,
             toolbarBeforeFilter: (
               <STableColumnsButton<CompaniesTableColumnId>
                 showLabel
@@ -376,12 +332,46 @@ export const CompaniesTable: FC<
                   hiddenColumns as Record<CompaniesTableColumnId, boolean>
                 }
                 setHiddenColumns={setHiddenColumnsFromPicker}
-                tableButtonProps={tableUtilityPillButtonProps}
+                tableButtonProps={{ command: true }}
               />
             ),
           })}
           onChange={(e) => handleSearchChange(e.target.value)}
-        />
+          toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
+        >
+          {!isSelect && isMaster && (
+            <Box sx={{ ml: 'auto' }}>
+              <SSwitch
+                label="Incluir inativas"
+                color="text.primary"
+                value={includeInactive}
+                onChange={(e) => {
+                  setIncludeInactive(e.target.checked);
+                  setPage(1);
+                }}
+                formControlProps={{ sx: { m: 0, whiteSpace: 'nowrap' } }}
+                switchProps={{
+                  sx: {
+                    mr: 2,
+                    '&& .MuiSwitch-switchBase': { color: 'text.primary' },
+                    '&& .MuiSwitch-track': {
+                      border: '1px solid',
+                      borderColor: 'text.primary',
+                      backgroundColor: 'transparent',
+                    },
+                    '&& .MuiSwitch-switchBase.Mui-checked': {
+                      color: 'background.paper',
+                    },
+                    '&& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                      borderColor: 'text.primary',
+                      backgroundColor: 'text.primary',
+                    },
+                  },
+                }}
+              />
+            </Box>
+          )}
+        </STableSearch>
       </Box>
       <FilterTagList filterProps={filterProps} />
       <STable
@@ -448,8 +438,16 @@ export const CompaniesTable: FC<
               <STableRow
                 clickable
                 sx={{
-                  ...outlinedTableRowSx,
-                  border: '1px solid',
+                  borderRadius: 0,
+                  border: 'none',
+                  borderBottom: '1px solid',
+                  backgroundColor: 'transparent',
+                  '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                  transition: 'background-color 150ms ease',
+                  '&:hover': {
+                    backgroundColor: 'action.hover',
+                    '& .table-row-checkbox': { backgroundColor: 'transparent' },
+                  },
                   borderColor:
                     row.status === StatusEnum.INACTIVE
                       ? 'error.dark'

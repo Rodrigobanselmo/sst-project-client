@@ -1,3 +1,4 @@
+import LabelOutlinedIcon from '@mui/icons-material/LabelOutlined';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
@@ -124,6 +125,8 @@ export function FormModelClassifications({
       <Box sx={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
         <SActionButton
           data-action-button
+          appearance="command"
+          startIcon={<LabelOutlinedIcon />}
           sx={{ height: '30px', minHeight: '30px' }}
           onClick={() => {
             choose('');

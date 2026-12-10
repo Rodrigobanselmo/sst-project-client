@@ -1,3 +1,4 @@
+import { RiskEditorAuxiliaryAction } from 'components/organisms/main/CompanyFlow/RiskEditorActionsContext';
 import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
 import { useAuthShow } from 'components/molecules/SAuthShow';
 import { PermissionEnum } from 'project/enum/permission.enum';
@@ -118,8 +119,9 @@ export const ModalCharacterizationContent = (
 
   const isEnvironment = getIsEnvironment(characterizationData.type);
   const riskInventorySummaryValue = watch?.('riskInventorySummary') ?? '';
-  const riskInventorySummaryLength = String(riskInventorySummaryValue || '')
-    .length;
+  const riskInventorySummaryLength = String(
+    riskInventorySummaryValue || '',
+  ).length;
   const { showConfirmation } = useConfirmationModal();
   const generateSummaryMutation = useMutateAiRiskInventorySummary();
   const generateRequestIdRef = useRef(0);
@@ -308,8 +310,12 @@ export const ModalCharacterizationContent = (
     },
   } as const;
 
-  const { embedded, initialWizardStep, initialAiAction: _initialAiAction, ...hierarchyRiskProps } =
-    props;
+  const {
+    embedded,
+    initialWizardStep,
+    initialAiAction: _initialAiAction,
+    ...hierarchyRiskProps
+  } = props;
 
   return (
     <ModalAddHierarchyRisk
@@ -321,275 +327,405 @@ export const ModalCharacterizationContent = (
         gap={8}
         direction="column"
         mt={embedded ? 0 : 8}
-        sx={{ ...hierarchyEditorFieldsSx, '& .MuiButton-root': { borderRadius: '999px' }, overflow: 'visible', pt: 1 }}
+        sx={{
+          ...hierarchyEditorFieldsSx,
+          '& .MuiButton-root': { borderRadius: '999px' },
+          overflow: 'visible',
+          pt: 1,
+        }}
       >
-        {/*
+        <RiskEditorAuxiliaryAction>
+          {characterizationData.type ? (
+            <STooltip withWrapper title={ASSISTENTE_IA_HELP_TEXT}>
+              <SActionButton
+                appearance="brand-icon"
+                onClick={() => setAssistModalOpen(true)}
+                startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
+                sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
+              >
+                Assistente IA da Caracterização
+              </SActionButton>
+            </STooltip>
+          ) : null}
+        </RiskEditorAuxiliaryAction>
+        <Box
+          component="section"
+          aria-label="Identificação do elemento"
+          sx={{
+            py: 4,
+            minWidth: 0,
+            '&&&& .MuiOutlinedInput-root': {
+              borderRadius: 0,
+              backgroundColor: 'transparent',
+              boxShadow: 'none',
+              height: 40,
+              '&:hover, &.Mui-focused': { backgroundColor: 'transparent' },
+            },
+            '&&&& .MuiOutlinedInput-notchedOutline': {
+              border: 0,
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+              borderRadius: 0,
+              '& legend': { display: 'none' },
+            },
+            '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline':
+              { borderColor: 'text.secondary' },
+            '&&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+              { borderBottomWidth: 2, borderColor: 'primary.main' },
+            '&&&& .MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline':
+              { borderColor: 'error.main' },
+            '&&&& .MuiInputLabel-root': {
+              backgroundColor: 'transparent',
+              pl: 0,
+            },
+          }}
+        >
+          <SText
+            component="h2"
+            fontSize={14}
+            fontWeight={600}
+            sx={{ m: 0, mb: 8 }}
+          >
+            Identificação do elemento
+          </SText>
+          {/*
           Labels flutuantes (labelPosition=center) sobem ~16–20px acima do campo.
           O wizard ancestral usa overflowY:auto — sem pt suficiente, o topo do
           InputLabel é recortado. Nome cresce (~4fr); Tipo compacto (~1fr).
         */}
-        <SFlex
-          gap={8}
-          flexWrap="wrap"
-          mb={10}
-          sx={{
-            width: '100%',
-            pt: 3,
-            overflow: 'visible',
-            alignItems: 'flex-start',
-          }}
-        >
-          <Box
+          <SFlex
+            gap={8}
+            flexWrap="wrap"
+            mb={0}
             sx={{
-              flex: { xs: '1 1 100%', md: '4 1 0%' },
-              minWidth: { xs: '100%', md: 240 },
+              width: '100%',
+              pt: 3,
               overflow: 'visible',
+              alignItems: 'flex-start',
             }}
           >
-            {showNameInput ? (
-              <STooltip
-                withWrapper
-                boxProps={{ sx: { overflow: 'visible', width: '100%' } }}
-                title={
-                  nameDisplayValue && String(nameDisplayValue).length > 24
-                    ? String(nameDisplayValue)
-                    : undefined
-                }
-              >
-                <InputForm
-                  autoFocus
-                  defaultValue={characterizationData.name}
-                  label="Nome"
-                  labelPosition="center"
-                  control={control}
+            <Box
+              sx={{
+                flex: { xs: '1 1 100%', md: '4 1 0%' },
+                minWidth: { xs: '100%', md: 240 },
+                overflow: 'visible',
+              }}
+            >
+              {showNameInput ? (
+                <STooltip
+                  withWrapper
+                  boxProps={{ sx: { overflow: 'visible', width: '100%' } }}
+                  title={
+                    nameDisplayValue && String(nameDisplayValue).length > 24
+                      ? String(nameDisplayValue)
+                      : undefined
+                  }
+                >
+                  <InputForm
+                    autoFocus
+                    defaultValue={characterizationData.name}
+                    label="Nome"
+                    labelPosition="center"
+                    control={control}
+                    setValue={hydrateFormValue}
+                    placeholder={'nome do elemento caracterizado...'}
+                    name="name"
+                    size="small"
+                    firstLetterCapitalize
+                    inputProps={{
+                      title:
+                        nameDisplayValue && String(nameDisplayValue).length > 24
+                          ? String(nameDisplayValue)
+                          : undefined,
+                    }}
+                    sx={{
+                      width: '100%',
+                      ...fieldLabelSx,
+                      '& .MuiInputBase-input': {
+                        color: 'text.primary',
+                        WebkitTextFillColor: 'unset',
+                        textOverflow: 'ellipsis',
+                        overflow: 'hidden',
+                        whiteSpace: 'nowrap',
+                      },
+                    }}
+                    {...(manyProfiles &&
+                      notPrincipalProfile && { value: principalProfile.name })}
+                  />
+                </STooltip>
+              ) : (
+                <Skeleton
+                  variant="rounded"
+                  height={40}
+                  sx={{ width: '100%' }}
+                />
+              )}
+            </Box>
+
+            <Box
+              sx={{
+                flex: { xs: '1 1 100%', md: '1 1 0%' },
+                minWidth: { xs: '100%', md: 200 },
+                maxWidth: { xs: '100%', md: 240 },
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                overflow: 'visible',
+              }}
+            >
+              <Box sx={{ flex: 1, minWidth: 0, overflow: 'visible' }}>
+                <SelectForm
                   setValue={hydrateFormValue}
-                  placeholder={'nome do elemento caracterizado...'}
-                  name="name"
+                  control={control}
+                  onChange={handleTypeChange}
+                  defaultValue={
+                    characterizationData.type
+                      ? String(characterizationData.type)
+                      : ''
+                  }
+                  options={typeOptions}
+                  name="type"
                   size="small"
-                  firstLetterCapitalize
-                  inputProps={{
-                    title:
-                      nameDisplayValue && String(nameDisplayValue).length > 24
-                        ? String(nameDisplayValue)
-                        : undefined,
+                  label="Tipo de elemento"
+                  labelPosition="center"
+                  placeholder="Escolha o tipo de elemento..."
+                  formControlProps={{
+                    sx: {
+                      overflow: 'visible',
+                      ...fieldLabelSx,
+                    },
+                  }}
+                  inputLabelProps={{
+                    sx: {
+                      color: 'text.primary',
+                      '&.Mui-focused': { color: 'primary.main' },
+                      '&.Mui-error': { color: 'error.main' },
+                      '&.Mui-disabled': { color: 'text.disabled' },
+                    },
+                  }}
+                  dropDownProps={{
+                    sx: {
+                      backgroundColor: 'background.paper',
+                      mt: '1px',
+                      maxWidth: 'min(480px, 90vw)',
+                      '& .MuiMenuItem-root': {
+                        whiteSpace: 'normal',
+                        py: 1,
+                      },
+                    },
                   }}
                   sx={{
-                    width: '100%',
-                    ...fieldLabelSx,
-                    '& .MuiInputBase-input': {
+                    // SSelect's shared surface uses !important; keep this field transparent.
+                    '&&, &&:hover, &&.Mui-focused': {
+                      backgroundColor: 'transparent !important',
+                    },
+                    '& .MuiSelect-select, & .MuiSelect-select:focus': {
+                      backgroundColor: 'transparent',
                       color: 'text.primary',
-                      WebkitTextFillColor: 'unset',
-                      textOverflow: 'ellipsis',
                       overflow: 'hidden',
-                      whiteSpace: 'nowrap',
+                      textOverflow: 'ellipsis',
                     },
                   }}
                   {...(manyProfiles &&
-                    notPrincipalProfile && { value: principalProfile.name })}
+                    notPrincipalProfile && { disabled: true })}
                 />
-              </STooltip>
-            ) : (
-              <Skeleton variant="rounded" height={40} sx={{ width: '100%' }} />
-            )}
-          </Box>
-
-          <Box
-            sx={{
-              flex: { xs: '1 1 100%', md: '1 1 0%' },
-              minWidth: { xs: '100%', md: 200 },
-              maxWidth: { xs: '100%', md: 240 },
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.5,
-              overflow: 'visible',
-            }}
-          >
-            <Box sx={{ flex: 1, minWidth: 0, overflow: 'visible' }}>
-              <SelectForm
-                setValue={hydrateFormValue}
-                control={control}
-                onChange={handleTypeChange}
-                defaultValue={
-                  characterizationData.type
-                    ? String(characterizationData.type)
-                    : ''
-                }
-                options={typeOptions}
-                name="type"
-                size="small"
-                label="Tipo de elemento"
-                labelPosition="center"
-                placeholder="Escolha o tipo de elemento..."
-                formControlProps={{
-                  sx: {
-                    overflow: 'visible',
-                    ...fieldLabelSx,
+              </Box>
+              <SHelp
+                tooltip={typeHelpTooltip}
+                sx={{ flexShrink: 0, pt: 0.5 }}
+                tooltipProps={{
+                  placement: 'bottom-start',
+                  disableInteractive: false,
+                  leaveDelay: 400,
+                  enterNextDelay: 0,
+                  PopperProps: {
+                    modifiers: [
+                      { name: 'flip', enabled: true },
+                      {
+                        name: 'preventOverflow',
+                        options: { padding: 8, boundary: 'viewport' },
+                      },
+                      {
+                        name: 'offset',
+                        options: { offset: [0, 4] },
+                      },
+                    ],
                   },
-                }}
-                inputLabelProps={{
-                  sx: {
-                    color: 'text.primary',
-                    '&.Mui-focused': { color: 'primary.main' },
-                    '&.Mui-error': { color: 'error.main' },
-                    '&.Mui-disabled': { color: 'text.disabled' },
-                  },
-                }}
-                dropDownProps={{
-                  sx: {
-                    backgroundColor: 'background.paper',
-                    mt: '1px',
-                    maxWidth: 'min(480px, 90vw)',
-                    '& .MuiMenuItem-root': {
-                      whiteSpace: 'normal',
-                      py: 1,
-                    },
-                  },
-                }}
-                sx={{
-                  '& .MuiSelect-select': {
-                    color: 'text.primary',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  },
-                }}
-                {...(manyProfiles && notPrincipalProfile && { disabled: true })}
-              />
-            </Box>
-            <SHelp
-              tooltip={typeHelpTooltip}
-              sx={{ flexShrink: 0, pt: 0.5 }}
-              tooltipProps={{
-                placement: 'bottom-start',
-                disableInteractive: false,
-                leaveDelay: 400,
-                enterNextDelay: 0,
-                PopperProps: {
-                  modifiers: [
-                    { name: 'flip', enabled: true },
-                    {
-                      name: 'preventOverflow',
-                      options: { padding: 8, boundary: 'viewport' },
-                    },
-                    {
-                      name: 'offset',
-                      options: { offset: [0, 4] },
-                    },
-                  ],
-                },
-                componentsProps: {
-                  tooltip: {
-                    sx: {
-                      maxWidth: 'min(440px, calc(100vw - 32px))',
-                      boxSizing: 'border-box',
-                      // ~640px, sem ultrapassar a viewport (rollo interno se necessário).
-                      maxHeight: 'min(640px, calc(100vh - 48px))',
-                      overflowY: 'auto',
-                      overscrollBehavior: 'contain',
-                      p: 1.5,
-                      scrollbarWidth: 'thin',
-                      '&::-webkit-scrollbar': { width: 8 },
-                      '&::-webkit-scrollbar-thumb': {
-                        backgroundColor: 'rgba(255,255,255,0.35)',
-                        borderRadius: 4,
+                  componentsProps: {
+                    tooltip: {
+                      sx: {
+                        maxWidth: 'min(440px, calc(100vw - 32px))',
+                        boxSizing: 'border-box',
+                        // ~640px, sem ultrapassar a viewport (rollo interno se necessário).
+                        maxHeight: 'min(640px, calc(100vh - 48px))',
+                        overflowY: 'auto',
+                        overscrollBehavior: 'contain',
+                        p: 1.5,
+                        scrollbarWidth: 'thin',
+                        '&::-webkit-scrollbar': { width: 8 },
+                        '&::-webkit-scrollbar-thumb': {
+                          backgroundColor: 'rgba(255,255,255,0.35)',
+                          borderRadius: 4,
+                        },
                       },
                     },
                   },
-                },
-              }}
-            />
-          </Box>
+                }}
+              />
+            </Box>
 
-          <SFlex
-            align="center"
-            overflow="auto"
-            gap={0}
-            sx={{
-              flex: '0 1 auto',
-              minWidth: 0,
-              maxWidth: { xs: '100%', md: 'none' },
-              pt: 1.5,
-            }}
-          >
-            <STagButton
-              sx={{ borderRadius: '999px' }}
-              tooltipTitle={
-                'Permite adicionar para um mesmo ambiente / atividade riscos especificos para cada cargo. (ex: um perfil com risco de ruído e probabilidade 5 e outro com risco de ruído e probabilidade 3)'
-              }
-              text={'Perfil Principal'}
-              large
-              active={!!manyProfiles && !notPrincipalProfile}
-              minWidth={80}
-              onClick={() =>
-                principalProfile?.id && onChangeProfile(principalProfile.id)
-              }
-              bg={
-                !!manyProfiles && !notPrincipalProfile ? 'gray.500' : undefined
-              }
-            />
-            {profiles?.map((profile) => {
-              return (
+            <Box sx={{ minWidth: 0, maxWidth: '100%', position: 'relative' }}>
+              <SText
+                fontSize={12}
+                color="text.secondary"
+                sx={{
+                  position: 'absolute',
+                  top: -18,
+                  left: 0,
+                  m: 0,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Perfis do elemento
+              </SText>
+              <SFlex
+                align="center"
+                overflow="auto"
+                gap={0}
+                sx={{
+                  flex: '0 1 auto',
+                  minWidth: 0,
+                  maxWidth: { xs: '100%', md: 'none' },
+                  pt: 0,
+                  height: 40,
+                  '& > *': { flexShrink: 0 },
+                }}
+              >
                 <STagButton
-              sx={{ borderRadius: '999px' }}
-                  key={profile.id}
-                  text={`${profile.profileName}`}
+                  sx={{
+                    '&&': {
+                      height: 40,
+                      minHeight: 40,
+                      maxHeight: 40,
+                      boxSizing: 'border-box',
+                      borderRadius: 0,
+                      bgcolor: 'transparent',
+                      border: 0,
+                      borderBottom: '1px solid',
+                      borderColor: 'divider',
+                      boxShadow: 'none',
+                    },
+                    '&&:hover': { bgcolor: 'action.hover' },
+                  }}
+                  tooltipTitle={
+                    'Permite adicionar para um mesmo ambiente / atividade riscos especificos para cada cargo. (ex: um perfil com risco de ruído e probabilidade 5 e outro com risco de ruído e probabilidade 3)'
+                  }
+                  text={'Perfil Principal'}
                   large
-                  onClick={() => onChangeProfile(profile.id)}
+                  active={!!manyProfiles && !notPrincipalProfile}
                   minWidth={80}
-                  active={
-                    !!manyProfiles && profile.id == characterizationData.id
+                  onClick={() =>
+                    principalProfile?.id && onChangeProfile(principalProfile.id)
                   }
                   bg={
-                    !!manyProfiles && profile.id == characterizationData.id
+                    !!manyProfiles && !notPrincipalProfile
                       ? 'gray.500'
                       : undefined
                   }
                 />
-              );
-            })}
-            {manyProfiles &&
-              notPrincipalProfile &&
-              !characterizationData.id && (
+                {profiles?.map((profile) => {
+                  return (
+                    <STagButton
+                      sx={{
+                        '&&': {
+                          height: 40,
+                          minHeight: 40,
+                          maxHeight: 40,
+                          boxSizing: 'border-box',
+                          borderRadius: 0,
+                          bgcolor: 'transparent',
+                          border: 0,
+                          borderBottom: '1px solid',
+                          borderColor: 'divider',
+                          boxShadow: 'none',
+                        },
+                        '&&:hover': { bgcolor: 'action.hover' },
+                      }}
+                      key={profile.id}
+                      text={`${profile.profileName}`}
+                      large
+                      onClick={() => onChangeProfile(profile.id)}
+                      minWidth={80}
+                      active={
+                        !!manyProfiles && profile.id == characterizationData.id
+                      }
+                      bg={
+                        !!manyProfiles && profile.id == characterizationData.id
+                          ? 'gray.500'
+                          : undefined
+                      }
+                    />
+                  );
+                })}
+                {manyProfiles &&
+                  notPrincipalProfile &&
+                  !characterizationData.id && (
+                    <STagButton
+                      sx={{
+                        '&&': {
+                          height: 40,
+                          minHeight: 40,
+                          maxHeight: 40,
+                          boxSizing: 'border-box',
+                          borderRadius: 0,
+                          bgcolor: 'transparent',
+                          border: 0,
+                          borderBottom: '1px solid',
+                          borderColor: 'divider',
+                          boxShadow: 'none',
+                        },
+                        '&&:hover': { bgcolor: 'action.hover' },
+                      }}
+                      active={true}
+                      text={`${'Novo'} Perfil`}
+                      large
+                      minWidth={80}
+                      bg={'gray.500'}
+                    />
+                  )}
                 <STagButton
-              sx={{ borderRadius: '999px' }}
-                  active={true}
-                  text={`${'Novo'} Perfil`}
+                  sx={{
+                    '&&': {
+                      height: 40,
+                      minHeight: 40,
+                      maxHeight: 40,
+                      boxSizing: 'border-box',
+                      borderRadius: 0,
+                      bgcolor: 'transparent',
+                      border: 0,
+                      borderBottom: '1px solid',
+                      borderColor: 'divider',
+                      boxShadow: 'none',
+                    },
+                    '&&:hover': { bgcolor: 'action.hover' },
+                  }}
+                  tooltipTitle={'Adicionar perfil'}
                   large
-                  minWidth={80}
-                  bg={'gray.500'}
+                  icon={SAddIcon}
+                  onClick={() => onAddProfile()}
                 />
-              )}
-            <STagButton
-              sx={{ borderRadius: '999px' }}
-              tooltipTitle={'Adicionar perfil'}
-              large
-              icon={SAddIcon}
-              onClick={() => onAddProfile()}
-            />
-            {!hideCharacterizationDelete && (
-              <SIconButton
-                tooltip={'remover perfil'}
-                onClick={() => onRemove()}
-              >
-                <Icon sx={{ fontSize: 20 }} component={SDeleteIcon} />
-              </SIconButton>
-            )}
+                {!hideCharacterizationDelete && (
+                  <SIconButton
+                    tooltip={'remover perfil'}
+                    onClick={() => onRemove()}
+                  >
+                    <Icon sx={{ fontSize: 20 }} component={SDeleteIcon} />
+                  </SIconButton>
+                )}
+              </SFlex>
+            </Box>
           </SFlex>
-
-          <Box sx={{ flex: '0 0 auto', pt: 1.5 }}>
-            {characterizationData.type ? (
-              <STooltip withWrapper title={ASSISTENTE_IA_HELP_TEXT}>
-                <SActionButton
-                  appearance="brand-light"
-                  onClick={() => setAssistModalOpen(true)}
-                  startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
-                  sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
-                >
-                  Assistente IA da Caracterização
-                </SActionButton>
-              </STooltip>
-            ) : null}
-          </Box>
-        </SFlex>
+        </Box>
         {manyProfiles && (
           <InputForm
             autoFocus
@@ -619,23 +755,24 @@ export const ModalCharacterizationContent = (
         {characterizationData.type && (
           <>
             <Box id="characterization-field-description">
-            <CharacterizationContentEditor
-              textActionsContext={`${characterizationData.id}:${characterizationData.name}:${characterizationData.profileName}`}
-              label="Descrição"
-              placeholder="Descreva..."
-              value={characterizationData.paragraphs ?? []}
-              onChange={(paragraphs) =>
-                setCharacterizationData((current) => ({
-                  ...current,
-                  paragraphs,
-                }))
-              }
-            />
+              <CharacterizationContentEditor
+                sectionHeading
+                textActionsContext={`${characterizationData.id}:${characterizationData.name}:${characterizationData.profileName}`}
+                label="Descrição"
+                placeholder="Descreva..."
+                value={characterizationData.paragraphs ?? []}
+                onChange={(paragraphs) =>
+                  setCharacterizationData((current) => ({
+                    ...current,
+                    paragraphs,
+                  }))
+                }
+              />
             </Box>
             <SFlex direction="column" gap={2} mt={2}>
               <SFlex
                 align="center"
-                justify="space-between"
+                justify="flex-start"
                 flexWrap="wrap"
                 gap={2}
               >
@@ -643,7 +780,7 @@ export const ModalCharacterizationContent = (
                   Resumo para o inventário de riscos
                 </SText>
                 <SActionButton
-                  appearance="brand-light"
+                  appearance="command"
                   disabled={!canGenerateSummary}
                   loading={generateSummaryMutation.isPending}
                   onClick={handleGenerateRiskInventorySummary}
@@ -698,35 +835,37 @@ export const ModalCharacterizationContent = (
               </SText>
             </SFlex>
             <Box id="characterization-field-processes">
-            <CharacterizationContentEditor
-              textActionsContext={`${characterizationData.id}:${characterizationData.name}:${characterizationData.profileName}`}
-              label={
-                isEnvironment
-                  ? 'Processos de Trabalho'
-                  : 'Atividades ou tarefas realizadas'
-              }
-              placeholder={
-                isEnvironment
-                  ? 'Descreva o processo...'
-                  : 'Descreva a atividade...'
-              }
-              value={characterizationData.activities ?? []}
-              onChange={(activities) =>
-                setCharacterizationData((current) => ({
-                  ...current,
-                  activities,
-                }))
-              }
-            />
+              <CharacterizationContentEditor
+                sectionHeading
+                textActionsContext={`${characterizationData.id}:${characterizationData.name}:${characterizationData.profileName}`}
+                label={
+                  isEnvironment
+                    ? 'Processos de Trabalho'
+                    : 'Atividades ou tarefas realizadas'
+                }
+                placeholder={
+                  isEnvironment
+                    ? 'Descreva o processo...'
+                    : 'Descreva a atividade...'
+                }
+                value={characterizationData.activities ?? []}
+                onChange={(activities) =>
+                  setCharacterizationData((current) => ({
+                    ...current,
+                    activities,
+                  }))
+                }
+              />
             </Box>
             <Box sx={{ mt: 2 }}>
               <ModalParametersContentBasic
+                sectionHeading
                 setValue={hydrateFormValue}
                 control={control}
                 data={characterizationData}
               />
             </Box>
-            <SText color="text.label" fontSize={14}>
+            <SText color="text.primary" fontSize={14} fontWeight={600}>
               Fotos e ilustrações
             </SText>
             <SButton
@@ -815,18 +954,19 @@ export const ModalCharacterizationContent = (
               dirty={hasUnsavedChanges}
             />
             <Box id="characterization-field-considerations">
-            <CharacterizationContentEditor
-              textActionsContext={`${characterizationData.id}:${characterizationData.name}:${characterizationData.profileName}`}
-              label="Considerações"
-              placeholder="Descreva sua consideração..."
-              value={characterizationData.considerations ?? []}
-              onChange={(considerations) =>
-                setCharacterizationData((current) => ({
-                  ...current,
-                  considerations,
-                }))
-              }
-            />
+              <CharacterizationContentEditor
+                sectionHeading
+                textActionsContext={`${characterizationData.id}:${characterizationData.name}:${characterizationData.profileName}`}
+                label="Considerações"
+                placeholder="Descreva sua consideração..."
+                value={characterizationData.considerations ?? []}
+                onChange={(considerations) =>
+                  setCharacterizationData((current) => ({
+                    ...current,
+                    considerations,
+                  }))
+                }
+              />
             </Box>
           </>
         )}

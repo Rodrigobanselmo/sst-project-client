@@ -1,3 +1,4 @@
+import { RiskEditorTabActionsScope } from 'components/organisms/main/CompanyFlow/RiskEditorActionsContext';
 import { resolveCharacterizationEntryStep } from '@v2/pages/companies/characterizations/components/CharacterizationTable/quick-actions/characterization-wizard-step.util';
 import { CharacterizationRecordPages } from 'components/organisms/main/CompanyFlow/CharacterizationRecordPages';
 import { EditorProbabilityAiScope } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/risk-factors-ai/EditorProbabilityAiScope';
@@ -297,6 +298,14 @@ export const ModalAddHierarchyRisk = (
         }
         header={
           <>
+            <RiskEditorTabActionsScope
+              steps={[
+                CHARACTERIZATION_WIZARD_STEP.DATA,
+                CHARACTERIZATION_WIZARD_STEP.CARGOS,
+                CHARACTERIZATION_WIZARD_STEP.TRACEABILITY,
+                CHARACTERIZATION_WIZARD_STEP.MEDIA,
+              ]}
+            />
             <ApplyCharacterizationWizardStep
               requestedStep={requestedStep}
               enabled={canApplyStep}

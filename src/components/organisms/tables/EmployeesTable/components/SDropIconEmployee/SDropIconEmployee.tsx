@@ -2,7 +2,7 @@ import { FC, MouseEvent, useState } from 'react';
 
 import { Box, Icon } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
-import SIconButton from 'components/atoms/SIconButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { STagButton } from 'components/atoms/STagButton';
 import { onDownloadPdf } from 'components/molecules/SIconDownloadExam/SIconDownloadExam';
 import { onDownloadOS } from 'components/organisms/forms/OsForm/hooks/useOSForm';
@@ -167,14 +167,19 @@ export const SDropIconEmployee: FC<{ children?: any } & ISIconUpload> = ({
                 loading={loading}
               />
             ) : (
-              <SIconButton
-                tooltip={text || 'Mais Ações'}
-                sx={{ width: 36, height: 36 }}
+              <SActionButton
+                appearance="command"
+                aria-label={text || 'Mais Ações'}
+                title={text || 'Mais Ações'}
+                aria-haspopup="menu"
+                aria-expanded={Boolean(anchorEl)}
+                disabled={disabled}
+                sx={{ minWidth: 36, width: 36, height: 36, p: 0 }}
                 onClick={handleSelectButton}
                 loading={loading}
               >
                 <Icon component={SMoreOptionsIcon} />
-              </SIconButton>
+              </SActionButton>
             )}
           </>
         )}

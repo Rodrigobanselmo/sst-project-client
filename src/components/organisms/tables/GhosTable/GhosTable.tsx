@@ -1,7 +1,4 @@
-import {
-  riskEditorActionSx,
-  riskEditorSearchSx,
-} from 'configs/theme/risk-editor-action';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { FC, MouseEvent, useCallback, useState } from 'react';
 
 import ReportOutlined from '@mui/icons-material/ReportOutlined';
@@ -20,16 +17,12 @@ import {
 import IconButtonRow from 'components/atoms/STable/components/Rows/IconButtonRow';
 import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
-import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
-import { STableAddButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableAddButton/STableAddButton';
+import AddIcon from '@mui/icons-material/Add';
 import { STableButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/STableButton';
 import { STableSearchContent } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableSearchContent/STableSearchContent';
 import { STableSearch as STableSearchV2 } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch';
-import {
-  brandIdentityGlyphDarkSx,
-  tableOperationalButtonProps,
-} from 'configs/theme/brand-identity-fill';
+import { brandIdentityGlyphDarkSx } from 'configs/theme/brand-identity-fill';
 import { CompanyFlowTableSection } from 'components/organisms/main/CompanyFlow/CompanyFlowTableSection';
 import {
   GhoAddLayout,
@@ -85,9 +78,15 @@ const STAGE_INDICATOR_WIDTH = 252;
 const STAGE_CAVEAT_SLOT = 16;
 
 const caveatTooltipSurface = (theme: Theme) => ({
-  bgcolor: theme.palette.mode === 'dark' ? theme.palette.gray[700] : theme.palette.gray[800],
+  bgcolor:
+    theme.palette.mode === 'dark'
+      ? theme.palette.gray[700]
+      : theme.palette.gray[800],
   color: theme.palette.gray[50],
-  borderColor: theme.palette.mode === 'dark' ? theme.palette.gray[500] : theme.palette.gray[700],
+  borderColor:
+    theme.palette.mode === 'dark'
+      ? theme.palette.gray[500]
+      : theme.palette.gray[700],
 });
 
 function GseOpenPendencyButton({
@@ -104,9 +103,20 @@ function GseOpenPendencyButton({
       arrow
       placement="top"
       title={
-        <Box sx={{ color: 'inherit', fontSize: 12, fontWeight: 400, lineHeight: 1.45 }}>
-          <Box component="p" sx={{ m: 0 }}>{notice.intro}</Box>
-          <Box component="p" sx={{ m: '8px 0 0' }}>{notice.action}</Box>
+        <Box
+          sx={{
+            color: 'inherit',
+            fontSize: 12,
+            fontWeight: 400,
+            lineHeight: 1.45,
+          }}
+        >
+          <Box component="p" sx={{ m: 0 }}>
+            {notice.intro}
+          </Box>
+          <Box component="p" sx={{ m: '8px 0 0' }}>
+            {notice.action}
+          </Box>
         </Box>
       }
       slotProps={{
@@ -124,7 +134,9 @@ function GseOpenPendencyButton({
             };
           },
         },
-        arrow: { sx: (theme) => ({ color: caveatTooltipSurface(theme).bgcolor }) },
+        arrow: {
+          sx: (theme) => ({ color: caveatTooltipSurface(theme).bgcolor }),
+        },
       }}
     >
       <IconButton
@@ -140,7 +152,9 @@ function GseOpenPendencyButton({
           width: STAGE_CAVEAT_SLOT,
           height: STAGE_CAVEAT_SLOT,
           color: (theme) =>
-            theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.main,
+            theme.palette.mode === 'dark'
+              ? theme.palette.error.light
+              : theme.palette.error.main,
         }}
       >
         <ReportOutlined sx={{ fontSize: 16 }} />
@@ -157,22 +171,39 @@ function GseWaiverCaveatButton({
   onOpen: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   const caveat = developmentWaiverCaveatTooltip(labels);
-  const summary = [caveat.intro, ...caveat.items.map((item) => `${item}.`), caveat.action].join(' ');
+  const summary = [
+    caveat.intro,
+    ...caveat.items.map((item) => `${item}.`),
+    caveat.action,
+  ].join(' ');
   return (
     <Tooltip
       arrow
       placement="top"
       title={
-        <Box sx={{ color: 'inherit', fontSize: 12, fontWeight: 400, lineHeight: 1.45 }}>
-          <Box component="p" sx={{ m: 0 }}>{caveat.intro}</Box>
+        <Box
+          sx={{
+            color: 'inherit',
+            fontSize: 12,
+            fontWeight: 400,
+            lineHeight: 1.45,
+          }}
+        >
+          <Box component="p" sx={{ m: 0 }}>
+            {caveat.intro}
+          </Box>
           {caveat.items.length ? (
             <Box component="ul" sx={{ m: '8px 0', pl: '18px' }}>
               {caveat.items.map((item, index) => (
-                <Box component="li" key={`${item}-${index}`} sx={{ m: 0 }}>{item}.</Box>
+                <Box component="li" key={`${item}-${index}`} sx={{ m: 0 }}>
+                  {item}.
+                </Box>
               ))}
             </Box>
           ) : null}
-          <Box component="p" sx={{ m: 0 }}>{caveat.action}</Box>
+          <Box component="p" sx={{ m: 0 }}>
+            {caveat.action}
+          </Box>
         </Box>
       }
       slotProps={{
@@ -190,7 +221,9 @@ function GseWaiverCaveatButton({
             };
           },
         },
-        arrow: { sx: (theme) => ({ color: caveatTooltipSurface(theme).bgcolor }) },
+        arrow: {
+          sx: (theme) => ({ color: caveatTooltipSurface(theme).bgcolor }),
+        },
       }}
     >
       <IconButton
@@ -206,7 +239,9 @@ function GseWaiverCaveatButton({
           width: STAGE_CAVEAT_SLOT,
           height: STAGE_CAVEAT_SLOT,
           color: (theme) =>
-            theme.palette.mode === 'dark' ? theme.palette.warning.light : theme.palette.warning.dark,
+            theme.palette.mode === 'dark'
+              ? theme.palette.warning.light
+              : theme.palette.warning.dark,
         }}
       >
         <WarningAmberOutlined sx={{ fontSize: 16 }} />
@@ -267,8 +302,16 @@ export const GhosTable: FC<
   const queryClient = useQueryClient();
   const [pendencyRow, setPendencyRow] = useState<IGho | null>(null);
   const [reanalyzeRow, setReanalyzeRow] = useState<IGho | null>(null);
-  const { onAddStatus, onDeleteStatus, onEditStatus, statusOptions, isLoadingStatusOptions } =
-    useApiStatus({ companyId: destCompanyId || '', type: StatusTypeEnum.CHARACTERIZATION });
+  const {
+    onAddStatus,
+    onDeleteStatus,
+    onEditStatus,
+    statusOptions,
+    isLoadingStatusOptions,
+  } = useApiStatus({
+    companyId: destCompanyId || '',
+    type: StatusTypeEnum.CHARACTERIZATION,
+  });
   const refreshGseStages = () => {
     void invalidateGhoFamily(queryClient as never);
   };
@@ -349,20 +392,35 @@ export const GhosTable: FC<
       <STableSearchV2
         onSearch={handleSearchChange}
         search={search}
-        inputProps={{ subVariant: 'standard', sx: riskEditorSearchSx }}
+        autoFocus={false}
+        inputProps={{
+          subVariant: 'standard',
+          placeholder: 'Pesquisar GSEs...',
+          inputProps: { 'aria-label': 'Pesquisar GSEs' },
+          sx: {
+            ...editorCommandSearchSx,
+            width: { xs: '100%', sm: 280 },
+            maxWidth: '100%',
+            flexShrink: 1,
+          },
+        }}
       >
         {!isSelect && (
           <STableSearchContent>
             <>
-              <STableAddButton polished identityFill onClick={onAddGHO} />
+              <STableButton
+                command
+                text="Adicionar"
+                icon={<AddIcon sx={{ fontSize: 18 }} />}
+                onClick={onAddGHO}
+              />
               <STableButton
                 onClick={handleImportGse}
                 text="Importar GSE"
                 tooltip="Importe um GSE existente, copiando nome, descrição e riscos diretos para este estabelecimento."
                 icon={<ContentCopyOutlinedIcon sx={{ fontSize: 16 }} />}
                 disabled={!workspaceId}
-                {...tableOperationalButtonProps}
-                buttonProps={{ sx: riskEditorActionSx }}
+                command
               />
             </>
           </STableSearchContent>
@@ -373,9 +431,20 @@ export const GhosTable: FC<
   const tableChrome = isSelect ? (
     tableControls
   ) : (
-    <RiskEditorSection title="Grupo Similar de Exposição">
+    <Box
+      sx={{
+        mt: 8,
+        pt: 8,
+        '& > div:first-of-type': { flexWrap: 'wrap', gap: 4 },
+        '& > div:first-of-type > div:last-child': {
+          flexWrap: 'wrap',
+          gap: 4,
+          ml: 0,
+        },
+      }}
+    >
       {tableControls}
-    </RiskEditorSection>
+    </Box>
   );
   const tableHeader = (
     <STableHeader
@@ -406,213 +475,229 @@ export const GhosTable: FC<
       renderRow={(row) => {
         const stage = pageGhoLayout ? gseStagePresentation(row) : null;
         return (
-        <STableRow
-          onClick={() => onSelectRow(row)}
-          tabIndex={0}
-          role="group"
-          aria-label={`Editar GSE: ${row.name}`}
-          onKeyDown={(event) => {
-            if (event.target !== event.currentTarget) return;
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              onSelectRow(row);
-            }
-          }}
-          clickable
-          key={row.id}
-          sx={{
-            '&:focus-visible': {
-              outline: '2px solid',
-              outlineColor: 'primary.main',
-              outlineOffset: 2,
-            },
-            borderRadius: '999px',
-            border: '1px solid',
-            borderColor: 'divider',
-            boxShadow: 'none',
-            WebkitBoxShadow: 'none',
-            px: 10,
-            backgroundColor: 'transparent',
-            '& .table-row-checkbox': { backgroundColor: 'transparent' },
-            transition: 'border-color 150ms ease',
-            '&:hover': {
-              backgroundColor: 'transparent',
-              borderColor: 'primary.border',
-              '& .table-row-checkbox': { backgroundColor: 'transparent' },
-            },
-          }}
-        >
-          {selectedData && (
-            <SCheckBox
-              label=""
-              checked={!!selectedData.find((exam) => exam.id === row.id)}
-            />
-          )}
-          <TextIconRow clickable text={row.name || '-'} />
-          {pageGhoLayout && (
-            <CharacterizationQuickCountCell
-              count={row.effectiveOfficeCount ?? 0}
-              showZeroCount
-              emptyTooltip="Abrir cargos do GSE"
-              countTooltip={
-                <Box>
-                  {(row.directOfficeCount != null &&
-                  row.inheritedOfficeCount != null
-                    ? formatGseOfficeCountLines({
-                        effectiveOfficeCount: row.effectiveOfficeCount ?? 0,
-                        directOfficeCount: row.directOfficeCount,
-                        inheritedOfficeCount: row.inheritedOfficeCount,
-                        inheritedOfficeOrigins: row.inheritedOfficeOrigins,
-                        typeLabels: hierarchyTypeLabels,
-                      })
-                    : [
-                        (row.effectiveOfficeCount ?? 0) === 1
-                          ? '1 cargo abrangido'
-                          : `${row.effectiveOfficeCount ?? 0} cargos abrangidos`,
-                      ]
-                  ).map((line, index) => (
-                    <Box key={`${index}-${line}`}>{line}</Box>
-                  ))}
-                  <Box>Abrir cargos do GSE</Box>
-                </Box>
+          <STableRow
+            onClick={() => onSelectRow(row)}
+            tabIndex={0}
+            role="group"
+            aria-label={`Editar GSE: ${row.name}`}
+            onKeyDown={(event) => {
+              if (event.target !== event.currentTarget) return;
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onSelectRow(row);
               }
-              addTooltip="Adicionar cargo ao GSE"
-              onOpen={() => onEditGHO(row, 'cargos')}
-              onAdd={() => onEditGHO(row, 'cargos')}
-            />
-          )}
-          {pageGhoLayout && (
-            <CharacterizationRisksQuickCell
-              count={row.riskCount ?? 0}
-              countTooltip="Abrir Fatores de Riscos"
-              onOpenFactors={() => onEditGHO(row, 'risks')}
-              onOpenAiAnalysis={() => onEditGHO(row, 'ai')}
-              aiTooltip="Analisar riscos com IA"
-            />
-          )}
-          {pageGhoLayout && (
-            <Box
-              onClick={(event) => event.stopPropagation()}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '4px',
-                width: '100%',
-                minHeight: 28,
-              }}
-            >
-              <Box sx={{ width: STAGE_INDICATOR_WIDTH, flex: '0 0 auto' }}>
-                <SStatusButtonRow
-                  label={stage?.label || '-'}
-                  color={stage?.color}
-                  tooltip={stage?.tooltip}
-                  labelSx={{
-                    flex: 1,
-                    minWidth: 0,
-                    width: '100%',
-                    textAlign: 'center',
-                    px: '20px',
-                  }}
-                  buttonProps={{
-                    px: 0,
-                    pr: 0,
-                    py: 0,
-                    sx: {
-                      height: 28,
-                      minHeight: 28,
-                      boxSizing: 'border-box',
-                      position: 'relative',
-                      borderRadius: '999px',
-                      '& .MuiSvgIcon-root': {
-                        position: 'absolute',
-                        right: 4,
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                      },
-                    },
-                  }}
-                  popperStatusProps={{
-                    onAdd: ({ value }) => onAddStatus(value),
-                    onDelete: (id) => onDeleteStatus(id),
-                    onEdit: ({ color, value, id }) => onEditStatus({ id, color, name: value }),
-                    options: statusOptions,
-                    isLoading: isLoadingStatusOptions,
-                    emptyOptionLabel: 'Etapa automática',
-                    onSelect: (id) => {
-                      if (!destCompanyId) return;
-                      setGseDevelopmentStage(destCompanyId, row.id, id ?? null).then(refreshGseStages);
-                    },
-                    auxiliaryActions: [
-                      {
-                        key: 'resolve',
-                        label: 'Resolver pendências',
-                        onClick: () => setPendencyRow(row),
-                      },
-                      {
-                        key: 'reanalyze',
-                        label: 'Reanalisar',
-                        onClick: () => setReanalyzeRow(row),
-                      },
-                    ],
-                  }}
-                />
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', flex: '0 0 auto' }}>
-                <Box
-                  sx={{
-                    width: STAGE_CAVEAT_SLOT,
-                    height: STAGE_CAVEAT_SLOT,
-                    flex: '0 0 auto',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {stage?.showOpenPendencies ? (
-                    <GseOpenPendencyButton
-                      count={stage.openPendencyCount}
-                      onOpen={() => setPendencyRow(row)}
-                    />
-                  ) : null}
-                </Box>
-                <Box
-                  sx={{
-                    width: STAGE_CAVEAT_SLOT,
-                    height: STAGE_CAVEAT_SLOT,
-                    flex: '0 0 auto',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {stage?.showCaveat ? (
-                    <GseWaiverCaveatButton
-                      labels={stage.caveatLabels}
-                      onOpen={() => setPendencyRow(row)}
-                    />
-                  ) : null}
-                </Box>
-              </Box>
-            </Box>
-          )}
-          <StatusSelect
-            large={false}
-            sx={{ maxWidth: '90px', borderRadius: '999px', boxShadow: 'none' }}
-            selected={'status' in row ? row.status : StatusEnum.ACTIVE}
-            statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
-            handleSelectMenu={(option) => handleEditStatus(option.value)}
-            disabled
-          />
-          <IconButtonRow
-            icon={<EditIcon />}
-            sx={isDark ? brandIdentityGlyphDarkSx : undefined}
-            onClick={(e) => {
-              e.stopPropagation();
-              onEditGHO(row, 'edit');
             }}
-          />
-        </STableRow>
+            clickable
+            key={row.id}
+            sx={{
+              '&:focus-visible': {
+                outline: '2px solid',
+                outlineColor: 'primary.main',
+                outlineOffset: 2,
+              },
+              borderRadius: '999px',
+              border: '1px solid',
+              borderColor: 'divider',
+              boxShadow: 'none',
+              WebkitBoxShadow: 'none',
+              px: 10,
+              backgroundColor: 'transparent',
+              '& .table-row-checkbox': { backgroundColor: 'transparent' },
+              transition: 'border-color 150ms ease',
+              '&:hover': {
+                backgroundColor: 'transparent',
+                borderColor: 'primary.border',
+                '& .table-row-checkbox': { backgroundColor: 'transparent' },
+              },
+            }}
+          >
+            {selectedData && (
+              <SCheckBox
+                label=""
+                checked={!!selectedData.find((exam) => exam.id === row.id)}
+              />
+            )}
+            <TextIconRow clickable text={row.name || '-'} />
+            {pageGhoLayout && (
+              <CharacterizationQuickCountCell
+                count={row.effectiveOfficeCount ?? 0}
+                showZeroCount
+                emptyTooltip="Abrir cargos do GSE"
+                countTooltip={
+                  <Box>
+                    {(row.directOfficeCount != null &&
+                    row.inheritedOfficeCount != null
+                      ? formatGseOfficeCountLines({
+                          effectiveOfficeCount: row.effectiveOfficeCount ?? 0,
+                          directOfficeCount: row.directOfficeCount,
+                          inheritedOfficeCount: row.inheritedOfficeCount,
+                          inheritedOfficeOrigins: row.inheritedOfficeOrigins,
+                          typeLabels: hierarchyTypeLabels,
+                        })
+                      : [
+                          (row.effectiveOfficeCount ?? 0) === 1
+                            ? '1 cargo abrangido'
+                            : `${row.effectiveOfficeCount ?? 0} cargos abrangidos`,
+                        ]
+                    ).map((line, index) => (
+                      <Box key={`${index}-${line}`}>{line}</Box>
+                    ))}
+                    <Box>Abrir cargos do GSE</Box>
+                  </Box>
+                }
+                addTooltip="Adicionar cargo ao GSE"
+                onOpen={() => onEditGHO(row, 'cargos')}
+                onAdd={() => onEditGHO(row, 'cargos')}
+              />
+            )}
+            {pageGhoLayout && (
+              <CharacterizationRisksQuickCell
+                count={row.riskCount ?? 0}
+                countTooltip="Abrir Fatores de Riscos"
+                onOpenFactors={() => onEditGHO(row, 'risks')}
+                onOpenAiAnalysis={() => onEditGHO(row, 'ai')}
+                aiTooltip="Analisar riscos com IA"
+              />
+            )}
+            {pageGhoLayout && (
+              <Box
+                onClick={(event) => event.stopPropagation()}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '4px',
+                  width: '100%',
+                  minHeight: 28,
+                }}
+              >
+                <Box sx={{ width: STAGE_INDICATOR_WIDTH, flex: '0 0 auto' }}>
+                  <SStatusButtonRow
+                    label={stage?.label || '-'}
+                    color={stage?.color}
+                    tooltip={stage?.tooltip}
+                    labelSx={{
+                      flex: 1,
+                      minWidth: 0,
+                      width: '100%',
+                      textAlign: 'center',
+                      px: '20px',
+                    }}
+                    buttonProps={{
+                      px: 0,
+                      pr: 0,
+                      py: 0,
+                      sx: {
+                        height: 28,
+                        minHeight: 28,
+                        boxSizing: 'border-box',
+                        position: 'relative',
+                        borderRadius: '999px',
+                        '& .MuiSvgIcon-root': {
+                          position: 'absolute',
+                          right: 4,
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                        },
+                      },
+                    }}
+                    popperStatusProps={{
+                      onAdd: ({ value }) => onAddStatus(value),
+                      onDelete: (id) => onDeleteStatus(id),
+                      onEdit: ({ color, value, id }) =>
+                        onEditStatus({ id, color, name: value }),
+                      options: statusOptions,
+                      isLoading: isLoadingStatusOptions,
+                      emptyOptionLabel: 'Etapa automática',
+                      onSelect: (id) => {
+                        if (!destCompanyId) return;
+                        setGseDevelopmentStage(
+                          destCompanyId,
+                          row.id,
+                          id ?? null,
+                        ).then(refreshGseStages);
+                      },
+                      auxiliaryActions: [
+                        {
+                          key: 'resolve',
+                          label: 'Resolver pendências',
+                          onClick: () => setPendencyRow(row),
+                        },
+                        {
+                          key: 'reanalyze',
+                          label: 'Reanalisar',
+                          onClick: () => setReanalyzeRow(row),
+                        },
+                      ],
+                    }}
+                  />
+                </Box>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    flex: '0 0 auto',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: STAGE_CAVEAT_SLOT,
+                      height: STAGE_CAVEAT_SLOT,
+                      flex: '0 0 auto',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {stage?.showOpenPendencies ? (
+                      <GseOpenPendencyButton
+                        count={stage.openPendencyCount}
+                        onOpen={() => setPendencyRow(row)}
+                      />
+                    ) : null}
+                  </Box>
+                  <Box
+                    sx={{
+                      width: STAGE_CAVEAT_SLOT,
+                      height: STAGE_CAVEAT_SLOT,
+                      flex: '0 0 auto',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {stage?.showCaveat ? (
+                      <GseWaiverCaveatButton
+                        labels={stage.caveatLabels}
+                        onOpen={() => setPendencyRow(row)}
+                      />
+                    ) : null}
+                  </Box>
+                </Box>
+              </Box>
+            )}
+            <StatusSelect
+              large={false}
+              sx={{
+                maxWidth: '90px',
+                borderRadius: '999px',
+                boxShadow: 'none',
+              }}
+              selected={'status' in row ? row.status : StatusEnum.ACTIVE}
+              statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
+              handleSelectMenu={(option) => handleEditStatus(option.value)}
+              disabled
+            />
+            <IconButtonRow
+              icon={<EditIcon />}
+              sx={isDark ? brandIdentityGlyphDarkSx : undefined}
+              onClick={(e) => {
+                e.stopPropagation();
+                onEditGHO(row, 'edit');
+              }}
+            />
+          </STableRow>
         );
       }}
     />

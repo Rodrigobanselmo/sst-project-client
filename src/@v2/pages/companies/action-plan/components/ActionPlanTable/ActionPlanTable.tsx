@@ -11,10 +11,9 @@ import { STableInfoSection } from '@v2/components/organisms/STable/addons/addons
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import { STableExportButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableExportButton/STableExportButton';
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
-import { STableButtonDivider } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButtonDivider/STableButtonDivider';
 import { STableSearchContent } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableSearchContent/STableSearchContent';
 import { STableSearch } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch';
-import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { TablesSelectEnum } from '@v2/components/organisms/STable/hooks/useTableSelect';
 import { useTableState } from '@v2/components/organisms/STable/hooks/useTableState';
 import { ActionPlanColumnsEnum } from '@v2/components/organisms/STable/implementation/SActionPlanTable/enums/action-plan-columns.enum';
@@ -340,25 +339,19 @@ export const ActionPlanTable = ({
         }}
       >
         <STableSearch
+          autoFocus={false}
           inputProps={{
             inputProps: {
               'aria-label': 'Pesquisar no plano de ação',
               style: { height: '13px', minWidth: '200px', fontSize: '14px' },
             },
+            subVariant: 'standard',
+            placeholder: 'Pesquisar no plano de ação...',
             sx: {
-              '& .MuiOutlinedInput-root': {
-                borderRadius: '999px',
-                minHeight: 36,
-                backgroundColor: 'transparent',
-                boxShadow: 'none',
-                color: 'text.primary',
-                '& fieldset': { borderColor: 'divider' },
-                '&:hover fieldset, &.Mui-focused fieldset': {
-                  borderColor: 'primary.main',
-                },
-              },
-              '& input::placeholder': { color: 'text.secondary', opacity: 1 },
-              '& .MuiInputAdornment-root': { color: 'text.secondary' },
+              ...editorCommandSearchSx,
+              width: { xs: '100%', sm: 280 },
+              maxWidth: '100%',
+              flexShrink: 1,
             },
           }}
           search={queryParams.search}
@@ -380,7 +373,6 @@ export const ActionPlanTable = ({
               />
             )}
             <STableColumnsButton
-              rounded
               showLabel
               hiddenColumns={hiddenColumns}
               setHiddenColumns={setHiddenColumns}
@@ -389,12 +381,9 @@ export const ActionPlanTable = ({
                   ? ACTION_PLAN_GROUPED_COLUMN_ORDER
                   : ACTION_PLAN_LINKS_COLUMN_ORDER,
               )}
-              tableButtonProps={tableUtilityPillButtonProps}
+              tableButtonProps={{ command: true }}
             />
-            <STableFilterButton
-              rounded
-              tableButtonProps={tableUtilityPillButtonProps}
-            >
+            <STableFilterButton tableButtonProps={{ command: true }}>
               <ActionPlanTableFilter
                 modelFilters={data?.filters}
                 onFilterData={onFilterData}
@@ -403,10 +392,9 @@ export const ActionPlanTable = ({
                 workspaceId={workspaceId}
               />
             </STableFilterButton>
-            <STableButtonDivider />
             <STableExportButton
               disabled={isExporting}
-              tableButtonProps={tableUtilityPillButtonProps}
+              tableButtonProps={{ command: true }}
               menuItems={[
                 {
                   id: 'excel',

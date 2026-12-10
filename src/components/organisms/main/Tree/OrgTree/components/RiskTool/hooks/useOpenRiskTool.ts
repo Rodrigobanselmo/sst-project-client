@@ -142,6 +142,18 @@ export const useOpenRiskTool = () => {
         }
       }
 
+      if (byRiskV2 && !riskFactor) {
+        dispatch(setRiskAddState({ risk: null, risks: [], isEdited: false }));
+        dispatch(
+          setGhoState({
+            selected: null,
+            search: '',
+            searchSelect: '',
+            searchRisk: '',
+          }),
+        );
+      }
+
       setTimeout(() => {
         onOpenSelected({
           viewData,
@@ -163,7 +175,7 @@ export const useOpenRiskTool = () => {
         ...(byRiskV2 ? { byRiskV2: true } : {}),
       } as Partial<typeof initialRiskToolState>);
     },
-    [onOpenSelected, onStackOpenModal],
+    [dispatch, onOpenSelected, onStackOpenModal],
   );
 
   return {

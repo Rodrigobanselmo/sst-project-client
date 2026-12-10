@@ -58,25 +58,13 @@ export const GseInheritedOriginGroupHeader: FC<{
     >
       <SFlex align="flex-end" justify="space-between" gap={2} flexWrap="wrap">
         <Box sx={{ minWidth: 0, flex: '1 1 320px' }}>
-          {!!originTypeLabel && (
-            <SText
-              fontSize={11}
-              color="text.secondary"
-              fontWeight={700}
-              sx={{
-                letterSpacing: '0.04em',
-                textTransform: 'uppercase',
-                mb: 0.5,
-              }}
-            >
-              {originTypeLabel}
-            </SText>
-          )}
           <SText
             fontSize={15}
+            color="text.primary"
             fontWeight={600}
             sx={{ wordBreak: 'break-word' }}
           >
+            Origem: {originTypeLabel ? `${originTypeLabel} — ` : ''}
             {originName || 'Origem sem nome'}
           </SText>
           {!!sample?.applicableJobs?.length && (
@@ -85,10 +73,13 @@ export const GseInheritedOriginGroupHeader: FC<{
               color="text.secondary"
               sx={{ mt: 1, wordBreak: 'break-word' }}
             >
-              {sample.appliesToEntireGse
-                ? 'Cargos abrangidos'
-                : 'Aplicável somente aos cargos'}
-              : {sample.applicableJobs.map((job) => job.name).join(', ')}
+              <strong>
+                {sample.appliesToEntireGse
+                  ? 'Cargos abrangidos'
+                  : 'Aplicável somente aos cargos'}
+                :
+              </strong>{' '}
+              {sample.applicableJobs.map((job) => job.name).join(', ')}
             </SText>
           )}
         </Box>

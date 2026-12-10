@@ -1,3 +1,4 @@
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { MetricOptions as SButtonGroup } from '../../../MetricOptions';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
@@ -159,7 +160,10 @@ export const TableEmployeeTotal = ({ companyId, ...props }: Props) => {
           inputProps: {
             style: { height: '13px', fontSize: '14px', minWidth: 0 },
           },
+          subVariant: 'standard',
+          placeholder: 'Pesquisar funcionários...',
           sx: {
+            ...editorCommandSearchSx,
             width: { xs: '100%', sm: 300 },
             maxWidth: '100%',
             '& input::placeholder': { color: 'text.secondary', opacity: 1 },

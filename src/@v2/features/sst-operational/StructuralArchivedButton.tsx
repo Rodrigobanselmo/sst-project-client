@@ -1,3 +1,4 @@
+import CloseIcon from '@mui/icons-material/Close';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { useState } from 'react';
@@ -46,11 +47,13 @@ export function StructuralArchivedButton({
   fullWidth = false,
   iconOnly = false,
   compact = false,
+  command = false,
 }: {
   open?: boolean;
   onClose?: () => void;
   hideTrigger?: boolean;
   compact?: boolean;
+  command?: boolean;
   companyId: string;
   table: StructuralTable;
   workspaceId?: string;
@@ -121,7 +124,8 @@ export function StructuralArchivedButton({
         ) : (
           <SActionButton
             type="button"
-            appearance="glass"
+            appearance={command ? 'command' : 'glass'}
+            startIcon={command ? <RestoreOutlinedIcon /> : undefined}
             sx={compact ? { fontSize: 11, minHeight: 28, px: 4 } : undefined}
             size={compact ? 'small' : 'medium'}
             fullWidth={fullWidth}
@@ -140,17 +144,39 @@ export function StructuralArchivedButton({
       >
         <DialogTitle
           id={`archived-${table}-title`}
-          sx={{ p: '24px', pb: '16px' }}
+          sx={{
+            p: '24px',
+            pb: '16px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
+            color: 'text.primary',
+            fontSize: 20,
+            fontWeight: 600,
+          }}
         >
-          {label}
+          <RestoreOutlinedIcon />
+          <Box component="span" sx={{ flex: 1 }}>
+            {label}
+          </Box>
+          <SActionButton
+            appearance="command"
+            sx={{ minWidth: 32, width: 32, p: 0 }}
+            aria-label="Fechar"
+            onClick={close}
+          >
+            <CloseIcon />
+          </SActionButton>
         </DialogTitle>
         <DialogContent sx={{ px: '24px', py: '8px' }}>
           <Stack spacing={8} useFlexGap>
-            <Alert severity="info">
-              Cadastros encerrados conservam sua identidade e seus períodos. Uma
-              restauração precisa de nova data de início; os períodos antigos
-              não são reabertos.
-            </Alert>
+            {!list.isError && (
+              <Alert severity="info">
+                Cadastros encerrados conservam sua identidade e seus períodos.
+                Uma restauração precisa de nova data de início; os períodos
+                antigos não são reabertos.
+              </Alert>
+            )}
             {list.isError && (
               <Alert severity={accessDenied ? 'warning' : 'error'}>
                 {accessDenied ? (
@@ -246,8 +272,8 @@ export function StructuralArchivedButton({
             mt={0}
             buttons={[
               {
-                text: 'Voltar à listagem',
-                appearance: 'brand-light',
+                text: 'Fechar',
+                appearance: 'glass',
                 onClick: close,
               },
             ]}

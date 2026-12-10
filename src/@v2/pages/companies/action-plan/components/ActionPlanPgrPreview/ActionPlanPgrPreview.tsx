@@ -1,3 +1,5 @@
+import ViewColumnOutlinedIcon from '@mui/icons-material/ViewColumnOutlined';
+import SwapHorizOutlinedIcon from '@mui/icons-material/SwapHorizOutlined';
 import { ActionPlanColumnsDialog } from './ActionPlanColumnsDialog';
 import { useRef, useState } from 'react';
 import { alpha } from '@mui/material/styles';
@@ -157,37 +159,35 @@ export function ActionPlanPgrPreview({
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: 6,
+          mt: 10,
           mb: 10,
         }}
       >
         <Box>
-          <Typography
-            component="h1"
-            color="text.primary"
-            fontSize={20}
-            fontWeight={600}
-          >
-            Plano de ação — Visualização PGR
-          </Typography>
-          <Typography color="text.secondary" fontSize={13} sx={{ mt: 3 }}>
+          <Typography color="text.secondary" fontSize={13}>
             Consulta dos dados atuais no formato do anexo detalhado do Word.
             Documentos já emitidos preservam os dados da sua geração.
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
           <SActionButton
+            appearance="command"
+            startIcon={<ViewColumnOutlinedIcon />}
             disabled={!data || isFetching}
             onClick={() => setDialog('configure')}
           >
             Configurar colunas
           </SActionButton>
           <SActionButton
+            appearance="command"
+            startIcon={<SwapHorizOutlinedIcon />}
             disabled={!data || isFetching}
             onClick={() => setDialog('order')}
           >
             Organizar colunas
           </SActionButton>
           <SActionButton
+            appearance="command"
             startIcon={<RefreshOutlined />}
             loading={isFetching}
             onClick={() => void refetch()}

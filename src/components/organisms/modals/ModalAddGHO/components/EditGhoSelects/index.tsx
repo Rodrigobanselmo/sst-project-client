@@ -3,6 +3,7 @@ import React, { FC, useEffect, useMemo, useRef } from 'react';
 
 import { Box, useTheme } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
+import SText from 'components/atoms/SText';
 import { SSearchSelectMultiple } from '@v2/components/forms/fields/SSearchSelect/SSearchSelectMultiple';
 import { StatusSelect } from 'components/organisms/tagSelects/StatusSelect';
 import { StatusEnum } from 'project/enum/status.enum';
@@ -76,12 +77,33 @@ export const EditGhoSelects: FC<{ children?: any } & IEditGhoSelects> = ({
 
   return (
     <SFlex direction="column" gap={8} mt={10} align="flex-start">
-      <Box minWidth={300} width="100%">
+      <Box
+        minWidth={0}
+        width="100%"
+        sx={{
+          '&&&& .MuiOutlinedInput-root': {
+            borderRadius: 0,
+            backgroundColor: 'transparent',
+            boxShadow: 'none',
+            px: 0,
+            '&:hover, &.Mui-focused': { backgroundColor: 'transparent' },
+          },
+          '&&&& .MuiOutlinedInput-notchedOutline': { border: 0 },
+        }}
+      >
+        <SText fontSize={14} fontWeight={600} sx={{ mb: 2 }}>
+          Estabelecimentos
+        </SText>
         <SSearchSelectMultiple
           value={selectedWorkspaces}
           options={workspaces}
           loading={isLoading}
-          label="Estabelecimentos"
+          label=""
+          inputProps={{
+            textFieldProps: {
+              inputProps: { 'aria-label': 'Estabelecimentos' },
+            },
+          }}
           chipBorderRadius="999px"
           placeholder="Selecionar estabelecimentos..."
           errorMessage={workspaceError}

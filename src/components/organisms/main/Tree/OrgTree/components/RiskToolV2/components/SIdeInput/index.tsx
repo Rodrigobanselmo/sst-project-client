@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { riskEditorSearchSx } from 'configs/theme/risk-editor-action';
-import React, { useEffect } from 'react';
+import CloseIcon from '@mui/icons-material/Close';
+import { IconButton } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { SEndButton } from 'components/atoms/SIconButton/SEndButton';
 import STooltip from 'components/atoms/STooltip';
@@ -15,7 +17,12 @@ import { SideInputProps } from './types';
 
 // eslint-disable-next-line react/display-name
 export const SideInput = React.forwardRef<any, SideInputProps>(
-  ({ handleAddGHO, isAddLoading, onSearch, small, ...props }, ref) => {
+  (
+    { handleAddGHO, isAddLoading, onSearch, small, commandSearch, ...props },
+    ref,
+  ) => {
+    const input = useRef<HTMLInputElement | null>(null);
+    const [draft, setDraft] = useState('');
     const selectedGho = useAppSelector(selectGhoData);
     const searchSelected = useAppSelector((state) => state.gho.search);
 
@@ -39,6 +46,24 @@ export const SideInput = React.forwardRef<any, SideInputProps>(
         }
         endAdornment={
           <>
+            {commandSearch && draft && (
+              <IconButton
+                size="small"
+                aria-label="Limpar pesquisa"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  handleSearch.cancel();
+                  setDraft('');
+                  if (input.current) {
+                    input.current.value = '';
+                    input.current.focus();
+                  }
+                  onSearch?.('');
+                }}
+              >
+                <CloseIcon sx={{ fontSize: 17 }} />
+              </IconButton>
+            )}
             {handleAddGHO && (
               <STooltip
                 withWrapper
@@ -56,10 +81,17 @@ export const SideInput = React.forwardRef<any, SideInputProps>(
         loading={isAddLoading}
         size="small"
         variant="outlined"
-        onChange={(e) => handleSearch(e.target.value)}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          handleSearch(e.target.value);
+        }}
         placeholder={'Pesquisar por GSE...'}
         subVariant="standard"
-        inputRef={ref}
+        inputRef={(node: HTMLInputElement | null) => {
+          input.current = node;
+          if (typeof ref === 'function') ref(node);
+          else if (ref) ref.current = node;
+        }}
         fullWidth
         {...props}
       />

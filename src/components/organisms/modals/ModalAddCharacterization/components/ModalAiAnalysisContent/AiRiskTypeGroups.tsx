@@ -1,3 +1,5 @@
+import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
+import UnfoldLessIcon from '@mui/icons-material/UnfoldLess';
 import { useState, type ReactNode } from 'react';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { alpha, darken, lighten } from '@mui/material/styles';
@@ -78,8 +80,7 @@ export function AiRiskTypeGroups<T extends { type?: string }>({
                   ...aiRiskAccordionSummarySx,
                   px: 0,
                   pr: onCategoryExpandedChange ? '124px' : 0,
-                  borderBottom: '3px solid',
-                  borderColor: 'grey.500',
+                  borderBottom: 0,
                 }}
               >
                 <Box
@@ -210,9 +211,11 @@ function RiskCategoryExpandToggle({
   if (next !== expand) setExpand(next);
   return (
     <SActionButton
-      appearance="glass"
+      appearance="command"
+      startIcon={next ? <UnfoldMoreIcon /> : <UnfoldLessIcon />}
+      aria-expanded={!next}
       size="small"
-      aria-label={`${next ? 'Expandir todos' : 'Recolher todos'} — ${label}`}
+      aria-label={`${next ? 'Expandir todos' : 'Contrair todos'} — ${label}`}
       onClick={() => onChange(next)}
       sx={{
         position: 'absolute',
@@ -224,7 +227,7 @@ function RiskCategoryExpandToggle({
         fontSize: '11px',
       }}
     >
-      {next ? 'Expandir todos' : 'Recolher todos'}
+      {next ? 'Expandir todos' : 'Contrair todos'}
     </SActionButton>
   );
 }

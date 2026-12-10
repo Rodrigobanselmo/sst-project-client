@@ -12,11 +12,11 @@ import {
   resolveGseTableOpenStep,
 } from '../../modals/ModalAddGHO/gse-wizard-steps';
 
-assert.equal(resolveGseTableOpenStep('row'), 0);
-assert.equal(resolveGseTableOpenStep('edit'), 0);
+assert.equal(resolveGseTableOpenStep('row'), GSE_WIZARD_STEP.RISKS);
+assert.equal(resolveGseTableOpenStep('edit'), GSE_WIZARD_STEP.RISKS);
 assert.equal(resolveGseTableOpenStep('cargos'), 1);
 assert.equal(resolveGseTableOpenStep('risks'), 2);
-assert.equal(resolveGseTableOpenStep('ai'), 3);
+assert.equal(resolveGseTableOpenStep('ai'), GSE_WIZARD_STEP.RISKS);
 assert.notEqual(GSE_WIZARD_STEP.RISKS, 4);
 assert.notEqual(GSE_WIZARD_STEP.AI_ANALYSIS, 5);
 
@@ -40,7 +40,7 @@ assert.equal(tableSource.includes("onEditGHO(row, 'ai')"), true);
 assert.equal(tableSource.includes("onEditGHO(row, 'edit')"), true);
 assert.equal(tableSource.includes("onEditGHO(risk, 'row')"), true);
 assert.equal(tableSource.includes('onAddGHO'), true);
-assert.equal(tableSource.includes('STableAddButton'), true);
+assert.equal(tableSource.includes('text="Adicionar"'), true);
 assert.equal(tableSource.includes('Importar GSE'), true);
 assert.equal(tableSource.includes('handleImportGse'), true);
 assert.equal(tableSource.includes('useGseImportFlow'), true);

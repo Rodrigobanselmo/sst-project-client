@@ -1,6 +1,7 @@
-import { actionButtonSx } from '@v2/components/atoms/SActionButton/SActionButton.styles';
+import SExcelIcon from 'assets/icons/SExcelIcon';
+import AddIcon from '@mui/icons-material/Add';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
 import { SText } from '@v2/components/atoms/SText/SText';
@@ -329,28 +330,19 @@ export const ChemicalProductsPageContent = ({
     }
   };
 
-  const utilityButtonProps = {
-    ...tableUtilityPillButtonProps,
-    buttonProps: {
-      sx: (theme: import('@mui/material').Theme) =>
-        actionButtonSx(theme, 'glass'),
-    },
-    schema: {
-      ...tableUtilityPillButtonProps.schema,
-      iconColor: 'text.primary',
-    },
-  };
+  const utilityButtonProps = { command: true };
 
   const productActions = (
     <>
       <SActionButton
-        appearance="glass"
+        appearance="command"
+        startIcon={<SExcelIcon />}
         endIcon={<ExpandMoreIcon />}
         onClick={(event) => setExcelMenuAnchor(event.currentTarget)}
         disabled={!workspaceId}
         aria-haspopup="menu"
         aria-expanded={Boolean(excelMenuAnchor)}
-        sx={{ whiteSpace: 'nowrap', ml: 10 }}
+        sx={{ whiteSpace: 'nowrap' }}
       >
         Excel
       </SActionButton>
@@ -368,6 +360,9 @@ export const ChemicalProductsPageContent = ({
             downloadExcelTemplate.mutate({ companyId, workspaceId });
           }}
         >
+          <Box component="span" sx={{ display: 'inline-flex', mr: 4 }}>
+            <SExcelIcon fontSize="20px" />
+          </Box>
           Baixar modelo Excel
         </MenuItem>
         <MenuItem
@@ -376,6 +371,9 @@ export const ChemicalProductsPageContent = ({
             setExcelPrepareOpen(true);
           }}
         >
+          <Box component="span" sx={{ display: 'inline-flex', mr: 4 }}>
+            <SExcelIcon fontSize="20px" />
+          </Box>
           Preparar planilha para importação
         </MenuItem>
         <MenuItem
@@ -384,6 +382,9 @@ export const ChemicalProductsPageContent = ({
             setExcelValidateOpen(true);
           }}
         >
+          <Box component="span" sx={{ display: 'inline-flex', mr: 4 }}>
+            <SExcelIcon fontSize="20px" />
+          </Box>
           Validar planilha preparada
         </MenuItem>
         <Divider />
@@ -394,11 +395,15 @@ export const ChemicalProductsPageContent = ({
             exportExcel.mutate({ companyId, workspaceId });
           }}
         >
+          <Box component="span" sx={{ display: 'inline-flex', mr: 4 }}>
+            <SExcelIcon fontSize="20px" />
+          </Box>
           Exportar Excel
         </MenuItem>
       </Menu>
       <SActionButton
-        appearance="brand-heavy"
+        appearance="brand-icon"
+        startIcon={<SExcelIcon />}
         onClick={() => setExcelImportOpen(true)}
         disabled={!workspaceId}
         sx={{ whiteSpace: 'nowrap' }}
@@ -406,7 +411,8 @@ export const ChemicalProductsPageContent = ({
         Importar Excel
       </SActionButton>
       <SActionButton
-        appearance="brand-heavy"
+        appearance="brand-icon"
+        startIcon={<AddIcon />}
         onClick={() => {
           setEditProduct(null);
           setCreateOpen(true);
@@ -422,7 +428,7 @@ export const ChemicalProductsPageContent = ({
     <Box>
       <CharacterizationSummarySection />
 
-      <Box mb={2}>
+      <Box mt={10} mb={6}>
         <Box mb={1.5}>
           <SText fontSize={18} fontWeight={700}>
             Inventário e Triagem de Produtos Químicos
@@ -475,7 +481,8 @@ export const ChemicalProductsPageContent = ({
               refreshKey={scenariosRefreshKey}
               toolbarActions={
                 <SActionButton
-                  appearance="brand-heavy"
+                  appearance="brand-icon"
+                  startIcon={<SExcelIcon />}
                   onClick={() => setSurveyImportOpen(true)}
                   disabled={!workspaceId}
                   sx={{ whiteSpace: 'nowrap' }}
@@ -508,23 +515,17 @@ export const ChemicalProductsPageContent = ({
                   setTableFilters((current) => ({ ...current, search }))
                 }
                 inputProps={{
-                  placeholder: 'Buscar nome, fabricante, substância ou CAS',
+                  placeholder: 'Pesquisar produtos químicos...',
+                  subVariant: 'standard',
+                  inputProps: {
+                    'aria-label':
+                      'Pesquisar por nome, fabricante, substância ou CAS',
+                  },
                   sx: {
-                    '&&&& .MuiOutlinedInput-root': {
-                      borderRadius: '999px',
-                      boxShadow: 'none',
-                      backgroundColor: 'background.paper',
-                    },
-                    '&&&& .MuiOutlinedInput-notchedOutline': {
-                      borderWidth: '1px',
-                      borderColor: 'divider',
-                      borderRadius: '999px',
-                    },
-                    '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-                      {
-                        borderWidth: '1px',
-                        borderColor: 'primary.main',
-                      },
+                    ...editorCommandSearchSx,
+                    width: { xs: '100%', sm: 280 },
+                    maxWidth: '100%',
+                    flexShrink: 1,
                   },
                 }}
               >

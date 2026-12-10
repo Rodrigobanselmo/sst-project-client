@@ -74,6 +74,7 @@ export const GraphBarTimeCompare = ({ companyId }: Props) => {
           <SFlex gap={6} align={'center'} flexWrap="wrap">
             <GraphTitle title="Histórico Absenteísmo" />
             <SActionButton
+              appearance="command"
               onClick={clearCompare}
               startIcon={<SReloadIcon sx={{ fontSize: 15 }} />}
             >

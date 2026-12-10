@@ -1,3 +1,5 @@
+import { resolveCompaniesPage } from 'core/constants/companies-navigation.constants';
+import { RoutesEnum } from 'core/enums/routes.enums';
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { useCallback, useEffect, useMemo } from 'react';
 
@@ -153,7 +155,13 @@ export function SideBarNav(): JSX.Element {
         canOpen={Boolean(child.items?.length)}
         forceShowSubItems={shouldExpandSubItems(child.items)}
         forceActive={
-          child.items?.length ? isItemOrDescendantActive(child) : undefined
+          child.href?.startsWith(`${RoutesEnum.COMPANIES}?active=`) &&
+          (currentPath === RoutesEnum.COMPANIES ||
+            currentPath === RoutesEnum.DASHBOARD)
+            ? child.href === resolveCompaniesPage(query.active).href
+            : child.items?.length
+              ? isItemOrDescendantActive(child)
+              : undefined
         }
         description={child.description}
         shouldMatchExactHref={child.shouldMatchExactHref}
@@ -241,7 +249,16 @@ export function SideBarNav(): JSX.Element {
                         key={item.text}
                         onClick={item.onClick}
                         activePrefix={resolveActivePrefix(item.activePrefix)}
-                        forceActive={getGroupingParentForceActive(item)}
+                        forceActive={
+                          item.href?.startsWith(
+                            `${RoutesEnum.COMPANIES}?active=`,
+                          ) &&
+                          (currentPath === RoutesEnum.COMPANIES ||
+                            currentPath === RoutesEnum.DASHBOARD)
+                            ? item.href ===
+                              resolveCompaniesPage(query.active).href
+                            : getGroupingParentForceActive(item)
+                        }
                         href={resolveHref(item.href)}
                         icon={item.Icon}
                         text={item.text}

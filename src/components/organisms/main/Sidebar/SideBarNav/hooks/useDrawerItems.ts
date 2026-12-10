@@ -1,3 +1,4 @@
+import { COMPANIES_PAGE_NAV_ITEMS } from 'core/constants/companies-navigation.constants';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
 import {
   companyModuleIcons,
@@ -161,7 +162,7 @@ export const useDrawerItems = () => {
       text: 'Empresas',
       description: 'Listagem/seleção de empresas',
       Icon: MdDashboard,
-      href: RoutesEnum.COMPANIES,
+      href: COMPANIES_PAGE_NAV_ITEMS[0].href,
       shouldMatchExactHref: true,
     },
     [DrawerItemsEnum.documents]: {
@@ -350,7 +351,7 @@ export const useDrawerItems = () => {
       text: 'Empresas',
       description: 'Visualizar empresas cadastradas',
       Icon: SCompanyIcon,
-      href: RoutesEnum.COMPANIES,
+      href: COMPANIES_PAGE_NAV_ITEMS[0].href,
       roles: [RoleEnum.CONTRACTS],
       shouldMatchExactHref: true,
       showIf: {
@@ -802,11 +803,21 @@ export const useDrawerItems = () => {
     items: [
       // Empresas permanece em Geral só onde já se aplica (MASTER/consultoria).
       ...(isMasterAdmin || company.isConsulting
-        ? [items[DrawerItemsEnum.dashboard]]
+        ? [
+            items[DrawerItemsEnum.dashboard],
+            {
+              ...items[DrawerItemsEnum.dashboard],
+              navId: DrawerItemsEnum.companyGroups,
+              text: COMPANIES_PAGE_NAV_ITEMS[1].label,
+              description: 'Gerenciamento dos grupos empresariais',
+              href: COMPANIES_PAGE_NAV_ITEMS[1].href,
+              Icon: SCompanyGroupIcon,
+            },
+          ]
         : []),
-      items[DrawerItemsEnum.schedule],
       items[DrawerItemsEnum.oneClinicsData],
       items[DrawerItemsEnum.allClinicsData],
+      items[DrawerItemsEnum.schedule],
     ],
   };
 

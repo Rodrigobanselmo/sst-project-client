@@ -4,6 +4,7 @@ import { IGhoState } from 'store/reducers/hierarchy/ghoSlice';
 import { IGho } from 'core/interfaces/api/IGho';
 
 export interface SideInputProps extends Omit<Partial<SInputProps>, 'onSearch'> {
+  commandSearch?: boolean;
   isAddLoading?: boolean;
   small?: boolean;
   onSearch?: (value: string) => void;

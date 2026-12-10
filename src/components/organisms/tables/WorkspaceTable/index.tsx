@@ -1,12 +1,12 @@
-import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { Box, BoxProps, useTheme } from '@mui/material';
+import { Box, BoxProps, Typography, useTheme } from '@mui/material';
 import FolderCopyOutlinedIcon from '@mui/icons-material/FolderCopyOutlined';
-import {
-  brandIdentityGlyphDarkSx,
-  tableUtilityPillButtonProps,
-} from 'configs/theme/brand-identity-fill';
+import { brandIdentityGlyphDarkSx } from 'configs/theme/brand-identity-fill';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import AddIcon from '@mui/icons-material/Add';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -332,85 +332,64 @@ export const WorkspaceTable: FC<
       }}
     >
       <Box sx={{ mt: 6 }}>
-        <RiskEditorSection
-          title="Estabelecimentos"
-          defaultExpanded={false}
-          toolbar={
-            <STableSearch
-              key={searchInputKey}
-              placeholder="Buscar por nome do estabelecimento..."
-              mb={0}
-              boxProps={{
-                sx: {
-                  width: 360,
-                  maxWidth: 360,
-                  flex: '1 1 220px',
-                  minWidth: 180,
-                },
-              }}
-              toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
-              autoFocus={false}
-              inputProps={{ style: { height: '13px', fontSize: '14px' } }}
-              sx={{
-                '&&&& .MuiOutlinedInput-root': {
-                  borderRadius: '999px',
-                  boxShadow: 'none',
-                  backgroundColor: 'background.paper',
-                },
-                '&&&& .MuiOutlinedInput-notchedOutline': {
-                  borderWidth: '1px',
-                  borderColor: 'divider',
-                  borderRadius: '999px',
-                },
-                '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-                  {
-                    borderWidth: '1px',
-                    borderColor: 'primary.main',
-                  },
-              }}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              toolbarAfterAdd={
-                <>
-                  <SActionButton
-                    startIcon={<FolderCopyOutlinedIcon />}
-                    onClick={() => onOpenModal(ModalEnum.ESTABLISHMENT_GROUPS)}
-                  >
-                    Grupos de estabelecimentos
-                  </SActionButton>
-                </>
-              }
-              toolbarBeforeFilter={
-                <STableColumnsButton<WorkspaceCompanyColumnId>
-                  showLabel
-                  rounded
-                  columns={columnPickerItems}
-                  hiddenColumns={
-                    hiddenColumns as Record<WorkspaceCompanyColumnId, boolean>
-                  }
-                  setHiddenColumns={setHiddenColumnsFromPicker}
-                  tableButtonProps={tableUtilityPillButtonProps}
-                />
-              }
-            >
-              <Box sx={{ flex: 1 }} />
-              {data?.id && (
-                <StructuralArchivedButton
-                  companyId={data.id}
-                  table="Workspace"
-                  label="Consultar estabelecimentos encerrados"
-                  iconOnly
-                />
-              )}
+        <Typography
+          component="h2"
+          color="text.primary"
+          sx={{ fontSize: 17, fontWeight: 600, mb: 6 }}
+        >
+          Estabelecimentos
+        </Typography>
+        <STableSearch
+          key={searchInputKey}
+          placeholder="Buscar por nome do estabelecimento..."
+          mb={0}
+          commandActions
+          boxProps={{ sx: editorCommandSearchBoxSx }}
+          toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
+          autoFocus={false}
+          inputProps={{ 'aria-label': 'Pesquisar estabelecimentos' }}
+          sx={editorCommandSearchSx}
+          onChange={(e) => handleSearchChange(e.target.value)}
+          toolbarAfterAdd={
+            <>
               <SActionButton
-                appearance="brand-heavy"
-                startIcon={<AddIcon />}
-                onClick={handleAddWorkspace}
+                appearance="command"
+                startIcon={<FolderCopyOutlinedIcon />}
+                onClick={() => onOpenModal(ModalEnum.ESTABLISHMENT_GROUPS)}
               >
-                Adicionar
+                Grupos de estabelecimentos
               </SActionButton>
-            </STableSearch>
+            </>
           }
-        />
+          toolbarBeforeFilter={
+            <STableColumnsButton<WorkspaceCompanyColumnId>
+              showLabel
+              columns={columnPickerItems}
+              hiddenColumns={
+                hiddenColumns as Record<WorkspaceCompanyColumnId, boolean>
+              }
+              setHiddenColumns={setHiddenColumnsFromPicker}
+              tableButtonProps={{ command: true }}
+            />
+          }
+        >
+          <Box sx={{ flex: 1 }} />
+          {data?.id && (
+            <StructuralArchivedButton
+              companyId={data.id}
+              table="Workspace"
+              label="Consultar estabelecimentos encerrados"
+              command
+            />
+          )}
+          <SActionButton
+            appearance="command"
+            startIcon={<AddIcon />}
+            onClick={handleAddWorkspace}
+          >
+            Adicionar
+          </SActionButton>
+        </STableSearch>
       </Box>
       <STable
         loading={isLoading}
@@ -480,18 +459,18 @@ export const WorkspaceTable: FC<
             <STableRow
               key={row.id}
               sx={{
-                borderRadius: '999px',
-                border: '1px solid',
+                borderRadius: 0,
+                border: 'none',
+                borderBottom: '1px solid',
                 borderColor: 'divider',
                 boxShadow: 'none',
                 minHeight: 48,
                 px: 5,
                 backgroundColor: 'transparent',
                 '& .table-row-checkbox': { backgroundColor: 'transparent' },
-                transition: 'border-color 150ms ease',
+                transition: 'background-color 150ms ease',
                 '&:hover': {
-                  backgroundColor: 'transparent',
-                  borderColor: 'primary.border',
+                  backgroundColor: 'action.hover',
                   '& .table-row-checkbox': { backgroundColor: 'transparent' },
                 },
               }}

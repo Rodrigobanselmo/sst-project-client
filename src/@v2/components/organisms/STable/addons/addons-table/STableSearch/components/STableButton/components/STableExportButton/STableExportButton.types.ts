@@ -1,4 +1,4 @@
-import { SButtonProps } from '@v2/components/atoms/SButton/SButton.types';
+import { STableButtonProps } from '../../STableButtonProps.types';
 
 export type STableExportMenuItem = {
   id: string;
@@ -14,5 +14,5 @@ export type STableExportButtonProps = {
   text?: string;
   disabled?: boolean;
   /** Opt-in visual (ex.: pílula de utilidade). Default: color=info legado. */
-  tableButtonProps?: Partial<SButtonProps>;
+  tableButtonProps?: Partial<STableButtonProps>;
 };

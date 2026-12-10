@@ -1,9 +1,8 @@
+import { SummaryDisclosure } from './SummaryDisclosure';
 import { CompanyRegistrationSummary } from './CompanyRegistrationSummary';
-import { useState } from 'react';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { Box, BoxProps } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
-import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { SCompanyPermissions } from 'components/molecules/SCompanyPermissions/SCompanyPermissions';
 import { COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP } from 'components/organisms/main/CompanyFlow/company-flow-compact-shortcuts.styles';
 import { WorkspaceTable } from 'components/organisms/tables/WorkspaceTable';
@@ -15,7 +14,6 @@ export interface ICompanyStage extends Partial<BoxProps>, IUseCompanyStep {}
 
 export const CompanyStage = ({ companyStepMemo, ...props }: ICompanyStage) => {
   const { isMaster } = useAccess();
-  const [managementExpanded, setManagementExpanded] = useState(false);
 
   return (
     <Box
@@ -26,61 +24,49 @@ export const CompanyStage = ({ companyStepMemo, ...props }: ICompanyStage) => {
       ]}
     >
       <CompanyRegistrationSummary company={props.company} />
-      <Box sx={{ mt: 8, mb: 6 }}>
-        <RiskEditorSection
-          title="Gestão da Empresa"
-          expanded={managementExpanded}
-          onExpandedChange={setManagementExpanded}
-          toolbar={
-            <SFlex
-              mt={0.75}
-              gap={COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP}
-              flexWrap="wrap"
-            >
-              {companyStepMemo
-                .filter((action) => action.text !== 'Cargos e Setores')
-                .map((actionProps) => {
-                  const ActionIcon = actionProps.icon;
-                  return (
-                    <SActionButton
-                      key={actionProps.text}
-                      disabled={actionProps.disabled}
-                      loading={actionProps.loading}
-                      onClick={
-                        actionProps.onClick as unknown as React.MouseEventHandler<HTMLButtonElement>
-                      }
-                      startIcon={<ActionIcon />}
-                      size="small"
-                      sx={{
-                        whiteSpace: 'nowrap',
-                        fontSize: 12,
-                        px: 4,
-                        '& .MuiButton-startIcon': { mr: 2 },
-                        '& .MuiButton-startIcon > *': { fontSize: 18 },
-                      }}
-                    >
-                      {actionProps.text}
-                    </SActionButton>
-                  );
-                })}
-              {isMaster && !managementExpanded && (
-                <SActionButton
-                  onClick={() => setManagementExpanded(true)}
-                  size="small"
-                  sx={{ ml: 'auto', fontSize: 12, px: 4 }}
-                >
-                  Permissões de uso
-                </SActionButton>
-              )}
-            </SFlex>
-          }
-        >
-          {isMaster && (
-            <RiskEditorSection title="Permissões de uso" defaultExpanded>
+      <Box sx={{ mt: 16, mb: 16 }}>
+        <SummaryDisclosure title="Gestão da Empresa">
+          <SFlex
+            mt={0.75}
+            gap={COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP}
+            flexWrap="wrap"
+          >
+            {companyStepMemo
+              .filter((action) => action.text !== 'Cargos e Setores')
+              .map((actionProps) => {
+                const ActionIcon = actionProps.icon;
+                return (
+                  <SActionButton
+                    appearance="command"
+                    key={actionProps.text}
+                    disabled={actionProps.disabled}
+                    loading={actionProps.loading}
+                    onClick={
+                      actionProps.onClick as unknown as React.MouseEventHandler<HTMLButtonElement>
+                    }
+                    startIcon={<ActionIcon />}
+                    size="small"
+                    sx={{
+                      whiteSpace: 'nowrap',
+                      fontSize: 12,
+                      px: 4,
+                      '& .MuiButton-startIcon': { mr: 2 },
+                      '& .MuiButton-startIcon > *': { fontSize: 18 },
+                    }}
+                  >
+                    {actionProps.text}
+                  </SActionButton>
+                );
+              })}
+          </SFlex>
+        </SummaryDisclosure>
+        {isMaster && (
+          <Box component="section" sx={{ mt: 16 }}>
+            <SummaryDisclosure title="Permissões de uso">
               <SCompanyPermissions mt={1} ml={0} mb={1} />
-            </RiskEditorSection>
-          )}
-        </RiskEditorSection>
+            </SummaryDisclosure>
+          </Box>
+        )}
       </Box>
 
       <WorkspaceTable hideModal stickyHeader />

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import { resolveAlertsGroup } from 'core/constants/alerts-navigation.constants';
 
 import { initialAccessGroupsSelectState } from 'components/organisms/modals/ModalSelectAccessGroup';
 import { initialUsersSelectState } from 'components/organisms/modals/ModalSelectUsers';
@@ -35,13 +36,11 @@ export const useAlertForm = () => {
   const { data: alerts, isLoading } = useQueryAlert();
   const { data: company } = useQueryCompany();
 
-  const [alertType, setAlertType] = useState(AlertsGroupTypeEnum.COMPANY);
-
-  useEffect(() => {
-    if (company.isClinic) {
-      setAlertType(AlertsGroupTypeEnum.CLINIC);
-    }
-  }, [company]);
+  const router = useRouter();
+  const alertType = resolveAlertsGroup(
+    router.query.alertGroup,
+    company.isClinic,
+  );
 
   const updateMutation = useMutUpsertAlert();
   const sendMutation = useMutSendAlert();
@@ -137,7 +136,6 @@ export const useAlertForm = () => {
     onSave,
     alerts,
     alertType,
-    setAlertType,
     company,
     enqueueSnackbar,
     onAddSave,

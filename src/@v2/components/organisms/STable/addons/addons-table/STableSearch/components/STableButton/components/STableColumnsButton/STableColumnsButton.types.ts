@@ -1,4 +1,4 @@
-import { SButtonProps } from '@v2/components/atoms/SButton/SButton.types';
+import { STableButtonProps } from '../../STableButtonProps.types';
 
 export type STableColumnsProps = {
   label: string;
@@ -15,5 +15,5 @@ export type STableColumnsButtonProps<T extends string> = {
   setHiddenColumns: (hiddenColumns: Record<T, boolean>) => void;
   hiddenColumns: Record<T, boolean>;
   showLabel?: boolean;
-  tableButtonProps?: Partial<SButtonProps>;
+  tableButtonProps?: Partial<STableButtonProps>;
 };

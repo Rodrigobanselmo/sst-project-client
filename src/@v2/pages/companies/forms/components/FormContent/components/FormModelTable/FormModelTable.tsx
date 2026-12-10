@@ -27,7 +27,7 @@ import { useFetchBrowseFormModel } from '@v2/services/forms/form/browse-form-mod
 import { FormModelOrderByEnum } from '@v2/services/forms/form/browse-form-model/service/browse-form-model.types';
 import { orderByTranslation } from '@v2/models/.shared/translations/orden-by.translation';
 import { orderByFormModelTranslation } from '@v2/models/form/translations/orden-by-form-model.translation';
-import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { FormModelTableFilter } from './components/FormApplicationTableFilter/FormApplicationTableFilter';
 import { SFormModelTable } from '@v2/components/organisms/STable/implementation/SFormModelTable/SFormModelTable';
 import ContentCopyOutlined from '@mui/icons-material/ContentCopyOutlined';
@@ -174,29 +174,19 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
             flexBasis: { xs: '100%', md: 'auto' },
             ml: { xs: 0, md: 2 },
           },
-          '&&&& button:not([data-action-button])': {
-            borderRadius: '999px',
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
-            boxShadow: 'none',
-          },
         }}
       >
         <STableSearch
           autoFocus={false}
           inputProps={{
+            subVariant: 'standard',
+            placeholder: 'Pesquisar modelos de formulário...',
+            inputProps: { 'aria-label': 'Pesquisar modelos de formulário' },
             sx: {
-              '&&&& .MuiOutlinedInput-root': {
-                borderRadius: '999px',
-                boxShadow: 'none',
-              },
-              '&&&& .MuiOutlinedInput-notchedOutline': {
-                borderRadius: '999px',
-                borderWidth: '1px',
-                borderColor: 'divider',
-              },
-              '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-                { borderWidth: '1px', borderColor: 'primary.main' },
+              ...editorCommandSearchSx,
+              width: { xs: '100%', sm: 280 },
+              maxWidth: '100%',
+              flexShrink: 1,
             },
           }}
           search={queryParams.search}
@@ -222,12 +212,9 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
                 hiddenColumns={hiddenColumns}
                 setHiddenColumns={setHiddenColumns}
                 columns={commentColumns}
-                tableButtonProps={tableUtilityPillButtonProps}
+                tableButtonProps={{ command: true }}
               />
-              <STableFilterButton
-                rounded
-                tableButtonProps={tableUtilityPillButtonProps}
-              >
+              <STableFilterButton tableButtonProps={{ command: true }}>
                 <FormModelTableFilter
                   tags={tags}
                   onFilterData={onFilterData}
@@ -239,7 +226,7 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
               <ConsultationLockedAction locked={formsConsultation}>
                 <SActionButton
                   data-action-button
-                  appearance="brand-heavy"
+                  appearance="brand-icon"
                   startIcon={<Add />}
                   sx={{ height: '30px', minHeight: '30px' }}
                   disabled={formsConsultation}

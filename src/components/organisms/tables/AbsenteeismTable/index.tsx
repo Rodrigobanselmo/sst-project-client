@@ -22,9 +22,9 @@ import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton'
 import AddIcon from '@mui/icons-material/Add';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
 import {
-  tableUtilityPillButtonProps,
-  tableUtilityPillSx,
-} from 'configs/theme/brand-identity-fill';
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { initialAbsenteeismState } from 'components/organisms/modals/ModalAddAbsenteeism/hooks/useAddAbsenteeism';
 import { TableSortColumnHeader } from 'components/organisms/tables/common/TableSortColumnHeader';
 import dayjs from 'dayjs';
@@ -314,31 +314,19 @@ export const AbsenteeismsTable: FC<
     <>
       <Box sx={{ mt: 12 }}>
         <STableSearch
-          boxProps={{ sx: { width: { xs: 200, md: 340 }, flexShrink: 0 } }}
-          inputProps={{ style: { height: '13px', fontSize: '14px' } }}
-          sx={{
-            '&&&& .MuiOutlinedInput-root': {
-              borderRadius: '999px',
-              boxShadow: 'none',
-              backgroundColor: 'background.paper',
-            },
-            '&&&& .MuiOutlinedInput-notchedOutline': {
-              borderWidth: '1px',
-              borderColor: 'divider',
-              borderRadius: '999px',
-            },
-            '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
-              {
-                borderWidth: '1px',
-                borderColor: 'primary.main',
-              },
-          }}
+          commandActions
+          boxProps={{ sx: editorCommandSearchBoxSx }}
+          inputProps={{ 'aria-label': 'Pesquisar afastamentos' }}
+          placeholder="Pesquisar afastamentos..."
+          subVariant="standard"
+          sx={editorCommandSearchSx}
+          toolbarSx={{ flexWrap: 'wrap', gap: 3 }}
           key={searchInputKey}
           autoFocus={false}
           toolbarAfterAdd={
             <ConsultationLockedAction locked={absenteeismConsultation}>
               <SActionButton
-                appearance="brand-heavy"
+                appearance="brand-icon"
                 startIcon={<AddIcon />}
                 onClick={onAddAbsenteeism}
                 disabled={absenteeismConsultation}
@@ -347,20 +335,17 @@ export const AbsenteeismsTable: FC<
               </SActionButton>
             </ConsultationLockedAction>
           }
-          identitySquareActions
           pinToolbarWithFilter
-          filterButtonSx={tableUtilityPillSx}
           filterProps={{ filters: absenteeismFilterList, ...filterProps }}
           toolbarBeforeFilter={
             <STableColumnsButton<AbsenteeismTableColumnId>
               showLabel
-              rounded
               columns={columnPickerItems}
               hiddenColumns={
                 hiddenColumns as Record<AbsenteeismTableColumnId, boolean>
               }
               setHiddenColumns={setHiddenColumnsFromPicker}
-              tableButtonProps={tableUtilityPillButtonProps}
+              tableButtonProps={{ command: true }}
             />
           }
           onChange={(e) => handleSearchChange(e.target.value)}

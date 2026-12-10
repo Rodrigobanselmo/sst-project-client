@@ -20,7 +20,9 @@ type IndicatorProps = {
 
 function TechnicalIndicator({ label, filled, preview }: IndicatorProps) {
   const mark = filled ? '✓' : '○';
-  const shownPreview = preview ? stripCompleteSubscriptDelimiters(preview) : preview;
+  const shownPreview = preview
+    ? stripCompleteSubscriptDelimiters(preview)
+    : preview;
   const title = filled
     ? `${label}\n\n${shownPreview || '(sem prévia)'}`
     : `${label}\n\n(vazio)`;
@@ -181,7 +183,12 @@ export function CharacterizationTechnicalContentCell({
               <AutoFixHighOutlinedIcon
                 sx={{
                   fontSize: 15,
-                  color: summaryDisabled ? undefined : 'primary.main',
+                  color: (theme) =>
+                    summaryDisabled
+                      ? undefined
+                      : theme.palette.mode === 'light'
+                        ? theme.palette.text.primary
+                        : theme.palette.primary.main,
                 }}
               />
             </IconButton>

@@ -22,6 +22,7 @@ export const STableAddButton: FC<{ children?: any } & STableSearchProps> = ({
   addDisabled,
   identitySquareActions,
   roundedActions,
+  commandActions,
 }) => {
   if (!onAddClick) return null;
 
@@ -30,8 +31,13 @@ export const STableAddButton: FC<{ children?: any } & STableSearchProps> = ({
 
   return (
     <Box sx={{ ml: 2 }}>
-      {roundedActions ? (
-        <SActionButton startIcon={<AddIcon />} onClick={onAddClick} disabled={addDisabled}>
+      {roundedActions || commandActions ? (
+        <SActionButton
+          appearance={commandActions ? 'command' : 'glass'}
+          startIcon={<AddIcon />}
+          onClick={onAddClick}
+          disabled={addDisabled}
+        >
           {text}
         </SActionButton>
       ) : (
@@ -65,6 +71,7 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
   toolbarSx,
   identitySquareActions,
   roundedActions,
+  commandActions,
   filterButtonSx,
   showFilterPanelActions,
   filterProps,
@@ -74,6 +81,7 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
   const filterControl = filterProps ? (
     <STableFilterIcon
       {...filterProps}
+      command={commandActions}
       showApplyClearActions={showFilterPanelActions}
       boxProps={pinToolbarWithFilter ? { ml: 0 } : { ml: 'auto' }}
       buttonSx={
@@ -91,7 +99,12 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
 
   const rightCluster =
     pinToolbarWithFilter && (toolbarBeforeFilter || filterControl) ? (
-      <SFlex ml="auto" align="center" gap={1} sx={{ flexShrink: 0 }}>
+      <SFlex
+        ml={commandActions ? 2 : 'auto'}
+        align="center"
+        gap={1}
+        sx={{ flexShrink: 0, flexWrap: 'wrap' }}
+      >
         {toolbarBeforeFilter}
         {filterControl}
       </SFlex>
@@ -118,7 +131,10 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
         </>
       )}
       {onAddClick && (
-        <Tooltip title={addDisabled ? addDisabledReason || '' : ''} disableHoverListener={!addDisabled}>
+        <Tooltip
+          title={addDisabled ? addDisabledReason || '' : ''}
+          disableHoverListener={!addDisabled}
+        >
           <span>
             <STableAddButton
               onAddClick={addDisabled ? () => undefined : onAddClick}
@@ -126,25 +142,40 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
               addDisabled={addDisabled}
               identitySquareActions={identitySquareActions}
               roundedActions={roundedActions}
+              commandActions={commandActions}
             />
           </span>
         </Tooltip>
       )}
       {toolbarAfterAdd}
-      {onReloadClick && (
-        <STableButton
-          tooltip="autualizar"
-          onClick={onReloadClick}
-          loading={loadingReload}
-          icon={SReloadIcon}
-          variant={identitySquareActions ? 'outlined' : undefined}
-          color={identitySquareActions ? 'transparent' : 'grey.500'}
-          iconColor={identitySquareActions ? 'grey.600' : undefined}
-          sx={identitySquareActions ? brandIdentityToolbarSquareSx : undefined}
-        />
-      )}
+      {commandActions && !controlsAfterSearch && rightCluster}
+      {onReloadClick &&
+        (commandActions ? (
+          <SActionButton
+            appearance="command"
+            startIcon={<SReloadIcon />}
+            onClick={onReloadClick}
+            loading={loadingReload}
+          >
+            Atualizar
+          </SActionButton>
+        ) : (
+          <STableButton
+            tooltip="Atualizar"
+            onClick={onReloadClick}
+            loading={loadingReload}
+            icon={SReloadIcon}
+            variant={identitySquareActions ? 'outlined' : undefined}
+            color={identitySquareActions ? 'transparent' : 'grey.500'}
+            iconColor={identitySquareActions ? 'grey.600' : undefined}
+            sx={
+              identitySquareActions ? brandIdentityToolbarSquareSx : undefined
+            }
+          />
+        ))}
       {(onExportClick || onImportClick) && (
         <STableExport
+          command={commandActions}
           onExportClick={onExportClick}
           onInportClick={onImportClick}
           variant={identitySquareActions ? 'outlined' : undefined}
@@ -154,7 +185,7 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
       )}
       {toolbarAfterReload}
       {!controlsAfterSearch && !pinToolbarWithFilter && toolbarBeforeFilter}
-      {!controlsAfterSearch && rightCluster}
+      {!commandActions && !controlsAfterSearch && rightCluster}
       {!controlsAfterSearch && !pinToolbarWithFilter && filterControl}
 
       {children}

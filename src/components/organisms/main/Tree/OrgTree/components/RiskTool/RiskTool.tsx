@@ -1,3 +1,4 @@
+import SText from 'components/atoms/SText';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { initialAutomateSubOfficeState } from 'components/organisms/modals/ModalAutomateSubOffice/hooks/useHandleActions';
@@ -292,6 +293,24 @@ export const RiskTool = ({
       riskGroupId={riskGroupIdMemo}
     />
   );
+
+  if (
+    !risk?.id &&
+    shouldUseRiskToolV2ByRiskView({
+      byRiskV2,
+      viewType,
+      viewData: viewDataType,
+    })
+  ) {
+    return (
+      <>
+        {topButtons}
+        <SText color="text.secondary" fontSize={14} p={8}>
+          Selecione um risco no topo para consultar ou adicionar seus vínculos.
+        </SText>
+      </>
+    );
+  }
 
   if (
     isRiskOpen &&

@@ -18,10 +18,8 @@ import dayjs from 'dayjs';
 import { SAlertIcon } from 'assets/icons/SAlertIcon';
 
 import {
-  alertFilterOptionsList,
   alertOptionsList,
   AlertsFieldEnum,
-  AlertsGroupTypeEnum,
   AlertsTypeEnum,
 } from 'core/constants/maps/alert.map';
 import { weekDaysShortArr } from 'core/hooks/useCalendar';
@@ -41,7 +39,6 @@ export const AlertForm = (props: BoxProps) => {
     alertType,
     company,
     onConfigSave,
-    setAlertType,
     sendMutation,
   } = useAlertForm();
 
@@ -49,26 +46,6 @@ export const AlertForm = (props: BoxProps) => {
 
   return (
     <STBox {...props}>
-      {!company.isClinic && (
-        <SFlex
-          role="tablist"
-          aria-label="Tipo de alertas"
-          gap={4}
-          sx={{ flexWrap: 'wrap' }}
-        >
-          {alertFilterOptionsList.map((option) => (
-            <SActionButton
-              key={option.value}
-              role="tab"
-              aria-selected={alertType === option.value}
-              appearance={alertType === option.value ? 'brand-light' : 'glass'}
-              onClick={() => setAlertType(option.value as AlertsGroupTypeEnum)}
-            >
-              {option.label}
-            </SActionButton>
-          ))}
-        </SFlex>
-      )}
       <SFlex
         sx={{
           flexWrap: 'wrap',

@@ -15,6 +15,7 @@ export type STableButtonProps = Omit<SButtonProps, 'color'> & {
 
 export type STableSearchProps = SInputProps & {
   roundedActions?: boolean;
+  commandActions?: boolean;
   onAddClick?: () => void;
   addDisabled?: boolean;
   addDisabledReason?: string;

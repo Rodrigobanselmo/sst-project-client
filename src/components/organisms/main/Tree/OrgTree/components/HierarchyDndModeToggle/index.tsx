@@ -2,7 +2,8 @@ import React, { FC } from 'react';
 
 import OpenWithOutlinedIcon from '@mui/icons-material/OpenWithOutlined';
 import SFlex from 'components/atoms/SFlex';
-import { STagButton } from 'components/atoms/STagButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { Tooltip } from '@mui/material';
 import {
   selectHierarchyCopyDndActive,
   setCopyDndActive,
@@ -19,24 +20,32 @@ export const HierarchyDndModeToggle: FC = () => {
 
   return (
     <SFlex align="center" gap={2}>
-      <STagButton
-        sx={{ borderRadius: '999px', boxShadow: 'none', px: 5, minWidth: 32 }}
-        large
-        text="Mover"
-        icon={OpenWithOutlinedIcon}
-        active={!copyDndActive}
-        tooltipTitle="Transfere a estrutura existente para o destino. Trabalhadores vinculados acompanham a movimentação."
-        onClick={() => dispatch(setCopyDndActive(false))}
-      />
-      <STagButton
-        sx={{ borderRadius: '999px', boxShadow: 'none', px: 5, minWidth: 32 }}
-        large
-        text="Copiar"
-        icon={SCopyIcon}
-        active={copyDndActive}
-        tooltipTitle="Cria uma nova estrutura no destino. Trabalhadores, GSE, riscos e demais dados de SST não são copiados."
-        onClick={() => dispatch(setCopyDndActive(true))}
-      />
+      <Tooltip title="Transfere a estrutura existente para o destino. Trabalhadores vinculados acompanham a movimentação.">
+        <SActionButton
+          appearance={!copyDndActive ? 'brand-icon' : 'command'}
+          startIcon={<OpenWithOutlinedIcon />}
+          aria-pressed={!copyDndActive}
+          sx={{
+            fontWeight: !copyDndActive ? 600 : 400,
+          }}
+          onClick={() => dispatch(setCopyDndActive(false))}
+        >
+          Mover
+        </SActionButton>
+      </Tooltip>
+      <Tooltip title="Cria uma nova estrutura no destino. Trabalhadores, GSE, riscos e demais dados de SST não são copiados.">
+        <SActionButton
+          appearance={copyDndActive ? 'brand-icon' : 'command'}
+          startIcon={<SCopyIcon />}
+          aria-pressed={copyDndActive}
+          sx={{
+            fontWeight: copyDndActive ? 600 : 400,
+          }}
+          onClick={() => dispatch(setCopyDndActive(true))}
+        >
+          Copiar
+        </SActionButton>
+      </Tooltip>
     </SFlex>
   );
 };

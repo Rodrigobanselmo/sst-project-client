@@ -24,6 +24,7 @@ import { ViewTypeEnum } from '../../utils/view-risk-type.constant';
 import { SideTopProps } from './types';
 
 type Props = Partial<SideTopProps> & {
+  command?: boolean;
   viewDataType: ViewsDataEnum;
   viewType: ViewTypeEnum;
   riskGroupId: string;
@@ -42,6 +43,7 @@ function useIsSystemMaster(): boolean {
 }
 
 export function SuggestCatalogRisksWithAiButton({
+  command = false,
   viewDataType,
   viewType,
   riskGroupId,
@@ -151,7 +153,7 @@ export function SuggestCatalogRisksWithAiButton({
         >
           <SActionButton
             type="button"
-            appearance="brand-light"
+            appearance={command ? 'command' : 'brand-light'}
             size="small"
             disabled={!!disabledReason}
             onClick={() => setOpen(true)}

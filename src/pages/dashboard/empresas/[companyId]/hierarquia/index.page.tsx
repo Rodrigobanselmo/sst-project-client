@@ -99,7 +99,7 @@ const Hierarchy: NextPage = () => {
   return (
     <>
       <SHeaderTag title={'Organograma'} />
-      <SContainer sx={{ pb: 3 }}>
+      <SContainer sx={{ pb: 0 }}>
         <CompanyWorkspaceContextualNav />
       </SContainer>
       {isEmpty ? (

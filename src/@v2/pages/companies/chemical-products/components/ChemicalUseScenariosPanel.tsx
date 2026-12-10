@@ -1,7 +1,8 @@
-import { actionButtonSx } from '@v2/components/atoms/SActionButton/SActionButton.styles';
+import AddIcon from '@mui/icons-material/Add';
+import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
+import SyncOutlinedIcon from '@mui/icons-material/SyncOutlined';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
-import { riskEditorSearchSx } from 'configs/theme/risk-editor-action';
 import { SText } from '@v2/components/atoms/SText/SText';
 import { STableFilterChip } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChip/STableFilterChip';
 import { STableFilterChipList } from '@v2/components/organisms/STable/addons/addons-table/STableFilterChipList/STableFilterChipList';
@@ -332,17 +333,7 @@ export const ChemicalUseScenariosPanel = ({
     }
   };
 
-  const utilityButtonProps = {
-    ...tableUtilityPillButtonProps,
-    buttonProps: {
-      sx: (theme: import('@mui/material').Theme) =>
-        actionButtonSx(theme, 'glass'),
-    },
-    schema: {
-      ...tableUtilityPillButtonProps.schema,
-      iconColor: 'text.primary',
-    },
-  };
+  const utilityButtonProps = { command: true };
 
   return (
     <Box
@@ -380,9 +371,18 @@ export const ChemicalUseScenariosPanel = ({
           autoFocus={false}
           onSearch={(search) => patchFilter('search', search)}
           inputProps={{
-            sx: riskEditorSearchSx,
-            placeholder:
-              'Buscar produto, fabricante, fator, tarefa, setor, evidência, GSE real ou status',
+            subVariant: 'standard',
+            sx: {
+              ...editorCommandSearchSx,
+              width: { xs: '100%', sm: 280 },
+              maxWidth: '100%',
+              flexShrink: 1,
+            },
+            placeholder: 'Pesquisar cenários de uso...',
+            inputProps: {
+              'aria-label':
+                'Pesquisar produto, fabricante, fator, tarefa, setor, evidência, GSE ou status',
+            },
           }}
         >
           <STableSearchContent>
@@ -411,12 +411,13 @@ export const ChemicalUseScenariosPanel = ({
               spacing={4}
               alignItems="center"
               flexWrap="wrap"
-              sx={{ ml: 10 }}
+              sx={{ ml: 0 }}
               useFlexGap
             >
               {toolbarActions}
               <SActionButton
-                appearance="glass"
+                appearance="command"
+                startIcon={<PictureAsPdfOutlinedIcon />}
                 onClick={() => void exportPdf()}
                 disabled={isExportingPdf || !visibleRows.length}
                 sx={{ whiteSpace: 'nowrap' }}
@@ -424,14 +425,16 @@ export const ChemicalUseScenariosPanel = ({
                 Exportar PDF
               </SActionButton>
               <SActionButton
-                appearance="glass"
+                appearance="command"
+                startIcon={<SyncOutlinedIcon />}
                 onClick={() => setReconcileOpen(true)}
                 sx={{ whiteSpace: 'nowrap' }}
               >
                 Reconciliar GSEs
               </SActionButton>
               <SActionButton
-                appearance="brand-heavy"
+                appearance="brand-icon"
+                startIcon={<AddIcon />}
                 onClick={() => setCreateOpen(true)}
                 sx={{ whiteSpace: 'nowrap' }}
               >

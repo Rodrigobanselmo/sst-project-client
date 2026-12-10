@@ -55,9 +55,15 @@ const STAGE_INDICATOR_WIDTH = 252;
 const STAGE_CAVEAT_SLOT = 16;
 
 const caveatTooltipSurface = (theme: Theme) => ({
-  bgcolor: theme.palette.mode === 'dark' ? theme.palette.gray[700] : theme.palette.gray[800],
+  bgcolor:
+    theme.palette.mode === 'dark'
+      ? theme.palette.gray[700]
+      : theme.palette.gray[800],
   color: theme.palette.gray[50],
-  borderColor: theme.palette.mode === 'dark' ? theme.palette.gray[500] : theme.palette.gray[700],
+  borderColor:
+    theme.palette.mode === 'dark'
+      ? theme.palette.gray[500]
+      : theme.palette.gray[700],
 });
 
 function StageOpenPendencyButton({
@@ -74,7 +80,14 @@ function StageOpenPendencyButton({
       arrow
       placement="top"
       title={
-        <Box sx={{ color: 'inherit', fontSize: 12, fontWeight: 400, lineHeight: 1.45 }}>
+        <Box
+          sx={{
+            color: 'inherit',
+            fontSize: 12,
+            fontWeight: 400,
+            lineHeight: 1.45,
+          }}
+        >
           <Box component="p" sx={{ m: 0 }}>
             {notice.intro}
           </Box>
@@ -118,7 +131,9 @@ function StageOpenPendencyButton({
           minWidth: STAGE_CAVEAT_SLOT,
           minHeight: STAGE_CAVEAT_SLOT,
           color: (theme) =>
-            theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.main,
+            theme.palette.mode === 'dark'
+              ? theme.palette.error.light
+              : theme.palette.error.main,
         }}
       >
         <ReportOutlined sx={{ fontSize: 16 }} />
@@ -135,16 +150,25 @@ function StageWaiverCaveatButton({
   onOpen: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   const caveat = developmentWaiverCaveatTooltip(labels);
-  const summary = [caveat.intro, ...caveat.items.map((item) => `${item}.`), caveat.action].join(
-    ' ',
-  );
+  const summary = [
+    caveat.intro,
+    ...caveat.items.map((item) => `${item}.`),
+    caveat.action,
+  ].join(' ');
 
   return (
     <Tooltip
       arrow
       placement="top"
       title={
-        <Box sx={{ color: 'inherit', fontSize: 12, fontWeight: 400, lineHeight: 1.45 }}>
+        <Box
+          sx={{
+            color: 'inherit',
+            fontSize: 12,
+            fontWeight: 400,
+            lineHeight: 1.45,
+          }}
+        >
           <Box component="p" sx={{ m: 0 }}>
             {caveat.intro}
           </Box>
@@ -399,7 +423,12 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
                     border: 0,
                     background: 'none',
                     cursor: row.isInactive ? 'not-allowed' : 'pointer',
-                    color: row.isInactive ? 'text.disabled' : 'primary.main',
+                    color: (theme) =>
+                      row.isInactive
+                        ? theme.palette.text.disabled
+                        : theme.palette.mode === 'light'
+                          ? theme.palette.text.primary
+                          : theme.palette.primary.main,
                     textDecoration: row.isInactive ? 'none' : 'underline',
                     fontSize: 13,
                     p: 0,
@@ -722,110 +751,117 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
       row: (row) => {
         const stage = characterizationStagePresentation(row);
         return (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '4px',
-            width: '100%',
-            minHeight: 28,
-          }}
-        >
-          <Box sx={{ width: STAGE_INDICATOR_WIDTH, flex: '0 0 auto' }}>
-            <SStatusButtonRow
-              label={stage.label}
-              color={stage.color}
-              tooltip={stage.tooltip}
-              labelSx={{
-                flex: 1,
-                minWidth: 0,
-                width: '100%',
-                textAlign: 'center',
-                px: '20px',
-              }}
-              buttonProps={{
-                px: 0,
-                pr: 0,
-                py: 0,
-                sx: {
-                  height: 28,
-                  minHeight: 28,
-                  boxSizing: 'border-box',
-                  position: 'relative',
-                  borderRadius: '999px',
-                  '& .MuiSvgIcon-root': {
-                    position: 'absolute',
-                    right: 4,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '4px',
+              width: '100%',
+              minHeight: 28,
+            }}
+          >
+            <Box sx={{ width: STAGE_INDICATOR_WIDTH, flex: '0 0 auto' }}>
+              <SStatusButtonRow
+                label={stage.label}
+                color={stage.color}
+                tooltip={stage.tooltip}
+                labelSx={{
+                  flex: 1,
+                  minWidth: 0,
+                  width: '100%',
+                  textAlign: 'center',
+                  px: '20px',
+                }}
+                buttonProps={{
+                  px: 0,
+                  pr: 0,
+                  py: 0,
+                  sx: {
+                    height: 28,
+                    minHeight: 28,
+                    boxSizing: 'border-box',
+                    position: 'relative',
+                    borderRadius: '999px',
+                    '& .MuiSvgIcon-root': {
+                      position: 'absolute',
+                      right: 4,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                    },
                   },
-                },
-              }}
-              popperStatusProps={{
-                ...statusButtonProps,
-                onSelect: (id) => onEditStage(id, row),
-                auxiliaryActions:
-                  onResolvePendencies && onReanalyze
-                    ? [
-                        {
-                          key: 'resolve',
-                          label: 'Resolver pendências',
-                          onClick: () => onResolvePendencies(row),
-                        },
-                        {
-                          key: 'reanalyze',
-                          label: 'Reanalisar',
-                          onClick: () => onReanalyze(row),
-                        },
-                      ]
-                    : undefined,
-              }}
-            />
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', flex: '0 0 auto' }}>
-            <Box
-              sx={{
-                width: STAGE_CAVEAT_SLOT,
-                height: STAGE_CAVEAT_SLOT,
-                flex: '0 0 auto',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {stage.showOpenPendencies ? (
-                <StageOpenPendencyButton
-                  count={stage.openPendencyCount}
-                  onOpen={(event) => {
-                    event.stopPropagation();
-                    onResolvePendencies?.(row);
-                  }}
-                />
-              ) : null}
+                }}
+                popperStatusProps={{
+                  ...statusButtonProps,
+                  onSelect: (id) => onEditStage(id, row),
+                  auxiliaryActions:
+                    onResolvePendencies && onReanalyze
+                      ? [
+                          {
+                            key: 'resolve',
+                            label: 'Resolver pendências',
+                            onClick: () => onResolvePendencies(row),
+                          },
+                          {
+                            key: 'reanalyze',
+                            label: 'Reanalisar',
+                            onClick: () => onReanalyze(row),
+                          },
+                        ]
+                      : undefined,
+                }}
+              />
             </Box>
             <Box
               sx={{
-                width: STAGE_CAVEAT_SLOT,
-                height: STAGE_CAVEAT_SLOT,
-                flex: '0 0 auto',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                gap: '4px',
+                flex: '0 0 auto',
               }}
             >
-              {stage.showCaveat ? (
-                <StageWaiverCaveatButton
-                  labels={stage.caveatLabels}
-                  onOpen={(event) => {
-                    event.stopPropagation();
-                    onResolvePendencies?.(row);
-                  }}
-                />
-              ) : null}
+              <Box
+                sx={{
+                  width: STAGE_CAVEAT_SLOT,
+                  height: STAGE_CAVEAT_SLOT,
+                  flex: '0 0 auto',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {stage.showOpenPendencies ? (
+                  <StageOpenPendencyButton
+                    count={stage.openPendencyCount}
+                    onOpen={(event) => {
+                      event.stopPropagation();
+                      onResolvePendencies?.(row);
+                    }}
+                  />
+                ) : null}
+              </Box>
+              <Box
+                sx={{
+                  width: STAGE_CAVEAT_SLOT,
+                  height: STAGE_CAVEAT_SLOT,
+                  flex: '0 0 auto',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {stage.showCaveat ? (
+                  <StageWaiverCaveatButton
+                    labels={stage.caveatLabels}
+                    onOpen={(event) => {
+                      event.stopPropagation();
+                      onResolvePendencies?.(row);
+                    }}
+                  />
+                ) : null}
+              </Box>
             </Box>
           </Box>
-        </Box>
         );
       },
     },

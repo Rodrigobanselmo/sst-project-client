@@ -4,7 +4,11 @@ import STooltip from 'components/atoms/STooltip';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useRiskFactorsAiOptional } from '../../risk-factors-ai/RiskFactorsAiProvider';
 
-export function RiskGeneralAnalysisButton() {
+export function RiskGeneralAnalysisButton({
+  command = false,
+}: {
+  command?: boolean;
+}) {
   const ai = useRiskFactorsAiOptional();
   if (!ai?.openGeneral) return null;
   return (
@@ -23,7 +27,7 @@ export function RiskGeneralAnalysisButton() {
     >
       <SActionButton
         type="button"
-        appearance="brand-light"
+        appearance={command ? 'command' : 'brand-light'}
         size="small"
         startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
         onClick={ai.openGeneral}

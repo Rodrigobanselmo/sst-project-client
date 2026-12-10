@@ -7,9 +7,9 @@ import {
   withoutOrgRiskPanel,
   type OrgPanel,
 } from '../../org-panels.model';
-import React, { FC, useCallback } from 'react';
+import React, { FC } from 'react';
 
-import { Icon, IconButton, Tooltip } from '@mui/material';
+import { Icon, Tooltip } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import { useRouter } from 'next/router';
 import {
@@ -19,24 +19,20 @@ import {
 } from 'store/reducers/hierarchy/ghoSlice';
 
 import SGhoIcon from 'assets/icons/SGhoIcon';
-import SRiskFactorIcon from 'assets/icons/SRiskFactorIcon';
 
-import { getCharacterizationEntityRisksHref } from 'core/constants/characterization-navigation.constants';
 import { useAppDispatch } from 'core/hooks/useAppDispatch';
 import { useAppSelector } from 'core/hooks/useAppSelector';
-import { useOrgMultiWorkspaceMode } from 'core/hooks/useOrgMultiWorkspaceMode';
-import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
-import { ORG_MULTI_WORKSPACE_DISABLED_HINT } from 'core/utils/org-workspace-query';
 
-import { gseActiveButtonSx } from './styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 
 export const BottomButton: FC<{
+  importsOnly?: boolean;
   inventoryOpen?: boolean;
   onInventoryChange?: (open: boolean) => void;
-}> = ({ inventoryOpen, onInventoryChange }) => {
+}> = ({ inventoryOpen, onInventoryChange, importsOnly = false }) => {
   const dispatch = useAppDispatch();
   const isGhoOpen = useAppSelector(selectGhoOpen);
-  const { query, push, replace, pathname } = useRouter();
+  const { query, replace, pathname } = useRouter();
   const assistance = useGseVisualAssistance();
   const busy = useOrgPanelBusy();
   const panel = useAppSelector(selectGhoPanel);
@@ -68,44 +64,6 @@ export const BottomButton: FC<{
         shallow: true,
       });
   };
-  const { workspaceId: tabWorkspaceId } = useTabWorkspaceId();
-  const isOrgMultiWorkspace = useOrgMultiWorkspaceMode();
-
-  const handleOpenEntityRisks = useCallback(() => {
-    if (isOrgMultiWorkspace || busy) return;
-    const companyId = query.companyId;
-    if (typeof companyId !== 'string' || !companyId) return;
-
-    onInventoryChange?.(false);
-    if (assistance?.active) assistance.toggle();
-    dispatch(
-      setGhoState({
-        open: false,
-        data: null,
-        selected: null,
-        hierarchies: [],
-        search: '',
-        searchSelect: '',
-      }),
-    );
-
-    void push(
-      getCharacterizationEntityRisksHref({
-        companyId,
-        tabWorkspaceId,
-      }),
-    );
-  }, [
-    dispatch,
-    isOrgMultiWorkspace,
-    push,
-    query.companyId,
-    tabWorkspaceId,
-    busy,
-    assistance,
-    onInventoryChange,
-  ]);
-
   const panelActions = [
     {
       panel: 'GSE',
@@ -137,39 +95,28 @@ export const BottomButton: FC<{
       aria-label="Atalhos do organograma"
       sx={{ flexWrap: 'wrap', gap: 2 }}
     >
-      <Tooltip
-        title={
-          isOrgMultiWorkspace
-            ? ORG_MULTI_WORKSPACE_DISABLED_HINT
-            : 'Fatores de Risco · Ir para Vínculo de Riscos'
-        }
-      >
-        <span>
-          <IconButton
-            aria-label="Fatores de Risco"
-            disabled={isOrgMultiWorkspace || busy}
-            onClick={handleOpenEntityRisks}
-          >
-            <Icon component={SRiskFactorIcon} />
-          </IconButton>
-        </span>
-      </Tooltip>
-      {panelActions.map(({ panel, label, title, icon }) => (
-        <Tooltip key={panel} title={title}>
-          <span>
-            <IconButton
-              aria-label={label}
-              aria-disabled={busy}
-              aria-pressed={current === panel}
-              disabled={busy}
-              onClick={() => openPanel(panel)}
-              sx={current === panel ? gseActiveButtonSx : undefined}
-            >
-              {icon}
-            </IconButton>
-          </span>
-        </Tooltip>
-      ))}
+      {panelActions
+        .filter(({ panel }) =>
+          importsOnly ? panel === 'INVENTORY' : panel !== 'INVENTORY',
+        )
+        .map(({ panel, label, title, icon }) => (
+          <Tooltip key={panel} title={title}>
+            <span>
+              <SActionButton
+                appearance={current === panel ? 'brand-icon' : 'command'}
+                startIcon={icon}
+                aria-label={label}
+                aria-disabled={busy}
+                aria-pressed={current === panel}
+                disabled={busy}
+                onClick={() => openPanel(panel)}
+                sx={{ fontWeight: current === panel ? 600 : 400 }}
+              >
+                {label}
+              </SActionButton>
+            </span>
+          </Tooltip>
+        ))}
     </SFlex>
   );
 };

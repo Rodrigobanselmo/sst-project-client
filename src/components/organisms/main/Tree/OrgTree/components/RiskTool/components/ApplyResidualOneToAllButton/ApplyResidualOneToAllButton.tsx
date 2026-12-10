@@ -1,3 +1,4 @@
+import DoneAllIcon from '@mui/icons-material/DoneAll';
 import { FC } from 'react';
 
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -12,11 +13,13 @@ import { ViewTypeEnum } from '../../utils/view-risk-type.constant';
 type Props = {
   riskGroupId: string;
   viewType: ViewTypeEnum;
+  command?: boolean;
 };
 
 export const ApplyResidualOneToAllButton: FC<Props> = ({
   riskGroupId,
   viewType,
+  command = false,
 }) => {
   const risk = useAppSelector(selectRisk);
   const { eligibleCount, isApplying, openConfirmAndApply } =
@@ -36,6 +39,8 @@ export const ApplyResidualOneToAllButton: FC<Props> = ({
     <STooltip title={tooltip}>
       <span>
         <SActionButton
+          appearance={command ? 'command' : 'glass'}
+          startIcon={command ? <DoneAllIcon /> : undefined}
           size="small"
           disabled={disabled}
           loading={isApplying}

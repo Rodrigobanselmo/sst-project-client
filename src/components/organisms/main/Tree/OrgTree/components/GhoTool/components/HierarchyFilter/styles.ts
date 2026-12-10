@@ -1,3 +1,4 @@
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { css } from '@emotion/react';
 import { Box, styled } from '@mui/material';
 import { SInput } from 'components/atoms/SInput';
@@ -12,30 +13,11 @@ export const STGridItem = styled(STGridExtend)`
   }
 `;
 
-export const STSInput = styled(SInput)`
-  width: ${(props) => props.theme.spacing(143)};
-  max-width: 100%;
-  border-radius: 999px;
-  box-shadow: none;
-
-  &&&& .MuiOutlinedInput-root {
-    border-radius: 999px;
-    box-shadow: none;
-    min-height: 32px;
-  }
-
-  &&&& .MuiOutlinedInput-notchedOutline {
-    border-radius: 999px;
-    border-color: ${(props) => props.theme.palette.divider};
-    border-width: 1px;
-  }
-
-  &&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline,
-  &&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-    border-color: ${(props) => props.theme.palette.primary.main};
-    border-width: 1px;
-  }
-`;
+export const STSInput = styled(SInput)({
+  width: '100%',
+  maxWidth: '100%',
+  ...editorCommandSearchSx,
+});
 
 export const STBoxInput = styled(Box)`
   background-color: ${(props) => props.theme.palette.background.paper};

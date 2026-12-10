@@ -33,8 +33,14 @@ import { ViewTypeEnum } from '../../../utils/view-risk-type.constant';
 import { SideTopProps } from '../types';
 
 export const RiskToolTopButtonsSelectRisk: FC<
-  { children?: any } & Partial<SideTopProps>
-> = ({ viewType, riskGroupId, companyId, enableViewModes }) => {
+  { children?: any; command?: boolean } & Partial<SideTopProps>
+> = ({
+  viewType,
+  riskGroupId,
+  companyId,
+  enableViewModes,
+  command = false,
+}) => {
   const { workspaceId } = useTabWorkspaceId();
   const { data: company } = useQueryCompany(companyId);
   const workspace = company.workspace?.find((item) => item.id === workspaceId);
@@ -121,7 +127,9 @@ export const RiskToolTopButtonsSelectRisk: FC<
   return (
     <RiskSelect
       polished
-      actionAppearance={isViewTypeGroup ? 'brand-light' : undefined}
+      actionAppearance={
+        command ? 'command' : isViewTypeGroup ? 'brand-light' : undefined
+      }
       hideRiskIcon
       actionIcon={
         isViewTypeGroup ? <AddOutlinedIcon sx={{ fontSize: 18 }} /> : undefined

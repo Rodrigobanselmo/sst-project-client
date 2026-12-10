@@ -152,7 +152,7 @@ export function FormStructuresContent({ companyId }: { companyId: string }) {
             Estruturas reutilizáveis para organizar formulários psicossociais.
           </Typography>
           <SActionButton
-            appearance="brand-heavy"
+            appearance="brand-icon"
             startIcon={<Add />}
             sx={{ height: '30px', minHeight: '30px', flexShrink: 0 }}
             onClick={() => setSelection('new')}

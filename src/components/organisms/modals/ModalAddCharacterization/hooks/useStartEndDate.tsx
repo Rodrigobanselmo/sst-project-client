@@ -111,6 +111,7 @@ export const useStartEndDate = () => {
       onSelect,
       content,
       handleOnClose: true,
+      roundedPresentation: true,
       closeButtonText: 'Cancelar',
       title: 'Definir período de vigência',
     } as Partial<typeof initialBlankState>);

@@ -12,7 +12,7 @@ export const OrgTreeContainer = styled.div<IHorizontal>`
   left: 0;
   height: 100%;
   width: 100%;
-  padding: 30px;
+  padding: 16px 30px 30px;
   padding-right: 600px;
 
   &::-webkit-scrollbar {
