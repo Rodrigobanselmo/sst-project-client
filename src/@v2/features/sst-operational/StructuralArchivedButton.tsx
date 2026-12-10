@@ -1,4 +1,5 @@
-import { riskEditorActionSx } from 'configs/theme/risk-editor-action';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { useState } from 'react';
 import { useQuery } from 'react-query';
 import axios from 'axios';
@@ -39,10 +40,16 @@ export function StructuralArchivedButton({
   workspaceId,
   label = 'Consultar cadastros encerrados',
   disabled = false,
+  open: controlledOpen,
+  onClose,
+  hideTrigger = false,
   fullWidth = false,
   iconOnly = false,
   compact = false,
 }: {
+  open?: boolean;
+  onClose?: () => void;
+  hideTrigger?: boolean;
   compact?: boolean;
   companyId: string;
   table: StructuralTable;
@@ -53,7 +60,12 @@ export function StructuralArchivedButton({
   iconOnly?: boolean;
 }) {
   const access = useSstAccess();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const close = () => {
+    setOpen(false);
+    onClose?.();
+  };
   const [cursor, setCursor] = useState<string>();
   const [selected, setSelected] = useState<ArchivedSource>();
   const list = useQuery<{
@@ -87,41 +99,41 @@ export function StructuralArchivedButton({
 
   return (
     <>
-      {iconOnly ? (
-        <Tooltip title={label}>
-          <Box component="span" sx={{ display: 'inline-flex', flexShrink: 0 }}>
-            <IconButton
-              type="button"
-              aria-label={label}
-              aria-haspopup="dialog"
-              disabled={disabled}
-              onClick={openArchived}
-              sx={{ color: 'text.secondary', width: 40, height: 40 }}
+      {!hideTrigger &&
+        (iconOnly ? (
+          <Tooltip title={label}>
+            <Box
+              component="span"
+              sx={{ display: 'inline-flex', flexShrink: 0 }}
             >
-              <RestoreOutlinedIcon fontSize="small" />
-            </IconButton>
-          </Box>
-        </Tooltip>
-      ) : (
-        <Button
-          type="button"
-          variant="outlined"
-          sx={
-            compact
-              ? { ...riskEditorActionSx, fontSize: 11, minHeight: 28, px: 4 }
-              : undefined
-          }
-          size={compact ? 'small' : 'medium'}
-          fullWidth={fullWidth}
-          disabled={disabled}
-          onClick={openArchived}
-        >
-          {label}
-        </Button>
-      )}
+              <IconButton
+                type="button"
+                aria-label={label}
+                aria-haspopup="dialog"
+                disabled={disabled}
+                onClick={openArchived}
+                sx={{ color: 'text.secondary', width: 40, height: 40 }}
+              >
+                <RestoreOutlinedIcon fontSize="small" />
+              </IconButton>
+            </Box>
+          </Tooltip>
+        ) : (
+          <SActionButton
+            type="button"
+            appearance="glass"
+            sx={compact ? { fontSize: 11, minHeight: 28, px: 4 } : undefined}
+            size={compact ? 'small' : 'medium'}
+            fullWidth={fullWidth}
+            disabled={disabled}
+            onClick={openArchived}
+          >
+            {label}
+          </SActionButton>
+        ))}
       <Dialog
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={close}
         fullWidth
         maxWidth="md"
         aria-labelledby={`archived-${table}-title`}
@@ -230,7 +242,16 @@ export function StructuralArchivedButton({
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: '24px' }}>
-          <Button onClick={() => setOpen(false)}>Voltar à listagem</Button>
+          <SModalButtons
+            mt={0}
+            buttons={[
+              {
+                text: 'Voltar à listagem',
+                appearance: 'brand-light',
+                onClick: close,
+              },
+            ]}
+          />
         </DialogActions>
         {selected && (
           <StructuralRevisionDialog

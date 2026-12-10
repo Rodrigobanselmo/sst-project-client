@@ -3,7 +3,6 @@ import { CharacterizationRecordPages } from 'components/organisms/main/CompanyFl
 import { riskEditorSaveActionSx } from 'configs/theme/risk-editor-action';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
-import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { HierarchyDescriptionAssistant } from 'components/organisms/main/Tree/OrgTree/components/ModalEditCard/components/HierarchyDescriptionAssistant';
 import { EditorProbabilityAiScope } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/risk-factors-ai/EditorProbabilityAiScope';
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -463,26 +462,21 @@ export const GhoFormContent = ({
         )}
 
         {ghoData.id && (
-          <Box sx={{ mt: 8, mb: 4, pl: 6 }}>
-            <RiskEditorSection
-              borderlessCollapsed
-              stableToolbar
-              toolbarInline
-              toolbar={pageActions}
-              title="Histórico e revisão do cadastro"
-              description="Períodos, participações e cadastros encerrados"
+          <>
+            <StructuralSourceActions
+              compact
+              navigation
+              companyId={companyId}
+              target={{ table: 'HomogeneousGroup', id: ghoData.id }}
+              disabled={isDirty || loading}
+              onChanged={onCloseUnsaved}
+            />
+            <Box
+              sx={{ display: 'flex', justifyContent: 'flex-end', mt: 4, mb: 4 }}
             >
-              {ghoData.id && (
-                <StructuralSourceActions
-                  compact
-                  companyId={companyId}
-                  target={{ table: 'HomogeneousGroup', id: ghoData.id }}
-                  disabled={isDirty || loading}
-                  onChanged={onCloseUnsaved}
-                />
-              )}
-            </RiskEditorSection>
-          </Box>
+              {pageActions}
+            </Box>
+          </>
         )}
 
         <Box

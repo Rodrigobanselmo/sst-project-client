@@ -18,6 +18,8 @@ const RecordContext = createContext<{
   setKind: (kind: Kind | null) => void;
   recordKey: string;
   setRecordKey: (key: string) => void;
+  historyTarget: HTMLDivElement | null;
+  setHistoryTarget: (target: HTMLDivElement | null) => void;
   pagesTarget: HTMLDivElement | null;
   setPagesTarget: (target: HTMLDivElement | null) => void;
   target: HTMLDivElement | null;
@@ -36,10 +38,15 @@ export function CharacterizationRecordProvider({
   const goBack = useCallback(() => back.current?.(), []);
   const [kind, setKind] = useState<Kind | null>(null);
   const [recordKey, setRecordKey] = useState('');
+  const [historyTarget, setHistoryTarget] = useState<HTMLDivElement | null>(
+    null,
+  );
   const [pagesTarget, setPagesTarget] = useState<HTMLDivElement | null>(null);
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
   const value = useMemo(
     () => ({
+      historyTarget,
+      setHistoryTarget,
       kind,
       setKind,
       target,
@@ -51,7 +58,7 @@ export function CharacterizationRecordProvider({
       registerBack,
       goBack,
     }),
-    [kind, target, recordKey, pagesTarget, registerBack, goBack],
+    [kind, target, recordKey, pagesTarget, historyTarget, registerBack, goBack],
   );
   return (
     <RecordContext.Provider value={value}>{children}</RecordContext.Provider>
@@ -99,4 +106,27 @@ export function CharacterizationRecordOutlet() {
 export function CharacterizationRecordPagesOutlet() {
   const context = useCharacterizationRecord();
   return <div key={context?.recordKey} ref={context?.setPagesTarget} />;
+}
+
+/** Only record pages opt into this outlet; modal editors keep their own header. */
+export function CharacterizationHistoryPortal({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const context = useCharacterizationRecord();
+  return context?.historyTarget ? (
+    createPortal(children, context.historyTarget)
+  ) : (
+    <>{children}</>
+  );
+}
+export function CharacterizationHistoryOutlet() {
+  const context = useCharacterizationRecord();
+  return (
+    <div
+      ref={context?.setHistoryTarget}
+      style={{ marginLeft: 'auto', maxWidth: '100%', paddingTop: '8px' }}
+    />
+  );
 }

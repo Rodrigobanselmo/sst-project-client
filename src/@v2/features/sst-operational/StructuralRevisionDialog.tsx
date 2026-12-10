@@ -1,3 +1,4 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from 'react-query';
 import {
@@ -628,22 +629,28 @@ export function StructuralRevisionDialog({
         disableSpacing
         sx={{ p: '24px', gap: '16px', flexWrap: 'wrap' }}
       >
-        <Button disabled={busy} onClick={onClose}>
-          Voltar ao cadastro
-        </Button>
-        <Button
-          variant="contained"
-          disabled={
-            busy ||
-            !datesValid ||
-            !preview ||
-            !!preview.context.blockers.length ||
-            !reason.trim()
-          }
-          onClick={() => void apply()}
-        >
-          Confirmar alteração no cadastro
-        </Button>
+        <SModalButtons
+          mt={0}
+          buttons={[
+            {
+              text: 'Voltar ao cadastro',
+              appearance: 'brand-light',
+              disabled: busy,
+              onClick: onClose,
+            },
+            {
+              text: 'Confirmar alteração no cadastro',
+              appearance: 'brand-heavy',
+              disabled:
+                busy ||
+                !datesValid ||
+                !preview ||
+                !!preview.context.blockers.length ||
+                !reason.trim(),
+              onClick: () => void apply(),
+            },
+          ]}
+        />
       </DialogActions>
     </Dialog>
   );

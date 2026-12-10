@@ -2,7 +2,6 @@ import { resolveCharacterizationEntryStep } from '@v2/pages/companies/characteri
 import { riskEditorSaveActionSx } from 'configs/theme/risk-editor-action';
 import { CharacterizationRecordNavigation } from 'components/organisms/main/CompanyFlow/CharacterizationRecordNavigation';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useState } from 'react';
 import { useWatch } from 'react-hook-form';
@@ -411,29 +410,31 @@ export const CharacterizationEditView = ({
         {(!embedded || !isEditEntity || isDetailLoading || isDetailError) &&
           headerRow}
         {isEditEntity && !isDetailLoading && !isDetailError && (
-          <Box sx={{ mt: embedded ? 8 : 0, mb: 0, pl: embedded ? 6 : 0 }}>
-            <RiskEditorSection
-              borderlessCollapsed
-              stableToolbar={embedded}
-              toolbarInline={embedded}
-              toolbar={embedded ? actionButtons : undefined}
-              title="Histórico e revisão do cadastro"
-              description="Períodos, participações e cadastros encerrados"
-            >
-              {isEditEntity && !isDetailLoading && !isDetailError && (
-                <StructuralSourceActions
-                  compact
-                  companyId={companyId}
-                  target={{
-                    table: 'CompanyCharacterization',
-                    id: characterizationData.id,
-                  }}
-                  disabled={!!hasUnsavedChanges || loading}
-                  onChanged={onBack}
-                />
-              )}
-            </RiskEditorSection>
-          </Box>
+          <>
+            <StructuralSourceActions
+              compact
+              navigation={embedded}
+              companyId={companyId}
+              target={{
+                table: 'CompanyCharacterization',
+                id: characterizationData.id,
+              }}
+              disabled={!!hasUnsavedChanges || loading}
+              onChanged={onBack}
+            />
+            {embedded && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  mt: 4,
+                  mb: 4,
+                }}
+              >
+                {actionButtons}
+              </Box>
+            )}
+          </>
         )}
 
         <Box

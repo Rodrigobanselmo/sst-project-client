@@ -6,6 +6,7 @@ import {
   useCharacterizationRecord,
   CharacterizationRecordOutlet,
   CharacterizationRecordPagesOutlet,
+  CharacterizationHistoryOutlet,
 } from './CharacterizationRecordContext';
 import { RecordNavigationBranch } from './RecordNavigationBranch';
 import HubOutlined from '@mui/icons-material/HubOutlined';
@@ -152,18 +153,30 @@ export function CharacterizationAreaSelector({
         sx={{
           minWidth: 0,
           ...(isGse || (record?.kind === 'element' && tab === Tab.ENVIRONMENTS)
-            ? { flex: '1 1 0' }
+            ? { flex: { xs: '1 1 100%', lg: '1 1 0' } }
             : {}),
         }}
       >
-        <GridNavigationSelector
-          favoriteUserId={favoriteUserId}
-          id="characterization-area"
-          title="Seções de Caracterização"
-          activeId={activeId}
-          items={items}
-          presentation="node"
-        />
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 4,
+            width: '100%',
+          }}
+        >
+          <GridNavigationSelector
+            favoriteUserId={favoriteUserId}
+            id="characterization-area"
+            title="Seções de Caracterização"
+            activeId={activeId}
+            items={items}
+            presentation="node"
+          />
+          <CharacterizationHistoryOutlet />
+        </Box>
         {isGse && (
           <RecordNavigationBranch columns={1} compact>
             <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 1 }}>

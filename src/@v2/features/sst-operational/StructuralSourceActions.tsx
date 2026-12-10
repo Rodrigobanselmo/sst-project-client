@@ -1,7 +1,9 @@
-import { riskEditorActionSx } from 'configs/theme/risk-editor-action';
-import { useState } from 'react';
-import { Alert, Button, Stack } from '@mui/material';
-
+import { useEffect, useId, useState } from 'react';
+import { Box, Menu, MenuItem, Tooltip } from '@mui/material';
+import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
+import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { CharacterizationHistoryPortal } from 'components/organisms/main/CompanyFlow/CharacterizationRecordContext';
 import { useSstAccess } from './access';
 import { HistoryView } from './HistoryView';
 import { StructuralArchivedButton } from './StructuralArchivedButton';
@@ -14,76 +16,116 @@ export function StructuralSourceActions({
   disabled = false,
   onChanged,
   compact = false,
+  navigation = false,
 }: {
   compact?: boolean;
+  /** Record pages use the navigation outlet; dialogs always stay in their own header. */
+  navigation?: boolean;
   companyId: string;
   target: StructuralTarget;
   disabled?: boolean;
   onChanged?: () => void;
 }) {
   const access = useSstAccess();
-  const [mode, setMode] = useState<'history' | 'review' | null>(null);
+  const id = useId();
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [mode, setMode] = useState<'history' | 'review' | 'archived' | null>(
+    null,
+  );
+  useEffect(() => {
+    setAnchor(null);
+    setMode(null);
+  }, [companyId, target.id, target.table]);
   if (!access.canReadStructure(target.table) || !companyId || !target.id)
     return null;
-  return (
-    <Stack
-      spacing={8}
-      useFlexGap
-      sx={{ my: compact ? 0 : '16px', minWidth: 0 }}
+  const select = (value: typeof mode) => {
+    setAnchor(null);
+    setMode(value);
+  };
+  const trigger = (
+    <Box
+      sx={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+        minWidth: 0,
+        maxWidth: '100%',
+        py: 1,
+      }}
     >
-      <Stack
-        direction="row"
-        flexWrap="wrap"
-        spacing={compact ? 3 : 8}
-        useFlexGap
+      <Tooltip
+        title={
+          disabled
+            ? 'Salve ou desfaça as alterações antes de revisar os períodos deste cadastro.'
+            : 'Períodos, participações e cadastros encerrados'
+        }
+      >
+        <span style={{ maxWidth: '100%' }}>
+          <SActionButton
+            type="button"
+            appearance="glass"
+            size={compact ? 'small' : 'medium'}
+            disabled={disabled}
+            startIcon={<HistoryOutlinedIcon />}
+            endIcon={<KeyboardArrowDownRoundedIcon />}
+            aria-haspopup="menu"
+            aria-controls={anchor ? id : undefined}
+            aria-expanded={!!anchor}
+            onClick={(event) => {
+              event.stopPropagation();
+              setAnchor(event.currentTarget);
+            }}
+            sx={{
+              maxWidth: '100%',
+              borderRadius: '999px',
+              fontSize: 11,
+              minHeight: 34,
+              textAlign: 'left',
+            }}
+          >
+            Histórico e revisão do cadastro — eSocial
+          </SActionButton>
+        </span>
+      </Tooltip>
+    </Box>
+  );
+  return (
+    <>
+      {navigation ? (
+        <CharacterizationHistoryPortal>{trigger}</CharacterizationHistoryPortal>
+      ) : (
+        trigger
+      )}
+      <Menu
+        PaperProps={{
+          sx: {
+            borderRadius: '16px',
+            maxWidth: 'calc(100vw - 24px)',
+            '& .MuiMenuItem-root': { whiteSpace: 'normal', fontSize: 12 },
+          },
+        }}
+        id={id}
+        anchorEl={anchor}
+        open={!!anchor}
+        onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
         {access.canRead && (
-          <Button
-            sx={
-              compact
-                ? { ...riskEditorActionSx, fontSize: 11, minHeight: 28, px: 4 }
-                : undefined
-            }
-            size={compact ? 'small' : 'medium'}
-            type="button"
-            variant="outlined"
-            disabled={disabled}
-            onClick={() => setMode('history')}
-          >
+          <MenuItem disabled={disabled} onClick={() => select('history')}>
             Consultar períodos deste cadastro
-          </Button>
+          </MenuItem>
         )}
         {access.canUpdateStructure(target.table) && (
-          <Button
-            sx={
-              compact
-                ? { ...riskEditorActionSx, fontSize: 11, minHeight: 28, px: 4 }
-                : undefined
-            }
-            size={compact ? 'small' : 'medium'}
-            type="button"
-            variant="outlined"
-            disabled={disabled}
-            onClick={() => setMode('review')}
-          >
+          <MenuItem disabled={disabled} onClick={() => select('review')}>
             {access.canConfigure
               ? 'Revisar dados e participações'
               : 'Revisar encerramento'}
-          </Button>
+          </MenuItem>
         )}
-        <StructuralArchivedButton
-          companyId={companyId}
-          table={target.table}
-          compact={compact}
-          disabled={disabled}
-        />
-      </Stack>
-      {disabled && (
-        <Alert severity="info">
-          Salve ou desfaça as alterações do formulário antes de revisar os
-          períodos deste cadastro.
-        </Alert>
-      )}
+        <MenuItem disabled={disabled} onClick={() => select('archived')}>
+          Consultar cadastros encerrados
+        </MenuItem>
+      </Menu>
       {mode === 'history' && (
         <HistoryView
           companyId={companyId}
@@ -104,6 +146,16 @@ export function StructuralSourceActions({
           }}
         />
       )}
-    </Stack>
+      {mode === 'archived' && (
+        <StructuralArchivedButton
+          companyId={companyId}
+          table={target.table}
+          compact={compact}
+          open
+          onClose={() => setMode(null)}
+          hideTrigger
+        />
+      )}
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import axios from 'axios';
 import { useQuery } from 'react-query';
 import {
@@ -70,11 +71,24 @@ export function HistoryView({
   const accessDenied = response?.status === 403;
   const requiresDirectContract =
     accessDenied &&
-    response.data?.message === 'Sem contrato direto ativo com a empresa solicitada.';
+    response.data?.message ===
+      'Sem contrato direto ativo com a empresa solicitada.';
   const accessMessage = requiresDirectContract
     ? 'A consulta do histórico exige um contrato direto ativo entre a organização da sua sessão e esta empresa.'
     : 'Você não tem acesso ao histórico deste cadastro.';
-  const closeButton = <Button type="button" onClick={onClose}>Voltar ao cadastro</Button>;
+  const closeButton = (
+    <SModalButtons
+      mt={0}
+      buttons={[
+        {
+          text: 'Voltar ao cadastro',
+          appearance: 'brand-light',
+          type: 'button',
+          onClick: onClose,
+        },
+      ]}
+    />
+  );
 
   return (
     <Dialog
