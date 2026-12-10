@@ -1,11 +1,11 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { DescriptionTextActions } from '@v2/components/molecules/DescriptionTextActions/DescriptionTextActions';
+import { SModalButtons } from 'components/molecules/SModal';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   TextField,
@@ -140,19 +140,23 @@ export function HierarchyDescriptionAssistant({
           {unavailableMessage}
         </Box>
       )}
-      <Button
+      <SActionButton
         size="small"
+        appearance="glass"
         startIcon={<AutoAwesomeOutlinedIcon />}
         disabled={!companyId || !input || busy}
         onClick={() => setOpen(true)}
       >
         Gerar descrição com IA
-      </Button>
+      </SActionButton>
       <Dialog
         open={open}
         onClose={close}
         fullWidth
         maxWidth="md"
+        PaperProps={{
+          sx: { borderRadius: '24px', backgroundImage: 'none' },
+        }}
         sx={(theme) =>
           theme.palette.mode === 'dark'
             ? {
@@ -190,24 +194,33 @@ export function HierarchyDescriptionAssistant({
           />
           {recorder.error && <Alert severity="error">{recorder.error}</Alert>}
           {recorder.state === 'idle' && (
-            <Button
+            <SActionButton
               size="small"
+              appearance="glass"
               startIcon={<MicNoneIcon />}
               disabled={busy}
               onClick={() => void recorder.startRecording()}
             >
               Gravar orientação por voz
-            </Button>
+            </SActionButton>
           )}
           {recorder.state === 'recording' && (
-            <>
-              <Button onClick={() => void transcribe()}>
+            <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+              <SActionButton
+                size="small"
+                appearance="brand-light"
+                onClick={() => void transcribe()}
+              >
                 Parar e transcrever
-              </Button>
-              <Button onClick={recorder.cancelRecording}>
+              </SActionButton>
+              <SActionButton
+                size="small"
+                appearance="glass"
+                onClick={recorder.cancelRecording}
+              >
                 Cancelar gravação
-              </Button>
-            </>
+              </SActionButton>
+            </Box>
           )}
           {recorder.state === 'transcribing' && (
             <Alert severity="info" role="status">
@@ -250,34 +263,36 @@ export function HierarchyDescriptionAssistant({
             </Alert>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={close}>Cancelar</Button>
-          <Button
-            onClick={() => void generate()}
-            disabled={
-              busy ||
-              audioBusy ||
-              guidance.length > 2000 ||
-              !input ||
-              !companyId
-            }
-          >
-            {error
-              ? 'Tentar novamente'
-              : suggestion
-                ? 'Gerar nova proposta'
-                : 'Gerar proposta'}
-          </Button>
-          <Button
-            variant="contained"
-            disabled={busy || audioBusy || !suggestion}
-            onClick={apply}
-          >
-            {replacementFor !== null
-              ? 'Confirmar substituição'
-              : 'Aplicar descrição'}
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          sx={{ px: 6, pb: 6 }}
+          buttons={[
+            { text: 'Cancelar', onClick: close, appearance: 'brand-light' },
+            {
+              text: error
+                ? 'Tentar novamente'
+                : suggestion
+                  ? 'Gerar nova proposta'
+                  : 'Gerar proposta',
+              onClick: () => void generate(),
+              disabled:
+                busy ||
+                audioBusy ||
+                guidance.length > 2000 ||
+                !input ||
+                !companyId,
+              appearance: suggestion ? 'glass' : 'brand-heavy',
+            },
+            {
+              text:
+                replacementFor !== null
+                  ? 'Confirmar substituição'
+                  : 'Aplicar descrição',
+              onClick: apply,
+              disabled: busy || audioBusy || !suggestion,
+              appearance: suggestion ? 'brand-heavy' : 'glass',
+            },
+          ]}
+        />
       </Dialog>
     </Box>
   );

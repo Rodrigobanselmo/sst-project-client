@@ -1,4 +1,5 @@
 import { useQueryCompany } from 'core/services/hooks/queries/useQueryCompany';
+import { useFormsConsultation } from 'core/constants/useCommercialModuleAccess';
 import {
   defaultCampaignBannerTexts,
   isOrganizationalClimateForm,
@@ -45,6 +46,7 @@ const IndependentFormApplicationAddContent = ({
   companyId: string;
 }) => {
   const router = useAppRouter();
+  const formsConsultation = useFormsConsultation(companyId);
   const form = useForm<IFormApplicationFormFields>({
     resolver: yupResolver(schemaFormApplicationForm),
     defaultValues: formApplicationFormInitialValues,
@@ -280,6 +282,7 @@ const IndependentFormApplicationAddContent = ({
         onCancel={onCancel}
         errors={form.formState.errors}
         loading={addFormMutation.isPending}
+        saveLocked={formsConsultation}
       />
     </SForm>
   );

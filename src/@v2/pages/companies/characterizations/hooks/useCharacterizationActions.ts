@@ -37,6 +37,8 @@ type UseCharacterizationActionsParams = {
     options?: {
       wizardStep?: number;
       initialAiAction?: 'assist' | 'inventory-summary';
+      focusField?: 'description' | 'processes' | 'considerations' | 'offices';
+      focusRiskDataId?: string;
     },
   ) => void;
   onInlineAdd?: () => void;
@@ -76,6 +78,8 @@ export const useCharacterizationActions = ({
     options?: {
       wizardStep?: number;
       initialAiAction?: 'assist' | 'inventory-summary';
+      focusField?: 'description' | 'processes' | 'considerations' | 'offices';
+      focusRiskDataId?: string;
     },
   ) => {
     if (onInlineEdit) {
@@ -89,6 +93,10 @@ export const useCharacterizationActions = ({
     }
     if (options?.initialAiAction) {
       params.set('aiAction', options.initialAiAction);
+    }
+    if (options?.focusField) params.set('focusField', options.focusField);
+    if (options?.focusRiskDataId) {
+      params.set('focusRiskDataId', options.focusRiskDataId);
     }
     const qs = params.toString();
     router.push(

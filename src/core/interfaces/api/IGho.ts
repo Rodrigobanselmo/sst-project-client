@@ -64,6 +64,26 @@ export interface IGho {
   }[];
   /** Listagem paginada: RiskFactorData ativos do GSE. */
   riskCount?: number;
+  hasDescription?: boolean;
+  developmentStage?: {
+    key: string;
+    label: string;
+    tone: 'gray' | 'blue' | 'yellow' | 'red' | 'orange' | 'green';
+  };
+  automaticStage?: {
+    key: string;
+    label: string;
+    tone: 'gray' | 'blue' | 'yellow' | 'red' | 'orange' | 'green';
+  };
+  stageSource?: 'MANUAL' | 'AUTOMATIC';
+  stage?: { name: string; color?: string | null } | null;
+  essentialPendencies?: Array<'TECHNICAL_CONTENT' | 'OCCUPATIONAL_COVERAGE'>;
+  risksWithoutEffectiveOffices?: boolean;
+  developmentWaiverCaveat?: boolean;
+  waivedPendencyLabels?: string[];
+  waivedTargets?: string[];
+  activeDevelopmentWaiverCount?: number;
+  openPendencyCount?: number;
 }
 
 export interface IHierarchyOnHomogeneous {

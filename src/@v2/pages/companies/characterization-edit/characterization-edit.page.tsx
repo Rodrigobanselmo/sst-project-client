@@ -56,6 +56,19 @@ const CharacterizationEditPageContent = () => {
         Number.isFinite(initialWizardStep) ? initialWizardStep : undefined
       }
       initialAiAction={initialAiAction}
+      focusField={
+        router.query.focusField === 'description' ||
+        router.query.focusField === 'processes' ||
+        router.query.focusField === 'considerations' ||
+        router.query.focusField === 'offices'
+          ? router.query.focusField
+          : undefined
+      }
+      focusRiskDataId={
+        typeof router.query.focusRiskDataId === 'string'
+          ? router.query.focusRiskDataId
+          : undefined
+      }
     />
   );
 };

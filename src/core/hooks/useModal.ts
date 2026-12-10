@@ -37,20 +37,19 @@ export const useModal = () => {
   const removeByNameLastOpenModal = (name: string, array: ICurrentModal[]) => {
     const reversePrev = [...array].reverse();
     const indexToRemove = reversePrev.findIndex((item) => item.name === name);
-    if (indexToRemove !== -1) {
-      reversePrev.splice(indexToRemove, 1);
-      if (reversePrev?.[0]) {
-        const data = {
-          ...(reversePrev[0]?.data || {}),
-          passBack: true,
-        };
+      if (indexToRemove !== -1) {
+        reversePrev.splice(indexToRemove, 1);
+        if (reversePrev?.[0]) {
+          const data = {
+            ...(reversePrev[0]?.data || {}),
+            passBack: true,
+          };
 
-        reversePrev[0] = { ...reversePrev[0], data };
+          reversePrev[0] = { ...reversePrev[0], data };
+        }
+
+        return [...reversePrev.reverse()];
       }
-
-      // return [...reversePrev.reverse().filter((item) => item.name !== name)];
-      return [...reversePrev.reverse()];
-    }
 
     return array;
   };
@@ -73,12 +72,10 @@ export const useModal = () => {
       }
 
       let newPile = [...registerStackModal.slice(0, -1)].map((p) => {
-        let pcopy = p;
-        if (pcopy?.data?.passBack) {
-          pcopy = clone(pcopy);
-          delete pcopy.data.passBack;
-        }
-        return p;
+        if (!p?.data?.passBack) return p;
+        const pcopy = clone(p);
+        delete pcopy.data.passBack;
+        return pcopy;
       });
       let newCurrentModal = [...currentModal.slice(0, -1)];
 
@@ -90,8 +87,15 @@ export const useModal = () => {
       const lastModalInPile = newPile[newPile.length - 1];
       const lastCurrentModal = newCurrentModal[newCurrentModal.length - 1];
 
-      if (lastModalInPile && lastCurrentModal?.name !== lastModalInPile?.name)
-        newCurrentModal = [...newCurrentModal, { ...lastModalInPile, data }];
+      if (lastModalInPile && lastCurrentModal?.name !== lastModalInPile?.name) {
+        // Fechar sem payload não pode apagar o editor que estava na pilha.
+        // Sem isso, um GSE em edição volta como formulário vazio de criação.
+        const restored =
+          data === undefined
+            ? lastModalInPile
+            : { ...lastModalInPile, data };
+        newCurrentModal = [...newCurrentModal, restored];
+      }
 
       setCurrentModal(newCurrentModal);
       return setPileModal(newPile);

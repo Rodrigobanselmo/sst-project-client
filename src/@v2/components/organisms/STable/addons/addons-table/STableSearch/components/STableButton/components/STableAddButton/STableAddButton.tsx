@@ -13,6 +13,7 @@ export const STableAddButton: FC<STableAddButtonProps> = ({
   text,
   identityFill = false,
   polished = false,
+  disabled = false,
 }) => {
   const isDark = useTheme().palette.mode === 'dark';
   const labelColor = isDark ? 'primary.main' : 'text.main';
@@ -36,6 +37,7 @@ export const STableAddButton: FC<STableAddButtonProps> = ({
         buttonProps={{
           sx: polished ? riskEditorActionSx : brandIdentityToolbarAddSx,
         }}
+        disabled={disabled}
       />
     );
   }
@@ -48,6 +50,7 @@ export const STableAddButton: FC<STableAddButtonProps> = ({
       color="primary"
       textProps={{ color: labelColor }}
       schema={{ iconColor: plusColor }}
+      disabled={disabled}
     />
   );
 };

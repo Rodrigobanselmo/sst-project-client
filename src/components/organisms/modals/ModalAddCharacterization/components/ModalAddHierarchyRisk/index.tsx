@@ -142,6 +142,8 @@ export const ModalAddHierarchyRisk = (
     children: ReactNode;
     embedded?: boolean;
     initialWizardStep?: number;
+    focusField?: 'description' | 'processes' | 'considerations' | 'offices';
+    focusRiskDataId?: string;
   },
 ) => {
   const {
@@ -157,6 +159,8 @@ export const ModalAddHierarchyRisk = (
     query,
     embedded = false,
     initialWizardStep,
+    focusField,
+    focusRiskDataId,
   } = props;
   const isDisable = !data?.type;
 
@@ -219,6 +223,38 @@ export const ModalAddHierarchyRisk = (
   // (company-flow + editor) o goToStep contínuo pode atingir o wizard externo
   // e desmontar Elementos Caracterizados (tela branca no 1º acesso à Análise de Riscos IA).
   const canApplyStep = stepGate.ok;
+
+  useEffect(() => {
+    if (!focusField && !focusRiskDataId) return;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      const selector = focusRiskDataId
+        ? `[data-risk-data-id="${CSS.escape(focusRiskDataId)}"]`
+        : focusField === 'processes'
+          ? '#characterization-field-processes'
+          : focusField === 'considerations'
+            ? '#characterization-field-considerations'
+            : focusField === 'description'
+              ? '#characterization-field-description'
+              : '#characterization-field-offices';
+      const node = document.querySelector(selector);
+      if (node instanceof HTMLElement) {
+        node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        node.style.outline = '2px solid #d96c2f';
+        node.style.outlineOffset = '4px';
+        node.style.borderRadius = '12px';
+        window.clearInterval(timer);
+        window.setTimeout(() => {
+          node.style.outline = '';
+          node.style.outlineOffset = '';
+        }, 4000);
+      } else if (attempts > 20) {
+        window.clearInterval(timer);
+      }
+    }, 300);
+    return () => window.clearInterval(timer);
+  }, [focusField, focusRiskDataId, requestedStep]);
 
   const pageOptions = [
     { label: CHARACTERIZATION_WIZARD_TAB_LABELS.DATA },
@@ -293,6 +329,7 @@ export const ModalAddHierarchyRisk = (
           {children}
         </Box>
         <Box
+          id="characterization-field-offices"
           sx={{
             px: embedded ? 0 : 5,
             pb: embedded ? 4 : 10,

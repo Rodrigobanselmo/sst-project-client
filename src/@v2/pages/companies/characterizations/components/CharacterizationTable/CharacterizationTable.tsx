@@ -70,6 +70,10 @@ import { CHARACTERIZATION_WIZARD_STEP } from './quick-actions/characterization-w
 import { CharacterizationTechnicalContentManagerDialog } from './quick-actions/CharacterizationTechnicalContentManagerDialog';
 import { CharacterizationEnvironmentalParamsDialog } from './quick-actions/CharacterizationEnvironmentalParamsDialog';
 import {
+  CharacterizationDevelopmentPendenciesDialog,
+  CharacterizationReanalyzeDialog,
+} from './pendencies/CharacterizationDevelopmentPendenciesDialog';
+import {
   CHARACTERIZATION_LINK_CLEANUP_TEXTS,
   shouldShowQuickUnlink,
 } from './quick-actions/characterization-link-cleanup.util';
@@ -131,6 +135,10 @@ export const CharacterizationTable = ({
   const [renameRow, setRenameRow] =
     useState<CharacterizationBrowseResultModel | null>(null);
   const [typeRow, setTypeRow] =
+    useState<CharacterizationBrowseResultModel | null>(null);
+  const [pendenciesRow, setPendenciesRow] =
+    useState<CharacterizationBrowseResultModel | null>(null);
+  const [reanalyzeRow, setReanalyzeRow] =
     useState<CharacterizationBrowseResultModel | null>(null);
 
   const companyId = router.query.companyId as string;
@@ -233,7 +241,9 @@ export const CharacterizationTable = ({
     const current = queryParams.orderBy || [];
     if (
       !current.some(
-        (item) => item.field === CharacterizationOrderByEnum.HIERARCHY,
+        (item) =>
+          item.field === CharacterizationOrderByEnum.HIERARCHY ||
+          item.field === CharacterizationOrderByEnum.STAGE,
       )
     ) {
       return;
@@ -241,7 +251,9 @@ export const CharacterizationTable = ({
 
     setQueryParams({
       orderBy: current.filter(
-        (item) => item.field !== CharacterizationOrderByEnum.HIERARCHY,
+        (item) =>
+          item.field !== CharacterizationOrderByEnum.HIERARCHY &&
+          item.field !== CharacterizationOrderByEnum.STAGE,
       ),
     });
   }, [queryParams.orderBy, setQueryParams]);
@@ -591,6 +603,18 @@ export const CharacterizationTable = ({
     },
     onEditStage: (stageId, row) =>
       handleCharacterizationEditStage({ ...row, stageId }),
+    onResolvePendencies: (row) => {
+      if (!hasWorkspaceSelected || row.isInactive) return;
+      setPendenciesRow(row);
+    },
+    onReanalyze: (row) => {
+      if (!hasWorkspaceSelected || row.isInactive) return;
+      if ((row.activeDevelopmentWaiverCount ?? 0) > 0 || row.stageSource === 'MANUAL') {
+        setReanalyzeRow(row);
+        return;
+      }
+      setReanalyzeRow(row);
+    },
     onEditPosition: (order, row) =>
       handleCharacterizationEditPosition({ ...row, order }),
     onQuickRisks: (row, target) => {
@@ -662,6 +686,7 @@ export const CharacterizationTable = ({
           : Promise.resolve(),
       options: hasWorkspaceSelected ? statusOptions : [],
       isLoading: hasWorkspaceSelected ? isLoadingStatusOptions : false,
+      emptyOptionLabel: 'Etapa automática',
     },
     pageSizeOptions,
     onPageSizeChange,
@@ -706,6 +731,41 @@ export const CharacterizationTable = ({
         companyId={companyId}
         workspaceId={workspaceId || ''}
         onClose={() => setRenameRow(null)}
+      />
+      <CharacterizationDevelopmentPendenciesDialog
+        open={!!pendenciesRow}
+        row={pendenciesRow}
+        companyId={companyId}
+        workspaceId={workspaceId || ''}
+        onClose={() => setPendenciesRow(null)}
+        onResolve={(pendency) => {
+          if (!pendenciesRow) return;
+          const wizardStep =
+            pendency.resolver === 'offices'
+              ? CHARACTERIZATION_WIZARD_STEP.CARGOS
+              : pendency.resolver === 'risk'
+                ? CHARACTERIZATION_WIZARD_STEP.RISKS
+                : CHARACTERIZATION_WIZARD_STEP.DATA;
+          handleCharacterizationEdit(pendenciesRow, {
+            wizardStep,
+            focusField:
+              pendency.resolver === 'description' ||
+              pendency.resolver === 'processes' ||
+              pendency.resolver === 'considerations' ||
+              pendency.resolver === 'offices'
+                ? pendency.resolver
+                : undefined,
+            focusRiskDataId: pendency.riskFactorDataId || undefined,
+          });
+          setPendenciesRow(null);
+        }}
+      />
+      <CharacterizationReanalyzeDialog
+        open={!!reanalyzeRow}
+        row={reanalyzeRow}
+        companyId={companyId}
+        workspaceId={workspaceId || ''}
+        onClose={() => setReanalyzeRow(null)}
       />
       <CharacterizationTypeDialog
         open={!!typeRow}

@@ -8,6 +8,8 @@ import { CompanyActionEnum } from 'core/enums/company-action.enum';
 import { RoutesEnum } from 'core/enums/routes.enums';
 import { FORM_TAB_ENUM, PageRoutes } from '@v2/constants/pages/routes';
 import { getCharacterizationSstPath } from './characterization-navigation.constants';
+import { CONTEXTUAL_NAV_COMMERCIAL_MODULE } from './company-commercial-module';
+import type { CommercialModuleAccess } from './useCommercialModuleAccess';
 
 /**
  * Quatro áreas principais da gestão da empresa (ordem canônica).
@@ -378,9 +380,20 @@ export function resolveCompanyWorkspaceContextualActiveId(input: {
 export function getCompanyWorkspaceContextualNavItems(params: {
   companyId: string;
   tabWorkspaceId?: string;
+  /** When present, hides entries of commercially disabled modules. */
+  permissions?: readonly string[] | null;
+  /** Consultation stays visible. Blocked entries stay hidden. */
+  moduleAccess?: CommercialModuleAccess | null;
 }): Array<CompanyWorkspaceContextualNavItem & { href: string }> {
   if (!params.companyId) return [];
-  return COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.map((item) => ({
+  return COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.filter((item) => {
+    const code = CONTEXTUAL_NAV_COMMERCIAL_MODULE[item.id];
+    if (!code) return true;
+    const state = params.moduleAccess?.[code];
+    if (state) return state !== 'blocked';
+    if (!params.permissions) return true;
+    return params.permissions.includes(code);
+  }).map((item) => ({
     ...item,
     href: item.getHref(params),
   }));

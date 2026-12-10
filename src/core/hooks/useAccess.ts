@@ -11,6 +11,11 @@ import { PermissionEnum } from 'project/enum/permission.enum';
 import { ICompany } from 'core/interfaces/api/ICompany';
 import { PermissionCompanyEnum } from 'project/enum/permissionsCompany';
 import { isMaster as isMasterUser } from 'core/utils/auth/validateUserPermissions';
+import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
+import {
+  CommercialModuleAccess,
+  useCommercialModuleAccess,
+} from 'core/constants/useCommercialModuleAccess';
 
 export interface IAccessFilterBase {
   text: string;
@@ -42,9 +47,21 @@ export interface IAccessFilterBase {
   };
 }
 
+function commercialModuleOpen(
+  company: ICompany,
+  code: PermissionCompanyEnum,
+  access: CommercialModuleAccess | undefined,
+  routeCompanyId?: string,
+) {
+  if (company.permissions?.includes(code)) return true;
+  return company.id === routeCompanyId && access?.[code] === 'consultation';
+}
+
 export const useAccess = () => {
   const roles = useAppSelector(selectUserRoles);
   const permissions = useAppSelector(selectUserPermissions);
+  const { companyId: routeCompanyId } = useGetCompanyId();
+  const { data: moduleAccess } = useCommercialModuleAccess(routeCompanyId);
 
   const isMaster = useMemo(
     () =>
@@ -130,37 +147,37 @@ export const useAccess = () => {
         if (!hide)
           hide = !!(
             item.hideIf.isAbs &&
-            !company.permissions?.includes(PermissionCompanyEnum.absenteeism)
+            !commercialModuleOpen(company, PermissionCompanyEnum.absenteeism, moduleAccess, routeCompanyId)
           );
         // eslint-disable-next-line prettier/prettier
         if (!hide)
           hide = !!(
             item.hideIf.isCat &&
-            !company.permissions?.includes(PermissionCompanyEnum.cat)
+            !commercialModuleOpen(company, PermissionCompanyEnum.cat, moduleAccess, routeCompanyId)
           );
         // eslint-disable-next-line prettier/prettier
         if (!hide)
           hide = !!(
             item.hideIf.isDocuments &&
-            !company.permissions?.includes(PermissionCompanyEnum.document)
+            !commercialModuleOpen(company, PermissionCompanyEnum.document, moduleAccess, routeCompanyId)
           );
         // eslint-disable-next-line prettier/prettier
         if (!hide)
           hide = !!(
             item.hideIf.isEsocial &&
-            !company.permissions?.includes(PermissionCompanyEnum.esocial)
+            !commercialModuleOpen(company, PermissionCompanyEnum.esocial, moduleAccess, routeCompanyId)
           );
         // eslint-disable-next-line prettier/prettier
         if (!hide)
           hide = !!(
             item.hideIf.isSchedule &&
-            !company.permissions?.includes(PermissionCompanyEnum.schedule)
+            !commercialModuleOpen(company, PermissionCompanyEnum.schedule, moduleAccess, routeCompanyId)
           );
         // eslint-disable-next-line prettier/prettier
         if (!hide)
           hide = !!(
             item.hideIf.isForms &&
-            !company.permissions?.includes(PermissionCompanyEnum.forms)
+            !commercialModuleOpen(company, PermissionCompanyEnum.forms, moduleAccess, routeCompanyId)
           );
 
         if (hide) return false;
@@ -184,37 +201,37 @@ export const useAccess = () => {
         if (!show)
           show = !!(
             item.showIf.isAbs &&
-            company.permissions?.includes(PermissionCompanyEnum.absenteeism)
+            commercialModuleOpen(company, PermissionCompanyEnum.absenteeism, moduleAccess, routeCompanyId)
           );
         // eslint-disable-next-line prettier/prettier
         if (!show)
           show = !!(
             item.showIf.isCat &&
-            company.permissions?.includes(PermissionCompanyEnum.cat)
+            commercialModuleOpen(company, PermissionCompanyEnum.cat, moduleAccess, routeCompanyId)
           );
         // eslint-disable-next-line prettier/prettier
         if (!show)
           show = !!(
             item.showIf.isDocuments &&
-            company.permissions?.includes(PermissionCompanyEnum.document)
+            commercialModuleOpen(company, PermissionCompanyEnum.document, moduleAccess, routeCompanyId)
           );
         // eslint-disable-next-line prettier/prettier
         if (!show)
           show = !!(
             item.showIf.isEsocial &&
-            company.permissions?.includes(PermissionCompanyEnum.esocial)
+            commercialModuleOpen(company, PermissionCompanyEnum.esocial, moduleAccess, routeCompanyId)
           );
         // eslint-disable-next-line prettier/prettier
         if (!show)
           show = !!(
             item.showIf.isSchedule &&
-            company.permissions?.includes(PermissionCompanyEnum.schedule)
+            commercialModuleOpen(company, PermissionCompanyEnum.schedule, moduleAccess, routeCompanyId)
           );
         // eslint-disable-next-line prettier/prettier
         if (!show)
           show = !!(
             item.showIf.isForms &&
-            company.permissions?.includes(PermissionCompanyEnum.forms)
+            commercialModuleOpen(company, PermissionCompanyEnum.forms, moduleAccess, routeCompanyId)
           );
 
         if (!show) return false;
@@ -222,7 +239,7 @@ export const useAccess = () => {
 
       return true;
     },
-    [isToRemoveWithRoles, isValidPermissions, isValidRoles],
+    [isToRemoveWithRoles, isValidPermissions, isValidRoles, moduleAccess, routeCompanyId],
   );
 
   return {

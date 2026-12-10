@@ -50,7 +50,10 @@ export function useQueryGhos(page = 1, query = {} as IQueryGhos, take = 20) {
     () => queryRisks(pagination, { ...query, companyId }),
     {
       enabled: Boolean(companyId),
-      staleTime: 1000 * 60 * 60, // 1 hour
+      // A etapa automática é calculada na leitura. Cada página tem a própria chave;
+      // uma hora de cache deixava a página já visitada com a classificação anterior.
+      staleTime: 0,
+      refetchOnMount: 'always',
     },
   );
 

@@ -3,6 +3,7 @@ import { SFormSection } from '@v2/components/forms/components/SFormSection/SForm
 import { SForm } from '@v2/components/forms/providers/SFormProvide';
 import { FORM_TAB_ENUM, PageRoutes } from '@v2/constants/pages/routes';
 import { useAppRouter } from '@v2/hooks/useAppRouter';
+import { useFormsConsultation } from 'core/constants/useCommercialModuleAccess';
 import { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
 import { FormIdentifierTypeTranslate } from '@v2/models/form/translations/form-identifier-type.translation';
 import { FormQuestionsButtons } from '@v2/pages/companies/forms/components/FormQuestionsButtons/FormQuestionsButtons';
@@ -51,12 +52,14 @@ function FormApplicationEditFooter({
   onSubmitAndExit,
   onCancel,
   loading,
+  saveLocked = false,
 }: {
   baselineRef: MutableRefObject<FormApplicationEditorBaseline>;
   onSubmit: () => Promise<void> | void;
   onSubmitAndExit: () => Promise<void> | void;
   onCancel: () => void;
   loading: boolean;
+  saveLocked?: boolean;
 }) {
   const form = useFormContext<IFormApplicationFormFields>();
   const watchedValues = useWatch({ control: form.control });
@@ -74,6 +77,7 @@ function FormApplicationEditFooter({
       onCancel={onCancel}
       errors={form.formState.errors}
       loading={loading}
+      saveLocked={saveLocked}
     />
   );
 }
@@ -86,6 +90,7 @@ export const FormApplicationEditContent = ({
   formApplication: FormApplicationReadModel;
 }) => {
   const router = useAppRouter();
+  const formsConsultation = useFormsConsultation(companyId);
 
   const [libraryDialogOpen, setLibraryDialogOpen] = useState(false);
   const [libraryBlockDialogOpen, setLibraryBlockDialogOpen] = useState(false);
@@ -304,6 +309,7 @@ export const FormApplicationEditContent = ({
         onSubmitAndExit={onSubmitExit}
         onCancel={onCancel}
         loading={editFormMutation.isPending}
+        saveLocked={formsConsultation}
       />
     </SForm>
   );

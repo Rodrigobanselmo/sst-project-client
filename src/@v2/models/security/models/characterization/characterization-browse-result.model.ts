@@ -29,6 +29,19 @@ export type ICharacterizationBrowseResultModel = {
   moisturePercentage?: string;
   noiseValue?: string;
   luminosity?: string;
+  stageSource?: 'MANUAL' | 'AUTOMATIC';
+  automaticStage?: {
+    key: string;
+    label: string;
+    tone: 'gray' | 'blue' | 'yellow' | 'red' | 'orange' | 'green';
+  };
+  essentialPendencies?: Array<'TECHNICAL_CONTENT' | 'OCCUPATIONAL_COVERAGE'>;
+  risksWithoutEffectiveOffices?: boolean;
+  developmentWaiverCaveat?: boolean;
+  waivedPendencyLabels?: string[];
+  waivedTargets?: string[];
+  activeDevelopmentWaiverCount?: number;
+  openPendencyCount?: number;
 };
 
 export class CharacterizationBrowseResultModel {
@@ -57,6 +70,19 @@ export class CharacterizationBrowseResultModel {
   moisturePercentage?: string;
   noiseValue?: string;
   luminosity?: string;
+  stageSource: 'MANUAL' | 'AUTOMATIC';
+  automaticStage?: {
+    key: string;
+    label: string;
+    tone: 'gray' | 'blue' | 'yellow' | 'red' | 'orange' | 'green';
+  };
+  essentialPendencies: Array<'TECHNICAL_CONTENT' | 'OCCUPATIONAL_COVERAGE'>;
+  risksWithoutEffectiveOffices: boolean;
+  developmentWaiverCaveat: boolean;
+  waivedPendencyLabels: string[];
+  waivedTargets: string[];
+  activeDevelopmentWaiverCount: number;
+  openPendencyCount: number;
 
   constructor(params: ICharacterizationBrowseResultModel) {
     this.id = params.id;
@@ -85,6 +111,15 @@ export class CharacterizationBrowseResultModel {
     this.moisturePercentage = params.moisturePercentage?.trim() || undefined;
     this.noiseValue = params.noiseValue?.trim() || undefined;
     this.luminosity = params.luminosity?.trim() || undefined;
+    this.stageSource = params.stageSource ?? (params.stage ? 'MANUAL' : 'AUTOMATIC');
+    this.automaticStage = params.automaticStage;
+    this.essentialPendencies = params.essentialPendencies ?? [];
+    this.risksWithoutEffectiveOffices = !!params.risksWithoutEffectiveOffices;
+    this.developmentWaiverCaveat = !!params.developmentWaiverCaveat;
+    this.waivedPendencyLabels = params.waivedPendencyLabels ?? [];
+    this.waivedTargets = params.waivedTargets ?? [];
+    this.activeDevelopmentWaiverCount = params.activeDevelopmentWaiverCount ?? 0;
+    this.openPendencyCount = params.openPendencyCount ?? 0;
   }
 
   get formatedCreatedAt() {

@@ -22,6 +22,11 @@ import SAddIcon from 'assets/icons/SAddIcon';
 import EditIcon from 'assets/icons/SEditIcon';
 
 import { documentTypeMap } from 'core/constants/maps/document-type.map';
+import {
+  COMMERCIAL_MODULE_CONSULTATION_TOOLTIP,
+  useModuleConsultation,
+} from 'core/constants/useCommercialModuleAccess';
+import { PermissionCompanyEnum } from 'project/enum/permissionsCompany';
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useModal } from 'core/hooks/useModal';
 import { useTableSearchAsync } from 'core/hooks/useTableSearchAsync';
@@ -37,6 +42,7 @@ export const DocumentsTable: FC<
       companyId?: string;
     }
 > = ({ rowsPerPage = 8, onSelectData, hideTitle, companyId }) => {
+  const documentsConsultation = useModuleConsultation(companyId, PermissionCompanyEnum.document);
   const { handleSearchChange, search, page, setPage } = useTableSearchAsync();
 
   const {
@@ -83,6 +89,8 @@ export const DocumentsTable: FC<
           <STableTitle>Documentos</STableTitle>
           <STableSearch
             onAddClick={onAddDocument}
+            addDisabled={documentsConsultation}
+            addDisabledReason={COMMERCIAL_MODULE_CONSULTATION_TOOLTIP}
             onChange={(e) => handleSearchChange(e.target.value)}
           />
         </>

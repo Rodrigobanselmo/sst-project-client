@@ -11,6 +11,7 @@ import { STBoxContent, STBoxSidebar, STGridBox, STBoxAIChat } from './styles';
 import { KBarRegisterDashboard } from 'layouts/default/KBar/KBarProvider';
 import { AIChatSidebar, useAIChat } from '@v2/features/ai-chat';
 import { useAuth } from 'core/contexts/AuthContext';
+import { CommercialModuleRouteGuard } from 'core/constants/CommercialModuleRouteGuard';
 
 const DashboardLayoutContent: FC<React.PropsWithChildren<any>> = ({
   children,
@@ -56,6 +57,7 @@ const DashboardLayoutContent: FC<React.PropsWithChildren<any>> = ({
             <Sidebar />
           </STBoxSidebar>
           <STBoxContent>
+            <CommercialModuleRouteGuard />
             <DashboardLoadingFeedback>{children}</DashboardLoadingFeedback>
           </STBoxContent>
           {isAIChatEnabled && (

@@ -26,6 +26,10 @@ import { FormQuestionsButtons } from '@v2/pages/companies/forms/components/FormQ
 import { questionsIndicatorMapOptions } from '@v2/pages/companies/forms/components/SFormQuestionAccordion/components/SFormQuestionAccordionBody/components/QuestionOptionsManager/QuestionOptionsManager';
 import { useAccess } from 'core/hooks/useAccess';
 import {
+  ConsultationLockedAction,
+  useFormsConsultation,
+} from 'core/constants/useCommercialModuleAccess';
+import {
   getFormModelEditorSnapshot,
   isFormModelEditorDirty,
 } from '../../../../schemas/form-model-editor-dirty';
@@ -41,6 +45,7 @@ export const FormModelEditContent = ({
 }) => {
   const router = useAppRouter();
   const { isMaster } = useAccess();
+  const formsConsultation = useFormsConsultation(companyId);
 
   const formHook = useForm<IFormModelForms>({
     resolver: yupResolver(schemaFormModelForms),
@@ -252,21 +257,25 @@ export const FormModelEditContent = ({
         isDirty={isDirty}
         errors={formHook.formState.errors}
         loading={editFormMutation.isPending}
+        saveLocked={formsConsultation}
       />
       {(form.system ? isMaster : form.companyId === companyId) && (
         <Box mt={4} display="flex" justifyContent="flex-end">
-          <SActionButton
-            onClick={onDelete}
-            loading={deleteFormMutation.isPending}
-            sx={{
-              minWidth: '200px',
-              color: 'error.main',
-              borderColor: 'error.main',
-              '&:hover': { color: 'error.main', borderColor: 'error.main' },
-            }}
-          >
-            {deleteFormMutation.isPending ? 'Excluindo...' : 'Excluir modelo'}
-          </SActionButton>
+          <ConsultationLockedAction locked={formsConsultation}>
+            <SActionButton
+              onClick={onDelete}
+              loading={deleteFormMutation.isPending}
+              disabled={formsConsultation}
+              sx={{
+                minWidth: '200px',
+                color: 'error.main',
+                borderColor: 'error.main',
+                '&:hover': { color: 'error.main', borderColor: 'error.main' },
+              }}
+            >
+              {deleteFormMutation.isPending ? 'Excluindo...' : 'Excluir modelo'}
+            </SActionButton>
+          </ConsultationLockedAction>
         </Box>
       )}
     </SForm>

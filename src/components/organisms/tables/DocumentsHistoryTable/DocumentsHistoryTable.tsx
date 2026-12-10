@@ -20,6 +20,11 @@ import SAddIcon from 'assets/icons/SAddIcon';
 import SDownloadIcon from 'assets/icons/SDownloadIcon';
 import EditIcon from 'assets/icons/SEditIcon';
 
+import {
+  COMMERCIAL_MODULE_CONSULTATION_TOOLTIP,
+  useModuleConsultation,
+} from 'core/constants/useCommercialModuleAccess';
+import { PermissionCompanyEnum } from 'project/enum/permissionsCompany';
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useModal } from 'core/hooks/useModal';
 import { useTableSearchAsync } from 'core/hooks/useTableSearchAsync';
@@ -37,6 +42,7 @@ export const DocumentsHistoryTable: FC<
       documents: IDocument[];
     }
 > = ({ rowsPerPage = 8, documents, onSelectData, hideTitle, companyId }) => {
+  const documentsConsultation = useModuleConsultation(companyId, PermissionCompanyEnum.document);
   const { handleSearchChange } = useTableSearchAsync();
 
   const isSelect = !!onSelectData;
@@ -87,6 +93,8 @@ export const DocumentsHistoryTable: FC<
           <STableTitle>Documentos</STableTitle>
           <STableSearch
             onAddClick={onAddDocument}
+            addDisabled={documentsConsultation}
+            addDisabledReason={COMMERCIAL_MODULE_CONSULTATION_TOOLTIP}
             onChange={(e) => handleSearchChange(e.target.value)}
           />
         </>

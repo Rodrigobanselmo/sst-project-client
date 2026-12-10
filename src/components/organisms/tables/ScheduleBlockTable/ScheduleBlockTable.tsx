@@ -26,6 +26,11 @@ import { DateUnitEnum } from 'project/enum/DataUnit.enum';
 import SAddIcon from 'assets/icons/SAddIcon';
 import EditIcon from 'assets/icons/SEditIcon';
 
+import {
+  COMMERCIAL_MODULE_CONSULTATION_TOOLTIP,
+  useModuleConsultation,
+} from 'core/constants/useCommercialModuleAccess';
+import { PermissionCompanyEnum } from 'project/enum/permissionsCompany';
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useModal } from 'core/hooks/useModal';
 import { useTableSearchAsync } from 'core/hooks/useTableSearchAsync';
@@ -61,6 +66,7 @@ export const ScheduleBlockTable: FC<
       companyId?: string;
     }
 > = ({ rowsPerPage = 8, onSelectData, hideTitle, companyId }) => {
+  const scheduleConsultation = useModuleConsultation(companyId, PermissionCompanyEnum.schedule);
   const { handleSearchChange, search, page, setPage } = useTableSearchAsync();
 
   const {
@@ -108,6 +114,8 @@ export const ScheduleBlockTable: FC<
         {!hideTitle && <STableTitle>Bloqueio de Agenda</STableTitle>}
         <STableSearch
           onAddClick={onAddCat}
+          addDisabled={scheduleConsultation}
+          addDisabledReason={COMMERCIAL_MODULE_CONSULTATION_TOOLTIP}
           onChange={(e) => handleSearchChange(e.target.value)}
         />
       </>

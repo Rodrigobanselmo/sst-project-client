@@ -6,6 +6,10 @@ import { STableFilterChipList } from '@v2/components/organisms/STable/addons/add
 import { STableInfoSection } from '@v2/components/organisms/STable/addons/addons-table/STableInfoSection/STableInfoSection';
 import Add from '@mui/icons-material/Add';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import {
+  ConsultationLockedAction,
+  useFormsConsultation,
+} from 'core/constants/useCommercialModuleAccess';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
 import { STableSearchContent } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableSearchContent/STableSearchContent';
@@ -36,6 +40,7 @@ import { useCallback, useRef, useState } from 'react';
 import { FormModelDuplicateDialog } from './components/FormModelDuplicateDialog/FormModelDuplicateDialog';
 
 export const FormModelTable = ({ companyId }: { companyId: string }) => {
+  const formsConsultation = useFormsConsultation(companyId);
   const [classifications, setClassifications] = useState<
     Record<string, string>
   >({});
@@ -231,15 +236,18 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
               </STableFilterButton>
             </Box>
             <div ref={addMenuAnchorRef}>
-              <SActionButton
-                data-action-button
-                appearance="brand-heavy"
-                startIcon={<Add />}
-                sx={{ height: '30px', minHeight: '30px' }}
-                onClick={() => setAddMenuAnchor(addMenuAnchorRef.current)}
-              >
-                Adicionar
-              </SActionButton>
+              <ConsultationLockedAction locked={formsConsultation}>
+                <SActionButton
+                  data-action-button
+                  appearance="brand-heavy"
+                  startIcon={<Add />}
+                  sx={{ height: '30px', minHeight: '30px' }}
+                  disabled={formsConsultation}
+                  onClick={() => setAddMenuAnchor(addMenuAnchorRef.current)}
+                >
+                  Adicionar
+                </SActionButton>
+              </ConsultationLockedAction>
             </div>
           </STableSearchContent>
         </STableSearch>

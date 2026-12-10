@@ -217,7 +217,7 @@ export const CharacterizationTableSelection = ({
             onEditMany({ ids: selectedIds, stageId: null });
           }}
         >
-          Sem etapa
+          Etapa automática
         </MenuItem>
         {stages.map((stage) => (
           <MenuItem

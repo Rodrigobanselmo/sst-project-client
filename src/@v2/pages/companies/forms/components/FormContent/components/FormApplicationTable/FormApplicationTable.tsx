@@ -4,6 +4,10 @@ import { STableFilterChipList } from '@v2/components/organisms/STable/addons/add
 import { STableInfoSection } from '@v2/components/organisms/STable/addons/addons-table/STableInfoSection/STableInfoSection';
 import Add from '@mui/icons-material/Add';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import {
+  ConsultationLockedAction,
+  useFormsConsultation,
+} from 'core/constants/useCommercialModuleAccess';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
 import { STableSearchContent } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableSearchContent/STableSearchContent';
@@ -27,6 +31,7 @@ import { SFormApplicationTable } from '@v2/components/organisms/STable/implement
 import { useCallback } from 'react';
 
 export const FormApplicationTable = ({ companyId }: { companyId: string }) => {
+  const formsConsultation = useFormsConsultation(companyId);
   const [hiddenColumns, setHiddenColumns] = usePersistedState<
     Record<FormApplicationColumnsEnum, boolean>
   >(persistKeys.COLUMNS_FORMS_APPLICATION, {} as any);
@@ -180,15 +185,18 @@ export const FormApplicationTable = ({ companyId }: { companyId: string }) => {
                 />
               </STableFilterButton>
             </Box>
-            <SActionButton
-              data-primary-action
-              appearance="brand-heavy"
-              sx={{ height: '30px', minHeight: '30px' }}
-              startIcon={<Add />}
-              onClick={onFormApplicationAdd}
-            >
-              Adicionar
-            </SActionButton>
+            <ConsultationLockedAction locked={formsConsultation}>
+              <SActionButton
+                data-primary-action
+                appearance="brand-heavy"
+                sx={{ height: '30px', minHeight: '30px' }}
+                startIcon={<Add />}
+                disabled={formsConsultation}
+                onClick={onFormApplicationAdd}
+              >
+                Adicionar
+              </SActionButton>
+            </ConsultationLockedAction>
           </STableSearchContent>
         </STableSearch>
       </Box>

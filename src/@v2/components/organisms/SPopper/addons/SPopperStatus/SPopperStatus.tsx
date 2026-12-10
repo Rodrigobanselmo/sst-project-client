@@ -8,7 +8,7 @@ import { SPopperArrow } from '@v2/components/organisms/SPopper/SPopper';
 import { useDisclosure } from '@v2/hooks/useDisclosure';
 import { useSearch } from '@v2/hooks/useSearch';
 import { contrastColor } from 'contrast-color';
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import {
   PopperStatusCreator,
   PopperStatusCreatorProps,
@@ -27,6 +27,10 @@ export interface SPopperStatusProps
   > {
   children: React.ReactNode;
   onSelect: (id: number | null, item: IPopperStatusValue) => void;
+  /** Rótulo da opção que limpa a etapa. O padrão permanece "Sem etapa". */
+  emptyOptionLabel?: string;
+  /** Ações extras do seletor de etapa da caracterização. Ausentes nos demais poppers. */
+  auxiliaryActions?: Array<{ key: string; label: string; onClick: () => void }>;
 }
 
 export function SPopperStatus({
@@ -37,6 +41,8 @@ export function SPopperStatus({
   onSelect,
   children,
   isLoading,
+  emptyOptionLabel = 'Sem etapa',
+  auxiliaryActions,
 }: SPopperStatusProps) {
   const selectSate = useDisclosure();
   const editState = useDisclosure();
@@ -130,8 +136,8 @@ export function SPopperStatus({
                 (item) => {
                   const isEmpty = item.id === null;
                   return (
+                    <Fragment key={item.id ?? 'empty'}>
                     <STooltip
-                      key={item.id}
                       title={isEmpty ? '' : item.name}
                       placement="left-start"
                     >
@@ -172,10 +178,27 @@ export function SPopperStatus({
                             fontWeight: 400,
                           }}
                         >
-                          {isEmpty ? 'Sem etapa' : item.name}
+                          {isEmpty ? emptyOptionLabel : item.name}
                         </SText>
                       </Box>
                     </STooltip>
+                    {isEmpty
+                      ? auxiliaryActions?.map((action) => (
+                          <SActionButton
+                            key={action.key}
+                            appearance="glass"
+                            size="small"
+                            onClick={() => {
+                              selectSate.close();
+                              action.onClick();
+                            }}
+                            sx={{ width: '100%' }}
+                          >
+                            {action.label}
+                          </SActionButton>
+                        ))
+                      : null}
+                    </Fragment>
                   );
                 },
               )}

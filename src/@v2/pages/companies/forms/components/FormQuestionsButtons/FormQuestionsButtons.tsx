@@ -1,4 +1,5 @@
-import { Box, Typography, useTheme } from '@mui/material';
+import { Box, Tooltip, Typography, useTheme } from '@mui/material';
+import { COMMERCIAL_MODULE_CONSULTATION_TOOLTIP } from 'core/constants/useCommercialModuleAccess';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { useConfirmationModal } from '@v2/components/organisms/SModal/hooks/useConfirmationModal';
@@ -13,6 +14,7 @@ export const FormQuestionsButtons = ({
   loading = false,
   isDirty,
   showSaveAndExit = false,
+  saveLocked = false,
 }: {
   onSubmit: () => Promise<void> | void;
   onSubmitAndExit?: () => Promise<void> | void;
@@ -21,6 +23,7 @@ export const FormQuestionsButtons = ({
   loading?: boolean;
   isDirty?: boolean;
   showSaveAndExit?: boolean;
+  saveLocked?: boolean;
 }) => {
   const theme = useTheme();
   const errorText =
@@ -104,23 +107,33 @@ export const FormQuestionsButtons = ({
         >
           Cancelar
         </SActionButton>
-        <SActionButton
-          appearance={showSaveAndExit ? 'brand-light' : 'brand-heavy'}
-          onClick={onSubmit}
-          loading={loading}
-          sx={{ minWidth: '140px' }}
-        >
-          {loading ? 'Salvando...' : 'Salvar'}
-        </SActionButton>
+        <Tooltip title={saveLocked ? COMMERCIAL_MODULE_CONSULTATION_TOOLTIP : ''}>
+          <span>
+            <SActionButton
+              appearance={showSaveAndExit ? 'brand-light' : 'brand-heavy'}
+              onClick={onSubmit}
+              loading={loading}
+              disabled={saveLocked}
+              sx={{ minWidth: '140px' }}
+            >
+              {loading ? 'Salvando...' : 'Salvar'}
+            </SActionButton>
+          </span>
+        </Tooltip>
         {showSaveAndExit && (
-          <SActionButton
-            appearance="brand-heavy"
-            onClick={onSubmitAndExit}
-            loading={loading}
-            sx={{ minWidth: '140px' }}
-          >
-            {loading ? 'Salvando...' : 'Salvar e sair'}
-          </SActionButton>
+          <Tooltip title={saveLocked ? COMMERCIAL_MODULE_CONSULTATION_TOOLTIP : ''}>
+            <span>
+              <SActionButton
+                appearance="brand-heavy"
+                onClick={onSubmitAndExit}
+                loading={loading}
+                disabled={saveLocked}
+                sx={{ minWidth: '140px' }}
+              >
+                {loading ? 'Salvando...' : 'Salvar e sair'}
+              </SActionButton>
+            </span>
+          </Tooltip>
         )}
       </SFlex>
     </Box>

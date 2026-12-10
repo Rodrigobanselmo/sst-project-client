@@ -10,6 +10,10 @@ import { resolveClientFormReminderLimit } from '@v2/models/form/helpers/resolve-
 import { useSendFormReminderFlow } from '@v2/services/forms/form-participants/send-form-reminder';
 import { useFormParticipantsActions } from '../hooks/useFormParticipantsActions';
 import { GrantFormReminderLimitModal } from './GrantFormReminderLimitModal';
+import {
+  COMMERCIAL_MODULE_CONSULTATION_TOOLTIP,
+  useFormsConsultation,
+} from 'core/constants/useCommercialModuleAccess';
 export function ParticipantCampaignEmailActions({
   companyId,
   applicationId,
@@ -19,6 +23,7 @@ export function ParticipantCampaignEmailActions({
   applicationId: string;
   formApplication?: FormApplicationReadModel;
 }) {
+  const formsConsultation = useFormsConsultation(companyId);
   const { palette } = useTheme();
   const { isMaster } = useAccess();
   const { openModal, closeModal } = useModal();
@@ -128,9 +133,11 @@ export function ParticipantCampaignEmailActions({
           },
         }}
         loading={sendFormEmailMutation.isPending}
-        disabled={!isAcceptingResponses}
+        disabled={formsConsultation || !isAcceptingResponses}
         tooltip={
-          isAcceptingResponses
+          formsConsultation
+            ? COMMERCIAL_MODULE_CONSULTATION_TOOLTIP
+            : isAcceptingResponses
             ? 'Enviar email para todos os participantes'
             : 'Formulário não está aceitando respostas'
         }
@@ -165,9 +172,11 @@ export function ParticipantCampaignEmailActions({
           },
         }}
         loading={isSendingReminder}
-        disabled={!isAcceptingResponses || isReminderLimitReached}
+        disabled={formsConsultation || !isAcceptingResponses || isReminderLimitReached}
         tooltip={
-          isReminderLimitReached
+          formsConsultation
+            ? COMMERCIAL_MODULE_CONSULTATION_TOOLTIP
+            : isReminderLimitReached
             ? `Limite de ${reminderLimit} rodadas de reforço atingido`
             : !isAcceptingResponses
               ? 'Formulário não está aceitando respostas'
@@ -196,8 +205,12 @@ export function ParticipantCampaignEmailActions({
               },
             },
           }}
-          disabled={!formApplication}
-          tooltip="Liberar reforços adicionais nesta campanha (somente Master)"
+          disabled={formsConsultation || !formApplication}
+          tooltip={
+            formsConsultation
+              ? COMMERCIAL_MODULE_CONSULTATION_TOOLTIP
+              : 'Liberar reforços adicionais nesta campanha (somente Master)'
+          }
         />
       )}
     </Box>

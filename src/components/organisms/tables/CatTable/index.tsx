@@ -27,6 +27,11 @@ import { DateUnitEnum } from 'project/enum/DataUnit.enum';
 import SAddIcon from 'assets/icons/SAddIcon';
 import EditIcon from 'assets/icons/SEditIcon';
 
+import {
+  ConsultationLockedAction,
+  useModuleConsultation,
+} from 'core/constants/useCommercialModuleAccess';
+import { PermissionCompanyEnum } from 'project/enum/permissionsCompany';
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useModal } from 'core/hooks/useModal';
 import { useTableSearchAsync } from 'core/hooks/useTableSearchAsync';
@@ -42,6 +47,7 @@ export const CatsTable: FC<
       companyId?: string;
     }
 > = ({ rowsPerPage = 8, onSelectData, hideTitle, companyId }) => {
+  const catConsultation = useModuleConsultation(companyId, PermissionCompanyEnum.cat);
   const { handleSearchChange, search, page, setPage } = useTableSearchAsync();
 
   const {
@@ -88,13 +94,16 @@ export const CatsTable: FC<
         {!hideTitle && <STableTitle>CAT</STableTitle>}
         <STableSearch
           toolbarAfterAdd={
-            <SActionButton
-              appearance="brand-heavy"
-              startIcon={<SAddIcon />}
-              onClick={onAddCat}
-            >
-              Adicionar
-            </SActionButton>
+            <ConsultationLockedAction locked={catConsultation}>
+              <SActionButton
+                appearance="brand-heavy"
+                startIcon={<SAddIcon />}
+                onClick={onAddCat}
+                disabled={catConsultation}
+              >
+                Adicionar
+              </SActionButton>
+            </ConsultationLockedAction>
           }
           toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
           onChange={(e) => handleSearchChange(e.target.value)}

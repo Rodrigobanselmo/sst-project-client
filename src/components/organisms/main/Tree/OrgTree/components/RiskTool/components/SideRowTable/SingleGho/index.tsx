@@ -155,6 +155,7 @@ export const SideRowTable: FC<{ children?: any } & SideTableProps> = ({
 
   return (
     <RowColumns
+      data-risk-data-id={riskData?.id || undefined}
       isSelected={isSelected}
       hide={hide}
       handleSelect={handleSelect}

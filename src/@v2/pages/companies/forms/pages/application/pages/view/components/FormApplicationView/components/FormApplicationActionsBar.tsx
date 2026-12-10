@@ -16,6 +16,10 @@ import { FormCampaignBanner } from './FormCampaignBanner/FormCampaignBanner';
 import { ClosingReviewModal } from './closing-review/ClosingReviewModal';
 import { canShowClosingAuditAction } from './closing-review/closing-review-ui.rules';
 import { useAccess } from 'core/hooks/useAccess';
+import {
+  ConsultationLockedAction,
+  useFormsConsultation,
+} from 'core/constants/useCommercialModuleAccess';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import { useState } from 'react';
 
@@ -36,6 +40,7 @@ export const FormApplicationActionsBar = ({
       : undefined;
   const { openModal, closeModal } = useModal();
   const { isMaster } = useAccess();
+  const formsConsultation = useFormsConsultation(companyId);
   const [auditOpen, setAuditOpen] = useState(false);
   const showAuditAction = canShowClosingAuditAction({
     isMaster,
@@ -119,12 +124,15 @@ export const FormApplicationActionsBar = ({
         companyId={companyId}
       />
       {formApplication.status === FormApplicationStatusEnum.CANCELED && (
-        <SButton
-          text="Excluir"
-          variant="outlined"
-          color="danger"
-          onClick={handleOpenDeleteModal}
-        />
+        <ConsultationLockedAction locked={formsConsultation}>
+          <SButton
+            text="Excluir"
+            variant="outlined"
+            color="danger"
+            disabled={formsConsultation}
+            onClick={handleOpenDeleteModal}
+          />
+        </ConsultationLockedAction>
       )}
       {showAuditAction && (
         <ClosingReviewModal

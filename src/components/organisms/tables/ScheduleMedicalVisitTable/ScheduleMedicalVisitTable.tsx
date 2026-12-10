@@ -31,6 +31,11 @@ import {
   statusOptionsConstantEmployee,
   statusOptionsConstantExam,
 } from 'core/constants/maps/status-options.constant';
+import {
+  COMMERCIAL_MODULE_CONSULTATION_TOOLTIP,
+  useModuleConsultation,
+} from 'core/constants/useCommercialModuleAccess';
+import { PermissionCompanyEnum } from 'project/enum/permissionsCompany';
 import { ModalEnum } from 'core/enums/modal.enums';
 import { QueryEnum } from 'core/enums/query.enums';
 import { useModal } from 'core/hooks/useModal';
@@ -53,6 +58,7 @@ export const ScheduleMedicalVisitTable: FC<
       query?: IQueryScheduleMedicalVisit;
     }
 > = ({ rowsPerPage = 8, hideTitle, companyId, query }) => {
+  const scheduleConsultation = useModuleConsultation(companyId, PermissionCompanyEnum.schedule);
   const { search, page, setPage, handleSearchChange } = useTableSearchAsync();
   const filterProps = useFilterTable(undefined, {
     key: 'scheduleMedicalVisitTable',
@@ -113,6 +119,8 @@ export const ScheduleMedicalVisitTable: FC<
           <STableTitle>Visitas Médicas</STableTitle>
           <STableSearch
             onAddClick={onAdd}
+            addDisabled={scheduleConsultation}
+            addDisabledReason={COMMERCIAL_MODULE_CONSULTATION_TOOLTIP}
             boxProps={{ sx: { flex: 1, maxWidth: 400 } }}
             addText="Agendar"
             placeholder="Pesquisar por nome da empresa, cnpj..."

@@ -32,6 +32,8 @@ import {
   resolveCompanyWorkspaceContextualActiveId,
 } from 'core/constants/company-primary-navigation.constants';
 import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
+import { useQueryCompany } from 'core/services/hooks/queries/useQueryCompany';
+import { useCommercialModuleAccess } from 'core/constants/useCommercialModuleAccess';
 import { useAuth } from 'core/contexts/AuthContext';
 
 export function CompanyWorkspaceContextualNav({
@@ -46,10 +48,14 @@ export function CompanyWorkspaceContextualNav({
   const { workspaceId: tabWorkspaceId } = useTabWorkspaceId();
   const effectiveCompanyId =
     companyId || (router.query.companyId as string | undefined) || '';
+  const { data: company } = useQueryCompany(effectiveCompanyId || null);
+  const { data: moduleAccess } = useCommercialModuleAccess(effectiveCompanyId || null);
   if (!effectiveCompanyId) return null;
   const items = getCompanyWorkspaceContextualNavItems({
     companyId: effectiveCompanyId,
     tabWorkspaceId: tabWorkspaceId || undefined,
+    permissions: Array.isArray(company?.permissions) ? company.permissions : undefined,
+    moduleAccess,
   });
   const activeId = resolveCompanyWorkspaceContextualActiveId({
     pathname: router.pathname,

@@ -42,6 +42,8 @@ export interface ICharacterizationTableTableProps {
     stageId: number | null,
     row: CharacterizationBrowseResultModel,
   ) => void;
+  onResolvePendencies?: (row: CharacterizationBrowseResultModel) => void;
+  onReanalyze?: (row: CharacterizationBrowseResultModel) => void;
   onEditPosition: (
     position: number | null,
     row: CharacterizationBrowseResultModel,
@@ -76,7 +78,7 @@ export interface ICharacterizationTableTableProps {
   onQuickEnvironmentalParams?: (row: CharacterizationBrowseResultModel) => void;
   statusButtonProps: Pick<
     SPopperStatusProps,
-    'onDelete' | 'onEdit' | 'onAdd' | 'options' | 'isLoading'
+    'onDelete' | 'onEdit' | 'onAdd' | 'options' | 'isLoading' | 'emptyOptionLabel'
   >;
   pagination?: {
     total: number;

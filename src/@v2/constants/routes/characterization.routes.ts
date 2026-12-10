@@ -1,6 +1,10 @@
 export const CharacterizationRoutes = {
   CHARACTERIZATION: {
     BROWSE: 'v2/companies/:companyId/workspaces/:workspaceId/characterizations',
+    DEVELOPMENT_PENDENCIES:
+      'v2/companies/:companyId/workspaces/:workspaceId/characterizations/:characterizationId/development-pendencies',
+    DEVELOPMENT_WAIVER_REVOKE:
+      'v2/companies/:companyId/workspaces/:workspaceId/characterizations/:characterizationId/development-pendencies/waivers/:waiverId/revoke',
     EDIT_MANY:
       'v2/companies/:companyId/workspaces/:workspaceId/characterizations/many',
     AI_ANALYZE:

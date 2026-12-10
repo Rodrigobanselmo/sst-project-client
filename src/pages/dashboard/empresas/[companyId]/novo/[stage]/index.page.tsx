@@ -1,3 +1,5 @@
+import { useLayoutEffect } from 'react';
+import { useStore } from 'react-redux';
 import { CompanyHomeOperationalHeader } from './components/CompanyHomeOperationalHeader/CompanyHomeOperationalHeader';
 import { shouldLoadSummaryMetrics } from 'core/hooks/action-steps/summary-metrics-enabled';
 import { useRouter } from 'next/router';
@@ -76,7 +78,12 @@ import { CharacterizationInlineEditorProvider } from './context/Characterization
 import { SCompanyPermissions } from 'components/molecules/SCompanyPermissions/SCompanyPermissions';
 import { SButton } from 'components/atoms/SButton';
 import { useModal } from 'core/hooks/useModal';
+import { useAppDispatch } from 'core/hooks/useAppDispatch';
 import { ModalEnum } from 'core/enums/modal.enums';
+import {
+  setModalName,
+  setPileModalName,
+} from 'store/reducers/modal/modalSlice';
 
 const ModalSelectCharacterization = dynamic(
   () =>
@@ -137,6 +144,9 @@ const CompanyPageInner = () => {
 
 const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
   const { onStackOpenModal } = useModal();
+  const { query } = useRouter();
+  const dispatch = useAppDispatch();
+  const store = useStore<any>();
   const { collapsed: summaryCollapsed, setCollapsed } =
     useCompanyWorkspaceCardsCollapsed();
 
@@ -156,6 +166,28 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
   } = props;
 
   useFetchFeedback(isLoading && !company?.id);
+
+  useLayoutEffect(() => {
+    const routeStage = Array.isArray(query.stage) ? query.stage[0] : query.stage;
+    if (!routeStage || routeStage === CompanyActionEnum.SST_GROUP_PAGE) return;
+    const modal = store.getState().modal;
+    const current = modal?.currentModal || [];
+    if (!current.some((item) => item?.name === ModalEnum.GHO_ADD)) return;
+    // A sessão do editor de GSE pertence à Caracterização. Fora dela, o
+    // estado global reabria o formulário vazio de criação por cima da página.
+    dispatch(
+      setModalName(
+        current.filter((item) => item?.name !== ModalEnum.GHO_ADD),
+      ),
+    );
+    dispatch(
+      setPileModalName(
+        (modal?.pileModal || []).filter(
+          (item) => item?.name !== ModalEnum.GHO_ADD,
+        ),
+      ),
+    );
+  }, [dispatch, query.stage, store]);
   const companyName = isGroupConsolidated
     ? businessGroupName || getCompanyName(company)
     : getCompanyName(company);

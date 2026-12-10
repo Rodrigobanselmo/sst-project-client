@@ -92,6 +92,7 @@ export const useAddGho = () => {
   const absorbedQueryKeyRef = useRef('');
   const isHydratingRef = useRef(true);
   const cargoSeededForRef = useRef('');
+  const hydratedFromModalRef = useRef(false);
   const [createWorkspaceError, setCreateWorkspaceError] = useState('');
 
   const { handleSubmit, control, reset, getValues, setValue, watch } =
@@ -134,36 +135,40 @@ export const useAddGho = () => {
   }, [ghoData.hierarchies, ghoQuery?.hierarchies]);
 
   useEffect(() => {
-    const initialData = getModalData<Partial<typeof initialAddGhoState>>(
-      ModalEnum.GHO_ADD,
-    );
+    const initialData = getModalData<
+      Partial<typeof initialAddGhoState> & { passBack?: boolean }
+    >(ModalEnum.GHO_ADD);
+    if (!initialData) return;
 
-    // eslint-disable-next-line prettier/prettier
-    if (
-      initialData &&
-      Object.keys(initialData)?.length &&
-      !(initialData as any).passBack
-    ) {
-      setGhoData((oldData) => {
-        const newData = {
-          ...oldData,
-          ...initialData,
-        };
+    const passBack = !!initialData.passBack;
+    const payload = { ...initialData };
+    delete payload.passBack;
+    if (!Object.keys(payload).length) return;
+    // passBack marca o retorno de um modal filho. O rascunho já em memória permanece.
+    // Um editor recém-montado ainda não tem rascunho: sem aplicar o payload,
+    // a navegação cai no formulário vazio de criação.
+    if (passBack && hydratedFromModalRef.current) return;
 
-        initialDataRef.current = getGhoEditorSnapshot(newData, {
-          name: newData.name || '',
-          description: newData.description || '',
-        });
-        absorbedQueryKeyRef.current = '';
-        isHydratingRef.current = true;
+    hydratedFromModalRef.current = true;
+    setGhoData((oldData) => {
+      const newData = {
+        ...oldData,
+        ...payload,
+      };
 
-        return newData;
+      initialDataRef.current = getGhoEditorSnapshot(newData, {
+        name: newData.name || '',
+        description: newData.description || '',
       });
-      reset({
-        name: (initialData.name as string) || '',
-        description: (initialData.description as string) || '',
-      });
-    }
+      absorbedQueryKeyRef.current = '';
+      isHydratingRef.current = true;
+
+      return newData;
+    });
+    reset({
+      name: (payload.name as string) || '',
+      description: (payload.description as string) || '',
+    });
   }, [getModalData, reset]);
 
   const companyWorkspaceIds = useMemo(
@@ -263,6 +268,7 @@ export const useAddGho = () => {
     cargoSeededForRef.current = '';
     setGhoData(initialAddGhoState);
     reset();
+    hydratedFromModalRef.current = false;
     isHydratingRef.current = true;
     absorbedQueryKeyRef.current = '';
     initialDataRef.current = getGhoEditorSnapshot(initialAddGhoState, {

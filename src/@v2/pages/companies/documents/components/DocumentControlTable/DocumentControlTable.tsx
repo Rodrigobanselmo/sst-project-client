@@ -23,6 +23,11 @@ import { orderByTranslation } from '@v2/models/.shared/translations/orden-by.tra
 import { ordenByDocumentControlTranslation } from '@v2/models/security/translations/orden-by-document-control.translation';
 import { useFetchBrowseDocumentControl } from '@v2/services/enterprise/document-control/document-control/browse-document-control/hooks/useFetchBrowseDocumentControl';
 import { DocumentControlOrderByEnum } from '@v2/services/enterprise/document-control/document-control/browse-document-control/service/browse-document-control.types';
+import {
+  ConsultationLockedAction,
+  useModuleConsultation,
+} from 'core/constants/useCommercialModuleAccess';
+import { PermissionCompanyEnum } from 'project/enum/permissionsCompany';
 import { useDocumentControlActions } from '../../hooks/useDocumentControlActions';
 import { DocumentControlTableFilter } from './components/DocumentControlTableFilter/DocumentControlTableFilter';
 import { useCallback } from 'react';
@@ -34,6 +39,7 @@ export const DocumentControlTable = ({
   workspaceId: string;
   companyId: string;
 }) => {
+  const documentsConsultation = useModuleConsultation(companyId, PermissionCompanyEnum.document);
   const [hiddenColumns, setHiddenColumns] = usePersistedState<
     Record<DocumentControlColumnsEnum, boolean>
   >(persistKeys.COLUMNS_DOCUMENT_CONTROL, {} as any);
@@ -166,13 +172,16 @@ export const DocumentControlTable = ({
           onSearch={(search) => onFilterData({ search })}
         >
           <STableSearchContent>
-            <SActionButton
-              appearance="brand-heavy"
-              startIcon={<AddIcon />}
-              onClick={onDocumentControlAdd}
-            >
-              Adicionar
-            </SActionButton>
+            <ConsultationLockedAction locked={documentsConsultation}>
+              <SActionButton
+                appearance="brand-heavy"
+                startIcon={<AddIcon />}
+                onClick={onDocumentControlAdd}
+                disabled={documentsConsultation}
+              >
+                Adicionar
+              </SActionButton>
+            </ConsultationLockedAction>
             <STableColumnsButton
               rounded
               showLabel

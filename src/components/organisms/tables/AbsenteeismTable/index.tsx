@@ -32,6 +32,11 @@ import { DateUnitEnum } from 'project/enum/DataUnit.enum';
 
 import EditIcon from 'assets/icons/SEditIcon';
 
+import {
+  ConsultationLockedAction,
+  useModuleConsultation,
+} from 'core/constants/useCommercialModuleAccess';
+import { PermissionCompanyEnum } from 'project/enum/permissionsCompany';
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useModal } from 'core/hooks/useModal';
 import { useTableSearchAsync } from 'core/hooks/useTableSearchAsync';
@@ -73,6 +78,10 @@ export const AbsenteeismsTable: FC<
       companyId?: string;
     }
 > = ({ rowsPerPage: rowsPerPageProp, onSelectData, hideTitle, companyId }) => {
+  const absenteeismConsultation = useModuleConsultation(
+    companyId,
+    PermissionCompanyEnum.absenteeism,
+  );
   const { handleSearchChange, search, setSearch, page, setPage } =
     useTableSearchAsync();
   const [searchInputKey, setSearchInputKey] = useState(0);
@@ -327,13 +336,16 @@ export const AbsenteeismsTable: FC<
           key={searchInputKey}
           autoFocus={false}
           toolbarAfterAdd={
-            <SActionButton
-              appearance="brand-heavy"
-              startIcon={<AddIcon />}
-              onClick={onAddAbsenteeism}
-            >
-              Adicionar
-            </SActionButton>
+            <ConsultationLockedAction locked={absenteeismConsultation}>
+              <SActionButton
+                appearance="brand-heavy"
+                startIcon={<AddIcon />}
+                onClick={onAddAbsenteeism}
+                disabled={absenteeismConsultation}
+              >
+                Adicionar
+              </SActionButton>
+            </ConsultationLockedAction>
           }
           identitySquareActions
           pinToolbarWithFilter

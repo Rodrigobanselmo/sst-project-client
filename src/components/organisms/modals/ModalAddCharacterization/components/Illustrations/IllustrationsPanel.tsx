@@ -1,3 +1,5 @@
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import React, {
   useCallback,
   useEffect,
@@ -367,18 +369,24 @@ export function IllustrationsPanel({
       {currentBillingMode === 'PLATFORM_MASTER' && (
         <Alert severity="info">Consumo atribuído à SimpleSST</Alert>
       )}
-      <Button
-        variant="outlined"
+      <SActionButton
+        appearance="brand-light"
         type="button"
         disabled={!canGenerate}
         onClick={() => setOpen(true)}
+        startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
       >
         Gerar ilustração com IA
-      </Button>
+      </SActionButton>
       {state.pending && (
-        <Button onClick={() => setOpen(true)}>
+        <SActionButton
+          appearance="brand-light"
+          type="button"
+          onClick={() => setOpen(true)}
+          startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
+        >
           Retomar tentativa existente
-        </Button>
+        </SActionButton>
       )}
       {listing.isError && (
         <Alert severity="error">
@@ -392,7 +400,7 @@ export function IllustrationsPanel({
         <Typography role="status">Carregando ilustrações…</Typography>
       )}
       {dirty && (
-        <Typography variant="caption" display="block">
+        <Typography variant="caption" display="block" color="text.secondary">
           Salve as alterações antes de gerar uma ilustração.
         </Typography>
       )}
@@ -441,9 +449,9 @@ export function IllustrationsPanel({
             </Alert>
           )}
           {dirty && (
-            <Alert severity="warning">
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
               Salve as alterações da caracterização antes de gerar.
-            </Alert>
+            </Typography>
           )}
           {state.busy && (
             <Box
@@ -505,37 +513,47 @@ export function IllustrationsPanel({
           )}
         </DialogContent>
         <DialogActions sx={{ flexWrap: 'wrap', gap: 1 }}>
-          <Button disabled={state.busy} onClick={() => setOpen(false)}>
+          <SActionButton
+            appearance="glass"
+            disabled={state.busy}
+            onClick={() => setOpen(false)}
+          >
             Fechar
-          </Button>
+          </SActionButton>
           {state.pending && !canPreview && (
-            <Button
+            <SActionButton
+              appearance="brand-light"
               disabled={
                 state.busy || (!state.pending.generationId && !canGenerate)
               }
+              loading={state.busy}
               onClick={() =>
                 void flow.recover().then(() => {
                   if (flow.snapshot().generation?.status === 'APPROVED')
                     void refresh();
                 })
               }
+              startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
             >
               {state.pending.generationId
                 ? 'Consultar status'
                 : 'Retomar mesma solicitação'}
-            </Button>
+            </SActionButton>
           )}
           {canPreview && (
             <>
               <Button disabled={state.busy} onClick={() => void flow.discard()}>
                 Descartar
               </Button>
-              <Button
+              <SActionButton
+                appearance="brand-light"
                 disabled={state.busy || dirty || !canGenerate}
+                loading={state.busy}
                 onClick={() => setConfirmRegenerate(true)}
+                startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
               >
                 Gerar outra imagem
-              </Button>
+              </SActionButton>
               <Button
                 variant="contained"
                 disabled={state.busy}
@@ -546,13 +564,15 @@ export function IllustrationsPanel({
             </>
           )}
           {!state.pending && (
-            <Button
-              variant="contained"
+            <SActionButton
+              appearance="brand-light"
               disabled={state.busy || dirty || !canGenerate}
+              loading={state.busy}
               onClick={() => void generate()}
+              startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
             >
               Gerar imagem
-            </Button>
+            </SActionButton>
           )}
         </DialogActions>
       </Dialog>
@@ -568,22 +588,25 @@ export function IllustrationsPanel({
           A prévia atual será descartada, sem aprovação.
         </DialogContent>
         <DialogActions>
-          <Button
+          <SActionButton
+            appearance="brand-light"
             disabled={state.busy}
             onClick={() => setConfirmRegenerate(false)}
           >
             Cancelar
-          </Button>
-          <Button
-            variant="contained"
+          </SActionButton>
+          <SActionButton
+            appearance="brand-light"
             disabled={state.busy || dirty || !canPreview || !canGenerate}
+            loading={state.busy}
+            startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
             onClick={() => {
               setConfirmRegenerate(false);
               void generate(true);
             }}
           >
             Confirmar nova geração
-          </Button>
+          </SActionButton>
         </DialogActions>
       </Dialog>
     </Box>

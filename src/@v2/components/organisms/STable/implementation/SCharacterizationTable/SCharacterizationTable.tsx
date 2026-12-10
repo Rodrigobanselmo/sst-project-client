@@ -1,4 +1,6 @@
 import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
+import ReportOutlined from '@mui/icons-material/ReportOutlined';
+import WarningAmberOutlined from '@mui/icons-material/WarningAmberOutlined';
 import CheckCircle from '@mui/icons-material/CheckCircle';
 import RemoveCircle from '@mui/icons-material/RemoveCircle';
 import { useTableSelect } from '../../hooks/useTableSelect';
@@ -6,6 +8,7 @@ import { FC, MouseEvent } from 'react';
 
 import EditIcon from 'assets/icons/SEditIcon';
 import { Box, IconButton, Tooltip, useTheme } from '@mui/material';
+import { Theme } from '@mui/material/styles';
 import {
   CharacterizationOfficeCoverageSummary,
   formatCharacterizationCargoTooltipLines,
@@ -40,6 +43,170 @@ import { CharacterizationColumnMap as columnMap } from './maps/characterization-
 import { CharacterizationTypeMap } from './maps/characterization-type-map';
 import { HirarchyTypeMap } from './maps/hierarchy-type-map';
 import { ICharacterizationTableTableProps } from './SCharacterizationTable.types';
+import {
+  characterizationStagePresentation,
+  developmentOpenPendencyTooltip,
+  developmentWaiverCaveatTooltip,
+  RISKS_WITHOUT_OFFICES_MESSAGE,
+} from '@v2/pages/companies/characterizations/components/CharacterizationTable/characterization-stage-presentation.util';
+
+/** Poppins 12px of the longest automatic stage, plus balanced arrow padding. */
+const STAGE_INDICATOR_WIDTH = 252;
+const STAGE_CAVEAT_SLOT = 16;
+
+const caveatTooltipSurface = (theme: Theme) => ({
+  bgcolor: theme.palette.mode === 'dark' ? theme.palette.gray[700] : theme.palette.gray[800],
+  color: theme.palette.gray[50],
+  borderColor: theme.palette.mode === 'dark' ? theme.palette.gray[500] : theme.palette.gray[700],
+});
+
+function StageOpenPendencyButton({
+  count,
+  onOpen,
+}: {
+  count: number;
+  onOpen: (event: MouseEvent<HTMLButtonElement>) => void;
+}) {
+  const notice = developmentOpenPendencyTooltip(count);
+  const summary = `${notice.intro} ${notice.action}`;
+  return (
+    <Tooltip
+      arrow
+      placement="top"
+      title={
+        <Box sx={{ color: 'inherit', fontSize: 12, fontWeight: 400, lineHeight: 1.45 }}>
+          <Box component="p" sx={{ m: 0 }}>
+            {notice.intro}
+          </Box>
+          <Box component="p" sx={{ m: '8px 0 0' }}>
+            {notice.action}
+          </Box>
+        </Box>
+      }
+      slotProps={{
+        tooltip: {
+          sx: (theme) => {
+            const surface = caveatTooltipSurface(theme);
+            return {
+              bgcolor: surface.bgcolor,
+              color: surface.color,
+              border: '1px solid',
+              borderColor: surface.borderColor,
+              maxWidth: 320,
+              px: '12px',
+              py: '8px',
+            };
+          },
+        },
+        arrow: {
+          sx: (theme) => ({ color: caveatTooltipSurface(theme).bgcolor }),
+        },
+      }}
+    >
+      <IconButton
+        size="small"
+        aria-label={summary}
+        onMouseDown={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation();
+          onOpen(event);
+        }}
+        sx={{
+          p: 0,
+          width: STAGE_CAVEAT_SLOT,
+          height: STAGE_CAVEAT_SLOT,
+          minWidth: STAGE_CAVEAT_SLOT,
+          minHeight: STAGE_CAVEAT_SLOT,
+          color: (theme) =>
+            theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.main,
+        }}
+      >
+        <ReportOutlined sx={{ fontSize: 16 }} />
+      </IconButton>
+    </Tooltip>
+  );
+}
+
+function StageWaiverCaveatButton({
+  labels,
+  onOpen,
+}: {
+  labels: string[];
+  onOpen: (event: MouseEvent<HTMLButtonElement>) => void;
+}) {
+  const caveat = developmentWaiverCaveatTooltip(labels);
+  const summary = [caveat.intro, ...caveat.items.map((item) => `${item}.`), caveat.action].join(
+    ' ',
+  );
+
+  return (
+    <Tooltip
+      arrow
+      placement="top"
+      title={
+        <Box sx={{ color: 'inherit', fontSize: 12, fontWeight: 400, lineHeight: 1.45 }}>
+          <Box component="p" sx={{ m: 0 }}>
+            {caveat.intro}
+          </Box>
+          {caveat.items.length ? (
+            <Box component="ul" sx={{ m: '8px 0', pl: '18px' }}>
+              {caveat.items.map((item, index) => (
+                <Box component="li" key={`${item}-${index}`} sx={{ m: 0 }}>
+                  {item}.
+                </Box>
+              ))}
+            </Box>
+          ) : null}
+          <Box component="p" sx={{ m: 0 }}>
+            {caveat.action}
+          </Box>
+        </Box>
+      }
+      slotProps={{
+        tooltip: {
+          sx: (theme) => {
+            const surface = caveatTooltipSurface(theme);
+            return {
+              bgcolor: surface.bgcolor,
+              color: surface.color,
+              border: '1px solid',
+              borderColor: surface.borderColor,
+              maxWidth: 320,
+              px: '12px',
+              py: '8px',
+            };
+          },
+        },
+        arrow: {
+          sx: (theme) => ({ color: caveatTooltipSurface(theme).bgcolor }),
+        },
+      }}
+    >
+      <IconButton
+        size="small"
+        aria-label={summary}
+        onMouseDown={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation();
+          onOpen(event);
+        }}
+        sx={{
+          p: 0,
+          width: STAGE_CAVEAT_SLOT,
+          height: STAGE_CAVEAT_SLOT,
+          minWidth: STAGE_CAVEAT_SLOT,
+          minHeight: STAGE_CAVEAT_SLOT,
+          color: (theme) =>
+            theme.palette.mode === 'dark'
+              ? theme.palette.warning.light
+              : theme.palette.warning.dark,
+        }}
+      >
+        <WarningAmberOutlined sx={{ fontSize: 16 }} />
+      </IconButton>
+    </Tooltip>
+  );
+}
 
 const hierarchyTypeLabels = Object.fromEntries(
   Object.entries(HirarchyTypeMap).map(([type, value]) => [type, value.label]),
@@ -90,6 +257,8 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
   setOrderBy,
   statusButtonProps,
   onEditStage,
+  onResolvePendencies,
+  onReanalyze,
   onEditPosition,
   onSelectRow,
   onEditRow,
@@ -483,15 +652,21 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
         />
       ),
       row: (row) => {
-        const cargo = characterizationCargoPresentation(
+        const cargoBase = characterizationCargoPresentation(
           row,
           officeCoverageById,
         );
+        const cargo = row.risksWithoutEffectiveOffices
+          ? { ...cargoBase, showZeroCount: true }
+          : cargoBase;
         const tooltip = (
           <div>
             {cargo.lines.map((line, index) => (
               <div key={`${row.id}-${index}`}>{line}</div>
             ))}
+            {row.risksWithoutEffectiveOffices ? (
+              <div>{RISKS_WITHOUT_OFFICES_MESSAGE}</div>
+            ) : null}
           </div>
         );
 
@@ -526,7 +701,7 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
       },
     },
     {
-      column: '180px',
+      column: '320px',
       hidden: getHiddenColumn(hiddenColumns, columnsEnum.STAGE),
       header: (
         <CharacterizationHeaderRow
@@ -541,20 +716,118 @@ export const SCharacterizationTable: FC<ICharacterizationTableTableProps> = ({
           filters={filterColumns[columnsEnum.STAGE]}
           field={CharacterizationOrderByEnum.STAGE}
           text={columnMap[columnsEnum.STAGE].label}
+          orderDisabled
         />
       ),
-      row: (row) => (
-        <Box sx={{ '& [data-row-control]': { borderRadius: '999px' } }}>
-          <SStatusButtonRow
-            label={row.stage?.name || '-'}
-            color={row.stage?.color}
-            popperStatusProps={{
-              ...statusButtonProps,
-              onSelect: (id) => onEditStage(id, row),
-            }}
-          />
+      row: (row) => {
+        const stage = characterizationStagePresentation(row);
+        return (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '4px',
+            width: '100%',
+            minHeight: 28,
+          }}
+        >
+          <Box sx={{ width: STAGE_INDICATOR_WIDTH, flex: '0 0 auto' }}>
+            <SStatusButtonRow
+              label={stage.label}
+              color={stage.color}
+              tooltip={stage.tooltip}
+              labelSx={{
+                flex: 1,
+                minWidth: 0,
+                width: '100%',
+                textAlign: 'center',
+                px: '20px',
+              }}
+              buttonProps={{
+                px: 0,
+                pr: 0,
+                py: 0,
+                sx: {
+                  height: 28,
+                  minHeight: 28,
+                  boxSizing: 'border-box',
+                  position: 'relative',
+                  borderRadius: '999px',
+                  '& .MuiSvgIcon-root': {
+                    position: 'absolute',
+                    right: 4,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                  },
+                },
+              }}
+              popperStatusProps={{
+                ...statusButtonProps,
+                onSelect: (id) => onEditStage(id, row),
+                auxiliaryActions:
+                  onResolvePendencies && onReanalyze
+                    ? [
+                        {
+                          key: 'resolve',
+                          label: 'Resolver pendências',
+                          onClick: () => onResolvePendencies(row),
+                        },
+                        {
+                          key: 'reanalyze',
+                          label: 'Reanalisar',
+                          onClick: () => onReanalyze(row),
+                        },
+                      ]
+                    : undefined,
+              }}
+            />
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', flex: '0 0 auto' }}>
+            <Box
+              sx={{
+                width: STAGE_CAVEAT_SLOT,
+                height: STAGE_CAVEAT_SLOT,
+                flex: '0 0 auto',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {stage.showOpenPendencies ? (
+                <StageOpenPendencyButton
+                  count={stage.openPendencyCount}
+                  onOpen={(event) => {
+                    event.stopPropagation();
+                    onResolvePendencies?.(row);
+                  }}
+                />
+              ) : null}
+            </Box>
+            <Box
+              sx={{
+                width: STAGE_CAVEAT_SLOT,
+                height: STAGE_CAVEAT_SLOT,
+                flex: '0 0 auto',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {stage.showCaveat ? (
+                <StageWaiverCaveatButton
+                  labels={stage.caveatLabels}
+                  onOpen={(event) => {
+                    event.stopPropagation();
+                    onResolvePendencies?.(row);
+                  }}
+                />
+              ) : null}
+            </Box>
+          </Box>
         </Box>
-      ),
+        );
+      },
     },
     {
       column: '80px',

@@ -8,7 +8,9 @@ import { IllustrationsPanel } from '../Illustrations/IllustrationsPanel';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useRef, useState } from 'react';
 
-import { Box, CircularProgress, Icon, Skeleton, styled } from '@mui/material';
+import { Box, Icon, Skeleton, styled } from '@mui/material';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useConfirmationModal } from '@v2/components/organisms/SModal/hooks/useConfirmationModal';
 import { useMutateAiRiskInventorySummary } from '@v2/services/security/characterization/characterization/ai-risk-inventory-summary/hooks/useMutateAiRiskInventorySummary';
 import { SButton } from 'components/atoms/SButton';
@@ -62,6 +64,8 @@ interface IModalCharacterizationContentProps extends IUseEditCharacterization {
   embedded?: boolean;
   initialWizardStep?: number;
   initialAiAction?: 'assist' | 'inventory-summary';
+  focusField?: 'description' | 'processes' | 'considerations' | 'offices';
+  focusRiskDataId?: string;
 }
 
 export const ModalCharacterizationContent = (
@@ -574,14 +578,14 @@ export const ModalCharacterizationContent = (
           <Box sx={{ flex: '0 0 auto', pt: 1.5 }}>
             {characterizationData.type ? (
               <STooltip withWrapper title={ASSISTENTE_IA_HELP_TEXT}>
-                <SButton
-                  color="primary"
-                  variant="outlined"
+                <SActionButton
+                  appearance="brand-light"
                   onClick={() => setAssistModalOpen(true)}
+                  startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
                   sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
                 >
                   Assistente IA da Caracterização
-                </SButton>
+                </SActionButton>
               </STooltip>
             ) : null}
           </Box>
@@ -614,6 +618,7 @@ export const ModalCharacterizationContent = (
 
         {characterizationData.type && (
           <>
+            <Box id="characterization-field-description">
             <CharacterizationContentEditor
               textActionsContext={`${characterizationData.id}:${characterizationData.name}:${characterizationData.profileName}`}
               label="Descrição"
@@ -626,6 +631,7 @@ export const ModalCharacterizationContent = (
                 }))
               }
             />
+            </Box>
             <SFlex direction="column" gap={2} mt={2}>
               <SFlex
                 align="center"
@@ -636,21 +642,17 @@ export const ModalCharacterizationContent = (
                 <SText fontSize={14} fontWeight={600}>
                   Resumo para o inventário de riscos
                 </SText>
-                <SButton
-                  color="primary"
-                  variant="outlined"
+                <SActionButton
+                  appearance="brand-light"
                   disabled={!canGenerateSummary}
+                  loading={generateSummaryMutation.isPending}
                   onClick={handleGenerateRiskInventorySummary}
-                  startIcon={
-                    generateSummaryMutation.isPending ? (
-                      <CircularProgress size={14} color="inherit" />
-                    ) : undefined
-                  }
+                  startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />}
                 >
                   {generateSummaryMutation.isPending
                     ? 'Gerando resumo...'
                     : 'Gerar resumo com IA'}
-                </SButton>
+                </SActionButton>
               </SFlex>
               <InputForm
                 multiline
@@ -681,13 +683,13 @@ export const ModalCharacterizationContent = (
                 600 caracteres.
               </SText>
               {hasUnsavedChanges && (
-                <SText fontSize={12} color="warning.main">
+                <SText fontSize={12} color="text.secondary">
                   Salve as alterações da caracterização antes de gerar o resumo
                   com IA.
                 </SText>
               )}
               {!characterizationData.id && (
-                <SText fontSize={12} color="warning.main">
+                <SText fontSize={12} color="text.secondary">
                   Salve a caracterização antes de gerar o resumo com IA.
                 </SText>
               )}
@@ -695,6 +697,7 @@ export const ModalCharacterizationContent = (
                 {riskInventorySummaryLength}/{RISK_INVENTORY_SUMMARY_MAX_LENGTH}
               </SText>
             </SFlex>
+            <Box id="characterization-field-processes">
             <CharacterizationContentEditor
               textActionsContext={`${characterizationData.id}:${characterizationData.name}:${characterizationData.profileName}`}
               label={
@@ -715,6 +718,7 @@ export const ModalCharacterizationContent = (
                 }))
               }
             />
+            </Box>
             <Box sx={{ mt: 2 }}>
               <ModalParametersContentBasic
                 setValue={hydrateFormValue}
@@ -810,6 +814,7 @@ export const ModalCharacterizationContent = (
               canEdit={canEditIllustrations}
               dirty={hasUnsavedChanges}
             />
+            <Box id="characterization-field-considerations">
             <CharacterizationContentEditor
               textActionsContext={`${characterizationData.id}:${characterizationData.name}:${characterizationData.profileName}`}
               label="Considerações"
@@ -822,6 +827,7 @@ export const ModalCharacterizationContent = (
                 }))
               }
             />
+            </Box>
           </>
         )}
 
@@ -830,6 +836,7 @@ export const ModalCharacterizationContent = (
             <StatusSelect
               selected={characterizationData.status}
               statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
+              sx={{ borderRadius: '999px' }}
               handleSelectMenu={(option: any) => {
                 if (option?.value)
                   setCharacterizationData({

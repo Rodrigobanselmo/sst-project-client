@@ -172,6 +172,9 @@ export const useDrawerItems = () => {
       href: RoutesEnum.DOCUMENTS,
       shouldMatchExactHref: false,
       roles: [RoleEnum.DOCUMENTS],
+      showIf: {
+        isDocuments: true,
+      },
     },
     [DrawerItemsEnum.profile]: {
       text: 'Perfil',
@@ -564,6 +567,9 @@ export const useDrawerItems = () => {
       ),
       permissions: [PermissionEnum.ESOCIAL],
       shouldMatchExactHref: true,
+      showIf: {
+        isEsocial: true,
+      },
     },
     [DrawerItemsEnum.esocial]: {
       text: ESOCIAL_COMPANY_PAGE_LABEL,
@@ -573,6 +579,9 @@ export const useDrawerItems = () => {
       href: RoutesEnum.ESOCIAL,
       permissions: [PermissionEnum.SST_HISTORY],
       shouldMatchExactHref: false,
+      showIf: {
+        isEsocial: true,
+      },
 
       // text: '',
       // image: companyModuleImages.esocial,
@@ -609,6 +618,9 @@ export const useDrawerItems = () => {
       roles: [RoleEnum.SCHEDULE_EXAM],
       permissions: [PermissionEnum.SCHEDULE_BLOCK],
       shouldMatchExactHref: false,
+      showIf: {
+        isSchedule: true,
+      },
     },
     [DrawerItemsEnum.report]: {
       text: 'Relatórios',

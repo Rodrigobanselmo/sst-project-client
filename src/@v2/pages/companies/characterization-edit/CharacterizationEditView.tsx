@@ -39,6 +39,8 @@ export type CharacterizationEditViewProps = {
   initialWizardStep?: number;
   /** Fase 2B — abre Assistente IA ou fluxo de Resumo após hidratar. */
   initialAiAction?: 'assist' | 'inventory-summary';
+  focusField?: 'description' | 'processes' | 'considerations' | 'offices';
+  focusRiskDataId?: string;
   /** Remonta o editor após falha controlada. */
   onRetry?: () => void;
 };
@@ -73,6 +75,8 @@ export const CharacterizationEditView = ({
   onSelectRecord,
   initialWizardStep,
   initialAiAction,
+  focusField,
+  focusRiskDataId,
   onRetry,
 }: CharacterizationEditViewProps) => {
   const isNew = !characterizationId || characterizationId === 'new';
@@ -455,6 +459,8 @@ export const CharacterizationEditView = ({
               embedded={embedded}
               initialWizardStep={requestedStep}
               initialAiAction={initialAiAction}
+              focusField={focusField}
+              focusRiskDataId={focusRiskDataId}
             />
           </CharacterizationEditStepErrorBoundary>
         </Box>

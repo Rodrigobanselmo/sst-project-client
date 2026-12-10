@@ -182,6 +182,7 @@ export const SideRowTable: FC<{ children?: any } & SideTableProps> = ({
   return (
     <RiskCatalogRecordScope value={copyScope}>
       <RowColumns
+        data-risk-data-id={riskData?.id || undefined}
         recordHeading={recordHeading}
         isSelected={isSelected}
         hide={hide}

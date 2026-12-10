@@ -7,4 +7,5 @@ export type STableAddButtonProps = {
   /** Identidade só em hover/focus/pressed (repouso neutro). Default: outlined primary. */
   identityFill?: boolean;
   polished?: boolean;
+  disabled?: boolean;
 };

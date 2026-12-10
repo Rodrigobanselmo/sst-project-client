@@ -11,6 +11,8 @@ import { IModalButton } from 'components/molecules/SModal/components/SModalButto
 import SDeleteIcon from 'assets/icons/SDeleteIcon';
 
 import { ModalEnum } from 'core/enums/modal.enums';
+import { useAppSelector } from 'core/hooks/useAppSelector';
+import { selectCurrentModal } from 'store/reducers/modal/modalSlice';
 
 import { ModalAutomateSubOffice } from '../ModalAutomateSubOffice';
 import { ModalSelectHierarchy } from '../ModalSelectHierarchy';
@@ -47,8 +49,18 @@ export const ModalAddGhoView = () => {
   } = useGhoEditor();
 
   const modalProps = registerModal(ModalEnum.GHO_ADD);
+  const currentModal = useAppSelector(selectCurrentModal);
+  const topModal = currentModal[currentModal.length - 1];
+  const ghoEntry = [...currentModal]
+    .reverse()
+    .find((modal) => modal.name === ModalEnum.GHO_ADD);
+  const payloadLayout = ghoEntry?.data?.layout as string | undefined;
 
-  if (!modalProps.open || ghoData.layout === 'page') return null;
+  // O overlay só existe para o editor modal no topo da pilha.
+  // Editor de página e sessão encoberta por outro modal não podem aparecer
+  // como "Adicionar GSE" ao trocar de etapa.
+  if (!modalProps.open || topModal?.name !== ModalEnum.GHO_ADD) return null;
+  if (payloadLayout === 'page' || ghoData.layout === 'page') return null;
 
   const formContentProps = {
     layout: ghoData.layout,

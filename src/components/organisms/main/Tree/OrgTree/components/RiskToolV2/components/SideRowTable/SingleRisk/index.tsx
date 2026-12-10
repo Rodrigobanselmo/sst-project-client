@@ -217,6 +217,7 @@ export const RiskToolSingleRiskRow: FC<
 
   return (
     <RowColumns
+      data-risk-data-id={riskData?.id || undefined}
       isLoading={upsertRiskData.isLoading}
       hide={hide}
       handleSelect={handleSelect}

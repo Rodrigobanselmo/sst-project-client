@@ -11,6 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useState } from 'react';
+import { useFormsConsultation } from 'core/constants/useCommercialModuleAccess';
 import { FormTypeEnum } from '@v2/models/form/enums/form-type.enum';
 import { FormStructureDialog } from '@v2/pages/companies/forms/components/FormContent/components/FormStructuresContent/FormStructureDialog';
 import {
@@ -40,6 +41,7 @@ const hasText = (value?: string) =>
 
 export const FormModelAddContent = ({ companyId }: { companyId: string }) => {
   const router = useAppRouter();
+  const formsConsultation = useFormsConsultation(companyId);
   const form = useForm<IFormModelForms>({
     resolver: yupResolver(schemaFormModelForms),
     defaultValues: formModelFormsInitialValues,
@@ -376,6 +378,7 @@ export const FormModelAddContent = ({ companyId }: { companyId: string }) => {
         onSubmit={handleSubmit}
         errors={form.formState.errors}
         loading={addFormMutation.isPending}
+        saveLocked={formsConsultation}
       />
     </SForm>
   );

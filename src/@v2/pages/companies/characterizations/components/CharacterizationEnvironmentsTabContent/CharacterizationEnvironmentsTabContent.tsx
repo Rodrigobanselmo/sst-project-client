@@ -24,6 +24,8 @@ type EditSession = {
   workspaceId: string;
   wizardStep?: number;
   initialAiAction?: CharacterizationInitialAiAction;
+  focusField?: 'description' | 'processes' | 'considerations' | 'offices';
+  focusRiskDataId?: string;
 };
 
 export const CharacterizationEnvironmentsTabContent = ({
@@ -51,6 +53,8 @@ export const CharacterizationEnvironmentsTabContent = ({
       workspaceId: string,
       wizardStep?: number,
       initialAiAction?: CharacterizationInitialAiAction,
+      focusField?: 'description' | 'processes' | 'considerations' | 'offices',
+      focusRiskDataId?: string,
     ) => {
       if (!companyId || !workspaceId || !id) return;
       setEditSession({
@@ -59,6 +63,8 @@ export const CharacterizationEnvironmentsTabContent = ({
         workspaceId,
         wizardStep,
         initialAiAction,
+        focusField,
+        focusRiskDataId,
       });
     },
     [companyId],
@@ -70,6 +76,8 @@ export const CharacterizationEnvironmentsTabContent = ({
       options?: {
         wizardStep?: number;
         initialAiAction?: CharacterizationInitialAiAction;
+        focusField?: 'description' | 'processes' | 'considerations' | 'offices';
+        focusRiskDataId?: string;
       },
     ) => {
       if (!companyId || !tabWorkspaceId || !row?.id) return;
@@ -78,6 +86,8 @@ export const CharacterizationEnvironmentsTabContent = ({
         tabWorkspaceId,
         options?.wizardStep,
         options?.initialAiAction,
+        options?.focusField,
+        options?.focusRiskDataId,
       );
     },
     [companyId, openEditor, tabWorkspaceId],
@@ -119,7 +129,7 @@ export const CharacterizationEnvironmentsTabContent = ({
         }}
       >
         <CharacterizationEditView
-          key={`${editSession.workspaceId}::${editSession.id}::${editSession.wizardStep ?? 'default'}::${editSession.initialAiAction ?? 'none'}::${editorRemountKey}`}
+          key={`${editSession.workspaceId}::${editSession.id}::${editSession.wizardStep ?? 'default'}::${editSession.initialAiAction ?? 'none'}::${editSession.focusField ?? ''}${editSession.focusRiskDataId ?? ''}::${editorRemountKey}`}
           companyId={companyId}
           workspaceId={editSession.workspaceId}
           characterizationId={editSession.id}
@@ -127,6 +137,8 @@ export const CharacterizationEnvironmentsTabContent = ({
           embedded
           initialWizardStep={editSession.wizardStep}
           initialAiAction={editSession.initialAiAction}
+          focusField={editSession.focusField}
+          focusRiskDataId={editSession.focusRiskDataId}
           onBack={closeEditor}
           onRetry={() => setEditorRemountKey((value) => value + 1)}
         />

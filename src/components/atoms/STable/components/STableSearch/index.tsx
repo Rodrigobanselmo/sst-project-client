@@ -3,7 +3,7 @@ import AddIcon from '@mui/icons-material/Add';
 import React, { FC } from 'react';
 
 import SearchIcon from '@mui/icons-material/Search';
-import { Box, SxProps, Theme } from '@mui/material';
+import { Box, SxProps, Theme, Tooltip } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import { SInput } from 'components/atoms/SInput';
 import { STableAddButton as V2STableAddButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableAddButton/STableAddButton';
@@ -19,6 +19,7 @@ import { STableSearchProps } from './types';
 export const STableAddButton: FC<{ children?: any } & STableSearchProps> = ({
   onAddClick,
   addText,
+  addDisabled,
   identitySquareActions,
   roundedActions,
 }) => {
@@ -30,7 +31,7 @@ export const STableAddButton: FC<{ children?: any } & STableSearchProps> = ({
   return (
     <Box sx={{ ml: 2 }}>
       {roundedActions ? (
-        <SActionButton startIcon={<AddIcon />} onClick={onAddClick}>
+        <SActionButton startIcon={<AddIcon />} onClick={onAddClick} disabled={addDisabled}>
           {text}
         </SActionButton>
       ) : (
@@ -38,6 +39,7 @@ export const STableAddButton: FC<{ children?: any } & STableSearchProps> = ({
           onClick={onAddClick}
           text={text}
           identityFill={identitySquareActions}
+          disabled={addDisabled}
         />
       )}
     </Box>
@@ -52,6 +54,8 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
   loadingReload,
   children,
   addText,
+  addDisabled,
+  addDisabledReason,
   boxProps,
   toolbarBeforeFilter,
   toolbarAfterAdd,
@@ -114,12 +118,17 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
         </>
       )}
       {onAddClick && (
-        <STableAddButton
-          onAddClick={onAddClick}
-          addText={addText}
-          identitySquareActions={identitySquareActions}
-          roundedActions={roundedActions}
-        />
+        <Tooltip title={addDisabled ? addDisabledReason || '' : ''} disableHoverListener={!addDisabled}>
+          <span>
+            <STableAddButton
+              onAddClick={addDisabled ? () => undefined : onAddClick}
+              addText={addText}
+              addDisabled={addDisabled}
+              identitySquareActions={identitySquareActions}
+              roundedActions={roundedActions}
+            />
+          </span>
+        </Tooltip>
       )}
       {toolbarAfterAdd}
       {onReloadClick && (
