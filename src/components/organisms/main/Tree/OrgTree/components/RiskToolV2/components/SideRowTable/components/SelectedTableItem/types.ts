@@ -8,6 +8,7 @@ import { StatusEnum } from 'project/enum/status.enum';
 export interface SelectedTableItemProps {
   name: string;
   card?: boolean;
+  collapsedLines?: number;
   catalogueOrigin?: {
     item: import('../../../CatalogueOriginAction').CatalogueOriginItem;
     kind: 'source' | 'control' | 'recommendation';

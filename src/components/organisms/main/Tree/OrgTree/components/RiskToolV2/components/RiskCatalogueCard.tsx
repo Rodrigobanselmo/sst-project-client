@@ -15,12 +15,14 @@ export function RiskCatalogueCard({
   actions,
   compactActions = false,
   pending = false,
+  collapsedLines = 3,
 }: {
   text: string;
   header?: ReactNode;
   actions?: ReactNode;
   compactActions?: boolean;
   pending?: boolean;
+  collapsedLines?: number;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [clipped, setClipped] = useState(false);
@@ -37,7 +39,7 @@ export function RiskCatalogueCard({
     const observer = new ResizeObserver(check);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [text, expanded]);
+  }, [text, expanded, collapsedLines]);
   return (
     <Box
       sx={{
@@ -72,7 +74,7 @@ export function RiskCatalogueCard({
               ? {
                   display: '-webkit-box',
                   WebkitBoxOrient: 'vertical',
-                  WebkitLineClamp: 3,
+                  WebkitLineClamp: collapsedLines,
                   overflow: 'hidden',
                 }
               : {}),

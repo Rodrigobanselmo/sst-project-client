@@ -31,6 +31,7 @@ export const SelectedTableItem: FC<
 > = ({
   name,
   card,
+  collapsedLines,
   catalogueOrigin,
   tooltip,
   handleRemove,
@@ -201,6 +202,7 @@ export const SelectedTableItem: FC<
     return (
       <RiskCatalogueCard
         compactActions
+        collapsedLines={collapsedLines}
         text={name}
         header={
           <>

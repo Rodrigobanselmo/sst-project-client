@@ -140,6 +140,7 @@ export const SourceColumn: FC<{ children?: any } & SourceColumnProps> = ({
                 >
                   <SelectedTableItem
                     card
+                    collapsedLines={6}
                     catalogueOrigin={{ item: gs, kind: 'source', readOnly }}
                     name={gs.name || 'Fonte geradora'}
                     handleEdit={
