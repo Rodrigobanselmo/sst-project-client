@@ -29,7 +29,7 @@ export const FormApplicationInfo = ({
 }) => {
   const router = useAppRouter();
   const companyId = router.params.companyId || formApplication?.companyId || '';
-  const cycles = useCampaignCycles(companyId,formApplication?.id);
+  const cycles = useCampaignCycles(companyId, formApplication?.id);
   if (!formApplication) {
     return <SSkeleton height={200} sx={{ mb: 10 }} />;
   }
@@ -54,27 +54,12 @@ export const FormApplicationInfo = ({
       <SAccordion
         expandIcon={<ArrowRightIcon fontSize="small" />}
         defaultExpanded={false}
-        icon={
-          <Box
-            sx={{
-              width: 36,
-              height: 36,
-              flexShrink: 0,
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: 'background.box',
-              color: 'text.secondary',
-            }}
-          >
-            <SIconDocument />
-          </Box>
-        }
+        icon={<SIconDocument sx={{ fontSize: 22 }} />}
         title={formApplication.name}
         subtitle={`${formApplication.form.name}${cycles.data ? ` · Ciclo ${cycles.data.current.number} · ${cycles.data.current.referencePeriod}` : ''}`}
         fontWeight="600"
         accordionProps={{
+          className: 'form-summary-section',
           sx: (theme) => ({
             ...formAccordionNavigationSx,
             boxShadow: 'none',
@@ -107,10 +92,14 @@ export const FormApplicationInfo = ({
             '& .MuiAccordionSummary-content, & .MuiAccordionSummary-content.Mui-expanded':
               { my: 4, alignItems: 'center', gap: 4, minWidth: 0 },
             '& .MuiAccordionSummary-content > div:first-of-type': {
-              width: 36,
-              height: 36,
+              width: 24,
+              height: 24,
               flexShrink: 0,
               mr: 0,
+            },
+            '& .MuiAccordionSummary-content > div:nth-of-type(2)': {
+              flex: '1 1 220px',
+              minWidth: 0,
             },
             '& .MuiAccordionDetails-root': {
               px: 6,
@@ -128,7 +117,19 @@ export const FormApplicationInfo = ({
           }),
         }}
         endComponent={
-          <Box sx={{ ml: 'auto', flexShrink: 0 }}>
+          <Box
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => event.stopPropagation()}
+            sx={{
+              ml: 'auto',
+              minWidth: 0,
+              maxWidth: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 3,
+            }}
+          >
             <SIconButton
               tooltip="Editar metadados da campanha"
               iconButtonProps={{ 'aria-label': 'Editar metadados da campanha' }}
@@ -226,7 +227,11 @@ export const FormApplicationInfo = ({
               </InfoCardSection>
             </>
           )}
-          <CampaignCyclesPanel companyId={companyId} applicationId={formApplication.id} data={cycles.data} />
+          <CampaignCyclesPanel
+            companyId={companyId}
+            applicationId={formApplication.id}
+            data={cycles.data}
+          />
         </SAccordionBody>
       </SAccordion>
     </SPaper>

@@ -1,3 +1,4 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { Box, Typography, useTheme } from '@mui/material';
 import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SModalHeader } from '@v2/components/organisms/SModal/components/SModalHeader/SModalHeader';
@@ -186,30 +187,22 @@ export const FormApplicationShareModal = ({
           </Typography>
         </Box>
 
-        {/* Action Buttons */}
-        <Box
-          sx={{
-            display: 'flex',
-            gap: 4,
-            justifyContent: 'center',
-            flexWrap: 'wrap',
-          }}
-        >
-          <SButton
-            text="Copiar Link"
-            icon={<SIconCopy sx={{ fontSize: 16 }} />}
-            onClick={handleCopyUrl}
-            variant="contained"
-            color="primary"
-          />
-          <SButton
-            text="Abrir Link"
-            icon={<SIconLink sx={{ fontSize: 16 }} />}
-            onClick={() => window.open(publicUrl, '_blank')}
-            variant="outlined"
-            color="primary"
-          />
-        </Box>
+        <SModalButtons
+          buttons={[
+            {
+              text: 'Abrir Link',
+              appearance: 'brand-light',
+              startIcon: <SIconLink sx={{ fontSize: 16 }} />,
+              onClick: () => window.open(publicUrl, '_blank'),
+            },
+            {
+              text: 'Copiar Link',
+              appearance: 'brand-heavy',
+              startIcon: <SIconCopy sx={{ fontSize: 16 }} />,
+              onClick: handleCopyUrl,
+            },
+          ]}
+        />
       </Box>
     </SModalPaper>
   );

@@ -2,7 +2,7 @@ import { FormTypeEnum } from '@v2/models/form/enums/form-type.enum';
 import { useCallback, useState } from 'react';
 import { CircularProgress } from '@mui/material';
 import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { IVisualIdentityModel } from '@v2/services/enterprise/visual-identity/read-visual-identity/service/read-visual-identity.types';
 import { readVisualIdentity } from '@v2/services/enterprise/visual-identity/read-visual-identity/service/read-visual-identity.service';
 import { readForm } from '@v2/services/forms/form/read-form-model/service/read-form-model.service';
@@ -339,9 +339,9 @@ export const FormCampaignBanner = ({
   }, [formApplication, companyId, modelQuestionCount]);
 
   return (
-    <SButton
-      text="Banner Campanha"
-      icon={
+    <SActionButton
+      appearance="command"
+      startIcon={
         loading ? (
           <CircularProgress size={16} color="inherit" />
         ) : (
@@ -349,9 +349,9 @@ export const FormCampaignBanner = ({
         )
       }
       onClick={() => void handleExport()}
-      variant="outlined"
-      color="primary"
       disabled={loading}
-    />
+    >
+      Banner Campanha
+    </SActionButton>
   );
 };

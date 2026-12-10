@@ -1,6 +1,5 @@
-import { Box, Typography, useTheme } from '@mui/material';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
-import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { Box, Typography } from '@mui/material';
 import { SModalHeader } from '@v2/components/organisms/SModal/components/SModalHeader/SModalHeader';
 import { SModalPaper } from '@v2/components/organisms/SModal/components/SModalPaper/SModalPaper';
 import { FORM_TAB_ENUM, PageRoutes } from '@v2/constants/pages/routes';
@@ -19,11 +18,6 @@ export const FormApplicationDeleteConfirmModal = ({
   companyId,
   onClose,
 }: FormApplicationDeleteConfirmModalProps) => {
-  const theme = useTheme();
-  const dangerColor =
-    theme.palette.mode === 'dark'
-      ? theme.palette.error.light
-      : theme.palette.error.dark;
   const router = useAppRouter();
   const { mutate: softDelete, isPending } =
     useMutateSoftDeleteFormApplication();
@@ -102,33 +96,18 @@ export const FormApplicationDeleteConfirmModal = ({
           de aparecer na listagem.
         </Typography>
 
-        <SFlex gap={4} justifyContent="flex-end" flexWrap="wrap">
-          <SButton
-            text="Cancelar"
-            variant="outlined"
-            color="normal"
-            schema={{
-              color: 'text.primary',
-              borderColor: 'divider',
-              backgroundColor: 'transparent',
-            }}
-            onClick={onClose}
-            disabled={isPending}
-          />
-          <SButton
-            text="Excluir"
-            variant="outlined"
-            color="danger"
-            schema={{
-              color: dangerColor,
-              borderColor: dangerColor,
-              backgroundColor: 'transparent',
-            }}
-            onClick={handleConfirm}
-            loading={isPending}
-            disabled={isPending}
-          />
-        </SFlex>
+        <SModalButtons
+          buttons={[
+            { text: 'Cancelar', onClick: onClose, disabled: isPending },
+            {
+              text: 'Excluir',
+              color: 'error',
+              onClick: handleConfirm,
+              loading: isPending,
+              disabled: isPending,
+            },
+          ]}
+        />
       </Box>
     </SModalPaper>
   );

@@ -1,6 +1,4 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { formApplicationActionButtonSx } from '@v2/pages/companies/forms/pages/application/components/form-application-action-button.styles';
-import { Box, useTheme } from '@mui/material';
 import { SIconShare } from '@v2/assets/icons/SIconShare/SIconShare';
 import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
@@ -32,12 +30,6 @@ export const FormApplicationActionsBar = ({
   companyId: string;
   modelQuestionCount?: number | null;
 }) => {
-  const theme = useTheme();
-  const { palette } = theme;
-  const infoButtonSchema =
-    palette.mode === 'dark'
-      ? { color: 'info.light', borderColor: 'info.light' }
-      : undefined;
   const { openModal, closeModal } = useModal();
   const { isMaster } = useAccess();
   const formsConsultation = useFormsConsultation(companyId);
@@ -77,48 +69,45 @@ export const FormApplicationActionsBar = ({
       gap={4}
       flexWrap="wrap"
       alignItems="center"
-      justifyContent="flex-end"
-      sx={{ flexShrink: 0 }}
+      justifyContent={{ xs: 'flex-start', md: 'flex-end' }}
+      sx={{
+        flex: { xs: '1 1 180px', md: '0 1 auto' },
+        minWidth: 0,
+        maxWidth: '100%',
+      }}
     >
-      <Box
-        sx={{
-          display: 'contents',
-          '&& .MuiButton-root': formApplicationActionButtonSx(theme),
-        }}
-      >
-        {isSharable && (
-          <SButton
-            text="Compartilhar"
-            icon={<SIconShare fontSize={18} />}
-            onClick={handleOpenShareModal}
-            variant="outlined"
-            color="info"
-            schema={infoButtonSchema}
-          />
-        )}
-        {formApplication.form?.type === FormTypeEnum.PSYCHOSOCIAL && (
-          <FormCampaignBanner
-            formApplication={formApplication}
-            companyId={companyId}
-            modelQuestionCount={modelQuestionCount}
-          />
-        )}
-        {formApplication.form?.type !== FormTypeEnum.PSYCHOSOCIAL && (
-          <CampaignBannerAssistant
-            formApplication={formApplication}
-            companyId={companyId}
-            modelQuestionCount={modelQuestionCount}
-          />
-        )}
-        {showAuditAction && (
-          <SActionButton
-            startIcon={<FactCheckOutlinedIcon sx={{ fontSize: 18 }} />}
-            onClick={() => setAuditOpen(true)}
-          >
-            Auditar consistência
-          </SActionButton>
-        )}
-      </Box>
+      {isSharable && (
+        <SActionButton
+          appearance="command"
+          startIcon={<SIconShare fontSize={18} />}
+          onClick={handleOpenShareModal}
+        >
+          Compartilhar
+        </SActionButton>
+      )}
+      {formApplication.form?.type === FormTypeEnum.PSYCHOSOCIAL && (
+        <FormCampaignBanner
+          formApplication={formApplication}
+          companyId={companyId}
+          modelQuestionCount={modelQuestionCount}
+        />
+      )}
+      {formApplication.form?.type !== FormTypeEnum.PSYCHOSOCIAL && (
+        <CampaignBannerAssistant
+          formApplication={formApplication}
+          companyId={companyId}
+          modelQuestionCount={modelQuestionCount}
+        />
+      )}
+      {showAuditAction && (
+        <SActionButton
+          appearance="command"
+          startIcon={<FactCheckOutlinedIcon sx={{ fontSize: 18 }} />}
+          onClick={() => setAuditOpen(true)}
+        >
+          Auditar consistência
+        </SActionButton>
+      )}
       <FormApplicationStatusChange
         formApplication={formApplication}
         companyId={companyId}

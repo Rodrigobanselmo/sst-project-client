@@ -1,3 +1,5 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -6,7 +8,6 @@ import {
   Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Stack,
@@ -194,15 +195,15 @@ export function CampaignBannerAssistant({
   }
   return (
     <>
-      <Button
-        variant="outlined"
+      <SActionButton
+        appearance="command"
         startIcon={<AutoAwesomeOutlinedIcon />}
         onClick={start}
       >
         {application.bannerIntroText
           ? 'Editar banner da campanha'
           : 'Criar banner da campanha'}
-      </Button>
+      </SActionButton>
       <Dialog
         open={open}
         onClose={() => {
@@ -369,34 +370,34 @@ export function CampaignBannerAssistant({
             </Box>
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 12, py: 8, gap: 4 }}>
-          <Button
-            disabled={locked}
-            onClick={() => setOpen(false)}
-            startIcon={<CloseIcon />}
-          >
-            Fechar
-          </Button>
-          <Button
-            variant="outlined"
-            disabled={locked || !valid || !html}
-            onClick={() => {
-              if (!exportCampaignBannerPdf(html))
-                setError(
-                  'O navegador bloqueou a janela de impressão. Permita pop-ups para este site e tente novamente.',
-                );
-            }}
-          >
-            Imprimir / salvar PDF
-          </Button>
-          <Button
-            variant="contained"
-            disabled={locked || !valid}
-            onClick={() => void persist()}
-          >
-            {save.isPending ? 'Salvando…' : 'Salvar banner'}
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          sx={{ px: 12, py: 8 }}
+          buttons={[
+            {
+              text: 'Fechar',
+              startIcon: <CloseIcon />,
+              disabled: locked,
+              onClick: () => setOpen(false),
+            },
+            {
+              text: 'Imprimir / salvar PDF',
+              appearance: 'glass',
+              disabled: locked || !valid || !html,
+              onClick: () => {
+                if (!exportCampaignBannerPdf(html))
+                  setError(
+                    'O navegador bloqueou a janela de impressão. Permita pop-ups para este site e tente novamente.',
+                  );
+              },
+            },
+            {
+              text: 'Salvar banner',
+              disabled: locked || !valid,
+              loading: save.isPending,
+              onClick: () => void persist(),
+            },
+          ]}
+        />
       </Dialog>
     </>
   );

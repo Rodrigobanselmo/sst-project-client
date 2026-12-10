@@ -1,3 +1,13 @@
+import { OrgCommandGroup } from 'components/organisms/main/Tree/OrgTree/components/OrgCommandGroup';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
+import { useRouter } from 'next/router';
+import { FormApplicationPagesNavigation } from '../../../FormApplicationPagesNavigation';
+import {
+  FORM_RESULT_PAGES,
+  getFormResultPages,
+  resolveFormResultPage,
+} from '../../../form-result-pages';
 import { FormSimulation } from '../FormSimulation/FormSimulation';
 import { resultPrivacyDecision } from '@v2/models/form/helpers/result-privacy-policy';
 import { PsychosocialCampaignReports } from '../PsychosocialCampaignReports/PsychosocialCampaignReports';
@@ -17,7 +27,7 @@ import ArrowRightIcon from '@mui/icons-material/ArrowRight';
 import { formAccordionNavigationSx } from '../form-accordion-navigation.styles';
 import RadarIcon from '@mui/icons-material/Radar';
 import ClearIcon from '@mui/icons-material/Clear';
-import FilterListIcon from '@mui/icons-material/FilterList';
+import CompareArrowsOutlinedIcon from '@mui/icons-material/CompareArrowsOutlined';
 import InsertChartIcon from '@mui/icons-material/InsertChart';
 import PieChartIcon from '@mui/icons-material/PieChart';
 import {
@@ -777,16 +787,21 @@ export const FormQuestionsDashboard = ({
       // Tab navigation remains available when browser storage is disabled.
     }
   };
-  const tabTableIndex =
-    selectedTab !== null &&
-    (canViewResults || selectedTab >= 5) &&
-    (!isPartialPsychosocialForm || selectedTab !== 3) &&
-    (canAnalyzeRisks || selectedTab !== 4) &&
-    (isPsychosocialForm || selectedTab !== 5) &&
-    (selectedTab !== 6 || canViewParticipants) &&
-    (selectedTab !== 7 || (canViewResults && (!isPsychosocialForm || isDone)))
-      ? selectedTab
-      : initialTab;
+  const router = useRouter();
+  const resultPages = getFormResultPages({
+    canViewResults,
+    isPartialPsychosocialForm,
+    canAnalyzeRisks,
+    isPsychosocialForm,
+    canViewParticipants,
+    isDone,
+  });
+  const tabTableIndex = resolveFormResultPage(
+    router.query.formPage,
+    selectedTab,
+    resultPages,
+    initialTab,
+  );
   const isIndicatorTab = tabTableIndex === 2;
   const isGraphsTab = tabTableIndex === 1;
   const [indicatorLevels, setIndicatorLevels] = useState<IndicatorLevels>({
@@ -1354,13 +1369,14 @@ export const FormQuestionsDashboard = ({
           >
             <SAccordion
               defaultExpanded={false}
-              icon={<PieChartIcon sx={{ fontSize: 30 }} />}
+              icon={<PieChartIcon sx={{ fontSize: 22 }} />}
               title="Informações de Identificação"
               expandIcon={<ArrowRightIcon fontSize="small" />}
               color="text.primary"
               subtitle={`${identifierQuestions.length} gráfico${identifierQuestions.length === 1 ? '' : 's'}`}
               fontWeight="600"
               accordionProps={{
+                className: 'form-summary-section',
                 TransitionProps: { unmountOnExit: false },
                 sx: (theme) => ({
                   ...formAccordionNavigationSx,
@@ -1437,81 +1453,70 @@ export const FormQuestionsDashboard = ({
           </Box>
         )}
 
-      {canViewResults && (
+      {organizationDialogOpen && (
+        <OrganizationalGroupingDialog
+          groups={organizationalGroups}
+          selectedIds={organizationSelection}
+          counts={campaignEmployeesByGroup}
+          onClose={() => setOrganizationDialogOpen(false)}
+          onApply={(ids) => {
+            if (ids.length) {
+              ensureIndicatorLevel();
+              setIdentificationQuestionId(null);
+            }
+            setOrganizationGroupIds(ids);
+            setOrganizationDialogOpen(false);
+          }}
+        />
+      )}
+
+      {/* General Questions Section */}
+      {(hasGeneralQuestionsForAnyParticipantGroup ||
+        canViewParticipants ||
+        isCanceled ||
+        !!formApplication.id) && (
         <Box sx={{ p: 3 }}>
-          {/* Grouping Section */}
-          {(availableGroupingQuestions.length > 0 ||
-            organizationalGroups.length > 0) &&
-            (hasGeneralQuestionsForAnyParticipantGroup ||
-              Object.values(identificationFilters).some(
-                (options) => options.length > 0,
-              ) ||
-              selectedGroupingQuestion) && (
-              <SAccordion
-                defaultExpanded={false}
-                accordionProps={{
-                  sx: (theme) => ({
-                    ...(typeof indicatorSectionAccordionProps.sx === 'function'
-                      ? indicatorSectionAccordionProps.sx(theme)
-                      : {}),
-                    '& > .MuiAccordionSummary-root > .MuiAccordionSummary-content':
-                      { alignItems: 'center', gap: 4 },
-                    '& > .MuiAccordionSummary-root > .MuiAccordionSummary-content > div:first-of-type':
-                      { width: 36, height: 36, flexShrink: 0, mr: 0 },
-                    '& .MuiAccordionSummary-content .MuiTypography-body2': {
-                      color: 'text.secondary',
-                    },
-                  }),
-                }}
-                expandIcon={<ArrowRightIcon fontSize="small" />}
-                icon={<FilterListIcon sx={{ fontSize: 30 }} />}
-                color="text.primary"
-                title="Filtros e comparações"
-                subtitle={[
-                  `${new Set(visibleParticipantGroups.flatMap((group) => Array.from(group.participantIds))).size} participantes`,
-                  organizationSelection.length
-                    ? `${organizationSelection.length} grupos organizacionais selecionados`
-                    : '',
-                  Object.values(identificationFilters).some(
-                    (options) => options.length > 0,
-                  )
-                    ? `${Object.values(identificationFilters).filter((options) => options.length > 0).length} filtros de identificação ativos`
-                    : '',
-                  selectedGroupingQuestion
-                    ? `Comparação: ${selectedGroupingLabel || 'grupos selecionados'}`
-                    : '',
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              >
-                <SAccordionBody>
-                  <Box sx={{ pt: 6, px: 6, pb: 2 }}>
-                    <SFlex direction="column" gap={3}>
-                      <SFlex gap={3} flexWrap="wrap" alignItems="center">
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 4,
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+            }}
+          >
+            {canViewResults &&
+              (availableGroupingQuestions.length > 0 ||
+                organizationalGroups.length > 0) &&
+              (hasGeneralQuestionsForAnyParticipantGroup ||
+                Object.values(identificationFilters).some(
+                  (options) => options.length > 0,
+                ) ||
+                selectedGroupingQuestion) && (
+                <>
+                  <OrgCommandGroup
+                    label="Comparações"
+                    icon={<CompareArrowsOutlinedIcon />}
+                  >
+                    <Box
+                      sx={{
+                        maxWidth: 'min(440px, calc(100vw - 32px))',
+                        '&& button': { whiteSpace: 'normal' },
+                      }}
+                    >
+                      <SFlex direction="column" gap={3} alignItems="stretch">
                         {organizationalGroups.length > 0 && (
-                          <Button
-                            variant="outlined"
-                            sx={{
-                              minHeight: 40,
-                              color: 'text.secondary',
-                              borderColor: 'divider',
-                              bgcolor: 'background.paper',
-                              '&:hover': {
-                                borderColor: 'text.secondary',
-                                bgcolor: 'action.hover',
-                              },
-                            }}
+                          <SActionButton
+                            appearance="command"
+                            startIcon={<AccountTreeOutlinedIcon />}
                             onClick={() => setOrganizationDialogOpen(true)}
                           >
-                            Selecionar grupos da estrutura organizacional
-                          </Button>
+                            Comparar por estrutura organizacional
+                          </SActionButton>
                         )}
                         <CombinedIdentificationFilters
-                          questions={availableGroupingQuestions}
-                          value={identificationFilters}
-                          onChange={setIdentificationFilters}
-                        />
-                        <CombinedIdentificationFilters
+                          command
                           questions={availableGroupingQuestions}
                           value={identificationFilters}
                           onChange={setIdentificationFilters}
@@ -1533,24 +1538,6 @@ export const FormQuestionsDashboard = ({
                           }}
                         />
                       </SFlex>
-                      {organizationDialogOpen && (
-                        <OrganizationalGroupingDialog
-                          groups={organizationalGroups}
-                          selectedIds={organizationSelection}
-                          counts={campaignEmployeesByGroup}
-                          onClose={() => setOrganizationDialogOpen(false)}
-                          onApply={(ids) => {
-                            if (ids.length) {
-                              ensureIndicatorLevel();
-                              setIdentificationQuestionId(null);
-                            }
-                            setOrganizationGroupIds(ids);
-                            setOrganizationDialogOpen(false);
-                          }}
-                        />
-                      )}
-
-                      {/* Participant Count */}
                       <Box>
                         <Typography variant="body2" color="text.secondary">
                           {selectedGroupingQuestion
@@ -1558,84 +1545,49 @@ export const FormQuestionsDashboard = ({
                             : `Total de ${participantGroups[0]?.participantIds.size || 0} participantes`}
                         </Typography>
                       </Box>
-                    </SFlex>
-                  </Box>
-                </SAccordionBody>
-              </SAccordion>
-            )}
-        </Box>
-      )}
-
-      {/* General Questions Section */}
-      {(hasGeneralQuestionsForAnyParticipantGroup ||
-        canViewParticipants ||
-        isCanceled || !!formApplication.id) && (
-        <Box sx={{ p: 3 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 4,
-              borderBottom: '1px solid',
-              borderColor: 'divider',
-            }}
-          >
-            <STabs
-              containerProps={{
-                sx: { flex: '1 1 600px', minWidth: 0, borderBottom: 0 },
-              }}
-              options={[
-                ...(canViewResults
-                  ? [
-                      {
-                        label: 'Gráficos',
-                        value: 1,
-                      },
-                      {
-                        label: 'Indicadores',
-                        value: 2,
-                      },
-                      ...(!isPartialPsychosocialForm
-                        ? [{ label: 'Respostas de Texto', value: 3 }]
-                        : []),
-                    ]
-                  : []),
-                ...(canAnalyzeRisks
-                  ? [
-                      {
-                        label: 'Análise de Riscos',
-                        value: 4,
-                      },
-                    ]
-                  : []),
-                // Show Hierarchy Groups tab for psychosocial forms
-                ...(isPsychosocialForm
-                  ? [
-                      {
-                        label: 'Agrupamentos',
-                        value: 5,
-                      },
-                    ]
-                  : []),
-                ...(canViewParticipants
-                  ? [
-                      {
-                        label: 'Participantes',
-                        value: 6,
-                      },
-                    ]
-                  : []),
-                ...(canViewResults && (!isPsychosocialForm || isDone)
-                  ? [{ label: 'Relatórios', value: 7 }]
-                  : []),
-                { label: 'Simulado', value: 8 },
-              ]}
+                    </Box>
+                  </OrgCommandGroup>
+                  <CombinedIdentificationFilters
+                    command
+                    triggerLabel="Filtros"
+                    questions={availableGroupingQuestions}
+                    value={identificationFilters}
+                    onChange={setIdentificationFilters}
+                  />
+                </>
+              )}
+            <FormApplicationPagesNavigation
+              options={resultPages}
               value={tabTableIndex}
-              onChange={(_, value) => {
+              onChange={(value) => {
                 setTabTableIndex(value);
                 setShowQuestionIndicators(true);
+                const page = FORM_RESULT_PAGES.find(
+                  (item) => item.value === value,
+                );
+                if (page)
+                  void router.push(
+                    {
+                      pathname: router.pathname,
+                      query: { ...router.query, formPage: page.id },
+                    },
+                    undefined,
+                    { shallow: true, scroll: false },
+                  );
               }}
+              fallback={
+                <STabs
+                  containerProps={{
+                    sx: { flex: '1 1 600px', minWidth: 0, borderBottom: 0 },
+                  }}
+                  options={resultPages}
+                  value={tabTableIndex}
+                  onChange={(_, value) => {
+                    setTabTableIndex(value);
+                    setShowQuestionIndicators(true);
+                  }}
+                />
+              }
             />
             {isRisksAnalysisTab && (
               <Box

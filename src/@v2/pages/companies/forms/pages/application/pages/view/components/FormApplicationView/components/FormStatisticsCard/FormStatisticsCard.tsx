@@ -5,9 +5,6 @@ import InsertChartIcon from '@mui/icons-material/InsertChart';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
 
-import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
-import { SText } from '@v2/components/atoms/SText/SText';
-import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
 import { Box, CircularProgress, Tooltip } from '@mui/material';
 
 interface StatisticsCardProps {
@@ -74,142 +71,60 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
     goalParticipants - campaignRespondedCount,
   );
 
-  const cardSx = {
-    px: 6,
-    py: 3,
-    minHeight: 48,
-    display: 'flex',
+  const itemSx = {
+    display: 'inline-flex',
     alignItems: 'center',
-    justifyContent: 'center',
-    textAlign: 'center',
+    gap: 2,
+    fontSize: 12,
+    color: 'text.secondary',
+    whiteSpace: 'nowrap',
   };
-
+  const iconSx = { fontSize: 17, color: 'text.secondary' };
   return (
-    <SFlex direction="column" gap={4}>
-      <SFlex gap={3} flexWrap="wrap" align="center">
-        <SPaper className="polished-form-panel" sx={cardSx}>
-          <SFlex direction="row" gap={4} px={2} align="center">
-            <InsertChartIcon sx={{ fontSize: 26, color: 'primary.main' }} />
-            <SFlex direction="row" gap={2} align="center">
-              <SText
-                sx={{ fontSize: 18, fontWeight: 500, color: 'text.primary' }}
-              >
-                {campaignRespondedCount}
-              </SText>
-              <SText sx={{ fontSize: 14, color: 'text.primary' }}>
-                {countLabel}
-              </SText>
-            </SFlex>
-          </SFlex>
-        </SPaper>
-
-        <SPaper className="polished-form-panel" sx={cardSx}>
-          <SFlex direction="row" gap={4} px={2} align="center">
-            <GroupIcon sx={{ fontSize: 26, color: '#1976d2' }} />
-            <SFlex direction="row" gap={2} align="center">
-              <SText
-                sx={{ fontSize: 18, fontWeight: 500, color: 'text.primary' }}
-              >
-                {isShareableLink && !estimatedParticipants ? '—' : participants}
-              </SText>
-              <SText sx={{ fontSize: 14, color: 'text.primary' }}>
-                {isShareableLink ? 'Participantes previstos' : 'Participantes'}
-              </SText>
-            </SFlex>
-          </SFlex>
-        </SPaper>
-
-        {!!participationGoal &&
-          (!isShareableLink || !!estimatedParticipants) && (
-            <Tooltip
-              arrow
-              describeChild
-              title={
-                <Box>
-                  <Box>
-                    {campaignRespondedCount}/{goalParticipants} {goalCountLabel}
-                  </Box>
-                  <Box>
-                    Faltam {remainingForGoal} para atingir {participationGoal}%
-                  </Box>
-                </Box>
-              }
-            >
-              <SPaper className="polished-form-panel" sx={cardSx} tabIndex={0}>
-                <SFlex
-                  direction="row"
-                  gap={3}
-                  px={1}
-                  align="center"
-                  justify="center"
-                >
-                  <Box
-                    sx={{
-                      position: 'relative',
-                      display: 'inline-flex',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <CircularProgress
-                      variant="determinate"
-                      value={100}
-                      size={22}
-                      thickness={8}
-                      sx={{
-                        color: 'action.selected',
-                        position: 'absolute',
-                      }}
-                    />
-                    <CircularProgress
-                      variant="determinate"
-                      value={progressPercentage}
-                      size={22}
-                      thickness={8}
-                      sx={{
-                        color: '#4caf50',
-                      }}
-                    />
-                  </Box>
-                  <SText
-                    sx={{
-                      fontSize: 18,
-                      fontWeight: 500,
-                      color: 'text.primary',
-                      textAlign: 'left',
-                    }}
-                  >
-                    {Math.round(progressPercentage)}% da meta
-                  </SText>
-                </SFlex>
-              </SPaper>
-            </Tooltip>
-          )}
-
-        <SPaper className="polished-form-panel" sx={cardSx}>
-          <SFlex direction="row" gap={4} px={2} align="center">
-            <AccessTimeIcon sx={{ fontSize: 26, color: 'tag.edit' }} />
-            <SFlex direction="row" gap={2} align="center">
-              <SText
-                sx={{ fontSize: 18, fontWeight: 500, color: 'text.primary' }}
-              >
-                {formatTime(averageTimeSpent)}
-              </SText>
-              <SText sx={{ fontSize: 14, color: 'text.primary' }}>
-                Tempo Médio
-              </SText>
-            </SFlex>
-          </SFlex>
-        </SPaper>
-        <SPaper className="polished-form-panel" sx={cardSx}>
-          <SFlex direction="row" gap={4} px={2} align="center">
-            <LinkOutlinedIcon sx={{ fontSize: 26, color: 'text.secondary' }} />
-            <SText sx={{ fontSize: 14, color: 'text.primary' }}>
-              Acesso:{' '}
-              {isShareableLink ? 'Público por link' : 'Identificação exigida'}
-            </SText>
-          </SFlex>
-        </SPaper>
-      </SFlex>
-    </SFlex>
+    <Box
+      component="span"
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        columnGap: 8,
+        rowGap: 3,
+      }}
+    >
+      <Box component="span" sx={itemSx}>
+        <InsertChartIcon sx={iconSx} />
+        {campaignRespondedCount} {countLabel.toLowerCase()}
+      </Box>
+      <Box component="span" sx={itemSx}>
+        <GroupIcon sx={iconSx} />
+        {isShareableLink && !estimatedParticipants ? '—' : participants}{' '}
+        {isShareableLink ? 'participantes previstos' : 'participantes'}
+      </Box>
+      {!!participationGoal && (!isShareableLink || !!estimatedParticipants) && (
+        <Tooltip
+          arrow
+          describeChild
+          title={`${campaignRespondedCount}/${goalParticipants} ${goalCountLabel}. Faltam ${remainingForGoal} para atingir ${participationGoal}%`}
+        >
+          <Box component="span" tabIndex={0} sx={itemSx}>
+            <CircularProgress
+              variant="determinate"
+              value={progressPercentage}
+              size={16}
+              sx={{ color: 'success.main' }}
+            />
+            {Math.round(progressPercentage)}% da meta
+          </Box>
+        </Tooltip>
+      )}
+      <Box component="span" sx={itemSx}>
+        <AccessTimeIcon sx={iconSx} />
+        {formatTime(averageTimeSpent)} · tempo médio
+      </Box>
+      <Box component="span" sx={itemSx}>
+        <LinkOutlinedIcon sx={iconSx} />
+        Acesso: {isShareableLink ? 'Público por link' : 'Identificação exigida'}
+      </Box>
+    </Box>
   );
 };

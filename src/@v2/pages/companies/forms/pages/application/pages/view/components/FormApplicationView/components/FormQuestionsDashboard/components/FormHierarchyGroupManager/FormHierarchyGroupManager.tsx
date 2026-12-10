@@ -1,7 +1,7 @@
 import { GroupingAiAssistant } from './components/GroupingAiAssistant';
 import AddIcon from '@mui/icons-material/Add';
 import { Box, Typography } from '@mui/material';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
 import { useFetchBrowseHierarchyGroups } from '@v2/services/forms/hierarchy-group/browse-hierarchy-groups/hooks/useFetchBrowseHierarchyGroups';
@@ -252,13 +252,13 @@ export const FormHierarchyGroupManager = ({
             companyId={accessCompanyId}
             applicationId={formApplication.id}
           />
-          <SButton
-            variant="contained"
-            color="primary"
-            text="Adicionar"
-            icon={<AddIcon />}
+          <SActionButton
+            appearance="command"
+            startIcon={<AddIcon />}
             onClick={handleOpenAddModal}
-          />
+          >
+            Adicionar
+          </SActionButton>
         </Box>
       </SFlex>
 

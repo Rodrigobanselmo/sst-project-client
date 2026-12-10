@@ -1,3 +1,6 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
+import CompareArrowsOutlinedIcon from '@mui/icons-material/CompareArrowsOutlined';
 import { useEffect, useRef, useState } from 'react';
 import {
   Autocomplete,
@@ -19,7 +22,11 @@ export function CombinedIdentificationFilters({
   value,
   onChange,
   grouping,
+  command = false,
+  triggerLabel,
 }: {
+  command?: boolean;
+  triggerLabel?: string;
   grouping?: {
     questionId: string | null;
     groups: Array<{ id: string; name: string; participantIds: Set<string> }>;
@@ -60,28 +67,47 @@ export function CombinedIdentificationFilters({
     ? grouping.selectedIds.length
     : Object.values(value).filter((v) => v.length).length;
   const title = grouping
-    ? 'Agrupar por perguntas de identificação (comparar)'
-    : 'Filtrar por perguntas de identificação (combinar)';
+    ? 'Comparar por respostas de identificação'
+    : 'Filtrar por respostas de identificação';
   const clear = () => (grouping ? grouping.onClear() : onChange({}));
   return (
     <Box>
-      <Button
-        variant="outlined"
-        sx={{
-          minHeight: 40,
-          color: 'text.secondary',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-          '&:hover': { borderColor: 'text.secondary', bgcolor: 'action.hover' },
-        }}
-        onClick={() => {
-          setPosition((old) => clamp(old.x, old.y));
-          setOpen(true);
-        }}
-      >
-        {title}
-        {count ? ` (${count})` : ''}
-      </Button>
+      {command ? (
+        <SActionButton
+          appearance="command"
+          startIcon={
+            grouping ? <CompareArrowsOutlinedIcon /> : <FilterAltOutlinedIcon />
+          }
+          onClick={() => {
+            setPosition((old) => clamp(old.x, old.y));
+            setOpen(true);
+          }}
+        >
+          {triggerLabel ?? title}
+          {count ? ` (${count})` : ''}
+        </SActionButton>
+      ) : (
+        <Button
+          variant="outlined"
+          sx={{
+            minHeight: 40,
+            color: 'text.secondary',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+            '&:hover': {
+              borderColor: 'text.secondary',
+              bgcolor: 'action.hover',
+            },
+          }}
+          onClick={() => {
+            setPosition((old) => clamp(old.x, old.y));
+            setOpen(true);
+          }}
+        >
+          {triggerLabel ?? title}
+          {count ? ` (${count})` : ''}
+        </Button>
+      )}
       {count > 0 && !grouping && (
         <Button onClick={() => onChange({})}>
           Limpar filtros de identificação

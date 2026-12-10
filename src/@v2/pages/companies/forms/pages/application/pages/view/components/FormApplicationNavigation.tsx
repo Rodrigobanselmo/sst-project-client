@@ -1,3 +1,4 @@
+import { FormApplicationPagesOutlet } from './FormApplicationPagesNavigation';
 import { FormApplicationStatusEnum } from '@v2/models/form/enums/form-status.enum';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -125,6 +126,7 @@ export function FormApplicationNavigation({
           }}
         />
       )}
+      <FormApplicationPagesOutlet />
       {campaigns.isError && (
         <Box role="alert" sx={{ color: 'error.main', mt: 3 }}>
           Não foi possível carregar outras campanhas. Use Formulários aplicados

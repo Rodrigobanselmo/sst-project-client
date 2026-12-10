@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useTheme } from '@mui/material';
 import { SSearchSelect } from '@v2/components/forms/fields/SSearchSelect/SSearchSelect';
 import { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
@@ -7,7 +8,6 @@ import {
   FormApplicationStatusMap,
 } from '@v2/components/organisms/STable/implementation/SFormApplicationTable/maps/form-application-status-map';
 import { useMutateEditFormApplication } from '@v2/services/forms/form-application/edit-form-application/hooks/useMutateEditFormApplication';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SText } from '@v2/components/atoms/SText/SText';
 import { ReactNode } from 'react';
@@ -81,17 +81,15 @@ export const FormApplicationStatusChange = ({
         options={FormApplicationStatusFilterList}
         value={currentStatus || null}
         component={() => (
-          <SButton
-            text={`Status: ${FormApplicationStatusMap[formApplication.status].label}`}
-            icon={
-              <SFlex center mr={5} height={20}>
-                {currentStatus?.startAddon}
-              </SFlex>
-            }
+          <SActionButton
+            appearance="command"
+            startIcon={currentStatus?.startAddon}
             disabled={isPending}
             loading={isPending}
-            schema={buttonSchema}
-          />
+            sx={{ '&&': { color: buttonSchema.color } }}
+          >
+            Status: {FormApplicationStatusMap[formApplication.status].label}
+          </SActionButton>
         )}
         renderItem={({ option }) => (
           <SFlex alignItems="center" gap={8}>

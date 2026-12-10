@@ -17,6 +17,7 @@ export type AiActionButtonGroupVariant =
 
 type AiActionButtonGroupProps = {
   actionAppearance?: ActionButtonAppearance;
+  compactConfiguration?: boolean;
   label: string;
   loading?: boolean;
   disabled?: boolean;
@@ -37,6 +38,7 @@ type AiActionButtonGroupProps = {
 
 export const AiActionButtonGroup: FC<AiActionButtonGroupProps> = ({
   actionAppearance,
+  compactConfiguration = false,
   label,
   loading = false,
   disabled = false,
@@ -126,10 +128,16 @@ export const AiActionButtonGroup: FC<AiActionButtonGroupProps> = ({
   if (actionAppearance)
     return (
       <Box
-        sx={{ display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}
+        sx={{
+          display: 'flex',
+          flexWrap: compactConfiguration ? 'nowrap' : 'wrap',
+          gap: compactConfiguration ? 0 : 4,
+          alignItems: 'center',
+        }}
       >
         <SActionButton
           appearance={actionAppearance}
+          sx={compactConfiguration ? { pr: 0 } : undefined}
           size={size}
           loading={loading}
           disabled={isDisabled}

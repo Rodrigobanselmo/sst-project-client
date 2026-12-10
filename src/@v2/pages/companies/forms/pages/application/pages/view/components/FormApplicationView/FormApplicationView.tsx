@@ -81,6 +81,31 @@ export const FormApplicationView = ({
           boxShadow: 'none',
           WebkitBoxShadow: 'none',
         },
+        '&&&& .form-summary-section:not(.Mui-expanded)': {
+          borderRadius: 0,
+          border: 0,
+          backgroundColor: 'transparent',
+          overflow: 'visible',
+        },
+        '&&&& .form-summary-section > .MuiAccordionSummary-root:not(.Mui-expanded)':
+          {
+            borderRadius: 0,
+            border: 0,
+            minHeight: 48,
+            px: 0,
+            backgroundColor: 'transparent',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+            backdropFilter: 'none',
+            WebkitBackdropFilter: 'none',
+            '&:hover': { backgroundColor: 'transparent', boxShadow: 'none' },
+          },
+        '&&&& .form-summary-section > .MuiAccordionSummary-root:not(.Mui-expanded) .MuiAccordionSummary-content':
+          {
+            flexWrap: 'wrap',
+            rowGap: 4,
+            my: 3,
+          },
         '&&&& .MuiOutlinedInput-root': {
           borderRadius: '999px',
           boxShadow: 'none',
@@ -96,15 +121,15 @@ export const FormApplicationView = ({
         },
       }}
     >
-      <SFlex alignItems="center" flexWrap="wrap" gap={6} mb={8}>
-        {!isLoading && formApplication && (
-          <SFlex
-            flex={1}
-            justifyContent="space-between"
-            alignItems="center"
-            flexWrap="wrap"
-            gap={4}
-          >
+      {!isLoading && formApplication && (
+        <SFlex
+          alignItems="center"
+          justifyContent="space-between"
+          flexWrap="wrap"
+          gap={6}
+          mb={6}
+        >
+          <SFlex sx={{ flex: '1 1 480px', minWidth: 0 }}>
             <FormStatisticsCard
               totalAnswers={formApplication.totalAnswers}
               respondedParticipantsCount={
@@ -116,14 +141,16 @@ export const FormApplicationView = ({
               participationGoal={formApplication.participationGoal}
               isShareableLink={formApplication.isShareableLink}
             />
+          </SFlex>
+          <SFlex sx={{ ml: { md: 'auto' }, minWidth: 0, maxWidth: '100%' }}>
             <FormApplicationActionsBar
               formApplication={formApplication}
               companyId={companyId}
               modelQuestionCount={modelQuestionCount}
             />
           </SFlex>
-        )}
-      </SFlex>
+        </SFlex>
+      )}
       <FormApplicationInfo
         mb={[20]}
         formApplication={formApplication}

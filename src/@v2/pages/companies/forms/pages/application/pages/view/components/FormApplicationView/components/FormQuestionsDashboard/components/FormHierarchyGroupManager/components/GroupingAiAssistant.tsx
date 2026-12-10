@@ -1,3 +1,4 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FRPS_EXPLAINABILITY_MODEL_OPTIONS } from '../../FormRisksAnalysis/ai-model-options';
 import { HierarchyLabel } from './HierarchyLabel';
 import { labeledHierarchyContext } from '../helpers/formatHierarchyGroupOptionLabel';
@@ -12,7 +13,6 @@ import {
   Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControl,
@@ -456,13 +456,8 @@ export function GroupingAiAssistant({
     <>
       <AiActionButtonGroup
         label="Sugerir agrupamentos com IA"
-        variant="mui-outlined"
-        sButtonProps={{ buttonProps: { sx: {
-          color: 'text.primary', borderColor: 'divider', borderRadius: '999px',
-          backgroundColor: 'transparent', minWidth: 0, whiteSpace: 'normal',
-          '& .MuiButton-startIcon': { color: 'primary.main' },
-          '&:hover': { backgroundColor: 'action.hover', borderColor: 'text.secondary' },
-        } } }}
+        actionAppearance="command"
+        compactConfiguration
         onExecute={() => {
           setReviewSession((value) => value + 1);
           setConfirm(false);
@@ -485,7 +480,6 @@ export function GroupingAiAssistant({
           showPrompt={false}
           title="Configurar IA de agrupamentos"
           description="Configuração desta sessão, exclusiva do MASTER. O padrão é GPT-6.1 Sol. Não há troca automática de modelo após erros. Informe os esclarecimentos no campo Contexto de trabalho do assistente. As instruções técnicas são mantidas pelo sistema."
-
           showSaveDefault={false}
           showRestoreDefault={false}
         />
@@ -493,10 +487,15 @@ export function GroupingAiAssistant({
       <Dialog
         PaperProps={{
           sx: {
-            bgcolor: 'background.paper', backgroundImage: 'none',
-            borderRadius: '24px', border: '1px solid', borderColor: 'divider',
+            bgcolor: 'background.paper',
+            backgroundImage: 'none',
+            borderRadius: '24px',
+            border: '1px solid',
+            borderColor: 'divider',
             '& .MuiButton-root': {
-              borderRadius: '999px', textTransform: 'none', boxShadow: 'none',
+              borderRadius: '999px',
+              textTransform: 'none',
+              boxShadow: 'none',
             },
             '& .MuiIconButton-root': { borderRadius: '50%' },
           },
@@ -1338,7 +1337,44 @@ export function GroupingAiAssistant({
             )}
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ p: 8, flexWrap: 'wrap', gap: 4 }}>
+        <SModalButtons
+          mt={0}
+          p={8}
+          buttons={[
+            {
+              text: 'Fechar',
+              disabled: (busy && !generationNotice) || audioBusy,
+              onClick: () => {
+                setConfirm(false);
+                setOpen(false);
+              },
+            },
+            ...(result
+              ? [
+                  {
+                    text: 'Rever contexto e gerar novamente',
+                    appearance: 'glass' as const,
+                    disabled: busy || audioBusy,
+                    onClick: () => {
+                      setResult(null);
+                      setSelected([]);
+                      setConfirmed([]);
+                      setConfirm(false);
+                      void query.refetch();
+                    },
+                  },
+                  {
+                    text: applying
+                      ? 'Criando agrupamentos…'
+                      : `Criar ${selected.length} agrupamento(s) selecionado(s)`,
+                    disabled:
+                      busy || !!editError || !selected.length || confirm,
+                    onClick: () => setConfirm(true),
+                  },
+                ]
+              : []),
+          ]}
+        >
           {busy && (
             <Stack
               direction="row"
@@ -1369,49 +1405,20 @@ export function GroupingAiAssistant({
               {error}
             </Alert>
           )}
-          <Button
-            disabled={(busy && !generationNotice) || audioBusy}
-            onClick={() => {
-              setConfirm(false);
-              setOpen(false);
-            }}
-          >
-            Fechar
-          </Button>
-          {result && (
-            <Button
-              disabled={busy || audioBusy}
-              onClick={() => {
-                setResult(null);
-                setSelected([]);
-                setConfirmed([]);
-                setConfirm(false);
-                void query.refetch();
-              }}
-            >
-              Rever contexto e gerar novamente
-            </Button>
-          )}
-          {result && (
-            <Button
-              variant="contained"
-              disabled={busy || !!editError || !selected.length || confirm}
-              onClick={() => setConfirm(true)}
-            >
-              {applying
-                ? 'Criando agrupamentos…'
-                : `Criar ${selected.length} agrupamento(s) selecionado(s)`}
-            </Button>
-          )}
-        </DialogActions>
+        </SModalButtons>
       </Dialog>
       <Dialog
         PaperProps={{
           sx: {
-            bgcolor: 'background.paper', backgroundImage: 'none',
-            borderRadius: '24px', border: '1px solid', borderColor: 'divider',
+            bgcolor: 'background.paper',
+            backgroundImage: 'none',
+            borderRadius: '24px',
+            border: '1px solid',
+            borderColor: 'divider',
             '& .MuiButton-root': {
-              borderRadius: '999px', textTransform: 'none', boxShadow: 'none',
+              borderRadius: '999px',
+              textTransform: 'none',
+              boxShadow: 'none',
             },
             '& .MuiIconButton-root': { borderRadius: '50%' },
           },
@@ -1437,16 +1444,22 @@ export function GroupingAiAssistant({
             existentes serão preservados.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ p: 8, gap: 4, flexWrap: 'wrap' }}>
-          <Button onClick={() => setConfirm(false)}>Voltar à revisão</Button>
-          <Button
-            variant="contained"
-            disabled={busy || !!editError || !selected.length}
-            onClick={() => void apply()}
-          >
-            Confirmar criação dos selecionados
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={8}
+          buttons={[
+            {
+              text: 'Voltar à revisão',
+              appearance: 'brand-light',
+              onClick: () => setConfirm(false),
+            },
+            {
+              text: 'Confirmar criação dos selecionados',
+              disabled: busy || !!editError || !selected.length,
+              onClick: () => void apply(),
+            },
+          ]}
+        />
       </Dialog>
     </>
   );

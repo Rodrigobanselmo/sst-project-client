@@ -1,3 +1,4 @@
+import { FormApplicationPagesProvider } from './components/FormApplicationPagesNavigation';
 import { FormsNavigation } from '../../../../components/FormsNavigation';
 import { FormApplicationNavigation } from './components/FormApplicationNavigation';
 import { useQuery } from '@tanstack/react-query';
@@ -63,7 +64,7 @@ export const FormViewPage = () => {
   });
 
   return (
-    <>
+    <FormApplicationPagesProvider key={`${companyId}:${formApplicationId}`}>
       <SHeaderTag
         title={
           context.data?.internal
@@ -119,6 +120,6 @@ export const FormViewPage = () => {
           />
         )}
       </SContainer>
-    </>
+    </FormApplicationPagesProvider>
   );
 };
