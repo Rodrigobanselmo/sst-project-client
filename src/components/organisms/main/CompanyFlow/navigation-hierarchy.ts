@@ -90,10 +90,7 @@ export function alignCompanyBreadcrumbs(
     (segment) => segment.value === companyId,
   );
   if (companyIndex < 0) return [...segments];
-  const trail =
-    destination.section === 'companyManagement'
-      ? destination.trail.slice(1)
-      : destination.trail;
+  const trail = destination.trail;
   const leaf = trail[trail.length - 1];
   const path = destination.href.split('?')[0];
   const tail = segments.slice(companyIndex + 1);
@@ -108,7 +105,18 @@ export function alignCompanyBreadcrumbs(
         anchor = index;
     }
   }
-  if (anchor < 0) return [...segments];
+  if (anchor < 0) {
+    if (destination.section !== 'companyManagement') return [...segments];
+    return [
+      ...segments.slice(0, companyIndex + 1),
+      {
+        name: trail[0],
+        value: `catalogue-0-${trail[0]}`,
+        navigationParentTrail: [],
+      },
+      ...tail,
+    ];
+  }
   const prefix = tail.slice(0, anchor + 1);
   const canonical = trail.map((name, index) => {
     const existing = prefix.find((segment) => segment.name === name);
@@ -121,10 +129,7 @@ export function alignCompanyBreadcrumbs(
       name,
       value: existing?.value ?? `catalogue-${index}-${name}`,
       ...(!existing?.action && href ? { action: () => href } : {}),
-      navigationParentTrail: destination.trail.slice(
-        0,
-        index + (destination.section === 'companyManagement' ? 1 : 0),
-      ),
+      navigationParentTrail: destination.trail.slice(0, index),
     };
   });
   return [

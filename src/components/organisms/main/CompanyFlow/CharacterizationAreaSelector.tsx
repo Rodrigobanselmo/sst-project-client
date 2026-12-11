@@ -1,3 +1,4 @@
+import { NavigationLevelLabel } from './NavigationLevelLabel';
 import {
   navigationContinuationSx,
   navigationLineSx,
@@ -52,10 +53,12 @@ export function CharacterizationAreaSelector({
   companyId,
   root,
   favoriteUserId,
+  correctedHierarchy = false,
 }: {
   companyId: string;
   root: React.ReactNode;
   favoriteUserId?: number;
+  correctedHierarchy?: boolean;
 }) {
   const router = useRouter();
   const record = useCharacterizationRecord();
@@ -133,6 +136,17 @@ export function CharacterizationAreaSelector({
       }}
     />
   );
+  const sectionSelector = (
+    <GridNavigationSelector
+      triggerLabel={correctedHierarchy ? 'Caracterização' : undefined}
+      favoriteUserId={favoriteUserId}
+      id="characterization-area"
+      title="Seções de Caracterização"
+      activeId={activeId}
+      items={items}
+      presentation="node"
+    />
+  );
   return (
     <Box
       component="nav"
@@ -149,6 +163,12 @@ export function CharacterizationAreaSelector({
     >
       {root}
       {connector}
+      {correctedHierarchy && (
+        <>
+          {sectionSelector}
+          {connector}
+        </>
+      )}
       <Box
         sx={{
           minWidth: 0,
@@ -167,14 +187,19 @@ export function CharacterizationAreaSelector({
             width: '100%',
           }}
         >
-          <GridNavigationSelector
-            favoriteUserId={favoriteUserId}
-            id="characterization-area"
-            title="Seções de Caracterização"
-            activeId={activeId}
-            items={items}
-            presentation="node"
-          />
+          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
+            {!correctedHierarchy && sectionSelector}
+            {correctedHierarchy && (
+              <>
+                <NavigationLevelLabel
+                  label={
+                    items.find((item) => item.id === activeId)?.label ??
+                    'Riscos'
+                  }
+                />
+              </>
+            )}
+          </Box>
           <CharacterizationHistoryOutlet />
         </Box>
         {isGse && (

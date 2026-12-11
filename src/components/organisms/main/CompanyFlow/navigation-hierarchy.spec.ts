@@ -183,16 +183,20 @@ test('Company modules preserve specialized segment identities, selected alert gr
     [],
   );
   assert.deepEqual(
-    aligned.map(({ navigationParentTrail, ...segment }) => segment),
+    aligned
+      .filter((_, index) => index !== 1)
+      .map(({ navigationParentTrail, ...segment }) => segment),
     segments,
   );
-  assert.deepEqual(aligned[1].navigationParentTrail, ['Módulos da empresa']);
-  assert.deepEqual(aligned[2].navigationParentTrail, [
+  assert.equal(aligned[1].name, 'Módulos da empresa');
+  assert.deepEqual(aligned[1].navigationParentTrail, []);
+  assert.deepEqual(aligned[2].navigationParentTrail, ['Módulos da empresa']);
+  assert.deepEqual(aligned[3].navigationParentTrail, [
     'Módulos da empresa',
     'Gestão da empresa',
   ]);
 });
-test('Unmatched detail routes are preserved instead of dropping context', () => {
+test('Company root also appears on unmatched details without dropping context', () => {
   const segments = [
     { name: 'Empresa', value: 'co' },
     { name: 'Detalhe', value: 'detail' },
@@ -208,6 +212,14 @@ test('Unmatched detail routes are preserved instead of dropping context', () => 
       },
       [],
     ),
-    segments,
+    [
+      segments[0],
+      {
+        name: 'Módulos da empresa',
+        value: 'catalogue-0-Módulos da empresa',
+        navigationParentTrail: [],
+      },
+      segments[1],
+    ],
   );
 });

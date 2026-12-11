@@ -1,3 +1,4 @@
+import { NavigationLevelLabel } from './NavigationLevelLabel';
 import {
   getAlertsNavItems,
   resolveAlertsGroup,
@@ -74,7 +75,8 @@ export function CompanyWorkspaceContextualNav({
     companyId: effectiveCompanyId,
     stage: typeof router.query.stage === 'string' ? router.query.stage : null,
   });
-  const areaSelector = (
+  const isCompanyModule = mainMenu.menuActive?.section === 'companyManagement';
+  const legacyAreaSelector = (
     <Box
       sx={{
         alignSelf: 'flex-start',
@@ -110,6 +112,67 @@ export function CompanyWorkspaceContextualNav({
         items={mainMenu.items}
       />
     </Box>
+  );
+  const companyModuleRoot = (
+    <Box sx={{ position: 'relative', flexShrink: 0, maxWidth: '100%' }}>
+      <Box sx={{ position: 'absolute', bottom: '100%', left: 0 }}>
+        <GridNavigationSelector
+          id="company-navigation-center"
+          title="Central de navegação"
+          triggerLabel="Central de navegação"
+          captionTrigger
+          navigationCenter
+          favoriteUserId={user?.id}
+          favoriteCatalog={mainMenu.favoriteCatalog}
+          groups={mainMenu.groups}
+          items={mainMenu.items}
+          activeId={mainMenu.menuActive?.id ?? null}
+          presentation="node"
+        />
+      </Box>
+      <GridNavigationSelector
+        id="company-modules"
+        title="Módulos da empresa"
+        triggerLabel="Módulos da empresa"
+        presentation="node"
+        favoriteUserId={user?.id}
+        activeId={
+          mainMenu.items.find(
+            (item) =>
+              item.group === 'companyManagement' &&
+              item.label === mainMenu.rootLabel,
+          )?.id ?? null
+        }
+        items={mainMenu.items.filter(
+          (item) => item.group === 'companyManagement',
+        )}
+      />
+    </Box>
+  );
+  const areaSelector = isCompanyModule ? (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 2,
+        flexShrink: 0,
+        maxWidth: '100%',
+        flexWrap: { xs: 'wrap', sm: 'nowrap' },
+        mt: activeId === 'characterization' ? 0 : '20px',
+      }}
+    >
+      {companyModuleRoot}
+      <Box aria-hidden sx={{ ...navigationLineSx, mt: '30px' }} />
+      <NavigationLevelLabel
+        label={
+          mainMenu.rootLabel ??
+          items.find((item) => item.id === activeId)?.label ??
+          'Módulos da empresa'
+        }
+      />
+    </Box>
+  ) : (
+    legacyAreaSelector
   );
   if (
     activeId === 'company-data' ||
@@ -176,6 +239,7 @@ export function CompanyWorkspaceContextualNav({
                 ml: { xs: 8, sm: 'calc(50% + 12px)' },
                 mt: 2,
                 '& nav[aria-label="Tipos de alertas"] > div': {
+                  minWidth: 0,
                   gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
                 },
               }}
@@ -394,6 +458,14 @@ export function CompanyWorkspaceContextualNav({
             flex: { xs: '1 1 100%', lg: '1 1 0' },
             minWidth: 0,
             ...navigationContinuationSx,
+            '& nav[aria-label="Páginas de Programas e Laudos"] > div': {
+              minWidth: 0,
+              gridTemplateColumns: {
+                xs: 'repeat(2, minmax(0, 1fr))',
+                sm: 'repeat(3, minmax(0, 1fr))',
+                xl: 'repeat(6, minmax(0, 1fr))',
+              },
+            },
           }}
         >
           <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
@@ -424,7 +496,8 @@ export function CompanyWorkspaceContextualNav({
     <CharacterizationAreaSelector
       favoriteUserId={user?.id}
       companyId={effectiveCompanyId}
-      root={areaSelector}
+      correctedHierarchy={isCompanyModule}
+      root={isCompanyModule ? companyModuleRoot : legacyAreaSelector}
     />
   ) : (
     <Box
