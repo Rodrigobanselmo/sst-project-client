@@ -1158,3 +1158,12 @@ assert.equal(
 );
 
 console.log('risk-matrix-editor-state.util.spec.ts OK');
+
+const customAcceptability = {
+  ...persisted,
+  classifications: persisted.classifications.map((item) => ({
+    ...item, acceptability: 'Critério livre da empresa',
+  })),
+};
+assert.equal(toReplaceDraftPayload(customAcceptability).classifications[0].acceptability, 'Critério livre da empresa');
+assert.equal(isEditorStateDirty(customAcceptability, persisted), true);

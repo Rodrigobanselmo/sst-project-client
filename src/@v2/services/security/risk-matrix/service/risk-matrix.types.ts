@@ -110,6 +110,7 @@ export type RiskMatrixAxisLevel = {
 };
 
 export type RiskMatrixClassification = {
+  acceptability?: string;
   id: string;
   key: string;
   label: string;
@@ -295,6 +296,7 @@ export type RiskMatrixAxisLevelPayload = {
 };
 
 export type RiskMatrixClassificationPayload = {
+  acceptability?: string;
   key: string;
   label: string;
   abbreviation: string;

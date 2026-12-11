@@ -29,6 +29,7 @@ export type RiskMatrixEditorAxisLevel = {
 };
 
 export type RiskMatrixEditorClassification = {
+  acceptability?: string;
   key: string;
   label: string;
   abbreviation: string;
@@ -567,6 +568,7 @@ const toEditorClassification = (
 ): RiskMatrixEditorClassification => ({
   key: classification.key,
   label: classification.label ?? '',
+  acceptability: classification.acceptability ?? '',
   abbreviation: normalizeRiskMatrixClassificationAbbreviation(
     classification.abbreviation,
   ),
@@ -644,6 +646,7 @@ export function serializeEditorState(state: RiskMatrixEditorState) {
     classifications: state.classifications.map((item) => ({
       key: item.key,
       label: item.label,
+      acceptability: item.acceptability ?? '',
       abbreviation: normalizeRiskMatrixClassificationAbbreviation(item.abbreviation),
       color: item.color,
       sortOrder: item.sortOrder,
@@ -694,6 +697,7 @@ export function toReplaceDraftPayload(
     classifications: state.classifications.map((item) => ({
       key: item.key,
       label: item.label,
+      acceptability: item.acceptability ?? '',
       abbreviation: normalizeRiskMatrixClassificationAbbreviation(item.abbreviation),
       color: item.color,
       sortOrder: item.sortOrder,

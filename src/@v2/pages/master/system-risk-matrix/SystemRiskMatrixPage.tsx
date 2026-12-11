@@ -1,3 +1,5 @@
+import { SYSTEM_MATRIX_ACCEPTABILITY } from './system-risk-matrix-acceptability';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
@@ -178,6 +180,12 @@ export const SystemRiskMatrixPage: FC = () => {
           minWidth: 0,
           maxWidth: '100%',
           color: 'text.primary',
+          '&& .MuiPaper-root, && .MuiAccordionSummary-root, && .MuiOutlinedInput-root':
+            {
+              backgroundColor: 'transparent',
+              backgroundImage: 'none',
+            },
+          '& .MuiInputLabel-root': { fontWeight: 700 },
           '& .MuiOutlinedInput-root': { borderRadius: '20px' },
           '& .MuiAccordion-root': {
             borderRadius: '20px !important',
@@ -195,16 +203,93 @@ export const SystemRiskMatrixPage: FC = () => {
           flexWrap="wrap"
           mb="16px"
         >
-          <Box>
-            <Typography variant="body2" color="text.secondary">
-              Textos de orientação e cores são globais; salvar não recalcula
-              avaliações nem altera exposições já registradas. O cálculo 5×5
-              permanece fixo.
-            </Typography>
-            <Box display="flex" flexWrap="wrap" gap="8px" mt="12px">
-              <Chip size="small" color="primary" label="SYSTEM" />
-              <Chip size="small" color="secondary" label="Edição editorial" />
-            </Box>
+          <Box
+            component="section"
+            aria-label="Notas"
+            sx={{ flex: '1 1 480px', minWidth: 0 }}
+          >
+            <SAccordion
+              expandIcon={<ChevronRightIcon />}
+              defaultExpanded={false}
+              title={
+                <Typography
+                  variant="body2"
+                  color="text.primary"
+                  fontWeight={700}
+                >
+                  Notas
+                </Typography>
+              }
+              accordionProps={{
+                sx: {
+                  '&&': {
+                    bgcolor: 'transparent',
+                    backgroundImage: 'none',
+                    boxShadow: 'none',
+                    border: 0,
+                    borderRadius: 0,
+                    m: 0,
+                  },
+                  '&:before': { display: 'none' },
+                  '&& .MuiAccordionSummary-root': {
+                    minHeight: 32,
+                    width: 'fit-content',
+                    ml: 'auto',
+                    flexDirection: 'row-reverse',
+                    px: 0,
+                    bgcolor: 'transparent',
+                    backgroundImage: 'none',
+                    border: 0,
+                    borderRadius: 0,
+                    boxShadow: 'none',
+                  },
+                  '&& .MuiAccordionSummary-content': { my: '4px', flexGrow: 0 },
+                  '&& .MuiAccordionSummary-expandIconWrapper': {
+                    ml: 0,
+                    mr: '6px',
+                    color: 'text.secondary',
+                    '&.Mui-expanded': { transform: 'rotate(90deg)' },
+                  },
+                },
+              }}
+            >
+              <Box
+                component="ul"
+                sx={{
+                  m: 0,
+                  pl: '18px',
+                  color: 'text.secondary',
+                  '& li + li': { mt: '4px' },
+                }}
+              >
+                <Typography
+                  component="li"
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  Textos de orientação e cores são globais. Salvar não recalcula
+                  avaliações nem altera exposições já registradas; matrizes
+                  próprias já publicadas conservam a cópia utilizada.
+                </Typography>
+                <Typography
+                  component="li"
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  O cálculo 5×5 permanece fixo.
+                </Typography>
+                {data?.extraordinaryProbability && (
+                  <Typography
+                    component="li"
+                    variant="body2"
+                    color="text.secondary"
+                  >
+                    A condição especial “Interromper atividades” não faz parte
+                    da grade 5×5 e não pode ser editada nesta tela.
+                  </Typography>
+                )}
+              </Box>
+            </SAccordion>
           </Box>
           <Box display="flex" gap="16px" flexWrap="wrap">
             <SActionButton
@@ -262,54 +347,40 @@ export const SystemRiskMatrixPage: FC = () => {
 
         {view && editor && editorial && (
           <Box display="flex" flexDirection="column" gap="16px">
-            <Alert severity="info">
-              Os textos orientam a leitura dos níveis e as cores atualizam a
-              apresentação da matriz padrão. Matrizes próprias já publicadas
-              conservam a cópia utilizada. Interromper atividades (P≥6)
-              permanece fora desta edição.
-            </Alert>
-
             {view.gaps.map((gap) => (
               <Alert key={`${gap.coverageKey}-${gap.field}`} severity="warning">
                 {gap.message}
               </Alert>
             ))}
 
-            {data?.extraordinaryProbability && (
-              <Alert severity="warning">
-                P{data.extraordinaryProbability.value} — IA —{' '}
-                {data.extraordinaryProbability.label}. Fora da edição editorial.
-              </Alert>
-            )}
-
             <Paper
               variant="outlined"
               sx={{
                 p: { xs: '16px', md: '24px' },
                 minWidth: 0,
-                borderRadius: '24px',
+                border: 0,
+                boxShadow: 'none',
                 color: 'text.primary',
               }}
               data-testid="system-risk-matrix-name"
             >
-              <Typography color="text.primary" variant="subtitle1" gutterBottom>
-                Nome da matriz
+              <Typography color="text.primary" variant="subtitle1">
+                Nome da matriz:{' '}
+                <Box component="strong" fontWeight={700}>
+                  {editor.name}
+                </Box>
               </Typography>
-              <Typography color="text.primary">{editor.name}</Typography>
               {editor.description && (
-                <>
-                  <Typography
-                    color="text.primary"
-                    variant="subtitle1"
-                    gutterBottom
-                    sx={{ mt: '16px' }}
-                  >
-                    Descrição
-                  </Typography>
-                  <Typography color="text.secondary">
+                <Typography
+                  color="text.primary"
+                  variant="subtitle1"
+                  sx={{ mt: '16px' }}
+                >
+                  Descrição:{' '}
+                  <Box component="strong" fontWeight={700}>
                     {editor.description}
-                  </Typography>
-                </>
+                  </Box>
+                </Typography>
               )}
             </Paper>
 
@@ -318,20 +389,19 @@ export const SystemRiskMatrixPage: FC = () => {
               sx={{
                 p: { xs: '16px', md: '24px' },
                 minWidth: 0,
-                borderRadius: '24px',
+                border: 0,
+                boxShadow: 'none',
                 color: 'text.primary',
               }}
             >
-              <Typography color="text.primary" variant="subtitle1" gutterBottom>
-                Coberturas
-              </Typography>
               <Typography
-                variant="body2"
-                color="text.secondary"
+                color="text.primary"
+                variant="subtitle1"
+                fontWeight={700}
                 sx={{ mb: '12px' }}
               >
-                Cada tipo de risco tem orientações próprias de severidade e
-                probabilidade.
+                Coberturas — Cada tipo de risco tem orientações próprias de
+                severidade e probabilidade.
               </Typography>
               <Box display="flex" flexWrap="wrap" gap="8px">
                 {RISK_MATRIX_COVERAGE_OPTIONS.filter((option) =>
@@ -364,7 +434,12 @@ export const SystemRiskMatrixPage: FC = () => {
                 color: 'text.primary',
               }}
             >
-              <Typography color="text.primary" variant="subtitle1" gutterBottom>
+              <Typography
+                color="text.primary"
+                variant="subtitle1"
+                fontWeight={700}
+                gutterBottom
+              >
                 Matriz
               </Typography>
               <Typography
@@ -385,6 +460,7 @@ export const SystemRiskMatrixPage: FC = () => {
                 classifications={editor.classifications}
                 cells={editor.cells}
                 selectedClassificationKey={null}
+                acceptabilityByClassificationKey={SYSTEM_MATRIX_ACCEPTABILITY}
                 disabled
                 axisLevelColorByValue={toAxisLevelColorByValue(
                   editorial.axisLevelColors,
@@ -405,7 +481,12 @@ export const SystemRiskMatrixPage: FC = () => {
                 color: 'text.primary',
               }}
             >
-              <Typography color="text.primary" variant="subtitle1" gutterBottom>
+              <Typography
+                color="text.primary"
+                variant="subtitle1"
+                fontWeight={700}
+                gutterBottom
+              >
                 Cores de Severidade e Probabilidade
               </Typography>
               <Typography
@@ -430,7 +511,11 @@ export const SystemRiskMatrixPage: FC = () => {
                     gap="16px"
                     flexWrap="wrap"
                   >
-                    <Typography color="text.primary" sx={{ minWidth: 148 }}>
+                    <Typography
+                      color="text.primary"
+                      fontWeight={700}
+                      sx={{ minWidth: 148 }}
+                    >
                       Nível {item.value} (S{item.value} = P{item.value})
                     </Typography>
                     <RiskMatrixColorInput
@@ -456,7 +541,12 @@ export const SystemRiskMatrixPage: FC = () => {
                 color: 'text.primary',
               }}
             >
-              <Typography color="text.primary" variant="subtitle1" gutterBottom>
+              <Typography
+                color="text.primary"
+                variant="subtitle1"
+                fontWeight={700}
+                gutterBottom
+              >
                 Classificações finais
               </Typography>
               <Typography
@@ -464,9 +554,9 @@ export const SystemRiskMatrixPage: FC = () => {
                 color="text.secondary"
                 sx={{ mb: '16px' }}
               >
-                Nomes, siglas e faixas SimpleSST permanecem fixos. As cores das
-                classificações podem ser alteradas separadamente das cores de
-                severidade e probabilidade.
+                Nomes, siglas, aceitabilidade e faixas SimpleSST permanecem
+                fixos. As cores das classificações podem ser alteradas
+                separadamente das cores de severidade e probabilidade.
               </Typography>
               <Box
                 display="flex"
@@ -489,7 +579,7 @@ export const SystemRiskMatrixPage: FC = () => {
                       display="grid"
                       gridTemplateColumns={{
                         xs: 'minmax(0, 1fr) auto',
-                        md: 'minmax(148px, max-content) 32px 180px minmax(0, 1fr)',
+                        md: 'minmax(148px, max-content) 32px 180px minmax(180px, 1fr) minmax(0, 1fr)',
                       }}
                       columnGap="16px"
                       rowGap="12px"
@@ -498,6 +588,7 @@ export const SystemRiskMatrixPage: FC = () => {
                     >
                       <Typography
                         color="text.primary"
+                        fontWeight={700}
                         sx={{ whiteSpace: { xs: 'normal', md: 'nowrap' } }}
                       >
                         {classification.key} — {classification.label}
@@ -526,6 +617,15 @@ export const SystemRiskMatrixPage: FC = () => {
                           }
                         />
                       </Box>
+                      <Box sx={{ gridColumn: { xs: '1 / -1', md: 'auto' } }}>
+                        <Typography variant="caption" color="text.secondary">
+                          Aceitabilidade
+                        </Typography>
+                        <Typography variant="body2" color="text.primary">
+                          {SYSTEM_MATRIX_ACCEPTABILITY[classification.key] ||
+                            '—'}
+                        </Typography>
+                      </Box>
                       <Typography
                         variant="body2"
                         color="text.secondary"
@@ -548,7 +648,12 @@ export const SystemRiskMatrixPage: FC = () => {
                 color: 'text.primary',
               }}
             >
-              <Typography color="text.primary" variant="subtitle1" gutterBottom>
+              <Typography
+                color="text.primary"
+                variant="subtitle1"
+                fontWeight={700}
+                gutterBottom
+              >
                 Critérios metodológicos dos eixos
               </Typography>
               <Typography
@@ -577,7 +682,11 @@ export const SystemRiskMatrixPage: FC = () => {
                     key={coverage}
                     defaultExpanded={false}
                     title={
-                      <Typography color="text.primary" variant="subtitle2">
+                      <Typography
+                        color="text.primary"
+                        variant="subtitle2"
+                        fontWeight={700}
+                      >
                         {option ? `${option.code} — ${option.title}` : coverage}
                       </Typography>
                     }
@@ -602,7 +711,11 @@ export const SystemRiskMatrixPage: FC = () => {
                         },
                       ].map((axis) => (
                         <Box key={axis.title}>
-                          <Typography variant="caption" color="text.secondary">
+                          <Typography
+                            variant="caption"
+                            color="text.primary"
+                            fontWeight={700}
+                          >
                             {axis.title}
                           </Typography>
                           {axis.isUndefined ? (

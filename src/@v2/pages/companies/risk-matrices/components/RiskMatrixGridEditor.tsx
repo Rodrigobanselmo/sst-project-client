@@ -20,7 +20,6 @@ import {
 } from '@v2/services/security/risk-matrix/service/risk-matrix.types';
 
 import { RISK_MATRIX_COVERAGE_OPTIONS } from '../maps/risk-matrix.maps';
-import { formatClassificationDisplayLabel } from '../utils/risk-matrix-classification-abbreviation.util';
 import { groupCoverageCriteriaForDisplay } from '../utils/risk-matrix-criteria-display.util';
 import type {
   RiskMatrixEditorAxisLevel,
@@ -50,6 +49,7 @@ type RiskMatrixGridEditorProps = {
   disabled?: boolean;
   criteriaDisabled?: boolean;
   axisLevelColorByValue?: Partial<Record<number, string>>;
+  acceptabilityByClassificationKey?: Record<string, string>;
   onChangeLabel: (
     axis: RiskMatrixEditorAxisLevel['axis'],
     value: number,
@@ -83,6 +83,7 @@ export const RiskMatrixGridEditor: FC<RiskMatrixGridEditorProps> = ({
   disabled = false,
   criteriaDisabled = disabled,
   axisLevelColorByValue,
+  acceptabilityByClassificationKey,
   onChangeLabel,
   onChangeCriterion,
   onCopyCriterionToOtherCoverages,
@@ -124,6 +125,11 @@ export const RiskMatrixGridEditor: FC<RiskMatrixGridEditorProps> = ({
         <Box
           sx={{
             p: 1.5,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
             border: '1px solid',
             borderColor: 'divider',
             bgcolor: 'background.default',
@@ -227,6 +233,7 @@ export const RiskMatrixGridEditor: FC<RiskMatrixGridEditorProps> = ({
                   aria-label={`Severidade ${coordinate.severity} × Probabilidade ${coordinate.probability}`}
                   sx={{
                     minHeight: 88,
+                    position: 'relative',
                     p: 1.25,
                     border: '1px solid',
                     borderColor: selected ? 'primary.main' : 'divider',
@@ -236,17 +243,24 @@ export const RiskMatrixGridEditor: FC<RiskMatrixGridEditorProps> = ({
                       ? contrastText(classification.color)
                       : 'text.secondary',
                     cursor: disabled ? 'default' : 'pointer',
-                    textAlign: 'left',
+                    textAlign: 'center',
                     display: 'flex',
                     flexDirection: 'column',
-                    justifyContent: 'space-between',
+                    justifyContent: 'center',
+                    alignItems: 'center',
                     gap: 0.75,
                   }}
                 >
                   <Typography
                     color="inherit"
                     variant="caption"
-                    sx={{ opacity: 0.8 }}
+                    fontWeight={400}
+                    sx={{
+                      position: 'absolute',
+                      top: 1.25,
+                      left: 1.25,
+                      opacity: 0.8,
+                    }}
                   >
                     S{coordinate.severity} × P{coordinate.probability}
                   </Typography>
@@ -257,12 +271,19 @@ export const RiskMatrixGridEditor: FC<RiskMatrixGridEditorProps> = ({
                     sx={{ wordBreak: 'break-word' }}
                   >
                     {classification
-                      ? formatClassificationDisplayLabel({
-                          label: classification.label,
-                          abbreviation: classification.abbreviation,
-                        })
+                      ? `${classification.abbreviation ? `${classification.abbreviation} ` : ''}(${classification.label})`
                       : 'Vazia'}
                   </Typography>
+                  {classificationKey &&
+                    acceptabilityByClassificationKey?.[classificationKey] && (
+                      <Typography
+                        color="inherit"
+                        variant="body2"
+                        fontWeight={400}
+                      >
+                        {acceptabilityByClassificationKey[classificationKey]}
+                      </Typography>
+                    )}
                 </Box>
               );
             })}
@@ -333,22 +354,35 @@ const AxisHeader: FC<{
           {title}
         </Typography>
       </Box>
-      <TextField
-        fullWidth
-        required
-        size="small"
-        placeholder="Nome metodológico"
-        value={level.label}
-        disabled={disabled}
-        sx={(theme) => ({
-          '& .MuiOutlinedInput-root': { borderRadius: '16px' },
-          '& .MuiInputBase-input.Mui-disabled': {
-            WebkitTextFillColor: theme.palette.text.primary,
-            color: theme.palette.text.primary,
-          },
-        })}
-        onChange={(event) => onChangeLabel(event.target.value)}
-      />
+      {disabled ? (
+        <Typography
+          color="text.primary"
+          sx={{
+            py: 2,
+            transition: 'color 150ms ease',
+            '&:hover': { color: 'primary.main' },
+          }}
+        >
+          {level.label}
+        </Typography>
+      ) : (
+        <TextField
+          fullWidth
+          required
+          size="small"
+          placeholder="Nome metodológico"
+          value={level.label}
+          disabled={disabled}
+          sx={(theme) => ({
+            '& .MuiOutlinedInput-root': { borderRadius: '16px' },
+            '& .MuiInputBase-input.Mui-disabled': {
+              WebkitTextFillColor: theme.palette.text.primary,
+              color: theme.palette.text.primary,
+            },
+          })}
+          onChange={(event) => onChangeLabel(event.target.value)}
+        />
+      )}
       <Box mt={0.75}>
         <CriteriaEditor
           axisTitle={title}
@@ -415,6 +449,7 @@ const CriteriaEditor: FC<{
       >
         <span>
           <SActionButton
+            appearance={disabled ? 'command' : 'glass'}
             size="small"
             startIcon={<NotesIcon fontSize="small" />}
             onClick={(event: MouseEvent<HTMLElement>) =>

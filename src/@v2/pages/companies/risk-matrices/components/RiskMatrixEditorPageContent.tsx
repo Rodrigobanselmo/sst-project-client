@@ -815,6 +815,12 @@ export const RiskMatrixEditorPageContent: FC<
           </Alert>
         )}
         <RiskMatrixGridEditor
+          acceptabilityByClassificationKey={Object.fromEntries(
+            editor.classifications.map((item) => [
+              item.key,
+              item.acceptability ?? '',
+            ]),
+          )}
           orientation={editor.gridOrientation}
           yAxisDirection={editor.yAxisDirection}
           selectedCoverages={editor.coverages}
@@ -1055,6 +1061,25 @@ export const RiskMatrixEditorPageContent: FC<
                         classifications: current.classifications.map((item) =>
                           item.key === classification.key
                             ? { ...item, label: event.target.value }
+                            : item,
+                        ),
+                      }))
+                    }
+                    sx={{ minWidth: 220, flex: 1 }}
+                  />
+                  <TextField
+                    size="small"
+                    label="Aceitabilidade"
+                    placeholder="Informe o critério de aceitabilidade"
+                    value={classification.acceptability ?? ''}
+                    disabled={readOnly || isBusy}
+                    inputProps={{ maxLength: 500 }}
+                    onChange={(event) =>
+                      updateEditor((current) => ({
+                        ...current,
+                        classifications: current.classifications.map((item) =>
+                          item.key === classification.key
+                            ? { ...item, acceptability: event.target.value }
                             : item,
                         ),
                       }))

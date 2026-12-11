@@ -206,7 +206,7 @@ const pageSource = readFileSync(
   'utf8',
 );
 assert.ok(pageSource.includes('Sigla (somente leitura)'));
-assert.ok(pageSource.includes('IA —'));
+assert.ok(pageSource.includes('A condição especial “Interromper atividades”'));
 for (const label of SYSTEM_RISK_MATRIX_HIDDEN_ACTION_LABELS) {
   assert.equal(
     pageSource.includes(label),
@@ -229,7 +229,6 @@ assert.equal(pageSource.includes('FIS/QUI — Físicos e Químicos'), false);
 assert.ok(pageSource.includes('CriterionHierarchyView'));
 assert.ok(pageSource.includes('SAccordion'));
 assert.ok(pageSource.includes('defaultExpanded={false}'));
-assert.ok(pageSource.includes('Edição editorial'));
 assert.ok(/Salvar\n\s*<\/SActionButton>/.test(pageSource));
 assert.equal(pageSource.includes('expanded={'), false);
 assert.equal(pageSource.includes('groupCoverageCriteriaForDisplay'), false);

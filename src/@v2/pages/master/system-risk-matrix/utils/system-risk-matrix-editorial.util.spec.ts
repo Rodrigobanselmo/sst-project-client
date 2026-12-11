@@ -280,7 +280,6 @@ const pageSource = readFileSync(
   'src/@v2/pages/master/system-risk-matrix/SystemRiskMatrixPage.tsx',
   'utf8',
 );
-assert.ok(pageSource.includes('Edição editorial'));
 assert.ok(/Salvar\n\s*<\/SActionButton>/.test(pageSource));
 assert.equal(pageSource.includes('Salvar rascunho'), false);
 assert.equal(pageSource.includes('Somente leitura'), false);
