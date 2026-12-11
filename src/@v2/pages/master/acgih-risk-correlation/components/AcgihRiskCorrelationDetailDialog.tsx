@@ -1,12 +1,12 @@
+import { correlationDialogSx } from '../acgih-correlation-presentation.styles';
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
-  Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -34,7 +34,12 @@ const Row: FC<{ label: string; value?: string | number | null }> = ({
   label,
   value,
 }) => (
-  <Box display="flex" gap={1} alignItems="baseline">
+  <Box
+    display="flex"
+    gap={4}
+    alignItems="baseline"
+    sx={{ py: 2, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}
+  >
     <Typography
       variant="caption"
       color="text.secondary"
@@ -49,7 +54,7 @@ const Row: FC<{ label: string; value?: string | number | null }> = ({
 );
 
 const SectionTitle: FC<{ children: string }> = ({ children }) => (
-  <Typography variant="subtitle2" sx={{ mt: 1.5, mb: 0.5 }}>
+  <Typography variant="subtitle2" sx={{ mt: 6, mb: 3 }}>
     {children}
   </Typography>
 );
@@ -61,10 +66,16 @@ export const AcgihRiskCorrelationDetailDialog: FC<Props> = ({
   if (!item) return null;
 
   return (
-    <Dialog open={Boolean(item)} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog
+      sx={correlationDialogSx}
+      open={Boolean(item)}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+    >
       <DialogTitle>
         Correlação — {item.substanceName}
-        <Box display="flex" gap={1} mt={1} flexWrap="wrap">
+        <Box display="flex" gap={4} mt={3} flexWrap="wrap">
           <Chip
             size="small"
             color={finalStatusColors[item.finalStatus]}
@@ -99,10 +110,7 @@ export const AcgihRiskCorrelationDetailDialog: FC<Props> = ({
         <Divider sx={{ my: 1.5 }} />
         <SectionTitle>Promoção / vínculo (banco atual)</SectionTitle>
         <Row label="Promovido" value={item.promoted ? 'Sim' : 'Não'} />
-        <Row
-          label="Indicador oficial (ID)"
-          value={item.officialIndicatorId}
-        />
+        <Row label="Indicador oficial (ID)" value={item.officialIndicatorId} />
         <Row label="Já vinculado" value={item.alreadyLinked ? 'Sim' : 'Não'} />
 
         <Divider sx={{ my: 1.5 }} />
@@ -165,7 +173,7 @@ export const AcgihRiskCorrelationDetailDialog: FC<Props> = ({
         {item.blockers.length > 0 && (
           <>
             <SectionTitle>Bloqueios</SectionTitle>
-            <Box display="flex" flexDirection="column" gap={0.25}>
+            <Box display="flex" flexDirection="column" gap={2}>
               {item.blockers.map((b) => (
                 <Typography key={b} variant="body2" color="error.main">
                   • {b}
@@ -178,7 +186,7 @@ export const AcgihRiskCorrelationDetailDialog: FC<Props> = ({
         {item.warnings.length > 0 && (
           <>
             <SectionTitle>Avisos</SectionTitle>
-            <Box display="flex" flexDirection="column" gap={0.25}>
+            <Box display="flex" flexDirection="column" gap={2}>
               {item.warnings.map((w) => (
                 <Typography key={w} variant="body2" color="warning.main">
                   • {w}
@@ -188,9 +196,11 @@ export const AcgihRiskCorrelationDetailDialog: FC<Props> = ({
           </>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Fechar</Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[{ text: 'Fechar', onClick: onClose }]}
+      />
     </Dialog>
   );
 };

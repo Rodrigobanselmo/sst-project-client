@@ -1,3 +1,6 @@
+import AddIcon from '@mui/icons-material/Add';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { FC, useMemo, useState } from 'react';
 
 import {
@@ -21,7 +24,6 @@ import { persistKeys, usePersistedState } from '@v2/hooks/usePersistState';
 import { useTablePageLimit } from '@v2/hooks/useTablePageLimit';
 import { initialExamState } from 'components/organisms/modals/ModalAddExam/hooks/useEditExams';
 
-
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useModal } from 'core/hooks/useModal';
 import { ExamOriginEnum, IExam } from 'core/interfaces/api/IExam';
@@ -32,7 +34,10 @@ import {
 import { StatusEnum } from 'project/enum/status.enum';
 
 import { ExamColumnEnum, examColumnMap, examColumns } from './exam-columns';
-import { EXAM_ORIGIN_FILTER_OPTIONS, EXAM_ORIGIN_LABELS } from './exam-origin.constants';
+import {
+  EXAM_ORIGIN_FILTER_OPTIONS,
+  EXAM_ORIGIN_LABELS,
+} from './exam-origin.constants';
 import { ExamOrderBy, ExamsDataTable } from './ExamsDataTable';
 
 type FilterState = {
@@ -48,16 +53,18 @@ const STATUS_FILTER_OPTIONS: { value: StatusEnum | ''; label: string }[] = [
 ];
 
 const statusFilterLabel = (status: StatusEnum | '') =>
-  STATUS_FILTER_OPTIONS.find((option) => option.value === status)?.label ?? status;
+  STATUS_FILTER_OPTIONS.find((option) => option.value === status)?.label ??
+  status;
 
 export const ExamsTable: FC<
   { children?: any } & BoxProps & {
+      polished?: boolean;
       rowsPerPage?: number;
       onSelectData?: (company: IExam) => void;
       selectedData?: IExam[];
       query?: IQueryExam;
     }
-> = () => {
+> = ({ polished = false }) => {
   const { onStackOpenModal } = useModal();
 
   const [filters, setFilters] = useState<FilterState>({});
@@ -90,7 +97,9 @@ export const ExamsTable: FC<
   };
 
   const query = useMemo<IQueryExam>(() => {
-    const sortField = orderBy ? examColumnMap[orderBy.field].sortField : undefined;
+    const sortField = orderBy
+      ? examColumnMap[orderBy.field].sortField
+      : undefined;
     return {
       search: filters.search || undefined,
       origin: filters.origin || undefined,
@@ -100,7 +109,11 @@ export const ExamsTable: FC<
     };
   }, [filters, orderBy]);
 
-  const { data: exams, isLoading, count } = useQueryExams(page, query, pageLimit);
+  const {
+    data: exams,
+    isLoading,
+    count,
+  } = useQueryExams(page, query, pageLimit);
 
   const onAddExam = () => {
     onStackOpenModal(ModalEnum.EXAMS_ADD, {} as typeof initialExamState);
@@ -147,7 +160,6 @@ export const ExamsTable: FC<
       });
     }
     return list;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, orderBy]);
 
   const handleClean = () => {
@@ -159,34 +171,67 @@ export const ExamsTable: FC<
   return (
     <Box display="flex" flexDirection="column" gap={2}>
       <STableSearch
+        autoFocus={false}
+        inputProps={polished ? { sx: editorCommandSearchSx } : undefined}
         search={filters.search}
         onSearch={(search) => patchFilters({ search })}
       >
         <STableSearchContent>
-          <STableAddButton
-            text="Adicionar exame"
-            identityFill
-            onClick={onAddExam}
-          />
+          {polished ? (
+            <SActionButton
+              appearance="command"
+              startIcon={<AddIcon />}
+              onClick={onAddExam}
+            >
+              Adicionar exame
+            </SActionButton>
+          ) : (
+            <STableAddButton
+              text="Adicionar exame"
+              identityFill
+              onClick={onAddExam}
+            />
+          )}
           <STableColumnsButton
             showLabel
+            rounded={polished}
             columns={examColumns}
             hiddenColumns={hiddenColumns}
             setHiddenColumns={setHiddenColumns}
-            tableButtonProps={tableUtilityPillButtonProps}
+            tableButtonProps={
+              polished ? { command: true } : tableUtilityPillButtonProps
+            }
           />
           <STableFilterButton
+            rounded={polished}
             text="Filtrar"
-            tableButtonProps={tableUtilityPillButtonProps}
+            tableButtonProps={
+              polished ? { command: true } : tableUtilityPillButtonProps
+            }
           >
-            <Box display="flex" flexDirection="column" gap={2} width={260}>
+            <Box
+              display="flex"
+              flexDirection="column"
+              gap={2}
+              width={260}
+              sx={
+                polished
+                  ? {
+                      '& .MuiOutlinedInput-root': { borderRadius: '999px' },
+                      color: 'text.primary',
+                    }
+                  : undefined
+              }
+            >
               <FormControl size="small" fullWidth>
                 <InputLabel>Origem</InputLabel>
                 <Select
                   label="Origem"
                   value={filters.origin ?? ''}
                   onChange={(e) =>
-                    patchFilters({ origin: e.target.value as ExamOriginEnum | '' })
+                    patchFilters({
+                      origin: e.target.value as ExamOriginEnum | '',
+                    })
                   }
                 >
                   {EXAM_ORIGIN_FILTER_OPTIONS.map((option) => (
@@ -234,6 +279,7 @@ export const ExamsTable: FC<
       )}
 
       <ExamsDataTable
+        polished={polished}
         data={exams}
         isLoading={isLoading}
         hiddenColumns={hiddenColumns}

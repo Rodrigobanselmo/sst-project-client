@@ -1,3 +1,4 @@
+import HistoryIcon from '@mui/icons-material/History';
 import { COMPANIES_PAGE_NAV_ITEMS } from 'core/constants/companies-navigation.constants';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
 import {
@@ -15,7 +16,6 @@ import { MdDashboard } from 'react-icons/md';
 import GridOnOutlinedIcon from '@mui/icons-material/GridOnOutlined';
 import LibraryAddCheckIcon from '@mui/icons-material/LibraryAddCheck';
 import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined';
-import { initialReportSelectState } from 'components/organisms/modals/ModalReportSelect/ModalReportSelect';
 import { PermissionEnum } from 'project/enum/permission.enum';
 import { RoleEnum } from 'project/enum/roles.enums';
 import { useRouter } from 'next/router';
@@ -139,6 +139,32 @@ export const useDrawerItems = () => {
       description: 'Certificados da organização e procurações por empregador',
       Icon: SDocumentIcon,
       href: RoutesEnum.ESOCIAL_CERTIFICATES,
+      items: [
+        {
+          text: 'Certificados',
+          description: 'Consultar e renovar certificados da organização',
+          Icon: SDocumentIcon,
+          href: RoutesEnum.ESOCIAL_CERTIFICATES_LIST,
+          permissions: [PermissionEnum.ESOCIAL_CERTIFICATE],
+          shouldMatchExactHref: true,
+        },
+        {
+          text: 'Empresas e envio',
+          description: 'Configurar o certificado autorizado para cada empresa',
+          Icon: SDocumentIcon,
+          href: RoutesEnum.ESOCIAL_CERTIFICATES_BINDINGS,
+          permissions: [PermissionEnum.ESOCIAL_CERTIFICATE],
+          shouldMatchExactHref: true,
+        },
+        {
+          text: 'Atividade',
+          description: 'Consultar histórico de operações com certificados',
+          Icon: SDocumentIcon,
+          href: RoutesEnum.ESOCIAL_CERTIFICATES_ACTIVITY,
+          permissions: [PermissionEnum.ESOCIAL_CERTIFICATE],
+          shouldMatchExactHref: true,
+        },
+      ],
       permissions: [PermissionEnum.ESOCIAL_CERTIFICATE],
       shouldMatchExactHref: true,
     },
@@ -185,12 +211,38 @@ export const useDrawerItems = () => {
       shouldMatchExactHref: true,
     },
     [DrawerItemsEnum.team]: {
-      text: 'Gerenciar Usuários',
+      text: 'Gerenciamento de usuários',
       description: 'Gerenciar usuários e suas permissões de acesso',
       Icon: STeamIcon,
       href: RoutesEnum.TEAM,
       shouldMatchExactHref: true,
       roles: [RoleEnum.USER],
+      items: [
+        {
+          text: 'Usuários',
+          Icon: STeamIcon,
+          href: RoutesEnum.TEAM_USERS,
+          roles: [RoleEnum.USER],
+          shouldMatchExactHref: true,
+          description: 'Gerenciar usuários da empresa',
+        },
+        {
+          text: 'Grupo de permissões',
+          Icon: SAccessGroupIcon,
+          href: RoutesEnum.TEAM_GROUPS,
+          roles: [RoleEnum.USER],
+          shouldMatchExactHref: true,
+          description: 'Gerenciar grupos e permissões de acesso',
+        },
+        {
+          text: 'Histórico',
+          Icon: HistoryIcon,
+          href: RoutesEnum.TEAM_HISTORY,
+          roles: [RoleEnum.USER],
+          shouldMatchExactHref: true,
+          description: 'Consultar histórico de login dos usuários',
+        },
+      ],
     },
     [DrawerItemsEnum.accessGroups]: {
       text: 'Grupo de Permissões',
@@ -298,6 +350,22 @@ export const useDrawerItems = () => {
       Icon: SDatabaseIcon,
       href: RoutesEnum.DATABASE_EXAM_RISK_RULES,
       roles: [RoleEnum.MASTER],
+      items: [
+        {
+          text: 'Regras',
+          description: 'Regras de indicação de exames da Biblioteca do Sistema',
+          href: `${RoutesEnum.DATABASE_EXAM_RISK_RULES}/regras`,
+          Icon: SDatabaseIcon,
+          roles: [RoleEnum.MASTER],
+        },
+        {
+          text: 'Cobertura / Gaps',
+          description: 'Cobertura dos fatores de risco e lacunas de exames',
+          href: `${RoutesEnum.DATABASE_EXAM_RISK_RULES}/cobertura-gaps`,
+          Icon: SDatabaseIcon,
+          roles: [RoleEnum.MASTER],
+        },
+      ],
     },
     [DrawerItemsEnum.riskSubTypeCuration]: {
       text: 'Subtipos de risco',
@@ -501,6 +569,24 @@ export const useDrawerItems = () => {
     [DrawerItemsEnum.exams]: {
       text: 'Exames',
       description: 'Visualizar os exames médicos cadastrados',
+      items: [
+        {
+          text: 'Exames cadastrados',
+          description: 'Catálogo de exames',
+          Icon: SExamIcon,
+          href: `${RoutesEnum.EXAMS}?active=0`,
+          roles: [RoleEnum.EXAM],
+          shouldMatchExactHref: true,
+        },
+        {
+          text: 'Riscos e exames',
+          description: 'Exames vinculados aos riscos',
+          Icon: SExamIcon,
+          href: `${RoutesEnum.EXAMS}?active=1`,
+          roles: [RoleEnum.EXAM],
+          shouldMatchExactHref: true,
+        },
+      ],
       Icon: SExamIcon,
       href: RoutesEnum.EXAMS,
       roles: [RoleEnum.EXAM],
@@ -518,6 +604,24 @@ export const useDrawerItems = () => {
     [DrawerItemsEnum.risks]: {
       text: 'Fatores de Risco',
       description: 'Visualizar os riscos cadastrados',
+      items: [
+        {
+          text: 'Todos os riscos cadastrados',
+          description: 'Catálogo completo de fatores de risco',
+          Icon: SRiskFactorIcon,
+          href: `${RoutesEnum.RISKS}?active=0`,
+          roles: [RoleEnum.SECURITY],
+          shouldMatchExactHref: true,
+        },
+        {
+          text: 'Apenas riscos identificados',
+          description: 'Fatores identificados na empresa',
+          Icon: SRiskFactorIcon,
+          href: `${RoutesEnum.RISKS}?active=1`,
+          roles: [RoleEnum.SECURITY],
+          shouldMatchExactHref: true,
+        },
+      ],
       Icon: SRiskFactorIcon,
       href: RoutesEnum.RISKS,
       activePrefix: RoutesEnum.RISKS,
@@ -545,6 +649,24 @@ export const useDrawerItems = () => {
       href: RoutesEnum.HO_METHODS,
       roles: [RoleEnum.SECURITY],
       shouldMatchExactHref: true,
+      items: [
+        {
+          text: 'Métodos',
+          description: 'Métodos de amostragem e análise para agentes químicos.',
+          href: `${RoutesEnum.HO_METHODS}?tab=methods`,
+          Icon: ScienceOutlinedIcon,
+          roles: [RoleEnum.SECURITY],
+          shouldMatchExactHref: true,
+        },
+        {
+          text: 'Laboratórios',
+          description: 'Laboratórios de Higiene Ocupacional.',
+          href: `${RoutesEnum.HO_METHODS}?tab=laboratories`,
+          Icon: ScienceOutlinedIcon,
+          roles: [RoleEnum.SECURITY],
+          shouldMatchExactHref: true,
+        },
+      ],
     },
     [DrawerItemsEnum.schedule]: {
       text: 'Agenda',
@@ -627,11 +749,7 @@ export const useDrawerItems = () => {
       text: 'Relatórios',
       description: 'Gerar relatórios administrativos',
       Icon: SReportIcon,
-      onClick: () =>
-        onStackOpenModal(
-          ModalEnum.REPORT_SELECT,
-          {} as Partial<typeof initialReportSelectState>,
-        ),
+      href: RoutesEnum.REPORTS,
       roles: [RoleEnum.COMPANY, RoleEnum.CONTRACTS, RoleEnum.EMPLOYEE],
       shouldMatchExactHref: false,
     },
@@ -926,7 +1044,6 @@ export const useDrawerItems = () => {
       ...(platformCertificateAccess.allowed
         ? [items[DrawerItemsEnum.aiConsumption]]
         : []),
-      items[DrawerItemsEnum.accessGroups],
       items[DrawerItemsEnum.block],
       items[DrawerItemsEnum.report],
     ],

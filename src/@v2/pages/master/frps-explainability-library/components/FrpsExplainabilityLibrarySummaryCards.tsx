@@ -45,7 +45,7 @@ export function FrpsExplainabilityLibrarySummaryCards({
   ];
 
   return (
-    <Box mb={2.5}>
+    <Box mb={10}>
       {scopeLabel ? (
         <Typography variant="body2" color="text.secondary" mb={1.25}>
           Recorte: {scopeLabel}
@@ -53,7 +53,7 @@ export function FrpsExplainabilityLibrarySummaryCards({
       ) : null}
       <Box
         display="grid"
-        gap={1.25}
+        gap={8}
         sx={{
           gridTemplateColumns: {
             xs: 'repeat(2, minmax(0, 1fr))',
@@ -67,7 +67,16 @@ export function FrpsExplainabilityLibrarySummaryCards({
           <Paper
             key={card.label}
             variant="outlined"
-            sx={{ px: 1.5, py: 1.25 }}
+            sx={{
+              px: 6,
+              py: 5,
+              bgcolor: 'transparent',
+              boxShadow: 'none',
+              border: 0,
+              borderLeft: '1px solid',
+              borderColor: 'divider',
+              borderRadius: 0,
+            }}
           >
             <Typography
               variant="caption"
@@ -77,7 +86,12 @@ export function FrpsExplainabilityLibrarySummaryCards({
             >
               {card.label}
             </Typography>
-            <Typography color="text.primary" variant="h6" fontSize={18} fontWeight={600}>
+            <Typography
+              color="text.primary"
+              variant="h6"
+              fontSize={18}
+              fontWeight={600}
+            >
               {card.value}
             </Typography>
           </Paper>

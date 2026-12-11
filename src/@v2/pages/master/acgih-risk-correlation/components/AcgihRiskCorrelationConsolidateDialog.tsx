@@ -1,12 +1,12 @@
+import { correlationDialogSx } from '../acgih-correlation-presentation.styles';
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
-  Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -108,7 +108,13 @@ export const AcgihRiskCorrelationConsolidateDialog: FC<Props> = ({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+    <Dialog
+      sx={correlationDialogSx}
+      open={open}
+      onClose={handleClose}
+      maxWidth="sm"
+      fullWidth
+    >
       {!result ? (
         <>
           <DialogTitle>Promover ACGIH/BEI faltantes</DialogTitle>
@@ -133,7 +139,8 @@ export const AcgihRiskCorrelationConsolidateDialog: FC<Props> = ({
 
             <Typography variant="body2" sx={{ mb: 1 }}>
               Para confirmar, digite exatamente{' '}
-              <strong>{ACGIH_RISK_CORRELATION_CONSOLIDATE_CONFIRM_TEXT}</strong>:
+              <strong>{ACGIH_RISK_CORRELATION_CONSOLIDATE_CONFIRM_TEXT}</strong>
+              :
             </Typography>
             <TextField
               value={confirmText}
@@ -147,24 +154,30 @@ export const AcgihRiskCorrelationConsolidateDialog: FC<Props> = ({
 
             {consolidate.isError && (
               <Alert severity="error" sx={{ mt: 1.5 }}>
-                Não foi possível consolidar os indicadores ACGIH/BEI. A base pode
-                estar incompleta (≠ {totalCount}), com bloqueios ou status não
-                consolidável. Verifique o preview e tente novamente.
+                Não foi possível consolidar os indicadores ACGIH/BEI. A base
+                pode estar incompleta (≠ {totalCount}), com bloqueios ou status
+                não consolidável. Verifique o preview e tente novamente.
               </Alert>
             )}
           </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose} disabled={consolidate.isPending}>
-              Cancelar
-            </Button>
-            <Button
-              variant="contained"
-              onClick={handleConfirm}
-              disabled={!canConfirm}
-            >
-              {consolidate.isPending ? 'Promovendo…' : 'Promover faltantes'}
-            </Button>
-          </DialogActions>
+          <SModalButtons
+            mt={0}
+            p={6}
+            buttons={[
+              {
+                text: 'Cancelar',
+                onClick: handleClose,
+                disabled: consolidate.isPending,
+              },
+              {
+                text: consolidate.isPending
+                  ? 'Promovendo…'
+                  : 'Promover faltantes',
+                onClick: handleConfirm,
+                disabled: !canConfirm,
+              },
+            ]}
+          />
         </>
       ) : (
         <>
@@ -221,11 +234,11 @@ export const AcgihRiskCorrelationConsolidateDialog: FC<Props> = ({
               </>
             )}
           </DialogContent>
-          <DialogActions>
-            <Button variant="contained" onClick={onClose}>
-              Fechar
-            </Button>
-          </DialogActions>
+          <SModalButtons
+            mt={0}
+            p={6}
+            buttons={[{ text: 'Fechar', onClick: onClose }]}
+          />
         </>
       )}
     </Dialog>

@@ -1,12 +1,17 @@
+import {
+  acgihBeiSurfaceSx,
+  acgihBeiDialogSx,
+} from './acgih-bei-presentation.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useState } from 'react';
 
 import AddIcon from '@mui/icons-material/Add';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import {
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
@@ -129,24 +134,28 @@ export const AcgihBeiIndicatorListPage: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Box display="flex" flexDirection="column" gap={2}>
+      <Box display="flex" flexDirection="column" gap={6} sx={acgihBeiSurfaceSx}>
         <Box
           display="flex"
-          justifyContent="space-between"
-          alignItems="flex-start"
+          flexDirection="column"
+          alignItems="flex-end"
           gap={2}
           flexWrap="wrap"
         >
           <Box>
-            <Typography variant="body2" color="text.secondary">
-              Base técnica de referência internacional ACGIH/BEI. Lista isolada e
-              curável; não altera NR-7, Tabela 27/eSocial, XML, S-2220/S-2240,
-              ExamToRisk, empresas nem a Biblioteca Risco × Exame automaticamente.
-              A cobertura e as divergências em relação à NR-7 e às regras ficam na
-              análise de elegibilidade.
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              textAlign="right"
+            >
+              Base técnica de referência internacional ACGIH/BEI. Lista isolada
+              e curável; não altera NR-7, Tabela 27/eSocial, XML, S-2220/S-2240,
+              ExamToRisk, empresas nem a Biblioteca Risco × Exame
+              automaticamente. A cobertura e as divergências em relação à NR-7 e
+              às regras ficam na análise de elegibilidade.
             </Typography>
-            <Button
-              variant="text"
+            <SActionButton
+              appearance="command"
               size="small"
               endIcon={<ArrowForwardIcon />}
               onClick={() =>
@@ -155,46 +164,74 @@ export const AcgihBeiIndicatorListPage: FC = () => {
               sx={{ px: 0, mt: 0.5 }}
             >
               Ver análise de elegibilidade (ACGIH/BEI × NR-7 × Regras)
-            </Button>
+            </SActionButton>
           </Box>
           <Box display="flex" gap={1} alignItems="center" flexWrap="wrap">
             <AcgihBeiIndicatorImportExportMenu />
-            <Button
-              variant="contained"
+            <SActionButton
+              appearance="command"
               startIcon={<AddIcon />}
               onClick={handleCreate}
             >
               Novo indicador
-            </Button>
+            </SActionButton>
           </Box>
         </Box>
 
-        <Paper sx={{ p: 2 }}>
-          <Box display="flex" gap={1} flexWrap="wrap" mb={2} alignItems="center">
-            <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: 0,
+            bgcolor: 'transparent',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          }}
+        >
+          <Box
+            display="flex"
+            gap={1}
+            flexWrap="wrap"
+            mb={2}
+            alignItems="center"
+          >
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ mr: 0.5 }}
+            >
               Filtros rápidos:
             </Typography>
-            <Button
+            <SActionButton
               size="small"
-              variant={draftActive ? 'contained' : 'outlined'}
-              color={draftActive ? 'warning' : 'inherit'}
+              appearance="command"
+              startIcon={<FilterAltOutlinedIcon />}
+              aria-pressed={draftActive}
+              sx={{ color: draftActive ? 'primary.main' : 'text.primary' }}
               onClick={toggleDraft}
-              sx={{ whiteSpace: 'nowrap' }}
             >
               Rascunhos
-            </Button>
-            <Button
+            </SActionButton>
+            <SActionButton
               size="small"
-              variant={lowConfidenceActive ? 'contained' : 'outlined'}
-              color={lowConfidenceActive ? 'error' : 'inherit'}
+              appearance="command"
+              startIcon={<FilterAltOutlinedIcon />}
+              aria-pressed={lowConfidenceActive}
+              sx={{
+                color: lowConfidenceActive ? 'primary.main' : 'text.primary',
+              }}
               onClick={toggleLowConfidence}
-              sx={{ whiteSpace: 'nowrap' }}
             >
               Baixa confiança
-            </Button>
+            </SActionButton>
           </Box>
 
-          <Box display="flex" gap={2} flexWrap="wrap" mb={2} alignItems="center">
+          <Box
+            display="flex"
+            gap={6}
+            flexWrap="wrap"
+            mb={6}
+            alignItems="center"
+          >
             <TextField
               label="Buscar (substância, CAS ou determinante)"
               value={search}
@@ -203,7 +240,7 @@ export const AcgihBeiIndicatorListPage: FC = () => {
                 setPage(1);
               }}
               size="small"
-              sx={{ minWidth: 280 }}
+              sx={{ minWidth: 300, flex: '2 1 300px' }}
             />
             <TextField
               label="Matriz biológica"
@@ -213,7 +250,7 @@ export const AcgihBeiIndicatorListPage: FC = () => {
                 setPage(1);
               }}
               size="small"
-              sx={{ minWidth: 180 }}
+              sx={{ minWidth: 180, flex: '1 1 180px' }}
             />
             <TextField
               select
@@ -228,7 +265,7 @@ export const AcgihBeiIndicatorListPage: FC = () => {
                 setPage(1);
               }}
               size="small"
-              sx={{ minWidth: 150 }}
+              sx={{ minWidth: 150, flex: '1 1 150px' }}
             >
               <MenuItem value={ALL}>Todos</MenuItem>
               {Object.values(AcgihBeiIndicatorStatusEnum).map((value) => (
@@ -250,7 +287,7 @@ export const AcgihBeiIndicatorListPage: FC = () => {
                 setPage(1);
               }}
               size="small"
-              sx={{ minWidth: 150 }}
+              sx={{ minWidth: 150, flex: '1 1 150px' }}
             >
               <MenuItem value={ALL}>Todas</MenuItem>
               {Object.values(AcgihBeiIndicatorConfidenceEnum).map((value) => (
@@ -284,31 +321,36 @@ export const AcgihBeiIndicatorListPage: FC = () => {
         onClose={() => setFormOpen(false)}
       />
 
-      <Dialog open={Boolean(toDelete)} onClose={() => setToDelete(null)}>
+      <Dialog
+        sx={acgihBeiDialogSx}
+        open={Boolean(toDelete)}
+        onClose={() => setToDelete(null)}
+      >
         <DialogTitle>Remover indicador</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Tem certeza que deseja remover este indicador ACGIH/BEI? Esta ação faz
-            soft delete apenas na base técnica ACGIH/BEI e pode ser restaurada por
-            uma nova importação.
+            Tem certeza que deseja remover este indicador ACGIH/BEI? Esta ação
+            faz soft delete apenas na base técnica ACGIH/BEI e pode ser
+            restaurada por uma nova importação.
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setToDelete(null)}
-            disabled={deleteMutation.isPending}
-          >
-            Cancelar
-          </Button>
-          <Button
-            color="error"
-            variant="contained"
-            onClick={handleConfirmDelete}
-            disabled={deleteMutation.isPending}
-          >
-            Remover
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[
+            {
+              text: 'Cancelar',
+              onClick: () => setToDelete(null),
+              disabled: deleteMutation.isPending,
+            },
+            {
+              text: 'Remover',
+              color: 'error',
+              onClick: handleConfirmDelete,
+              disabled: deleteMutation.isPending,
+            },
+          ]}
+        />
       </Dialog>
     </SAuthShow>
   );

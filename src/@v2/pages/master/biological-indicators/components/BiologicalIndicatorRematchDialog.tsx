@@ -1,13 +1,13 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { biologicalIndicatorDialogSx } from '../biological-indicator-presentation.styles';
 import { FC, useEffect, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -36,9 +36,7 @@ type RowItem = {
   subtitle: string;
 };
 
-const toRiskRows = (
-  items: RematchResult['risk']['created'],
-): RowItem[] =>
+const toRiskRows = (items: RematchResult['risk']['created']): RowItem[] =>
   items.map((item) => ({
     key: item.riskFactorId,
     title: item.riskName ?? item.riskFactorId,
@@ -51,17 +49,11 @@ const toRiskRows = (
       .join(' · '),
   }));
 
-const toExamRows = (
-  items: RematchResult['exam']['created'],
-): RowItem[] =>
+const toExamRows = (items: RematchResult['exam']['created']): RowItem[] =>
   items.map((item) => ({
     key: String(item.examId),
     title: item.examName ?? String(item.examId),
-    subtitle: [
-      item.examMaterial,
-      item.matchMethod,
-      item.matchConfidence,
-    ]
+    subtitle: [item.examMaterial, item.matchMethod, item.matchConfidence]
       .filter(Boolean)
       .join(' · '),
   }));
@@ -115,7 +107,11 @@ const PreviewBlock: FC<{
         </Alert>
       ) : (
         <Stack spacing={1.5}>
-          <BucketSection label="Seriam criados" color="success" rows={rows.created} />
+          <BucketSection
+            label="Seriam criados"
+            color="success"
+            rows={rows.created}
+          />
           <BucketSection
             label="Seriam restaurados"
             color="success"
@@ -182,12 +178,12 @@ export const BiologicalIndicatorRematchDialog: FC<Props> = ({
     ? (showRisk
         ? result.risk.created.length + result.risk.restored.length
         : 0) +
-      (showExam
-        ? result.exam.created.length + result.exam.restored.length
-        : 0)
+      (showExam ? result.exam.created.length + result.exam.restored.length : 0)
     : 0;
 
-  const buildRiskRows = (bucket: RematchBucket<RematchResult['risk']['created'][number]>) => ({
+  const buildRiskRows = (
+    bucket: RematchBucket<RematchResult['risk']['created'][number]>,
+  ) => ({
     created: toRiskRows(bucket.created),
     restored: toRiskRows(bucket.restored),
     ignoredConfirmed: toRiskRows(bucket.ignoredConfirmed),
@@ -195,7 +191,9 @@ export const BiologicalIndicatorRematchDialog: FC<Props> = ({
     candidates: toRiskRows(bucket.candidates),
   });
 
-  const buildExamRows = (bucket: RematchBucket<RematchResult['exam']['created'][number]>) => ({
+  const buildExamRows = (
+    bucket: RematchBucket<RematchResult['exam']['created'][number]>,
+  ) => ({
     created: toExamRows(bucket.created),
     restored: toExamRows(bucket.restored),
     ignoredConfirmed: toExamRows(bucket.ignoredConfirmed),
@@ -204,7 +202,13 @@ export const BiologicalIndicatorRematchDialog: FC<Props> = ({
   });
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog
+      sx={biologicalIndicatorDialogSx}
+      open={open}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+    >
       <DialogTitle>
         Reanalisar vínculos {target ? `(${TARGET_LABELS[target]})` : ''}
       </DialogTitle>
@@ -225,17 +229,11 @@ export const BiologicalIndicatorRematchDialog: FC<Props> = ({
         {!preview.isPending && result && (
           <Stack spacing={2}>
             {showRisk && (
-              <PreviewBlock
-                title="Risco"
-                rows={buildRiskRows(result.risk)}
-              />
+              <PreviewBlock title="Risco" rows={buildRiskRows(result.risk)} />
             )}
             {showRisk && showExam && <Divider />}
             {showExam && (
-              <PreviewBlock
-                title="Exame"
-                rows={buildExamRows(result.exam)}
-              />
+              <PreviewBlock title="Exame" rows={buildExamRows(result.exam)} />
             )}
 
             {totalChanges === 0 && (
@@ -247,24 +245,23 @@ export const BiologicalIndicatorRematchDialog: FC<Props> = ({
           </Stack>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={apply.isPending}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          disabled={
-            preview.isPending ||
-            apply.isPending ||
-            !result ||
-            totalChanges === 0
-          }
-          onClick={handleApply}
-        >
-          Aplicar reanálise
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose, disabled: apply.isPending },
+          {
+            text: 'Aplicar reanálise',
+            color: 'primary',
+            disabled:
+              preview.isPending ||
+              apply.isPending ||
+              !result ||
+              totalChanges === 0,
+            onClick: handleApply,
+          },
+        ]}
+      />
     </Dialog>
   );
 };

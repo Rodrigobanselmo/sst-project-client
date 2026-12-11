@@ -1,11 +1,9 @@
 import { CompanyWorkspaceContextualNavBar } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNavBar';
-import { Wizard } from 'react-use-wizard';
 import { useRouter } from 'next/router';
 
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import SWizardBox from 'components/atoms/SWizardBox';
-import WizardTabs from 'components/organisms/main/Wizard/components/WizardTabs/WizardTabs';
 import { StackModalAddRisk } from 'components/organisms/modals/ModalAddRisk';
 import { RiskCompanyTable } from 'components/organisms/tables/RiskCompanyTable/RiskCompanyTable';
 import { RisksTable } from 'components/organisms/tables/RisksTable/RisksTable';
@@ -55,26 +53,32 @@ const RiskPage: NextPage = () => {
       <SHeaderTag title={'Riscos'} />
       <SContainer>
         <CompanyWorkspaceContextualNavBar />
-        <Wizard
-          header={
-            <WizardTabs
-              shadow
-              onUrl
-              active={Number.isFinite(activeTab) ? activeTab : 0}
-              options={[
-                { label: 'Todos os Riscos Cadastrados' },
-                { label: 'Riscos Identificados' },
-              ]}
-            />
-          }
+        <SWizardBox
+          sx={{
+            px: 0,
+            py: 6,
+            backgroundColor: 'transparent',
+            boxShadow: 'none',
+            '& [data-pagination-item]': {
+              borderRadius: '50%',
+              minWidth: '32px',
+              width: '32px',
+              height: '32px',
+              minHeight: '32px',
+              maxHeight: '32px',
+              p: 0,
+            },
+          }}
         >
-          <SWizardBox sx={{ px: 5, py: 10 }}>
-            <RisksTable hideTitle onEditRisk={handleEditRisk} />
-          </SWizardBox>
-          <SWizardBox sx={{ px: 5, py: 10 }}>
-            <RiskCompanyTable />
-          </SWizardBox>
-        </Wizard>
+          {activeTab === 1 ? (
+            <RiskCompanyTable
+              cataloguePresentation
+              riskTypeAppearance="glass"
+            />
+          ) : (
+            <RisksTable polished hideTitle onEditRisk={handleEditRisk} />
+          )}
+        </SWizardBox>
         <StackModalAddRisk />
       </SContainer>
     </>

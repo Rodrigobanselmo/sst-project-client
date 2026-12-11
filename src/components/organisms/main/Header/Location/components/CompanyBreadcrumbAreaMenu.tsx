@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { IconButton, Menu, MenuItem } from '@mui/material';
 import { useRouter } from 'next/router';
+import { useNavigationHref } from 'core/hooks/useNavigationHref';
 
 import {
   CompanyAreaNavItem,
@@ -15,13 +16,11 @@ type Props = {
 
 export function CompanyBreadcrumbAreaMenu({ companyId }: Props): JSX.Element {
   const router = useRouter();
+  const navigationHref = useNavigationHref(companyId);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
-  const items = useMemo(
-    () => getCompanyAreaNavItems(companyId),
-    [companyId],
-  );
+  const items = useMemo(() => getCompanyAreaNavItems(companyId), [companyId]);
 
   const handleOpen = useCallback((event: React.MouseEvent<HTMLElement>) => {
     event.preventDefault();
@@ -36,9 +35,9 @@ export function CompanyBreadcrumbAreaMenu({ companyId }: Props): JSX.Element {
   const handleNavigate = useCallback(
     (item: CompanyAreaNavItem) => {
       handleClose();
-      void router.push(item.href);
+      void router.push(navigationHref(item.href));
     },
-    [handleClose, router],
+    [handleClose, router, navigationHref],
   );
 
   if (!companyId || items.length === 0) return <></>;

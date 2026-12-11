@@ -7,6 +7,7 @@ import { IRiskFactors } from 'core/interfaces/api/IRiskFactors';
 
 export interface ITypeSelectProps extends BoxProps {
   polished?: boolean;
+  riskTypeAppearance?: 'solid' | 'glass';
   actionAppearance?: ActionButtonAppearance;
   hideRiskIcon?: boolean;
   actionIcon?: ReactNode;

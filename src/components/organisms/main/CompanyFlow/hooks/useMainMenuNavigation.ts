@@ -10,6 +10,9 @@ import {
   useDrawerItems,
 } from '../../Sidebar/SideBarNav/hooks/useDrawerItems';
 import { GridNavigationItem } from '../GridNavigationSelector';
+import { resolveNavigationRoot } from '../navigation-root';
+import { getNavigationLevels } from '../navigation-hierarchy';
+import { useNavigationHref } from 'core/hooks/useNavigationHref';
 
 const reviewedGroups = new Set([
   'general',
@@ -24,6 +27,7 @@ export function useMainMenuNavigation() {
   const { isMaster } = useAccess();
   const { workspaceId } = useTabWorkspaceId();
   const { companyId = '' } = useGetCompanyId();
+  const navigationHref = useNavigationHref(companyId);
   const { sections } = useDrawerItems();
   const items: GridNavigationItem[] = [];
   const groups: Array<{
@@ -31,17 +35,23 @@ export function useMainMenuNavigation() {
     label: string;
     depth?: number;
     parentId?: string;
+    href?: string;
   }> = [];
   const destinations: Array<{
     id: string;
     href: string;
+    navigationHref: string;
     trail: string[];
     section: string;
     exact?: boolean;
     companiesPage?: string;
+    riskPage?: string;
+    hoTab?: string;
   }> = [];
   const resolveHref = (href: string) =>
-    href.replace(':companyId', companyId).replace(':stage', 'empresa');
+    navigationHref(
+      href.replace(':companyId', companyId).replace(':stage', 'empresa'),
+    );
   const visit = (
     nodes: IDrawerItems[],
     group: string,
@@ -70,10 +80,22 @@ export function useMainMenuNavigation() {
           if (node.href)
             destinations.push({
               id,
+              navigationHref: href,
               href: (node.activePrefix
                 ? resolveHref(node.activePrefix)
                 : href
               ).split('?')[0],
+              hoTab: node.href?.startsWith(`${RoutesEnum.HO_METHODS}?`)
+                ? new URLSearchParams(node.href.split('?')[1]).get('tab') ||
+                  'methods'
+                : undefined,
+              riskPage:
+                node.href?.startsWith(`${RoutesEnum.RISKS}?`) ||
+                node.href?.startsWith(`${RoutesEnum.EXAMS}?`)
+                  ? new URLSearchParams(node.href.split('?')[1]).get(
+                      'active',
+                    ) || '0'
+                  : undefined,
               companiesPage: href.startsWith(`${RoutesEnum.COMPANIES}?active=`)
                 ? new URLSearchParams(href.split('?')[1]).get('active') || '0'
                 : undefined,
@@ -87,6 +109,7 @@ export function useMainMenuNavigation() {
         groups.push({
           id,
           label: node.text,
+          href: node.href ? resolveHref(node.href) : undefined,
           depth: depth + 1,
           parentId: group,
         });
@@ -106,9 +129,17 @@ export function useMainMenuNavigation() {
     );
   });
   const path = router.asPath.split('?')[0].replace(/\/$/, '');
-  const menuActive = destinations
+  const matched = destinations
     .filter(
       (item) =>
+        (item.hoTab === undefined ||
+          item.hoTab ===
+            (router.query.tab === 'laboratories'
+              ? 'laboratories'
+              : 'methods')) &&
+        (item.riskPage === undefined ||
+          item.riskPage ===
+            (String(router.query.active) === '1' ? '1' : '0')) &&
         (item.companiesPage === undefined ||
           item.companiesPage ===
             (resolveCompaniesPage(router.query.active).id === 'groups'
@@ -121,7 +152,17 @@ export function useMainMenuNavigation() {
             item.href === RoutesEnum.COMPANIES) ||
           (!item.exact && path.startsWith(`${item.href}/`))),
     )
-    .sort((a, b) => b.href.length - a.href.length)[0];
+    .sort(
+      (a, b) =>
+        b.href.length - a.href.length || b.trail.length - a.trail.length,
+    )[0];
+  // Group landing routes render their first permitted page (e.g. Usuários).
+  const defaultChild =
+    matched && reviewedGroups.has(matched.section)
+      ? items.find((item) => item.group === matched.id && item.href !== '#')
+      : undefined;
+  const menuActive =
+    destinations.find((item) => item.id === defaultChild?.id) ?? matched;
   const active =
     menuActive && reviewedGroups.has(menuActive.section)
       ? menuActive
@@ -140,6 +181,8 @@ export function useMainMenuNavigation() {
     groups,
     active,
     menuActive,
+    rootLabel: resolveNavigationRoot(menuActive),
+    levels: getNavigationLevels(menuActive?.id ?? '', items, groups),
     companyId,
     favoriteCatalog: [...items, ...internalFavorites],
   };

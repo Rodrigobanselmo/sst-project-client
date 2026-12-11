@@ -126,6 +126,7 @@ export const RiskToolTopButtonsSelectRisk: FC<
 
   return (
     <RiskSelect
+      riskTypeAppearance="glass"
       polished
       actionAppearance={
         command ? 'command' : isViewTypeGroup ? 'brand-light' : undefined

@@ -1,18 +1,27 @@
+import { SModalButtons } from 'components/molecules/SModal';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useAuthShow } from 'components/molecules/SAuthShow';
 import { PermissionEnum } from 'project/enum/permission.enum';
 import type { NioshMethodDraft } from './HoMethodFormModal';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { HoMethodAvailabilityStatusEnum, type HoMethodRecord } from '@v2/services/occupational-hygiene/ho-method/service/ho-method.types';
-import { browseHoMethods, resolveHoMethodDocumentUrl } from '@v2/services/occupational-hygiene/ho-method/service/ho-method.service';
+import {
+  HoMethodAvailabilityStatusEnum,
+  type HoMethodRecord,
+} from '@v2/services/occupational-hygiene/ho-method/service/ho-method.types';
+import {
+  browseHoMethods,
+  resolveHoMethodDocumentUrl,
+} from '@v2/services/occupational-hygiene/ho-method/service/ho-method.service';
 import {
   Alert,
   Autocomplete,
   Box,
   Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Link,
@@ -26,8 +35,9 @@ import { useFetchHoMethodRiskSearch } from '@v2/services/occupational-hygiene/ho
 import { hoMethodLinkSx } from './ho-method-link-style';
 import { getHoMethodApiErrorMessage } from '../utils/ho-method-error.util';
 
-const HoMethodFormModal = dynamic(() =>
-  import('./HoMethodFormModal').then((module) => module.HoMethodFormModal),
+const HoMethodFormModal = dynamic(
+  () =>
+    import('./HoMethodFormModal').then((module) => module.HoMethodFormModal),
   { ssr: false },
 );
 
@@ -96,7 +106,10 @@ export function HoMethodNioshLookup({
   onLinked?: () => void;
 }) {
   const { isAuthSuccess } = useAuthShow();
-  const canCreateMethod = isAuthSuccess({ permissions: [PermissionEnum.RISK], cruds: 'c' });
+  const canCreateMethod = isAuthSuccess({
+    permissions: [PermissionEnum.RISK],
+    cruds: 'c',
+  });
   const [nioshDraft, setNioshDraft] = useState<NioshMethodDraft | null>(null);
   const [pendingLink, setPendingLink] = useState<CatalogMethod | null>(null);
   const [linkedId, setLinkedId] = useState<string | null>(null);
@@ -121,31 +134,45 @@ export function HoMethodNioshLookup({
   const linkedMethods = useQuery({
     queryKey: linkedMethodsKey,
     enabled: inRiskEditor && Boolean(url),
-    queryFn: async () => (await api.get<LinkedMethod[]>(`${url}/linked-methods`)).data,
+    queryFn: async () =>
+      (await api.get<LinkedMethod[]>(`${url}/linked-methods`)).data,
   });
   const [pickerOpen, setPickerOpen] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState('');
-  const [catalogSelection, setCatalogSelection] = useState<HoMethodRecord | null>(null);
+  const [catalogSelection, setCatalogSelection] =
+    useState<HoMethodRecord | null>(null);
   const [catalogError, setCatalogError] = useState('');
   const [catalogSaving, setCatalogSaving] = useState(false);
   const catalogMethods = useQuery({
     queryKey: ['ho-method-risk-picker', companyId, catalogSearch],
     enabled: inRiskEditor && allowCatalogLink && pickerOpen,
-    queryFn: () => browseHoMethods({ status: HoMethodAvailabilityStatusEnum.ACTIVE, search: catalogSearch, limit: 50 }),
+    queryFn: () =>
+      browseHoMethods({
+        status: HoMethodAvailabilityStatusEnum.ACTIVE,
+        search: catalogSearch,
+        limit: 50,
+      }),
   });
   const saveCatalogLink = async () => {
     if (!catalogSelection || !url || catalogSaving) return;
     setCatalogSaving(true);
     setCatalogError('');
     try {
-      await api.post(`${url}/catalog/${encodeURIComponent(catalogSelection.id)}/manual-link`);
+      await api.post(
+        `${url}/catalog/${encodeURIComponent(catalogSelection.id)}/manual-link`,
+      );
       await queryClient.invalidateQueries({ queryKey: linkedMethodsKey });
       setCatalogSelection(null);
       setCatalogSearch('');
       setLinkedId(target?.id ?? null);
       onLinked?.();
     } catch (cause) {
-      setCatalogError(getHoMethodApiErrorMessage(cause, 'Não foi possível vincular o método.'));
+      setCatalogError(
+        getHoMethodApiErrorMessage(
+          cause,
+          'Não foi possível vincular o método.',
+        ),
+      );
     } finally {
       setCatalogSaving(false);
     }
@@ -197,21 +224,39 @@ export function HoMethodNioshLookup({
     setBusy(true);
     setError('');
     try {
-      await api.post(`${url}/catalog/${encodeURIComponent(pendingLink.id)}/link`, {
-        casNumbers: pendingLink.matchedCasNumbers,
-      });
-      setResult((current) => current && ({
-        ...current,
-        catalog: current.catalog?.map((method) => method.id === pendingLink.id
-          ? { ...method, linked: true, linkedCasNumbers: method.matchedCasNumbers }
-          : method),
-      }));
+      await api.post(
+        `${url}/catalog/${encodeURIComponent(pendingLink.id)}/link`,
+        {
+          casNumbers: pendingLink.matchedCasNumbers,
+        },
+      );
+      setResult(
+        (current) =>
+          current && {
+            ...current,
+            catalog: current.catalog?.map((method) =>
+              method.id === pendingLink.id
+                ? {
+                    ...method,
+                    linked: true,
+                    linkedCasNumbers: method.matchedCasNumbers,
+                  }
+                : method,
+            ),
+          },
+      );
       setLinkedId(target?.id ?? null);
       setPendingLink(null);
-      if (inRiskEditor) void queryClient.invalidateQueries({ queryKey: linkedMethodsKey });
+      if (inRiskEditor)
+        void queryClient.invalidateQueries({ queryKey: linkedMethodsKey });
       onLinked?.();
     } catch (cause) {
-      setError(getHoMethodApiErrorMessage(cause, 'Não foi possível vincular o método.'));
+      setError(
+        getHoMethodApiErrorMessage(
+          cause,
+          'Não foi possível vincular o método.',
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -225,20 +270,23 @@ export function HoMethodNioshLookup({
           Métodos vinculados
         </Typography>
       )}
-      {inRiskEditor && !linkedMethods.isError && (
-        linkedMethods.isPending || !linkedMethods.data?.length
-      ) && (
-        <Typography variant="body2" color="text.secondary">
-          {linkedMethods.isPending ? 'Carregando métodos…' : 'Nenhum método vinculado'}
-        </Typography>
-      )}
+      {inRiskEditor &&
+        !linkedMethods.isError &&
+        (linkedMethods.isPending || !linkedMethods.data?.length) && (
+          <Typography variant="body2" color="text.secondary">
+            {linkedMethods.isPending
+              ? 'Carregando métodos…'
+              : 'Nenhum método vinculado'}
+          </Typography>
+        )}
       {!!linkedMethods.data?.length && (
         <Stack spacing={2} mb={2} aria-label="Métodos de HO vinculados">
           {linkedMethods.data.map((method) => {
             const label = `${method.institution} ${method.methodCode}`;
-            const pdfUrl = method.originalDocumentUrl || method.originalDocumentDownloadPath
-              ? resolveHoMethodDocumentUrl(method)
-              : null;
+            const pdfUrl =
+              method.originalDocumentUrl || method.originalDocumentDownloadPath
+                ? resolveHoMethodDocumentUrl(method)
+                : null;
 
             return (
               <Typography key={method.id} variant="body2" color="text.dark">
@@ -252,8 +300,11 @@ export function HoMethodNioshLookup({
                   >
                     {label} (PDF)
                   </Link>
-                ) : label}
-                {method.casNumbers.length > 0 && ` · CAS ${method.casNumbers.join('; ')}`}
+                ) : (
+                  label
+                )}
+                {method.casNumbers.length > 0 &&
+                  ` · CAS ${method.casNumbers.join('; ')}`}
               </Typography>
             );
           })}
@@ -268,9 +319,10 @@ export function HoMethodNioshLookup({
         <Stack spacing={2} sx={{ my: 3 }}>
           <Autocomplete
             size="small"
-            options={(catalogMethods.data?.results ?? []).filter((method) =>
-              method.agentType === 'CHEMICAL' &&
-              !linkedMethods.data?.some(({ id }) => id === method.id),
+            options={(catalogMethods.data?.results ?? []).filter(
+              (method) =>
+                method.agentType === 'CHEMICAL' &&
+                !linkedMethods.data?.some(({ id }) => id === method.id),
             )}
             value={catalogSelection}
             inputValue={catalogSearch}
@@ -278,7 +330,9 @@ export function HoMethodNioshLookup({
             isOptionEqualToValue={(option, value) => option.id === value.id}
             getOptionLabel={(method) => {
               const code = `${method.institution} ${method.methodCode}`;
-              return method.displayName.startsWith(code) ? method.displayName : `${code} · ${method.displayName}`;
+              return method.displayName.startsWith(code)
+                ? method.displayName
+                : `${code} · ${method.displayName}`;
             }}
             onOpen={() => setPickerOpen(true)}
             onClose={() => setPickerOpen(false)}
@@ -289,9 +343,17 @@ export function HoMethodNioshLookup({
             }}
             loading={catalogMethods.isFetching}
             disabled={catalogSaving}
-            noOptionsText={catalogMethods.isError ? 'Erro ao consultar o catálogo' : 'Nenhum método encontrado'}
+            noOptionsText={
+              catalogMethods.isError
+                ? 'Erro ao consultar o catálogo'
+                : 'Nenhum método encontrado'
+            }
             renderInput={(params) => (
-              <TextField {...params} label="Vincular método do catálogo" placeholder="Busque pelo nome ou código" />
+              <TextField
+                {...params}
+                label="Vincular método do catálogo"
+                placeholder="Busque pelo nome ou código"
+              />
             )}
           />
           {catalogSelection && (
@@ -320,12 +382,25 @@ export function HoMethodNioshLookup({
       >
         Pesquisa automática no NIOSH
       </Link>
-      {!inRiskEditor && agent && !linkedMethods.data?.length && linkedId !== agent.id && (recorded || savedId === agent.id) && (
-        <Typography variant="caption" display="block" color="text.secondary">
-          Método não encontrado no NIOSH NMAM
-        </Typography>
-      )}
+      {!inRiskEditor &&
+        agent &&
+        !linkedMethods.data?.length &&
+        linkedId !== agent.id &&
+        (recorded || savedId === agent.id) && (
+          <Typography variant="caption" display="block" color="text.secondary">
+            Método não encontrado no NIOSH NMAM
+          </Typography>
+        )}
       <Dialog
+        PaperProps={{
+          sx: {
+            ...roundedModalSurfaceSx,
+            '& .MuiTypography-body2, & .MuiDialogTitle-root, & .MuiFormLabel-root:not(.Mui-error), & .MuiFormControlLabel-root, & .MuiFormControlLabel-label':
+              { color: 'text.primary' },
+            '& .MuiTypography-caption, & .MuiFormHelperText-root:not(.Mui-error)':
+              { color: 'text.secondary' },
+          },
+        }}
         open={open && !nioshDraft}
         onClose={() => {
           if (!busy) setOpen(false);
@@ -390,7 +465,8 @@ export function HoMethodNioshLookup({
             {result && (
               <>
                 <Typography variant="body2" color="text.primary">
-                  Busca de métodos de amostragem no ar no índice oficial da 4ª e da 5ª edições.
+                  Busca de métodos de amostragem no ar no índice oficial da 4ª e
+                  da 5ª edições.
                   {result.casNumbers?.length
                     ? ` CAS consultados: ${result.casNumbers.join('; ')}.`
                     : result.cas && ` CAS: ${result.cas}.`}{' '}
@@ -398,38 +474,55 @@ export function HoMethodNioshLookup({
                 </Typography>
                 {!!result.catalog?.length && (
                   <Stack spacing={4}>
-                    <Typography variant="body2" fontWeight={600} color="text.primary">
+                    <Typography
+                      variant="body2"
+                      fontWeight={600}
+                      color="text.primary"
+                    >
                       Métodos no cadastro de HO
                     </Typography>
                     {result.catalog.map((method) => (
                       <Box key={method.id}>
                         <Typography variant="body2" color="text.primary">
-                          {method.displayName.startsWith(`NIOSH ${method.methodCode} —`)
+                          {method.displayName.startsWith(
+                            `NIOSH ${method.methodCode} —`,
+                          )
                             ? method.displayName
                             : `NIOSH ${method.methodCode} — ${method.displayName}`}
                           {method.methodVersion && ` · ${method.methodVersion}`}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary" display="block">
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          display="block"
+                        >
                           {method.linked
                             ? `Vinculado ao fator${method.linkedCasNumbers.length ? ` · CAS ${method.linkedCasNumbers.join('; ')}` : ''}`
                             : method.matchedCasNumbers.length
                               ? `Correspondência no índice: CAS ${method.matchedCasNumbers.join('; ')}`
                               : 'Correspondência apenas por nome no índice.'}
                         </Typography>
-                        {!method.linked && method.canLink && !!method.matchedCasNumbers.length && (
-                          <Button size="small" disabled={busy} onClick={() => setPendingLink(method)}>
-                            Vincular método
-                          </Button>
-                        )}
+                        {!method.linked &&
+                          method.canLink &&
+                          !!method.matchedCasNumbers.length && (
+                            <Button
+                              size="small"
+                              disabled={busy}
+                              onClick={() => setPendingLink(method)}
+                            >
+                              Vincular método
+                            </Button>
+                          )}
                       </Box>
                     ))}
                   </Stack>
                 )}
                 {pendingLink && (
                   <Alert severity="warning">
-                    Vincular NIOSH {pendingLink.methodCode} ao fator do catálogo padrão para o CAS{' '}
-                    {pendingLink.matchedCasNumbers.join('; ')}? As condições de avaliação podem ser
-                    preenchidas depois no cadastro do método.
+                    Vincular NIOSH {pendingLink.methodCode} ao fator do catálogo
+                    padrão para o CAS {pendingLink.matchedCasNumbers.join('; ')}
+                    ? As condições de avaliação podem ser preenchidas depois no
+                    cadastro do método.
                   </Alert>
                 )}
                 {result.methods.length ? (
@@ -449,26 +542,52 @@ export function HoMethodNioshLookup({
                       {result.methods.map((method, index) => {
                         const casNumbers = method.matchedCasNumbers ?? [];
                         const label = `NIOSH ${method.code} — ${method.title}`;
-                        const canRegister = canCreateMethod && target && casNumbers.length > 0 &&
-                          result.catalog && !result.catalog.some(({ methodCode }) => methodCode === method.code);
+                        const canRegister =
+                          canCreateMethod &&
+                          target &&
+                          casNumbers.length > 0 &&
+                          result.catalog &&
+                          !result.catalog.some(
+                            ({ methodCode }) => methodCode === method.code,
+                          );
 
                         return (
                           <li key={`${method.url}:${index}`}>
-                            <Box display="flex" alignItems="center" gap={2} flexWrap="wrap">
-                              <Link sx={hoMethodLinkSx} href={method.url} target="_blank" rel="noopener noreferrer">
+                            <Box
+                              display="flex"
+                              alignItems="center"
+                              gap={2}
+                              flexWrap="wrap"
+                            >
+                              <Link
+                                sx={hoMethodLinkSx}
+                                href={method.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
                                 {label} (PDF)
                               </Link>
                               {canRegister && (
                                 <Button
                                   size="small"
-                                  onClick={() => setNioshDraft({ ...method, agent: target, casNumbers })}
+                                  onClick={() =>
+                                    setNioshDraft({
+                                      ...method,
+                                      agent: target,
+                                      casNumbers,
+                                    })
+                                  }
                                   aria-label={`Cadastrar e vincular ${label}`}
                                 >
                                   Cadastrar e vincular
                                 </Button>
                               )}
                             </Box>
-                            <Typography variant="caption" display="block" color="text.secondary">
+                            <Typography
+                              variant="caption"
+                              display="block"
+                              color="text.secondary"
+                            >
                               {method.edition === '5th' ? '5ª' : '4ª'} edição ·{' '}
                               {method.matchedBy === 'CAS'
                                 ? `CAS ${casNumbers.join('; ')}`
@@ -479,54 +598,93 @@ export function HoMethodNioshLookup({
                       })}
                     </Box>
                   </>
-                ) : !hasLinkedMethod && (
-                  <>
-                    <Alert
-                      severity={savedId === target?.id ? 'success' : 'info'}
-                    >
-                      {savedId === target?.id
-                        ? 'Resultado registrado no fator de risco.'
-                        : 'Nenhum método de amostragem no ar foi encontrado no índice consultado do NIOSH NMAM. Deseja registrar esse resultado no fator de risco?'}
-                    </Alert>
-                    {editUrl && !inRiskEditor && (
-                      <Link
-                        sx={hoMethodLinkSx}
-                        href={editUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                ) : (
+                  !hasLinkedMethod && (
+                    <>
+                      <Alert
+                        severity={savedId === target?.id ? 'success' : 'info'}
                       >
-                        Abrir cadastro do fator de risco ↗
-                      </Link>
-                    )}
-                  </>
+                        {savedId === target?.id
+                          ? 'Resultado registrado no fator de risco.'
+                          : 'Nenhum método de amostragem no ar foi encontrado no índice consultado do NIOSH NMAM. Deseja registrar esse resultado no fator de risco?'}
+                      </Alert>
+                      {editUrl && !inRiskEditor && (
+                        <Link
+                          sx={hoMethodLinkSx}
+                          href={editUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Abrir cadastro do fator de risco ↗
+                        </Link>
+                      )}
+                    </>
+                  )
                 )}
               </>
             )}
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ flexWrap: 'wrap' }}>
-          <Button disabled={busy} onClick={() => setOpen(false)}>
+        <SModalButtons
+          buttons={[]}
+          mt={0}
+          px={12}
+          py={8}
+          sx={{ flexWrap: 'wrap' }}
+        >
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Fechar',
+              primary: false,
+            })}
+            disabled={busy}
+            onClick={() => setOpen(false)}
+          >
             Fechar
-          </Button>
-          {pendingLink && <>
-            <Button disabled={busy} onClick={() => setPendingLink(null)}>Cancelar vínculo</Button>
-            <Button variant="contained" disabled={busy} onClick={() => void link()}>Confirmar vínculo</Button>
-          </>}
-          {result && result.methods.length === 0 && !hasLinkedMethod && savedId !== target?.id && (
-            <Button disabled={busy} onClick={() => void run(true)}>
-              Registrar resultado
-            </Button>
+          </SActionButton>
+          {pendingLink && (
+            <>
+              <SActionButton
+                appearance={modalActionAppearance({
+                  text: 'Cancelar',
+                  primary: false,
+                })}
+                disabled={busy}
+                onClick={() => setPendingLink(null)}
+              >
+                Cancelar vínculo
+              </SActionButton>
+              <SActionButton
+                appearance={modalActionAppearance({ text: '', primary: true })}
+                disabled={busy}
+                onClick={() => void link()}
+              >
+                Confirmar vínculo
+              </SActionButton>
+            </>
           )}
+          {result &&
+            result.methods.length === 0 &&
+            !hasLinkedMethod &&
+            savedId !== target?.id && (
+              <SActionButton
+                appearance={modalActionAppearance({ text: '', primary: false })}
+                disabled={busy}
+                onClick={() => void run(true)}
+              >
+                Registrar resultado
+              </SActionButton>
+            )}
           {!result && (!agent || error) && (
-            <Button
-              variant="contained"
+            <SActionButton
+              appearance={modalActionAppearance({ text: '', primary: true })}
               disabled={!target || busy}
               onClick={() => void run(false)}
             >
               {busy ? 'Aguarde…' : error ? 'Tentar novamente' : 'Pesquisar'}
-            </Button>
+            </SActionButton>
           )}
-        </DialogActions>
+        </SModalButtons>
       </Dialog>
       {nioshDraft && (
         <HoMethodFormModal
@@ -539,7 +697,9 @@ export function HoMethodNioshLookup({
             setResult(null);
             setLinkedId(target?.id ?? null);
             void queryClient.invalidateQueries({ queryKey: linkedMethodsKey });
-            void queryClient.invalidateQueries({ queryKey: ['ho-method-risk-picker', companyId] });
+            void queryClient.invalidateQueries({
+              queryKey: ['ho-method-risk-picker', companyId],
+            });
             onLinked?.();
           }}
         />

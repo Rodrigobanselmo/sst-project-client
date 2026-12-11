@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { IconButton, Menu, MenuItem } from '@mui/material';
 import { useRouter } from 'next/router';
+import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
 
 import {
   FORMS_TAB_PATHNAME,
@@ -15,6 +16,7 @@ type Props = {
 
 export function FormsBreadcrumbSubareaMenu({ companyId }: Props): JSX.Element {
   const router = useRouter();
+  const { workspaceId: tabWorkspaceId } = useTabWorkspaceId();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
@@ -33,7 +35,6 @@ export function FormsBreadcrumbSubareaMenu({ companyId }: Props): JSX.Element {
   const handleNavigate = useCallback(
     (formTab: string) => {
       handleClose();
-      const tabWorkspaceId = router.query.tabWorkspaceId;
       const isOnFormsTabPage = router.pathname === FORMS_TAB_PATHNAME;
 
       void router.push(
@@ -49,7 +50,7 @@ export function FormsBreadcrumbSubareaMenu({ companyId }: Props): JSX.Element {
         { shallow: isOnFormsTabPage },
       );
     },
-    [companyId, handleClose, router],
+    [companyId, handleClose, router, tabWorkspaceId],
   );
 
   if (!companyId || items.length === 0) return <></>;
@@ -82,7 +83,10 @@ export function FormsBreadcrumbSubareaMenu({ companyId }: Props): JSX.Element {
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
       >
         {items.map((item) => (
-          <MenuItem key={item.formTab} onClick={() => handleNavigate(item.formTab)}>
+          <MenuItem
+            key={item.formTab}
+            onClick={() => handleNavigate(item.formTab)}
+          >
             {item.label}
           </MenuItem>
         ))}

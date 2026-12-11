@@ -1,3 +1,4 @@
+import { userModalSx } from '../ModalAddUsers/userModal.styles';
 import React, { FC, useEffect, useState } from 'react';
 
 import { Box } from '@mui/material';
@@ -95,17 +96,13 @@ export const ModalViewScheduleBlocks: FC = () => {
       keepMounted={false}
       onClose={onCloseNoSelect}
     >
-      <SModalPaper
-        sx={{ backgroundColor: 'grey.200' }}
-        semiFullScreen
-        center
-        p={8}
-      >
-        <SModalHeader tag={'select'} onClose={onCloseNoSelect} title=" " />
+      <SModalPaper sx={userModalSx} semiFullScreen center p={8}>
+        <SModalHeader
+          tag={'select'}
+          onClose={onCloseNoSelect}
+          title={selectData.title}
+        />
 
-        <SText mt={-4} mr={40}>
-          {selectData.title}
-        </SText>
         <Box mt={8}>
           <ScheduleBlockTable
             {...(selectData.multiple

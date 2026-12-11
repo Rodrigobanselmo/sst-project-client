@@ -1,3 +1,9 @@
+import SIconButton from 'components/atoms/SIconButton';
+import CloseIcon from '@mui/icons-material/Close';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal';
+import { userModalSx } from 'components/organisms/modals/ModalAddUsers/userModal.styles';
+import UploadIcon from '@mui/icons-material/Upload';
 import { useRef, useState } from 'react';
 import {
   SstDateField,
@@ -5,10 +11,8 @@ import {
 } from '../sst-operational/SstDateField';
 import {
   Alert,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -115,12 +119,30 @@ export function CertificateUploadDialog({
       fullWidth
       maxWidth="sm"
       PaperProps={{
-        sx: { m: { xs: 8, sm: 16 }, maxHeight: 'calc(100% - 32px)' },
+        sx: {
+          ...userModalSx,
+          m: { xs: 8, sm: 16 },
+          maxHeight: 'calc(100% - 32px)',
+        },
       }}
       aria-labelledby="certificate-upload-title"
     >
-      <DialogTitle id="certificate-upload-title" sx={{ px: 12, pt: 12, pb: 6 }}>
+      <DialogTitle
+        id="certificate-upload-title"
+        sx={{
+          px: 12,
+          pt: 12,
+          pb: 6,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 4,
+        }}
+      >
         {original ? 'Renovar certificado' : 'Adicionar certificado'}
+        <SIconButton aria-label="Fechar" onClick={close} disabled={busy}>
+          <CloseIcon />
+        </SIconButton>
       </DialogTitle>
       <DialogContent sx={{ px: 12, py: 4 }}>
         <Stack spacing={8} useFlexGap>
@@ -151,20 +173,25 @@ export function CertificateUploadDialog({
             autoFocus
           />
           <Stack spacing={4} useFlexGap>
-            <Button variant="outlined" component="label" disabled={busy}>
+            <SActionButton
+              appearance="command"
+              startIcon={<UploadIcon />}
+              onClick={() => fileInput.current?.click()}
+              disabled={busy}
+            >
               Selecionar arquivo .pfx
-              <input
-                ref={fileInput}
-                aria-label="Arquivo do certificado"
-                type="file"
-                accept=".pfx"
-                hidden
-                onChange={(e) => {
-                  setFile(e.target.files?.[0]);
-                  setError('');
-                }}
-              />
-            </Button>
+            </SActionButton>
+            <input
+              ref={fileInput}
+              aria-label="Arquivo do certificado"
+              type="file"
+              accept=".pfx"
+              hidden
+              onChange={(e) => {
+                setFile(e.target.files?.[0]);
+                setError('');
+              }}
+            />
             <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
               {file?.name || 'Nenhum arquivo selecionado'} · máximo 1 MB
             </Typography>
@@ -230,33 +257,27 @@ export function CertificateUploadDialog({
           {error && <Alert severity="error">{error}</Alert>}
         </Stack>
       </DialogContent>
-      <DialogActions
-        disableSpacing
-        sx={{ px: 12, pt: 8, pb: 12, gap: 4, flexWrap: 'wrap' }}
-      >
-        <Button onClick={close} disabled={busy}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          disabled={
-            busy ||
-            !datesValid ||
-            !file ||
-            !label.trim() ||
-            (configureCompany && mode === 'PROXY' && !authorizationDeclared)
-          }
-          onClick={save}
-        >
-          {busy
-            ? 'Validando certificado…'
-            : original
+      <SModalButtons
+        onClose={close}
+        loading={busy}
+        buttons={[
+          { text: 'Cancelar', disabled: busy },
+          {
+            text: original
               ? 'Confirmar renovação'
               : configureCompany || activate
                 ? 'Importar e ativar'
-                : 'Importar certificado'}
-        </Button>
-      </DialogActions>
+                : 'Importar certificado',
+            disabled:
+              busy ||
+              !datesValid ||
+              !file ||
+              !label.trim() ||
+              (configureCompany && mode === 'PROXY' && !authorizationDeclared),
+            onClick: save,
+          },
+        ]}
+      />
     </Dialog>
   );
 }

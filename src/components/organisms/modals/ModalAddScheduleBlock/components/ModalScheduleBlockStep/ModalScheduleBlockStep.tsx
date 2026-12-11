@@ -30,7 +30,7 @@ export const ModalScheduleBlockStep = ({
   isClinic,
 }: IUseEditScheduleBlock) => {
   return (
-    <SFlex sx={{ minWidth: [300, 600, 800] }} direction="column" mt={8}>
+    <SFlex sx={{ minWidth: 0, width: '100%' }} direction="column" mt={8}>
       <Box flex={2}>
         <InputForm
           setValue={setValue}
@@ -44,19 +44,33 @@ export const ModalScheduleBlockStep = ({
         />
       </Box>
 
-      <SFlex mt={10} flexWrap="wrap" gap={5}>
-        <SFlex maxWidth={400} flex={1} flexWrap="wrap" gap={5}>
-          <Box flex={1}>
+      <SFlex
+        mt={10}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+        }}
+        gap={8}
+      >
+        <SFlex
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) 110px',
+            minWidth: 0,
+          }}
+          gap={5}
+        >
+          <Box flex={1} minWidth={0}>
             <DatePickerForm
               setValue={setValue}
               unmountOnChangeDefault
-              placeholderText={'__/__/__'}
+              placeholderText={'DD/MM/AAAA'}
               control={control}
               defaultValue={dateToDate(scheduleblockData.startDate)}
               name="startDate"
               labelPosition="top"
               sx={{ maxWidth: 240 }}
-              label="Data de Início*"
+              label="Data de início*"
               onChange={(date) => {
                 setScheduleblockData({
                   ...scheduleblockData,
@@ -71,8 +85,10 @@ export const ModalScheduleBlockStep = ({
               }}
             />
           </Box>
-          <Box mr={50}>
+          <Box minWidth={0}>
             <DateTimeForm
+              sx={{ width: '100%' }}
+              boxProps={{ maxWidth: '100%', minWidth: 0 }}
               name="startTime"
               unmountOnChangeDefault
               control={control}
@@ -87,18 +103,25 @@ export const ModalScheduleBlockStep = ({
           </Box>
         </SFlex>
 
-        <SFlex maxWidth={400} flex={1} flexWrap="wrap" gap={5}>
-          <Box flex={1}>
+        <SFlex
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) 110px',
+            minWidth: 0,
+          }}
+          gap={5}
+        >
+          <Box flex={1} minWidth={0}>
             <DatePickerForm
               setValue={setValue}
               unmountOnChangeDefault
-              placeholderText={'__/__/__'}
+              placeholderText={'DD/MM/AAAA'}
               control={control}
               defaultValue={dateToDate(scheduleblockData.endDate)}
               name="endDate"
               labelPosition="top"
               sx={{ maxWidth: 240 }}
-              label="Data de Fim*"
+              label="Data de fim*"
               onChange={(date) => {
                 setScheduleblockData({
                   ...scheduleblockData,
@@ -107,8 +130,10 @@ export const ModalScheduleBlockStep = ({
               }}
             />
           </Box>
-          <Box mr={50}>
+          <Box minWidth={0}>
             <DateTimeForm
+              sx={{ width: '100%' }}
+              boxProps={{ maxWidth: '100%', minWidth: 0 }}
               name="endTime"
               unmountOnChangeDefault
               control={control}
@@ -128,7 +153,7 @@ export const ModalScheduleBlockStep = ({
         <InputForm
           setValue={setValue}
           defaultValue={scheduleblockData.description}
-          label="Justificativa Adicional (Opcional)"
+          label="Justificativa adicional (opcional)"
           labelPosition="top"
           control={control}
           placeholder={'descrição...'}
@@ -158,7 +183,7 @@ export const ModalScheduleBlockStep = ({
               });
             }
           }}
-          labelPosition="center"
+          labelPosition="top"
           options={scheduleBlockOptionsList}
         />
       </Box>
@@ -178,7 +203,7 @@ export const ModalScheduleBlockStep = ({
             checked={scheduleblockData.allCompanies}
             label="Aplicar bloqueio em todas as clínicas"
             sx={{ mr: 4 }}
-            color="text.light"
+            color="text.primary"
           />
         </Box>
       )}
@@ -194,13 +219,14 @@ export const ModalScheduleBlockStep = ({
           checked={scheduleblockData.yearRecurrence}
           label="Bloqueio com recorrência anual"
           sx={{ mr: 4 }}
-          color="text.light"
+          color="text.primary"
         />
       </Box>
 
       {!isClinic && !scheduleblockData.allCompanies && (
-        <Box minWidth={['100%', 600, 800]} mt={20}>
+        <Box minWidth={0} mt={12}>
           <ClinicsTable
+            scheduleBlockPresentation
             selectedData={scheduleblockData.applyOnCompanies.map(
               ({ id }) => id,
             )}

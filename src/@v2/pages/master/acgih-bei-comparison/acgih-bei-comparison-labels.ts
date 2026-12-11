@@ -113,7 +113,8 @@ export const suggestedActionLabels: Record<
   AcgihBeiSuggestedActionEnum,
   string
 > = {
-  [AcgihBeiSuggestedActionEnum.ADD_REFERENCE_ONLY]: 'Sugerir fonte complementar',
+  [AcgihBeiSuggestedActionEnum.ADD_REFERENCE_ONLY]:
+    'Sugerir fonte complementar',
   [AcgihBeiSuggestedActionEnum.REVIEW_DIVERGENCE]: 'Revisar divergência',
   [AcgihBeiSuggestedActionEnum.CREATE_NEW_RULE_CANDIDATE]:
     'Avaliar nova regra (candidato)',
@@ -168,18 +169,19 @@ export const suggestedActionExplanations: Record<
 };
 
 /** 4L.1b — próximo passo curto por classificação. */
-export const comparisonNextStep: Record<AcgihBeiComparisonStatusEnum, string> = {
-  [AcgihBeiComparisonStatusEnum.ALREADY_COVERED]:
-    'Próximo passo: avaliar fonte complementar, se tecnicamente seguro.',
-  [AcgihBeiComparisonStatusEnum.DIVERGENT]:
-    'Próximo passo: revisar a diferença técnica entre ACGIH/BEI e NR-7.',
-  [AcgihBeiComparisonStatusEnum.NEEDS_REVIEW]:
-    'Próximo passo: verificar o match parcial/ambíguo nas bases de origem.',
-  [AcgihBeiComparisonStatusEnum.NEW_CANDIDATE]:
-    'Próximo passo: separar para fase futura de candidatos.',
-  [AcgihBeiComparisonStatusEnum.LOW_CONFIDENCE_REVIEW]:
-    'Próximo passo: revisar o item ACGIH/BEI na base de origem.',
-};
+export const comparisonNextStep: Record<AcgihBeiComparisonStatusEnum, string> =
+  {
+    [AcgihBeiComparisonStatusEnum.ALREADY_COVERED]:
+      'Próximo passo: avaliar fonte complementar, se tecnicamente seguro.',
+    [AcgihBeiComparisonStatusEnum.DIVERGENT]:
+      'Próximo passo: revisar a diferença técnica entre ACGIH/BEI e NR-7.',
+    [AcgihBeiComparisonStatusEnum.NEEDS_REVIEW]:
+      'Próximo passo: verificar o match parcial/ambíguo nas bases de origem.',
+    [AcgihBeiComparisonStatusEnum.NEW_CANDIDATE]:
+      'Próximo passo: separar para fase futura de candidatos.',
+    [AcgihBeiComparisonStatusEnum.LOW_CONFIDENCE_REVIEW]:
+      'Próximo passo: revisar o item ACGIH/BEI na base de origem.',
+  };
 
 export type RuleMatchMethod = 'VIA_NR7' | 'VIA_AGENT' | null;
 
@@ -188,10 +190,11 @@ export const ruleMatchMethodLabels: Record<'VIA_NR7' | 'VIA_AGENT', string> = {
   VIA_AGENT: 'via agente',
 };
 
-export const ruleMatchMethodTooltips: Record<'VIA_NR7' | 'VIA_AGENT', string> = {
-  VIA_NR7: 'Match apoiado em indicador NR-7 (proveniência da regra).',
-  VIA_AGENT: 'Match mais fraco por agente/substância (CAS ou nome).',
-};
+export const ruleMatchMethodTooltips: Record<'VIA_NR7' | 'VIA_AGENT', string> =
+  {
+    VIA_NR7: 'Match apoiado em indicador NR-7 (proveniência da regra).',
+    VIA_AGENT: 'Match mais fraco por agente/substância (CAS ou nome).',
+  };
 
 /** 4O.1 — rótulos da decisão técnica de curadoria. */
 export const comparisonDecisionLabels: Record<

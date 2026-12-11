@@ -1,11 +1,14 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { riskTypeChoiceSx } from '../RiskEditorFields/risk-editor.styles';
+import { SUBTYPE_CHIP_BY_NAME } from 'core/utils/risk-chip.util';
+
 import React, { FC, useMemo, useState } from 'react';
 import {
   hasCurrentNioshNotFoundSearch,
   NIOSH_METHOD_NOT_FOUND_REFERENCE,
 } from 'core/utils/niosh-method-search.util';
 
-import { Box, Button } from '@mui/material';
+import { Box } from '@mui/material';
 import { HoMethodNioshLookup } from '@v2/pages/companies/ho-methods/components/HoMethodNioshLookup';
 import { SSwitch } from 'components/atoms/SSwitch';
 import { AutocompleteForm } from 'components/molecules/form/autocomplete';
@@ -15,14 +18,13 @@ import { Esocial24RiskSelect } from 'components/organisms/inputSelect/Esocial24R
 import {
   GrauInsalubridadeOptions,
   RiskEnum,
+  RiskMap,
   UnMedList,
 } from 'project/enum/risk.enums';
 import { SeverityEnum } from 'project/enum/severity.enums';
 
 import { enumToArray } from 'core/utils/helpers/convertEnum';
-import {
-  formatRiskSubTypeButtonLabel,
-} from 'core/utils/risk-subtype-display.util';
+import { formatRiskSubTypeButtonLabel } from 'core/utils/risk-subtype-display.util';
 import type { IRiskFactors } from 'core/interfaces/api/IRiskFactors';
 
 import { IUseAddRisk } from '../../hooks/useAddRisk';
@@ -42,18 +44,14 @@ import { ModalCreateRiskSubType } from '../ModalCreateRiskSubType/ModalCreateRis
 export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
   ...props
 }) => {
-  const { riskData, setRiskData, control, setValue, type, riskEditorLayout } =
-    props;
+  const { riskData, setRiskData, control, setValue, type } = props;
   const {
     aiSuggestionSourceContext,
     aiSuggestionKnownDataExtras,
     isCatalogReadOnly,
     isSystemRisk,
   } = props;
-  const longTextFieldSx =
-    riskEditorLayout === 'inline'
-      ? { width: '100%' }
-      : { width: ['100%', 600] };
+  const longTextFieldSx = { width: '100%' };
   const { companyId } = useGetCompanyId();
   const { isMaster } = useAccess();
   const riskCompanyId = companyId || riskData.companyId;
@@ -73,8 +71,7 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
   });
 
   const showSubTypeSection =
-    Boolean(type) &&
-    (Boolean(subTypes?.results.length) || isMaster);
+    Boolean(type) && (Boolean(subTypes?.results.length) || isMaster);
 
   const severityOptions = useMemo(
     () =>
@@ -91,9 +88,8 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
       name: item.name,
     }));
 
-    const linked = (
-      riskData as { subTypes?: IRiskFactors['subTypes'] }
-    ).subTypes?.[0]?.sub_type;
+    const linked = (riskData as { subTypes?: IRiskFactors['subTypes'] })
+      .subTypes?.[0]?.sub_type;
 
     if (linked?.id != null && linked.name) {
       const linkedId = Number(linked.id);
@@ -150,14 +146,23 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
           />
         </Box>
         <RadioFormText
+          sx={(theme) =>
+            riskTypeChoiceSx(
+              theme,
+              Object.keys(RiskEnum).map((code) => ({ value: code, code })),
+            )
+          }
           setValue={setValue}
           type="radio"
           control={control}
           defaultValue={riskData.type}
-          options={Object.keys(RiskEnum)}
+          options={Object.keys(RiskEnum).map((code) => ({
+            value: code,
+            content: RiskMap[code as RiskEnum].name,
+          }))}
           name="type"
           mt={3}
-          columns={5}
+          columns={{ xs: 2, sm: 3, md: 6 }}
         />
         {showSubTypeSection && (
           <Box mt={6}>
@@ -170,14 +175,27 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
               controlled
               syncDefaultValue={false}
               unmountOnChangeDefault={false}
-              optionsFieldName={{
-                contentField: 'name',
-                valueField: 'id',
-              }}
+              optionsFieldName={{ contentField: 'name', valueField: 'id' }}
               options={subTypeRadioOptions}
               name="subType"
-              columns={{ xs: 2, sm: 5 }}
-              sx={{ '& span': { overflowWrap: 'anywhere' } }}
+              columns={
+                type === RiskEnum.QUI ? { xs: 3, sm: 5 } : { xs: 2, sm: 3 }
+              }
+              sx={(theme) =>
+                riskTypeChoiceSx(
+                  theme,
+                  subTypeRadioOptions.map((option) => ({
+                    value: String(option.id),
+                    code:
+                      option.name === '-'
+                        ? 'UNKNOWN'
+                        : SUBTYPE_CHIP_BY_NAME[option.name]
+                          ? `ERG-${SUBTYPE_CHIP_BY_NAME[option.name].suffix}`
+                          : type,
+                  })),
+                  type === RiskEnum.QUI,
+                )
+              }
               onChange={(event) => {
                 const rawValue = event.target.value;
                 const nextSubType =
@@ -191,14 +209,13 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
               }}
             />
             {isMaster && (
-              <Button
+              <SActionButton
                 size="small"
-                variant="outlined"
                 sx={{ mt: 2 }}
                 onClick={() => setCreateSubTypeOpen(true)}
               >
                 Criar subtipo
-              </Button>
+              </SActionButton>
             )}
           </Box>
         )}
@@ -206,7 +223,7 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
           open={createSubTypeOpen}
           onClose={() => setCreateSubTypeOpen(false)}
           riskType={type as RiskTypeEnum}
-            onCreated={(created) => {
+          onCreated={(created) => {
             void refetchSubTypes();
             setValue('subType', String(created.id));
             setRiskData((current) => ({
@@ -241,11 +258,18 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
         {isAiSuggestionSupportedRiskType(type) && !isCatalogReadOnly && (
           <RiskFactorAiSuggestionButton
             subtypeCandidates={(subTypes?.results ?? []).map((item) => ({
-              id: Number(item.id), name: item.name, type: String(type),
+              id: Number(item.id),
+              name: item.name,
+              type: String(type),
             }))}
             form={riskData}
             setRiskData={(updater) =>
-              setRiskData((current) => updater(current as RiskFactorAiSuggestionFormSource) as typeof riskData)
+              setRiskData(
+                (current) =>
+                  updater(
+                    current as RiskFactorAiSuggestionFormSource,
+                  ) as typeof riskData,
+              )
             }
             setValue={setValue}
             getValues={props.getValues}
@@ -360,11 +384,13 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
               options={[]}
             />
           )}
-          {type === RiskEnum.QUI && (!showNioshLookup || !riskCompanyId || !riskData.id) && (
-            <Box sx={{ color: 'text.primary' }}>
-              Método · Salve o fator de risco para consultar e vincular métodos.
-            </Box>
-          )}
+          {type === RiskEnum.QUI &&
+            (!showNioshLookup || !riskCompanyId || !riskData.id) && (
+              <Box sx={{ color: 'text.primary' }}>
+                Método · Salve o fator de risco para consultar e vincular
+                métodos.
+              </Box>
+            )}
           {showNioshLookup && riskCompanyId && riskData.id && (
             <Box mt={2}>
               <HoMethodNioshLookup
@@ -383,7 +409,10 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
                     current.id === riskData.id
                       ? {
                           ...current,
-                          json: { ...current.json, nioshMethodSearch: evidence },
+                          json: {
+                            ...current.json,
+                            nioshMethodSearch: evidence,
+                          },
                         }
                       : current,
                   )
@@ -399,9 +428,7 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
               setValue={setValue}
               label="Referências anotadas"
               helperText={
-                hasNioshSearch
-                  ? NIOSH_METHOD_NOT_FOUND_REFERENCE
-                  : undefined
+                hasNioshSearch ? NIOSH_METHOD_NOT_FOUND_REFERENCE : undefined
               }
               variant="outlined"
               placeholder="Informe referências de métodos para consulta"

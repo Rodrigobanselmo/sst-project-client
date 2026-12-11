@@ -1,12 +1,12 @@
+import { correlationDialogSx } from '../acgih-correlation-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -42,12 +42,10 @@ export const AcgihExamResolveAmbiguousDialog: FC<Props> = ({
 }) => {
   const [confirmText, setConfirmText] = useState('');
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [preview, setPreview] = useState<IAcgihExamResolveAmbiguousResponse | null>(
-    null,
-  );
-  const [result, setResult] = useState<IAcgihExamResolveAmbiguousResponse | null>(
-    null,
-  );
+  const [preview, setPreview] =
+    useState<IAcgihExamResolveAmbiguousResponse | null>(null);
+  const [result, setResult] =
+    useState<IAcgihExamResolveAmbiguousResponse | null>(null);
   const resolveAmbiguous = useResolveAmbiguousAcgihExamLinks();
 
   const candidates = useMemo(() => {
@@ -75,7 +73,9 @@ export const AcgihExamResolveAmbiguousDialog: FC<Props> = ({
       .map((candidate) => candidate.examId)
       .filter((id) => id === row.examLink?.examId);
     setSelectedIds(
-      defaultSelection.length ? defaultSelection : candidates.slice(0, 1).map((c) => c.examId),
+      defaultSelection.length
+        ? defaultSelection
+        : candidates.slice(0, 1).map((c) => c.examId),
     );
 
     resolveAmbiguous.mutate(
@@ -106,7 +106,12 @@ export const AcgihExamResolveAmbiguousDialog: FC<Props> = ({
       !resolveAmbiguous.isPending &&
       selectedIds.length > 0 &&
       !!row?.officialIndicatorId,
-    [confirmText, resolveAmbiguous.isPending, selectedIds.length, row?.officialIndicatorId],
+    [
+      confirmText,
+      resolveAmbiguous.isPending,
+      selectedIds.length,
+      row?.officialIndicatorId,
+    ],
   );
 
   const handleConfirm = () => {
@@ -130,9 +135,17 @@ export const AcgihExamResolveAmbiguousDialog: FC<Props> = ({
   const isResult = !!result;
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+    <Dialog
+      sx={correlationDialogSx}
+      open={open}
+      onClose={handleClose}
+      maxWidth="md"
+      fullWidth
+    >
       <DialogTitle>
-        {isResult ? 'Resolver ambiguidade — resultado' : 'Resolver ambiguidade de exame'}
+        {isResult
+          ? 'Resolver ambiguidade — resultado'
+          : 'Resolver ambiguidade de exame'}
       </DialogTitle>
       <DialogContent dividers>
         {row && (
@@ -149,13 +162,15 @@ export const AcgihExamResolveAmbiguousDialog: FC<Props> = ({
             </Typography>
             {row.examLink?.examName && (
               <Typography variant="body2" sx={{ mb: 1.5 }}>
-                Exame atualmente vinculado: <strong>{row.examLink.examName}</strong>
+                Exame atualmente vinculado:{' '}
+                <strong>{row.examLink.examName}</strong>
               </Typography>
             )}
 
             <Alert severity="info" sx={{ mb: 2 }}>
-              Selecione todos os exames tecnicamente válidos. Esta ação apenas confirma
-              vínculos indicador × exame. Não cria regra da Biblioteca automaticamente.
+              Selecione todos os exames tecnicamente válidos. Esta ação apenas
+              confirma vínculos indicador × exame. Não cria regra da Biblioteca
+              automaticamente.
             </Alert>
 
             <FormGroup>
@@ -171,9 +186,13 @@ export const AcgihExamResolveAmbiguousDialog: FC<Props> = ({
                   }
                   label={
                     <Box>
-                      <Typography variant="body2">{candidate.examName}</Typography>
+                      <Typography variant="body2">
+                        {candidate.examName}
+                      </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        {[candidate.material, candidate.reason].filter(Boolean).join(' · ')}
+                        {[candidate.material, candidate.reason]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </Typography>
                     </Box>
                   }
@@ -182,7 +201,12 @@ export const AcgihExamResolveAmbiguousDialog: FC<Props> = ({
             </FormGroup>
 
             {preview && !isResult && (
-              <Typography variant="caption" color="text.secondary" display="block" mt={1}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+                mt={1}
+              >
                 Prévia: {preview.confirmedLinks} vínculo(s) a confirmar
                 {preview.skipped > 0 ? `, ${preview.skipped} ignorado(s)` : ''}.
               </Typography>
@@ -211,21 +235,29 @@ export const AcgihExamResolveAmbiguousDialog: FC<Props> = ({
           </>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} disabled={resolveAmbiguous.isPending}>
-          {isResult ? 'Fechar' : 'Cancelar'}
-        </Button>
-        {!isResult && (
-          <Button
-            variant="contained"
-            color="warning"
-            disabled={!canConfirm}
-            onClick={handleConfirm}
-          >
-            {resolveAmbiguous.isPending ? 'Processando…' : 'Confirmar seleção'}
-          </Button>
-        )}
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          {
+            text: isResult ? 'Fechar' : 'Cancelar',
+            onClick: handleClose,
+            disabled: resolveAmbiguous.isPending,
+          },
+          ...(!isResult
+            ? [
+                {
+                  text: resolveAmbiguous.isPending
+                    ? 'Processando…'
+                    : 'Confirmar seleção',
+                  color: 'warning' as const,
+                  disabled: !canConfirm,
+                  onClick: handleConfirm,
+                },
+              ]
+            : []),
+        ]}
+      />
     </Dialog>
   );
 };

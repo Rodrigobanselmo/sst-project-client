@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
 import { Box } from '@mui/material';
@@ -263,7 +262,7 @@ export const ModalExamStep = ({
       </SFlex>
       {!!examData.id && (
         <StatusSelect
-          sx={{ maxWidth: '90px', mt: 10 }}
+          sx={{ maxWidth: '90px', mt: 10, borderRadius: '999px' }}
           selected={examData.status}
           statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
           handleSelectMenu={(option) =>

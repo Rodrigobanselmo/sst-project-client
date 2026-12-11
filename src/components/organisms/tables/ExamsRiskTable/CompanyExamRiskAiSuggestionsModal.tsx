@@ -1,3 +1,7 @@
+import { SModalButtons } from 'components/molecules/SModal';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import { ExamRiskAiModeNotice } from './ExamRiskAiModePresentation';
 import {
   FC,
@@ -17,13 +21,11 @@ import {
   AccordionSummary,
   Alert,
   Box,
-  Button,
   Checkbox,
   Chip,
   CircularProgress,
   Collapse,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -121,7 +123,9 @@ type Props = {
   onApplied: () => void;
 };
 
-const getConfigSourceLabel = (source: IResolvedExamRiskConfig['configSource']) => {
+const getConfigSourceLabel = (
+  source: IResolvedExamRiskConfig['configSource'],
+) => {
   if (source.ruleExamRowId) return 'Regra da biblioteca';
   if (source.usedCompanyDefaults) return 'Padrões PCMSO da empresa';
   if (source.usedCreationDefaults) return 'Padrões de criação';
@@ -208,7 +212,8 @@ const buildApplyPreviewSummaryMessage = (
     ).length;
   const alreadyAdopted = data.items.filter(
     (item) =>
-      item.status === CompanyExamRiskAiApplyItemStatusEnum.SKIPPED_ALREADY_LINKED,
+      item.status ===
+      CompanyExamRiskAiApplyItemStatusEnum.SKIPPED_ALREADY_LINKED,
   ).length;
   const otherSkipped = Math.max(0, data.summary.skipped - alreadyAdopted);
 
@@ -259,7 +264,9 @@ const buildApplyResultSeverity = (
   return 'warning';
 };
 
-const buildDefaultSelectedKeys = (suggestions: ICompanyExamRiskAiSuggestionItem[]) =>
+const buildDefaultSelectedKeys = (
+  suggestions: ICompanyExamRiskAiSuggestionItem[],
+) =>
   suggestions
     .filter(isCompanyExamRiskAiSuggestionAutoSelected)
     .map((item) => item.suggestionKey);
@@ -309,7 +316,11 @@ const ApplyPreviewTable: FC<{
           <TableCell>
             <Typography variant="body2">{item.examName}</Typography>
             {item.message && (
-              <Typography variant="caption" color="text.secondary" display="block">
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+              >
                 {item.message}
               </Typography>
             )}
@@ -319,7 +330,9 @@ const ApplyPreviewTable: FC<{
           <TableCell>{formatSex(item.proposedConfig)}</TableCell>
           <TableCell>{formatAgeRange(item.proposedConfig)}</TableCell>
           <TableCell>{item.proposedConfig.validityInMonths ?? '-'}</TableCell>
-          <TableCell>{item.proposedConfig.considerBetweenDays ?? '-'}</TableCell>
+          <TableCell>
+            {item.proposedConfig.considerBetweenDays ?? '-'}
+          </TableCell>
           <TableCell>
             {formatExamRiskQualitativeDegreeLabel(
               item.proposedConfig.minRiskDegree,
@@ -452,9 +465,7 @@ const ReviewBlockTable: FC<{
                   </Typography>
                 )}
               </TableCell>
-              <TableCell>
-                {getExamRiskAiPurposeLabel(item.purpose)}
-              </TableCell>
+              <TableCell>{getExamRiskAiPurposeLabel(item.purpose)}</TableCell>
               <TableCell>
                 <Chip
                   size="small"
@@ -513,9 +524,9 @@ const SuggestionResultRow: FC<{
   const autoSelected = isCompanyExamRiskAiSuggestionAutoSelected(item);
   const decisionLabel = item.analysisVerdict
     ? getExamRiskAiVerdictLabel(item.analysisVerdict)
-    : EXAM_RISK_AI_DECISION_LABELS[
+    : (EXAM_RISK_AI_DECISION_LABELS[
         item.decision as keyof typeof EXAM_RISK_AI_DECISION_LABELS
-      ] ?? item.decision;
+      ] ?? item.decision);
   const decisionColor =
     item.analysisVerdict === 'ADD'
       ? 'success'
@@ -523,9 +534,9 @@ const SuggestionResultRow: FC<{
           item.analysisVerdict === 'KEEP_CONDITIONALLY' ||
           item.analysisVerdict === 'INSUFFICIENT_CONTEXT'
         ? 'warning'
-        : EXAM_RISK_AI_DECISION_COLORS[
+        : (EXAM_RISK_AI_DECISION_COLORS[
             item.decision as keyof typeof EXAM_RISK_AI_DECISION_COLORS
-          ] ?? 'default';
+          ] ?? 'default');
 
   return (
     <TableRow>
@@ -545,11 +556,18 @@ const SuggestionResultRow: FC<{
             Pré-selecionado (recomenda incluir)
           </Typography>
         )}
-        {item.selectionBlockReason && canSelect && !autoSelected && !alreadyAccumulated && (
-          <Typography variant="caption" color="text.secondary" display="block">
-            {item.selectionBlockReason}
-          </Typography>
-        )}
+        {item.selectionBlockReason &&
+          canSelect &&
+          !autoSelected &&
+          !alreadyAccumulated && (
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              display="block"
+            >
+              {item.selectionBlockReason}
+            </Typography>
+          )}
         {item.selectionBlockReason && !canSelect && !alreadyAccumulated && (
           <Typography variant="caption" color="warning.main" display="block">
             {item.selectionBlockReason}
@@ -665,9 +683,7 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
   const getAccumulationKey = (item: ICompanyExamRiskAiSuggestionItem) =>
     buildRiskExamAccumulationKey(riskId, item.examId);
 
-  const accumulated = useExamRiskAiAccumulatedSuggestions(
-    getAccumulationKey,
-  );
+  const accumulated = useExamRiskAiAccumulatedSuggestions(getAccumulationKey);
 
   const [step, setStep] = useState<Step>('setup');
   const [formValues, setFormValues] = useState<ExamRiskAiAssistantFormValues>(
@@ -709,7 +725,8 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
 
   const displayRiskContext = useMemo<ExamRiskAiRiskContextDisplay>(
     () => ({
-      riskName: dryRunData?.riskName ?? resolvedRiskContext.riskName ?? riskName,
+      riskName:
+        dryRunData?.riskName ?? resolvedRiskContext.riskName ?? riskName,
       riskType: resolvedRiskContext.riskType ?? riskType,
       riskTypeLabel: resolvedRiskContext.riskTypeLabel,
       riskSubTypes: resolvedRiskContext.riskSubTypes ?? riskSubTypes,
@@ -729,8 +746,9 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
 
   const autoSelectedSuggestions = useMemo(
     () =>
-      dryRunData?.suggestions.filter(isCompanyExamRiskAiSuggestionAutoSelected) ??
-      [],
+      dryRunData?.suggestions.filter(
+        isCompanyExamRiskAiSuggestionAutoSelected,
+      ) ?? [],
     [dryRunData],
   );
 
@@ -744,7 +762,9 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
   const selectedSuggestions = useMemo(() => {
     if (!dryRunData) return [];
     const keySet = new Set(selectedKeys);
-    return dryRunData.suggestions.filter((item) => keySet.has(item.suggestionKey));
+    return dryRunData.suggestions.filter((item) =>
+      keySet.has(item.suggestionKey),
+    );
   }, [dryRunData, selectedKeys]);
 
   const accumulatedRows = useMemo(
@@ -825,7 +845,15 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
     };
     // intentionally omit mutation identity — restart only on open/risk/mode
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, riskId, isReviewMode, autoStart, companyId, workspaceId, isMasterAdmin]);
+  }, [
+    open,
+    riskId,
+    isReviewMode,
+    autoStart,
+    companyId,
+    workspaceId,
+    isMasterAdmin,
+  ]);
 
   const updateFormField = <K extends keyof ExamRiskAiAssistantFormValues>(
     key: K,
@@ -874,7 +902,9 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
     setSelectedKeys([]);
   };
 
-  const updateExposureField = <K extends keyof ICompanyExamRiskAiExposureContext>(
+  const updateExposureField = <
+    K extends keyof ICompanyExamRiskAiExposureContext,
+  >(
     key: K,
     value: ICompanyExamRiskAiExposureContext[K],
   ) => {
@@ -882,7 +912,10 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
   };
 
   const onGenerateSuggestions = async () => {
-    const payload = buildCompanyExamRiskAiAssistantPayload(formValues, isMasterAdmin);
+    const payload = buildCompanyExamRiskAiAssistantPayload(
+      formValues,
+      isMasterAdmin,
+    );
     const response = await dryRunMutation.mutateAsync({
       companyId,
       riskId,
@@ -1026,12 +1059,12 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
   };
 
   const previewCreatableCount = previewData
-    ? previewData.summary.creatable ??
+    ? (previewData.summary.creatable ??
       previewData.items.filter(
         (item) =>
           item.willCreate === true ||
           item.status === CompanyExamRiskAiApplyItemStatusEnum.WOULD_CREATE,
-      ).length
+      ).length)
     : 0;
 
   const isLoading = dryRunMutation.isLoading || applyMutation.isLoading;
@@ -1045,7 +1078,9 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
     setup: isReviewMode
       ? 'Revisar exames (Biblioteca × empresa)'
       : 'Assistente IA risco → exames (empresa)',
-    select: isReviewMode ? 'Revisão técnica da configuração' : 'Sugestões de exames',
+    select: isReviewMode
+      ? 'Revisão técnica da configuração'
+      : 'Sugestões de exames',
     preview: 'Pré-visualização dos vínculos',
     result: 'Resultado da criação',
   }[step];
@@ -1055,8 +1090,9 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
     if (!error || typeof error !== 'object') {
       return 'Não foi possível processar a solicitação. Tente novamente.';
     }
-    const response = (error as { response?: { data?: { message?: string | string[] } } })
-      .response;
+    const response = (
+      error as { response?: { data?: { message?: string | string[] } } }
+    ).response;
     const message = response?.data?.message;
     if (Array.isArray(message) && message.length) return message.join(' ');
     if (typeof message === 'string' && message.trim()) return message;
@@ -1073,7 +1109,19 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
     ) : null;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="xl" fullWidth>
+    <Dialog
+      PaperProps={{
+        sx: {
+          ...roundedModalSurfaceSx,
+          '& .MuiDialogTitle-root, & .MuiFormControlLabel-root, & .MuiFormControlLabel-label, & .MuiFormLabel-root':
+            { color: 'text.primary' },
+        },
+      }}
+      open={open}
+      onClose={onClose}
+      maxWidth="xl"
+      fullWidth
+    >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <AutoAwesomeIcon color="primary" fontSize="small" />
         {dialogTitle}
@@ -1095,9 +1143,9 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
               {!isReviewMode && (
                 <>
                   <Alert severity="info">
-                    O dry-run não cria vínculos. A confirmação gera apenas vínculos
-                    ExamToRisk nesta empresa e não altera a Biblioteca global.
-                    Revise cada sugestão antes de aplicar.
+                    O dry-run não cria vínculos. A confirmação gera apenas
+                    vínculos ExamToRisk nesta empresa e não altera a Biblioteca
+                    global. Revise cada sugestão antes de aplicar.
                   </Alert>
                   <Alert severity="info">
                     Você pode rodar vários dry-runs, adicionar sugestões à lista
@@ -1163,16 +1211,24 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
                 <Typography variant="subtitle2" sx={{ mb: 1 }}>
                   Contexto técnico da exposição nesta empresa
                 </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-                  Informe a atividade real nesta empresa. Esse contexto é enviado à
-                  IA nesta sessão e não sobrescreve a caracterização do risco.
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mb: 1.5 }}
+                >
+                  Informe a atividade real nesta empresa. Esse contexto é
+                  enviado à IA nesta sessão e não sobrescreve a caracterização
+                  do risco.
                 </Typography>
                 <Stack spacing={1.5}>
                   <TextField
                     label="Descrição da atividade real"
                     value={exposureContext.activityDescription ?? ''}
                     onChange={(event) =>
-                      updateExposureField('activityDescription', event.target.value)
+                      updateExposureField(
+                        'activityDescription',
+                        event.target.value,
+                      )
                     }
                     fullWidth
                     multiline
@@ -1338,9 +1394,8 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
                     >
                       <Stack spacing={1.5} sx={{ p: 1.5, pt: 1 }}>
                         <Alert severity="info">
-                          Dry-run concluído:{' '}
-                          {dryRunData.totals.pairsAnalyzed} item(ns)
-                          analisado(s). Oficiais:{' '}
+                          Dry-run concluído: {dryRunData.totals.pairsAnalyzed}{' '}
+                          item(ns) analisado(s). Oficiais:{' '}
                           {dryRunData.totals.officialEvaluated ?? 0}; empresa:{' '}
                           {dryRunData.totals.companyEvaluated ?? 0}; adicionais:{' '}
                           {dryRunData.totals.additionalSuggested ?? 0}; revisão
@@ -1374,9 +1429,13 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
                             <AnalysisAccordion
                               title="Biblioteca Oficial"
                               count={blocks.officialLibrary.length}
-                              defaultExpanded={blocks.officialLibrary.length > 0}
+                              defaultExpanded={
+                                blocks.officialLibrary.length > 0
+                              }
                             >
-                              <ReviewBlockTable items={blocks.officialLibrary} />
+                              <ReviewBlockTable
+                                items={blocks.officialLibrary}
+                              />
                             </AnalysisAccordion>
 
                             {(blocks.biologicalIndicators?.length ?? 0) > 0 && (
@@ -1406,9 +1465,7 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
                             <AnalysisAccordion
                               title="Configuração atual da empresa"
                               count={blocks.companyAdopted.length}
-                              defaultExpanded={
-                                blocks.companyAdopted.length > 0
-                              }
+                              defaultExpanded={blocks.companyAdopted.length > 0}
                             >
                               <ReviewBlockTable items={blocks.companyAdopted} />
                             </AnalysisAccordion>
@@ -1518,8 +1575,8 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
                 {selectableSuggestions.length === 0 ? (
                   <Alert severity="info" sx={{ mb: 1 }}>
                     Nenhum exame com análise interpretável para decisão nesta
-                    rodada (falha estrutural / item ausente). Ajuste o contexto e
-                    gere novamente se necessário.
+                    rodada (falha estrutural / item ausente). Ajuste o contexto
+                    e gere novamente se necessário.
                   </Alert>
                 ) : (
                   <FormControlLabel
@@ -1662,21 +1719,29 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
         </Stack>
       </DialogContent>
 
-      <DialogActions>
+      <SModalButtons buttons={[]} mt={0} px={12} py={8}>
         {step === 'setup' && (
           <>
-            <Button onClick={onClose}>Cancelar</Button>
+            <SActionButton
+              appearance={modalActionAppearance({
+                text: 'Cancelar',
+                primary: false,
+              })}
+              onClick={onClose}
+            >
+              Cancelar
+            </SActionButton>
             {!isReviewMode && accumulated.count > 0 && (
-              <Button
-                variant="outlined"
+              <SActionButton
+                appearance={modalActionAppearance({ text: '', primary: false })}
                 disabled={isLoading}
                 onClick={onPreviewApply}
               >
                 Pré-visualizar vínculos ({accumulated.count})
-              </Button>
+              </SActionButton>
             )}
-            <Button
-              variant="contained"
+            <SActionButton
+              appearance={modalActionAppearance({ text: '', primary: true })}
               disabled={isLoading}
               startIcon={
                 isLoading ? (
@@ -1694,41 +1759,61 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
                 : isReviewMode
                   ? 'Revisar configuração'
                   : 'Rodar dry-run'}
-            </Button>
+            </SActionButton>
           </>
         )}
 
         {step === 'select' && (
           <>
-            <Button onClick={() => setStep('setup')} disabled={isLoading}>
+            <SActionButton
+              appearance={modalActionAppearance({
+                text: 'Voltar',
+                primary: false,
+              })}
+              onClick={() => setStep('setup')}
+              disabled={isLoading}
+            >
               Voltar
-            </Button>
-            <Button
-              variant="outlined"
+            </SActionButton>
+            <SActionButton
+              appearance={modalActionAppearance({ text: '', primary: false })}
               disabled={isLoading}
               onClick={onGenerateSuggestions}
             >
               {isLoading ? 'Gerando...' : 'Gerar novamente'}
-            </Button>
-            <Button onClick={onClose} disabled={isLoading}>
+            </SActionButton>
+            <SActionButton
+              appearance={modalActionAppearance({
+                text: 'Cancelar',
+                primary: false,
+              })}
+              onClick={onClose}
+              disabled={isLoading}
+            >
               {isReviewMode ? 'Fechar' : 'Cancelar'}
-            </Button>
+            </SActionButton>
             {!isReviewMode && (
               <>
-                <Button
-                  variant="outlined"
+                <SActionButton
+                  appearance={modalActionAppearance({
+                    text: '',
+                    primary: false,
+                  })}
                   disabled={!selectedKeys.length || isLoading}
                   onClick={onAddSelectedToAccumulated}
                 >
                   Adicionar selecionados à lista
-                </Button>
-                <Button
-                  variant="contained"
+                </SActionButton>
+                <SActionButton
+                  appearance={modalActionAppearance({
+                    text: '',
+                    primary: true,
+                  })}
                   disabled={!accumulated.count || isLoading}
                   onClick={onPreviewApply}
                 >
                   Pré-visualizar vínculos ({accumulated.count})
-                </Button>
+                </SActionButton>
               </>
             )}
           </>
@@ -1736,32 +1821,57 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
 
         {step === 'preview' && !isReviewMode && (
           <>
-            <Button onClick={() => setStep('select')} disabled={isLoading}>
+            <SActionButton
+              appearance={modalActionAppearance({
+                text: 'Voltar',
+                primary: false,
+              })}
+              onClick={() => setStep('select')}
+              disabled={isLoading}
+            >
               Voltar
-            </Button>
-            <Button onClick={onClose} disabled={isLoading}>
+            </SActionButton>
+            <SActionButton
+              appearance={modalActionAppearance({
+                text: 'Cancelar',
+                primary: false,
+              })}
+              onClick={onClose}
+              disabled={isLoading}
+            >
               Cancelar
-            </Button>
-            <Button
-              variant="contained"
-              disabled={
-                isLoading || !previewData || previewCreatableCount <= 0
-              }
+            </SActionButton>
+            <SActionButton
+              appearance={modalActionAppearance({ text: '', primary: true })}
+              disabled={isLoading || !previewData || previewCreatableCount <= 0}
               onClick={onConfirmApply}
             >
               Confirmar
-            </Button>
+            </SActionButton>
           </>
         )}
 
         {step === 'result' && (
-          <Button variant="contained" onClick={onClose}>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Fechar',
+              primary: false,
+            })}
+            onClick={onClose}
+          >
             Fechar
-          </Button>
+          </SActionButton>
         )}
-      </DialogActions>
+      </SModalButtons>
 
       <Dialog
+        PaperProps={{
+          sx: {
+            ...roundedModalSurfaceSx,
+            '& .MuiDialogTitle-root, & .MuiFormControlLabel-root, & .MuiFormControlLabel-label, & .MuiFormLabel-root':
+              { color: 'text.primary' },
+          },
+        }}
         open={Boolean(pendingOverrideItem)}
         onClose={() => setPendingOverrideItem(null)}
         maxWidth="sm"
@@ -1792,12 +1902,23 @@ export const CompanyExamRiskAiSuggestionsModal: FC<Props> = ({
               );
             })()}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setPendingOverrideItem(null)}>Cancelar</Button>
-          <Button variant="contained" onClick={confirmPhysicianOverride}>
+        <SModalButtons buttons={[]} mt={0} px={12} py={8}>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Cancelar',
+              primary: false,
+            })}
+            onClick={() => setPendingOverrideItem(null)}
+          >
+            Cancelar
+          </SActionButton>
+          <SActionButton
+            appearance={modalActionAppearance({ text: '', primary: true })}
+            onClick={confirmPhysicianOverride}
+          >
             Incluir exame
-          </Button>
-        </DialogActions>
+          </SActionButton>
+        </SModalButtons>
       </Dialog>
     </Dialog>
   );

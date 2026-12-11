@@ -1,12 +1,14 @@
+import { SModalButtons } from 'components/molecules/SModal';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -184,6 +186,13 @@ export const BulkEditExamRiskModal: FC<Props> = ({
 
   return (
     <Dialog
+      PaperProps={{
+        sx: {
+          ...roundedModalSurfaceSx,
+          '& .MuiDialogTitle-root, & .MuiFormControlLabel-root, & .MuiFormControlLabel-label, & .MuiFormLabel-root':
+            { color: 'text.primary' },
+        },
+      }}
       open={open}
       onClose={isSaving ? undefined : onClose}
       maxWidth="sm"
@@ -453,18 +462,25 @@ export const BulkEditExamRiskModal: FC<Props> = ({
           )}
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: 3, py: 1.5 }}>
-        <Button variant="outlined" onClick={onClose} disabled={isSaving}>
+      <SModalButtons buttons={[]} mt={0} sx={{ px: 12, py: 8 }}>
+        <SActionButton
+          appearance={modalActionAppearance({
+            text: 'Cancelar',
+            primary: false,
+          })}
+          onClick={onClose}
+          disabled={isSaving}
+        >
           Cancelar
-        </Button>
-        <Button
-          variant="contained"
+        </SActionButton>
+        <SActionButton
+          appearance={modalActionAppearance({ text: '', primary: true })}
           onClick={() => onConfirm(patch)}
           disabled={!hasChanges || isSaving}
         >
           {isSaving ? 'Aplicando...' : 'Aplicar alterações'}
-        </Button>
-      </DialogActions>
+        </SActionButton>
+      </SModalButtons>
     </Dialog>
   );
 };

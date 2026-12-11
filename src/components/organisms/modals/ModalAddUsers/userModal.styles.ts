@@ -1,7 +1,14 @@
-import { SxProps, Theme } from '@mui/material';
+import type { SystemStyleObject } from '@mui/system';
+import { Theme } from '@mui/material';
 
-export const userModalSx: SxProps<Theme> = {
+export const userModalSx: SystemStyleObject<Theme> = {
   bgcolor: 'background.paper',
+  backgroundImage: 'none',
+  '& .MuiTypography-root, & .MuiFormLabel-root, & .MuiFormLabel-root.Mui-focused': { color: 'text.primary' },
+  '& .MuiTypography-caption, & .MuiFormHelperText-root': { color: 'text.secondary' },
+  '& .MuiTypography-subtitle1, & .MuiTypography-subtitle2, & legend': { color: 'text.primary', fontWeight: 400 },
+  '& .MuiInputLabel-root': { color: 'text.primary' },
+  '& .MuiCheckbox-root': { borderRadius: '50%' },
   color: 'text.primary',
   borderRadius: '24px',
   border: '1px solid',

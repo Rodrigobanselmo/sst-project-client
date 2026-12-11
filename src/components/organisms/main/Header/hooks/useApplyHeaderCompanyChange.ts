@@ -1,6 +1,7 @@
 import { initialDocPgrSelectState } from 'components/organisms/modals/ModalSelectDocPgr';
 import { useRouter } from 'next/router';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
+import { buildHeaderScopeRoute } from 'core/utils/header-scope-navigation';
 
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useAuth } from 'core/contexts/AuthContext';
@@ -18,6 +19,8 @@ export function useApplyHeaderCompanyChange() {
   const { query, pathname, push, asPath } = useRouter();
   const { onStackOpenModal } = useModal();
   const { refreshUser } = useAuth();
+  const selectionVersion = useRef(0);
+  const refreshQueue = useRef<Promise<void>>(Promise.resolve());
 
   const applyCompanyChange = useCallback(
     async (
@@ -26,6 +29,7 @@ export function useApplyHeaderCompanyChange() {
         queryOverrides?: Record<string, string | string[] | undefined>;
       },
     ) => {
+      const selection = ++selectionVersion.current;
       const includeCompany = pathname.includes(RoutesParamsEnum.COMPANY);
       if (!includeCompany) return;
 
@@ -38,7 +42,15 @@ export function useApplyHeaderCompanyChange() {
         !!previousCompanyId && selectedCompany.id !== previousCompanyId;
 
       if (isChangingCompany) {
-        await refreshUser(selectedCompany.id);
+        const pending = refreshQueue.current
+          .catch(() => undefined)
+          .then(async () => {
+            if (selection !== selectionVersion.current) return;
+            await refreshUser(selectedCompany.id);
+          });
+        refreshQueue.current = pending;
+        await pending;
+        if (selection !== selectionVersion.current) return;
       }
 
       const onChangeRoute = ({
@@ -50,41 +62,17 @@ export function useApplyHeaderCompanyChange() {
         workspace?: IWorkspace;
         doc?: IRiskGroupData;
       }) => {
-        const searchParams = new URLSearchParams(asPath.split('?')[1] ?? '');
-
-        if (company.id !== previousCompanyId) {
-          searchParams.delete('tabWorkspaceId');
-        }
-
-        if (doc?.id) {
-          searchParams.set('riskGroupId', doc.id);
-        } else if (searchParams.has('riskGroupId') && !doc) {
-          searchParams.delete('riskGroupId');
-        }
-
-        Object.entries(options?.queryOverrides ?? {}).forEach(([key, value]) => {
-          if (value === undefined || value === '') {
-            searchParams.delete(key);
-            return;
-          }
-
-          searchParams.set(key, String(value));
-        });
-
-        const mergedQuery = searchParams.toString();
-
+        if (selection !== selectionVersion.current) return;
         void push(
-          '/' +
-            pathname
-              .replace(RoutesParamsEnum.COMPANY, company.id)
-              .replace(RoutesParamsEnum.STAGE, query.stage as string)
-              .replace(RoutesParamsEnum.WORKSPACE, workspace?.id || '')
-              .replace(
-                RoutesParamsEnum.CHARACTERIZATION,
-                (query?.characterization as string) || '',
-              )
-              .replace(RoutesParamsEnum.DOC, (query.docId as string) || '') +
-            (mergedQuery ? `?${mergedQuery}` : ''),
+          buildHeaderScopeRoute({
+            pathname,
+            asPath,
+            query,
+            companyId: company.id,
+            workspaceId: workspace?.id,
+            documentId: doc?.id,
+            queryOverrides: options?.queryOverrides,
+          }),
         );
       };
 

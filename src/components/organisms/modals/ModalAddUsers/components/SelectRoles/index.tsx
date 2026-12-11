@@ -187,7 +187,7 @@ export const SelectRoles: FC<{ children?: any } & ISelectRolesSelects> = ({
   };
 
   return (
-    <Box minWidth={['100%', 600, 800]} {...props}>
+    <Box minWidth={0} width="100%" {...props}>
       <FormControl
         error={!!data.errors.roles}
         component="fieldset"
@@ -197,10 +197,10 @@ export const SelectRoles: FC<{ children?: any } & ISelectRolesSelects> = ({
         <FormLabel
           sx={{
             fontSize: 14,
-            color: 'text.label',
+            color: 'text.primary',
             mb: 3,
             '&.MuiFormLabel-root.Mui-focused': {
-              color: 'text.label',
+              color: 'text.primary',
             },
           }}
           component="legend"
@@ -211,7 +211,11 @@ export const SelectRoles: FC<{ children?: any } & ISelectRolesSelects> = ({
         <FormGroup
           sx={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr 1fr',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, minmax(0, 1fr))',
+              md: 'repeat(3, minmax(0, 1fr))',
+            },
             gap: '20px 20px',
             width: '100%',
             ml: 3,
@@ -224,21 +228,21 @@ export const SelectRoles: FC<{ children?: any } & ISelectRolesSelects> = ({
               checked={data.roles.length == AllRoles.length}
               onChange={() => handleSelectAll()}
               sx={{ ml: 4 }}
-              color="text.light"
+              color="text.primary"
             />
           </SFlex> */}
           {AllRoles.map((key) => {
             const role = rolesConstantMap[key];
             const checked = data.roles.includes(role.value);
             return (
-              <Box key={role.value} gridColumn={checked ? '1 / 4' : undefined}>
+              <Box key={role.value} gridColumn={checked ? '1 / -1' : undefined}>
                 <SFlex align="center">
                   <SSwitch
                     onChange={() => handleSelectRole(role)}
                     checked={checked}
                     label={role.label}
                     sx={{ ml: 4 }}
-                    color="text.light"
+                    color="text.primary"
                   />
                   <SHelp mb={-1} ml={-5} tooltip={role.info} />
                 </SFlex>
@@ -256,9 +260,9 @@ export const SelectRoles: FC<{ children?: any } & ISelectRolesSelects> = ({
                             <FormLabel
                               sx={{
                                 fontSize: 14,
-                                color: 'text.label',
+                                color: 'text.primary',
                                 '&.MuiFormLabel-root.Mui-focused': {
-                                  color: 'text.label',
+                                  color: 'text.primary',
                                 },
                                 width: 'fit-content',
                               }}
@@ -270,7 +274,12 @@ export const SelectRoles: FC<{ children?: any } & ISelectRolesSelects> = ({
                           </SFlex>
                           <Box
                             display="grid"
-                            gridTemplateColumns="1fr 1fr 1fr 1fr"
+                            sx={{
+                              gridTemplateColumns: {
+                                xs: 'repeat(2, minmax(0, 1fr))',
+                                sm: 'repeat(4, minmax(0, 1fr))',
+                              },
+                            }}
                             gap="10px 20px"
                           >
                             {CRUD_LIST?.map(({ type, text }) => {

@@ -16,7 +16,29 @@ import {
   SECTOR_RISK_PRESENCE_DEFAULT_ORIENTATION,
   SECTOR_RISK_PRESENCE_MARK,
   sectorRiskPresenceAccent,
+  splitSectorRiskPresenceRiskLabel,
 } from './sector-risk-presence.presentation';
+
+assert.deepEqual(splitSectorRiskPresenceRiskLabel('(ACI) Queda'), {
+  code: 'ACI',
+  name: 'Queda',
+  colorKey: 'risk.aci',
+});
+assert.deepEqual(splitSectorRiskPresenceRiskLabel('(ERG-PSIC) Demanda'), {
+  code: 'ERG-PSIC',
+  name: 'Demanda',
+  colorKey: 'risk.psic',
+});
+assert.deepEqual(splitSectorRiskPresenceRiskLabel('(ERG-BIOM) Postura'), {
+  code: 'ERG-BIOM',
+  name: 'Postura',
+  colorKey: 'risk.ergSubtypeBiom',
+});
+assert.equal(splitSectorRiskPresenceRiskLabel('Ruído sem prefixo'), undefined);
+assert.equal(
+  splitSectorRiskPresenceRiskLabel('(DESCONHECIDO) Ruído'),
+  undefined,
+);
 
 const data: SectorRiskPresence = {
   risks: [
@@ -27,7 +49,13 @@ const data: SectorRiskPresence = {
     { id: 'admin', name: 'Administração' },
     { id: 'heat', name: 'Caldeiraria' },
   ],
-  presences: [{ riskId: 'noise', sectorId: 'heat', originIds: ['gho-heat', 'gho-ancestral'] }],
+  presences: [
+    {
+      riskId: 'noise',
+      sectorId: 'heat',
+      originIds: ['gho-heat', 'gho-ancestral'],
+    },
+  ],
   origins: [
     {
       id: 'gho-admin',
@@ -98,14 +126,24 @@ assert.equal(SECTOR_RISK_PRESENCE_MARK, '●');
 assert.equal(sectorRiskPresenceAccent('(ERG-PSIC) Demanda'), '#7D7388');
 assert.equal(sectorRiskPresenceAccent('Caldeiraria'), undefined);
 
-const heatFromRisks = sectorRiskPresenceCellRef('RISKS_IN_ROWS', 'noise', 'heat');
-const heatFromSectors = sectorRiskPresenceCellRef('SECTORS_IN_ROWS', 'heat', 'noise');
+const heatFromRisks = sectorRiskPresenceCellRef(
+  'RISKS_IN_ROWS',
+  'noise',
+  'heat',
+);
+const heatFromSectors = sectorRiskPresenceCellRef(
+  'SECTORS_IN_ROWS',
+  'heat',
+  'noise',
+);
 assert.deepEqual(heatFromRisks, { riskId: 'noise', sectorId: 'heat' });
 assert.deepEqual(heatFromSectors, heatFromRisks);
 assert.equal(findSectorRiskPresence(data, 'fall', 'admin'), undefined);
 assert.deepEqual(originsForSectorRiskPresence(data, 'fall', 'admin'), []);
 assert.deepEqual(
-  originsForSectorRiskPresence(data, 'noise', 'heat').map((origin) => origin.id),
+  originsForSectorRiskPresence(data, 'noise', 'heat').map(
+    (origin) => origin.id,
+  ),
   ['gho-heat', 'gho-ancestral'],
 );
 assert.equal(
@@ -133,18 +171,28 @@ const split: SectorRiskPresence = {
   ],
 };
 assert.deepEqual(
-  originsForSectorRiskPresence(split, 'noise', 'heat').map((origin) => origin.id),
+  originsForSectorRiskPresence(split, 'noise', 'heat').map(
+    (origin) => origin.id,
+  ),
   ['gho-heat'],
 );
 assert.deepEqual(
-  originsForSectorRiskPresence(split, 'noise', 'admin').map((origin) => origin.id),
-  ['gho-admin'],
-);
-const heatWhenSectorsAreRows = sectorRiskPresenceCellRef('SECTORS_IN_ROWS', 'heat', 'noise');
-assert.deepEqual(
-  originsForSectorRiskPresence(split, heatWhenSectorsAreRows.riskId, heatWhenSectorsAreRows.sectorId).map(
+  originsForSectorRiskPresence(split, 'noise', 'admin').map(
     (origin) => origin.id,
   ),
+  ['gho-admin'],
+);
+const heatWhenSectorsAreRows = sectorRiskPresenceCellRef(
+  'SECTORS_IN_ROWS',
+  'heat',
+  'noise',
+);
+assert.deepEqual(
+  originsForSectorRiskPresence(
+    split,
+    heatWhenSectorsAreRows.riskId,
+    heatWhenSectorsAreRows.sectorId,
+  ).map((origin) => origin.id),
   ['gho-heat'],
 );
 
@@ -167,16 +215,23 @@ const hierarchyTarget = buildSectorRiskPresenceNavigation({
   riskLabel: '(FIS) Ruído',
 });
 assert.equal(hierarchyTarget.homogeneousGroup.type, 'HIERARCHY');
-assert.deepEqual(hierarchyTarget.homogeneousGroup.hierarchy, { name: 'Operações' });
+assert.deepEqual(hierarchyTarget.homogeneousGroup.hierarchy, {
+  name: 'Operações',
+});
 
-const characterization = data.origins.find((origin) => origin.kind === 'CHARACTERIZATION')!;
+const characterization = data.origins.find(
+  (origin) => origin.kind === 'CHARACTERIZATION',
+)!;
 const characterizationTarget = buildSectorRiskPresenceNavigation({
   origin: characterization,
   riskId: 'noise',
   riskLabel: '(FIS) Ruído',
 });
 assert.equal(characterizationTarget.homogeneousGroup.type, 'ACTIVITIES');
-assert.equal(characterizationTarget.homogeneousGroup.description, 'Solda de tubulação');
+assert.equal(
+  characterizationTarget.homogeneousGroup.description,
+  'Solda de tubulação',
+);
 
 const environmentTarget = buildSectorRiskPresenceNavigation({
   origin: {

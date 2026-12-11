@@ -41,6 +41,7 @@ import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
 import { useQueryCompany } from 'core/services/hooks/queries/useQueryCompany';
 import { useCommercialModuleAccess } from 'core/constants/useCommercialModuleAccess';
 import { useAuth } from 'core/contexts/AuthContext';
+import { NavigationCatalogueLevels } from './NavigationCatalogueLevels';
 
 export function CompanyWorkspaceContextualNav({
   companyId,
@@ -90,13 +91,9 @@ export function CompanyWorkspaceContextualNav({
         title="Central de navegação"
         groups={mainMenu.groups}
         triggerLabel={
-          router.pathname.endsWith('/hierarquia')
-            ? 'Gestão da empresa'
-            : (mainMenu.items.find(
-                (item) => item.id === mainMenu.menuActive?.id,
-              )?.label ??
-              items.find((item) => item.id === activeId)?.label ??
-              'Recursos da empresa')
+          mainMenu.rootLabel ??
+          items.find((item) => item.id === activeId)?.label ??
+          'Recursos da empresa'
         }
         activeId={mainMenu.menuActive?.id ?? null}
         presentation={
@@ -434,6 +431,9 @@ export function CompanyWorkspaceContextualNav({
       sx={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}
     >
       {areaSelector}
+      {mainMenu.menuActive?.section === 'technicalRegistrations' && (
+        <NavigationCatalogueLevels levels={mainMenu.levels} />
+      )}
     </Box>
   );
 }

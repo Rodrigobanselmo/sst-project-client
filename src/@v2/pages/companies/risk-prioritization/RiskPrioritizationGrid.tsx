@@ -203,7 +203,10 @@ export function RiskPrioritizationGrid({
   onCellClick: (cell: RiskPrioritizationCell) => void;
 }) {
   const tableRef = useRef<HTMLTableElement>(null);
-  const stickyTop = useRiskTableStickyTop(tableRef, `${orientation}:${riskState}`);
+  const stickyTop = useRiskTableStickyTop(
+    tableRef,
+    `${orientation}:${riskState}`,
+  );
   const presentation = useMemo(
     () => presentPrioritizationMatrix(data, orientation),
     [data, orientation],
@@ -283,11 +286,19 @@ export function RiskPrioritizationGrid({
           <TableRow sx={{ height: GROUP_HEADER_HEIGHT }}>
             <TableCell
               rowSpan={2}
-              sx={{ ...stickyKindHeaderSx, top: stickyTop, height: headerStackHeight }}
+              sx={{
+                ...stickyKindHeaderSx,
+                top: stickyTop,
+                height: headerStackHeight,
+              }}
             />
             <TableCell
               rowSpan={2}
-              sx={{ ...stickyNameHeaderSx, top: stickyTop, height: headerStackHeight }}
+              sx={{
+                ...stickyNameHeaderSx,
+                top: stickyTop,
+                height: headerStackHeight,
+              }}
             >
               {presentation.cornerLabel}
             </TableCell>
@@ -442,6 +453,7 @@ export function RiskPrioritizationGrid({
                       fontWeight: 700,
                       letterSpacing: 0.8,
                       color: 'text.secondary',
+
                       lineHeight: 1.1,
                       maxHeight:
                         (rowspanByFirstRowId.get(row.id) || 1) * ROW_HEIGHT - 8,

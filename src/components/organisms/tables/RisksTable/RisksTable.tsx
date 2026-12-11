@@ -1,3 +1,8 @@
+import { sectionTableHeaderSx } from 'components/atoms/STable/section-table-header.styles';
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
@@ -90,6 +95,7 @@ type ColumnDef = {
 export const RisksTable: FC<
   { children?: any } & BoxProps & {
       hideTitle?: boolean;
+      polished?: boolean;
       rowsPerPage?: number;
       onSelectData?: (company: IRiskFactors) => void;
       selectedData?: IRiskFactors[];
@@ -101,6 +107,7 @@ export const RisksTable: FC<
     }
 > = ({
   hideTitle = false,
+  polished = false,
   rowsPerPage: rowsPerPageProp,
   onSelectData,
   selectedData,
@@ -471,7 +478,14 @@ export const RisksTable: FC<
   const renderCell = (col: ColumnDef, row: IRiskFactors) => {
     switch (col.id) {
       case 'type':
-        return <STagRisk key="type" hideRiskName riskFactor={row} />;
+        return (
+          <STagRisk
+            key="type"
+            hideRiskName
+            riskFactor={row}
+            appearance={polished ? 'glass' : 'solid'}
+          />
+        );
       case 'name':
         return <TextIconRow key="name" clickable text={row.name || '-'} />;
       case 'subtype': {
@@ -497,6 +511,7 @@ export const RisksTable: FC<
         return (
           <Box key="present" onClick={(e) => e.stopPropagation()}>
             <SCheckRiskDocInfo
+              rounded={polished}
               onUnmount={upsertRiskDocInfo.isError}
               onSelectCheck={(docInfo) =>
                 onChangeRiskDocInfo({
@@ -515,7 +530,10 @@ export const RisksTable: FC<
           <StatusSelect
             key="status"
             large={false}
-            sx={{ maxWidth: '90px' }}
+            sx={{
+              maxWidth: '90px',
+              ...(polished && { borderRadius: '999px' }),
+            }}
             iconProps={{ sx: { fontSize: 10 } }}
             textProps={{ fontSize: 10 }}
             selected={effectiveRiskStatus(row)}
@@ -547,10 +565,16 @@ export const RisksTable: FC<
         </STableTitle>
       )}
       <STableSearch
+        autoFocus={false}
+        commandActions={polished}
+        {...(polished && {
+          sx: editorCommandSearchSx,
+          boxProps: { sx: editorCommandSearchBoxSx },
+        })}
         onAddClick={onAddRisk}
         defaultValue={initialList.search}
         onChange={(e) => handleSearchChange(e.target.value)}
-        identitySquareActions
+        identitySquareActions={!polished}
         pinToolbarWithFilter
         filterButtonSx={tableUtilityPillSx}
         onReloadClick={() => {
@@ -560,12 +584,26 @@ export const RisksTable: FC<
         loadingReload={loadRisks || isFetching || isRefetching}
         filterProps={
           !isSelect
-            ? { filters: registeredRisksFilterList, ...filterProps }
+            ? {
+                filters: registeredRisksFilterList,
+                ...filterProps,
+                polished,
+                title: 'Filtrar fatores de risco',
+              }
             : undefined
         }
         toolbarAfterAdd={
           !isSelect ? (
-            <FormControl size="small" sx={{ minWidth: 140, mr: 1 }}>
+            <FormControl
+              size="small"
+              sx={{
+                minWidth: 140,
+                mr: 1,
+                ...(polished && {
+                  '& .MuiOutlinedInput-root': { borderRadius: '999px' },
+                }),
+              }}
+            >
               <InputLabel id="risk-status-filter-label">Status</InputLabel>
               <Select
                 labelId="risk-status-filter-label"
@@ -587,12 +625,15 @@ export const RisksTable: FC<
           !isSelect ? (
             <STableColumnsButton<RiskRegisteredColumnId>
               showLabel
+              rounded={polished}
               columns={columnPickerItems}
               hiddenColumns={
                 hiddenColumns as Record<RiskRegisteredColumnId, boolean>
               }
               setHiddenColumns={setHiddenColumnsFromPicker}
-              tableButtonProps={tableUtilityPillButtonProps}
+              tableButtonProps={
+                polished ? { command: true } : tableUtilityPillButtonProps
+              }
             />
           ) : undefined
         }
@@ -606,7 +647,7 @@ export const RisksTable: FC<
           ...visibleColumns.map((c) => c.column),
         ].join(' ')}
       >
-        <STableHeader>
+        <STableHeader sx={polished ? sectionTableHeaderSx : undefined}>
           {selectedData && <STableHRow key="check-col" />}
           {visibleColumns.map((col) =>
             col.id === 'edit' ? (
@@ -637,6 +678,17 @@ export const RisksTable: FC<
               <STableRow
                 onClick={() => onSelectRow(row)}
                 clickable
+                sx={
+                  polished
+                    ? {
+                        borderRadius: '999px',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        boxShadow: 'none',
+                        minHeight: 56,
+                      }
+                    : undefined
+                }
                 key={row.id}
               >
                 {selectedData && (

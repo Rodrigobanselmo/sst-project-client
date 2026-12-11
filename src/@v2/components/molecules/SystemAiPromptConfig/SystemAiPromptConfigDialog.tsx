@@ -1,3 +1,4 @@
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import React, { FC, useEffect, useMemo } from 'react';
 
 import {
@@ -296,7 +297,7 @@ export const SystemAiPromptConfigDialog: FC<
       fullWidth
       PaperProps={{
         sx: {
-          borderRadius: '24px',
+          ...roundedModalSurfaceSx,
           border: '1px solid',
           borderColor: 'divider',
           color: 'text.primary',
@@ -306,7 +307,9 @@ export const SystemAiPromptConfigDialog: FC<
             boxShadow: 'none',
           },
           '& .MuiIconButton-root': { borderRadius: '50%' },
-          '& .MuiOutlinedInput-root': { borderRadius: '24px' },
+          '& .MuiOutlinedInput-root.MuiInputBase-multiline': {
+            borderRadius: '20px',
+          },
         },
       }}
     >
@@ -387,7 +390,7 @@ export const SystemAiPromptConfigDialog: FC<
               <SFlex gap={4} flexWrap="wrap">
                 {showSaveDefault && (
                   <SActionButton
-                    appearance="brand-light"
+                    appearance="glass"
                     loading={isSavingDefaultPrompt}
                     disabled={isLoadingPrompt}
                     type="button"
@@ -399,7 +402,7 @@ export const SystemAiPromptConfigDialog: FC<
                 {showRestoreDefault && (
                   <SActionButton
                     type="button"
-                    appearance="brand-light"
+                    appearance="glass"
                     disabled={isLoadingPrompt}
                     onClick={handleRestoreDefaultPrompt}
                   >

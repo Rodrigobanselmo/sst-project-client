@@ -1,3 +1,7 @@
+import { SModalButtons } from 'components/molecules/SModal';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
@@ -6,7 +10,6 @@ import {
   Box,
   Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Grid,
@@ -165,9 +168,8 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
   const { showSnackBar } = useSystemSnackbar();
 
   const [form, setForm] = useState<HoMethodWritePayload>(emptyForm());
-  const [numericInputs, setNumericInputs] = useState<HoMethodNumericInputs>(
-    emptyNumericInputs(),
-  );
+  const [numericInputs, setNumericInputs] =
+    useState<HoMethodNumericInputs>(emptyNumericInputs());
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [methodAgents, setMethodAgents] = useState<MethodAgentFormItem[]>([]);
@@ -183,7 +185,8 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
   const [uploadingDocument, setUploadingDocument] = useState(false);
   const [officialPdfAttempt, setOfficialPdfAttempt] = useState(0);
   const [officialPdfError, setOfficialPdfError] = useState('');
-  const [pdfParameters, setPdfParameters] = useState<HoMethodNioshParameters | null>(null);
+  const [pdfParameters, setPdfParameters] =
+    useState<HoMethodNioshParameters | null>(null);
   const autoSelectedCatalog = useRef({ sampler: false, solvent: false });
   const officialPdfRequest = useRef<{
     draft: NioshMethodDraft;
@@ -191,7 +194,9 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
     attempt: number;
     promise: ReturnType<typeof uploadOfficialNioshPdf>;
   } | null>(null);
-  const [documentDownloadUrl, setDocumentDownloadUrl] = useState<string | null>(null);
+  const [documentDownloadUrl, setDocumentDownloadUrl] = useState<string | null>(
+    null,
+  );
   const [documentUrl, setDocumentUrl] = useState<string | null>(null);
   const [extraSamplers, setExtraSamplers] = useState<HoSamplerRecord[]>([]);
   const [samplerDialogOpen, setSamplerDialogOpen] = useState(false);
@@ -212,7 +217,9 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
   const [createRiskSource, setCreateRiskSource] =
     useState<HoMethodCreateRiskAgentSource | null>(null);
 
-  const [labNumericInputs, setLabNumericInputs] = useState<LabNumericInputs>({});
+  const [labNumericInputs, setLabNumericInputs] = useState<LabNumericInputs>(
+    {},
+  );
 
   const debouncedRiskSearch = useDebouncedCallback((value: string) => {
     setRiskSearch(value);
@@ -256,7 +263,10 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
   const { data: samplers = [], isLoading: loadingSamplers } =
     useFetchBrowseHoSamplers('', open);
   const { data: searchedSamplers = [], isFetching: searchingSamplers } =
-    useFetchBrowseHoSamplers(samplerSearch.trim(), open && samplerDialogOpen && Boolean(samplerSearch.trim()));
+    useFetchBrowseHoSamplers(
+      samplerSearch.trim(),
+      open && samplerDialogOpen && Boolean(samplerSearch.trim()),
+    );
   const { data: solvents = [], isLoading: loadingSolvents } =
     useFetchBrowseHoExtractionSolvents('', open);
   const { data: laboratories = [], isLoading: loadingLaboratories } =
@@ -302,7 +312,9 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
       if (selected) map.set(selected.id, selected);
     }
 
-    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+    return Array.from(map.values()).sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
   }, [extraSamplers, form.laboratories, form.samplerId, method, samplers]);
 
   const solventOptions = useMemo(() => {
@@ -345,8 +357,16 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
       if (selected) map.set(selected.id, selected);
     }
 
-    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }, [extraSolvents, form.extractionSolventId, form.laboratories, method, solvents]);
+    return Array.from(map.values()).sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+  }, [
+    extraSolvents,
+    form.extractionSolventId,
+    form.laboratories,
+    method,
+    solvents,
+  ]);
 
   const laboratoryOptions = useMemo(() => {
     const map = new Map<string, HoLaboratoryRecord>();
@@ -382,7 +402,12 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
       const labelB = b.tradeName || b.corporateName;
       return labelA.localeCompare(labelB);
     });
-  }, [extraLaboratories, form.laboratories, laboratories, method?.laboratories]);
+  }, [
+    extraLaboratories,
+    form.laboratories,
+    laboratories,
+    method?.laboratories,
+  ]);
 
   const createMutation = useMutateCreateHoMethod();
   const updateMutation = useMutateUpdateHoMethod();
@@ -464,7 +489,9 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
       };
       setForm(nextForm);
       setNumericInputs(numericInputsFromPayload(nextForm));
-      setLabNumericInputs(labNumericInputsFromLaboratories(nextForm.laboratories ?? []));
+      setLabNumericInputs(
+        labNumericInputsFromLaboratories(nextForm.laboratories ?? []),
+      );
       const loadedAgents = methodAgentsFromRecord(method);
       setMethodAgents(loadedAgents);
       setActiveAgentLocalId(loadedAgents[0]?.localId ?? null);
@@ -493,7 +520,9 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
         ...emptyForm(),
         ...syncLegacyAgentFields(initialAgents),
         methodCode: nioshDraft?.code ?? '',
-        displayName: nioshDraft ? `NIOSH ${nioshDraft.code} — ${nioshDraft.title}` : '',
+        displayName: nioshDraft
+          ? `NIOSH ${nioshDraft.code} — ${nioshDraft.title}`
+          : '',
       });
       setNumericInputs(emptyNumericInputs());
       setLabNumericInputs({});
@@ -522,7 +551,8 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
     setOfficialPdfError('');
     const previous = officialPdfRequest.current;
     const request =
-      previous?.draft === nioshDraft && previous.companyId === companyId &&
+      previous?.draft === nioshDraft &&
+      previous.companyId === companyId &&
       previous.attempt === officialPdfAttempt
         ? previous
         : {
@@ -536,49 +566,70 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
             }),
           };
     officialPdfRequest.current = request;
-    void request.promise.then((uploaded) => {
-      if (!active) return;
-      setForm((current) => ({
-        ...current,
-        originalDocumentFileId: uploaded.fileId,
-        originalDocumentName: uploaded.name,
-        originalDocumentUploadedAt: uploaded.uploadedAt,
-      }));
-      setDocumentUrl(uploaded.url || null);
-      setDocumentDownloadUrl(uploaded.downloadUrl || null);
-      const parameters = uploaded.parameters;
-      if (!parameters) return;
-      setPdfParameters(parameters);
-      const numericSuggestions = numericInputsFromPayload({
-        ...emptyForm(), ...parameters,
+    void request.promise
+      .then((uploaded) => {
+        if (!active) return;
+        setForm((current) => ({
+          ...current,
+          originalDocumentFileId: uploaded.fileId,
+          originalDocumentName: uploaded.name,
+          originalDocumentUploadedAt: uploaded.uploadedAt,
+        }));
+        setDocumentUrl(uploaded.url || null);
+        setDocumentDownloadUrl(uploaded.downloadUrl || null);
+        const parameters = uploaded.parameters;
+        if (!parameters) return;
+        setPdfParameters(parameters);
+        const numericSuggestions = numericInputsFromPayload({
+          ...emptyForm(),
+          ...parameters,
+        });
+        setNumericInputs((current) => ({
+          minimumFlowRate:
+            current.minimumFlowRate || numericSuggestions.minimumFlowRate,
+          maximumFlowRate:
+            current.maximumFlowRate || numericSuggestions.maximumFlowRate,
+          minimumVolume:
+            current.minimumVolume || numericSuggestions.minimumVolume,
+          maximumVolume:
+            current.maximumVolume || numericSuggestions.maximumVolume,
+          storageTemperature:
+            current.storageTemperature || numericSuggestions.storageTemperature,
+          stabilityDays:
+            current.stabilityDays || numericSuggestions.stabilityDays,
+        }));
+        const parameterNotes = [
+          parameters.stabilityText &&
+            `Estabilidade (NIOSH): ${parameters.stabilityText}`,
+          parameters.thermalDesorption && 'Extração por dessorção térmica.',
+        ]
+          .filter(Boolean)
+          .join('\n');
+        setForm((current) => ({
+          ...current,
+          flowRateUnit: parameters.flowRateUnit ?? current.flowRateUnit,
+          volumeUnit: parameters.volumeUnit ?? current.volumeUnit,
+          storageTemperatureUnit:
+            parameters.storageTemperatureUnit ?? current.storageTemperatureUnit,
+          notes: [current.notes, parameterNotes].filter(Boolean).join('\n'),
+        }));
+      })
+      .catch((error) => {
+        if (active) {
+          setOfficialPdfError(
+            getHoMethodApiErrorMessage(
+              error,
+              'Não foi possível importar o PDF oficial.',
+            ),
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setUploadingDocument(false);
       });
-      setNumericInputs((current) => ({
-        minimumFlowRate: current.minimumFlowRate || numericSuggestions.minimumFlowRate,
-        maximumFlowRate: current.maximumFlowRate || numericSuggestions.maximumFlowRate,
-        minimumVolume: current.minimumVolume || numericSuggestions.minimumVolume,
-        maximumVolume: current.maximumVolume || numericSuggestions.maximumVolume,
-        storageTemperature: current.storageTemperature || numericSuggestions.storageTemperature,
-        stabilityDays: current.stabilityDays || numericSuggestions.stabilityDays,
-      }));
-      const parameterNotes = [
-        parameters.stabilityText && `Estabilidade (NIOSH): ${parameters.stabilityText}`,
-        parameters.thermalDesorption && 'Extração por dessorção térmica.',
-      ].filter(Boolean).join('\n');
-      setForm((current) => ({
-        ...current,
-        flowRateUnit: parameters.flowRateUnit ?? current.flowRateUnit,
-        volumeUnit: parameters.volumeUnit ?? current.volumeUnit,
-        storageTemperatureUnit: parameters.storageTemperatureUnit ?? current.storageTemperatureUnit,
-        notes: [current.notes, parameterNotes].filter(Boolean).join('\n'),
-      }));
-    }).catch((error) => {
-      if (active) {
-        setOfficialPdfError(getHoMethodApiErrorMessage(error, 'Não foi possível importar o PDF oficial.'));
-      }
-    }).finally(() => {
-      if (active) setUploadingDocument(false);
-    });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [open, nioshDraft, companyId, officialPdfAttempt]);
 
   const handleLinkOfficialPdf = async () => {
@@ -586,7 +637,10 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
     setUploadingDocument(true);
     setOfficialPdfError('');
     try {
-      const uploaded = await uploadOfficialNioshPdf({ companyId, code: form.methodCode.trim() });
+      const uploaded = await uploadOfficialNioshPdf({
+        companyId,
+        code: form.methodCode.trim(),
+      });
       setForm((current) => ({
         ...current,
         originalDocumentFileId: uploaded.fileId,
@@ -596,7 +650,12 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
       setDocumentUrl(uploaded.url || null);
       setDocumentDownloadUrl(uploaded.downloadUrl || null);
     } catch (error) {
-      setOfficialPdfError(getHoMethodApiErrorMessage(error, 'Não foi possível obter o PDF oficial do NIOSH.'));
+      setOfficialPdfError(
+        getHoMethodApiErrorMessage(
+          error,
+          'Não foi possível obter o PDF oficial do NIOSH.',
+        ),
+      );
     } finally {
       setUploadingDocument(false);
     }
@@ -608,20 +667,36 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
     const sampler = pdfParameters.sampler;
     const solvent = pdfParameters.extractionSolvent;
     if (sampler && !loadingSamplers && !autoSelectedCatalog.current.sampler) {
-      const match = samplerOptions.find((item) => normalize(item.name) === normalize(sampler));
+      const match = samplerOptions.find(
+        (item) => normalize(item.name) === normalize(sampler),
+      );
       if (match) {
         autoSelectedCatalog.current.sampler = true;
-        setForm((current) => current.samplerId ? current : { ...current, samplerId: match.id });
+        setForm((current) =>
+          current.samplerId ? current : { ...current, samplerId: match.id },
+        );
       }
     }
     if (solvent && !loadingSolvents && !autoSelectedCatalog.current.solvent) {
-      const match = solventOptions.find((item) => normalize(item.name) === normalize(solvent));
+      const match = solventOptions.find(
+        (item) => normalize(item.name) === normalize(solvent),
+      );
       if (match) {
         autoSelectedCatalog.current.solvent = true;
-        setForm((current) => current.extractionSolventId ? current : { ...current, extractionSolventId: match.id });
+        setForm((current) =>
+          current.extractionSolventId
+            ? current
+            : { ...current, extractionSolventId: match.id },
+        );
       }
     }
-  }, [pdfParameters, loadingSamplers, loadingSolvents, samplerOptions, solventOptions]);
+  }, [
+    pdfParameters,
+    loadingSamplers,
+    loadingSolvents,
+    samplerOptions,
+    solventOptions,
+  ]);
 
   const draftRiskId = nioshDraft?.agent.id ?? '';
   const draftRiskQuery = useQuery({
@@ -629,20 +704,33 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
     enabled: open && Boolean(companyId && draftRiskId),
     refetchOnMount: 'always',
     queryFn: async () => {
-      const risk = await queryRisk({ companyId: companyId ?? '', id: draftRiskId });
-      if (!risk || risk.id !== draftRiskId || !isChemicalRiskFactor(risk.type)) {
+      const risk = await queryRisk({
+        companyId: companyId ?? '',
+        id: draftRiskId,
+      });
+      if (
+        !risk ||
+        risk.id !== draftRiskId ||
+        !isChemicalRiskFactor(risk.type)
+      ) {
         throw new Error('Fator de risco químico indisponível.');
       }
       return risk;
     },
   });
-  const draftLimitsPending = Boolean(nioshDraft && (draftRiskQuery.isFetching || draftRiskQuery.isPending));
+  const draftLimitsPending = Boolean(
+    nioshDraft && (draftRiskQuery.isFetching || draftRiskQuery.isPending),
+  );
   const draftLimitsUnavailable = Boolean(nioshDraft && draftRiskQuery.isError);
-  const activeAgentIsDraft = Boolean(draftRiskId && activeAgent?.riskFactorId === draftRiskId);
+  const activeAgentIsDraft = Boolean(
+    draftRiskId && activeAgent?.riskFactorId === draftRiskId,
+  );
 
   const inferredOptions = useMemo(() => {
-    if (!activeAgentIsDraft) return inferEvaluationOptionsFromRisk(activeAgent?.risk);
-    if (!draftRiskQuery.data || draftLimitsPending || draftLimitsUnavailable) return [];
+    if (!activeAgentIsDraft)
+      return inferEvaluationOptionsFromRisk(activeAgent?.risk);
+    if (!draftRiskQuery.data || draftLimitsPending || draftLimitsUnavailable)
+      return [];
 
     const options = inferEvaluationOptionsFromRisk(draftRiskQuery.data);
     if (!options.length) {
@@ -654,7 +742,13 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
       });
     }
     return options;
-  }, [activeAgent?.risk, activeAgentIsDraft, draftRiskQuery.data, draftLimitsPending, draftLimitsUnavailable]);
+  }, [
+    activeAgent?.risk,
+    activeAgentIsDraft,
+    draftRiskQuery.data,
+    draftLimitsPending,
+    draftLimitsUnavailable,
+  ]);
 
   const evaluationDisplayOptions = useMemo(
     () =>
@@ -772,7 +866,9 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
   };
 
   const handleRemoveAgent = (localId: string) => {
-    const nextAgents = methodAgents.filter((agent) => agent.localId !== localId);
+    const nextAgents = methodAgents.filter(
+      (agent) => agent.localId !== localId,
+    );
     setMethodAgents(nextAgents);
     setActiveAgentLocalId(nextAgents[0]?.localId ?? null);
     setCasInput(nextAgents[0]?.cas ?? '');
@@ -936,15 +1032,21 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
 
   const selectSampler = (sampler: HoSamplerRecord) => {
     autoSelectedCatalog.current.sampler = true;
-    setExtraSamplers((current) => current.some(({ id }) => id === sampler.id)
-      ? current
-      : [...current, sampler]);
+    setExtraSamplers((current) =>
+      current.some(({ id }) => id === sampler.id)
+        ? current
+        : [...current, sampler],
+    );
     updateField('samplerId', sampler.id);
     setSamplerDialogOpen(false);
   };
 
   const duplicateSampler = [...samplerOptions, ...searchedSamplers].find(
-    ({ active, name }) => active && name.localeCompare(samplerName.trim(), 'pt-BR', { sensitivity: 'accent' }) === 0,
+    ({ active, name }) =>
+      active &&
+      name.localeCompare(samplerName.trim(), 'pt-BR', {
+        sensitivity: 'accent',
+      }) === 0,
   );
 
   const handleQuickCreateSampler = async () => {
@@ -956,10 +1058,17 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
     try {
       const created = await createHoSampler({ name });
       selectSampler(created);
-      void queryClient.invalidateQueries({ queryKey: hoMethodQueryKeys.samplers('') });
+      void queryClient.invalidateQueries({
+        queryKey: hoMethodQueryKeys.samplers(''),
+      });
       showSnackBar('Amostrador cadastrado', { type: 'success' });
     } catch (error) {
-      setSamplerError(getHoMethodApiErrorMessage(error, 'Não foi possível cadastrar o amostrador.'));
+      setSamplerError(
+        getHoMethodApiErrorMessage(
+          error,
+          'Não foi possível cadastrar o amostrador.',
+        ),
+      );
     } finally {
       creatingSamplerRequest.current = false;
       setCreatingSampler(false);
@@ -967,7 +1076,10 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
   };
 
   const handleQuickCreateSolvent = async () => {
-    const name = window.prompt('Nome do solvente de extração', pdfParameters?.extractionSolvent ?? '');
+    const name = window.prompt(
+      'Nome do solvente de extração',
+      pdfParameters?.extractionSolvent ?? '',
+    );
     if (!name?.trim()) return;
     try {
       const created = await createHoExtractionSolvent({ name: name.trim() });
@@ -1020,10 +1132,8 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
   };
 
   const handleSubmit = async () => {
-    const { laboratories: parsedLabs, errors: labErrors } = applyLabNumericInputs(
-      form.laboratories ?? [],
-      labNumericInputs,
-    );
+    const { laboratories: parsedLabs, errors: labErrors } =
+      applyLabNumericInputs(form.laboratories ?? [], labNumericInputs);
 
     if (Object.keys(labErrors).length > 0) {
       const message = Object.values(labErrors)[0];
@@ -1080,7 +1190,23 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth scroll="paper">
+    <Dialog
+      PaperProps={{
+        sx: {
+          ...roundedModalSurfaceSx,
+          '& .MuiTypography-body2': { color: 'text.primary' },
+          '& .MuiTypography-caption, & .MuiFormHelperText-root:not(.Mui-error)':
+            { color: 'text.secondary' },
+          '& .MuiFormControlLabel-root, & .MuiFormControlLabel-label, & .MuiFormLabel-root:not(.Mui-error), & .MuiDialogTitle-root':
+            { color: 'text.primary' },
+        },
+      }}
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+      scroll="paper"
+    >
       <DialogTitle sx={{ color: 'text.primary' }}>
         {isEditing
           ? 'Editar Método de HO — Agentes Químicos'
@@ -1102,10 +1228,14 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
         {nioshDraft && (
           <Alert severity="info" sx={{ mb: 3 }}>
             {nioshDraft.agent.name} · CAS {nioshDraft.casNumbers.join('; ')}.{' '}
-            <Link href={nioshDraft.url} target="_blank" rel="noopener noreferrer">
+            <Link
+              href={nioshDraft.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Abrir documento oficial do NIOSH
-            </Link>
-            {' '}para revisar as condições de avaliação.
+            </Link>{' '}
+            para revisar as condições de avaliação.
           </Alert>
         )}
 
@@ -1123,10 +1253,7 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
               error={Boolean(fieldErrors.institution)}
               helperText={fieldErrors.institution}
               onChange={(e) =>
-                updateField(
-                  'institution',
-                  e.target.value as HoMethodSourceEnum,
-                )
+                updateField('institution', e.target.value as HoMethodSourceEnum)
               }
             >
               {HO_METHOD_SOURCE_OPTIONS.map((option) => (
@@ -1183,33 +1310,56 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
             <Typography variant="subtitle2" gutterBottom>
               Documento original
             </Typography>
-            {nioshDraft && uploadingDocument && !form.originalDocumentFileId && (
-              <Alert severity="info" sx={{ mb: 2 }}>Importando o PDF oficial do NIOSH…</Alert>
-            )}
+            {nioshDraft &&
+              uploadingDocument &&
+              !form.originalDocumentFileId && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                  Importando o PDF oficial do NIOSH…
+                </Alert>
+              )}
             {officialPdfError && (
               <Alert
                 severity="warning"
                 sx={{ mb: 2 }}
                 action={
-                  <Button size="small" disabled={uploadingDocument} onClick={() => nioshDraft ? setOfficialPdfAttempt((attempt) => attempt + 1) : void handleLinkOfficialPdf()}>
+                  <Button
+                    size="small"
+                    disabled={uploadingDocument}
+                    onClick={() =>
+                      nioshDraft
+                        ? setOfficialPdfAttempt((attempt) => attempt + 1)
+                        : void handleLinkOfficialPdf()
+                    }
+                  >
                     Tentar novamente
                   </Button>
                 }
               >
-                {officialPdfError} Você também pode anexar o arquivo manualmente.
+                {officialPdfError} Você também pode anexar o arquivo
+                manualmente.
               </Alert>
             )}
-            {!form.originalDocumentFileId && !documentUrl && form.institution === HoMethodSourceEnum.NIOSH && (
-              <Box sx={{ mb: 2 }}>
-                <Button variant="outlined" disabled={uploadingDocument || !companyId || !form.methodCode.trim()}
-                  onClick={() => void handleLinkOfficialPdf()}>
-                  {uploadingDocument ? 'Buscando PDF no NIOSH…' : 'Vincular PDF automaticamente'}
-                </Button>
-                <Typography variant="caption" display="block" sx={{ mt: 1 }}>
-                  Busca pelo código no índice oficial NIOSH NMAM. Após anexar, clique em Salvar alterações.
-                </Typography>
-              </Box>
-            )}
+            {!form.originalDocumentFileId &&
+              !documentUrl &&
+              form.institution === HoMethodSourceEnum.NIOSH && (
+                <Box sx={{ mb: 2 }}>
+                  <Button
+                    variant="outlined"
+                    disabled={
+                      uploadingDocument || !companyId || !form.methodCode.trim()
+                    }
+                    onClick={() => void handleLinkOfficialPdf()}
+                  >
+                    {uploadingDocument
+                      ? 'Buscando PDF no NIOSH…'
+                      : 'Vincular PDF automaticamente'}
+                  </Button>
+                  <Typography variant="caption" display="block" sx={{ mt: 1 }}>
+                    Busca pelo código no índice oficial NIOSH NMAM. Após anexar,
+                    clique em Salvar alterações.
+                  </Typography>
+                </Box>
+              )}
             {(documentUrl ||
               form.originalDocumentName ||
               form.originalDocumentFileId) && (
@@ -1248,8 +1398,7 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
                       variant="outlined"
                       size="small"
                     >
-                      Baixar{' '}
-                      {form.originalDocumentName || 'PDF'}
+                      Baixar {form.originalDocumentName || 'PDF'}
                     </Button>
                   </Box>
                 ) : (
@@ -1292,12 +1441,21 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
               />
             )}
             {!canUploadDocument && form.originalDocumentFileId && (
-              <Typography variant="caption" color="text.secondary" display="block">
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+              >
                 Apenas usuários master podem substituir o documento original.
               </Typography>
             )}
             {!companyId && canUploadDocument && (
-              <Typography variant="caption" color="error" display="block" mt={1}>
+              <Typography
+                variant="caption"
+                color="error"
+                display="block"
+                mt={1}
+              >
                 Empresa não identificada na rota. O upload ficará indisponível
                 até recarregar a página.
               </Typography>
@@ -1374,9 +1532,11 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
           activeAgentLabel={activeAgent?.agentName}
           conditionError={fieldErrors.evaluationConditions}
           conditionsLoading={activeAgentIsDraft && draftLimitsPending}
-          onRetryConditions={activeAgentIsDraft && draftLimitsUnavailable
-            ? () => void draftRiskQuery.refetch()
-            : undefined}
+          onRetryConditions={
+            activeAgentIsDraft && draftLimitsUnavailable
+              ? () => void draftRiskQuery.refetch()
+              : undefined
+          }
           laboratories={form.laboratories ?? []}
           laboratoryAgents={methodAgents.map((agent) => ({
             id: agent.riskFactorId,
@@ -1439,13 +1599,18 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
                   }
                 />
               </Box>
-              <Button sx={{ mt: 4 }} onClick={openSamplerDialog} aria-label="Selecionar ou cadastrar amostrador">
+              <Button
+                sx={{ mt: 4 }}
+                onClick={openSamplerDialog}
+                aria-label="Selecionar ou cadastrar amostrador"
+              >
                 +
               </Button>
             </Box>
             {pdfParameters?.sampler && !form.samplerId && (
               <Typography variant="caption" color="text.secondary">
-                Amostrador no PDF: {pdfParameters.sampler}. Use + para selecionar um existente ou cadastrar um novo.
+                Amostrador no PDF: {pdfParameters.sampler}. Use + para
+                selecionar um existente ou cadastrar um novo.
               </Typography>
             )}
           </Grid>
@@ -1559,7 +1724,8 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
             )}
             {pdfParameters?.extractionSolvent && !form.extractionSolventId && (
               <Typography variant="caption" color="text.secondary">
-                Solvente no PDF: {pdfParameters.extractionSolvent}. Use + para cadastrá-lo.
+                Solvente no PDF: {pdfParameters.extractionSolvent}. Use + para
+                cadastrá-lo.
               </Typography>
             )}
           </Grid>
@@ -1581,7 +1747,9 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
               select
               fullWidth
               label="Unidade de temperatura"
-              value={normalizeHoMethodTemperatureUnit(form.storageTemperatureUnit)}
+              value={normalizeHoMethodTemperatureUnit(
+                form.storageTemperatureUnit,
+              )}
               onChange={(e) =>
                 updateField('storageTemperatureUnit', e.target.value)
               }
@@ -1600,7 +1768,9 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
               label="Estabilidade (dias)"
               value={numericInputs.stabilityDays}
               error={Boolean(fieldErrors.stabilityDays)}
-              helperText={fieldErrors.stabilityDays || pdfParameters?.stabilityText}
+              helperText={
+                fieldErrors.stabilityDays || pdfParameters?.stabilityText
+              }
               onChange={(e) =>
                 updateNumericInput('stabilityDays', e.target.value)
               }
@@ -1617,33 +1787,74 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
           onChange={(e) => updateField('notes', e.target.value)}
         />
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={isSaving}>
+      <SModalButtons buttons={[]} mt={0} px={12} py={8}>
+        <SActionButton
+          appearance={modalActionAppearance({
+            text: 'Cancelar',
+            primary: false,
+          })}
+          onClick={onClose}
+          disabled={isSaving}
+        >
           Cancelar
-        </Button>
-        <Button variant="contained" disabled={isSaving || uploadingDocument || draftLimitsPending || draftLimitsUnavailable} onClick={handleSubmit}>
-          {isSaving ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Cadastrar'}
-        </Button>
-      </DialogActions>
+        </SActionButton>
+        <SActionButton
+          appearance={modalActionAppearance({ text: '', primary: true })}
+          disabled={
+            isSaving ||
+            uploadingDocument ||
+            draftLimitsPending ||
+            draftLimitsUnavailable
+          }
+          onClick={handleSubmit}
+        >
+          {isSaving
+            ? 'Salvando…'
+            : isEditing
+              ? 'Salvar alterações'
+              : 'Cadastrar'}
+        </SActionButton>
+      </SModalButtons>
       <Dialog
+        PaperProps={{
+          sx: {
+            ...roundedModalSurfaceSx,
+            '& .MuiTypography-body2': { color: 'text.primary' },
+            '& .MuiTypography-caption, & .MuiFormHelperText-root:not(.Mui-error)':
+              { color: 'text.secondary' },
+            '& .MuiFormControlLabel-root, & .MuiFormControlLabel-label, & .MuiFormLabel-root:not(.Mui-error), & .MuiDialogTitle-root':
+              { color: 'text.primary' },
+          },
+        }}
         open={open && samplerDialogOpen}
         onClose={() => !creatingSampler && setSamplerDialogOpen(false)}
         aria-labelledby="ho-sampler-dialog-title"
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle id="ho-sampler-dialog-title">Selecionar ou cadastrar amostrador</DialogTitle>
+        <DialogTitle id="ho-sampler-dialog-title">
+          Selecionar ou cadastrar amostrador
+        </DialogTitle>
         <DialogContent dividers>
           <Box display="grid" gap={3}>
             {pdfParameters?.sampler && (
-              <Typography variant="body2">Amostrador no PDF: {pdfParameters.sampler}</Typography>
+              <Typography variant="body2">
+                Amostrador no PDF: {pdfParameters.sampler}
+              </Typography>
             )}
             <Autocomplete
-              renderInput={(params) => <TextField {...params} label="Buscar amostrador existente" />}
+              renderInput={(params) => (
+                <TextField {...params} label="Buscar amostrador existente" />
+              )}
               noOptionsText="Nenhum amostrador encontrado"
               loadingText="Buscando amostradores…"
-              options={(samplerSearch.trim() ? searchedSamplers : samplerOptions).filter(({ active }) => active)}
-              filterOptions={samplerSearch.trim() ? (options) => options : undefined}
+              options={(samplerSearch.trim()
+                ? searchedSamplers
+                : samplerOptions
+              ).filter(({ active }) => active)}
+              filterOptions={
+                samplerSearch.trim() ? (options) => options : undefined
+              }
               value={null}
               loading={loadingSamplers || searchingSamplers}
               disabled={creatingSampler}
@@ -1659,27 +1870,47 @@ export const HoMethodFormModal: FC<HoMethodFormModalProps> = ({
               onChange={(event) => setSamplerName(event.target.value)}
             />
             {duplicateSampler && (
-              <Alert severity="info" action={
-                <Button size="small" disabled={creatingSampler} onClick={() => selectSampler(duplicateSampler)}>
-                  Usar existente
-                </Button>
-              }>
+              <Alert
+                severity="info"
+                action={
+                  <Button
+                    size="small"
+                    disabled={creatingSampler}
+                    onClick={() => selectSampler(duplicateSampler)}
+                  >
+                    Usar existente
+                  </Button>
+                }
+              >
                 Já existe um amostrador com esse nome.
               </Alert>
             )}
             {samplerError && <Alert severity="error">{samplerError}</Alert>}
           </Box>
         </DialogContent>
-        <DialogActions>
-          <Button disabled={creatingSampler} onClick={() => setSamplerDialogOpen(false)}>Cancelar</Button>
-          <Button
-            variant="contained"
-            disabled={!samplerName.trim() || Boolean(duplicateSampler) || creatingSampler}
+        <SModalButtons buttons={[]} mt={0} px={12} py={8}>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Cancelar',
+              primary: false,
+            })}
+            disabled={creatingSampler}
+            onClick={() => setSamplerDialogOpen(false)}
+          >
+            Cancelar
+          </SActionButton>
+          <SActionButton
+            appearance={modalActionAppearance({ text: '', primary: true })}
+            disabled={
+              !samplerName.trim() ||
+              Boolean(duplicateSampler) ||
+              creatingSampler
+            }
             onClick={handleQuickCreateSampler}
           >
             {creatingSampler ? 'Cadastrando…' : 'Cadastrar novo'}
-          </Button>
-        </DialogActions>
+          </SActionButton>
+        </SModalButtons>
       </Dialog>
       <HoLaboratoryFormModal
         open={laboratoryModalOpen}

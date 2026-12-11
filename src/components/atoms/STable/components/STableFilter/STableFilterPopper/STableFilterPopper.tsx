@@ -30,11 +30,11 @@ export const STableFilterPopper: FC<
         px: 5,
         py: 5,
         pb: 7,
-        color: 'text.main',
+        color: 'text.primary',
         ...(filterProps.polished && {
           width: 'min(380px, calc(100vw - 32px))',
           boxSizing: 'border-box',
-          borderRadius: '24px',
+          borderRadius: '28px',
           p: 10,
           border: '1px solid',
           borderColor: 'divider',
@@ -44,6 +44,9 @@ export const STableFilterPopper: FC<
             borderRadius: '999px',
           },
           '& .MuiInputBase-root': { minHeight: 40 },
+          '& .MuiFormControlLabel-root, & .MuiFormControlLabel-label': {
+            color: 'text.primary',
+          },
         }),
       }}
     >
@@ -55,7 +58,7 @@ export const STableFilterPopper: FC<
             fontWeight={600}
             color="text.primary"
           >
-            Filtrar empresas
+            {filterProps.title || 'Filtrar empresas'}
           </Typography>
           <Typography fontSize={13} color="text.secondary" mt={2}>
             Os filtros são aplicados ao selecionar.
@@ -75,11 +78,7 @@ export const STableFilterPopper: FC<
           pt={6}
           sx={{ borderTop: '1px solid', borderColor: 'divider' }}
         >
-          <SActionButton
-            appearance="brand-light"
-            size="small"
-            onClick={clearFilters}
-          >
+          <SActionButton appearance="glass" size="small" onClick={clearFilters}>
             Limpar filtros
           </SActionButton>
           <SActionButton size="small" onClick={close}>

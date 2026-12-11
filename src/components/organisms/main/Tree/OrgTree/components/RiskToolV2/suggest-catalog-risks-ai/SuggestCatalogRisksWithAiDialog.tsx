@@ -1,3 +1,4 @@
+import { RiskTypeGlassTag } from 'components/atoms/STagRisk/RiskTypeGlassTag';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { CatalogRiskCheckbox } from './CatalogRiskCheckbox';
@@ -588,7 +589,12 @@ export function SuggestCatalogRisksWithAiDialog({
                         </Typography>
                         <Typography color="text.primary" variant="subtitle2">
                           {risk.name}
-                          {risk.type ? ` · ${risk.type}` : ''}
+                          {risk.type ? (
+                            <>
+                              {' '}
+                              · <RiskTypeGlassTag code={risk.type} />
+                            </>
+                          ) : null}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
                           {risk.explanation || 'Sem justificativa.'}
@@ -665,7 +671,12 @@ export function SuggestCatalogRisksWithAiDialog({
                                 variant="subtitle2"
                               >
                                 {risk.name}
-                                {risk.type ? ` · ${risk.type}` : ''}
+                                {risk.type ? (
+                                  <>
+                                    {' '}
+                                    · <RiskTypeGlassTag code={risk.type} />
+                                  </>
+                                ) : null}
                               </Typography>
                               {considerationLabel && (
                                 <Typography

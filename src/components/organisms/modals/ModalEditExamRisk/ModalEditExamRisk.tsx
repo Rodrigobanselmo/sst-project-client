@@ -1,3 +1,4 @@
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import React, { useState } from 'react';
 
 import SModal, {
@@ -91,16 +92,32 @@ export const ModalEditExamRisk = () => {
         <SModalPaper
           p={{ xs: 8, sm: 12 }}
           sx={{
-            color: 'text.primary', borderRadius: '24px',
-            width: { xs: '95vw', md: '860px' }, maxWidth: '95vw',
-            '& [data-exam-layout-header] > .MuiBox-root:first-of-type > .MuiBox-root:first-of-type': { borderRadius: '999px' },
-            '& .MuiFormControlLabel-label, & .MuiFormLabel-root': { color: 'text.primary' },
+            ...roundedModalSurfaceSx,
+            width: { xs: '95vw', md: '860px' },
+            maxWidth: '95vw',
+            '& [data-exam-layout-header] > .MuiBox-root:first-of-type > .MuiBox-root:first-of-type':
+              { borderRadius: '999px' },
+            '& .MuiFormControlLabel-label, & .MuiFormLabel-root': {
+              color: 'text.primary',
+            },
             '& .MuiFormControlLabel-root': { mr: 8, my: 2 },
-            '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
-            '& .MuiButton-outlinedInfo': { color: 'text.primary', borderColor: 'divider' },
-            '& .MuiOutlinedInput-root': { borderRadius: '999px', boxShadow: 'none', '&.MuiInputBase-multiline': { borderRadius: '24px' } },
+            '& .MuiButton-root': {
+              borderRadius: '999px',
+              textTransform: 'none',
+            },
+            '& .MuiButton-outlinedInfo': {
+              color: 'text.primary',
+              borderColor: 'divider',
+            },
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '999px',
+              boxShadow: 'none',
+              '&.MuiInputBase-multiline': { borderRadius: '24px' },
+            },
             '& .MuiOutlinedInput-notchedOutline': { borderRadius: 'inherit' },
-            '& .MuiCheckbox-root:not(.Mui-checked)': { color: 'text.secondary' },
+            '& .MuiCheckbox-root:not(.Mui-checked)': {
+              color: 'text.secondary',
+            },
           }}
           center
           component="form"

@@ -1,11 +1,11 @@
+import { SModalButtons } from 'components/molecules/SModal';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import { FC, useEffect, useState } from 'react';
 
 import {
   Box,
-  Button,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Table,
@@ -75,7 +75,13 @@ export const RiskHardDeleteImpactModal: FC<Props> = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+    <Dialog
+      PaperProps={{ sx: roundedModalSurfaceSx }}
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="md"
+    >
       <DialogTitle>Excluir definitivamente</DialogTitle>
       <DialogContent>
         <Typography variant="body2" sx={{ mb: 2 }}>
@@ -123,9 +129,7 @@ export const RiskHardDeleteImpactModal: FC<Props> = ({
                       <TableCell>{row.companyName}</TableCell>
                       <TableCell>{row.workspaceName || '—'}</TableCell>
                       <TableCell align="right">{row.inventoryCount}</TableCell>
-                      <TableCell>
-                        {row.hasActionPlan ? 'Sim' : 'Não'}
-                      </TableCell>
+                      <TableCell>{row.hasActionPlan ? 'Sim' : 'Não'}</TableCell>
                       <TableCell align="right">
                         {row.actionPlanItemCount}
                       </TableCell>
@@ -137,8 +141,8 @@ export const RiskHardDeleteImpactModal: FC<Props> = ({
 
             <Typography variant="body2" color="error" sx={{ mb: 1 }}>
               Esta ação é irreversível e não altera documentos já emitidos.
-              Digite exatamente{' '}
-              <strong>{RISK_HARD_DELETE_CONFIRMATION}</strong> para confirmar.
+              Digite exatamente <strong>{RISK_HARD_DELETE_CONFIRMATION}</strong>{' '}
+              para confirmar.
             </Typography>
             <TextField
               fullWidth
@@ -151,17 +155,22 @@ export const RiskHardDeleteImpactModal: FC<Props> = ({
           </>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancelar</Button>
-        <Button
-          color="error"
-          variant="contained"
-          disabled={!canConfirm || deleteMut.isLoading}
-          onClick={handleDelete}
-        >
-          {deleteMut.isLoading ? 'Excluindo…' : 'Excluir definitivamente'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        onClose={onClose}
+        sx={{ px: 3, pb: 3 }}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose },
+          {
+            text: deleteMut.isLoading
+              ? 'Excluindo…'
+              : 'Excluir definitivamente',
+            color: 'error',
+            variant: 'contained',
+            disabled: !canConfirm || deleteMut.isLoading,
+            onClick: handleDelete,
+          },
+        ]}
+      />
     </Dialog>
   );
 };

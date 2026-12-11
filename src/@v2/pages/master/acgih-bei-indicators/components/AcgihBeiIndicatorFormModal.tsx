@@ -1,3 +1,5 @@
+import { acgihBeiDialogSx } from '../acgih-bei-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useState } from 'react';
 
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -5,9 +7,7 @@ import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import {
   Alert,
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -97,7 +97,9 @@ const parseYear = (value: string): number | null => {
  * estado atual do formulário. NÃO bloqueia o salvamento e NÃO altera status,
  * isCurated ou validação — é apenas orientação.
  */
-const ReadinessChecklist: FC<{ input: AcgihBeiReadinessInput }> = ({ input }) => {
+const ReadinessChecklist: FC<{ input: AcgihBeiReadinessInput }> = ({
+  input,
+}) => {
   const items = buildAcgihBeiChecklist(input);
   const pendingCount = items.filter((item) => !item.done).length;
 
@@ -111,11 +113,19 @@ const ReadinessChecklist: FC<{ input: AcgihBeiReadinessInput }> = ({ input }) =>
             : `${pendingCount} item(ns) a revisar`}
         </Typography>
       </Box>
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ display: 'block', mb: 1 }}
+      >
         Use este checklist apenas como apoio de curadoria. Ele não bloqueia o
         salvamento e não altera automaticamente o status do item.
       </Typography>
-      <Stack component="ul" spacing={0.75} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+      <Stack
+        component="ul"
+        spacing={0.75}
+        sx={{ listStyle: 'none', m: 0, p: 0 }}
+      >
         {items.map((item) => {
           const pendingColor =
             item.severity === 'critical' ? 'warning.main' : 'text.disabled';
@@ -129,11 +139,21 @@ const ReadinessChecklist: FC<{ input: AcgihBeiReadinessInput }> = ({ input }) =>
             >
               {item.done ? (
                 <CheckCircleIcon
-                  sx={{ fontSize: 18, color: 'success.main', flexShrink: 0, mt: '2px' }}
+                  sx={{
+                    fontSize: 18,
+                    color: 'success.main',
+                    flexShrink: 0,
+                    mt: '2px',
+                  }}
                 />
               ) : (
                 <RadioButtonUncheckedIcon
-                  sx={{ fontSize: 18, color: pendingColor, flexShrink: 0, mt: '2px' }}
+                  sx={{
+                    fontSize: 18,
+                    color: pendingColor,
+                    flexShrink: 0,
+                    mt: '2px',
+                  }}
                 />
               )}
               <Box>
@@ -143,7 +163,9 @@ const ReadinessChecklist: FC<{ input: AcgihBeiReadinessInput }> = ({ input }) =>
                   sx={{ fontWeight: item.done ? 500 : 400 }}
                 >
                   {item.label}
-                  {!item.done && item.severity === 'warning' ? ' (recomendado)' : ''}
+                  {!item.done && item.severity === 'warning'
+                    ? ' (recomendado)'
+                    : ''}
                 </Typography>
                 {!item.done && item.guidance && (
                   <Typography variant="caption" color="text.secondary">
@@ -215,8 +237,7 @@ export const AcgihBeiIndicatorFormModal: FC<Props> = ({
       status: form.status,
       source: form.source,
       sourceYear: parseYear(form.sourceYear),
-      confidence:
-        form.confidence === NO_CONFIDENCE ? null : form.confidence,
+      confidence: form.confidence === NO_CONFIDENCE ? null : form.confidence,
       isCurated: form.isCurated,
       internalNotes: form.internalNotes.trim() || null,
       sourcePage: form.sourcePage.trim() || null,
@@ -233,15 +254,21 @@ export const AcgihBeiIndicatorFormModal: FC<Props> = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+    <Dialog
+      sx={acgihBeiDialogSx}
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="md"
+    >
       <DialogTitle>
         {item ? 'Editar indicador ACGIH/BEI' : 'Novo indicador ACGIH/BEI'}
       </DialogTitle>
       <DialogContent>
         <Box display="flex" flexDirection="column" gap={2} mt={1}>
           <Alert severity="info">
-            Base técnica de referência interna. Não é aplicada automaticamente em
-            empresas, exames, vínculos ou na Biblioteca Risco × Exame.
+            Base técnica de referência interna. Não é aplicada automaticamente
+            em empresas, exames, vínculos ou na Biblioteca Risco × Exame.
           </Alert>
 
           {form.confidence === AcgihBeiIndicatorConfidenceEnum.LOW && (
@@ -331,7 +358,10 @@ export const AcgihBeiIndicatorFormModal: FC<Props> = ({
               label="Status"
               value={form.status}
               onChange={(e) =>
-                setField('status', e.target.value as AcgihBeiIndicatorStatusEnum)
+                setField(
+                  'status',
+                  e.target.value as AcgihBeiIndicatorStatusEnum,
+                )
               }
               size="small"
               sx={{ flex: '1 1 150px' }}
@@ -347,7 +377,10 @@ export const AcgihBeiIndicatorFormModal: FC<Props> = ({
               label="Fonte"
               value={form.source}
               onChange={(e) =>
-                setField('source', e.target.value as AcgihBeiIndicatorSourceEnum)
+                setField(
+                  'source',
+                  e.target.value as AcgihBeiIndicatorSourceEnum,
+                )
               }
               size="small"
               sx={{ flex: '1 1 150px' }}
@@ -434,25 +467,26 @@ export const AcgihBeiIndicatorFormModal: FC<Props> = ({
           />
 
           <Typography variant="caption" color="text.secondary">
-            Semântica de curadoria: confiança/campos ausentes indicam transcrição
-            pendente ou incompleta; “Curado / revisado” indica revisão técnica
-            humana realizada; o status “Ativo” representa liberação futura para uso
-            técnico — sem regra funcional nova nesta fase.
+            Semântica de curadoria: confiança/campos ausentes indicam
+            transcrição pendente ou incompleta; “Curado / revisado” indica
+            revisão técnica humana realizada; o status “Ativo” representa
+            liberação futura para uso técnico — sem regra funcional nova nesta
+            fase.
           </Typography>
         </Box>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={isPending}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          onClick={handleSubmit}
-          disabled={isPending || !form.substanceName.trim()}
-        >
-          {isPending ? 'Salvando...' : 'Salvar'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose, disabled: isPending },
+          {
+            text: isPending ? 'Salvando...' : 'Salvar',
+            onClick: handleSubmit,
+            disabled: isPending || !form.substanceName.trim(),
+          },
+        ]}
+      />
     </Dialog>
   );
 };

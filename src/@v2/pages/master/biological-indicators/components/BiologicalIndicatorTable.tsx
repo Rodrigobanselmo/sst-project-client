@@ -1,6 +1,10 @@
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { FC, ReactNode } from 'react';
 
-import { Box, Chip, Tooltip } from '@mui/material';
+import { Box, Tooltip } from '@mui/material';
 import { SIconSortArrowDown } from '@v2/assets/icons/SIconSortArrowDown/SIconSortArrowDown';
 import { SIconSortArrowUp } from '@v2/assets/icons/SIconSortArrowUp/SIconSortArrowUp';
 import { SIconUnfolderMore } from '@v2/assets/icons/SIconUnfolderMore/SIconUnfolderMore';
@@ -12,16 +16,13 @@ import { STableBody } from '@v2/components/organisms/STable/common/STableBody/ST
 import { STableHeader } from '@v2/components/organisms/STable/common/STableHeader/STableHeader';
 import { STableHRow } from '@v2/components/organisms/STable/common/STableHRow/STableHRow';
 import { STableRow } from '@v2/components/organisms/STable/common/STableRow/STableRow';
-import type {
-  BiologicalIndicatorListItem,
-} from '@v2/services/medicine/biological-indicator/service/biological-indicator.types';
+import type { BiologicalIndicatorListItem } from '@v2/services/medicine/biological-indicator/service/biological-indicator.types';
 
 import {
   BIOLOGICAL_INDICATOR_STATUS_LABELS,
   BIOLOGICAL_INDICATOR_TABLE_LABELS,
   BIOLOGICAL_INDICATOR_TYPE_LABELS,
   getPendencyMessage,
-  getStatusChipColor,
 } from '../biological-indicator-labels.util';
 import {
   BiologicalIndicatorColumnEnum,
@@ -88,7 +89,7 @@ const getConfirmedExamLabel = (row: BiologicalIndicatorListItem) => {
 };
 
 /**
- * Coluna Pendências: 0 → chip "OK"; 1+ → chip numérico (warning) com tooltip
+ * Coluna Pendências: 0 → texto verde "OK"; 1+ → círculo numérico (warning) com tooltip
  * listando cada pendência em mensagem legível (row.pendencies já vem do backend).
  */
 const PendenciesCell: FC<{ row: BiologicalIndicatorListItem }> = ({ row }) => {
@@ -97,13 +98,9 @@ const PendenciesCell: FC<{ row: BiologicalIndicatorListItem }> = ({ row }) => {
       <STextRow
         justify="center"
         startAddon={
-          <Chip
-            size="small"
-            variant="filled"
-            color="success"
-            label="OK"
-            sx={{ fontWeight: 600 }}
-          />
+          <Box component="span" sx={{ color: 'success.main', fontWeight: 600 }}>
+            OK
+          </Box>
         }
         text=""
         lineNumber={1}
@@ -129,13 +126,26 @@ const PendenciesCell: FC<{ row: BiologicalIndicatorListItem }> = ({ row }) => {
       justify="center"
       startAddon={
         <Tooltip title={tooltip}>
-          <Chip
-            size="small"
-            variant="filled"
-            color="warning"
-            label={row.pendencies.length}
-            sx={{ fontWeight: 600, cursor: 'default' }}
-          />
+          <Box
+            component="span"
+            aria-label={`${row.pendencies.length} pendências`}
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 24,
+              height: 24,
+              flexShrink: 0,
+              borderRadius: '50%',
+              bgcolor: 'warning.main',
+              color: 'warning.contrastText',
+              fontWeight: 600,
+              fontSize: '0.75rem',
+              cursor: 'default',
+            }}
+          >
+            {row.pendencies.length}
+          </Box>
         </Tooltip>
       }
       text=""
@@ -177,10 +187,17 @@ export const BiologicalIndicatorTable: FC<Props> = ({
   const tableData: ITableData<BiologicalIndicatorListItem>[] = [
     {
       column: 'minmax(200px, 1.4fr)',
-      hidden: isColumnHidden(hiddenColumns, BiologicalIndicatorColumnEnum.SUBSTANCE),
+      hidden: isColumnHidden(
+        hiddenColumns,
+        BiologicalIndicatorColumnEnum.SUBSTANCE,
+      ),
       header: header(BiologicalIndicatorColumnEnum.SUBSTANCE),
       row: (row) => (
-        <STextRow text={row.substanceName} tooltipMinLength={24} lineNumber={2} />
+        <STextRow
+          text={row.substanceName}
+          tooltipMinLength={24}
+          lineNumber={2}
+        />
       ),
     },
     {
@@ -196,7 +213,10 @@ export const BiologicalIndicatorTable: FC<Props> = ({
     },
     {
       column: 'minmax(190px, 1.2fr)',
-      hidden: isColumnHidden(hiddenColumns, BiologicalIndicatorColumnEnum.INDICATOR),
+      hidden: isColumnHidden(
+        hiddenColumns,
+        BiologicalIndicatorColumnEnum.INDICATOR,
+      ),
       header: header(BiologicalIndicatorColumnEnum.INDICATOR),
       row: (row) => (
         <STextRow
@@ -208,7 +228,10 @@ export const BiologicalIndicatorTable: FC<Props> = ({
     },
     {
       column: '120px',
-      hidden: isColumnHidden(hiddenColumns, BiologicalIndicatorColumnEnum.MATRIX),
+      hidden: isColumnHidden(
+        hiddenColumns,
+        BiologicalIndicatorColumnEnum.MATRIX,
+      ),
       header: header(BiologicalIndicatorColumnEnum.MATRIX),
       row: (row) => <STextRow text={row.biologicalMatrix} lineNumber={1} />,
     },
@@ -223,7 +246,10 @@ export const BiologicalIndicatorTable: FC<Props> = ({
     },
     {
       column: '110px',
-      hidden: isColumnHidden(hiddenColumns, BiologicalIndicatorColumnEnum.TABLE),
+      hidden: isColumnHidden(
+        hiddenColumns,
+        BiologicalIndicatorColumnEnum.TABLE,
+      ),
       header: header(BiologicalIndicatorColumnEnum.TABLE, 'center'),
       row: (row) => (
         <STextRow
@@ -253,26 +279,23 @@ export const BiologicalIndicatorTable: FC<Props> = ({
       ),
       header: header(BiologicalIndicatorColumnEnum.REFERENCE_VALUE),
       row: (row) => (
-        <STextRow text={`${row.referenceValue} ${row.unit}`.trim()} lineNumber={2} />
+        <STextRow
+          text={`${row.referenceValue} ${row.unit}`.trim()}
+          lineNumber={2}
+        />
       ),
     },
     {
       column: '120px',
-      hidden: isColumnHidden(hiddenColumns, BiologicalIndicatorColumnEnum.STATUS),
+      hidden: isColumnHidden(
+        hiddenColumns,
+        BiologicalIndicatorColumnEnum.STATUS,
+      ),
       header: header(BiologicalIndicatorColumnEnum.STATUS, 'center'),
       row: (row) => (
         <STextRow
           justify="center"
-          startAddon={
-            <Chip
-              size="small"
-              variant="filled"
-              label={BIOLOGICAL_INDICATOR_STATUS_LABELS[row.status]}
-              color={getStatusChipColor(row.status)}
-              sx={{ fontWeight: 600 }}
-            />
-          }
-          text=""
+          text={BIOLOGICAL_INDICATOR_STATUS_LABELS[row.status]}
           lineNumber={1}
         />
       ),
@@ -282,7 +305,11 @@ export const BiologicalIndicatorTable: FC<Props> = ({
       hidden: isColumnHidden(hiddenColumns, BiologicalIndicatorColumnEnum.RISK),
       header: header(BiologicalIndicatorColumnEnum.RISK),
       row: (row) => (
-        <STextRow text={getConfirmedRiskLabel(row)} tooltipMinLength={24} lineNumber={2} />
+        <STextRow
+          text={getConfirmedRiskLabel(row)}
+          tooltipMinLength={24}
+          lineNumber={2}
+        />
       ),
     },
     {
@@ -290,12 +317,19 @@ export const BiologicalIndicatorTable: FC<Props> = ({
       hidden: isColumnHidden(hiddenColumns, BiologicalIndicatorColumnEnum.EXAM),
       header: header(BiologicalIndicatorColumnEnum.EXAM),
       row: (row) => (
-        <STextRow text={getConfirmedExamLabel(row)} tooltipMinLength={24} lineNumber={2} />
+        <STextRow
+          text={getConfirmedExamLabel(row)}
+          tooltipMinLength={24}
+          lineNumber={2}
+        />
       ),
     },
     {
       column: '120px',
-      hidden: isColumnHidden(hiddenColumns, BiologicalIndicatorColumnEnum.PENDENCIES),
+      hidden: isColumnHidden(
+        hiddenColumns,
+        BiologicalIndicatorColumnEnum.PENDENCIES,
+      ),
       header: header(BiologicalIndicatorColumnEnum.PENDENCIES, 'center'),
       row: (row) => <PendenciesCell row={row} />,
     },
@@ -307,7 +341,9 @@ export const BiologicalIndicatorTable: FC<Props> = ({
         isLoading={isLoading}
         table={tableData}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>
+        )}
         renderBody={({ data: rowsData, rows }) => (
           <STableBody
             rows={rowsData}
@@ -316,7 +352,7 @@ export const BiologicalIndicatorTable: FC<Props> = ({
               <STableRow
                 key={row.id}
                 clickable
-                minHeight={35}
+                sx={outlinedTableRowSx}
                 onClick={() => onSelectRow(row)}
               >
                 {rows.map((render) => render(row))}

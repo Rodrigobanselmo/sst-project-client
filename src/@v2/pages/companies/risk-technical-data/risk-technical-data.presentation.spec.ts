@@ -211,11 +211,11 @@ assert.equal(
 
 assert.equal(viewSource.includes('shouldLoadRiskTechnicalData'), true);
 assert.equal(viewSource.includes('Selecione um estabelecimento para ver os Dados Técnicos.'), true);
-assert.equal(viewSource.includes('useState<RiskTechnicalDataGroup>(\'PHYSICAL_CHEMICAL\')'), true);
+assert.equal(viewSource.includes("query.riskFamily === 'other' ? 'OTHER' : 'PHYSICAL_CHEMICAL'"), true);
 assert.equal(viewSource.includes('Riscos nas linhas'), false);
 
 assert.equal(tableSource.includes('enableSectorRiskPresenceMap'), true);
-assert.equal(tableSource.includes('<ToggleButton value="technical">Dados Técnicos</ToggleButton>'), true);
+assert.equal(readFileSync(join(here, '../../../../components/organisms/main/CompanyFlow/RiskAreaSelector.tsx'), 'utf8').includes("id: 'technical'"), true);
 assert.equal(tableSource.includes("presenceView === 'presence'"), true);
 assert.equal(tableSource.includes("presenceView === 'technical'"), true);
 assert.equal(tableSource.includes('<SectorRiskPresenceView'), true);
@@ -405,7 +405,8 @@ assert.ok(Math.abs(legacyLayouts.reduce((sum, column) => sum + column.percent, 0
 assert.equal(riskTechnicalCellText(rows[0], 'factor'), 'Ruído');
 assert.equal(gridSource.includes("column.key === 'type'"), true);
 assert.equal(gridSource.includes('resolveRiskChip'), true);
-assert.equal(gridSource.includes('STagRisk'), false);
+assert.equal(gridSource.includes('<STagRisk'), false);
+assert.equal(gridSource.includes('riskTypeGlassForKeySx(theme, chip.colorKey)'), true);
 assert.equal(gridSource.includes("column.key === 'factor'"), false);
 
 assert.equal(viewSource.includes('Configurar colunas'), true);

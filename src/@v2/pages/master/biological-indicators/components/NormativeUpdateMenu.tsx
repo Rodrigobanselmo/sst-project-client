@@ -1,3 +1,6 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import SyncOutlinedIcon from '@mui/icons-material/SyncOutlined';
+import { biologicalIndicatorSurfaceSx } from '../biological-indicator-presentation.styles';
 import { FC, useRef, useState } from 'react';
 
 import {
@@ -6,13 +9,7 @@ import {
   KeyboardArrowDown as KeyboardArrowDownIcon,
   SaveAlt as SaveAltIcon,
 } from '@mui/icons-material';
-import {
-  Button,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-} from '@mui/material';
+import { ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
 import {
   useApplyBiologicalIndicatorImport,
   useDownloadBiologicalIndicatorTemplate,
@@ -28,9 +25,8 @@ import { ImportPreviewModal } from './ImportPreviewModal';
 export const NormativeUpdateMenu: FC = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewResult, setPreviewResult] = useState<ImportPreviewResult | null>(
-    null,
-  );
+  const [previewResult, setPreviewResult] =
+    useState<ImportPreviewResult | null>(null);
   const [importedFile, setImportedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -89,22 +85,35 @@ export const NormativeUpdateMenu: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Button
-        variant="outlined"
+      <SActionButton
+        appearance="command"
+        startIcon={<SyncOutlinedIcon />}
         onClick={(e) => setAnchorEl(e.currentTarget)}
         endIcon={<KeyboardArrowDownIcon />}
       >
         Atualização normativa
-      </Button>
+      </SActionButton>
 
-      <Menu anchorEl={anchorEl} open={open} onClose={closeMenu}>
+      <Menu
+        sx={{
+          ...biologicalIndicatorSurfaceSx,
+          '& .MuiMenuItem-root, & .MuiListItemText-primary, & .MuiListItemIcon-root':
+            { color: 'text.primary' },
+        }}
+        anchorEl={anchorEl}
+        open={open}
+        onClose={closeMenu}
+      >
         <MenuItem onClick={handleExport} disabled={exportMutation.isPending}>
           <ListItemIcon>
             <SaveAltIcon fontSize="small" />
           </ListItemIcon>
           <ListItemText>Exportar base atual</ListItemText>
         </MenuItem>
-        <MenuItem onClick={handleTemplate} disabled={templateMutation.isPending}>
+        <MenuItem
+          onClick={handleTemplate}
+          disabled={templateMutation.isPending}
+        >
           <ListItemIcon>
             <FileDownloadIcon fontSize="small" />
           </ListItemIcon>

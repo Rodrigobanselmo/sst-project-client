@@ -1,9 +1,11 @@
+import { biologicalIndicatorSurfaceSx } from './biological-indicator-presentation.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined';
 import { FC, useMemo, useState } from 'react';
 
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import {
   Box,
-  Button,
   FormControl,
   InputLabel,
   MenuItem,
@@ -78,7 +80,9 @@ export const BiologicalIndicatorsListPage: FC = () => {
   const router = useRouter();
   const [filters, setFilters] = useState<FilterState>({});
   const [page, setPage] = useState(1);
-  const [orderBy, setOrderBy] = useState<BiologicalIndicatorOrderBy | null>(null);
+  const [orderBy, setOrderBy] = useState<BiologicalIndicatorOrderBy | null>(
+    null,
+  );
 
   const [hiddenColumns, setHiddenColumns] = usePersistedState<
     Record<string, boolean>
@@ -157,8 +161,12 @@ export const BiologicalIndicatorsListPage: FC = () => {
   }, [sortedRows, page, pageLimit]);
 
   const chips = useMemo(() => {
-    const list: { key: string; leftLabel: string; label: string; onDelete: () => void }[] =
-      [];
+    const list: {
+      key: string;
+      leftLabel: string;
+      label: string;
+      onDelete: () => void;
+    }[] = [];
 
     if (filters.substanceName) {
       list.push({
@@ -231,7 +239,6 @@ export const BiologicalIndicatorsListPage: FC = () => {
     }
 
     return list;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, orderBy]);
 
   const handleClean = () => {
@@ -254,60 +261,101 @@ export const BiologicalIndicatorsListPage: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Box display="flex" flexDirection="column" gap={2}>
+      <Box
+        display="flex"
+        flexDirection="column"
+        gap={6}
+        sx={biologicalIndicatorSurfaceSx}
+      >
         <Box
           display="flex"
-          justifyContent="space-between"
-          alignItems="flex-start"
-          gap={2}
+          flexDirection="column"
+          alignSelf="stretch"
+          alignItems="flex-end"
+          gap={6}
         >
           <Box>
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              textAlign="right"
+            >
               Base normativa brasileira de indicadores biológicos. Serve como
-              fonte primária para sincronização e curadoria técnica das regras de
-              exame. As regras geradas a partir desta base aparecem na Biblioteca
-              Risco × Exame (via “Sincronizar NR-07”, naquela tela).
+              fonte primária para sincronização e curadoria técnica das regras
+              de exame. As regras geradas a partir desta base aparecem na
+              Biblioteca Risco × Exame (via “Sincronizar NR-07”, naquela tela).
             </Typography>
-            <Button
-              variant="text"
+            <SActionButton
+              appearance="command"
               size="small"
               endIcon={<ArrowForwardIcon />}
               onClick={() => router.push(RoutesEnum.DATABASE_EXAM_RISK_RULES)}
               sx={{ px: 0, mt: 0.5 }}
             >
               Abrir Biblioteca Risco × Exame
-            </Button>
+            </SActionButton>
           </Box>
           <NormativeUpdateMenu />
         </Box>
 
-        <Paper sx={{ p: 2 }}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: 0,
+            bgcolor: 'transparent',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          }}
+        >
           <STableSearch
+            inputProps={{
+              variant: 'standard',
+              noEffect: true,
+              backgroundColor: 'transparent',
+              sx: {
+                '& .MuiInputBase-root': {
+                  bgcolor: 'transparent',
+                  borderRadius: 0,
+                },
+              },
+            }}
             search={filters.search}
             onSearch={(search) => patchFilters({ search })}
           >
             <STableSearchContent>
-              <Button
+              <SActionButton
                 size="small"
-                variant={draftWithPendencyActive ? 'contained' : 'outlined'}
-                color={draftWithPendencyActive ? 'warning' : 'inherit'}
+                appearance="command"
+                startIcon={<RuleOutlinedIcon />}
+                aria-pressed={draftWithPendencyActive}
                 onClick={toggleDraftWithPendency}
-                sx={{ whiteSpace: 'nowrap' }}
+                sx={{
+                  whiteSpace: 'nowrap',
+                  color: draftWithPendencyActive
+                    ? 'primary.main'
+                    : 'text.primary',
+                }}
               >
                 Rascunhos com pendência
-              </Button>
+              </SActionButton>
               <STableColumnsButton
+                tableButtonProps={{ command: true }}
                 showLabel
                 columns={biologicalIndicatorColumns}
                 hiddenColumns={hiddenColumns}
                 setHiddenColumns={setHiddenColumns}
               />
-              <STableFilterButton text="Filtros">
+              <STableFilterButton
+                text="Filtros"
+                tableButtonProps={{ command: true }}
+              >
                 <Box display="flex" flexDirection="column" gap={2} width={280}>
                   <SInput
                     label="Substância"
                     value={filters.substanceName ?? ''}
-                    onChange={(e) => patchFilters({ substanceName: e.target.value })}
+                    onChange={(e) =>
+                      patchFilters({ substanceName: e.target.value })
+                    }
                   />
                   <SInput
                     label="CAS"
@@ -321,7 +369,9 @@ export const BiologicalIndicatorsListPage: FC = () => {
                       value={filters.tableNumber ?? ''}
                       onChange={(e) =>
                         patchFilters({
-                          tableNumber: e.target.value as BiologicalIndicatorTable | '',
+                          tableNumber: e.target.value as
+                            | BiologicalIndicatorTable
+                            | '',
                         })
                       }
                     >
@@ -337,7 +387,9 @@ export const BiologicalIndicatorsListPage: FC = () => {
                       value={filters.indicatorType ?? ''}
                       onChange={(e) =>
                         patchFilters({
-                          indicatorType: e.target.value as BiologicalIndicatorType | '',
+                          indicatorType: e.target.value as
+                            | BiologicalIndicatorType
+                            | '',
                         })
                       }
                     >
@@ -353,7 +405,9 @@ export const BiologicalIndicatorsListPage: FC = () => {
                       value={filters.status ?? ''}
                       onChange={(e) =>
                         patchFilters({
-                          status: e.target.value as BiologicalIndicatorStatus | '',
+                          status: e.target.value as
+                            | BiologicalIndicatorStatus
+                            | '',
                         })
                       }
                     >
@@ -382,7 +436,9 @@ export const BiologicalIndicatorsListPage: FC = () => {
                         label={label}
                         value={(filters[field] as string) ?? ''}
                         onChange={(e) =>
-                          patchFilters({ [field]: e.target.value } as Partial<FilterState>)
+                          patchFilters({
+                            [field]: e.target.value,
+                          } as Partial<FilterState>)
                         }
                       >
                         {triStateOptions.map((option) => (
@@ -425,7 +481,9 @@ export const BiologicalIndicatorsListPage: FC = () => {
             pageSizeOptions={pageSizeOptions}
             onPageSizeChange={onPageSizeChange}
             onSelectRow={(row) =>
-              router.push(`${RoutesEnum.DATABASE_BIOLOGICAL_INDICATORS}/${row.id}`)
+              router.push(
+                `${RoutesEnum.DATABASE_BIOLOGICAL_INDICATORS}/${row.id}`,
+              )
             }
           />
         </Paper>

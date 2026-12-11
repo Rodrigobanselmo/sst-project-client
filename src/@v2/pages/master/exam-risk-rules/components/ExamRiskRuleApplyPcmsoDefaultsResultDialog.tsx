@@ -1,11 +1,11 @@
+import { examRiskRuleDialogSx } from '../exam-risk-rule-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Typography,
@@ -26,7 +26,13 @@ export const ExamRiskRuleApplyPcmsoDefaultsResultDialog: FC<Props> = ({
   const { totals, updated, skipped, warnings } = result;
 
   return (
-    <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog
+      sx={examRiskRuleDialogSx}
+      open
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+    >
       <DialogTitle>Resultado da aplicação</DialogTitle>
       <DialogContent>
         <Box display="flex" flexDirection="column" gap={1.5}>
@@ -44,7 +50,8 @@ export const ExamRiskRuleApplyPcmsoDefaultsResultDialog: FC<Props> = ({
             Quantitativo aplicado: <b>{totals.quantitativeApplied}</b>
           </Typography>
           <Typography variant="body2">
-            Quantitativo não aplicável: <b>{totals.quantitativeNotApplicable}</b>
+            Quantitativo não aplicável:{' '}
+            <b>{totals.quantitativeNotApplicable}</b>
           </Typography>
           <Typography variant="body2">
             Regras ignoradas: <b>{totals.skippedRules}</b>
@@ -58,9 +65,7 @@ export const ExamRiskRuleApplyPcmsoDefaultsResultDialog: FC<Props> = ({
               {updated.map((item) => (
                 <Typography key={item.ruleId} variant="body2">
                   {item.ruleName} ({item.status}) — {item.examsUpdated} exame(s)
-                  {item.quantitativeApplied
-                    ? ' · quantitativo aplicado'
-                    : ''}
+                  {item.quantitativeApplied ? ' · quantitativo aplicado' : ''}
                 </Typography>
               ))}
             </Box>
@@ -93,11 +98,11 @@ export const ExamRiskRuleApplyPcmsoDefaultsResultDialog: FC<Props> = ({
           )}
         </Box>
       </DialogContent>
-      <DialogActions>
-        <Button variant="contained" onClick={onClose}>
-          Fechar
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[{ text: 'Fechar', onClick: onClose }]}
+      />
     </Dialog>
   );
 };

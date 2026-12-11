@@ -1,10 +1,12 @@
+import { SModalButtons } from 'components/molecules/SModal';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC, useEffect } from 'react';
 
 import {
   Alert,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Skeleton,
@@ -13,7 +15,6 @@ import {
 import { FormProvider, useForm } from 'react-hook-form';
 import { useSnackbar } from 'notistack';
 
-import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SInputMultilineForm } from '@v2/components/forms/controlled/SInputMultilineForm/SInputMultilineForm';
 import { SSearchSelectForm } from '@v2/components/forms/controlled/SSearchSelectForm/SSearchSelectForm';
@@ -70,8 +71,10 @@ export const HoMethodImportAiMasterConfigDialog: FC<Props> = ({
     error: systemAiPromptError,
   } = useFetchSystemAiPrompt(PROMPT_KEY, open);
 
-  const { mutate: mutateUpsertSystemAiPrompt, isPending: isSavingDefaultPrompt } =
-    useMutateUpsertSystemAiPrompt();
+  const {
+    mutate: mutateUpsertSystemAiPrompt,
+    isPending: isSavingDefaultPrompt,
+  } = useMutateUpsertSystemAiPrompt();
 
   const factoryDefaultContent = systemAiPrompt?.defaultContent?.trim() ?? '';
 
@@ -142,7 +145,9 @@ export const HoMethodImportAiMasterConfigDialog: FC<Props> = ({
       customPrompt: formData.customPrompt?.trim() || undefined,
       model: formData.model?.value,
     });
-    enqueueSnackbar('Configuração aplicada para esta sessão.', { variant: 'success' });
+    enqueueSnackbar('Configuração aplicada para esta sessão.', {
+      variant: 'success',
+    });
     onClose();
   };
 
@@ -151,15 +156,34 @@ export const HoMethodImportAiMasterConfigDialog: FC<Props> = ({
     : null;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog
+      PaperProps={{
+        sx: {
+          ...roundedModalSurfaceSx,
+          '& .MuiTypography-body2, & .MuiDialogTitle-root, & .MuiFormLabel-root:not(.Mui-error), & .MuiFormControlLabel-root, & .MuiFormControlLabel-label':
+            { color: 'text.primary' },
+          '& .MuiTypography-caption, & .MuiFormHelperText-root:not(.Mui-error)':
+            { color: 'text.secondary' },
+        },
+      }}
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+    >
       <FormProvider {...methods}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <DialogTitle>Configurar IA — importação de métodos HO</DialogTitle>
-          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <DialogContent
+            sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+          >
             <Typography variant="body2" color="text.secondary">
-              Configuração central para análise assistida de PDFs de métodos NIOSH/NMAM.
+              Configuração central para análise assistida de PDFs de métodos
+              NIOSH/NMAM.
             </Typography>
-            {fetchErrorMessage && <Alert severity="warning">{fetchErrorMessage}</Alert>}
+            {fetchErrorMessage && (
+              <Alert severity="warning">{fetchErrorMessage}</Alert>
+            )}
             <SSearchSelectForm
               name="model"
               label="Modelo de IA"
@@ -180,38 +204,52 @@ export const HoMethodImportAiMasterConfigDialog: FC<Props> = ({
               />
             )}
           </DialogContent>
-          <DialogActions sx={{ justifyContent: 'space-between', px: 3 }}>
+          <SModalButtons
+            buttons={[]}
+            mt={0}
+            px={12}
+            py={8}
+            sx={{ justifyContent: 'space-between', px: 3 }}
+          >
             <SFlex gap={2}>
-              <SButton
-                variant="outlined"
-                color="primary"
-                text="Definir como prompt padrão"
+              <SActionButton
+                appearance="glass"
                 loading={isSavingDefaultPrompt}
                 disabled={isLoadingSystemAiPrompt}
-                buttonProps={{ type: 'button' }}
-                onClick={() => void handleSaveDefaultPrompt()}
-              />
-              <Button
                 type="button"
-                variant="outlined"
+                onClick={() => void handleSaveDefaultPrompt()}
+              >
+                Definir como prompt padrão
+              </SActionButton>
+              <SActionButton
+                appearance={modalActionAppearance({ text: '', primary: false })}
+                type="button"
                 disabled={isLoadingSystemAiPrompt}
                 onClick={handleRestoreDefaultPrompt}
               >
                 Restaurar prompt padrão
-              </Button>
+              </SActionButton>
             </SFlex>
             <SFlex gap={2}>
-              <Button type="button" onClick={onClose}>
+              <SActionButton
+                appearance={modalActionAppearance({
+                  text: 'Cancelar',
+                  primary: false,
+                })}
+                type="button"
+                onClick={onClose}
+              >
                 Cancelar
-              </Button>
-              <SButton
-                variant="contained"
-                text="Aplicar configuração"
+              </SActionButton>
+              <SActionButton
+                appearance="brand-heavy"
                 disabled={isLoadingSystemAiPrompt}
-                buttonProps={{ type: 'submit' }}
-              />
+                type="submit"
+              >
+                Aplicar configuração
+              </SActionButton>
             </SFlex>
-          </DialogActions>
+          </SModalButtons>
         </form>
       </FormProvider>
     </Dialog>

@@ -135,6 +135,8 @@ export const RiskCompanyTable: FC<
       isAllEstablishments?: boolean;
       /** "Origem" abre a visualização "Por risco" V2. Só Caracterização > Riscos usa isso. */
       openRiskToolByRiskV2?: boolean;
+      riskTypeAppearance?: 'solid' | 'glass';
+      cataloguePresentation?: boolean;
     }
 > = ({
   rowsPerPage: rowsPerPageProp,
@@ -147,6 +149,8 @@ export const RiskCompanyTable: FC<
   enableSectorRiskPresenceMap = false,
   isAllEstablishments = false,
   openRiskToolByRiskV2 = false,
+  riskTypeAppearance = 'solid',
+  cataloguePresentation = false,
 }) => {
   const [addRiskFlowOpen, setAddRiskFlowOpen] = useState(false);
   const [addRiskFlowRisk, setAddRiskFlowRisk] = useState<
@@ -226,7 +230,7 @@ export const RiskCompanyTable: FC<
   };
 
   const onAddRisk = () => {
-    if (openRiskToolByRiskV2) {
+    if (openRiskToolByRiskV2 || cataloguePresentation) {
       setAddRiskFlowRisk(undefined);
       setAddRiskFlowOpen(true);
     } else handleOpenAddRiskModal();
@@ -343,7 +347,8 @@ export const RiskCompanyTable: FC<
             key="type"
             hideRiskName
             riskFactor={row}
-            neutral={hasExpandedRisk}
+            appearance={riskTypeAppearance}
+            neutral={riskTypeAppearance === 'solid' && hasExpandedRisk}
           />
         );
       }
@@ -498,6 +503,7 @@ export const RiskCompanyTable: FC<
               {!isSelect && (
                 <STableColumnsButton<RiskIdentifiedColumnId>
                   showLabel
+                  rounded={cataloguePresentation}
                   columns={columnPickerItems}
                   hiddenColumns={
                     hiddenColumns as Record<RiskIdentifiedColumnId, boolean>
@@ -632,8 +638,8 @@ export const RiskCompanyTable: FC<
               key={row.id}
               minHeight={48}
               sx={{
-                borderRadius: 0,
-                border: 'none',
+                borderRadius: cataloguePresentation ? '999px' : 0,
+                border: cataloguePresentation ? '1px solid' : 'none',
                 borderBottom: '1px solid',
                 borderColor: 'divider',
                 boxShadow: 'none',

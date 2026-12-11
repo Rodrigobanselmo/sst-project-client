@@ -43,16 +43,16 @@ export function buildFrpsEquivalenceDialogConfirmLabel(count: number): string {
 
 /** Área superior sticky (filtros / seleção). */
 export const FRPS_LIBRARY_STICKY_TOOLBAR_SX: SxProps<Theme> = {
-  position: 'sticky',
+  position: { xs: 'static', md: 'sticky' },
   top: 0,
   zIndex: 12,
-  bgcolor: 'background.paper',
+  bgcolor: 'background.default',
   borderBottom: 1,
   borderColor: 'divider',
-  boxShadow: 1,
-  pt: 1,
-  pb: 1.5,
-  mb: 1.5,
+  boxShadow: 'none',
+  pt: 8,
+  pb: 8,
+  mb: 8,
 };
 
 /**

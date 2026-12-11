@@ -21,15 +21,15 @@ export const CompanyTag: FC<
   return (
     <SFlex
       border={'1px solid'}
-      borderColor="grey.300"
+      borderColor="divider"
       minWidth={150}
-      maxWidth={200}
-      flex={1}
+      maxWidth="100%"
+      flex="0 1 auto"
       px={4}
-      borderRadius={1}
+      borderRadius="16px"
       py={1}
       center
-      sx={{ backgroundColor: 'grey.100' }}
+      sx={{ backgroundColor: 'transparent' }}
     >
       <STooltip
         title={
@@ -39,15 +39,25 @@ export const CompanyTag: FC<
           </p>
         }
       >
-        <Box>
-          <SText maxWidth="100px" noBreak fontSize={12}>
+        <Box sx={{ minWidth: 0 }}>
+          <SText
+            color="text.primary"
+            sx={{ overflowWrap: 'anywhere' }}
+            fontSize={12}
+          >
             {company.name}
           </SText>
-          <SText fontSize={11}>{cnpjMask.mask(company.cnpj)}</SText>
+          <SText color="text.secondary" fontSize={11}>
+            {cnpjMask.mask(company.cnpj)}
+          </SText>
         </Box>
       </STooltip>
       <STooltip withWrapper title={'Remover'}>
-        <SIconButton onClick={() => handleRemoveCompany(company)} size="small">
+        <SIconButton
+          aria-label="Remover empresa do acesso"
+          onClick={() => handleRemoveCompany(company)}
+          size="small"
+        >
           <Icon component={SDeleteIcon} sx={{ fontSize: '1rem' }} />
         </SIconButton>
       </STooltip>

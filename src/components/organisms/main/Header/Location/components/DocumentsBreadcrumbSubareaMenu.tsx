@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { IconButton, Menu, MenuItem } from '@mui/material';
 import { useRouter } from 'next/router';
+import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
 
 import {
   COMPANY_HOME_PATHNAME,
@@ -18,6 +19,7 @@ export function DocumentsBreadcrumbSubareaMenu({
   companyId,
 }: Props): JSX.Element {
   const router = useRouter();
+  const { workspaceId: tabWorkspaceId } = useTabWorkspaceId();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
@@ -36,7 +38,6 @@ export function DocumentsBreadcrumbSubareaMenu({
   const handleNavigate = useCallback(
     (active: number) => {
       handleClose();
-      const tabWorkspaceId = router.query.tabWorkspaceId;
       const isOnDocumentsPage =
         router.pathname === COMPANY_HOME_PATHNAME &&
         router.query.stage === CompanyActionEnum.DOCUMENTS_GROUP_PAGE;
@@ -55,7 +56,7 @@ export function DocumentsBreadcrumbSubareaMenu({
         { shallow: isOnDocumentsPage },
       );
     },
-    [companyId, handleClose, router],
+    [companyId, handleClose, router, tabWorkspaceId],
   );
 
   if (!companyId || items.length === 0) return <></>;
@@ -88,7 +89,10 @@ export function DocumentsBreadcrumbSubareaMenu({
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
       >
         {items.map((item) => (
-          <MenuItem key={item.active} onClick={() => handleNavigate(item.active)}>
+          <MenuItem
+            key={item.active}
+            onClick={() => handleNavigate(item.active)}
+          >
             {item.label}
           </MenuItem>
         ))}

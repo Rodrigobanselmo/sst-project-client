@@ -1,7 +1,12 @@
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
 import { FC } from 'react';
 
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import { Box, Chip, IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import { STextRow } from '@v2/components/organisms/STable/addons/addons-rows/STextRow/STextRow';
 import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import { STable } from '@v2/components/organisms/STable/common/STable/STable';
@@ -85,14 +90,14 @@ export const AcgihPromotionPreviewTable: FC<Props> = ({
       row: (row) => {
         const moment = row.mappedFields.collectionMoment;
         return (
-          <Box display="flex" flexDirection="column" gap={0.25}>
+          <Box display="flex" flexDirection="column" gap={2}>
             <STextRow
               text={moment.original ?? '—'}
               fontSize={11}
               color="text.secondary"
               lineNumber={2}
             />
-            <Box display="flex" gap={0.5} alignItems="center" flexWrap="wrap">
+            <Box display="flex" gap={3} alignItems="center" flexWrap="wrap">
               <Chip
                 size="small"
                 variant="outlined"
@@ -165,7 +170,7 @@ export const AcgihPromotionPreviewTable: FC<Props> = ({
           return <STextRow text="—" color="text.secondary" />;
         }
         return (
-          <Box display="flex" flexDirection="column" gap={0.25}>
+          <Box display="flex" flexDirection="column" gap={2}>
             {row.blockers.map((code) => (
               <Chip
                 key={code}
@@ -228,13 +233,19 @@ export const AcgihPromotionPreviewTable: FC<Props> = ({
         isLoading={isLoading}
         table={tableData}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>
+        )}
         renderBody={({ data: rowsData, rows }) => (
           <STableBody
             rows={rowsData}
             contentEmpty="Nenhum candidato ACGIH/BEI elegível encontrado com os filtros atuais."
             renderRow={(row) => (
-              <STableRow key={row.acgihBeiIndicatorId} minHeight={40}>
+              <STableRow
+                key={row.acgihBeiIndicatorId}
+                minHeight={48}
+                sx={{ ...outlinedTableRowSx, borderRadius: '24px', py: 6 }}
+              >
                 {rows.map((render) => render(row))}
               </STableRow>
             )}

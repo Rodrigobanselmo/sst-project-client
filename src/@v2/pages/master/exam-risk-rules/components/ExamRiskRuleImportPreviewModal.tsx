@@ -1,12 +1,13 @@
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { useAccess } from 'core/hooks/useAccess';
+import { examRiskRuleDialogSx } from '../exam-risk-rule-presentation.styles';
 import { FC, useState } from 'react';
 
 import {
   Box,
-  Button,
-  Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -22,8 +23,6 @@ import type {
   ExamRiskRuleImportClassification,
   IExamRiskRuleImportPreviewResult,
 } from '@v2/services/medicine/exam-risk-rule/service/exam-risk-rule.types';
-import { SAuthShow } from 'components/molecules/SAuthShow';
-import { RoleEnum } from 'project/enum/roles.enums';
 
 import { ExamRiskRuleApplyConfirmDialog } from './ExamRiskRuleApplyConfirmDialog';
 
@@ -44,24 +43,27 @@ type ChipColor =
   | 'error'
   | 'secondary';
 
-const CLASSIFICATION_LABELS: Record<ExamRiskRuleImportClassification, string> = {
-  CREATE: 'Criar',
-  UPDATE: 'Atualizar',
-  UNCHANGED: 'Sem alteração',
-  REJECTED: 'Rejeitada',
-  CONFLICT: 'Conflito',
-  INVALID: 'Inválida',
-};
-
-const CLASSIFICATION_COLORS: Record<ExamRiskRuleImportClassification, ChipColor> =
+const CLASSIFICATION_LABELS: Record<ExamRiskRuleImportClassification, string> =
   {
-    CREATE: 'success',
-    UPDATE: 'info',
-    UNCHANGED: 'default',
-    REJECTED: 'error',
-    CONFLICT: 'error',
-    INVALID: 'error',
+    CREATE: 'Criar',
+    UPDATE: 'Atualizar',
+    UNCHANGED: 'Sem alteração',
+    REJECTED: 'Rejeitada',
+    CONFLICT: 'Conflito',
+    INVALID: 'Inválida',
   };
+
+const CLASSIFICATION_COLORS: Record<
+  ExamRiskRuleImportClassification,
+  ChipColor
+> = {
+  CREATE: 'success',
+  UPDATE: 'info',
+  UNCHANGED: 'default',
+  REJECTED: 'error',
+  CONFLICT: 'error',
+  INVALID: 'error',
+};
 
 const TotalCard: FC<{ label: string; value: number; color?: ChipColor }> = ({
   label,
@@ -70,7 +72,14 @@ const TotalCard: FC<{ label: string; value: number; color?: ChipColor }> = ({
 }) => (
   <Paper
     variant="outlined"
-    sx={{ p: 1.5, minWidth: 110, flex: '1 1 110px', textAlign: 'center' }}
+    sx={{
+      bgcolor: 'transparent',
+      boxShadow: 'none',
+      p: 4,
+      minWidth: 110,
+      flex: '1 1 110px',
+      textAlign: 'center',
+    }}
   >
     <Typography
       variant="h6"
@@ -94,6 +103,7 @@ export const ExamRiskRuleImportPreviewModal: FC<Props> = ({
   onApply,
   isApplying = false,
 }) => {
+  const { isMaster } = useAccess();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const totals = result?.totals;
@@ -108,6 +118,7 @@ export const ExamRiskRuleImportPreviewModal: FC<Props> = ({
 
   return (
     <Dialog
+      sx={examRiskRuleDialogSx}
       open={open}
       onClose={isApplying ? undefined : onClose}
       maxWidth="lg"
@@ -153,7 +164,10 @@ export const ExamRiskRuleImportPreviewModal: FC<Props> = ({
                 value={result.totals.update}
                 color="info"
               />
-              <TotalCard label="Sem alteração" value={result.totals.unchanged} />
+              <TotalCard
+                label="Sem alteração"
+                value={result.totals.unchanged}
+              />
               <TotalCard
                 label="Rejeitadas"
                 value={result.totals.rejected}
@@ -275,41 +289,34 @@ export const ExamRiskRuleImportPreviewModal: FC<Props> = ({
         )}
       </DialogContent>
 
-      <DialogActions
-        sx={{
-          position: 'sticky',
-          bottom: 0,
-          bgcolor: 'background.paper',
-          borderTop: 1,
-          borderColor: 'divider',
-          px: 3,
-          py: 1.5,
-          justifyContent: 'space-between',
-        }}
+      <SModalButtons
+        mt={0}
+        px={6}
+        py={4}
+        buttons={[
+          { text: 'Fechar', onClick: onClose, disabled: isApplying },
+          ...(canApply && isMaster
+            ? [
+                {
+                  text: 'Aplicar curadoria',
+                  color: 'warning' as const,
+                  onClick: () => setConfirmOpen(true),
+                  disabled: isApplying,
+                },
+              ]
+            : []),
+        ]}
       >
-        <Typography variant="caption" color="text.secondary">
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ flex: '1 1 240px' }}
+        >
           {canApply
             ? 'Revise as alterações antes de aplicar. Linhas rejeitadas/inválidas/conflito não são aplicadas.'
             : 'Prévia concluída — nenhuma alteração foi gravada.'}
         </Typography>
-        <Box display="flex" gap={1}>
-          <Button variant="outlined" onClick={onClose} disabled={isApplying}>
-            Fechar
-          </Button>
-          {canApply && (
-            <SAuthShow roles={[RoleEnum.MASTER]}>
-              <Button
-                variant="contained"
-                color="warning"
-                onClick={() => setConfirmOpen(true)}
-                disabled={isApplying}
-              >
-                Aplicar curadoria
-              </Button>
-            </SAuthShow>
-          )}
-        </Box>
-      </DialogActions>
+      </SModalButtons>
 
       <ExamRiskRuleApplyConfirmDialog
         open={confirmOpen}

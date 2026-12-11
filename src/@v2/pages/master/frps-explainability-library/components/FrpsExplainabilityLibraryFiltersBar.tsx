@@ -1,6 +1,8 @@
+import { SActionButton as Button } from '@v2/components/atoms/SActionButton/SActionButton';
+import SearchIcon from '@mui/icons-material/Search';
+import { InputAdornment } from '@mui/material';
 import {
   Box,
-  Button,
   FormControl,
   InputLabel,
   MenuItem,
@@ -96,13 +98,21 @@ export function FrpsExplainabilityLibraryFiltersBar({
     <Box
       display="flex"
       flexWrap="wrap"
-      gap={1.25}
+      gap={6}
       alignItems="center"
+      sx={{
+        '& .MuiFormControl-root:not(.frps-library-search)': {
+          flex: '1 1 180px',
+          minWidth: '0 !important',
+          maxWidth: '100%',
+        },
+      }}
       mb={2}
     >
       <FormControl size="small" sx={{ minWidth: 150 }}>
         <InputLabel>Categoria</InputLabel>
         <Select
+          inputProps={{ 'aria-label': 'Categoria' }}
           label="Categoria"
           value={filters.riskType || ''}
           onChange={(event) =>
@@ -129,6 +139,7 @@ export function FrpsExplainabilityLibraryFiltersBar({
       <FormControl size="small" sx={{ minWidth: 170 }}>
         <InputLabel>Subtipo</InputLabel>
         <Select
+          inputProps={{ 'aria-label': 'Subtipo' }}
           label="Subtipo"
           value={filters.riskSubTypeEnum || ''}
           onChange={(event) => {
@@ -156,9 +167,17 @@ export function FrpsExplainabilityLibraryFiltersBar({
         </Select>
       </FormControl>
 
-      <FormControl size="small" sx={{ minWidth: 220 }}>
+      <FormControl
+        size="small"
+        sx={{
+          minWidth: 220,
+          maxWidth: 420,
+          '& .MuiInputBase-root': { bgcolor: 'transparent', borderRadius: 0 },
+        }}
+      >
         <InputLabel>Fator</InputLabel>
         <Select
+          inputProps={{ 'aria-label': 'Fator' }}
           label="Fator"
           value={filters.riskId || ''}
           onChange={(event) =>
@@ -182,6 +201,7 @@ export function FrpsExplainabilityLibraryFiltersBar({
       <FormControl size="small" sx={{ minWidth: 150 }}>
         <InputLabel>Origem</InputLabel>
         <Select
+          inputProps={{ 'aria-label': 'Origem' }}
           label="Origem"
           value={filters.origin}
           onChange={(event) =>
@@ -205,6 +225,7 @@ export function FrpsExplainabilityLibraryFiltersBar({
       <FormControl size="small" sx={{ minWidth: 200 }}>
         <InputLabel>Empresa</InputLabel>
         <Select
+          inputProps={{ 'aria-label': 'Empresa' }}
           label="Empresa"
           value={filters.companyId || ''}
           disabled={filters.origin === 'GLOBAL'}
@@ -228,6 +249,7 @@ export function FrpsExplainabilityLibraryFiltersBar({
       <FormControl size="small" sx={{ minWidth: 160 }}>
         <InputLabel>Tipo</InputLabel>
         <Select
+          inputProps={{ 'aria-label': 'Tipo' }}
           label="Tipo"
           value={filters.catalogType || ''}
           onChange={(event) =>
@@ -250,6 +272,7 @@ export function FrpsExplainabilityLibraryFiltersBar({
       <FormControl size="small" sx={{ minWidth: 160 }}>
         <InputLabel>Status</InputLabel>
         <Select
+          inputProps={{ 'aria-label': 'Status' }}
           label="Status"
           value={filters.status || ''}
           onChange={(event) =>
@@ -272,6 +295,7 @@ export function FrpsExplainabilityLibraryFiltersBar({
       <FormControl size="small" sx={{ minWidth: 150 }}>
         <InputLabel>Explicação</InputLabel>
         <Select
+          inputProps={{ 'aria-label': 'Explicação' }}
           label="Explicação"
           value={filterToTriState(filters.hasExplanation)}
           onChange={(event) =>
@@ -295,6 +319,7 @@ export function FrpsExplainabilityLibraryFiltersBar({
       <FormControl size="small" sx={{ minWidth: 160 }}>
         <InputLabel>Equivalência</InputLabel>
         <Select
+          inputProps={{ 'aria-label': 'Equivalência' }}
           label="Equivalência"
           value={filterToTriState(filters.hasEquivalence)}
           onChange={(event) =>
@@ -317,24 +342,34 @@ export function FrpsExplainabilityLibraryFiltersBar({
 
       <TextField
         size="small"
-        label="Busca"
+        variant="standard"
+        className="frps-library-search"
+        placeholder="Pesquisar itens"
+        inputProps={{ 'aria-label': 'Pesquisar itens' }}
+        InputProps={{
+          startAdornment: (
+            <InputAdornment position="start">
+              <SearchIcon />
+            </InputAdornment>
+          ),
+        }}
         value={searchDraft}
         onChange={(event) => onSearchDraftChange(event.target.value)}
         onBlur={onSearchCommit}
         onKeyDown={(event) => {
           if (event.key === 'Enter') onSearchCommit();
         }}
-        sx={{ minWidth: 220 }}
+        sx={{
+          minWidth: 220,
+          maxWidth: 420,
+          '& .MuiInputBase-root': { bgcolor: 'transparent', borderRadius: 0 },
+        }}
       />
 
-      <Button
-        size="small"
-        variant={filters.generalCatalog ? 'contained' : 'outlined'}
-        onClick={onGeneralCatalog}
-      >
+      <Button size="small" appearance="glass" onClick={onGeneralCatalog}>
         Catálogo geral
       </Button>
-      <Button size="small" variant="text" onClick={onRestoreDefaultScope}>
+      <Button size="small" appearance="command" onClick={onRestoreDefaultScope}>
         Psicossocial
       </Button>
     </Box>

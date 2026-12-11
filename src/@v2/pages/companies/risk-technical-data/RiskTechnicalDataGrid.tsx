@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import { IRiskFactors } from 'core/interfaces/api/IRiskFactors';
 import { resolveRiskChip } from 'core/utils/risk-chip.util';
+import { riskTypeGlassForKeySx } from 'components/atoms/STagRisk/risk-type-glass.styles';
 import { RiskEnum } from 'project/enum/risk.enums';
 
 import {
@@ -188,26 +189,23 @@ function RiskTechnicalTypeMark({
   return (
     <Box
       component="span"
-      sx={{
+      sx={(theme) => ({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
         writingMode: vertical ? 'vertical-rl' : 'horizontal-tb',
         transform: vertical ? 'rotate(180deg)' : undefined,
-        bgcolor: chip.colorKey,
-        color: chip.isPsicChip ? 'grey.900' : 'common.white',
-        ...(chip.isPsicChip
-          ? { border: '1px solid', borderColor: 'risk.erg', fontWeight: 600 }
-          : { fontWeight: 700 }),
+        ...riskTypeGlassForKeySx(theme, chip.colorKey),
+        fontWeight: 600,
         fontSize: 9,
         lineHeight: 1,
         px: vertical ? '1px' : '4px',
         py: vertical ? '4px' : '1px',
-        borderRadius: '3px',
+        borderRadius: '999px',
         width: 'max-content',
         maxWidth: '100%',
         whiteSpace: 'nowrap',
-      }}
+      })}
     >
       {chip.label}
     </Box>

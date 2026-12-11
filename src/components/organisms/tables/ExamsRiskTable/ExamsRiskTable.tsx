@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { examRiskPresentationSx } from './exam-risk-presentation.styles';
 import { coverageAiOpenOptions } from './exam-risk-ai-coverage-context.util';
@@ -249,6 +251,7 @@ const COLUMN_DEFS: ColumnDef[] = [
 export const ExamsRiskTable: FC<
   { children?: any } & BoxProps & {
       hideTitle?: boolean;
+      polished?: boolean;
       rowsPerPage?: number;
       onSelectData?: (company: IExamToRisk) => void;
       selectedData?: IExamToRisk[];
@@ -265,6 +268,7 @@ export const ExamsRiskTable: FC<
     }
 > = ({
   hideTitle = false,
+  polished = false,
   rowsPerPage,
   onSelectData,
   selectedData,
@@ -926,45 +930,70 @@ export const ExamsRiskTable: FC<
         </SText>
       )}
       <STableSearch
-        sx={{
-          '&&': { borderRadius: '999px' },
-          '&& .MuiOutlinedInput-root, && .MuiOutlinedInput-notchedOutline': {
-            borderRadius: '999px',
-          },
-        }}
+        autoFocus={false}
+        commandActions={polished}
+        sx={
+          polished
+            ? editorCommandSearchSx
+            : {
+                '&&': { borderRadius: '999px' },
+                '&& .MuiOutlinedInput-root, && .MuiOutlinedInput-notchedOutline':
+                  {
+                    borderRadius: '999px',
+                  },
+              }
+        }
         onAddClick={onAddExam}
         onExportClick={onImportExams}
         onChange={(e) => handleSearchChange(e.target.value)}
         loadingReload={loadExams || isFetching || isRefetching}
         onReloadClick={onRefetchThrottle}
-        identitySquareActions
+        identitySquareActions={!polished}
         pinToolbarWithFilter
-        filterButtonSx={tableUtilityPillSx}
-        filterProps={{ filters: examRiskFilterList, ...filterProps }}
+        filterButtonSx={polished ? undefined : tableUtilityPillSx}
+        filterProps={{
+          filters: examRiskFilterList,
+          ...filterProps,
+          polished,
+          title: 'Filtrar riscos e exames',
+        }}
         toolbarBeforeFilter={
           <STableColumnsButton
             showLabel
             columns={columnsConfig}
             hiddenColumns={hiddenColumns}
             setHiddenColumns={setHiddenColumns}
-            tableButtonProps={tableUtilityPillButtonProps}
+            rounded={polished}
+            tableButtonProps={
+              polished ? { command: true } : tableUtilityPillButtonProps
+            }
           />
         }
         toolbarAfterReload={
           <>
             {!isSelect && (
               <Box ml={2}>
-                <SButton
-                  variant="outlined"
-                  onClick={() => setPcmsoDefaultsOpen(true)}
-                  sx={{
-                    ...brandIdentityToolbarAddSx,
-                    width: 'auto',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  Padrões de PCMSO
-                </SButton>
+                {polished ? (
+                  <SActionButton
+                    appearance="command"
+                    startIcon={<SExamIcon />}
+                    onClick={() => setPcmsoDefaultsOpen(true)}
+                  >
+                    Padrões de PCMSO
+                  </SActionButton>
+                ) : (
+                  <SButton
+                    variant="outlined"
+                    onClick={() => setPcmsoDefaultsOpen(true)}
+                    sx={{
+                      ...brandIdentityToolbarAddSx,
+                      width: 'auto',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Padrões de PCMSO
+                  </SButton>
+                )}
               </Box>
             )}
             {showPcmsoStatus && !isSelect && (
@@ -1203,7 +1232,11 @@ export const ExamsRiskTable: FC<
       }
       case 'RISK_TYPE':
         return row.risk ? (
-          <STagRisk hideRiskName riskFactor={row.risk} />
+          <STagRisk
+            appearance={polished ? 'glass' : 'solid'}
+            hideRiskName
+            riskFactor={row.risk}
+          />
         ) : (
           <TextIconRow clickable text="-" />
         );
@@ -1317,7 +1350,8 @@ export const ExamsRiskTable: FC<
               '&&': {
                 bgcolor: 'transparent',
                 boxShadow: 'none',
-                borderRadius: 0,
+                borderRadius: polished ? '999px' : 0,
+                border: polished ? '1px solid' : undefined,
                 borderBottom: '1px solid',
                 borderColor: 'divider',
                 py: 6,
@@ -1566,7 +1600,24 @@ export const ExamsRiskTable: FC<
   );
 
   return (
-    <Box sx={examRiskPresentationSx}>
+    <Box
+      sx={[
+        ...(Array.isArray(examRiskPresentationSx)
+          ? examRiskPresentationSx
+          : [examRiskPresentationSx]),
+        polished
+          ? {
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '999px',
+                color: 'text.primary',
+              },
+              '& .MuiOutlinedInput-root.MuiInputBase-multiline': {
+                borderRadius: '20px',
+              },
+            }
+          : {},
+      ]}
+    >
       {showPcmsoStatus && !isSelect ? (
         <>
           {pageIntro}

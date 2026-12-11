@@ -27,11 +27,16 @@ import {
 import { getGseAreaNavItems } from 'core/constants/gse-area-navigation.constants';
 import { RISK_AREA_NAV_ITEMS } from 'core/constants/risk-area-navigation.constants';
 import { useCallback, useMemo } from 'react';
+import {
+  alignCompanyBreadcrumbs,
+  getNavigationLevels,
+} from '../../../CompanyFlow/navigation-hierarchy';
 
 import { initialCompanySelectState } from 'components/organisms/modals/ModalSelectCompany';
 import { initialDocPgrSelectState } from 'components/organisms/modals/ModalSelectDocPgr';
 import { initialWorkspaceSelectState } from 'components/organisms/modals/ModalSelectWorkspace';
 import { useRouter } from 'next/router';
+import { useNavigationHref } from 'core/hooks/useNavigationHref';
 
 import { brandNameConstant } from 'core/constants/brand.constant';
 import {
@@ -111,14 +116,23 @@ type IRouteMapValue = {
 
 type IRouteMap = Record<RoutesParamsEnum, IRouteMapValue | null>;
 
-export const useLocation = () => {
+export const useLocation = (navigation: {
+  menuActive?: {
+    section: string;
+    trail: string[];
+    href: string;
+    navigationHref?: string;
+  };
+  levels: ReturnType<typeof getNavigationLevels>;
+}) => {
   const { query, pathname, push, asPath } = useRouter();
   const { data: company } = useQueryCompany();
   const { onStackOpenModal } = useModal();
   const companyId = useMemo(
-    () => company.id || (query.companyId as string),
+    () => (typeof query.companyId === 'string' ? query.companyId : company.id),
     [company.id, query.companyId],
   );
+  const navigationHref = useNavigationHref(companyId);
 
   const isAppliedFormDetail =
     pathname === '/dashboard/empresas/[companyId]/formularios/aplicados/[id]';
@@ -1105,14 +1119,21 @@ export const useLocation = () => {
   ]);
 
   const routes = useMemo(
-    () => normalizeCompanyFlowBreadcrumbs(rawRoutes, pathname, companyId),
-    [rawRoutes, pathname, companyId],
+    () =>
+      alignCompanyBreadcrumbs(
+        normalizeCompanyFlowBreadcrumbs(rawRoutes, pathname, companyId),
+        companyId,
+        navigation.menuActive,
+        navigation.levels,
+      ),
+    [rawRoutes, pathname, companyId, navigation.menuActive, navigation.levels],
   );
 
   const getRoutePath = (routeValue: IRouteMapValue, index: number) => {
     if (routeValue?.action) {
       const path = routeValue.action();
-      if (path) return path.replace(/^\//, '');
+      if (path)
+        return navigationHref(`/${path.replace(/^\//, '')}`).replace(/^\//, '');
     }
 
     const route = routes
@@ -1121,7 +1142,7 @@ export const useLocation = () => {
       .filter((i) => i)
       .join('/');
 
-    return route;
+    return navigationHref(`/${route}`).replace(/^\//, '');
   };
 
   const companyBreadcrumbIndex = useMemo(

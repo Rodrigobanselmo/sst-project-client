@@ -1,3 +1,4 @@
+import { userModalSx } from '../ModalAddUsers/userModal.styles';
 import React from 'react';
 
 import SModal, {
@@ -43,7 +44,12 @@ export const ModalAddScheduleBlock = () => {
     >
       <SModalPaper
         p={8}
-        sx={{ overflow: 'auto' }}
+        sx={{
+          ...userModalSx,
+          overflow: 'auto',
+          width: 'min(960px, calc(100vw - 32px))',
+          minWidth: '0 !important',
+        }}
         center
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit)}
@@ -51,7 +57,7 @@ export const ModalAddScheduleBlock = () => {
         <SModalHeader
           tag={scheduleblockData.id ? 'edit' : 'add'}
           onClose={onCloseUnsaved}
-          title={'Exame'}
+          title={'Bloqueio de agenda'}
           secondIcon={scheduleblockData?.id ? SDeleteIcon : undefined}
           secondIconClick={handleDelete}
         />

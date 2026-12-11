@@ -38,6 +38,7 @@ export function RiskAreaTabs({
           {tab.value === CharacterizationSubTabEnum.RISKS &&
             value === tab.value && (
               <RiskCompanyTable
+                riskTypeAppearance="glass"
                 workspaceId={workspaceId}
                 queryEnabled={queryEnabled}
                 companyFlowSticky

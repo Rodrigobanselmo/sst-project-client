@@ -75,8 +75,19 @@ export const ResetUserPasswordDialog = ({
   });
 
   return (
-    <Dialog PaperProps={{ sx: userModalSx }} open={open} onClose={clearAndClose} maxWidth="xs" fullWidth>
-      <SModalPaper p={8} minWidth={['100%', 420]}>
+    <Dialog
+      PaperProps={{ sx: userModalSx }}
+      open={open}
+      onClose={clearAndClose}
+      maxWidth="xs"
+      fullWidth
+    >
+      <SModalPaper
+        p={8}
+        minWidth={0}
+        width="100%"
+        sx={{ boxSizing: 'border-box' }}
+      >
         <SModalHeader
           tagSx={{ borderRadius: '999px' }}
           tag="edit"

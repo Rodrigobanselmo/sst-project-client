@@ -1,4 +1,6 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+
 import { FC, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -265,6 +267,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
               {asoExamTypeList.map((evaluation) => {
                 return (
                   <SCheckBox
+                    {...(polished && {
+                      icon: <RadioButtonUncheckedIcon />,
+                      checkedIcon: <CheckCircleIcon />,
+                    })}
                     key={evaluation.value}
                     label={evaluation.content}
                     checked={
@@ -299,6 +305,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
               {employeeExamEvaluationTypeList.map((evaluation) => {
                 return (
                   <SCheckBox
+                    {...(polished && {
+                      icon: <RadioButtonUncheckedIcon />,
+                      checkedIcon: <CheckCircleIcon />,
+                    })}
                     key={evaluation.value}
                     label={evaluation.content}
                     checked={
@@ -333,6 +343,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
               {examAvaliationTypeList.map((evaluation) => {
                 return (
                   <SCheckBox
+                    {...(polished && {
+                      icon: <RadioButtonUncheckedIcon />,
+                      checkedIcon: <CheckCircleIcon />,
+                    })}
                     key={evaluation.value}
                     label={evaluation.content}
                     checked={
@@ -377,6 +391,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
 
                   return (
                     <SCheckBox
+                      {...(polished && {
+                        icon: <RadioButtonUncheckedIcon />,
+                        checkedIcon: <CheckCircleIcon />,
+                      })}
                       key={status}
                       label={statusMap[status].name}
                       checked={
@@ -523,6 +541,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
                 {data.workspace.map((workspace) => {
                   return (
                     <SCheckBox
+                      {...(polished && {
+                        icon: <RadioButtonUncheckedIcon />,
+                        checkedIcon: <CheckCircleIcon />,
+                      })}
                       key={workspace.id}
                       label={workspace.name}
                       checked={
@@ -647,6 +669,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
                   ]?.data?.some((m: any) => m.id === motive.id);
                   return (
                     <SCheckBox
+                      {...(polished && {
+                        icon: <RadioButtonUncheckedIcon />,
+                        checkedIcon: <CheckCircleIcon />,
+                      })}
                       key={motive.id}
                       label={motive.desc}
                       checked={isChecked}
@@ -687,6 +713,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
                     ]?.data?.includes(riskKey);
                   return (
                     <SCheckBox
+                      {...(polished && {
+                        icon: <RadioButtonUncheckedIcon />,
+                        checkedIcon: <CheckCircleIcon />,
+                      })}
                       key={riskKey}
                       label={meta?.name || riskKey}
                       checked={isChecked}
@@ -721,6 +751,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
                   SeverityEnum.HIGH,
                 ].map((sev) => (
                   <SCheckBox
+                    {...(polished && {
+                      icon: <RadioButtonUncheckedIcon />,
+                      checkedIcon: <CheckCircleIcon />,
+                    })}
                     key={String(sev)}
                     label={String(sev)}
                     checked={
@@ -767,6 +801,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
                   ]?.filters?.some((f) => String(f.filterValue) === idStr);
                   return (
                     <SCheckBox
+                      {...(polished && {
+                        icon: <RadioButtonUncheckedIcon />,
+                        checkedIcon: <CheckCircleIcon />,
+                      })}
                       key={st.id}
                       label={st.name}
                       checked={isChecked}
@@ -822,6 +860,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
                   const active = !!filterProps.filter?.[field]?.filters?.length;
                   return (
                     <SCheckBox
+                      {...(polished && {
+                        icon: <RadioButtonUncheckedIcon />,
+                        checkedIcon: <CheckCircleIcon />,
+                      })}
                       key={field}
                       label={label}
                       checked={active}
@@ -910,6 +952,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
                   ]?.filters?.some((f) => f.filterValue === option.value);
                   return (
                     <SCheckBox
+                      {...(polished && {
+                        icon: <RadioButtonUncheckedIcon />,
+                        checkedIcon: <CheckCircleIcon />,
+                      })}
                       key={option.value}
                       label={option.label}
                       checked={isChecked}
@@ -942,6 +988,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
                   ]?.filters?.some((f) => f.filterValue === option.value);
                   return (
                     <SCheckBox
+                      {...(polished && {
+                        icon: <RadioButtonUncheckedIcon />,
+                        checkedIcon: <CheckCircleIcon />,
+                      })}
                       key={option.value}
                       label={option.label}
                       checked={isChecked}
@@ -974,6 +1024,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
                   ]?.filters?.some((f) => f.filterValue === option.value);
                   return (
                     <SCheckBox
+                      {...(polished && {
+                        icon: <RadioButtonUncheckedIcon />,
+                        checkedIcon: <CheckCircleIcon />,
+                      })}
                       key={option.value}
                       label={option.label}
                       checked={isChecked}
@@ -1044,6 +1098,10 @@ export const STableFilterBox: FC<{ children?: any } & IFilterBoxProps> = ({
 
               return (
                 <SCheckBox
+                  {...(polished && {
+                    icon: <RadioButtonUncheckedIcon />,
+                    checkedIcon: <CheckCircleIcon />,
+                  })}
                   key={evaluation.value}
                   label={evaluation.content}
                   checked={isSelected}

@@ -2,6 +2,27 @@ import {
   SectorRiskPresence,
   SectorRiskPresenceOrigin,
 } from '@v2/services/security/sector-risk-presence/sector-risk-presence.types';
+import { SUBTYPE_CHIP_BY_NAME } from 'core/utils/risk-chip.util';
+
+/** The category is supplied by the API label; never infer it from the risk name. */
+export function splitSectorRiskPresenceRiskLabel(label: string) {
+  const match = label.match(/^\(([A-Z]+(?:-[A-Z]+)?)\)\s*(.+)$/);
+  if (!match) return undefined;
+  const colorKeys: Record<string, string> = {
+    FIS: 'risk.fis',
+    QUI: 'risk.qui',
+    BIO: 'risk.bio',
+    ERG: 'risk.erg',
+    ACI: 'risk.aci',
+    OUTROS: 'risk.outros',
+    PSIC: 'risk.psic',
+  };
+  for (const { suffix, colorKey } of Object.values(SUBTYPE_CHIP_BY_NAME)) {
+    colorKeys[`ERG-${suffix}`] = colorKey;
+  }
+  const colorKey = colorKeys[match[1]];
+  return colorKey ? { code: match[1], name: match[2], colorKey } : undefined;
+}
 
 export type SectorRiskPresenceOrientation = 'RISKS_IN_ROWS' | 'SECTORS_IN_ROWS';
 
@@ -13,7 +34,8 @@ export const SECTOR_RISK_PRESENCE_GRID = '#E2E8F0';
 export const SECTOR_RISK_PRESENCE_SURFACE = '#FFFFFF';
 export const SECTOR_RISK_PRESENCE_BAND = '#F7F8FA';
 export const SECTOR_RISK_PRESENCE_MARK = '●';
-export const SECTOR_RISK_PRESENCE_LEGEND = '● Presença do fator de risco no setor';
+export const SECTOR_RISK_PRESENCE_LEGEND =
+  '● Presença do fator de risco no setor';
 
 /** Same muted ticks as the homologated DOCX. Read from the label prefix only. */
 const CATEGORY_ACCENT: Record<string, string> = {
@@ -54,7 +76,10 @@ export function presentSectorRiskPresence(
   const rowIds = risksInRows ? data.riskOrder.rows : data.sectorOrder;
   const columnIds = risksInRows ? data.sectorOrder : data.riskOrder.columns;
 
-  const axisItem = (id: string, asRisk: boolean): SectorRiskPresenceAxisItem => {
+  const axisItem = (
+    id: string,
+    asRisk: boolean,
+  ): SectorRiskPresenceAxisItem => {
     if (asRisk) {
       const risk = risks.get(id);
       const label = risk?.label || '';
@@ -81,7 +106,8 @@ export function sectorRiskPresenceCellRef(
   rowId: string,
   columnId: string,
 ): { riskId: string; sectorId: string } {
-  if (orientation === 'RISKS_IN_ROWS') return { riskId: rowId, sectorId: columnId };
+  if (orientation === 'RISKS_IN_ROWS')
+    return { riskId: rowId, sectorId: columnId };
   return { riskId: columnId, sectorId: rowId };
 }
 
@@ -118,7 +144,9 @@ export function originsForSectorRiskPresence(
 ): SectorRiskPresenceOrigin[] {
   const presence = findSectorRiskPresence(data, riskId, sectorId);
   if (!presence?.originIds?.length) return [];
-  const byId = new Map((data.origins ?? []).map((origin) => [origin.id, origin]));
+  const byId = new Map(
+    (data.origins ?? []).map((origin) => [origin.id, origin]),
+  );
   return presence.originIds.flatMap((id) => {
     const origin = byId.get(id);
     return origin ? [origin] : [];

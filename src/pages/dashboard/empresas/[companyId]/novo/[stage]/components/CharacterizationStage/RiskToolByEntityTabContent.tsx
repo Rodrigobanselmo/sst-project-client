@@ -1,4 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { riskTypeGlassForKeySx } from 'components/atoms/STagRisk/risk-type-glass.styles';
+
 import React, { useEffect, useMemo } from 'react';
 
 import { Box, CircularProgress } from '@mui/material';
@@ -114,13 +115,23 @@ export const RiskToolByEntityTabContent = () => {
 
   return (
     <Box
-      sx={{
+      sx={(theme) => ({
+        ...Object.fromEntries(
+          Object.keys(theme.palette.risk).map((key) => [
+            `& [data-risk-type-color="risk.${key}"]`,
+            {
+              ...riskTypeGlassForKeySx(theme, `risk.${key}`),
+              borderRadius: '999px',
+              fontWeight: 600,
+            },
+          ]),
+        ),
         display: 'flex',
         flexDirection: 'column',
         height: 'auto',
         minHeight: 420,
         overflow: 'visible',
-      }}
+      })}
     >
       <Box sx={{ px: 1, pt: 1, pb: 1.5, flexShrink: 0 }}>
         <SText color="text.secondary" fontSize={13}>

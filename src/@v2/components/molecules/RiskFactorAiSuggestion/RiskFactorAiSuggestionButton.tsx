@@ -1,13 +1,12 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC, useMemo, useRef, useState } from 'react';
 
-import {
-  Alert,
-  Box,
-  Button,
-  Collapse,
-  Typography,
-} from '@mui/material';
-import type { UseFormGetValues, UseFormSetValue, UseFormWatch } from 'react-hook-form';
+import { Alert, Box, Collapse, Typography } from '@mui/material';
+import type {
+  UseFormGetValues,
+  UseFormSetValue,
+  UseFormWatch,
+} from 'react-hook-form';
 
 import { AiActionButtonGroup } from '@v2/components/molecules/AiActionButtonGroup/AiActionButtonGroup';
 import { buildMasterAiRequestOverrides } from '@v2/components/molecules/AiActionButtonGroup/build-master-ai-request-overrides.util';
@@ -19,7 +18,10 @@ import {
   applyRiskFactorAiSuggestionFields,
   normalizeSuggestedSeverity,
 } from '@v2/services/security/risk/risk-factor-ai-suggestions/utils/apply-risk-factor-ai-suggestion-fields.util';
-import { logRiskFactorAiSuggestionApply, formatRiskFactorAiSuggestionDebugLine } from '@v2/services/security/risk/risk-factor-ai-suggestions/utils/risk-factor-ai-suggestion-debug.util';
+import {
+  logRiskFactorAiSuggestionApply,
+  formatRiskFactorAiSuggestionDebugLine,
+} from '@v2/services/security/risk/risk-factor-ai-suggestions/utils/risk-factor-ai-suggestion-debug.util';
 import {
   buildRiskFactorAiSuggestionPayload,
   hasRiskFactorAiSuggestionFieldContent,
@@ -30,7 +32,10 @@ import {
   resolveRiskFactorAiSuggestionPromptKey,
 } from '@v2/services/security/risk/risk-factor-ai-suggestions/utils/risk-factor-ai-suggestions-type.util';
 
-import { isSameRiskSuggestionIdentity, resolveSuggestedRiskSubtype } from '@v2/services/security/risk/risk-factor-ai-suggestions/utils/apply-suggested-risk-subtype.util';
+import {
+  isSameRiskSuggestionIdentity,
+  resolveSuggestedRiskSubtype,
+} from '@v2/services/security/risk/risk-factor-ai-suggestions/utils/apply-suggested-risk-subtype.util';
 import { RiskFactorAiSuggestionApplyDialog } from './RiskFactorAiSuggestionApplyDialog';
 import type { RiskFactorAiSuggestionApplyMode } from './RiskFactorAiSuggestionApplyDialog';
 import {
@@ -40,7 +45,11 @@ import {
 
 type RiskFactorAiSuggestionButtonProps = {
   form: RiskFactorAiSuggestionFormSource;
-  setRiskData: (updater: (current: RiskFactorAiSuggestionFormSource) => RiskFactorAiSuggestionFormSource) => void;
+  setRiskData: (
+    updater: (
+      current: RiskFactorAiSuggestionFormSource,
+    ) => RiskFactorAiSuggestionFormSource,
+  ) => void;
   setValue: UseFormSetValue<any>;
   getValues: UseFormGetValues<any>;
   watch: UseFormWatch<any>;
@@ -51,7 +60,9 @@ type RiskFactorAiSuggestionButtonProps = {
   label?: string;
 };
 
-export const RiskFactorAiSuggestionButton: FC<RiskFactorAiSuggestionButtonProps> = ({
+export const RiskFactorAiSuggestionButton: FC<
+  RiskFactorAiSuggestionButtonProps
+> = ({
   form,
   setRiskData,
   setValue,
@@ -64,7 +75,8 @@ export const RiskFactorAiSuggestionButton: FC<RiskFactorAiSuggestionButtonProps>
   label = 'Gerar sugestão com IA',
 }) => {
   const { isMaster } = useAccess();
-  const { generate, loading, error, lastResult, reset } = useRiskFactorAiSuggestion();
+  const { generate, loading, error, lastResult, reset } =
+    useRiskFactorAiSuggestion();
   const riskType = normalizeRiskFactorType(form.type);
   const promptKey = useMemo(
     () => resolveRiskFactorAiSuggestionPromptKey(riskType),
@@ -99,7 +111,8 @@ export const RiskFactorAiSuggestionButton: FC<RiskFactorAiSuggestionButtonProps>
       ...form,
       ...values,
       type: values.type ?? form.type,
-      severity: watchedSeverity ?? normalizeSuggestedSeverity(form.severity) ?? 0,
+      severity:
+        watchedSeverity ?? normalizeSuggestedSeverity(form.severity) ?? 0,
     };
   };
 
@@ -118,15 +131,27 @@ export const RiskFactorAiSuggestionButton: FC<RiskFactorAiSuggestionButtonProps>
     mode: RiskFactorAiSuggestionApplyMode,
   ) => {
     const current = buildCurrentFormSnapshot();
-    if (!requestedForm.current || !isSameRiskSuggestionIdentity(current, requestedForm.current)) {
-      setApplyWarning('O fator foi alterado após a consulta. Gere uma nova sugestão para os dados atuais.');
+    if (
+      !requestedForm.current ||
+      !isSameRiskSuggestionIdentity(current, requestedForm.current)
+    ) {
+      setApplyWarning(
+        'O fator foi alterado após a consulta. Gere uma nova sugestão para os dados atuais.',
+      );
       return;
     }
-    const suggestedSubType = resolveSuggestedRiskSubtype(current, requestedForm.current, suggestion.suggestedSubtype, subtypeCandidates);
+    const suggestedSubType = resolveSuggestedRiskSubtype(
+      current,
+      requestedForm.current,
+      suggestion.suggestedSubtype,
+      subtypeCandidates,
+    );
     const previousFormSeverity = getValues('severity');
     const previousRiskDataSeverity = form.severity;
 
-    const normalizedSuggestionSeverity = normalizeSuggestedSeverity(suggestion.severity);
+    const normalizedSuggestionSeverity = normalizeSuggestedSeverity(
+      suggestion.severity,
+    );
     const normalizedSuggestion = {
       ...suggestion,
       affectedRegion: suggestion.affectedRegion ?? '',
@@ -194,7 +219,10 @@ export const RiskFactorAiSuggestionButton: FC<RiskFactorAiSuggestionButtonProps>
     const currentForm = buildCurrentFormSnapshot();
     requestedForm.current = currentForm;
 
-    const masterOverrides = buildMasterAiRequestOverrides(isMaster, masterConfig);
+    const masterOverrides = buildMasterAiRequestOverrides(
+      isMaster,
+      masterConfig,
+    );
 
     const payload = buildRiskFactorAiSuggestionPayload({
       form: currentForm,
@@ -206,8 +234,12 @@ export const RiskFactorAiSuggestionButton: FC<RiskFactorAiSuggestionButtonProps>
 
     try {
       const result = await generate(payload);
-      if (!isSameRiskSuggestionIdentity(buildCurrentFormSnapshot(), currentForm)) {
-        setApplyWarning('O fator foi alterado durante a consulta. Gere uma nova sugestão para os dados atuais.');
+      if (
+        !isSameRiskSuggestionIdentity(buildCurrentFormSnapshot(), currentForm)
+      ) {
+        setApplyWarning(
+          'O fator foi alterado durante a consulta. Gere uma nova sugestão para os dados atuais.',
+        );
         return;
       }
       const normalizedSeverity = normalizeSuggestedSeverity(result.severity);
@@ -279,6 +311,7 @@ export const RiskFactorAiSuggestionButton: FC<RiskFactorAiSuggestionButtonProps>
   return (
     <Box sx={{ mt: 2, mb: 2 }}>
       <AiActionButtonGroup
+        actionAppearance="glass"
         label={loading ? 'Analisando com IA…' : label}
         loading={loading}
         disabled={disabled || (!form.name?.trim() && !form.cas?.trim())}
@@ -289,17 +322,35 @@ export const RiskFactorAiSuggestionButton: FC<RiskFactorAiSuggestionButtonProps>
 
       {sourceContext?.origin === 'chemical-fispq' &&
       Boolean(knownDataExtras?.fispqExcerpt?.trim()) ? (
-        <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1 }}>
-          FISPQ disponível — será considerada como fonte prioritária na sugestão.
+        <Typography
+          variant="caption"
+          display="block"
+          color="text.secondary"
+          sx={{ mt: 1 }}
+        >
+          FISPQ disponível — será considerada como fonte prioritária na
+          sugestão.
         </Typography>
       ) : null}
 
-      <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1 }}>
-        A sugestão é assistida e deve ser revisada tecnicamente antes de salvar. O subtipo é preenchido apenas quando está vazio, usando o catálogo existente.
+      <Typography
+        variant="caption"
+        display="block"
+        color="text.secondary"
+        sx={{ mt: 1 }}
+      >
+        A sugestão é assistida e deve ser revisada tecnicamente antes de salvar.
+        O subtipo é preenchido apenas quando está vazio, usando o catálogo
+        existente.
       </Typography>
 
       {isMaster && lastResult && (
-        <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 0.5 }}>
+        <Typography
+          variant="caption"
+          display="block"
+          color="text.secondary"
+          sx={{ mt: 0.5 }}
+        >
           {formatRiskFactorAiSuggestionDebugLine({
             severityAi: lastResult.severityAi ?? lastResult.severity,
             severityFinal: lastResult.severity,
@@ -311,7 +362,12 @@ export const RiskFactorAiSuggestionButton: FC<RiskFactorAiSuggestionButtonProps>
       )}
 
       {lastResult && (
-        <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1 }}>
+        <Typography
+          variant="caption"
+          display="block"
+          color="text.secondary"
+          sx={{ mt: 1 }}
+        >
           {lastResult.suggestedSubtype
             ? `Subtipo sugerido: ${lastResult.suggestedSubtype.name}. Uma seleção existente é preservada.`
             : 'A IA não identificou um subtipo com segurança. Selecione manualmente, se necessário.'}
@@ -337,20 +393,39 @@ export const RiskFactorAiSuggestionButton: FC<RiskFactorAiSuggestionButtonProps>
       ) : null}
 
       {lastResult && Boolean(knownDataExtras?.fispqExcerpt?.trim()) ? (
-        <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1 }}>
+        <Typography
+          variant="caption"
+          display="block"
+          color="text.secondary"
+          sx={{ mt: 1 }}
+        >
           Contexto fornecido à IA: FISPQ
         </Typography>
       ) : null}
 
       {lastResult?.sourceTrace?.length ? (
         <Box sx={{ mt: 1 }}>
-          <Button size="small" onClick={() => setShowTrace((value) => !value)}>
+          <SActionButton
+            size="small"
+            onClick={() => setShowTrace((value) => !value)}
+          >
             {showTrace ? 'Ocultar rastreabilidade' : 'Ver rastreabilidade'}
-          </Button>
+          </SActionButton>
           <Collapse in={showTrace}>
-            <Box sx={{ mt: 1, pl: 1, borderLeft: '2px solid', borderColor: 'divider' }}>
+            <Box
+              sx={{
+                mt: 1,
+                pl: 1,
+                borderLeft: '2px solid',
+                borderColor: 'divider',
+              }}
+            >
               {lastResult.sourceTrace.map((item, index) => (
-                <Typography key={`${item.source}-${index}`} variant="caption" display="block">
+                <Typography
+                  key={`${item.source}-${index}`}
+                  variant="caption"
+                  display="block"
+                >
                   {item.source}
                   {item.usedFor?.length ? ` (${item.usedFor.join(', ')})` : ''}
                   {item.note ? ` — ${item.note}` : ''}

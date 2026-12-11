@@ -1,13 +1,13 @@
+import { correlationDialogSx } from '../acgih-correlation-presentation.styles';
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
-  Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -128,7 +128,13 @@ export const AcgihExamLinkDialog: FC<Props> = ({ open, onClose }) => {
   const isLoadingPreview = !preview && sync.isPending && !result;
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+    <Dialog
+      sx={correlationDialogSx}
+      open={open}
+      onClose={handleClose}
+      maxWidth="md"
+      fullWidth
+    >
       <DialogTitle>
         {isResult
           ? 'Vincular exames ACGIH/BEI — resultado'
@@ -138,7 +144,9 @@ export const AcgihExamLinkDialog: FC<Props> = ({ open, onClose }) => {
         {isLoadingPreview && (
           <Box display="flex" alignItems="center" gap={1.5} py={3}>
             <CircularProgress size={20} />
-            <Typography variant="body2">Gerando prévia (sem escrita)…</Typography>
+            <Typography variant="body2">
+              Gerando prévia (sem escrita)…
+            </Typography>
           </Box>
         )}
 
@@ -158,10 +166,10 @@ export const AcgihExamLinkDialog: FC<Props> = ({ open, onClose }) => {
             {!isResult && (
               <Alert severity="info" sx={{ mb: 1.5 }}>
                 Prévia sem escrita. Ao confirmar, o servidor cria apenas os{' '}
-                <strong>vínculos indicador → exame</strong> (não cria exame novo,
-                não cria regra na Biblioteca, não cria ExamToRisk em empresa, não
-                altera NR-7 nem fatores de risco). Itens bloqueados precisam de
-                curadoria manual.
+                <strong>vínculos indicador → exame</strong> (não cria exame
+                novo, não cria regra na Biblioteca, não cria ExamToRisk em
+                empresa, não altera NR-7 nem fatores de risco). Itens bloqueados
+                precisam de curadoria manual.
               </Alert>
             )}
 
@@ -194,7 +202,9 @@ export const AcgihExamLinkDialog: FC<Props> = ({ open, onClose }) => {
                     item.matrix || '—'
                   }`,
                   item.examName ? `Exame: ${item.examName}` : null,
-                  item.reason ? reasonLabel[item.reason] ?? item.reason : null,
+                  item.reason
+                    ? (reasonLabel[item.reason] ?? item.reason)
+                    : null,
                   candidates.length
                     ? `Candidatos: ${candidates.join('; ')}`
                     : null,
@@ -253,16 +263,29 @@ export const AcgihExamLinkDialog: FC<Props> = ({ open, onClose }) => {
           </>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} disabled={sync.isPending}>
-          {isResult ? 'Fechar' : 'Cancelar'}
-        </Button>
-        {!isResult && (
-          <Button variant="contained" onClick={handleConfirm} disabled={!canConfirm}>
-            {sync.isPending && !!preview ? 'Vinculando…' : 'Vincular exames'}
-          </Button>
-        )}
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          {
+            text: isResult ? 'Fechar' : 'Cancelar',
+            onClick: handleClose,
+            disabled: sync.isPending,
+          },
+          ...(!isResult
+            ? [
+                {
+                  text:
+                    sync.isPending && !!preview
+                      ? 'Vinculando…'
+                      : 'Vincular exames',
+                  onClick: handleConfirm,
+                  disabled: !canConfirm,
+                },
+              ]
+            : []),
+        ]}
+      />
     </Dialog>
   );
 };

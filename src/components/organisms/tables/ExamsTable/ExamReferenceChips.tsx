@@ -1,3 +1,4 @@
+import { actionButtonSx } from '@v2/components/atoms/SActionButton/SActionButton.styles';
 import { MouseEvent, useState } from 'react';
 import { Box, Chip, Popover, Stack, Typography } from '@mui/material';
 
@@ -54,7 +55,17 @@ export function ExamReferenceChips({ exam }: { exam: IExam }) {
             key={source}
             size="small"
             variant="outlined"
-            color={applicable ? 'primary' : 'default'}
+            color="default"
+            sx={
+              source !== 'ESOCIAL_T27'
+                ? (theme) => ({
+                    ...actionButtonSx(theme, 'brand-light'),
+                    minHeight: '24px',
+                    height: '24px',
+                    px: 0,
+                  })
+                : undefined
+            }
             label={labels[source] + suffix}
             onClick={(event) => open(source, event)}
           />

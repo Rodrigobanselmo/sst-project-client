@@ -1,3 +1,4 @@
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import React from 'react';
 
 import SModal, {
@@ -41,6 +42,7 @@ export const ModalEditProtocolRisk = () => {
       onClose={onCloseUnsaved}
     >
       <SModalPaper
+        sx={roundedModalSurfaceSx}
         p={8}
         center
         width={['100%', '100%', 1200]}

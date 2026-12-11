@@ -1,10 +1,13 @@
+import { promotionSurfaceSx } from './acgih-promotion-presentation.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import PublishIcon from '@mui/icons-material/Publish';
 import { FC, useState } from 'react';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import {
   Alert,
   Box,
-  Button,
   FormControlLabel,
   Paper,
   Switch,
@@ -48,10 +51,7 @@ export const AcgihPromotionPreviewPage: FC = () => {
     useState(false);
 
   const { pageLimit, pageSizeOptions, createPageSizeChangeHandler } =
-    useTablePageLimit(
-      undefined,
-      persistKeys.LIMIT_ACGIH_BEI_PROMOTION_PREVIEW,
-    );
+    useTablePageLimit(undefined, persistKeys.LIMIT_ACGIH_BEI_PROMOTION_PREVIEW);
 
   const onPageSizeChange = createPageSizeChangeHandler((patch) => {
     if (patch.page) setPage(patch.page);
@@ -91,23 +91,34 @@ export const AcgihPromotionPreviewPage: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Box display="flex" flexDirection="column" gap={2}>
+      <Box
+        display="flex"
+        flexDirection="column"
+        gap={6}
+        sx={promotionSurfaceSx}
+      >
         <Box
           display="flex"
-          justifyContent="space-between"
+          justifyContent="flex-end"
           alignItems="flex-start"
           gap={2}
           flexWrap="wrap"
         >
-          <Box>
+          <Box sx={{ width: '100%', textAlign: 'right' }}>
             <Typography variant="body2" color="text.secondary">
               Preview somente leitura dos candidatos ACGIH/BEI confirmados que
               poderiam, no futuro, virar indicadores oficiais. Nenhum indicador,
               regra ou vínculo é criado nesta etapa.
             </Typography>
-            <Box display="flex" gap={2} flexWrap="wrap" mt={0.5}>
-              <Button
-                variant="text"
+            <Box
+              display="flex"
+              gap={2}
+              flexWrap="wrap"
+              mt={4}
+              justifyContent="flex-end"
+            >
+              <SActionButton
+                appearance="command"
                 size="small"
                 startIcon={<ArrowBackIcon />}
                 onClick={() =>
@@ -116,34 +127,45 @@ export const AcgihPromotionPreviewPage: FC = () => {
                 sx={{ px: 0 }}
               >
                 Voltar à comparação ACGIH/BEI
-              </Button>
+              </SActionButton>
             </Box>
           </Box>
           <Tooltip title={applyTooltip}>
             <span>
-              <Button
-                variant="contained"
+              <SActionButton
+                appearance="command"
+                startIcon={<PublishIcon />}
                 disabled={!canApply}
                 onClick={handleOpenApply}
               >
                 Promover elegíveis (recorte operacional)
-              </Button>
+              </SActionButton>
             </span>
           </Tooltip>
         </Box>
 
         <Alert
           severity="info"
+          variant="outlined"
+          sx={{
+            bgcolor: 'transparent',
+            color: 'text.secondary',
+            '& .MuiAlert-action': {
+              alignItems: 'center',
+              whiteSpace: 'nowrap',
+            },
+          }}
           action={
-            <Button
-              color="inherit"
+            <SActionButton
+              appearance="command"
+              endIcon={<ArrowForwardIcon />}
               size="small"
               onClick={() =>
                 router.push(RoutesEnum.DATABASE_ACGIH_BEI_RISK_CORRELATION)
               }
             >
               Ir para Correlação
-            </Button>
+            </SActionButton>
           }
         >
           Esta tela promove apenas o <strong>recorte operacional</strong>{' '}
@@ -154,16 +176,28 @@ export const AcgihPromotionPreviewPage: FC = () => {
           ACGIH/BEI × Fatores de Risco.
         </Alert>
 
-        <Alert severity="info">
+        <Alert
+          severity="info"
+          variant="outlined"
+          sx={{
+            bgcolor: 'transparent',
+            color: 'text.secondary',
+            '& .MuiAlert-action': {
+              alignItems: 'center',
+              whiteSpace: 'nowrap',
+            },
+          }}
+        >
           Preview somente leitura. Nenhum indicador será criado nesta etapa.
           Itens <strong>elegíveis</strong> seriam criados futuramente como
           rascunho (DRAFT), com curadoria manual posterior.{' '}
           <strong>Bloqueados</strong> não serão promovidos sem correção/revisão.{' '}
           <strong>Com aviso</strong> exigem atenção, mas não bloqueiam
           necessariamente. Ter <strong>decisão técnica</strong> registrada não
-          significa, por si só, que o item seja promovível: <strong>Primário</strong>{' '}
-          = candidato ACGIH confirmado sem match; <strong>Derivado de divergência</strong>{' '}
-          = divergência técnica real, incluído apenas com o toggle abaixo.
+          significa, por si só, que o item seja promovível:{' '}
+          <strong>Primário</strong> = candidato ACGIH confirmado sem match;{' '}
+          <strong>Derivado de divergência</strong> = divergência técnica real,
+          incluído apenas com o toggle abaixo.
         </Alert>
 
         {isError && (
@@ -177,7 +211,17 @@ export const AcgihPromotionPreviewPage: FC = () => {
           {totalsConfig.map((item) => (
             <Paper
               key={item.key}
-              sx={{ px: 2, py: 1, minWidth: 130, textAlign: 'center' }}
+              elevation={0}
+              variant="outlined"
+              sx={{
+                px: 6,
+                py: 4,
+                minWidth: 130,
+                flex: '1 1 130px',
+                textAlign: 'center',
+                bgcolor: 'transparent',
+                boxShadow: 'none',
+              }}
             >
               <Typography variant="h6">
                 {data?.totals?.[item.key] ?? 0}
@@ -189,8 +233,22 @@ export const AcgihPromotionPreviewPage: FC = () => {
           ))}
         </Box>
 
-        <Paper sx={{ p: 2 }}>
-          <Box display="flex" gap={2} flexWrap="wrap" mb={2} alignItems="center">
+        <Paper
+          elevation={0}
+          sx={{
+            p: 0,
+            bgcolor: 'transparent',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          }}
+        >
+          <Box
+            display="flex"
+            gap={6}
+            flexWrap="wrap"
+            mb={6}
+            alignItems="center"
+          >
             <TextField
               label="Buscar (substância, CAS ou determinante)"
               value={search}
@@ -199,7 +257,11 @@ export const AcgihPromotionPreviewPage: FC = () => {
                 setPage(1);
               }}
               size="small"
-              sx={{ minWidth: 300 }}
+              sx={{
+                minWidth: { xs: '100%', sm: 300 },
+                flex: '1 1 300px',
+                maxWidth: 680,
+              }}
             />
             <FormControlLabel
               control={

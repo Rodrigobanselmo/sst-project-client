@@ -1,3 +1,11 @@
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { FC } from 'react';
 
 import { BoxProps, Divider } from '@mui/material';
@@ -86,7 +94,14 @@ export const UsersHistorysTable: FC<
     <>
       {!hideTitle && <STableTitle>Histórico de login</STableTitle>}
       {!hideSearch && (
-        <STableSearch onChange={(e) => handleSearchChange(e.target.value)} />
+        <STableSearch
+          sx={editorCommandSearchSx}
+          autoFocus={false}
+          commandActions
+          toolbarSx={{ flexWrap: 'wrap', gap: 6 }}
+          boxProps={{ sx: editorCommandSearchBoxSx }}
+          onChange={(e) => handleSearchChange(e.target.value)}
+        />
       )}
 
       {/* {hideTitle && (
@@ -97,7 +112,7 @@ export const UsersHistorysTable: FC<
         rowsNumber={rowsPerPage}
         columns={header.map(({ column }) => column).join(' ')}
       >
-        <STableHeader>
+        <STableHeader sx={{ ...outlinedTableHeaderSx, mt: 8, mb: 4 }}>
           {header.map(({ text, ...props }) => (
             <STableHRow key={text} {...props}>
               {text}
@@ -110,7 +125,11 @@ export const UsersHistorysTable: FC<
           rowsInitialNumber={rowsPerPage}
           renderRow={(row) => {
             return (
-              <STableRow onClick={() => onSelectRow(row)} key={row.id}>
+              <STableRow
+                sx={outlinedTableRowSx}
+                onClick={isSelect ? () => onSelectRow(row) : undefined}
+                key={row.id}
+              >
                 <TextIconRow
                   clickable
                   text={dateToString(row.created_at, 'DD/MM/YYYY HH:mm:ss')}
@@ -137,6 +156,19 @@ export const UsersHistorysTable: FC<
         />
       </STable>
       <STablePagination
+        sx={{
+          '&& [data-pagination-item]': {
+            borderRadius: '50%',
+            width: 30,
+            minWidth: 30,
+            maxWidth: 30,
+            height: 30,
+            minHeight: 30,
+            maxHeight: 30,
+            p: 0,
+            boxShadow: 'none',
+          },
+        }}
         mt={2}
         registersPerPage={rowsPerPage}
         totalCountOfRegisters={loadGroup ? undefined : count}

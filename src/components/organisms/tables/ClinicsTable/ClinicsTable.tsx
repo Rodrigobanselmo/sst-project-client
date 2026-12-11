@@ -1,3 +1,13 @@
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
+import SText from 'components/atoms/SText';
+import { statusOptionsConstant } from 'core/constants/maps/status-options.constant';
 import { FC, Fragment, useCallback, useMemo, useState } from 'react';
 
 import { BoxProps } from '@mui/material';
@@ -72,6 +82,7 @@ export const ClinicsTable: FC<
       rowsPerPage?: number;
       onSelectData?: (company: ICompany) => void;
       simpleShow?: boolean;
+      scheduleBlockPresentation?: boolean;
       selectedData?: string[];
       query?: IQueryCompanies;
       type?: IQueryCompaniesTypes;
@@ -80,6 +91,7 @@ export const ClinicsTable: FC<
   hideTitle = false,
   rowsPerPage: rowsPerPageProp,
   simpleShow,
+  scheduleBlockPresentation = false,
   onSelectData,
   selectedData,
   query,
@@ -207,8 +219,13 @@ export const ClinicsTable: FC<
   }, [simpleShow]);
 
   const visibleColumns = useMemo(
-    () => allColumnDefs.filter((c) => !hiddenColumns[c.id]),
-    [allColumnDefs, hiddenColumns],
+    () =>
+      allColumnDefs.filter(
+        (c) =>
+          !hiddenColumns[c.id] &&
+          !(scheduleBlockPresentation && c.id === 'edit'),
+      ),
+    [allColumnDefs, hiddenColumns, scheduleBlockPresentation],
   );
 
   const columnPickerItems = useMemo(
@@ -306,6 +323,12 @@ export const ClinicsTable: FC<
           />
         );
       case 'status':
+        if (scheduleBlockPresentation)
+          return (
+            <SText fontSize={13} color="text.secondary">
+              {statusOptionsConstant[row.status]?.name || '—'}
+            </SText>
+          );
         return (
           <StatusSelect
             sx={{ maxWidth: '120px' }}
@@ -333,10 +356,17 @@ export const ClinicsTable: FC<
         <STableTitle icon={SClinicIcon}>Clínicas</STableTitle>
       )}
       <STableSearch
+        {...(scheduleBlockPresentation && {
+          commandActions: true,
+          sx: editorCommandSearchSx,
+          boxProps: { sx: editorCommandSearchBoxSx },
+        })}
         key={searchInputKey}
         autoFocus={false}
         filterProps={{ filters: clinicFilterList, ...filterProps }}
-        filterButtonSx={tableUtilityPillSx}
+        filterButtonSx={
+          scheduleBlockPresentation ? undefined : tableUtilityPillSx
+        }
         pinToolbarWithFilter
         {...(!isSelect &&
           !simpleShow && {
@@ -358,7 +388,9 @@ export const ClinicsTable: FC<
       />
       <FilterTagList filterProps={filterProps} />
       <STable loading={isLoading} rowsNumber={pageSize} columns={gridTemplate}>
-        <STableHeader>
+        <STableHeader
+          sx={scheduleBlockPresentation ? outlinedTableHeaderSx : undefined}
+        >
           {selectedData && <STableHRow />}
           {visibleColumns.map((col) =>
             col.id === 'edit' ? (
@@ -390,6 +422,7 @@ export const ClinicsTable: FC<
               !!selectedData.find((companyId) => companyId === row.id);
             return (
               <STableRow
+                sx={scheduleBlockPresentation ? outlinedTableRowSx : undefined}
                 clickable
                 onClick={() => onSelectRow(row)}
                 key={row.id}
@@ -403,6 +436,9 @@ export const ClinicsTable: FC<
                     }
                   >
                     <SCheckBox
+                      inputProps={{
+                        'aria-label': `Selecionar clínica ${row.fantasy || row.name}`,
+                      }}
                       label=""
                       {...(!checked &&
                         isFilterSelectCompanyToClinicsId && {
@@ -421,6 +457,22 @@ export const ClinicsTable: FC<
         />
       </STable>
       <STablePagination
+        sx={
+          scheduleBlockPresentation
+            ? {
+                '&& [data-pagination-item]': {
+                  borderRadius: '50%',
+                  width: 30,
+                  minWidth: 30,
+                  maxWidth: 30,
+                  height: 30,
+                  minHeight: 30,
+                  maxHeight: 30,
+                  p: 0,
+                },
+              }
+            : undefined
+        }
         mt={2}
         registersPerPage={pageSize}
         totalCountOfRegisters={isLoading ? undefined : count}

@@ -1,7 +1,8 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC, useMemo, useState } from 'react';
 
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
-import { Box, Button, Tooltip, Typography } from '@mui/material';
+import { Box, Tooltip, Typography } from '@mui/material';
 import type {
   UseFormGetValues,
   UseFormSetValue,
@@ -275,9 +276,8 @@ export const OccupationalLimitSearchButton: FC<
           alignItems: 'center',
         }}
       >
-        <Button
+        <SActionButton
           size="small"
-          variant="outlined"
           startIcon={
             loading ? undefined : <SearchOutlinedIcon sx={{ fontSize: 18 }} />
           }
@@ -285,7 +285,7 @@ export const OccupationalLimitSearchButton: FC<
           disabled={disabled || loading}
         >
           {loading ? 'Pesquisando…' : 'Pesquisar limites ocupacionais'}
-        </Button>
+        </SActionButton>
         <Tooltip
           title={
             <Box component="span" sx={{ whiteSpace: 'pre-line' }}>

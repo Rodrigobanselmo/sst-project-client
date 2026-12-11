@@ -1,11 +1,11 @@
+import { acgihBeiDialogSx } from '../acgih-bei-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   TextField,
@@ -52,6 +52,7 @@ export const AcgihBeiIndicatorApplyConfirmDialog: FC<Props> = ({
 
   return (
     <Dialog
+      sx={acgihBeiDialogSx}
       open={open}
       onClose={isApplying ? undefined : onClose}
       maxWidth="sm"
@@ -62,14 +63,17 @@ export const AcgihBeiIndicatorApplyConfirmDialog: FC<Props> = ({
         <Box display="flex" flexDirection="column" gap={2}>
           <Box display="flex" flexDirection="column" gap={0.5}>
             <SummaryRow label="Indicadores a criar" value={summary.created} />
-            <SummaryRow label="Indicadores a atualizar" value={summary.updated} />
+            <SummaryRow
+              label="Indicadores a atualizar"
+              value={summary.updated}
+            />
           </Box>
 
           <Alert severity="info">
             A aplicação grava somente na base técnica ACGIH/BEI
-            (PcmsoAcgihBeiIndicator). NR-7, Tabela 27/eSocial, XML, S-2220/S-2240,
-            ExamToRisk, empresas e a Biblioteca Risco × Exame não são
-            alterados.
+            (PcmsoAcgihBeiIndicator). NR-7, Tabela 27/eSocial, XML,
+            S-2220/S-2240, ExamToRisk, empresas e a Biblioteca Risco × Exame não
+            são alterados.
           </Alert>
 
           <Box>
@@ -89,19 +93,20 @@ export const AcgihBeiIndicatorApplyConfirmDialog: FC<Props> = ({
           </Box>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: 3, py: 1.5 }}>
-        <Button variant="outlined" onClick={onClose} disabled={isApplying}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          color="warning"
-          onClick={onConfirm}
-          disabled={!isMatch || isApplying}
-        >
-          {isApplying ? 'Aplicando...' : 'Confirmar aplicação'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        sx={{ px: 3, py: 1.5 }}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose, disabled: isApplying },
+          {
+            text: isApplying ? 'Aplicando...' : 'Confirmar aplicação',
+            color: 'warning',
+            onClick: onConfirm,
+            disabled: !isMatch || isApplying,
+          },
+        ]}
+      />
     </Dialog>
   );
 };

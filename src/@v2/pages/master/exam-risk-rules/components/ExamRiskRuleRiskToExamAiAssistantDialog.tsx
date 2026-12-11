@@ -1,13 +1,14 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { examRiskRuleDialogSx } from '../exam-risk-rule-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Stack,
@@ -128,11 +129,12 @@ export const ExamRiskRuleRiskToExamAiAssistantDialog: FC<Props> = ({
     useState<ICreateExamRiskRuleRiskToExamAiDraftsResponse | null>(null);
   const [confirmCreateDraftsOpen, setConfirmCreateDraftsOpen] = useState(false);
 
-  const accumulated = useExamRiskAiAccumulatedSuggestions(getMasterAccumulationKey);
+  const accumulated = useExamRiskAiAccumulatedSuggestions(
+    getMasterAccumulationKey,
+  );
 
   const dryRunMutation = useMutateDryRunExamRiskRuleRiskToExamAiSuggestions();
-  const createDraftsMutation =
-    useMutateCreateExamRiskRuleRiskToExamAiDrafts();
+  const createDraftsMutation = useMutateCreateExamRiskRuleRiskToExamAiDrafts();
 
   const selectedRiskIds = useMemo(
     () => selectedRisks.map((risk) => risk.riskFactorId),
@@ -232,7 +234,9 @@ export const ExamRiskRuleRiskToExamAiAssistantDialog: FC<Props> = ({
 
   const handleToggleSuggestion = (key: string, checked: boolean) => {
     setSelectedSuggestionKeys((current) =>
-      checked ? Array.from(new Set([...current, key])) : current.filter((item) => item !== key),
+      checked
+        ? Array.from(new Set([...current, key]))
+        : current.filter((item) => item !== key),
     );
   };
 
@@ -323,7 +327,13 @@ export const ExamRiskRuleRiskToExamAiAssistantDialog: FC<Props> = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="xl" fullWidth>
+    <Dialog
+      sx={examRiskRuleDialogSx}
+      open={open}
+      onClose={onClose}
+      maxWidth="xl"
+      fullWidth
+    >
       <DialogTitle>Assistente IA risco → exames</DialogTitle>
       <DialogContent dividers>
         <Stack spacing={3}>
@@ -403,8 +413,8 @@ export const ExamRiskRuleRiskToExamAiAssistantDialog: FC<Props> = ({
           )}
 
           <Box display="flex" gap={1} flexWrap="wrap" alignItems="center">
-            <Button
-              variant="contained"
+            <SActionButton
+              appearance="command"
               onClick={handleDryRun}
               disabled={
                 selectedRiskIds.length === 0 || dryRunMutation.isPending
@@ -413,24 +423,24 @@ export const ExamRiskRuleRiskToExamAiAssistantDialog: FC<Props> = ({
               {dryRunMutation.isPending
                 ? 'Rodando dry-run...'
                 : 'Rodar dry-run'}
-            </Button>
-            <Button
-              variant="outlined"
+            </SActionButton>
+            <SActionButton
+              appearance="command"
               onClick={handleAddSelectedToAccumulated}
               disabled={selectedRows.length === 0}
             >
               Adicionar selecionados à lista
-            </Button>
-            <Button
-              variant="outlined"
-              color="warning"
+            </SActionButton>
+            <SActionButton
+              appearance="command"
+              sx={{ color: 'warning.main' }}
               onClick={() => setConfirmCreateDraftsOpen(true)}
               disabled={
                 accumulated.count === 0 || createDraftsMutation.isPending
               }
             >
               Criar rascunhos selecionados ({accumulated.count})
-            </Button>
+            </SActionButton>
             <Typography variant="body2" color="text.secondary">
               {selectedRows.length} item(ns) no dry-run atual ·{' '}
               {accumulated.count} na lista acumulada
@@ -439,8 +449,8 @@ export const ExamRiskRuleRiskToExamAiAssistantDialog: FC<Props> = ({
 
           {draftCreationResult && (
             <Alert severity="success">
-              Rascunhos criados: {draftCreationResult.totals.created}. Ignorados:{' '}
-              {draftCreationResult.totals.skipped}. Duplicados:{' '}
+              Rascunhos criados: {draftCreationResult.totals.created}.
+              Ignorados: {draftCreationResult.totals.skipped}. Duplicados:{' '}
               {draftCreationResult.totals.duplicates}. Inválidos:{' '}
               {draftCreationResult.totals.invalid}.
               {draftCreationResult.warnings.map((warning) => (
@@ -507,9 +517,11 @@ export const ExamRiskRuleRiskToExamAiAssistantDialog: FC<Props> = ({
                           alreadyAccumulated={accumulated.isAccumulated(
                             suggestionKey(riskFactorId, suggestion.examId),
                           )}
-                          createdDraft={createdDraftsByKey[
-                            suggestionKey(riskFactorId, suggestion.examId)
-                          ]}
+                          createdDraft={
+                            createdDraftsByKey[
+                              suggestionKey(riskFactorId, suggestion.examId)
+                            ]
+                          }
                           onToggle={handleToggleSuggestion}
                         />
                       ))
@@ -521,7 +533,11 @@ export const ExamRiskRuleRiskToExamAiAssistantDialog: FC<Props> = ({
           )}
         </Stack>
       </DialogContent>
-      <Dialog open={confirmCreateDraftsOpen} onClose={() => setConfirmCreateDraftsOpen(false)}>
+      <Dialog
+        sx={examRiskRuleDialogSx}
+        open={confirmCreateDraftsOpen}
+        onClose={() => setConfirmCreateDraftsOpen(false)}
+      >
         <DialogTitle>Confirmar criação de rascunhos</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2}>
@@ -535,25 +551,30 @@ export const ExamRiskRuleRiskToExamAiAssistantDialog: FC<Props> = ({
             </Typography>
           </Stack>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmCreateDraftsOpen(false)}>
-            Cancelar
-          </Button>
-          <Button
-            color="warning"
-            variant="contained"
-            onClick={handleCreateSelectedDrafts}
-            disabled={!accumulated.count || createDraftsMutation.isPending}
-          >
-            {createDraftsMutation.isPending
-              ? 'Criando rascunhos...'
-              : 'Criar rascunhos'}
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[
+            {
+              text: 'Cancelar',
+              onClick: () => setConfirmCreateDraftsOpen(false),
+            },
+            {
+              text: createDraftsMutation.isPending
+                ? 'Criando rascunhos...'
+                : 'Criar rascunhos',
+              color: 'warning',
+              onClick: handleCreateSelectedDrafts,
+              disabled: !accumulated.count || createDraftsMutation.isPending,
+            },
+          ]}
+        />
       </Dialog>
-      <DialogActions>
-        <Button onClick={onClose}>Fechar</Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[{ text: 'Fechar', onClick: onClose }]}
+      />
     </Dialog>
   );
 };
@@ -662,7 +683,11 @@ const ResultRow: FC<{
         {createdDraft ? (
           <Box>
             <Chip size="small" color="warning" label="Rascunho criado" />
-            <Typography variant="caption" color="text.secondary" display="block">
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              display="block"
+            >
               DRAFT · {createdDraft.ruleId}
             </Typography>
           </Box>

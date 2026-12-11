@@ -1,12 +1,13 @@
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { useAccess } from 'core/hooks/useAccess';
+import { acgihBeiDialogSx } from '../acgih-bei-presentation.styles';
 import { FC, useState } from 'react';
 
 import {
   Box,
-  Button,
-  Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -22,8 +23,6 @@ import type {
   AcgihBeiImportClassification,
   IAcgihBeiImportPreviewResult,
 } from '@v2/services/medicine/acgih-bei-indicator/service/acgih-bei-indicator.types';
-import { SAuthShow } from 'components/molecules/SAuthShow';
-import { RoleEnum } from 'project/enum/roles.enums';
 
 import { AcgihBeiIndicatorApplyConfirmDialog } from './AcgihBeiIndicatorApplyConfirmDialog';
 
@@ -69,7 +68,14 @@ const TotalCard: FC<{ label: string; value: number; color?: ChipColor }> = ({
 }) => (
   <Paper
     variant="outlined"
-    sx={{ p: 1.5, minWidth: 120, flex: '1 1 120px', textAlign: 'center' }}
+    sx={{
+      bgcolor: 'transparent',
+      boxShadow: 'none',
+      p: 4,
+      minWidth: 120,
+      flex: '1 1 120px',
+      textAlign: 'center',
+    }}
   >
     <Typography
       variant="h6"
@@ -91,6 +97,7 @@ export const AcgihBeiIndicatorImportPreviewModal: FC<Props> = ({
   onApply,
   isApplying = false,
 }) => {
+  const { isMaster } = useAccess();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const totals = result?.totals;
@@ -105,6 +112,7 @@ export const AcgihBeiIndicatorImportPreviewModal: FC<Props> = ({
 
   return (
     <Dialog
+      sx={acgihBeiDialogSx}
       open={open}
       onClose={isApplying ? undefined : onClose}
       maxWidth="lg"
@@ -150,7 +158,10 @@ export const AcgihBeiIndicatorImportPreviewModal: FC<Props> = ({
                 value={result.totals.update}
                 color="info"
               />
-              <TotalCard label="Sem alteração" value={result.totals.unchanged} />
+              <TotalCard
+                label="Sem alteração"
+                value={result.totals.unchanged}
+              />
               <TotalCard
                 label="Rejeitadas"
                 value={result.totals.rejected}
@@ -259,41 +270,29 @@ export const AcgihBeiIndicatorImportPreviewModal: FC<Props> = ({
         )}
       </DialogContent>
 
-      <DialogActions
-        sx={{
-          position: 'sticky',
-          bottom: 0,
-          bgcolor: 'background.paper',
-          borderTop: 1,
-          borderColor: 'divider',
-          px: 3,
-          py: 1.5,
-          justifyContent: 'space-between',
-        }}
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          { text: 'Fechar', onClick: onClose, disabled: isApplying },
+          ...(canApply && isMaster
+            ? [
+                {
+                  text: 'Aplicar curadoria',
+                  color: 'warning' as const,
+                  onClick: () => setConfirmOpen(true),
+                  disabled: isApplying,
+                },
+              ]
+            : []),
+        ]}
       >
         <Typography variant="caption" color="text.secondary">
           {canApply
             ? 'Revise as alterações antes de aplicar. Linhas rejeitadas/inválidas/conflito não são aplicadas.'
             : 'Prévia concluída — nenhuma alteração foi gravada.'}
         </Typography>
-        <Box display="flex" gap={1}>
-          <Button variant="outlined" onClick={onClose} disabled={isApplying}>
-            Fechar
-          </Button>
-          {canApply && (
-            <SAuthShow roles={[RoleEnum.MASTER]}>
-              <Button
-                variant="contained"
-                color="warning"
-                onClick={() => setConfirmOpen(true)}
-                disabled={isApplying}
-              >
-                Aplicar curadoria
-              </Button>
-            </SAuthShow>
-          )}
-        </Box>
-      </DialogActions>
+      </SModalButtons>
 
       <AcgihBeiIndicatorApplyConfirmDialog
         open={confirmOpen}

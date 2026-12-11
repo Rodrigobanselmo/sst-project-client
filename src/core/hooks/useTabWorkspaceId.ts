@@ -1,4 +1,7 @@
-import type { ParsedUrlQuery } from 'querystring';
+import {
+  getHeaderWorkspaceId,
+  selectHeaderWorkspace,
+} from 'core/utils/header-scope-navigation';
 
 import { useRouter } from 'next/router';
 import { useCallback, useMemo } from 'react';
@@ -6,17 +9,19 @@ import { useCallback, useMemo } from 'react';
 /** Estabelecimento opcional no header (`tabWorkspaceId`). Vazio = toda a empresa. */
 export function useTabWorkspaceId() {
   const router = useRouter();
-  const workspaceId = useMemo(() => {
-    const fromTab = router.query.tabWorkspaceId as string | undefined;
-    const fromRoute = router.query.workspaceId as string | undefined;
-    return fromTab || fromRoute || undefined;
-  }, [router.query.tabWorkspaceId, router.query.workspaceId]);
+  const workspaceId = useMemo(
+    () => getHeaderWorkspaceId(router.pathname, router.query),
+    [router.pathname, router.query],
+  );
 
   const setWorkspaceId = useCallback(
     (id: string | undefined) => {
-      const nextQuery = { ...router.query } as ParsedUrlQuery;
-      if (id) nextQuery.tabWorkspaceId = id;
-      else delete nextQuery.tabWorkspaceId;
+      if (router.pathname.includes('[workspaceId]') && !id) return;
+      const nextQuery = selectHeaderWorkspace(router.query, id);
+      if (router.pathname.includes('[workspaceId]')) {
+        nextQuery.workspaceId = id;
+        delete nextQuery.tabWorkspaceId;
+      }
 
       void router.replace(
         { pathname: router.pathname, query: nextQuery },

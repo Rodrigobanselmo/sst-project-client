@@ -1,6 +1,14 @@
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
+import RadioButtonUncheckedRounded from '@mui/icons-material/RadioButtonUncheckedRounded';
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
+import RemoveCircleRounded from '@mui/icons-material/RemoveCircleRounded';
 import { FC } from 'react';
 
-import { Box, Checkbox, Chip, Tooltip, Typography } from '@mui/material';
+import { Box, Checkbox, Tooltip, Typography } from '@mui/material';
 import { STextRow } from '@v2/components/organisms/STable/addons/addons-rows/STextRow/STextRow';
 import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import { STable } from '@v2/components/organisms/STable/common/STable/STable';
@@ -61,15 +69,23 @@ export const ExamRiskRuleCoverageGapsTable: FC<Props> = ({
       column: '54px',
       header: (
         <Checkbox
+          icon={<RadioButtonUncheckedRounded />}
+          checkedIcon={<CheckCircleRounded />}
+          indeterminateIcon={<RemoveCircleRounded />}
           size="small"
           checked={allPageSelected}
           indeterminate={selectedOnPageCount > 0 && !allPageSelected}
           disabled={!pageRiskIds.length || !onTogglePage}
-          onChange={(event) => onTogglePage?.(pageRiskIds, event.target.checked)}
+          onChange={(event) =>
+            onTogglePage?.(pageRiskIds, event.target.checked)
+          }
         />
       ),
       row: (item) => (
         <Checkbox
+          icon={<RadioButtonUncheckedRounded />}
+          checkedIcon={<CheckCircleRounded />}
+          indeterminateIcon={<RemoveCircleRounded />}
           size="small"
           checked={selectedRiskIds.includes(item.riskFactorId)}
           onChange={(event) =>
@@ -125,7 +141,9 @@ export const ExamRiskRuleCoverageGapsTable: FC<Props> = ({
               size="small"
               label={display.label}
               color={display.chipColor}
-              variant={display.tier.startsWith('GENERIC') ? 'outlined' : 'filled'}
+              variant={
+                display.tier.startsWith('GENERIC') ? 'outlined' : 'filled'
+              }
             />
           </Tooltip>
         );
@@ -157,7 +175,9 @@ export const ExamRiskRuleCoverageGapsTable: FC<Props> = ({
       row: (item) => (
         <Box>
           <MultiLineCell
-            text={formatBiologicalIndicators(item.confirmedBiologicalIndicators)}
+            text={formatBiologicalIndicators(
+              item.confirmedBiologicalIndicators,
+            )}
           />
           {item.hasConfirmedBiologicalIndicator && (
             <Typography variant="caption" color="text.secondary">
@@ -185,13 +205,15 @@ export const ExamRiskRuleCoverageGapsTable: FC<Props> = ({
         isLoading={isLoading}
         table={tableData}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>
+        )}
         renderBody={({ data: rowsData, rows }) => (
           <STableBody
             rows={rowsData}
             contentEmpty="Nenhum risco encontrado com os filtros atuais."
             renderRow={(row) => (
-              <STableRow key={row.riskFactorId} minHeight={48}>
+              <STableRow key={row.riskFactorId} sx={outlinedTableRowSx}>
                 {rows.map((render) => render(row))}
               </STableRow>
             )}

@@ -5,6 +5,7 @@ import { resolveRiskChip } from 'core/utils/risk-chip.util';
 
 import SFlex from '../SFlex';
 import SText from '../SText';
+import { riskTypeGlassSx } from './risk-type-glass.styles';
 
 interface ITagRiskProps {
   riskFactor: IRiskFactors;
@@ -12,12 +13,14 @@ interface ITagRiskProps {
 
   hideRiskName?: boolean;
   neutral?: boolean;
+  appearance?: 'solid' | 'glass';
 }
 
 export const STagRisk = ({
   isEndDate,
   hideRiskName,
   neutral = false,
+  appearance = 'solid',
   riskFactor,
 }: ITagRiskProps) => {
   const {
@@ -31,17 +34,28 @@ export const STagRisk = ({
     <SText
       fontSize={10}
       component="span"
-      sx={{
+      sx={(theme) => ({
         flexShrink: 0,
         backgroundColor: riskColorKey,
         color: isPsicChip ? 'grey.900' : 'common.white',
-        ...(isPsicChip
+        ...(isPsicChip && appearance === 'solid'
           ? {
               border: '1px solid',
               borderColor: 'risk.erg',
               fontWeight: 600,
             }
           : {}),
+        ...(appearance === 'glass' && {
+          ...riskTypeGlassSx(
+            theme,
+            (riskColorKey.startsWith('risk.')
+              ? theme.palette.risk[
+                  riskColorKey.slice(5) as keyof typeof theme.palette.risk
+                ]
+              : undefined) || theme.palette.grey[500],
+          ),
+          fontWeight: 600,
+        }),
         ...(neutral && {
           backgroundColor: 'action.hover',
           color: 'text.primary',
@@ -63,7 +77,7 @@ export const STagRisk = ({
         boxSizing: 'border-box',
         whiteSpace: 'nowrap',
         textAlign: 'center',
-      }}
+      })}
     >
       <SFlex center>{displayType}</SFlex>
     </SText>

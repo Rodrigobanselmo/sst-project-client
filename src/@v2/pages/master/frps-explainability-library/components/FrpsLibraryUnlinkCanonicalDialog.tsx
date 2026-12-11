@@ -1,7 +1,12 @@
+import SIconButton from 'components/atoms/SIconButton';
+import CloseIcon from '@mui/icons-material/Close';
+import { frpsLibraryDialogSx } from '../frps-library-presentation.styles';
+import { userModalSx } from 'components/organisms/modals/ModalAddUsers/userModal.styles';
+import { SModalButtons } from 'components/molecules/SModal';
+import { SActionButton as Button } from '@v2/components/atoms/SActionButton/SActionButton';
 import {
   Alert,
   Box,
-  Button,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -46,9 +51,7 @@ function renderImpactPreview(preview: RiskCatalogImpactPreview) {
       <li>Engs com alias: {r.engsToRiskFactorDataWithAlias}</li>
       <li>ADMs (RiskFactorData) com alias: {r.admsM2mLinksWithAlias}</li>
       <li>Plano de ação (RiskFactorDataRec): {r.riskFactorDataRecWithAlias}</li>
-      <li>
-        Medidas derivadas: {r.riskFactorDataRecDerivedMeasureWithAlias}
-      </li>
+      <li>Medidas derivadas: {r.riskFactorDataRecDerivedMeasureWithAlias}</li>
     </Box>
   );
 }
@@ -105,11 +108,35 @@ export function FrpsLibraryUnlinkCanonicalDialog({
   const canConfirm = isFrpsUnlinkRevokeReasonValid(revokeReason);
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>{FRPS_UNLINK_CANONICAL_ACTION_LABEL}</DialogTitle>
+    <Dialog
+      PaperProps={{ sx: { ...userModalSx, ...frpsLibraryDialogSx } }}
+      open={open}
+      onClose={() => {
+        if (!isSubmitting) onClose();
+      }}
+      maxWidth="sm"
+      fullWidth
+    >
+      <DialogTitle
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+        }}
+      >
+        {FRPS_UNLINK_CANONICAL_ACTION_LABEL}
+        <SIconButton
+          aria-label="Fechar"
+          onClick={onClose}
+          disabled={isSubmitting}
+        >
+          <CloseIcon />
+        </SIconButton>
+      </DialogTitle>
       <DialogContent>
         {target ? (
-          <Box display="flex" flexDirection="column" gap={1.5}>
+          <Box display="flex" flexDirection="column" gap={8}>
             <Typography color="text.primary" variant="body2">
               Item: <strong>{target.alias.label}</strong>
             </Typography>
@@ -168,19 +195,20 @@ export function FrpsLibraryUnlinkCanonicalDialog({
           </Box>
         ) : null}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={isSubmitting}>
-          Cancelar
-        </Button>
-        <Button
-          color="error"
-          variant="contained"
-          disabled={!canConfirm || isSubmitting || !target}
-          onClick={() => onConfirm(revokeReason.trim())}
-        >
-          {isSubmitting ? 'Desvinculando…' : 'Confirmar desvinculação'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        px={12}
+        pb={10}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose, disabled: isSubmitting },
+          {
+            text: isSubmitting ? 'Desvinculando…' : 'Confirmar desvinculação',
+            color: 'error',
+            variant: 'contained',
+            disabled: !canConfirm || isSubmitting || !target,
+            onClick: () => onConfirm(revokeReason.trim()),
+          },
+        ]}
+      />
     </Dialog>
   );
 }

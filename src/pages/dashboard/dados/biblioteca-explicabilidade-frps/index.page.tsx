@@ -1,3 +1,4 @@
+import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import { SContainer } from 'components/atoms/SContainer';
 import { NextPage } from 'next';
 
@@ -8,6 +9,7 @@ import { withSSRAuth } from 'core/utils/auth/withSSRAuth';
 const FrpsExplainabilityLibraryRoute: NextPage = () => {
   return (
     <SContainer>
+      <SHeaderTag title="Explicabilidade FRPS" />
       <FrpsExplainabilityLibraryPage />
     </SContainer>
   );

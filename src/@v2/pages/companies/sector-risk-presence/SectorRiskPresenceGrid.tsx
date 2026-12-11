@@ -1,7 +1,13 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { alpha, useTheme } from '@mui/material';
 import { riskScreenColors } from '../risks/risk-screen-colors';
-import { useMemo, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+} from 'react';
 import { useRiskTableStickyTop } from '../risks/useRiskTableStickyTop';
 
 import {
@@ -34,12 +40,60 @@ import {
   SECTOR_RISK_PRESENCE_MARK,
   SECTOR_RISK_PRESENCE_SURFACE,
   SectorRiskPresenceOrientation,
+  splitSectorRiskPresenceRiskLabel,
 } from './sector-risk-presence.presentation';
 
 const NAME_COL_WIDTH = 280;
-const MARK_COL_WIDTH = 44;
+const MARK_COL_WIDTH = 56;
 const ROW_HEIGHT = 36;
-const HEADER_HEIGHT = 168;
+const HEADER_HEIGHT = 224;
+
+const PresenceRiskLabel = forwardRef<
+  HTMLSpanElement,
+  { label: string; vertical?: boolean } & ComponentPropsWithoutRef<'span'>
+>(function PresenceRiskLabel({ label, vertical = false, ...props }, ref) {
+  const parts = splitSectorRiskPresenceRiskLabel(label);
+  return (
+    <Box
+      component="span"
+      ref={ref}
+      {...props}
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '5px',
+        maxWidth: '100%',
+        height: vertical ? HEADER_HEIGHT - 16 : undefined,
+        maxHeight: vertical ? HEADER_HEIGHT - 16 : undefined,
+        writingMode: vertical ? 'vertical-rl' : undefined,
+        transform: vertical ? 'rotate(180deg)' : undefined,
+        fontSize: vertical ? 12 : 13,
+        lineHeight: 1.2,
+        textAlign: 'start',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      <Box
+        component="span"
+        sx={{
+          overflow: 'hidden',
+          ...(vertical
+            ? {
+                flex: 1,
+                minHeight: 0,
+                width: '2.4em',
+                whiteSpace: 'normal',
+                overflowWrap: 'anywhere',
+                textOverflow: 'clip',
+              }
+            : { textOverflow: 'ellipsis' }),
+        }}
+      >
+        {parts?.name ?? label}
+      </Box>
+    </Box>
+  );
+});
 
 export function SectorRiskPresenceGrid({
   data,
@@ -62,6 +116,38 @@ export function SectorRiskPresenceGrid({
     [data, orientation],
   );
   const { rows, columns, cells } = presentation;
+  const groupHeight = orientation === 'SECTORS_IN_ROWS' ? 28 : 0;
+  const typeGroups = useMemo(() => {
+    const labels: Record<string, string> = {
+      FIS: 'Físicos',
+      QUI: 'Químicos',
+      BIO: 'Biológicos',
+      ERG: 'Ergonômicos',
+      ACI: 'Acidentes',
+      OUTROS: 'Outros',
+    };
+    const groups: {
+      code: string;
+      label: string;
+      color: string;
+      count: number;
+    }[] = [];
+    columns.forEach((column) => {
+      const part = splitSectorRiskPresenceRiskLabel(column.label);
+      const code =
+        part?.code.startsWith('ERG-') || part?.code === 'PSIC'
+          ? 'ERG'
+          : part?.code || 'OUTROS';
+      const color =
+        theme.palette.risk[
+          code.toLowerCase() as keyof typeof theme.palette.risk
+        ] || theme.palette.grey[500];
+      const last = groups[groups.length - 1];
+      if (last?.code === code) last.count += 1;
+      else groups.push({ code, label: labels[code] || code, color, count: 1 });
+    });
+    return groups;
+  }, [columns, theme]);
   const risksById = useMemo(
     () => new Map(data.risks.map((risk) => [risk.id, risk])),
     [data.risks],
@@ -130,12 +216,54 @@ export function SectorRiskPresenceGrid({
               },
             }}
           >
+            {orientation === 'SECTORS_IN_ROWS' && (
+              <TableRow sx={{ height: groupHeight }}>
+                <TableCell
+                  sx={{
+                    position: 'sticky',
+                    left: 0,
+                    top: stickyTop,
+                    zIndex: 4,
+                    bgcolor: 'background.paper',
+                    p: 0,
+                  }}
+                />
+                {typeGroups.map((group, index) => (
+                  <TableCell
+                    key={`${group.code}-${index}`}
+                    colSpan={group.count}
+                    align="center"
+                    sx={{
+                      position: 'sticky',
+                      top: stickyTop,
+                      zIndex: 3,
+                      bgcolor: 'background.paper',
+                      borderTop: `3px solid ${group.color}`,
+                      borderLeft: '1px solid',
+                      borderLeftColor: 'divider',
+                      height: groupHeight,
+                      py: 1,
+                      px: 0.5,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      color: 'text.secondary',
+                    }}
+                  >
+                    <Tooltip title={group.label}>
+                      <span>
+                        {group.count === 1 ? group.code : group.label}
+                      </span>
+                    </Tooltip>
+                  </TableCell>
+                ))}
+              </TableRow>
+            )}
             <TableRow>
               <TableCell
                 sx={{
                   position: 'sticky',
                   left: 0,
-                  top: stickyTop,
+                  top: stickyTop + groupHeight,
                   zIndex: 4,
                   width: NAME_COL_WIDTH,
                   minWidth: NAME_COL_WIDTH,
@@ -156,7 +284,7 @@ export function SectorRiskPresenceGrid({
                   align="center"
                   sx={{
                     position: 'sticky',
-                    top: stickyTop,
+                    top: stickyTop + groupHeight,
                     zIndex: 2,
                     width: MARK_COL_WIDTH,
                     minWidth: MARK_COL_WIDTH,
@@ -166,31 +294,33 @@ export function SectorRiskPresenceGrid({
                     bgcolor: 'background.paper',
                     borderLeft: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
                     borderBottom: `1px solid ${`var(--risk-screen-grid, ${SECTOR_RISK_PRESENCE_GRID})`}`,
-                    borderTop: column.accent
-                      ? `3px solid ${column.accent}`
-                      : undefined,
+
                     verticalAlign: 'bottom',
                   }}
                 >
                   <Tooltip title={column.label}>
-                    <Typography
-                      component="span"
-                      sx={{
-                        display: 'inline-block',
-                        writingMode: 'vertical-rl',
-                        transform: 'rotate(180deg)',
-                        maxHeight: HEADER_HEIGHT - 16,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        fontSize: 12,
-                        fontWeight: 600,
-                        lineHeight: 1.2,
-                        color: `var(--risk-screen-ink, ${SECTOR_RISK_PRESENCE_INK})`,
-                      }}
-                    >
-                      {column.label}
-                    </Typography>
+                    {orientation === 'SECTORS_IN_ROWS' ? (
+                      <PresenceRiskLabel label={column.label} vertical />
+                    ) : (
+                      <Typography
+                        component="span"
+                        sx={{
+                          display: 'inline-block',
+                          writingMode: 'vertical-rl',
+                          transform: 'rotate(180deg)',
+                          maxHeight: HEADER_HEIGHT - 16,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          fontSize: 12,
+                          fontWeight: 600,
+                          lineHeight: 1.2,
+                          color: `var(--risk-screen-ink, ${SECTOR_RISK_PRESENCE_INK})`,
+                        }}
+                      >
+                        {column.label}
+                      </Typography>
+                    )}
                   </Tooltip>
                 </TableCell>
               ))}
@@ -219,18 +349,22 @@ export function SectorRiskPresenceGrid({
                   }}
                 >
                   <Tooltip title={row.label}>
-                    <Box
-                      component="span"
-                      sx={{
-                        display: 'block',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        fontSize: 13,
-                      }}
-                    >
-                      {row.label}
-                    </Box>
+                    {orientation === 'RISKS_IN_ROWS' ? (
+                      <PresenceRiskLabel label={row.label} />
+                    ) : (
+                      <Box
+                        component="span"
+                        sx={{
+                          display: 'block',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          fontSize: 13,
+                        }}
+                      >
+                        {row.label}
+                      </Box>
+                    )}
                   </Tooltip>
                 </TableCell>
                 {columns.map((column, columnIndex) => {

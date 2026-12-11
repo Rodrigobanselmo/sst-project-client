@@ -1,11 +1,11 @@
+import { examRiskRuleDialogSx } from '../exam-risk-rule-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   TextField,
@@ -52,6 +52,7 @@ export const ExamRiskRuleApplyConfirmDialog: FC<Props> = ({
 
   return (
     <Dialog
+      sx={examRiskRuleDialogSx}
       open={open}
       onClose={isApplying ? undefined : onClose}
       maxWidth="sm"
@@ -90,19 +91,20 @@ export const ExamRiskRuleApplyConfirmDialog: FC<Props> = ({
           </Box>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: 3, py: 1.5 }}>
-        <Button variant="outlined" onClick={onClose} disabled={isApplying}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          color="warning"
-          onClick={onConfirm}
-          disabled={!isMatch || isApplying}
-        >
-          {isApplying ? 'Aplicando...' : 'Confirmar aplicação'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        sx={{ px: 3, py: 1.5 }}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose, disabled: isApplying },
+          {
+            text: isApplying ? 'Aplicando...' : 'Confirmar aplicação',
+            color: 'warning',
+            onClick: onConfirm,
+            disabled: !isMatch || isApplying,
+          },
+        ]}
+      />
     </Dialog>
   );
 };

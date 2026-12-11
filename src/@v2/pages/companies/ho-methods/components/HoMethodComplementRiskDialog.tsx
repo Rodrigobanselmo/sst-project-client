@@ -1,12 +1,14 @@
+import { SModalButtons } from 'components/molecules/SModal';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -61,7 +63,9 @@ export const HoMethodComplementRiskDialog: FC<Props> = ({
   const { companyId, userCompanyId } = useGetCompanyId();
   const { isMaster } = useAccess();
   const { showSnackBar } = useSystemSnackbar();
-  const [selectedKeys, setSelectedKeys] = useState<RiskComplementFieldKey[]>([]);
+  const [selectedKeys, setSelectedKeys] = useState<RiskComplementFieldKey[]>(
+    [],
+  );
   const [submitting, setSubmitting] = useState(false);
 
   const riskId = agent?.matchedRiskFactor?.id ?? '';
@@ -83,7 +87,7 @@ export const HoMethodComplementRiskDialog: FC<Props> = ({
   const suggestions = useMemo(
     () =>
       effectiveAgent
-        ?         buildRiskComplementSuggestions({
+        ? buildRiskComplementSuggestions({
             agent: effectiveAgent,
             riskFactor: effectiveAgent.matchedRiskFactor,
             linkReasons,
@@ -181,13 +185,28 @@ export const HoMethodComplementRiskDialog: FC<Props> = ({
   };
 
   const renderStatus = (item: RiskComplementSuggestion) => {
-    if (item.status === 'conflict') return 'Conflito — revisar antes de aplicar';
+    if (item.status === 'conflict')
+      return 'Conflito — revisar antes de aplicar';
     if (item.status === 'fill') return 'Campo vazio no cadastro';
     return 'Igual ao cadastro';
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog
+      PaperProps={{
+        sx: {
+          ...roundedModalSurfaceSx,
+          '& .MuiTypography-body2, & .MuiDialogTitle-root, & .MuiFormLabel-root:not(.Mui-error), & .MuiFormControlLabel-root, & .MuiFormControlLabel-label':
+            { color: 'text.primary' },
+          '& .MuiTypography-caption, & .MuiFormHelperText-root:not(.Mui-error)':
+            { color: 'text.secondary' },
+        },
+      }}
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+    >
       <DialogTitle>Complementar cadastro do fator de risco</DialogTitle>
       <DialogContent dividers>
         {agent && (
@@ -249,18 +268,25 @@ export const HoMethodComplementRiskDialog: FC<Props> = ({
           </Table>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={submitting}>
+      <SModalButtons buttons={[]} mt={0} px={12} py={8}>
+        <SActionButton
+          appearance={modalActionAppearance({
+            text: 'Cancelar',
+            primary: false,
+          })}
+          onClick={onClose}
+          disabled={submitting}
+        >
           Cancelar
-        </Button>
-        <Button
-          variant="contained"
+        </SActionButton>
+        <SActionButton
+          appearance={modalActionAppearance({ text: '', primary: true })}
           onClick={() => void handleApply()}
           disabled={readOnly || submitting || !suggestions.length || isLoading}
         >
           Aplicar selecionados
-        </Button>
-      </DialogActions>
+        </SActionButton>
+      </SModalButtons>
     </Dialog>
   );
 };

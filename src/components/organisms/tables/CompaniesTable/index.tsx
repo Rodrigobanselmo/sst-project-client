@@ -1,8 +1,13 @@
+import SText from 'components/atoms/SText';
+import { statusOptionsConstant } from 'core/constants/maps/status-options.constant';
 import {
   editorCommandSearchSx,
   editorCommandSearchBoxSx,
 } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
-import { outlinedTableHeaderSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { FC, Fragment, useCallback, useMemo, useState } from 'react';
 
 import BusinessTwoToneIcon from '@mui/icons-material/BusinessTwoTone';
@@ -82,6 +87,7 @@ export const CompaniesTable: FC<
       query?: IQueryCompanies;
       hideTitle?: boolean;
       stickyHeader?: boolean;
+      userManagementPresentation?: boolean;
       type?: IQueryCompaniesTypes;
     }
 > = ({
@@ -91,6 +97,7 @@ export const CompaniesTable: FC<
   query,
   hideTitle,
   stickyHeader = false,
+  userManagementPresentation = false,
   type,
 }) => {
   const { handleSearchChange, search, setSearch, page, setPage } =
@@ -288,6 +295,12 @@ export const CompaniesTable: FC<
       case 'edit':
         return isSelect ? null : <CompanyActionsRow company={row} />;
       case 'status':
+        if (userManagementPresentation)
+          return (
+            <SText fontSize={13} color="text.secondary" textAlign="center">
+              {statusOptionsConstant[row.status]?.name || '—'}
+            </SText>
+          );
         return (
           <StatusSelect
             large
@@ -311,6 +324,7 @@ export const CompaniesTable: FC<
         <STableSearch
           key={searchInputKey}
           autoFocus={false}
+          commandActions={userManagementPresentation || !isSelect}
           boxProps={{ sx: editorCommandSearchBoxSx }}
           placeholder="Pesquisar empresas"
           inputProps={{ 'aria-label': 'Pesquisar empresas' }}
@@ -437,25 +451,33 @@ export const CompaniesTable: FC<
             return (
               <STableRow
                 clickable
-                sx={{
-                  borderRadius: 0,
-                  border: 'none',
-                  borderBottom: '1px solid',
-                  backgroundColor: 'transparent',
-                  '& .table-row-checkbox': { backgroundColor: 'transparent' },
-                  transition: 'background-color 150ms ease',
-                  '&:hover': {
-                    backgroundColor: 'action.hover',
-                    '& .table-row-checkbox': { backgroundColor: 'transparent' },
-                  },
-                  borderColor:
-                    row.status === StatusEnum.INACTIVE
-                      ? 'error.dark'
-                      : 'divider',
-                  boxShadow: 'none',
-                  minHeight: 48,
-                  px: 5,
-                }}
+                sx={
+                  userManagementPresentation
+                    ? outlinedTableRowSx
+                    : {
+                        borderRadius: 0,
+                        border: 'none',
+                        borderBottom: '1px solid',
+                        backgroundColor: 'transparent',
+                        '& .table-row-checkbox': {
+                          backgroundColor: 'transparent',
+                        },
+                        transition: 'background-color 150ms ease',
+                        '&:hover': {
+                          backgroundColor: 'action.hover',
+                          '& .table-row-checkbox': {
+                            backgroundColor: 'transparent',
+                          },
+                        },
+                        borderColor:
+                          row.status === StatusEnum.INACTIVE
+                            ? 'error.dark'
+                            : 'divider',
+                        boxShadow: 'none',
+                        minHeight: 48,
+                        px: 5,
+                      }
+                }
                 onClick={() => onSelectRow(row)}
                 key={row.id}
                 status={

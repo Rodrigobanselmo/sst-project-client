@@ -1,3 +1,5 @@
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
+import { SModalButtons } from 'components/molecules/SModal';
 import { OccupationalSearchSummary } from './OccupationalSearchSummary';
 import { occupationalSearchMessages } from './occupational-search-message';
 import { FC, useMemo } from 'react';
@@ -5,10 +7,8 @@ import { FC, useMemo } from 'react';
 import {
   Alert,
   Box,
-  Button,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Link,
@@ -89,7 +89,13 @@ export const OccupationalLimitReviewDialog: FC<
   const groups: Array<'NIOSH' | 'OSHA' | 'UNIT'> = ['NIOSH', 'OSHA', 'UNIT'];
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog
+      PaperProps={{ sx: roundedModalSurfaceSx }}
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+    >
       <DialogTitle>Revisar limites ocupacionais</DialogTitle>
       <DialogContent dividers>
         {!result ? (
@@ -289,26 +295,24 @@ export const OccupationalLimitReviewDialog: FC<
           </Stack>
         )}
       </DialogContent>
-      <DialogActions sx={{ flexWrap: 'wrap', gap: 2 }}>
-        {result && fillCount === 0 && (
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mr: 'auto' }}
-          >
-            Não há valores novos disponíveis para aplicar ao formulário.
-          </Typography>
-        )}
-        <Button onClick={onClose}>Cancelar</Button>
-        <Button
-          variant="contained"
-          onClick={handleApply}
-          disabled={!result || fillCount === 0}
-        >
-          Aplicar ao formulário
-          {fillCount > 0 ? ` (${fillCount})` : ''}
-        </Button>
-      </DialogActions>
+      {result && fillCount === 0 && (
+        <Typography variant="body2" color="text.secondary" sx={{ px: 3 }}>
+          Não há valores novos disponíveis para aplicar ao formulário.
+        </Typography>
+      )}
+      <SModalButtons
+        onClose={onClose}
+        sx={{ px: 3, pb: 3 }}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose },
+          {
+            text: `Aplicar ao formulário${fillCount > 0 ? ` (${fillCount})` : ''}`,
+            onClick: handleApply,
+            disabled: !result || fillCount === 0,
+            appearance: 'brand-heavy',
+          },
+        ]}
+      />
     </Dialog>
   );
 };
@@ -322,18 +326,24 @@ export const OccupationalLimitCasRequiredDialog: FC<CasGateProps> = ({
   open,
   onClose,
 }) => (
-  <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+  <Dialog
+    PaperProps={{ sx: roundedModalSurfaceSx }}
+    open={open}
+    onClose={onClose}
+    maxWidth="xs"
+    fullWidth
+  >
     <DialogTitle>CAS necessário</DialogTitle>
     <DialogContent>
       <Typography variant="body2">
         Informe um CAS válido para pesquisar limites ocupacionais.
       </Typography>
     </DialogContent>
-    <DialogActions>
-      <Button onClick={onClose} variant="contained">
-        Entendi
-      </Button>
-    </DialogActions>
+    <SModalButtons
+      onClose={onClose}
+      sx={{ px: 3, pb: 3 }}
+      buttons={[{ text: 'Fechar', onClick: onClose, appearance: 'glass' }]}
+    />
   </Dialog>
 );
 

@@ -1,9 +1,14 @@
+import SIconButton from 'components/atoms/SIconButton';
+import CloseIcon from '@mui/icons-material/Close';
+import { frpsLibraryDialogSx } from '../frps-library-presentation.styles';
+import { userModalSx } from 'components/organisms/modals/ModalAddUsers/userModal.styles';
+import { SModalButtons } from 'components/molecules/SModal';
+import { SActionButton as Button } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -346,8 +351,7 @@ export function FrpsCatalogEquivalenceDialog({
     createFlowOpen: Boolean(createGlobalStep),
   });
 
-  const busy =
-    isCreating || createGlobalMutation.isPending;
+  const busy = isCreating || createGlobalMutation.isPending;
 
   const handleClose = () => {
     if (busy) return;
@@ -427,9 +431,27 @@ export function FrpsCatalogEquivalenceDialog({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="md">
-      <DialogTitle>
-        {createGlobalStep ? FRPS_CREATE_GLOBAL_TITLE : FRPS_EQUIVALENCE_DIALOG_TITLE}
+    <Dialog
+      PaperProps={{ sx: { ...userModalSx, ...frpsLibraryDialogSx } }}
+      open={open}
+      onClose={handleClose}
+      fullWidth
+      maxWidth="md"
+    >
+      <DialogTitle
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+        }}
+      >
+        {createGlobalStep
+          ? FRPS_CREATE_GLOBAL_TITLE
+          : FRPS_EQUIVALENCE_DIALOG_TITLE}
+        <SIconButton aria-label="Fechar" onClick={handleClose} disabled={busy}>
+          <CloseIcon />
+        </SIconButton>
       </DialogTitle>
       <DialogContent dividers>
         <Typography variant="body2" color="text.secondary" mb={2}>
@@ -450,7 +472,7 @@ export function FrpsCatalogEquivalenceDialog({
               borderRadius={1}
               p={1.25}
             >
-              <Typography color="text.primary" variant="body2" fontWeight={600}>
+              <Typography color="text.primary" variant="body2" fontWeight={400}>
                 {alias.label}
               </Typography>
               <Typography
@@ -490,7 +512,7 @@ export function FrpsCatalogEquivalenceDialog({
             <Typography variant="body2" color="text.secondary" mb={1}>
               Sugestão para revisão. Nenhuma equivalência foi criada ainda.
             </Typography>
-            <Typography color="text.primary" variant="body2" fontWeight={600}>
+            <Typography color="text.primary" variant="body2" fontWeight={400}>
               {canonicalSearch.label}
             </Typography>
             <Typography
@@ -534,14 +556,14 @@ export function FrpsCatalogEquivalenceDialog({
             <Box display="flex" gap={1} mt={1.5} flexWrap="wrap">
               <Button
                 size="small"
-                variant="contained"
+                appearance="brand-heavy"
                 onClick={handleUseSuggestedCanonical}
               >
                 Usar este canônico
               </Button>
               <Button
                 size="small"
-                variant="outlined"
+                appearance="glass"
                 onClick={handleChooseAnotherCanonical}
               >
                 Escolher outro
@@ -553,8 +575,8 @@ export function FrpsCatalogEquivalenceDialog({
         {showManualPicker ? (
           <>
             <Typography variant="body2" color="text.secondary" mb={1}>
-              Pesquise e escolha explicitamente o canônico global. Nenhum vínculo
-              é criado até a confirmação
+              Pesquise e escolha explicitamente o canônico global. Nenhum
+              vínculo é criado até a confirmação
               {aliases.length > 1
                 ? ` — ${aliases.length} aliases serão vinculados ao mesmo canônico.`
                 : '.'}
@@ -622,8 +644,7 @@ export function FrpsCatalogEquivalenceDialog({
             {showCreateGlobalAction ? (
               <Box mb={2}>
                 <Button
-                  variant="outlined"
-                  color="primary"
+                  appearance="glass"
                   onClick={handleStartCreateGlobal}
                   disabled={busy}
                 >
@@ -759,13 +780,18 @@ export function FrpsCatalogEquivalenceDialog({
                 p={1.5}
                 mb={2}
               >
-                <Typography color="text.primary" variant="subtitle2" gutterBottom>
+                <Typography
+                  color="text.primary"
+                  variant="subtitle2"
+                  gutterBottom
+                >
                   Comparação
                 </Typography>
                 <Typography color="text.primary" variant="body2">
                   Canônico: {canonicalSearch.label} (
                   {FRPS_GLOBAL_ORIGIN_DISPLAY_NAME}) ·{' '}
-                  {FRPS_GLOBAL_COMPANY_DISPLAY_NAME} · {canonicalSearch.riskName}
+                  {FRPS_GLOBAL_COMPANY_DISPLAY_NAME} ·{' '}
+                  {canonicalSearch.riskName}
                 </Typography>
                 {isLoadingCanonicalConceptual ||
                 isFetchingCanonicalConceptual ? (
@@ -787,7 +813,7 @@ export function FrpsCatalogEquivalenceDialog({
                       canonicalSnapshot?.status ?? 'NEVER_GENERATED',
                     )}
                     {canonicalSnapshot?.itemKey
-                      ? ` · identidade conceitual carregada`
+                      ? ' · identidade conceitual carregada'
                       : ''}
                   </Typography>
                 )}
@@ -888,43 +914,47 @@ export function FrpsCatalogEquivalenceDialog({
           </Box>
         ) : null}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} disabled={busy}>
-          Fechar
-        </Button>
-        {createGlobalStep === 'base' ? (
-          <Button
-            variant="contained"
-            disabled={busy || !selectedBaseId}
-            onClick={() => {
-              if (!selectedBaseId) return;
-              setCreateGlobalStep('preview');
-            }}
-          >
-            Continuar
-          </Button>
-        ) : null}
-        {createGlobalStep === 'preview' ? (
-          <Button
-            variant="contained"
-            disabled={busy || !createGlobalBase}
-            onClick={handleConfirmCreateGlobal}
-          >
-            {busy ? 'Criando…' : FRPS_CREATE_GLOBAL_CONFIRM_LABEL}
-          </Button>
-        ) : null}
-        {!createGlobalStep ? (
-          <Button
-            variant="contained"
-            onClick={handleCreate}
-            disabled={busy || !canConfirm || !showConfirmSection}
-          >
-            {isCreating
-              ? 'Vinculando…'
-              : buildFrpsEquivalenceDialogConfirmLabel(aliases.length)}
-          </Button>
-        ) : null}
-      </DialogActions>
+      <SModalButtons
+        px={12}
+        pb={10}
+        buttons={[
+          { text: 'Fechar', onClick: handleClose, disabled: busy },
+          ...(createGlobalStep === 'base'
+            ? [
+                {
+                  text: 'Continuar',
+                  appearance: 'brand-heavy' as const,
+                  disabled: busy || !selectedBaseId,
+                  onClick: () => {
+                    if (selectedBaseId) setCreateGlobalStep('preview');
+                  },
+                },
+              ]
+            : []),
+          ...(createGlobalStep === 'preview'
+            ? [
+                {
+                  text: busy ? 'Criando…' : FRPS_CREATE_GLOBAL_CONFIRM_LABEL,
+                  appearance: 'brand-heavy' as const,
+                  disabled: busy || !createGlobalBase,
+                  onClick: handleConfirmCreateGlobal,
+                },
+              ]
+            : []),
+          ...(!createGlobalStep
+            ? [
+                {
+                  text: isCreating
+                    ? 'Vinculando…'
+                    : buildFrpsEquivalenceDialogConfirmLabel(aliases.length),
+                  appearance: 'brand-heavy' as const,
+                  onClick: handleCreate,
+                  disabled: busy || !canConfirm || !showConfirmSection,
+                },
+              ]
+            : []),
+        ]}
+      />
     </Dialog>
   );
 }

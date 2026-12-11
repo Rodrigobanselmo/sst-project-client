@@ -48,6 +48,7 @@ export const NavPopper: FC<{ children?: any } & INavProfileProps> = ({
         break;
 
       case NavItemsActionEnum.REPORTS:
+        close();
         onOpenModal(
           ModalEnum.REPORT_SELECT,
           {} as Partial<typeof initialReportSelectState>,

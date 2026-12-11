@@ -1,12 +1,13 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import {
+  esocialProcedureSurfaceSx,
+  esocialProcedureDialogSx,
+} from './esocial-procedure-presentation.styles';
 import { FC, useState } from 'react';
 
 import {
-  Alert,
   Box,
-  Button,
-  Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
@@ -91,15 +92,20 @@ export const EsocialProcedureListPage: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Box display="flex" flexDirection="column" gap={2}>
+      <Box
+        display="flex"
+        flexDirection="column"
+        gap={6}
+        sx={esocialProcedureSurfaceSx}
+      >
         <Box
           display="flex"
-          justifyContent="space-between"
-          alignItems="flex-start"
+          justifyContent="flex-end"
+          alignItems="flex-end"
           gap={2}
           flexWrap="wrap"
         >
-          <Box>
+          <Box sx={{ width: '100%', textAlign: 'right' }}>
             <Typography variant="body2" color="text.secondary">
               Curadoria da Tabela 27 do eSocial para identificar procedimentos
               ocupacionais relevantes e sua classificação técnica. Esta base não
@@ -109,18 +115,27 @@ export const EsocialProcedureListPage: FC = () => {
           <EsocialProcedureImportExportMenu />
         </Box>
 
-        <Alert
-          severity="info"
-          icon={false}
-          sx={{ alignItems: 'center' }}
-          action={<Chip size="small" label="Em breve" />}
-        >
-          Próxima etapa: preparar elegibilidade por fator de risco — fluxo ainda
-          não implementado. Base curada para análise futura.
-        </Alert>
+        <Typography variant="caption" color="text.secondary">
+          Em breve: elegibilidade por fator de risco. Base curada para análise
+          futura.
+        </Typography>
 
-        <Paper sx={{ p: 2 }}>
-          <Box display="flex" gap={2} flexWrap="wrap" mb={2} alignItems="center">
+        <Paper
+          elevation={0}
+          sx={{
+            p: 0,
+            bgcolor: 'transparent',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          }}
+        >
+          <Box
+            display="flex"
+            gap={6}
+            flexWrap="wrap"
+            mb={6}
+            alignItems="center"
+          >
             <TextField
               label="Buscar (código ou nome)"
               value={search}
@@ -129,7 +144,7 @@ export const EsocialProcedureListPage: FC = () => {
                 setPage(1);
               }}
               size="small"
-              sx={{ minWidth: 240 }}
+              sx={{ minWidth: { xs: '100%', sm: 240 }, flex: '1 1 240px' }}
             />
             <TextField
               select
@@ -220,7 +235,11 @@ export const EsocialProcedureListPage: FC = () => {
         onClose={() => setFormOpen(false)}
       />
 
-      <Dialog open={Boolean(toDelete)} onClose={() => setToDelete(null)}>
+      <Dialog
+        sx={esocialProcedureDialogSx}
+        open={Boolean(toDelete)}
+        onClose={() => setToDelete(null)}
+      >
         <DialogTitle>Remover curadoria</DialogTitle>
         <DialogContent>
           <DialogContentText>
@@ -229,22 +248,23 @@ export const EsocialProcedureListPage: FC = () => {
             do eSocial não é afetada.
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setToDelete(null)}
-            disabled={deleteMutation.isPending}
-          >
-            Cancelar
-          </Button>
-          <Button
-            color="error"
-            variant="contained"
-            onClick={handleConfirmDelete}
-            disabled={deleteMutation.isPending}
-          >
-            Remover
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[
+            {
+              text: 'Cancelar',
+              onClick: () => setToDelete(null),
+              disabled: deleteMutation.isPending,
+            },
+            {
+              text: 'Remover',
+              color: 'error',
+              onClick: handleConfirmDelete,
+              disabled: deleteMutation.isPending,
+            },
+          ]}
+        />
       </Dialog>
     </SAuthShow>
   );

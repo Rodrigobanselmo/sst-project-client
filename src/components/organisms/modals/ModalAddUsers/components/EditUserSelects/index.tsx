@@ -42,6 +42,7 @@ export const EditUserSelects: FC<{ children?: any } & IEditUserSelects> = ({
     <SFlex align="flex-start" flexWrap="wrap" gap={4}>
       {canReset && (
         <SActionButton
+          appearance="command"
           size="small"
           startIcon={<LockResetIcon />}
           onClick={() => setResetOpen(true)}
@@ -51,6 +52,7 @@ export const EditUserSelects: FC<{ children?: any } & IEditUserSelects> = ({
       )}
       {canReset && userData.email && (
         <SActionButton
+          appearance="command"
           size="small"
           startIcon={<EmailOutlinedIcon />}
           onClick={() => setEmailOpen(true)}

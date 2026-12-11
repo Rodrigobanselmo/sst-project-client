@@ -5,6 +5,7 @@ import { IStatusOptions } from 'core/constants/maps/status-options.constant';
 
 export type IFilterIconProps = {
   polished?: boolean;
+  title?: string;
   filters:
     | FilterFieldEnum[]
     | {

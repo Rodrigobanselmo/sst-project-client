@@ -1,4 +1,15 @@
-import { FC, ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { SModalButtons } from 'components/molecules/SModal';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import {
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import AutoFixHighOutlinedIcon from '@mui/icons-material/AutoFixHighOutlined';
@@ -11,7 +22,6 @@ import {
   Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -177,31 +187,28 @@ export const HoMethodImportPdfModal: FC<Props> = ({
   const { showSnackBar } = useSystemSnackbar();
 
   const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [parseResult, setParseResult] = useState<HoMethodImportParseResult | null>(
-    null,
-  );
+  const [parseResult, setParseResult] =
+    useState<HoMethodImportParseResult | null>(null);
   const [form, setForm] = useState<HoMethodImportFormState | null>(null);
   const [parsing, setParsing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [debouncedAgentSearch, setDebouncedAgentSearch] = useState('');
-  const [createRiskAgentIndex, setCreateRiskAgentIndex] = useState<number | null>(
-    null,
-  );
+  const [createRiskAgentIndex, setCreateRiskAgentIndex] = useState<
+    number | null
+  >(null);
   const [createRiskDialogOpen, setCreateRiskDialogOpen] = useState(false);
   const [complementTarget, setComplementTarget] = useState<{
     index: number;
     riskFactorId: string;
   } | null>(null);
   const [aiReviewing, setAiReviewing] = useState(false);
-  const [aiReviewResult, setAiReviewResult] = useState<HoMethodAiReviewResult | null>(
-    null,
-  );
+  const [aiReviewResult, setAiReviewResult] =
+    useState<HoMethodAiReviewResult | null>(null);
   const [aiReviewOpen, setAiReviewOpen] = useState(false);
   const [aiMasterConfigOpen, setAiMasterConfigOpen] = useState(false);
-  const [aiMasterConfig, setAiMasterConfig] = useState<HoMethodImportAiMasterConfig>(
-    {},
-  );
+  const [aiMasterConfig, setAiMasterConfig] =
+    useState<HoMethodImportAiMasterConfig>({});
 
   const debouncedSearch = useDebouncedCallback((value: string) => {
     setDebouncedAgentSearch(value);
@@ -256,7 +263,9 @@ export const HoMethodImportPdfModal: FC<Props> = ({
       setParseResult(result);
       setForm(importFormFromParseResult(result));
     } catch (err) {
-      setError(getHoMethodApiErrorMessage(err, 'Falha ao extrair campos do PDF.'));
+      setError(
+        getHoMethodApiErrorMessage(err, 'Falha ao extrair campos do PDF.'),
+      );
     } finally {
       setParsing(false);
     }
@@ -339,9 +348,7 @@ export const HoMethodImportPdfModal: FC<Props> = ({
     });
   };
 
-  const commitAgents = (
-    agents: HoMethodImportAgentSuggestion[],
-  ) => {
+  const commitAgents = (agents: HoMethodImportAgentSuggestion[]) => {
     setParseResult((current) => {
       if (!current) return current;
       return refreshImportConfirmState({
@@ -358,19 +365,29 @@ export const HoMethodImportPdfModal: FC<Props> = ({
     });
   };
 
-  const toggleRiskLink = (index: number, riskFactorId: string, selected: boolean) => {
+  const toggleRiskLink = (
+    index: number,
+    riskFactorId: string,
+    selected: boolean,
+  ) => {
     if (!parseResult) return;
     const agents = parseResult.agents.map((agent, agentIndex) => {
       if (agentIndex !== index) return agent;
-      const link = agent.riskLinks.find((item) => item.riskFactor.id === riskFactorId);
+      const link = agent.riskLinks.find(
+        (item) => item.riskFactor.id === riskFactorId,
+      );
       if (!link) return agent;
 
       if (!selected && link.reasons.length === 0) {
         return {
           ...agent,
-          riskLinks: agent.riskLinks.filter((item) => item.riskFactor.id !== riskFactorId),
+          riskLinks: agent.riskLinks.filter(
+            (item) => item.riskFactor.id !== riskFactorId,
+          ),
           approximateCandidates: [
-            ...agent.approximateCandidates.filter((item) => item.id !== riskFactorId),
+            ...agent.approximateCandidates.filter(
+              (item) => item.id !== riskFactorId,
+            ),
             link.riskFactor,
           ],
         };
@@ -390,7 +407,9 @@ export const HoMethodImportPdfModal: FC<Props> = ({
     if (!parseResult) return;
     const agents = parseResult.agents.map((agent, agentIndex) => {
       if (agentIndex !== index) return agent;
-      const existing = agent.riskLinks.find((link) => link.riskFactor.id === risk.id);
+      const existing = agent.riskLinks.find(
+        (link) => link.riskFactor.id === risk.id,
+      );
       return {
         ...agent,
         riskLinks: existing
@@ -408,7 +427,9 @@ export const HoMethodImportPdfModal: FC<Props> = ({
                 selected: true,
               },
             ],
-        approximateCandidates: agent.approximateCandidates.filter((item) => item.id !== risk.id),
+        approximateCandidates: agent.approximateCandidates.filter(
+          (item) => item.id !== risk.id,
+        ),
       };
     });
     commitAgents(agents);
@@ -443,7 +464,10 @@ export const HoMethodImportPdfModal: FC<Props> = ({
     const map = new Map<string, IRiskFactors>();
 
     agent.riskLinks.forEach((link) => {
-      map.set(link.riskFactor.id, mapRiskSnapshotToRiskFactors(link.riskFactor));
+      map.set(
+        link.riskFactor.id,
+        mapRiskSnapshotToRiskFactors(link.riskFactor),
+      );
     });
 
     agent.approximateCandidates.forEach((item) => {
@@ -513,14 +537,14 @@ export const HoMethodImportPdfModal: FC<Props> = ({
 
   const createRiskAgent =
     createRiskAgentIndex != null
-      ? parseResult?.agents[createRiskAgentIndex] ?? null
+      ? (parseResult?.agents[createRiskAgentIndex] ?? null)
       : null;
 
   const complementLink =
     complementTarget != null
-      ? parseResult?.agents[complementTarget.index]?.riskLinks.find(
+      ? (parseResult?.agents[complementTarget.index]?.riskLinks.find(
           (link) => link.riskFactor.id === complementTarget.riskFactorId,
-        ) ?? null
+        ) ?? null)
       : null;
 
   const complementAgent =
@@ -568,7 +592,9 @@ export const HoMethodImportPdfModal: FC<Props> = ({
       onSuccess?.();
       handleClose();
     } catch (err) {
-      setError(getHoMethodApiErrorMessage(err, 'Falha ao extrair campos do PDF.'));
+      setError(
+        getHoMethodApiErrorMessage(err, 'Falha ao extrair campos do PDF.'),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -577,26 +603,45 @@ export const HoMethodImportPdfModal: FC<Props> = ({
   const fields = parseResult?.fields;
   const methodHasGeneralFlowVolume = Boolean(
     form &&
-      [form.minimumFlowRate, form.maximumFlowRate, form.minimumVolume, form.maximumVolume].some(
-        (value) => value.trim() !== '',
-      ),
+      [
+        form.minimumFlowRate,
+        form.maximumFlowRate,
+        form.minimumVolume,
+        form.maximumVolume,
+      ].some((value) => value.trim() !== ''),
   );
   const agentsHaveSpecificSampling = Boolean(
-    parseResult?.agents.some((agent) => agentHasEditableSampling(agent.sampling)),
+    parseResult?.agents.some((agent) =>
+      agentHasEditableSampling(agent.sampling),
+    ),
   );
   const showAgentSpecificSamplingNotice =
     !methodHasGeneralFlowVolume && agentsHaveSpecificSampling;
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="lg" fullWidth>
+    <Dialog
+      PaperProps={{
+        sx: {
+          ...roundedModalSurfaceSx,
+          '& .MuiTypography-body2, & .MuiDialogTitle-root, & .MuiFormLabel-root:not(.Mui-error), & .MuiFormControlLabel-root, & .MuiFormControlLabel-label':
+            { color: 'text.primary' },
+          '& .MuiTypography-caption, & .MuiFormHelperText-root:not(.Mui-error)':
+            { color: 'text.secondary' },
+        },
+      }}
+      open={open}
+      onClose={handleClose}
+      maxWidth="lg"
+      fullWidth
+    >
       <DialogTitle>Importar método por PDF</DialogTitle>
       <DialogContent dividers>
         <Box display="flex" flexDirection="column" gap={2}>
           <Alert severity="info">
             Envie um PDF de método NIOSH/NMAM. O sistema extrai os campos
             principais para revisão antes de salvar no cadastro. Agentes sem
-            correspondência confiável podem ser vinculados manualmente ou criados
-            nesta tela.
+            correspondência confiável podem ser vinculados manualmente ou
+            criados nesta tela.
           </Alert>
 
           {error && <Alert severity="error">{error}</Alert>}
@@ -614,9 +659,7 @@ export const HoMethodImportPdfModal: FC<Props> = ({
           {parsing && (
             <Box display="flex" alignItems="center" gap={1}>
               <CircularProgress size={20} />
-              <Typography variant="body2">
-                Extraindo campos do PDF…
-              </Typography>
+              <Typography variant="body2">Extraindo campos do PDF…</Typography>
             </Box>
           )}
 
@@ -626,12 +669,18 @@ export const HoMethodImportPdfModal: FC<Props> = ({
                 <Button
                   variant="outlined"
                   startIcon={
-                    aiReviewing ? <CircularProgress size={16} /> : <AutoFixHighOutlinedIcon />
+                    aiReviewing ? (
+                      <CircularProgress size={16} />
+                    ) : (
+                      <AutoFixHighOutlinedIcon />
+                    )
                   }
                   onClick={() => void handleAnalyzeWithAi()}
                   disabled={parsing || submitting || aiReviewing}
                 >
-                  {aiReviewing ? 'Analisando método com IA…' : 'Analisar PDF com IA'}
+                  {aiReviewing
+                    ? 'Analisando método com IA…'
+                    : 'Analisar PDF com IA'}
                 </Button>
                 {isMaster && (
                   <Button
@@ -760,13 +809,18 @@ export const HoMethodImportPdfModal: FC<Props> = ({
                     }
                     onSelectRisk={(risk) => {
                       if (!risk) return;
-                      addSelectedRisk(index, mapRiskFactorsToHoMethodSnapshot(risk));
+                      addSelectedRisk(
+                        index,
+                        mapRiskFactorsToHoMethodSnapshot(risk),
+                      );
                     }}
                     onCreateRisk={() => void handleOpenCreateRisk(index)}
                     onComplement={(riskFactorId) =>
                       setComplementTarget({ index, riskFactorId })
                     }
-                    onSamplingChange={(patch) => updateAgentSampling(index, patch)}
+                    onSamplingChange={(patch) =>
+                      updateAgentSampling(index, patch)
+                    }
                   />
                 ))}
               </Section>
@@ -774,12 +828,16 @@ export const HoMethodImportPdfModal: FC<Props> = ({
               <Section title="Amostragem permitida pelo método">
                 {showAgentSpecificSamplingNotice && (
                   <Alert severity="info" sx={{ mb: 2 }}>
-                    Este método possui condições de coleta específicas por agente.
-                    Consulte ou edite as condições nos agentes acima.
+                    Este método possui condições de coleta específicas por
+                    agente. Consulte ou edite as condições nos agentes acima.
                   </Alert>
                 )}
                 <Grid container spacing={2}>
-                  <Grid item xs={12} md={showAgentSpecificSamplingNotice ? 8 : 12}>
+                  <Grid
+                    item
+                    xs={12}
+                    md={showAgentSpecificSamplingNotice ? 8 : 12}
+                  >
                     <ImportField
                       label="Amostrador sugerido (SAMPLER)"
                       value={form.samplerName}
@@ -814,12 +872,18 @@ export const HoMethodImportPdfModal: FC<Props> = ({
                           label="Unidade de vazão"
                           value={form.flowRateUnit}
                           confidence={fields.flowRateUnit.confidence}
-                          onChange={(value) => updateForm({ flowRateUnit: value })}
+                          onChange={(value) =>
+                            updateForm({ flowRateUnit: value })
+                          }
                         />
                       </Grid>
                     </>
                   )}
-                  <Grid item xs={12} md={showAgentSpecificSamplingNotice ? 4 : 3}>
+                  <Grid
+                    item
+                    xs={12}
+                    md={showAgentSpecificSamplingNotice ? 4 : 3}
+                  >
                     <ImportField
                       label="Envio (SHIPMENT)"
                       value={form.shipment}
@@ -854,7 +918,9 @@ export const HoMethodImportPdfModal: FC<Props> = ({
                           label="Unidade de volume"
                           value={form.volumeUnit}
                           confidence={fields.volumeUnit.confidence}
-                          onChange={(value) => updateForm({ volumeUnit: value })}
+                          onChange={(value) =>
+                            updateForm({ volumeUnit: value })
+                          }
                         />
                       </Grid>
                     </>
@@ -1006,18 +1072,25 @@ export const HoMethodImportPdfModal: FC<Props> = ({
           )}
         </Box>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} disabled={submitting}>
+      <SModalButtons buttons={[]} mt={0} px={12} py={8}>
+        <SActionButton
+          appearance={modalActionAppearance({
+            text: 'Cancelar',
+            primary: false,
+          })}
+          onClick={handleClose}
+          disabled={submitting}
+        >
           Cancelar
-        </Button>
-        <Button
-          variant="contained"
+        </SActionButton>
+        <SActionButton
+          appearance={modalActionAppearance({ text: '', primary: true })}
           onClick={handleConfirm}
           disabled={!canConfirmImport || submitting || parsing}
         >
           {submitting ? 'Salvando…' : 'Confirmar importação'}
-        </Button>
-      </DialogActions>
+        </SActionButton>
+      </SModalButtons>
       {companyId && createRiskAgent && (
         <HoMethodCreateRiskDialog
           open={createRiskDialogOpen}
@@ -1036,7 +1109,8 @@ export const HoMethodImportPdfModal: FC<Props> = ({
               methodCode: form?.methodCode,
             },
             occupationalLimits:
-              createRiskAgent.occupationalLimits ?? parseResult?.occupationalLimits,
+              createRiskAgent.occupationalLimits ??
+              parseResult?.occupationalLimits,
             parseContext: parseResult
               ? {
                   fields: parseResult.fields,
@@ -1051,16 +1125,18 @@ export const HoMethodImportPdfModal: FC<Props> = ({
             methodDisplayName:
               form?.displayName.trim() ||
               `${form?.institution ?? HoMethodSourceEnum.NIOSH} ${form?.methodCode ?? ''}`.trim(),
-            pdfObservations: parseResult?.fields?.observations?.value ?? undefined,
+            pdfObservations:
+              parseResult?.fields?.observations?.value ?? undefined,
             parseWarnings: parseResult?.warnings,
-            methodContext: [
-              parseResult?.fields?.applicability?.value,
-              parseResult?.fields?.evaluation?.value,
-              parseResult?.fields?.analyte?.value,
-              parseResult?.fields?.analyticalMethod?.value,
-            ]
-              .filter((value): value is string => Boolean(value?.trim()))
-              .join(' | ') || undefined,
+            methodContext:
+              [
+                parseResult?.fields?.applicability?.value,
+                parseResult?.fields?.evaluation?.value,
+                parseResult?.fields?.analyte?.value,
+                parseResult?.fields?.analyticalMethod?.value,
+              ]
+                .filter((value): value is string => Boolean(value?.trim()))
+                .join(' | ') || undefined,
           }}
           onClose={() => {
             setCreateRiskDialogOpen(false);
@@ -1182,12 +1258,20 @@ const samplingDraftFromAgent = (
 
 const AgentSamplingFields: FC<{
   sampling: HoMethodImportAgentSuggestion['sampling'];
-  onChange: (patch: Partial<NonNullable<HoMethodImportAgentSuggestion['sampling']>>) => void;
+  onChange: (
+    patch: Partial<NonNullable<HoMethodImportAgentSuggestion['sampling']>>,
+  ) => void;
 }> = ({ sampling, onChange }) => {
-  const [draft, setDraft] = useState<AgentSamplingDraft>(() => samplingDraftFromAgent(sampling));
+  const [draft, setDraft] = useState<AgentSamplingDraft>(() =>
+    samplingDraftFromAgent(sampling),
+  );
 
   const updateNumber = (
-    key: 'minimumFlowRate' | 'maximumFlowRate' | 'minimumVolume' | 'maximumVolume',
+    key:
+      | 'minimumFlowRate'
+      | 'maximumFlowRate'
+      | 'minimumVolume'
+      | 'maximumVolume',
     value: string,
   ) => {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -1213,7 +1297,9 @@ const AgentSamplingFields: FC<{
             size="small"
             label="Vazão mínima"
             value={draft.minimumFlowRate}
-            onChange={(event) => updateNumber('minimumFlowRate', event.target.value)}
+            onChange={(event) =>
+              updateNumber('minimumFlowRate', event.target.value)
+            }
           />
         </Grid>
         <Grid item xs={12} md={4}>
@@ -1222,7 +1308,9 @@ const AgentSamplingFields: FC<{
             size="small"
             label="Vazão máxima"
             value={draft.maximumFlowRate}
-            onChange={(event) => updateNumber('maximumFlowRate', event.target.value)}
+            onChange={(event) =>
+              updateNumber('maximumFlowRate', event.target.value)
+            }
           />
         </Grid>
         <Grid item xs={12} md={4}>
@@ -1240,7 +1328,9 @@ const AgentSamplingFields: FC<{
             size="small"
             label="Volume mínimo"
             value={draft.minimumVolume}
-            onChange={(event) => updateNumber('minimumVolume', event.target.value)}
+            onChange={(event) =>
+              updateNumber('minimumVolume', event.target.value)
+            }
           />
         </Grid>
         <Grid item xs={12} md={4}>
@@ -1249,7 +1339,9 @@ const AgentSamplingFields: FC<{
             size="small"
             label="Volume máximo"
             value={draft.maximumVolume}
-            onChange={(event) => updateNumber('maximumVolume', event.target.value)}
+            onChange={(event) =>
+              updateNumber('maximumVolume', event.target.value)
+            }
           />
         </Grid>
         <Grid item xs={12} md={4}>
@@ -1327,7 +1419,10 @@ const AgentRow: FC<AgentRowProps> = ({
         </Typography>
       )}
       {agentHasEditableSampling(agent.sampling) && (
-        <AgentSamplingFields sampling={agent.sampling} onChange={onSamplingChange} />
+        <AgentSamplingFields
+          sampling={agent.sampling}
+          onChange={onSamplingChange}
+        />
       )}
       {agent.coverageWarnings.map((warning) => (
         <Alert key={warning} severity="info" sx={{ mt: 1, py: 0.25 }}>
@@ -1345,7 +1440,11 @@ const AgentRow: FC<AgentRowProps> = ({
       )}
       {agent.riskLinks.map((link) => {
         const canComplement = hasRiskComplementSuggestions(
-          { ...agent, matchConfidence: 'high', matchedRiskFactor: link.riskFactor },
+          {
+            ...agent,
+            matchConfidence: 'high',
+            matchedRiskFactor: link.riskFactor,
+          },
           methodCode,
           methodInstitution,
           link.riskFactor,
@@ -1353,14 +1452,21 @@ const AgentRow: FC<AgentRowProps> = ({
         );
 
         return (
-          <Box key={link.riskFactor.id} display="flex" alignItems="center" gap={1}>
+          <Box
+            key={link.riskFactor.id}
+            display="flex"
+            alignItems="center"
+            gap={1}
+          >
             <FormControlLabel
               sx={{ mr: 0, flex: 1 }}
               control={
                 <Checkbox
                   size="small"
                   checked={link.selected}
-                  onChange={(_, checked) => onToggleLink(link.riskFactor.id, checked)}
+                  onChange={(_, checked) =>
+                    onToggleLink(link.riskFactor.id, checked)
+                  }
                 />
               }
               label={
@@ -1370,13 +1476,18 @@ const AgentRow: FC<AgentRowProps> = ({
                   CAS do catálogo: {link.riskFactor.cas || 'não informado'}
                   {' · '}
                   {link.reasons.length
-                    ? link.reasons.map((reason) => RISK_LINK_REASON_LABEL[reason]).join(', ')
+                    ? link.reasons
+                        .map((reason) => RISK_LINK_REASON_LABEL[reason])
+                        .join(', ')
                     : 'seleção manual'}
                 </Typography>
               }
             />
             {canComplement && (
-              <Button size="small" onClick={() => onComplement(link.riskFactor.id)}>
+              <Button
+                size="small"
+                onClick={() => onComplement(link.riskFactor.id)}
+              >
                 Complementar cadastro
               </Button>
             )}
@@ -1396,7 +1507,9 @@ const AgentRow: FC<AgentRowProps> = ({
                 <Checkbox
                   size="small"
                   checked={false}
-                  onChange={() => onSelectRisk(mapRiskSnapshotToRiskFactors(candidate))}
+                  onChange={() =>
+                    onSelectRisk(mapRiskSnapshotToRiskFactors(candidate))
+                  }
                 />
               }
               label={
@@ -1433,7 +1546,12 @@ const AgentRow: FC<AgentRowProps> = ({
           }
         />
         {showCreateAction && (
-          <Button size="small" variant="outlined" sx={{ mt: 1 }} onClick={onCreateRisk}>
+          <Button
+            size="small"
+            variant="outlined"
+            sx={{ mt: 1 }}
+            onClick={onCreateRisk}
+          >
             Criar fator de risco químico
           </Button>
         )}

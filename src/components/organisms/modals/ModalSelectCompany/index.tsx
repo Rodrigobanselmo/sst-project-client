@@ -1,3 +1,5 @@
+import { userModalSx } from '../ModalAddUsers/userModal.styles';
+import { teamSurfaceSx } from 'components/organisms/tables/UsersTable/team-presentation.styles';
 import React, { FC, useEffect, useState } from 'react';
 
 import { Box } from '@mui/material';
@@ -24,6 +26,7 @@ export const initialCompanySelectState = {
   onSelect: (company: ICompany | ICompany[]) => {},
   title: 'Selecione a empresa',
   multiple: false,
+  userManagement: false,
   selected: [] as ICompany[],
   query: {} as IQueryCompanies,
   onCloseWithoutSelect: () => {},
@@ -101,7 +104,20 @@ export const ModalSelectCompany: FC = () => {
       onClose={onCloseNoSelect}
       sx={{ zIndex: 5000 }}
     >
-      <SModalPaper sx={{ minWidth: ['95%', '95%', 1000] }} center p={8}>
+      <SModalPaper
+        sx={
+          selectData.userManagement
+            ? {
+                ...teamSurfaceSx,
+                ...userModalSx,
+                width: 'min(1100px, calc(100vw - 32px))',
+                minWidth: '0 !important',
+              }
+            : { minWidth: ['95%', '95%', 1000] }
+        }
+        center
+        p={8}
+      >
         <SModalHeader
           tag={'select'}
           tagSx={{ borderRadius: '999px' }}
@@ -111,8 +127,12 @@ export const ModalSelectCompany: FC = () => {
         />
 
         {/* <SText>{selectData.title}</SText> */}
-        <Box minWidth={['100%', 600, 800]} mt={8}>
+        <Box
+          minWidth={selectData.userManagement ? 0 : ['100%', 600, 800]}
+          mt={8}
+        >
           <CompaniesTable
+            userManagementPresentation={selectData.userManagement}
             {...(selectData.multiple
               ? { selectedData: selectData.selected }
               : {})}

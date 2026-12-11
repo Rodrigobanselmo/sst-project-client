@@ -1,11 +1,11 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { biologicalIndicatorDialogSx } from '../biological-indicator-presentation.styles';
 import { FC, useEffect, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   TextField,
@@ -52,7 +52,13 @@ export const ApplyConfirmDialog: FC<Props> = ({
   const isMatch = text.trim() === BIOLOGICAL_INDICATOR_APPLY_CONFIRM_TEXT;
 
   return (
-    <Dialog open={open} onClose={isApplying ? undefined : onClose} maxWidth="sm" fullWidth>
+    <Dialog
+      sx={biologicalIndicatorDialogSx}
+      open={open}
+      onClose={isApplying ? undefined : onClose}
+      maxWidth="sm"
+      fullWidth
+    >
       <DialogTitle>Aplicar atualização normativa NR-07</DialogTitle>
       <DialogContent dividers>
         <Box display="flex" flexDirection="column" gap={2}>
@@ -92,19 +98,20 @@ export const ApplyConfirmDialog: FC<Props> = ({
           </Box>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: 3, py: 1.5 }}>
-        <Button variant="outlined" onClick={onClose} disabled={isApplying}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          color="warning"
-          onClick={onConfirm}
-          disabled={!isMatch || isApplying}
-        >
-          {isApplying ? 'Aplicando...' : 'Confirmar aplicação'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        sx={{ px: 3, py: 1.5 }}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose, disabled: isApplying },
+          {
+            text: isApplying ? 'Aplicando...' : 'Confirmar aplicação',
+            color: 'warning',
+            onClick: onConfirm,
+            disabled: !isMatch || isApplying,
+          },
+        ]}
+      />
     </Dialog>
   );
 };

@@ -1,10 +1,11 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   MenuItem,
@@ -95,6 +96,7 @@ export function SpeechSettingsDialog({
   };
   return (
     <Dialog
+      PaperProps={{ sx: roundedModalSurfaceSx }}
       open
       onClose={onClose}
       fullWidth
@@ -223,30 +225,27 @@ export function SpeechSettingsDialog({
           navegador. O volume também depende do volume do aparelho.
         </Typography>
         {error && <Alert severity="error">{error}</Alert>}
-        <Button
+        <SActionButton
           type="button"
-          variant="outlined"
           onClick={test}
           disabled={!selected && !testing}
         >
           {testing ? 'Parar teste' : 'Testar voz'}
-        </Button>
+        </SActionButton>
       </DialogContent>
-      <DialogActions sx={{ p: 8, gap: 4, flexWrap: 'wrap' }}>
-        <Button
-          type="button"
-          onClick={() => setDraft({ ...DEFAULT_SPEECH_SETTINGS })}
-        >
+      <SModalButtons
+        onClose={onClose}
+        sx={{ p: 8, flexWrap: 'wrap' }}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose },
+          { text: 'Salvar preferências', onClick: () => onSave(draft) },
+        ]}
+      >
+        <SActionButton onClick={() => setDraft({ ...DEFAULT_SPEECH_SETTINGS })}>
           Restaurar padrão
-        </Button>
+        </SActionButton>
         <Box sx={{ flex: 1 }} />
-        <Button type="button" onClick={onClose}>
-          Cancelar
-        </Button>
-        <Button type="button" variant="contained" onClick={() => onSave(draft)}>
-          Salvar preferências
-        </Button>
-      </DialogActions>
+      </SModalButtons>
     </Dialog>
   );
 }

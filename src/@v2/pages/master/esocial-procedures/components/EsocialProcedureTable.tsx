@@ -1,8 +1,12 @@
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { FC } from 'react';
 
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditIcon from '@mui/icons-material/Edit';
-import { Box, Chip, IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { STextRow } from '@v2/components/organisms/STable/addons/addons-rows/STextRow/STextRow';
 import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import { STable } from '@v2/components/organisms/STable/common/STable/STable';
@@ -14,7 +18,6 @@ import { STableRow } from '@v2/components/organisms/STable/common/STableRow/STab
 import type { IEsocialProcedureItem } from '@v2/services/medicine/esocial-procedure/service/esocial-procedure.types';
 
 import {
-  esocialProcedureStatusColors,
   esocialProcedureStatusLabels,
   esocialProcedureTypeLabels,
 } from '../esocial-procedure-labels';
@@ -58,7 +61,12 @@ export const EsocialProcedureTable: FC<Props> = ({
           />
           {row.isOrphanCuration && (
             <Tooltip title="Curadoria de um código que não está mais no catálogo oficial da Tabela 27">
-              <Chip size="small" color="warning" label="Fora do catálogo" />
+              <Typography
+                variant="caption"
+                sx={{ color: 'warning.main', whiteSpace: 'nowrap' }}
+              >
+                Fora do catálogo
+              </Typography>
             </Tooltip>
           )}
         </Box>
@@ -70,7 +78,7 @@ export const EsocialProcedureTable: FC<Props> = ({
       row: (row) => (
         <Box display="flex" justifyContent="center" width="100%">
           {row.curation?.isOccupationalRelevant ? (
-            <Chip size="small" color="info" label="Ocupacional" />
+            <STextRow text="Ocupacional" justify="center" />
           ) : (
             <STextRow text="—" justify="center" />
           )}
@@ -96,15 +104,14 @@ export const EsocialProcedureTable: FC<Props> = ({
       header: <STableHRow justify="center">Status</STableHRow>,
       row: (row) => (
         <Box display="flex" justifyContent="center" width="100%">
-          {row.curation ? (
-            <Chip
-              size="small"
-              color={esocialProcedureStatusColors[row.curation.status]}
-              label={esocialProcedureStatusLabels[row.curation.status]}
-            />
-          ) : (
-            <Chip size="small" variant="outlined" label="Não curado" />
-          )}
+          <STextRow
+            text={
+              row.curation
+                ? esocialProcedureStatusLabels[row.curation.status]
+                : 'Não curado'
+            }
+            justify="center"
+          />
         </Box>
       ),
     },
@@ -113,7 +120,9 @@ export const EsocialProcedureTable: FC<Props> = ({
       header: <STableHRow justify="center">Ações</STableHRow>,
       row: (row) => (
         <Box display="flex" justifyContent="center" gap={0.5} width="100%">
-          <Tooltip title={row.curation ? 'Editar curadoria' : 'Curar procedimento'}>
+          <Tooltip
+            title={row.curation ? 'Editar curadoria' : 'Curar procedimento'}
+          >
             <IconButton size="small" onClick={() => onEdit(row)}>
               <EditIcon fontSize="small" />
             </IconButton>
@@ -147,13 +156,19 @@ export const EsocialProcedureTable: FC<Props> = ({
         isLoading={isLoading}
         table={tableData}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>
+        )}
         renderBody={({ data: rowsData, rows }) => (
           <STableBody
             rows={rowsData}
             contentEmpty="Nenhum procedimento encontrado com os filtros atuais."
             renderRow={(row) => (
-              <STableRow key={row.procedureCode} minHeight={40}>
+              <STableRow
+                key={row.procedureCode}
+                minHeight={48}
+                sx={outlinedTableRowSx}
+              >
                 {rows.map((render) => render(row))}
               </STableRow>
             )}

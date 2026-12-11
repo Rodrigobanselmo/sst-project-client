@@ -1,6 +1,7 @@
 import { FC, MouseEvent, memo } from 'react';
 
 import { Box } from '@mui/material';
+import { riskTypeGlassForKeySx } from 'components/atoms/STagRisk/risk-type-glass.styles';
 import STooltip from 'components/atoms/STooltip';
 import { IMenuFilterOptions } from 'components/molecules/SMenuSearch/SMenuSimpleFilter/types';
 
@@ -24,7 +25,7 @@ const FilterPill: FC<{
       type="button"
       onClick={onClick}
       aria-pressed={isActive}
-      sx={{
+      sx={(theme) => ({
         appearance: 'none',
         border: 'none',
         width: '100%',
@@ -46,16 +47,16 @@ const FilterPill: FC<{
         textOverflow: 'ellipsis',
         textAlign: 'center',
         ...(polished && {
-          borderRadius: '16px',
-          border: '1px solid',
-          borderColor: isActive ? option.activeColor : 'divider',
-          backgroundColor: isActive ? option.activeColor : 'transparent',
-          color: isActive
-            ? option.activeTextColor || 'common.white'
-            : 'text.secondary',
+          ...riskTypeGlassForKeySx(theme, option.activeColor || 'grey.500'),
+          borderRadius: '999px',
+          ...(isActive && {
+            outline: '2px solid',
+            outlineColor: option.activeColor,
+            outlineOffset: '2px',
+          }),
           '&:hover': { opacity: 0.85, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' },
         }),
-      }}
+      })}
     >
       {option.label}
     </Box>

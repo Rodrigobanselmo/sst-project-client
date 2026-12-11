@@ -1,13 +1,15 @@
+import { examRiskRuleDialogSx } from '../exam-risk-rule-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import AddIcon from '@mui/icons-material/Add';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import {
   Autocomplete,
   Box,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -135,7 +137,14 @@ const scopesWithoutQuantitativeLimit = new Set<ExamRiskRuleScopeEnum>([
   ExamRiskRuleScopeEnum.GROUP,
 ]);
 
-export const ExamRiskRuleFormModal: FC<Props> = ({ open, rule, onClose, onSaved, comparisonItemId, semiannualStandard }) => {
+export const ExamRiskRuleFormModal: FC<Props> = ({
+  open,
+  rule,
+  onClose,
+  onSaved,
+  comparisonItemId,
+  semiannualStandard,
+}) => {
   const isEdit = Boolean(rule);
 
   const [scope, setScope] = useState<ExamRiskRuleScopeEnum>(
@@ -198,9 +207,10 @@ export const ExamRiskRuleFormModal: FC<Props> = ({ open, rule, onClose, onSaved,
           examId: exam.examId ?? undefined,
           examNameSnapshot: exam.examNameSnapshot ?? undefined,
           isAdmission: Boolean(exam.isAdmission),
-          isPeriodic: comparisonItemId || hasExamApplicability(exam)
-            ? Boolean(exam.isPeriodic)
-            : true,
+          isPeriodic:
+            comparisonItemId || hasExamApplicability(exam)
+              ? Boolean(exam.isPeriodic)
+              : true,
           isChange: Boolean(exam.isChange),
           isReturn: Boolean(exam.isReturn),
           isDismissal: Boolean(exam.isDismissal),
@@ -326,25 +336,44 @@ export const ExamRiskRuleFormModal: FC<Props> = ({ open, rule, onClose, onSaved,
     if (isEdit && rule) {
       const current = rule.exams.find((exam) => exam.id === comparisonItemId);
       const edited = exams.find((exam) => exam._key === comparisonItemId);
-      if (semiannualStandard && current && edited && current.examId === edited.examId &&
-        edited.isPeriodic && edited.validityInMonths !== 6 &&
-        (edited.validityInMonths !== current.validityInMonths || !current.isPeriodic) &&
-        !window.confirm('O padrão do sistema para esta indicação é de 6 meses. Deseja salvar a periodicidade divergente?')) return;
+      if (
+        semiannualStandard &&
+        current &&
+        edited &&
+        current.examId === edited.examId &&
+        edited.isPeriodic &&
+        edited.validityInMonths !== 6 &&
+        (edited.validityInMonths !== current.validityInMonths ||
+          !current.isPeriodic) &&
+        !window.confirm(
+          'O padrão do sistema para esta indicação é de 6 meses. Deseja salvar a periodicidade divergente?',
+        )
+      )
+        return;
 
-      updateMutation.mutate({
-        id: rule.id,
-        payload: {
-          ...payload,
-          ...(comparisonItemId ? { expectedUpdatedAt: rule.updated_at } : {}),
+      updateMutation.mutate(
+        {
+          id: rule.id,
+          payload: {
+            ...payload,
+            ...(comparisonItemId ? { expectedUpdatedAt: rule.updated_at } : {}),
+          },
         },
-      }, { onSuccess: onSaved ?? onClose });
+        { onSuccess: onSaved ?? onClose },
+      );
     } else {
       createMutation.mutate(payload, { onSuccess: onClose });
     }
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog
+      sx={examRiskRuleDialogSx}
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+    >
       <DialogTitle>
         {isEdit ? 'Editar regra Risco × Exame' : 'Nova regra Risco × Exame'}
       </DialogTitle>
@@ -490,13 +519,14 @@ export const ExamRiskRuleFormModal: FC<Props> = ({ open, rule, onClose, onSaved,
             alignItems="center"
           >
             <Typography variant="subtitle1">Exames sugeridos</Typography>
-            <Button
+            <SActionButton
               size="small"
-              variant="outlined"
+              appearance="command"
+              startIcon={<AddIcon />}
               onClick={() => setExams((prev) => [...prev, emptyExam()])}
             >
               Adicionar exame
-            </Button>
+            </SActionButton>
           </Box>
 
           {exams.length === 0 && (
@@ -766,14 +796,18 @@ export const ExamRiskRuleFormModal: FC<Props> = ({ open, rule, onClose, onSaved,
           })}
         </Stack>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={isSaving}>
-          Cancelar
-        </Button>
-        <Button variant="contained" onClick={handleSubmit} disabled={isSaving}>
-          {isEdit ? 'Salvar' : 'Criar'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose, disabled: isSaving },
+          {
+            text: isEdit ? 'Salvar' : 'Criar',
+            onClick: handleSubmit,
+            disabled: isSaving,
+          },
+        ]}
+      />
     </Dialog>
   );
 };

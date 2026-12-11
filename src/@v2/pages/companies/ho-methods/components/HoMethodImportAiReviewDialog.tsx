@@ -1,13 +1,15 @@
-import { FC, useEffect, useMemo, useState } from 'react';
+import { SModalButtons } from 'components/molecules/SModal';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { FC, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Table,
@@ -48,15 +50,16 @@ const statusColor = (status: HoMethodAiReviewDiffRow['status']) => {
   return 'default';
 };
 
-export const HoMethodImportAiReviewDialog: FC<Props> = ({
+export const HoMethodImportAiReviewDialog: FC<Props> = (props) =>
+  props.open ? <HoMethodImportAiReviewSession {...props} /> : null;
+
+const HoMethodImportAiReviewSession: FC<Props> = ({
   open,
   parserResult,
   aiResult,
   onClose,
   onApplied,
 }) => {
-  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
-
   const rows = useMemo(
     () =>
       parserResult && aiResult
@@ -70,19 +73,27 @@ export const HoMethodImportAiReviewDialog: FC<Props> = ({
     [aiResult],
   );
 
-  useEffect(() => {
-    if (!open) return;
-    setSelectedKeys(
-      rows.filter((row) => row.selectedByDefault).map((row) => row.key),
-    );
-  }, [open, rows]);
+  const defaultKeys = rows
+    .filter((row) => row.selectedByDefault)
+    .map((row) => row.key);
+  const [selection, setSelection] = useState(() => ({
+    rows,
+    keys: defaultKeys,
+  }));
+  // A new comparison starts a fresh selection before its content is committed.
+  // Closing unmounts this session, so reopening also restores the defaults.
+  if (selection.rows !== rows) {
+    setSelection({ rows, keys: defaultKeys });
+  }
+  const selectedKeys = selection.rows === rows ? selection.keys : defaultKeys;
 
   const toggleKey = (key: string) => {
-    setSelectedKeys((current) =>
-      current.includes(key)
-        ? current.filter((item) => item !== key)
-        : [...current, key],
-    );
+    setSelection((current) => ({
+      rows,
+      keys: current.keys.includes(key)
+        ? current.keys.filter((item) => item !== key)
+        : [...current.keys, key],
+    }));
   };
 
   const handleApply = (keys: string[]) => {
@@ -98,12 +109,27 @@ export const HoMethodImportAiReviewDialog: FC<Props> = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+    <Dialog
+      PaperProps={{
+        sx: {
+          ...roundedModalSurfaceSx,
+          '& .MuiTypography-body2, & .MuiDialogTitle-root, & .MuiFormLabel-root:not(.Mui-error), & .MuiFormControlLabel-root, & .MuiFormControlLabel-label':
+            { color: 'text.primary' },
+          '& .MuiTypography-caption, & .MuiFormHelperText-root:not(.Mui-error)':
+            { color: 'text.secondary' },
+        },
+      }}
+      open={open}
+      onClose={onClose}
+      maxWidth="lg"
+      fullWidth
+    >
       <DialogTitle>Revisar análise assistida por IA</DialogTitle>
       <DialogContent dividers>
         <Typography variant="body2" color="text.secondary" gutterBottom>
-          Compare o resultado do parser determinístico com a proposta da IA. Nada
-          será salvo automaticamente — selecione o que deseja aplicar na prévia.
+          Compare o resultado do parser determinístico com a proposta da IA.
+          Nada será salvo automaticamente — selecione o que deseja aplicar na
+          prévia.
         </Typography>
 
         {warnings.map((warning) => (
@@ -178,7 +204,9 @@ export const HoMethodImportAiReviewDialog: FC<Props> = ({
                 <Typography variant="body2">
                   {agent.name}
                   {agent.cas ? ` · CAS ${agent.cas}` : ''}
-                  {agent.translatedNamePtBr ? ` · ${agent.translatedNamePtBr}` : ''}
+                  {agent.translatedNamePtBr
+                    ? ` · ${agent.translatedNamePtBr}`
+                    : ''}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
                   Confiança: {agent.confidence}
@@ -193,10 +221,16 @@ export const HoMethodImportAiReviewDialog: FC<Props> = ({
                     : agent.matchedRiskFactor
                       ? ` · Match: ${agent.matchedRiskFactor.name}`
                       : ''}
-                  {agent.warnings?.length ? ` · ${agent.warnings.join(' | ')}` : ''}
+                  {agent.warnings?.length
+                    ? ` · ${agent.warnings.join(' | ')}`
+                    : ''}
                 </Typography>
                 {agent.sourceTrace?.length ? (
-                  <Typography variant="caption" display="block" color="text.secondary">
+                  <Typography
+                    variant="caption"
+                    display="block"
+                    color="text.secondary"
+                  >
                     Fonte:{' '}
                     {agent.sourceTrace
                       .map(
@@ -211,22 +245,28 @@ export const HoMethodImportAiReviewDialog: FC<Props> = ({
           </Box>
         ) : null}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Ignorar</Button>
-        <Button
+      <SModalButtons buttons={[]} mt={0} px={12} py={8}>
+        <SActionButton
+          appearance={modalActionAppearance({ text: '', primary: false })}
+          onClick={onClose}
+        >
+          Ignorar
+        </SActionButton>
+        <SActionButton
+          appearance={modalActionAppearance({ text: '', primary: false })}
           onClick={() => handleApply(rows.map((row) => row.key))}
           disabled={!rows.length}
         >
           Aplicar tudo
-        </Button>
-        <Button
-          variant="contained"
+        </SActionButton>
+        <SActionButton
+          appearance={modalActionAppearance({ text: '', primary: true })}
           onClick={() => handleApply(selectedKeys)}
           disabled={!selectedKeys.length}
         >
           Aplicar selecionados
-        </Button>
-      </DialogActions>
+        </SActionButton>
+      </SModalButtons>
     </Dialog>
   );
 };

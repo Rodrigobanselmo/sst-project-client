@@ -1,3 +1,11 @@
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { FC } from 'react';
 
 import { BoxProps, Divider } from '@mui/material';
@@ -66,7 +74,10 @@ export const ScheduleBlockTable: FC<
       companyId?: string;
     }
 > = ({ rowsPerPage = 8, onSelectData, hideTitle, companyId }) => {
-  const scheduleConsultation = useModuleConsultation(companyId, PermissionCompanyEnum.schedule);
+  const scheduleConsultation = useModuleConsultation(
+    companyId,
+    PermissionCompanyEnum.schedule,
+  );
   const { handleSearchChange, search, page, setPage } = useTableSearchAsync();
 
   const {
@@ -103,8 +114,8 @@ export const ScheduleBlockTable: FC<
     { text: 'Justificativa', column: 'minmax(150px, 200px)' },
     { text: 'Tipo', column: '150px' },
     { text: 'Data Bloqueada', column: 'minmax(150px, 200px)' },
-    { text: 'Recorrencia', column: 'minmax(100px, 150px)' },
-    { text: 'Todas', column: 'minmax(100px, 1fr)' },
+    { text: 'Recorrência', column: 'minmax(100px, 150px)' },
+    { text: 'Todas as clínicas', column: 'minmax(100px, 1fr)' },
     { text: 'Editar', column: '50px' },
   ];
 
@@ -113,6 +124,13 @@ export const ScheduleBlockTable: FC<
       <>
         {!hideTitle && <STableTitle>Bloqueio de Agenda</STableTitle>}
         <STableSearch
+          commandActions
+          autoFocus={false}
+          sx={editorCommandSearchSx}
+          boxProps={{ sx: editorCommandSearchBoxSx }}
+          toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
+          placeholder="Pesquisar bloqueios"
+          inputProps={{ 'aria-label': 'Pesquisar bloqueios' }}
           onAddClick={onAddCat}
           addDisabled={scheduleConsultation}
           addDisabledReason={COMMERCIAL_MODULE_CONSULTATION_TOOLTIP}
@@ -124,7 +142,7 @@ export const ScheduleBlockTable: FC<
         rowsNumber={rowsPerPage}
         columns={header.map(({ column }) => column).join(' ')}
       >
-        <STableHeader>
+        <STableHeader sx={outlinedTableHeaderSx}>
           {header.map(({ text, ...props }) => (
             <STableHRow key={text} {...props}>
               {text}
@@ -139,6 +157,7 @@ export const ScheduleBlockTable: FC<
             const { end, start } = getScheduleStartEndDate(row);
             return (
               <STableRow
+                sx={outlinedTableRowSx}
                 onClick={() => onSelectRow(row)}
                 clickable
                 key={row.id}
@@ -164,6 +183,8 @@ export const ScheduleBlockTable: FC<
                 <TextIconRow text={getScheduleRecurrence(row)} />
                 <TextIconRow text={row.allCompanies ? 'SIM' : 'NÃO'} />
                 <IconButtonRow
+                  aria-label="Editar bloqueio de agenda"
+                  tooltipTitle="Editar bloqueio de agenda"
                   onClick={(e) => {
                     e.stopPropagation();
                     onEditCat(row);
@@ -176,6 +197,18 @@ export const ScheduleBlockTable: FC<
         />
       </STable>
       <STablePagination
+        sx={{
+          '&& [data-pagination-item]': {
+            borderRadius: '50%',
+            width: 30,
+            minWidth: 30,
+            maxWidth: 30,
+            height: 30,
+            minHeight: 30,
+            maxHeight: 30,
+            p: 0,
+          },
+        }}
         mt={2}
         registersPerPage={rowsPerPage}
         totalCountOfRegisters={loadBlocks ? undefined : count}

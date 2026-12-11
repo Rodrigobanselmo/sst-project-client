@@ -1,13 +1,10 @@
+import { SModalButtons } from 'components/molecules/SModal';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import { FC } from 'react';
 
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-} from '@mui/material';
+import { Box, Dialog, DialogContent, DialogTitle } from '@mui/material';
 import { RiskEditorFields } from 'components/organisms/modals/ModalAddRisk/components/RiskEditorFields/RiskEditorFields';
 import {
   initialAddRiskState,
@@ -62,29 +59,57 @@ export const HoMethodCreateRiskDialog: FC<HoMethodCreateRiskDialogProps> = ({
     },
   });
 
-  const { riskData, setRiskData, handleSubmit, onSubmit, onCloseUnsaved, loading } =
-    props;
+  const {
+    riskData,
+    setRiskData,
+    handleSubmit,
+    onSubmit,
+    onCloseUnsaved,
+    loading,
+  } = props;
 
   return (
-    <Dialog open={open} onClose={onCloseUnsaved} maxWidth="md" fullWidth>
+    <Dialog
+      PaperProps={{
+        sx: {
+          ...roundedModalSurfaceSx,
+          '& .MuiTypography-body2': { color: 'text.primary' },
+          '& .MuiTypography-caption, & .MuiFormHelperText-root:not(.Mui-error)':
+            { color: 'text.secondary' },
+          '& .MuiFormControlLabel-root, & .MuiFormControlLabel-label, & .MuiFormLabel-root:not(.Mui-error), & .MuiDialogTitle-root':
+            { color: 'text.primary' },
+        },
+      }}
+      open={open}
+      onClose={onCloseUnsaved}
+      maxWidth="md"
+      fullWidth
+    >
       <Box component="form" onSubmit={(handleSubmit as any)(onSubmit)}>
         <DialogTitle>Criar fator de risco químico</DialogTitle>
         <DialogContent dividers>
           <RiskEditorFields {...props} />
         </DialogContent>
-        <DialogActions>
-          <Button onClick={onCloseUnsaved} disabled={loading}>
+        <SModalButtons buttons={[]} mt={0} px={12} py={8}>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Cancelar',
+              primary: false,
+            })}
+            onClick={onCloseUnsaved}
+            disabled={loading}
+          >
             Cancelar
-          </Button>
-          <Button
-            variant="contained"
+          </SActionButton>
+          <SActionButton
+            appearance={modalActionAppearance({ text: '', primary: true })}
             type="submit"
             disabled={loading}
             onClick={() => setRiskData({ ...riskData, hasSubmit: true })}
           >
             {loading ? 'Salvando…' : 'Criar fator de risco'}
-          </Button>
-        </DialogActions>
+          </SActionButton>
+        </SModalButtons>
       </Box>
     </Dialog>
   );

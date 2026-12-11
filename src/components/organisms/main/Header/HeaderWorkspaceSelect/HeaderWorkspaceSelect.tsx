@@ -1,3 +1,7 @@
+import {
+  buildHeaderScopeRoute,
+  selectHeaderWorkspace,
+} from 'core/utils/header-scope-navigation';
 import { singleWorkspaceIdToSelect } from 'core/utils/single-workspace-selection';
 import { HO_MONITORING_PATHNAME } from 'core/constants/company-primary-navigation.constants';
 import type { ParsedUrlQuery } from 'querystring';
@@ -127,9 +131,13 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
   // A single establishment is still a concrete write scope, not “all”.
   useEffect(() => {
     if (
-      !router.isReady || !companyId || !needsWorkspaceSelector ||
-      isHierarchyOrganogramPage || routeHasWorkspace
-    ) return;
+      !router.isReady ||
+      !companyId ||
+      !needsWorkspaceSelector ||
+      isHierarchyOrganogramPage ||
+      routeHasWorkspace
+    )
+      return;
     const id = singleWorkspaceIdToSelect({
       workspaceIds: workspaces?.results?.map((workspace) => workspace.id) ?? [],
       selectedWorkspaceId: tabWorkspaceId || workspaceRouteId,
@@ -142,9 +150,17 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
       { shallow: true },
     );
   }, [
-    companyId, needsWorkspaceSelector, isHierarchyOrganogramPage,
-    routeHasWorkspace, tabWorkspaceId, workspaceRouteId,
-    isLoadingAllWorkspaces, workspaces, router, pathname, query,
+    companyId,
+    needsWorkspaceSelector,
+    isHierarchyOrganogramPage,
+    routeHasWorkspace,
+    tabWorkspaceId,
+    workspaceRouteId,
+    isLoadingAllWorkspaces,
+    workspaces,
+    router,
+    pathname,
+    query,
   ]);
 
   if (!companyId || !needsWorkspaceSelector) return null;
@@ -203,9 +219,7 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
             companyId={companyId}
             workspaceId={tabWorkspaceId}
             onChange={(id) => {
-              const nextQuery = { ...router.query } as ParsedUrlQuery;
-              if (id) nextQuery.tabWorkspaceId = id;
-              else delete nextQuery.tabWorkspaceId;
+              const nextQuery = selectHeaderWorkspace(router.query, id);
 
               void router.replace(
                 {
@@ -217,13 +231,12 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
               );
             }}
             allowEmptyWorkspace={
-              workspaceCount > 1 && (
-                isCharacterizationRootPage ||
+              workspaceCount > 1 &&
+              (isCharacterizationRootPage ||
                 showSstWorkspaceSelector ||
                 isGseCharacterizationPage ||
                 isChemicalProductsPage ||
-                isAssistenteGsePage
-              )
+                isAssistenteGsePage)
             }
             compact
             suppressWhenNotMultiple={false}
@@ -247,24 +260,15 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
   if (!routeHasWorkspace) return null;
 
   const handleRouteWorkspaceChange = (workspaceId: string) => {
-    const querySuffix = asPath.includes('?')
-      ? `?${asPath.split('?').slice(1).join('?')}`
-      : '';
-
-    const nextPath =
-      '/' +
-      pathname
-        .replace(RoutesParamsEnum.COMPANY, companyId)
-        .replace(RoutesParamsEnum.STAGE, String(query.stage ?? ''))
-        .replace(RoutesParamsEnum.WORKSPACE, workspaceId)
-        .replace(
-          RoutesParamsEnum.CHARACTERIZATION,
-          (query?.characterization as string) || '',
-        )
-        .replace(RoutesParamsEnum.DOC, (query.docId as string) || '') +
-      querySuffix;
-
-    void push(nextPath);
+    void push(
+      buildHeaderScopeRoute({
+        pathname,
+        asPath,
+        query,
+        companyId,
+        workspaceId,
+      }),
+    );
   };
 
   return (

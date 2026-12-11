@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
 import SModal, {
@@ -14,6 +13,7 @@ import { useDuplicateRiskFactor } from 'core/hooks/useDuplicateRiskFactor';
 import { ModalAddGenerateSource } from '../ModalAddGenerateSource';
 import { ModalAddRecMed } from '../ModalAddRecMed';
 import { RiskEditorFields } from './components/RiskEditorFields/RiskEditorFields';
+import { riskEditorSurfaceSx } from './components/RiskEditorFields/risk-editor.styles';
 import { useAddRisk } from './hooks/useAddRisk';
 
 export const ModalAddRisk = () => {
@@ -54,17 +54,17 @@ export const ModalAddRisk = () => {
     >
       <SModalPaper
         center
+        sx={riskEditorSurfaceSx}
         p={8}
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit, onInvalidSubmit)}
       >
         <SModalHeader
           tag={riskData?.id ? 'edit' : 'add'}
+          tagSx={{ borderRadius: '999px' }}
           onClose={onCloseUnsaved}
           title={
-            isDuplicateDraft
-              ? 'Duplicar fator de risco'
-              : 'Fator de risco'
+            isDuplicateDraft ? 'Duplicar fator de risco' : 'Fator de risco'
           }
         />
         <RiskEditorFields

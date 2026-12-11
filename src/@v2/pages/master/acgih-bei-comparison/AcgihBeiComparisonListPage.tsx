@@ -1,3 +1,10 @@
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import {
+  comparisonSurfaceSx,
+  comparisonDialogSx,
+} from './acgih-bei-comparison-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useState } from 'react';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -5,9 +12,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import DownloadIcon from '@mui/icons-material/Download';
 import {
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
@@ -86,7 +91,9 @@ export const AcgihBeiComparisonListPage: FC = () => {
   const [reviewDecision, setReviewDecision] = useState<
     AcgihBeiComparisonDecisionEnum | typeof ALL
   >(ALL);
-  const [hasReview, setHasReview] = useState<'true' | 'false' | typeof ALL>(ALL);
+  const [hasReview, setHasReview] = useState<'true' | 'false' | typeof ALL>(
+    ALL,
+  );
 
   const { pageLimit, pageSizeOptions, createPageSizeChangeHandler } =
     useTablePageLimit(undefined, persistKeys.LIMIT_ACGIH_BEI_COMPARISON);
@@ -97,8 +104,7 @@ export const AcgihBeiComparisonListPage: FC = () => {
 
   const activeFilters = {
     search: search.trim() || undefined,
-    comparisonStatus:
-      comparisonStatus === ALL ? undefined : comparisonStatus,
+    comparisonStatus: comparisonStatus === ALL ? undefined : comparisonStatus,
     operationalStatus:
       operationalStatus === ALL ? undefined : operationalStatus,
     suggestedAction: suggestedAction === ALL ? undefined : suggestedAction,
@@ -130,8 +136,9 @@ export const AcgihBeiComparisonListPage: FC = () => {
   // 4O.1 — decisão técnica de curadoria.
   const [reviewTarget, setReviewTarget] =
     useState<IAcgihBeiComparisonRow | null>(null);
-  const [clearTarget, setClearTarget] =
-    useState<IAcgihBeiComparisonRow | null>(null);
+  const [clearTarget, setClearTarget] = useState<IAcgihBeiComparisonRow | null>(
+    null,
+  );
   const upsertReviewMutation = useMutateUpsertComparisonReview();
   const removeReviewMutation = useMutateRemoveComparisonReview();
 
@@ -209,7 +216,8 @@ export const AcgihBeiComparisonListPage: FC = () => {
     {
       key: 'acgih-error',
       label: 'Erro ACGIH',
-      active: reviewDecision === AcgihBeiComparisonDecisionEnum.SOURCE_ACGIH_ERROR,
+      active:
+        reviewDecision === AcgihBeiComparisonDecisionEnum.SOURCE_ACGIH_ERROR,
       color: 'warning',
       onToggle: () =>
         toggleReviewDecision(AcgihBeiComparisonDecisionEnum.SOURCE_ACGIH_ERROR),
@@ -217,7 +225,8 @@ export const AcgihBeiComparisonListPage: FC = () => {
     {
       key: 'nr7-error',
       label: 'Erro NR-7',
-      active: reviewDecision === AcgihBeiComparisonDecisionEnum.SOURCE_NR7_ERROR,
+      active:
+        reviewDecision === AcgihBeiComparisonDecisionEnum.SOURCE_NR7_ERROR,
       color: 'warning',
       onToggle: () =>
         toggleReviewDecision(AcgihBeiComparisonDecisionEnum.SOURCE_NR7_ERROR),
@@ -281,7 +290,8 @@ export const AcgihBeiComparisonListPage: FC = () => {
       label: 'Baixa confiança',
       active: confidence === AcgihBeiIndicatorConfidenceEnum.LOW,
       color: 'error',
-      tooltip: 'Transcrição ACGIH/BEI com baixa confiança; revisar fonte antes de usar.',
+      tooltip:
+        'Transcrição ACGIH/BEI com baixa confiança; revisar fonte antes de usar.',
       onToggle: toggleLowConfidence,
     },
     {
@@ -339,7 +349,8 @@ export const AcgihBeiComparisonListPage: FC = () => {
     {
       key: 'eligible',
       label: 'Elegíveis p/ fonte complementar',
-      active: suggestedAction === AcgihBeiSuggestedActionEnum.ADD_REFERENCE_ONLY,
+      active:
+        suggestedAction === AcgihBeiSuggestedActionEnum.ADD_REFERENCE_ONLY,
       color: 'success',
       tooltip:
         'Itens com sugestão de fonte complementar. A elegibilidade final ainda exige uma regra vinculada (o botão Adicionar permanece desabilitado quando não houver regra).',
@@ -349,24 +360,35 @@ export const AcgihBeiComparisonListPage: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Box display="flex" flexDirection="column" gap={2}>
+      <Box
+        display="flex"
+        flexDirection="column"
+        gap={6}
+        sx={comparisonSurfaceSx}
+      >
         <Box
           display="flex"
-          justifyContent="space-between"
+          justifyContent="flex-end"
           alignItems="flex-start"
           gap={2}
           flexWrap="wrap"
         >
-          <Box>
+          <Box sx={{ width: '100%', textAlign: 'right' }}>
             <Typography variant="body2" color="text.secondary">
-              Análise diagnóstica e somente leitura entre a base ACGIH/BEI, a base
-              NR-7 e a Biblioteca Risco × Exame. Identifica itens já cobertos,
-              divergentes, candidatos novos e sugestões de fonte complementar, sem
-              criar ou alterar regras automaticamente.
+              Análise diagnóstica e somente leitura entre a base ACGIH/BEI, a
+              base NR-7 e a Biblioteca Risco × Exame. Identifica itens já
+              cobertos, divergentes, candidatos novos e sugestões de fonte
+              complementar, sem criar ou alterar regras automaticamente.
             </Typography>
-            <Box display="flex" gap={2} flexWrap="wrap" mt={0.5}>
-              <Button
-                variant="text"
+            <Box
+              display="flex"
+              gap={2}
+              flexWrap="wrap"
+              mt={4}
+              justifyContent="flex-end"
+            >
+              <SActionButton
+                appearance="command"
                 size="small"
                 startIcon={<ArrowBackIcon />}
                 onClick={() =>
@@ -375,33 +397,43 @@ export const AcgihBeiComparisonListPage: FC = () => {
                 sx={{ px: 0 }}
               >
                 Voltar à base ACGIH/BEI
-              </Button>
-              <Button
-                variant="text"
+              </SActionButton>
+              <SActionButton
+                appearance="command"
                 size="small"
                 endIcon={<ArrowForwardIcon />}
                 onClick={() => router.push(RoutesEnum.DATABASE_EXAM_RISK_RULES)}
                 sx={{ px: 0 }}
               >
                 Abrir Biblioteca Risco × Exame
-              </Button>
+              </SActionButton>
             </Box>
           </Box>
-          <Button
-            variant="outlined"
+          <SActionButton
+            appearance="command"
             startIcon={<DownloadIcon />}
             disabled={exportMutation.isPending}
             onClick={() => exportMutation.mutate(activeFilters)}
           >
             Exportar Excel
-          </Button>
+          </SActionButton>
         </Box>
 
         <Box display="flex" gap={1.5} flexWrap="wrap">
           {totalsConfig.map((item) => (
             <Paper
               key={item.key}
-              sx={{ px: 2, py: 1, minWidth: 120, textAlign: 'center' }}
+              elevation={0}
+              variant="outlined"
+              sx={{
+                px: 6,
+                py: 4,
+                minWidth: 120,
+                flex: '1 1 120px',
+                textAlign: 'center',
+                bgcolor: 'transparent',
+                boxShadow: 'none',
+              }}
             >
               <Typography variant="h6">
                 {data?.totals?.[item.key] ?? 0}
@@ -413,45 +445,87 @@ export const AcgihBeiComparisonListPage: FC = () => {
           ))}
         </Box>
 
-        <Paper sx={{ p: 2 }}>
-          <Box display="flex" gap={1} flexWrap="wrap" mb={2} alignItems="center">
-            <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: 0,
+            bgcolor: 'transparent',
+            boxShadow: 'none',
+            backgroundImage: 'none',
+          }}
+        >
+          <Box
+            display="flex"
+            gap={1}
+            flexWrap="wrap"
+            mb={6}
+            alignItems="center"
+          >
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ mr: 0.5 }}
+            >
               Filtros rápidos:
             </Typography>
             {quickFilters.map((filter) => (
               <Tooltip key={filter.key} title={filter.tooltip}>
-                <Button
+                <SActionButton
                   size="small"
-                  variant={filter.active ? 'contained' : 'outlined'}
-                  color={filter.active ? filter.color : 'inherit'}
+                  appearance="command"
+                  aria-pressed={filter.active}
+                  startIcon={<FilterAltIcon />}
+                  sx={{
+                    fontWeight: filter.active ? 700 : 400,
+                    textDecoration: filter.active ? 'underline' : 'none',
+                  }}
                   onClick={filter.onToggle}
-                  sx={{ whiteSpace: 'nowrap' }}
                 >
                   {filter.label}
-                </Button>
+                </SActionButton>
               </Tooltip>
             ))}
           </Box>
 
-          <Box display="flex" gap={1} flexWrap="wrap" mb={2} alignItems="center">
-            <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
+          <Box
+            display="flex"
+            gap={1}
+            flexWrap="wrap"
+            mb={6}
+            alignItems="center"
+          >
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ mr: 0.5 }}
+            >
               Decisão técnica:
             </Typography>
             {decisionQuickFilters.map((filter) => (
-              <Button
+              <SActionButton
                 key={filter.key}
                 size="small"
-                variant={filter.active ? 'contained' : 'outlined'}
-                color={filter.active ? filter.color : 'inherit'}
+                appearance="command"
+                aria-pressed={filter.active}
+                startIcon={<FilterAltIcon />}
+                sx={{
+                  fontWeight: filter.active ? 700 : 400,
+                  textDecoration: filter.active ? 'underline' : 'none',
+                }}
                 onClick={filter.onToggle}
-                sx={{ whiteSpace: 'nowrap' }}
               >
                 {filter.label}
-              </Button>
+              </SActionButton>
             ))}
           </Box>
 
-          <Box display="flex" gap={2} flexWrap="wrap" mb={2} alignItems="center">
+          <Box
+            display="flex"
+            gap={6}
+            flexWrap="wrap"
+            mb={6}
+            alignItems="center"
+          >
             <TextField
               label="Buscar (substância, CAS ou determinante)"
               value={search}
@@ -460,7 +534,7 @@ export const AcgihBeiComparisonListPage: FC = () => {
                 setPage(1);
               }}
               size="small"
-              sx={{ minWidth: 280 }}
+              sx={{ minWidth: { xs: '100%', sm: 280 }, flex: '1 1 280px' }}
             />
             <TextField
               select
@@ -599,6 +673,7 @@ export const AcgihBeiComparisonListPage: FC = () => {
       />
 
       <Dialog
+        sx={comparisonDialogSx}
         open={Boolean(clearTarget)}
         onClose={() => {
           if (!removeReviewMutation.isPending) setClearTarget(null);
@@ -615,22 +690,23 @@ export const AcgihBeiComparisonListPage: FC = () => {
             de origem.
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setClearTarget(null)}
-            disabled={removeReviewMutation.isPending}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            color="error"
-            onClick={handleConfirmClear}
-            disabled={removeReviewMutation.isPending}
-          >
-            Limpar decisão
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[
+            {
+              text: 'Cancelar',
+              onClick: () => setClearTarget(null),
+              disabled: removeReviewMutation.isPending,
+            },
+            {
+              text: 'Limpar decisão',
+              color: 'error',
+              onClick: handleConfirmClear,
+              disabled: removeReviewMutation.isPending,
+            },
+          ]}
+        />
       </Dialog>
     </SAuthShow>
   );

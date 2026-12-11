@@ -4,7 +4,9 @@ import { userModalSx } from './userModal.styles';
 import { Box, Typography } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import { SSwitch } from 'components/atoms/SSwitch';
-import { STagButton } from 'components/atoms/STagButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import GroupIcon from '@mui/icons-material/Group';
+import BusinessIcon from '@mui/icons-material/Business';
 import SText from 'components/atoms/SText';
 import { InputForm } from 'components/molecules/form/input';
 import {
@@ -129,19 +131,13 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
 
       <SFlex mt={5} mb={10} gap={5} flexWrap="wrap">
         <Box>
-          <STagButton
-            sx={{ borderRadius: '999px' }}
-            maxWidth="200px"
-            large
-            text={
-              !!userData?.group && !!userData.group?.name
-                ? userData.group.name
-                : 'Adicionar Grupo de Acesso'
-            }
-            error={missingGroup}
-            active={!!userData?.group && !!userData?.group?.name}
+          <SActionButton
+            appearance="command"
+            startIcon={<GroupIcon />}
             onClick={handleOpenAccessSelect}
-          />
+          >
+            {userData.group?.name || 'Selecionar grupo de permissões'}
+          </SActionButton>
           {missingGroup && (
             <SText fontSize={12} mt={2} color={'error.main'}>
               Selecione um grupo de acesso
@@ -204,7 +200,7 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
       )}
       {isConsulting && (
         <>
-          <SText fontSize={14} color={'text.label'}>
+          <SText fontSize={14} fontWeight={400} color={'text.primary'}>
             Acesso
           </SText>
           {isResolvingConsultingLinks ? (
@@ -219,35 +215,35 @@ export const ModalAddUsersComponent = (props: IUseAddUser) => {
           ) : null}
           <SFlex mt={5} gap={5} flexWrap="wrap">
             {isConsulting && (
-              <STagButton
-                sx={{ borderRadius: '999px' }}
-                maxWidth="200px"
-                minWidth={180}
-                text={'Empresas'}
+              <SActionButton
+                appearance="command"
+                startIcon={<BusinessIcon />}
                 disabled={isResolvingConsultingLinks}
                 onClick={() => handleOpenCompanySelect()}
-              />
+              >
+                Empresas
+              </SActionButton>
             )}
 
             {isConsulting && (
-              <STagButton
-                sx={{ borderRadius: '999px' }}
-                maxWidth="200px"
-                minWidth={180}
-                text={'Grupos Empresariais'}
+              <SActionButton
+                appearance="command"
+                startIcon={<BusinessIcon />}
                 disabled={isResolvingConsultingLinks}
                 onClick={() => handleOpenCompanySelect({ isGroup: true })}
-              />
+              >
+                Grupos Empresariais
+              </SActionButton>
             )}
             {isConsulting && (
-              <STagButton
-                sx={{ borderRadius: '999px' }}
-                maxWidth="200px"
-                minWidth={180}
-                text={'Clínicas'}
+              <SActionButton
+                appearance="command"
+                startIcon={<BusinessIcon />}
                 disabled={isResolvingConsultingLinks}
                 onClick={() => handleOpenCompanySelect({ isClinic: true })}
-              />
+              >
+                Clínicas
+              </SActionButton>
             )}
           </SFlex>
           <SFlex mt={5} mb={20} gap={5} flexWrap="wrap">

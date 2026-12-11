@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { FC } from 'react';
 
 import { Box, Icon, Paper, Stack, Divider, Collapse } from '@mui/material';
@@ -9,7 +8,7 @@ import SFlex from 'components/atoms/SFlex';
 import AddIcon, { SAddIcon } from 'assets/icons/SAddIcon';
 import { SDeleteIcon } from 'assets/icons/SDeleteIcon';
 import SIconButton from 'components/atoms/SIconButton';
-import { STagButton } from 'components/atoms/STagButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useFieldArray } from 'react-hook-form';
 import { IUseAddRisk } from '../../hooks/useAddRisk';
 import {
@@ -56,9 +55,9 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
               Atividades Periculosas
             </SText>
           </SFlex>
-          <STagButton
-            text={''}
-            icon={AddIcon}
+          <SActionButton
+            aria-label="Adicionar atividade periculosa"
+            sx={{ minWidth: 36, width: 36, height: 32 }}
             onClick={() =>
               append({
                 description: '',
@@ -66,9 +65,9 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
                 activityType: ActivityTypeEnum.PERICULOSIDADE,
               })
             }
-            bg="error.main"
-            active
-          />
+          >
+            <Icon component={AddIcon} sx={{ fontSize: 18 }} />
+          </SActionButton>
         </SFlex>
 
         {periculosidadeActivities.length === 0 && (
@@ -76,12 +75,15 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
             sx={{
               p: 6,
               textAlign: 'center',
-              backgroundColor: 'grey.50',
+              backgroundColor: 'background.box',
+              color: 'text.primary',
+              borderRadius: '20px',
+              backgroundImage: 'none',
               border: '2px dashed',
               borderColor: 'error.light',
             }}
           >
-            <SText color="text.secondary" fontSize={14}>
+            <SText color="text.primary" fontSize={14}>
               Nenhuma atividade periculosa adicionada.
             </SText>
           </Paper>
@@ -132,8 +134,9 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
               Atividades Insalubres
             </SText>
           </SFlex>
-          <STagButton
-            icon={AddIcon}
+          <SActionButton
+            aria-label="Adicionar atividade insalubre"
+            sx={{ minWidth: 36, width: 36, height: 32 }}
             onClick={() =>
               append({
                 description: '',
@@ -141,9 +144,9 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
                 activityType: ActivityTypeEnum.INSALUBRIDADE,
               })
             }
-            bg="warning.main"
-            active
-          />
+          >
+            <Icon component={AddIcon} sx={{ fontSize: 18 }} />
+          </SActionButton>
         </SFlex>
 
         {insalubridadeActivities.length === 0 && (
@@ -151,12 +154,15 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
             sx={{
               p: 6,
               textAlign: 'center',
-              backgroundColor: 'grey.50',
+              backgroundColor: 'background.box',
+              color: 'text.primary',
+              borderRadius: '20px',
+              backgroundImage: 'none',
               border: '2px dashed',
               borderColor: 'warning.light',
             }}
           >
-            <SText color="text.secondary" fontSize={14}>
+            <SText color="text.primary" fontSize={14}>
               Nenhuma atividade insalubre adicionada.
             </SText>
           </Paper>
@@ -243,7 +249,10 @@ export const RiskActivityCard: FC<
         p: 4,
         border: '1px solid',
         borderColor: borderColor,
-        borderRadius: 2,
+        borderRadius: '20px',
+        backgroundColor: 'background.box',
+        color: 'text.primary',
+        backgroundImage: 'none',
         transition: 'all 0.2s ease-in-out',
         '&:hover': {
           borderColor: hoverBorderColor,
@@ -340,7 +349,7 @@ export const RiskActivityCard: FC<
                           minWidth: 24,
                           height: 24,
                           borderRadius: '50%',
-                          backgroundColor: 'grey.300',
+                          backgroundColor: 'action.hover',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',

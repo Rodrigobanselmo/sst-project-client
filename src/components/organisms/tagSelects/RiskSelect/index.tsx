@@ -49,6 +49,7 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
   large,
   linkageContext,
   polished = false,
+  riskTypeAppearance = 'solid',
   actionAppearance,
   actionIcon,
   hideRiskIcon = false,
@@ -341,7 +342,7 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
             </Box>
           )}
           <RiskSelectFilterBar
-            polished={polishedAppearance}
+            polished={polishedAppearance || riskTypeAppearance === 'glass'}
             mainRow={riskFilterMainRow}
             ergonomicRow={riskFilterErgonomicRow}
             activeFilters={activeFilters}
@@ -352,7 +353,11 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
       startAdornment={(option: IRiskFactors | undefined) =>
         option ? (
           <Box sx={{ mr: 6, flexShrink: 0 }}>
-            <STagRisk riskFactor={option} hideRiskName />
+            <STagRisk
+              riskFactor={option}
+              hideRiskName
+              appearance={riskTypeAppearance}
+            />
           </Box>
         ) : null
       }

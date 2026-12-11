@@ -1,12 +1,13 @@
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { useAccess } from 'core/hooks/useAccess';
+import { biologicalIndicatorDialogSx } from '../biological-indicator-presentation.styles';
 import { FC, useState } from 'react';
 
 import {
   Box,
-  Button,
-  Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -18,8 +19,6 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { SAuthShow } from 'components/molecules/SAuthShow';
-import { RoleEnum } from 'project/enum/roles.enums';
 
 import type {
   ImportPreviewClassification,
@@ -77,7 +76,10 @@ const TotalCard: FC<{ label: string; value: number; color?: ChipColor }> = ({
       textAlign: 'center',
     }}
   >
-    <Typography variant="h6" color={color === 'default' ? 'text.primary' : color}>
+    <Typography
+      variant="h6"
+      color={color === 'default' ? 'text.primary' : color}
+    >
       {value}
     </Typography>
     <Typography variant="caption" color="text.secondary">
@@ -94,6 +96,7 @@ export const ImportPreviewModal: FC<Props> = ({
   onApply,
   isApplying = false,
 }) => {
+  const { isMaster } = useAccess();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const totals = result?.totals;
@@ -109,7 +112,13 @@ export const ImportPreviewModal: FC<Props> = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+    <Dialog
+      sx={biologicalIndicatorDialogSx}
+      open={open}
+      onClose={onClose}
+      maxWidth="lg"
+      fullWidth
+    >
       <DialogTitle>
         Prévia da importação normativa
         <Typography variant="body2" color="text.secondary">
@@ -134,17 +143,40 @@ export const ImportPreviewModal: FC<Props> = ({
 
             <Box display="flex" flexWrap="wrap" gap={1}>
               <TotalCard label="Linhas lidas" value={result.totals.read} />
-              <TotalCard label="Válidas" value={result.totals.valid} color="success" />
-              <TotalCard label="Inválidas" value={result.totals.invalid} color="error" />
-              <TotalCard label="Novas" value={result.totals.new} color="success" />
-              <TotalCard label="Alteradas" value={result.totals.updated} color="info" />
-              <TotalCard label="Sem alteração" value={result.totals.unchanged} />
+              <TotalCard
+                label="Válidas"
+                value={result.totals.valid}
+                color="success"
+              />
+              <TotalCard
+                label="Inválidas"
+                value={result.totals.invalid}
+                color="error"
+              />
+              <TotalCard
+                label="Novas"
+                value={result.totals.new}
+                color="success"
+              />
+              <TotalCard
+                label="Alteradas"
+                value={result.totals.updated}
+                color="info"
+              />
+              <TotalCard
+                label="Sem alteração"
+                value={result.totals.unchanged}
+              />
               <TotalCard
                 label="Candidatas a obsoletas"
                 value={result.totals.deprecatedCandidate}
                 color="warning"
               />
-              <TotalCard label="Conflitos" value={result.totals.conflict} color="error" />
+              <TotalCard
+                label="Conflitos"
+                value={result.totals.conflict}
+                color="error"
+              />
             </Box>
 
             <Divider />
@@ -178,7 +210,11 @@ export const ImportPreviewModal: FC<Props> = ({
                     <TableCell>{line.anchorUsed}</TableCell>
                     <TableCell>
                       {line.errors.length > 0 && (
-                        <Typography variant="caption" color="error" component="div">
+                        <Typography
+                          variant="caption"
+                          color="error"
+                          component="div"
+                        >
                           {line.errors
                             .map((e) =>
                               e.field && e.field !== '_row'
@@ -212,7 +248,12 @@ export const ImportPreviewModal: FC<Props> = ({
                       )}
                       {line.fieldChanges.length === 0 &&
                         line.changedFields.length > 0 && (
-                          <Box display="flex" flexWrap="wrap" gap={0.5} mt={0.5}>
+                          <Box
+                            display="flex"
+                            flexWrap="wrap"
+                            gap={0.5}
+                            mt={0.5}
+                          >
                             {line.changedFields.map((field) => (
                               <Chip
                                 key={field}
@@ -241,41 +282,29 @@ export const ImportPreviewModal: FC<Props> = ({
         )}
       </DialogContent>
 
-      <DialogActions
-        sx={{
-          position: 'sticky',
-          bottom: 0,
-          bgcolor: 'background.paper',
-          borderTop: 1,
-          borderColor: 'divider',
-          px: 3,
-          py: 1.5,
-          justifyContent: 'space-between',
-        }}
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          { text: 'Fechar', onClick: onClose, disabled: isApplying },
+          ...(canApply && isMaster
+            ? [
+                {
+                  text: 'Aplicar atualização',
+                  color: 'warning' as const,
+                  onClick: () => setConfirmOpen(true),
+                  disabled: hasBlocking || isApplying,
+                },
+              ]
+            : []),
+        ]}
       >
         <Typography variant="caption" color="text.secondary">
           {canApply
             ? 'Revise as alterações antes de aplicar.'
             : 'Prévia concluída — nenhuma alteração foi gravada.'}
         </Typography>
-        <Box display="flex" gap={1}>
-          <Button variant="outlined" onClick={onClose} disabled={isApplying}>
-            Fechar
-          </Button>
-          {canApply && (
-            <SAuthShow roles={[RoleEnum.MASTER]}>
-              <Button
-                variant="contained"
-                color="warning"
-                onClick={() => setConfirmOpen(true)}
-                disabled={hasBlocking || isApplying}
-              >
-                Aplicar atualização
-              </Button>
-            </SAuthShow>
-          )}
-        </Box>
-      </DialogActions>
+      </SModalButtons>
 
       <ApplyConfirmDialog
         open={confirmOpen}

@@ -1,14 +1,15 @@
+import { ComparisonLabel as Chip } from './ComparisonLabel';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { comparisonDialogSx } from '../acgih-bei-comparison-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useState } from 'react';
 
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import {
   Alert,
   Box,
-  Button,
-  Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -128,7 +129,13 @@ export const AcgihBeiComparisonReviewDialog: FC<Props> = ({
     : '';
 
   return (
-    <Dialog open={Boolean(row)} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog
+      sx={comparisonDialogSx}
+      open={Boolean(row)}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+    >
       <DialogTitle>
         {row?.review ? 'Editar decisão técnica' : 'Registrar decisão técnica'}
       </DialogTitle>
@@ -142,9 +149,8 @@ export const AcgihBeiComparisonReviewDialog: FC<Props> = ({
           </Alert>
 
           <Box>
-            <Button
-              variant="outlined"
-              color="secondary"
+            <SActionButton
+              appearance="command"
               size="small"
               startIcon={
                 aiMutation.isPending ? (
@@ -157,7 +163,7 @@ export const AcgihBeiComparisonReviewDialog: FC<Props> = ({
               onClick={handleAnalyzeWithAi}
             >
               {aiMutation.isPending ? 'Analisando…' : 'Analisar com IA'}
-            </Button>
+            </SActionButton>
           </Box>
 
           {aiSuggestion && (
@@ -230,22 +236,38 @@ export const AcgihBeiComparisonReviewDialog: FC<Props> = ({
               <Typography variant="subtitle2" gutterBottom>
                 Contexto da linha
               </Typography>
-              <Typography variant="caption" color="text.secondary" display="block">
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+              >
                 Classificação atual:{' '}
                 {comparisonStatusLabels[row.comparisonStatus]}
               </Typography>
               {acgihSummary && (
-                <Typography variant="caption" color="text.secondary" display="block">
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  display="block"
+                >
                   ACGIH/BEI — {acgihSummary}
                 </Typography>
               )}
               {nr7Summary && (
-                <Typography variant="caption" color="text.secondary" display="block">
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  display="block"
+                >
                   NR-7 — {nr7Summary}
                 </Typography>
               )}
               {row.technicalDiff && (
-                <Typography variant="caption" color="text.secondary" display="block">
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  display="block"
+                >
                   Diferenças: {row.technicalDiff}
                 </Typography>
               )}
@@ -289,19 +311,19 @@ export const AcgihBeiComparisonReviewDialog: FC<Props> = ({
           />
         </Stack>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={isSaving}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          disabled={!canSave}
-          onClick={handleConfirm}
-        >
-          Salvar decisão
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose, disabled: isSaving },
+          {
+            text: 'Salvar decisão',
+            color: 'primary',
+            disabled: !canSave,
+            onClick: handleConfirm,
+          },
+        ]}
+      />
     </Dialog>
   );
 };

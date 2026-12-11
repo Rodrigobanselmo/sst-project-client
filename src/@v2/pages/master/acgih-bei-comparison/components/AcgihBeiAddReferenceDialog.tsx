@@ -1,12 +1,12 @@
+import { ComparisonLabel as Chip } from './ComparisonLabel';
+import { comparisonDialogSx } from '../acgih-bei-comparison-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
-  Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
@@ -29,9 +29,7 @@ type Props = {
 
 const sourceLabel = (source: string | null): string => {
   if (!source) return '—';
-  return (
-    examRiskRuleSourceLabels[source as ExamRiskRuleSourceEnum] ?? source
-  );
+  return examRiskRuleSourceLabels[source as ExamRiskRuleSourceEnum] ?? source;
 };
 
 const InfoLine: FC<{ label: string; value: string }> = ({ label, value }) => (
@@ -56,7 +54,13 @@ export const AcgihBeiAddReferenceDialog: FC<Props> = ({
     : '';
 
   return (
-    <Dialog open={Boolean(row)} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog
+      sx={comparisonDialogSx}
+      open={Boolean(row)}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+    >
       <DialogTitle>Adicionar fonte complementar</DialogTitle>
       <DialogContent>
         <DialogContentText sx={{ mb: 2 }}>
@@ -124,18 +128,14 @@ export const AcgihBeiAddReferenceDialog: FC<Props> = ({
           XML, eSocial, S-2220/S-2240 ou PCMSO, nem nas bases NR-7 e ACGIH/BEI.
         </Alert>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={isApplying}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          onClick={onConfirm}
-          disabled={isApplying}
-        >
-          Confirmar
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose, disabled: isApplying },
+          { text: 'Confirmar', onClick: onConfirm, disabled: isApplying },
+        ]}
+      />
     </Dialog>
   );
 };

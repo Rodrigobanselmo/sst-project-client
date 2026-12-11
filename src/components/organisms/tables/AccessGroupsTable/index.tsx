@@ -1,3 +1,11 @@
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { FC } from 'react';
 
 import BadgeIcon from '@mui/icons-material/Badge';
@@ -71,6 +79,11 @@ export const AccessGroupsTable: FC<
         <STableTitle icon={BadgeIcon}>Grupo de Permissões</STableTitle>
       )}
       <STableSearch
+        sx={editorCommandSearchSx}
+        autoFocus={false}
+        commandActions
+        toolbarSx={{ flexWrap: 'wrap', gap: 6 }}
+        boxProps={{ sx: editorCommandSearchBoxSx }}
         onAddClick={onAddAccessGroup}
         onChange={(e) => handleSearchChange(e.target.value)}
       />
@@ -79,7 +92,7 @@ export const AccessGroupsTable: FC<
         rowsNumber={rowsPerPage}
         columns="minmax(150px, 2fr) minmax(200px, 4fr) 100px"
       >
-        <STableHeader>
+        <STableHeader sx={{ ...outlinedTableHeaderSx, mt: 8, mb: 4 }}>
           <STableHRow>Nome</STableHRow>
           <STableHRow>Descrição</STableHRow>
           <STableHRow justifyContent="center">Editar</STableHRow>
@@ -93,11 +106,14 @@ export const AccessGroupsTable: FC<
               <STableRow
                 onClick={() => onSelectRow(row)}
                 clickable
+                sx={outlinedTableRowSx}
                 key={row.id}
               >
                 <TextIconRow clickable text={row.name} />
                 <TextIconRow clickable text={row.description} />
                 <IconButtonRow
+                  aria-label="Editar grupo de permissões"
+                  tooltipTitle="Editar grupo de permissões"
                   onClick={(e) => {
                     e.stopPropagation();
                     onEditAccessGroup(row);
@@ -110,6 +126,19 @@ export const AccessGroupsTable: FC<
         />
       </STable>
       <STablePagination
+        sx={{
+          '&& [data-pagination-item]': {
+            borderRadius: '50%',
+            width: 30,
+            minWidth: 30,
+            maxWidth: 30,
+            height: 30,
+            minHeight: 30,
+            maxHeight: 30,
+            p: 0,
+            boxShadow: 'none',
+          },
+        }}
         mt={2}
         registersPerPage={rowsPerPage}
         totalCountOfRegisters={loadGroup ? undefined : count}

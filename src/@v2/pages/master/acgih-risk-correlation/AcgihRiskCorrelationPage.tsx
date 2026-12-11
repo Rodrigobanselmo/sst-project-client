@@ -1,11 +1,16 @@
+import { correlationSurfaceSx } from './acgih-correlation-presentation.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import LinkIcon from '@mui/icons-material/Link';
+import ScienceIcon from '@mui/icons-material/Science';
+import PublishIcon from '@mui/icons-material/Publish';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import { ComparisonLabel as Chip } from '../acgih-bei-comparison/components/ComparisonLabel';
 import { FC, useMemo, useState } from 'react';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import {
   Alert,
   Box,
-  Button,
-  Chip,
   FormControl,
   FormControlLabel,
   InputLabel,
@@ -35,7 +40,10 @@ import { AcgihExamResolveDialog } from './components/AcgihExamResolveDialog';
 import { AcgihExamConfirmSafeDialog } from './components/AcgihExamConfirmSafeDialog';
 import { AcgihExamResolveAmbiguousDialog } from './components/AcgihExamResolveAmbiguousDialog';
 import { AcgihRiskCorrelationDetailDialog } from './components/AcgihRiskCorrelationDetailDialog';
-import { AcgihRiskCorrelationTable, AcgihCorrelationTableRow } from './components/AcgihRiskCorrelationTable';
+import {
+  AcgihRiskCorrelationTable,
+  AcgihCorrelationTableRow,
+} from './components/AcgihRiskCorrelationTable';
 import {
   cardinalityLabels,
   decisionSourceLabels,
@@ -73,7 +81,9 @@ type ErrorWithStatus = { response?: { status?: number } };
 export const AcgihRiskCorrelationPage: FC = () => {
   const router = useRouter();
   const [search, setSearch] = useState('');
-  const [finalStatus, setFinalStatus] = useState<'' | AcgihRiskCorrelationFinalStatus>('');
+  const [finalStatus, setFinalStatus] = useState<
+    '' | AcgihRiskCorrelationFinalStatus
+  >('');
   const [decisionSource, setDecisionSource] = useState<
     '' | AcgihRiskCorrelationDecisionSource
   >('');
@@ -86,10 +96,8 @@ export const AcgihRiskCorrelationPage: FC = () => {
   const { data, isLoading, isError, error } = useFetchAcgihRiskCorrelation({
     search: search.trim() || undefined,
   });
-  const {
-    data: examPreview,
-    isLoading: examPreviewLoading,
-  } = useFetchAcgihExamPreview();
+  const { data: examPreview, isLoading: examPreviewLoading } =
+    useFetchAcgihExamPreview();
 
   const status = (error as ErrorWithStatus | undefined)?.response?.status;
   const isAuthError = status === 401 || status === 403;
@@ -117,7 +125,8 @@ export const AcgihRiskCorrelationPage: FC = () => {
     const items = data?.items ?? [];
     return items.filter((item) => {
       if (finalStatus && item.finalStatus !== finalStatus) return false;
-      if (decisionSource && item.decisionSource !== decisionSource) return false;
+      if (decisionSource && item.decisionSource !== decisionSource)
+        return false;
       if (cardinality && item.cardinality !== cardinality) return false;
       if (onlyBlockers && item.blockers.length === 0) return false;
       if (onlyMultiples && item.cardinality !== 'MULTIPLE') return false;
@@ -152,7 +161,8 @@ export const AcgihRiskCorrelationPage: FC = () => {
   const expectedLinks = useMemo(
     () =>
       (data?.items ?? []).reduce(
-        (acc, item) => acc + (item.blockers.length === 0 ? item.links.length : 0),
+        (acc, item) =>
+          acc + (item.blockers.length === 0 ? item.links.length : 0),
         0,
       ),
     [data?.items],
@@ -161,8 +171,7 @@ export const AcgihRiskCorrelationPage: FC = () => {
   const hasData = !!summary && summary.total > 0;
   const allPromoted = hasData && summary.notPromotedCount === 0;
   const noBlockers = !!summary && summary.blockersCount === 0;
-  const canConsolidate =
-    !isLoading && !isError && allPromoted && noBlockers;
+  const canConsolidate = !isLoading && !isError && allPromoted && noBlockers;
   // Mostra a ação de promoção completa (os 65) enquanto houver faltantes.
   const canPromoteMissing =
     !isLoading && !isError && hasData && summary.notPromotedCount > 0;
@@ -175,18 +184,20 @@ export const AcgihRiskCorrelationPage: FC = () => {
     const entries = Object.entries(counts);
     if (!entries.length) return null;
     return (
-      <Box display="flex" gap={0.75} flexWrap="wrap">
+      <Box display="flex" gap={6} flexWrap="wrap">
         {entries.map(([key, value]) => {
           const label =
             kind === 'finalStatus'
-              ? (finalStatusLabels[key as AcgihRiskCorrelationFinalStatus] ?? key)
+              ? (finalStatusLabels[key as AcgihRiskCorrelationFinalStatus] ??
+                key)
               : kind === 'decisionSource'
                 ? (decisionSourceLabels[
                     key as AcgihRiskCorrelationDecisionSource
                   ] ?? key)
                 : kind === 'cardinality'
-                  ? (cardinalityLabels[key as AcgihRiskCorrelationCardinality] ??
-                    key)
+                  ? (cardinalityLabels[
+                      key as AcgihRiskCorrelationCardinality
+                    ] ?? key)
                   : key;
           return (
             <Chip
@@ -204,15 +215,20 @@ export const AcgihRiskCorrelationPage: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Box display="flex" flexDirection="column" gap={2}>
+      <Box
+        display="flex"
+        flexDirection="column"
+        gap={6}
+        sx={correlationSurfaceSx}
+      >
         <Box
           display="flex"
-          justifyContent="space-between"
+          justifyContent="flex-end"
           alignItems="flex-start"
           gap={2}
           flexWrap="wrap"
         >
-          <Box>
+          <Box sx={{ width: '100%', textAlign: 'right' }}>
             <Typography variant="body2" color="text.secondary">
               Central de consolidação ACGIH/BEI: promoção, vínculo com Fatores
               de Risco e vínculo com exames do sistema. Combina match automático
@@ -220,9 +236,15 @@ export const AcgihRiskCorrelationPage: FC = () => {
               para vincular ou criar exames sistêmicos antes de sincronizar a
               Biblioteca Risco × Exame.
             </Typography>
-            <Box display="flex" gap={2} flexWrap="wrap" mt={0.5}>
-              <Button
-                variant="text"
+            <Box
+              display="flex"
+              gap={2}
+              flexWrap="wrap"
+              mt={4}
+              justifyContent="flex-end"
+            >
+              <SActionButton
+                appearance="command"
                 size="small"
                 startIcon={<ArrowBackIcon />}
                 onClick={() =>
@@ -231,41 +253,43 @@ export const AcgihRiskCorrelationPage: FC = () => {
                 sx={{ px: 0 }}
               >
                 Ir para Promoção ACGIH/BEI (preview)
-              </Button>
+              </SActionButton>
             </Box>
           </Box>
           <Box display="flex" gap={1.5} flexWrap="wrap">
             {canPromoteMissing && (
-              <Button
-                variant="contained"
-                color="secondary"
+              <SActionButton
+                appearance="command"
+                startIcon={<PublishIcon />}
                 onClick={() => setConsolidateOpen(true)}
               >
                 Promover ACGIH/BEI faltantes ({summary?.notPromotedCount})
-              </Button>
+              </SActionButton>
             )}
-            <Button
-              variant="contained"
+            <SActionButton
+              appearance="command"
               disabled={!canConsolidate}
+              startIcon={<LinkIcon />}
               onClick={() => setApplyOpen(true)}
             >
               Consolidar vínculos com Fatores de Risco
-            </Button>
-            <Button
-              variant="outlined"
+            </SActionButton>
+            <SActionButton
+              appearance="command"
               disabled={!canConsolidate}
+              startIcon={<ScienceIcon />}
               onClick={() => setExamResolveOpen(true)}
             >
               Resolver exames ACGIH/BEI
-            </Button>
+            </SActionButton>
             {canConfirmSafePending && (
-              <Button
-                variant="outlined"
-                color="warning"
+              <SActionButton
+                appearance="command"
+                startIcon={<CheckCircleOutlineIcon />}
                 onClick={() => setExamConfirmSafeOpen(true)}
               >
                 Confirmar pendentes seguros ({pendingExamConfirmations})
-              </Button>
+              </SActionButton>
             )}
           </Box>
         </Box>
@@ -274,24 +298,30 @@ export const AcgihRiskCorrelationPage: FC = () => {
           <Alert
             severity="warning"
             action={
-              <Button
-                color="inherit"
+              <SActionButton
+                appearance="command"
                 size="small"
+                startIcon={<PublishIcon />}
                 onClick={() => setConsolidateOpen(true)}
               >
                 Promover faltantes
-              </Button>
+              </SActionButton>
             }
           >
             Ainda existem <strong>{summary?.notPromotedCount}</strong> ACGIH/BEI
-            não promovidos. Clique em <strong>Promover ACGIH/BEI faltantes</strong>{' '}
-            para promover toda a base ({summary?.total}) como indicador oficial —
-            inclusive itens com cobertura NR-7 — antes de consolidar vínculos.
+            não promovidos. Clique em{' '}
+            <strong>Promover ACGIH/BEI faltantes</strong> para promover toda a
+            base ({summary?.total}) como indicador oficial — inclusive itens com
+            cobertura NR-7 — antes de consolidar vínculos.
           </Alert>
         )}
 
         {canConsolidate && (
-          <Alert severity="success">
+          <Alert
+            severity="success"
+            variant="outlined"
+            sx={{ bgcolor: 'transparent' }}
+          >
             Todos os <strong>{summary?.total}</strong> indicadores estão
             promovidos e não há bloqueios. Você pode consolidar os vínculos com
             os Fatores de Risco ({expectedLinks} vínculos esperados).
@@ -317,7 +347,17 @@ export const AcgihRiskCorrelationPage: FC = () => {
           {summaryCards.map((card) => (
             <Paper
               key={card.key}
-              sx={{ px: 2, py: 1, minWidth: 130, textAlign: 'center' }}
+              elevation={0}
+              variant="outlined"
+              sx={{
+                px: 6,
+                py: 4,
+                minWidth: 130,
+                flex: '1 1 130px',
+                textAlign: 'center',
+                bgcolor: 'transparent',
+                boxShadow: 'none',
+              }}
             >
               <Typography variant="h6">{summary?.[card.key] ?? 0}</Typography>
               <Typography variant="caption" color="text.secondary">
@@ -327,7 +367,19 @@ export const AcgihRiskCorrelationPage: FC = () => {
           ))}
           {examPreview?.totals && (
             <>
-              <Paper sx={{ px: 2, py: 1, minWidth: 130, textAlign: 'center' }}>
+              <Paper
+                elevation={0}
+                variant="outlined"
+                sx={{
+                  px: 6,
+                  py: 4,
+                  minWidth: 130,
+                  flex: '1 1 130px',
+                  textAlign: 'center',
+                  bgcolor: 'transparent',
+                  boxShadow: 'none',
+                }}
+              >
                 <Typography variant="h6" color="success.main">
                   {examPreview.totals.linked}
                 </Typography>
@@ -335,7 +387,19 @@ export const AcgihRiskCorrelationPage: FC = () => {
                   Exames confirmados
                 </Typography>
               </Paper>
-              <Paper sx={{ px: 2, py: 1, minWidth: 130, textAlign: 'center' }}>
+              <Paper
+                elevation={0}
+                variant="outlined"
+                sx={{
+                  px: 6,
+                  py: 4,
+                  minWidth: 130,
+                  flex: '1 1 130px',
+                  textAlign: 'center',
+                  bgcolor: 'transparent',
+                  boxShadow: 'none',
+                }}
+              >
                 <Typography variant="h6" color="warning.main">
                   {examPreview.totals.linkedPendingConfirmation ?? 0}
                 </Typography>
@@ -343,7 +407,19 @@ export const AcgihRiskCorrelationPage: FC = () => {
                   Exames pendentes confirmação
                 </Typography>
               </Paper>
-              <Paper sx={{ px: 2, py: 1, minWidth: 130, textAlign: 'center' }}>
+              <Paper
+                elevation={0}
+                variant="outlined"
+                sx={{
+                  px: 6,
+                  py: 4,
+                  minWidth: 130,
+                  flex: '1 1 130px',
+                  textAlign: 'center',
+                  bgcolor: 'transparent',
+                  boxShadow: 'none',
+                }}
+              >
                 <Typography variant="h6" color="error.main">
                   {examPreview.totals.notLinked +
                     examPreview.totals.readyToCreate}
@@ -352,7 +428,19 @@ export const AcgihRiskCorrelationPage: FC = () => {
                   Exames pendentes
                 </Typography>
               </Paper>
-              <Paper sx={{ px: 2, py: 1, minWidth: 130, textAlign: 'center' }}>
+              <Paper
+                elevation={0}
+                variant="outlined"
+                sx={{
+                  px: 6,
+                  py: 4,
+                  minWidth: 130,
+                  flex: '1 1 130px',
+                  textAlign: 'center',
+                  bgcolor: 'transparent',
+                  boxShadow: 'none',
+                }}
+              >
                 <Typography variant="h6" color="warning.main">
                   {examPreview.totals.ambiguous}
                 </Typography>
@@ -364,7 +452,15 @@ export const AcgihRiskCorrelationPage: FC = () => {
           )}
         </Box>
 
-        <Paper sx={{ p: 2 }}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: 0,
+            bgcolor: 'transparent',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          }}
+        >
           <Box display="flex" flexDirection="column" gap={1.5}>
             <Box>
               <Typography variant="caption" color="text.secondary">
@@ -392,12 +488,20 @@ export const AcgihRiskCorrelationPage: FC = () => {
           </Box>
         </Paper>
 
-        <Paper sx={{ p: 2 }}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: 0,
+            bgcolor: 'transparent',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          }}
+        >
           <Box
             display="flex"
-            gap={2}
+            gap={6}
             flexWrap="wrap"
-            mb={2}
+            mb={6}
             alignItems="center"
           >
             <TextField
@@ -405,7 +509,7 @@ export const AcgihRiskCorrelationPage: FC = () => {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               size="small"
-              sx={{ minWidth: 300 }}
+              sx={{ minWidth: { xs: '100%', sm: 300 }, flex: '1 1 300px' }}
             />
             <FormControl size="small" sx={{ minWidth: 200 }}>
               <InputLabel>Status final</InputLabel>

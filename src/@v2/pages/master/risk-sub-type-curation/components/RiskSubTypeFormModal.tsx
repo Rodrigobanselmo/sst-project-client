@@ -1,11 +1,11 @@
+import { riskSubTypeDialogSx } from '../risk-sub-type-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC } from 'react';
 
 import {
   Box,
-  Button,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   MenuItem,
@@ -42,10 +42,14 @@ export const RiskSubTypeFormModal: FC<Props> = ({
   const typeLabel = RiskMap[riskType]?.name ?? riskType;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
-        {editing ? 'Editar subtipo' : 'Criar subtipo'}
-      </DialogTitle>
+    <Dialog
+      sx={riskSubTypeDialogSx}
+      open={open}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+    >
+      <DialogTitle>{editing ? 'Editar subtipo' : 'Criar subtipo'}</DialogTitle>
       <Box
         component="form"
         onSubmit={(event) => {
@@ -54,12 +58,15 @@ export const RiskSubTypeFormModal: FC<Props> = ({
           const formData = new FormData(form);
           onSubmit({
             name: String(formData.get('name') ?? '').trim(),
-            description: String(formData.get('description') ?? '').trim() || undefined,
+            description:
+              String(formData.get('description') ?? '').trim() || undefined,
             status: (formData.get('status') as StatusEnum) || undefined,
           });
         }}
       >
-        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <DialogContent
+          sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+        >
           <Typography variant="body2" color="text.secondary">
             Tipo de risco: <strong>{typeLabel}</strong>
           </Typography>
@@ -103,12 +110,14 @@ export const RiskSubTypeFormModal: FC<Props> = ({
             </TextField>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>Cancelar</Button>
-          <Button type="submit" variant="contained" disabled={loading}>
-            Salvar
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[
+            { text: 'Cancelar', onClick: onClose },
+            { text: 'Salvar', type: 'submit', disabled: loading },
+          ]}
+        />
       </Box>
     </Dialog>
   );

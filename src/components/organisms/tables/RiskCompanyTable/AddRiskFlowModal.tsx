@@ -1,3 +1,4 @@
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import { useQueryHierarchies } from 'core/services/hooks/queries/useQueryHierarchies';
 import { HomoTypeEnum } from 'core/enums/homo-type.enum';
 import {
@@ -259,8 +260,7 @@ export function AddRiskFlowModal({
       maxWidth={step === 2 ? false : 'md'}
       PaperProps={{
         sx: {
-          color: 'text.primary',
-          borderRadius: '24px',
+          ...roundedModalSurfaceSx,
           width: step === 2 ? 'calc(100vw - 48px)' : undefined,
           maxHeight: 'calc(100dvh - 32px)',
         },
@@ -326,7 +326,7 @@ export function AddRiskFlowModal({
               Agente selecionado
             </Typography>
             <Box display="flex" alignItems="center" flexWrap="wrap" gap={4}>
-              <STagRisk riskFactor={risk} hideRiskName />
+              <STagRisk riskFactor={risk} hideRiskName appearance="glass" />
               <Typography
                 component="h2"
                 color="text.primary"
@@ -439,7 +439,11 @@ export function AddRiskFlowModal({
                         disableRipple
                         inputProps={{ 'aria-label': r.name }}
                       />
-                      <STagRisk riskFactor={r} hideRiskName />
+                      <STagRisk
+                        riskFactor={r}
+                        hideRiskName
+                        appearance="glass"
+                      />
                       <Typography
                         color="text.primary"
                         fontSize={14}

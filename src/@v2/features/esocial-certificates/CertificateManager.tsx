@@ -1,14 +1,20 @@
+import SIconButton from 'components/atoms/SIconButton';
+import CloseIcon from '@mui/icons-material/Close';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SButton } from 'components/atoms/SButton';
+import { SModalButtons } from 'components/molecules/SModal';
+import { userModalSx } from 'components/organisms/modals/ModalAddUsers/userModal.styles';
+import { certificatePageSx } from './certificate-presentation.styles';
+import AddIcon from '@mui/icons-material/Add';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from 'react-query';
 import {
   Alert,
   Autocomplete,
   Box,
-  Button,
   Checkbox,
-  Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -67,7 +73,11 @@ const date = (value: string) => new Date(value).toLocaleDateString('pt-BR');
 export function CertificateManager({
   employerId,
   scope = 'COMPANY',
+  section,
+  onSectionChange,
 }: {
+  section?: number;
+  onSectionChange?: (value: number) => void;
   employerId?: string;
   scope?: CertificateScope;
 }) {
@@ -92,7 +102,9 @@ export function CertificateManager({
     canUpdate = allowed('u'),
     canDisable = allowed('d');
   const query = useQueryClient();
-  const [tab, setTab] = useState(0);
+  const [internalTab, setInternalTab] = useState(0);
+  const tab = section ?? internalTab;
+  const setTab = onSectionChange ?? setInternalTab;
   const [upload, setUpload] = useState<{ original?: Certificate }>();
   const [disabling, setDisabling] = useState<Certificate>();
   const [error, setError] = useState('');
@@ -214,7 +226,7 @@ export function CertificateManager({
       </Alert>
     );
   return (
-    <Stack spacing={12} sx={{ p: { xs: 8, md: 12 } }}>
+    <Stack spacing={12} sx={{ ...certificatePageSx, p: { xs: 0, md: 0 } }}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         justifyContent="space-between"
@@ -231,8 +243,9 @@ export function CertificateManager({
           </Typography>
         </Box>
         {canCreate && (
-          <Button
-            variant="contained"
+          <SActionButton
+            startIcon={<AddIcon />}
+            appearance="command"
             onClick={() => setUpload({})}
             disabled={
               !vault.data?.configured ||
@@ -245,7 +258,7 @@ export function CertificateManager({
             }
           >
             Adicionar certificado
-          </Button>
+          </SActionButton>
         )}
       </Stack>
       {vault.data && !vault.data.configured && (
@@ -255,20 +268,37 @@ export function CertificateManager({
         </Alert>
       )}
       {(vault.isError ||
-        targets.isError ||
-        binding.isError ||
-        audit.isError) && (
+        (tab === 1 && (targets.isError || binding.isError)) ||
+        (tab === 2 && audit.isError)) && (
         <Alert severity="error">
-          Não foi possível carregar a configuração.{' '}
-          <Button
+          {vault.isError
+            ? 'Não foi possível carregar os certificados.'
+            : tab === 2
+              ? 'Não foi possível carregar a atividade dos certificados.'
+              : 'Não foi possível carregar as empresas e a configuração de envio.'}{' '}
+          <Typography variant="body2" component="span">
+            {certificateMessage(
+              vault.isError
+                ? vault.error
+                : tab === 2
+                  ? audit.error
+                  : targets.isError
+                    ? targets.error
+                    : binding.error,
+            )}
+          </Typography>
+          <SActionButton
+            appearance="command"
+            startIcon={<RefreshIcon />}
             onClick={() => {
               void vault.refetch();
-              void targets.refetch();
-              void binding.refetch();
+              if (!isPlatform) void targets.refetch();
+              if (isPlatform || employer) void binding.refetch();
+              if (tab === 2) void audit.refetch();
             }}
           >
             Tentar novamente
-          </Button>
+          </SActionButton>
         </Alert>
       )}
       {error && <Alert severity="error">{error}</Alert>}
@@ -278,23 +308,25 @@ export function CertificateManager({
           ? 'Esta configuração é interna. Os eventos continuam assinados pelo certificado autorizado de cada empresa. Depois de ativar, a transmissão seleciona o certificado automaticamente.'
           : 'Depois de configurar, os envios usam o certificado ativo automaticamente. Ao renovar por esta tela, a nova versão passa a ser usada sem configurar novamente.'}
       </Alert>
-      <Tabs
-        value={tab}
-        onChange={(_, value) => setTab(value)}
-        aria-label="Gestão de certificados"
-      >
-        <Tab label="Certificados" />
-        <Tab
-          label={
-            isPlatform
-              ? 'Uso na transmissão'
-              : employerId
-                ? 'Configuração de envio'
-                : 'Empresas e envio'
-          }
-        />
-        <Tab label="Atividade" />
-      </Tabs>
+      {section === undefined && (
+        <Tabs
+          value={tab}
+          onChange={(_, value) => setTab(value)}
+          aria-label="Gestão de certificados"
+        >
+          <Tab label="Certificados" />
+          <Tab
+            label={
+              isPlatform
+                ? 'Uso na transmissão'
+                : employerId
+                  ? 'Configuração de envio'
+                  : 'Empresas e envio'
+            }
+          />
+          <Tab label="Atividade" />
+        </Tabs>
+      )}
       {tab === 0 && (
         <>
           <Typography variant="body2" color="text.secondary">
@@ -316,7 +348,7 @@ export function CertificateManager({
                   ? 'Adicione o certificado A1 da SimpleSST em formato .pfx e ative seu uso na transmissão.'
                   : employerId
                     ? 'Adicione o certificado A1 em formato .pfx para configurar os envios desta empresa.'
-                    : 'Adicione um certificado A1 em formato .pfx. Depois, configure as empresas autorizadas na aba Empresas e envio.'}
+                    : 'Adicione um certificado A1 em formato .pfx. Depois, configure as empresas autorizadas em Empresas e envio.'}
               </Typography>
             </Paper>
           ) : (
@@ -356,17 +388,21 @@ export function CertificateManager({
                         {date(c.notBefore)} a {date(c.notAfter)}
                       </TableCell>
                       <TableCell>
-                        <Chip
-                          size="small"
-                          label={statuses[c.status]}
-                          color={
-                            c.status === 'ACTIVE'
-                              ? 'success'
-                              : ['EXPIRED', 'NOT_YET_VALID'].includes(c.status)
-                                ? 'warning'
-                                : 'default'
-                          }
-                        />
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            color:
+                              c.status === 'ACTIVE'
+                                ? 'success.main'
+                                : ['EXPIRED', 'NOT_YET_VALID'].includes(
+                                      c.status,
+                                    )
+                                  ? 'warning.main'
+                                  : 'text.secondary',
+                          }}
+                        >
+                          {statuses[c.status]}
+                        </Typography>
                       </TableCell>
                       <TableCell align="right">
                         <Stack
@@ -375,17 +411,20 @@ export function CertificateManager({
                           justifyContent="flex-end"
                         >
                           {canUpdate && !c.disabledAt && !c.supersededById && (
-                            <Button onClick={() => setUpload({ original: c })}>
+                            <SActionButton
+                              appearance="command"
+                              onClick={() => setUpload({ original: c })}
+                            >
                               Renovar
-                            </Button>
+                            </SActionButton>
                           )}
                           {canDisable && !c.disabledAt && (
-                            <Button
+                            <SButton
                               color="error"
                               onClick={() => setDisabling(c)}
                             >
                               Desativar
-                            </Button>
+                            </SButton>
                           )}
                         </Stack>
                       </TableCell>
@@ -411,7 +450,9 @@ export function CertificateManager({
                 value={employer}
                 onChange={(_, value) => setEmployer(value)}
                 isOptionEqualToValue={(a, b) => a.id === b.id}
-                getOptionLabel={(c) => `${c.name} · ${c.cnpj}`}
+                getOptionLabel={(c) =>
+                  c.cnpj ? `${c.name} · ${c.cnpj}` : c.name
+                }
                 renderInput={(params) => (
                   <TextField {...params} label="Empresa empregadora" />
                 )}
@@ -433,154 +474,157 @@ export function CertificateManager({
                   Confira o acesso ou selecione a organização da empresa.
                 </Alert>
               )}
-            {(isPlatform || employer) && !binding.isLoading && (
-              <>
-                <Alert
-                  severity={
-                    current?.enabled && current.credential.status === 'ACTIVE'
-                      ? 'info'
-                      : 'warning'
-                  }
-                >
-                  {current?.enabled && current.credential.status !== 'ACTIVE'
-                    ? `O certificado configurado está indisponível para novos envios (${statuses[current.credential.status].toLocaleLowerCase('pt-BR')}). Renove ou selecione um certificado ativo para continuar.`
-                    : current?.enabled
-                      ? `Configuração atual: ${current.credential.label}${!isPlatform && 'mode' in current ? ` · ${current.mode === 'PROXY' ? 'procuração informada' : 'certificado próprio'}` : ''}.`
-                      : isPlatform
-                        ? 'Nenhum certificado de transmissão está habilitado.'
-                        : 'Esta empresa ainda não tem um certificado habilitado para novos envios.'}
-                </Alert>
-                {canUpdate && (
-                  <>
-                    <TextField
-                      label="Certificado para envio"
-                      select
-                      value={
-                        certificates.some(
-                          (c) => c.id === credentialId && c.status === 'ACTIVE',
-                        )
-                          ? credentialId
-                          : ''
-                      }
-                      onChange={(e) => {
-                        setCredentialId(e.target.value);
-                        setDeclared(false);
-                      }}
-                      disabled={busy}
-                    >
-                      {certificates
-                        .filter((c) => c.status === 'ACTIVE')
-                        .map((c) => (
-                          <MenuItem key={c.id} value={c.id}>
-                            {c.label} · {c.registration}
-                          </MenuItem>
-                        ))}
-                    </TextField>
-                    {!isPlatform && (
+            {(isPlatform || employer) &&
+              !binding.isLoading &&
+              !binding.isError && (
+                <>
+                  <Alert
+                    severity={
+                      current?.enabled && current.credential.status === 'ACTIVE'
+                        ? 'info'
+                        : 'warning'
+                    }
+                  >
+                    {current?.enabled && current.credential.status !== 'ACTIVE'
+                      ? `O certificado configurado está indisponível para novos envios (${statuses[current.credential.status].toLocaleLowerCase('pt-BR')}). Renove ou selecione um certificado ativo para continuar.`
+                      : current?.enabled
+                        ? `Configuração atual: ${current.credential.label}${!isPlatform && 'mode' in current ? ` · ${current.mode === 'PROXY' ? 'procuração informada' : 'certificado próprio'}` : ''}.`
+                        : isPlatform
+                          ? 'Nenhum certificado de transmissão está habilitado.'
+                          : 'Esta empresa ainda não tem um certificado habilitado para novos envios.'}
+                  </Alert>
+                  {canUpdate && (
+                    <>
                       <TextField
+                        label="Certificado para envio"
                         select
-                        label="Forma de representação"
-                        value={mode}
+                        value={
+                          certificates.some(
+                            (c) =>
+                              c.id === credentialId && c.status === 'ACTIVE',
+                          )
+                            ? credentialId
+                            : ''
+                        }
                         onChange={(e) => {
-                          setMode(e.target.value as 'OWN' | 'PROXY');
+                          setCredentialId(e.target.value);
                           setDeclared(false);
                         }}
                         disabled={busy}
                       >
-                        <MenuItem value="OWN">
-                          Certificado do próprio empregador
-                        </MenuItem>
-                        <MenuItem value="PROXY">
-                          Certificado de procurador
-                        </MenuItem>
+                        {certificates
+                          .filter((c) => c.status === 'ACTIVE')
+                          .map((c) => (
+                            <MenuItem key={c.id} value={c.id}>
+                              {c.label} · {c.registration}
+                            </MenuItem>
+                          ))}
                       </TextField>
-                    )}
-                    {!isPlatform && mode === 'PROXY' && (
-                      <>
-                        <Alert severity="info">
-                          O CPF/CNPJ do certificado deve ter procuração na
-                          Receita Federal com poderes para os eventos de SST.
-                          Esta confirmação registra sua declaração; o eSocial
-                          verifica a autorização no processamento.
-                        </Alert>
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={declared}
-                              onChange={(e) => setDeclared(e.target.checked)}
-                              disabled={busy}
-                            />
-                          }
-                          label="Confirmo que existe procuração válida para enviar os eventos de SST desta empresa"
-                        />
-                        <SstDateField
-                          label="Término da procuração (opcional)"
-                          value={expires}
-                          onChange={setExpires}
-                          onValidityChange={dateFieldValidity('expires')}
+                      {!isPlatform && (
+                        <TextField
+                          select
+                          label="Forma de representação"
+                          value={mode}
+                          onChange={(e) => {
+                            setMode(e.target.value as 'OWN' | 'PROXY');
+                            setDeclared(false);
+                          }}
                           disabled={busy}
-                        />
-                      </>
-                    )}
-                    <Stack
-                      direction={{ xs: 'column', sm: 'row' }}
-                      spacing={8}
-                      useFlexGap
-                    >
-                      <Button
-                        variant="contained"
-                        disabled={
-                          busy ||
-                          !datesValid ||
-                          binding.isError ||
-                          !credentialId ||
-                          !certificates.some(
-                            (c) =>
-                              c.id === credentialId && c.status === 'ACTIVE',
-                          ) ||
-                          (!isPlatform && mode === 'PROXY' && !declared)
-                        }
-                        onClick={saveBinding}
-                      >
-                        {isPlatform
-                          ? 'Ativar para transmissão'
-                          : 'Salvar configuração de envio'}
-                      </Button>
-                      {current?.enabled &&
-                        (isPlatform ||
-                          current.credential.ownerCompanyId === ownerId ||
-                          employer?.id === ownerId) && (
-                          <Button
-                            color="error"
-                            disabled={busy}
-                            onClick={() =>
-                              void run(
-                                () =>
-                                  api.post(
-                                    isPlatform
-                                      ? root + '/binding/unbind'
-                                      : root +
-                                          '/bindings/' +
-                                          employer!.id +
-                                          '/unbind',
-                                    { expectedRevision: current.revision },
-                                  ),
-                                isPlatform
-                                  ? 'Uso interrompido para novas transmissões.'
-                                  : 'Uso interrompido para novos envios desta empresa.',
-                              )
+                        >
+                          <MenuItem value="OWN">
+                            Certificado do próprio empregador
+                          </MenuItem>
+                          <MenuItem value="PROXY">
+                            Certificado de procurador
+                          </MenuItem>
+                        </TextField>
+                      )}
+                      {!isPlatform && mode === 'PROXY' && (
+                        <>
+                          <Alert severity="info">
+                            O CPF/CNPJ do certificado deve ter procuração na
+                            Receita Federal com poderes para os eventos de SST.
+                            Esta confirmação registra sua declaração; o eSocial
+                            verifica a autorização no processamento.
+                          </Alert>
+                          <FormControlLabel
+                            control={
+                              <Checkbox
+                                checked={declared}
+                                onChange={(e) => setDeclared(e.target.checked)}
+                                disabled={busy}
+                              />
                             }
-                          >
-                            {isPlatform
-                              ? 'Interromper transmissão'
-                              : 'Parar uso nesta empresa'}
-                          </Button>
-                        )}
-                    </Stack>
-                  </>
-                )}
-              </>
-            )}
+                            label="Confirmo que existe procuração válida para enviar os eventos de SST desta empresa"
+                          />
+                          <SstDateField
+                            label="Término da procuração (opcional)"
+                            value={expires}
+                            onChange={setExpires}
+                            onValidityChange={dateFieldValidity('expires')}
+                            disabled={busy}
+                          />
+                        </>
+                      )}
+                      <Stack
+                        direction={{ xs: 'column', sm: 'row' }}
+                        spacing={8}
+                        useFlexGap
+                      >
+                        <SActionButton
+                          appearance="brand-heavy"
+                          disabled={
+                            busy ||
+                            !datesValid ||
+                            binding.isError ||
+                            !credentialId ||
+                            !certificates.some(
+                              (c) =>
+                                c.id === credentialId && c.status === 'ACTIVE',
+                            ) ||
+                            (!isPlatform && mode === 'PROXY' && !declared)
+                          }
+                          onClick={saveBinding}
+                        >
+                          {isPlatform
+                            ? 'Ativar para transmissão'
+                            : 'Salvar configuração de envio'}
+                        </SActionButton>
+                        {current?.enabled &&
+                          (isPlatform ||
+                            current.credential.ownerCompanyId === ownerId ||
+                            employer?.id === ownerId) && (
+                            <SButton
+                              color="error"
+                              disabled={busy}
+                              onClick={() =>
+                                void run(
+                                  () =>
+                                    api.post(
+                                      isPlatform
+                                        ? root + '/binding/unbind'
+                                        : root +
+                                            '/bindings/' +
+                                            employer!.id +
+                                            '/unbind',
+                                      { expectedRevision: current.revision },
+                                    ),
+                                  isPlatform
+                                    ? 'Uso interrompido para novas transmissões.'
+                                    : 'Uso interrompido para novos envios desta empresa.',
+                                )
+                              }
+                            >
+                              {isPlatform
+                                ? 'Interromper transmissão'
+                                : 'Parar uso nesta empresa'}
+                            </SButton>
+                          )}
+                      </Stack>
+                    </>
+                  )}
+                </>
+              )}
             {!isPlatform && !employerId && !!vault.data?.bindings?.length && (
               <>
                 <Typography variant="h6" sx={{ pt: 8 }}>
@@ -640,6 +684,17 @@ export function CertificateManager({
                 </TableRow>
               </TableHead>
               <TableBody>
+                {!audit.data?.length && !audit.isError && (
+                  <TableRow>
+                    <TableCell colSpan={4}>
+                      <Typography variant="body2">
+                        {audit.isLoading
+                          ? 'Carregando atividade…'
+                          : 'Nenhuma atividade registrada'}
+                      </Typography>
+                    </TableCell>
+                  </TableRow>
+                )}
                 {audit.data?.map((a: any) => (
                   <TableRow key={a.id}>
                     <TableCell>
@@ -684,7 +739,7 @@ export function CertificateManager({
                 ? 'Certificado renovado. Os vínculos ativos foram atualizados.'
                 : activated
                   ? 'Certificado importado e ativado para os próximos envios.'
-                  : 'Certificado importado. Configure seu uso na aba de envio.',
+                  : 'Certificado importado. Configure seu uso em Empresas e envio.',
             );
           }}
         />
@@ -692,11 +747,27 @@ export function CertificateManager({
       {!!disabling && (
         <Dialog
           open
+          PaperProps={{ sx: userModalSx }}
           onClose={() => !busy && setDisabling(undefined)}
           aria-labelledby="certificate-disable-title"
         >
-          <DialogTitle id="certificate-disable-title">
+          <DialogTitle
+            id="certificate-disable-title"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 4,
+            }}
+          >
             Desativar certificado
+            <SIconButton
+              aria-label="Fechar"
+              disabled={busy}
+              onClick={() => setDisabling(undefined)}
+            >
+              <CloseIcon />
+            </SIconButton>
           </DialogTitle>
           <DialogContent>
             <Typography>
@@ -705,23 +776,22 @@ export function CertificateManager({
               preservado. Uma operação já em andamento pode terminar.
             </Typography>
           </DialogContent>
-          <DialogActions>
-            <Button disabled={busy} onClick={() => setDisabling(undefined)}>
-              Cancelar
-            </Button>
-            <Button
-              color="error"
-              disabled={busy}
-              onClick={() =>
-                void run(async () => {
-                  await api.post(root + `/${disabling.id}/disable`);
-                  setDisabling(undefined);
-                }, 'Certificado desativado.')
-              }
-            >
-              Confirmar desativação
-            </Button>
-          </DialogActions>
+          <SModalButtons
+            onClose={() => setDisabling(undefined)}
+            buttons={[
+              { text: 'Cancelar', disabled: busy },
+              {
+                text: 'Confirmar desativação',
+                color: 'error',
+                disabled: busy,
+                onClick: () =>
+                  void run(async () => {
+                    await api.post(root + `/${disabling.id}/disable`);
+                    setDisabling(undefined);
+                  }, 'Certificado desativado.'),
+              },
+            ]}
+          />
         </Dialog>
       )}
     </Stack>

@@ -1,12 +1,13 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
+import { riskSubTypeDialogSx } from '../risk-sub-type-presentation.styles';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Collapse,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -17,7 +18,9 @@ import {
 import { FormProvider, useForm } from 'react-hook-form';
 import { useSnackbar } from 'notistack';
 
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined';
+import RestoreOutlinedIcon from '@mui/icons-material/RestoreOutlined';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SInputMultilineForm } from '@v2/components/forms/controlled/SInputMultilineForm/SInputMultilineForm';
 import { SSearchSelectForm } from '@v2/components/forms/controlled/SSearchSelectForm/SSearchSelectForm';
@@ -60,7 +63,9 @@ const DEFAULT_MODEL =
 
 function resolveModelOption(value?: string | null): AiModelOption {
   if (!value) return DEFAULT_MODEL;
-  return AI_MODEL_OPTIONS.find((option) => option.value === value) ?? DEFAULT_MODEL;
+  return (
+    AI_MODEL_OPTIONS.find((option) => option.value === value) ?? DEFAULT_MODEL
+  );
 }
 
 export const RiskSubtypeCurationAiConfigDialog: FC<
@@ -68,9 +73,8 @@ export const RiskSubtypeCurationAiConfigDialog: FC<
 > = ({ open, onClose, onApply, subTypeId, subTypeName }) => {
   const { enqueueSnackbar } = useSnackbar();
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewData, setPreviewData] = useState<IRiskSubtypeCurationAiPromptPreview | null>(
-    null,
-  );
+  const [previewData, setPreviewData] =
+    useState<IRiskSubtypeCurationAiPromptPreview | null>(null);
 
   const methods = useForm<RiskSubtypeCurationAiConfigForm>({
     defaultValues: {
@@ -92,10 +96,11 @@ export const RiskSubtypeCurationAiConfigDialog: FC<
     isError: isInstructionError,
   } = useFetchRiskSubTypeAiInstruction(subTypeId, open);
 
-  const { data: systemAiPrompt, isLoading: isLoadingSystemPrompt } = useFetchSystemAiPrompt(
-    SystemAiPromptKeyEnum.RISK_SUBTYPE_CURATION_SUGGESTIONS,
-    open,
-  );
+  const { data: systemAiPrompt, isLoading: isLoadingSystemPrompt } =
+    useFetchSystemAiPrompt(
+      SystemAiPromptKeyEnum.RISK_SUBTYPE_CURATION_SUGGESTIONS,
+      open,
+    );
 
   const { mutate: saveInstruction, isPending: isSavingInstruction } =
     useMutateUpsertRiskSubTypeAiInstruction();
@@ -145,7 +150,9 @@ export const RiskSubtypeCurationAiConfigDialog: FC<
         setPreviewOpen(true);
       },
       onError: () => {
-        enqueueSnackbar('Não foi possível gerar o preview do prompt.', { variant: 'error' });
+        enqueueSnackbar('Não foi possível gerar o preview do prompt.', {
+          variant: 'error',
+        });
       },
     });
   };
@@ -164,12 +171,17 @@ export const RiskSubtypeCurationAiConfigDialog: FC<
       },
       {
         onSuccess: () => {
-          enqueueSnackbar('Configuração salva para este subtipo.', { variant: 'success' });
+          enqueueSnackbar('Configuração salva para este subtipo.', {
+            variant: 'success',
+          });
         },
         onError: () => {
-          enqueueSnackbar('Não foi possível salvar a configuração do subtipo.', {
-            variant: 'error',
-          });
+          enqueueSnackbar(
+            'Não foi possível salvar a configuração do subtipo.',
+            {
+              variant: 'error',
+            },
+          );
         },
       },
     );
@@ -183,16 +195,21 @@ export const RiskSubtypeCurationAiConfigDialog: FC<
     setValue('cautionRules', '');
     setValue('sessionCustomPrompt', '');
     if (factoryDefaultContent) {
-      enqueueSnackbar('Valores do subtipo restaurados para o padrão do sistema.', {
-        variant: 'info',
-      });
+      enqueueSnackbar(
+        'Valores do subtipo restaurados para o padrão do sistema.',
+        {
+          variant: 'info',
+        },
+      );
     }
   };
 
   const handleSaveGlobalDefault = () => {
     const content = getValues('instructions')?.trim() || factoryDefaultContent;
     if (!content) {
-      enqueueSnackbar('Não há conteúdo para salvar como prompt global.', { variant: 'warning' });
+      enqueueSnackbar('Não há conteúdo para salvar como prompt global.', {
+        variant: 'warning',
+      });
       return;
     }
 
@@ -203,10 +220,14 @@ export const RiskSubtypeCurationAiConfigDialog: FC<
       },
       {
         onSuccess: () => {
-          enqueueSnackbar('Prompt global padrão atualizado.', { variant: 'success' });
+          enqueueSnackbar('Prompt global padrão atualizado.', {
+            variant: 'success',
+          });
         },
         onError: () => {
-          enqueueSnackbar('Não foi possível salvar o prompt global.', { variant: 'error' });
+          enqueueSnackbar('Não foi possível salvar o prompt global.', {
+            variant: 'error',
+          });
         },
       },
     );
@@ -217,33 +238,47 @@ export const RiskSubtypeCurationAiConfigDialog: FC<
       customPrompt: formData.sessionCustomPrompt?.trim() || undefined,
       model: formData.model?.value,
     });
-    enqueueSnackbar('Configuração aplicada para esta sessão.', { variant: 'success' });
+    enqueueSnackbar('Configuração aplicada para esta sessão.', {
+      variant: 'success',
+    });
     onClose();
   };
 
   const isLoading = isLoadingInstruction || isLoadingSystemPrompt;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+    <Dialog
+      sx={riskSubTypeDialogSx}
+      open={open}
+      onClose={onClose}
+      maxWidth="lg"
+      fullWidth
+    >
       <FormProvider {...methods}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <DialogTitle>Configurar IA da curadoria de subtipos</DialogTitle>
-          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <DialogContent
+            sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+          >
             <Typography variant="body2" color="text.secondary">
-              Subtipo alvo: <strong>{subTypeName}</strong>. A IA apenas sugere candidatos; a
-              aplicação em massa continua manual.
+              Subtipo alvo: <strong>{subTypeName}</strong>. A IA apenas sugere
+              candidatos; a aplicação em massa continua manual.
             </Typography>
 
             {isInstructionError && (
               <Alert severity="warning">
-                Não foi possível carregar a configuração persistida deste subtipo.
+                Não foi possível carregar a configuração persistida deste
+                subtipo.
               </Alert>
             )}
 
             {instruction?.updatedAt && (
               <Typography variant="caption" color="text.secondary">
-                Última alteração: {new Date(instruction.updatedAt).toLocaleString('pt-BR')}
-                {instruction.revision ? ` (revisão ${instruction.revision})` : ''}
+                Última alteração:{' '}
+                {new Date(instruction.updatedAt).toLocaleString('pt-BR')}
+                {instruction.revision
+                  ? ` (revisão ${instruction.revision})`
+                  : ''}
               </Typography>
             )}
 
@@ -314,14 +349,17 @@ export const RiskSubtypeCurationAiConfigDialog: FC<
                 />
 
                 <Box>
-                  <Button
+                  <SActionButton
                     type="button"
-                    variant="outlined"
+                    appearance="command"
+                    startIcon={<TuneOutlinedIcon />}
                     onClick={handleUpdatePreview}
                     disabled={isPreviewing}
                   >
-                    {isPreviewing ? 'Atualizando preview…' : 'Atualizar preview'}
-                  </Button>
+                    {isPreviewing
+                      ? 'Atualizando preview…'
+                      : 'Atualizar preview'}
+                  </SActionButton>
                 </Box>
 
                 <Collapse in={previewOpen}>
@@ -368,42 +406,51 @@ export const RiskSubtypeCurationAiConfigDialog: FC<
               </>
             )}
           </DialogContent>
-          <DialogActions sx={{ justifyContent: 'space-between', px: 3 }}>
-            <SFlex gap={2} flexWrap="wrap">
-              <SButton
-                variant="outlined"
-                color="primary"
-                text="Salvar para este subtipo"
+          <Box px={6}>
+            <SFlex gap={6} flexWrap="wrap">
+              <SActionButton
+                appearance="command"
+                startIcon={<SaveOutlinedIcon />}
                 loading={isSavingInstruction}
                 disabled={isLoading}
-                buttonProps={{ type: 'button' }}
+                type="button"
                 onClick={handleSaveForSubType}
-              />
-              <Button type="button" variant="outlined" disabled={isLoading} onClick={handleRestoreDefault}>
+              >
+                Salvar para este subtipo
+              </SActionButton>
+              <SActionButton
+                appearance="command"
+                startIcon={<RestoreOutlinedIcon />}
+                disabled={isLoading}
+                type="button"
+                onClick={handleRestoreDefault}
+              >
                 Restaurar padrão
-              </Button>
-              <SButton
-                variant="outlined"
-                color="info"
-                text="Definir prompt global"
+              </SActionButton>
+              <SActionButton
+                appearance="command"
+                startIcon={<SaveOutlinedIcon />}
                 loading={isSavingGlobalPrompt}
                 disabled={isLoading}
-                buttonProps={{ type: 'button' }}
+                type="button"
                 onClick={handleSaveGlobalDefault}
-              />
+              >
+                Definir prompt global
+              </SActionButton>
             </SFlex>
-            <SFlex gap={2}>
-              <Button type="button" onClick={onClose}>
-                Cancelar
-              </Button>
-              <SButton
-                variant="contained"
-                text="Aplicar configuração"
-                disabled={isLoading}
-                buttonProps={{ type: 'submit' }}
-              />
-            </SFlex>
-          </DialogActions>
+          </Box>
+          <SModalButtons
+            mt={0}
+            p={6}
+            buttons={[
+              { text: 'Cancelar', onClick: onClose, type: 'button' },
+              {
+                text: 'Aplicar configuração',
+                type: 'submit',
+                disabled: isLoading,
+              },
+            ]}
+          />
         </form>
       </FormProvider>
     </Dialog>

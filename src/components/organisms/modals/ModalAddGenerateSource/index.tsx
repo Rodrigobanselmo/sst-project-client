@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
 import { Box, Chip, IconButton, Typography } from '@mui/material';
@@ -64,16 +63,16 @@ export const ModalAddGenerateSource = () => {
           maxWidth: 'calc(100vw - 24px) !important',
           maxHeight: 'calc(100dvh - 24px)',
           overflowY: 'auto',
-          borderRadius: '24px',
+          borderRadius: '28px',
           p: { xs: 8, sm: 12 },
-          color: 'text.main',
+          color: 'text.primary',
           '& .MuiButton-root, & button, & [role="button"], & .MuiChip-root': {
             borderRadius: '999px',
           },
           '& .MuiButton-root': { textTransform: 'none', minHeight: '42px' },
           '& .MuiOutlinedInput-root': {
-            borderRadius: '16px',
-            color: 'text.main',
+            borderRadius: '20px',
+            color: 'text.primary',
           },
           '& .MuiInputLabel-root, & [data-field-label]': {
             color: 'text.secondary',
@@ -113,7 +112,7 @@ export const ModalAddGenerateSource = () => {
                 type="button"
                 aria-label="Excluir cadastro"
                 onClick={onRemove}
-                sx={{ color: 'text.main' }}
+                sx={{ color: 'text.primary' }}
               >
                 <DeleteOutlineRounded />
               </IconButton>
@@ -122,7 +121,7 @@ export const ModalAddGenerateSource = () => {
               type="button"
               aria-label="Fechar cadastro"
               onClick={onCloseUnsaved}
-              sx={{ color: 'text.main' }}
+              sx={{ color: 'text.primary' }}
             >
               <CloseRounded />
             </IconButton>

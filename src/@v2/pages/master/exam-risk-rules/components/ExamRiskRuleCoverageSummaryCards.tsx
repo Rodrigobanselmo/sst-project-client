@@ -19,7 +19,10 @@ const SummaryCard: FC<{
   <Paper
     variant="outlined"
     sx={{
-      p: 2,
+      p: 6,
+      bgcolor: 'transparent',
+      backgroundImage: 'none',
+      boxShadow: 'none',
       flex: '1 1 160px',
       minWidth: 150,
       borderTopWidth: 3,
@@ -30,11 +33,16 @@ const SummaryCard: FC<{
     <Typography variant="caption" color="text.secondary" display="block">
       {title}
     </Typography>
-    <Typography variant="h5" fontWeight={600} mt={0.5}>
+    <Typography variant="h5" color="text.primary" fontWeight={600} mt={2}>
       {value}
     </Typography>
     {subtitle && (
-      <Typography variant="caption" color="text.secondary" display="block" mt={0.5}>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        display="block"
+        mt={0.5}
+      >
         {subtitle}
       </Typography>
     )}
@@ -57,34 +65,44 @@ export const ExamRiskRuleCoverageSummaryCards: FC<Props> = ({
     : '—';
 
   return (
-    <Box display="flex" flexDirection="column" gap={2}>
-      <Box display="flex" gap={2} flexWrap="wrap">
+    <Box display="flex" flexDirection="column" gap={6}>
+      <Box display="flex" gap={6} flexWrap="wrap">
         <SummaryCard
           title="Total de riscos"
           value={isLoading ? '…' : (summary?.totalRisks ?? 0)}
-          accent="#1976d2"
+          accent="info.main"
         />
         <SummaryCard
           title="Cobertos por regra"
           value={isLoading ? '…' : (summary?.coveredByRule ?? 0)}
-          accent="#2e7d32"
+          accent="success.main"
         />
         <SummaryCard
           title="Sem cobertura"
           value={isLoading ? '…' : (summary?.uncovered ?? 0)}
-          accent="#d32f2f"
+          accent="error.main"
         />
         <SummaryCard
           title="Cobertura indireta"
-          value={isLoading ? '…' : (summary?.indirectBiologicalCoverageOnly ?? 0)}
+          value={
+            isLoading ? '…' : (summary?.indirectBiologicalCoverageOnly ?? 0)
+          }
           subtitle="Indicador biológico + exame confirmado, sem regra"
-          accent="#ed6c02"
+          accent="warning.main"
         />
       </Box>
 
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper
+        elevation={0}
+        sx={{
+          p: 0,
+          bgcolor: 'transparent',
+          backgroundImage: 'none',
+          boxShadow: 'none',
+        }}
+      >
         <Typography variant="caption" color="text.secondary" display="block">
-          Breakdown por tipo
+          Distribuição por tipo
         </Typography>
         <Typography variant="body2" mt={0.5}>
           {isLoading ? 'Carregando…' : typeBreakdown || '—'}

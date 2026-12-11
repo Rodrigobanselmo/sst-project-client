@@ -1,12 +1,12 @@
+import { examRiskRuleDialogSx } from '../exam-risk-rule-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
@@ -219,8 +219,7 @@ export const ExamRiskRuleGlobalPcmsoDefaultsModal: FC<Props> = ({
   const handleConfirmApply = () => {
     onApply({
       patch,
-      confirmApplyToActive:
-        activeSelectedCount > 0 ? true : undefined,
+      confirmApplyToActive: activeSelectedCount > 0 ? true : undefined,
     });
     setConfirmOpen(false);
   };
@@ -228,6 +227,7 @@ export const ExamRiskRuleGlobalPcmsoDefaultsModal: FC<Props> = ({
   return (
     <>
       <Dialog
+        sx={examRiskRuleDialogSx}
         open={open}
         onClose={isSaving ? undefined : onClose}
         maxWidth="sm"
@@ -331,7 +331,13 @@ export const ExamRiskRuleGlobalPcmsoDefaultsModal: FC<Props> = ({
                 label="Faixa etária"
               />
               {enableAge && (
-                <Box display="flex" gap={2} pl={4} alignItems="center" flexWrap="wrap">
+                <Box
+                  display="flex"
+                  gap={2}
+                  pl={4}
+                  alignItems="center"
+                  flexWrap="wrap"
+                >
                   <TextField
                     size="small"
                     label="De (anos)"
@@ -345,7 +351,9 @@ export const ExamRiskRuleGlobalPcmsoDefaultsModal: FC<Props> = ({
                     size="small"
                     label="Até (anos)"
                     value={toAge}
-                    onChange={(e) => setToAge(e.target.value.replace(/\D/g, ''))}
+                    onChange={(e) =>
+                      setToAge(e.target.value.replace(/\D/g, ''))
+                    }
                     sx={{ maxWidth: 120 }}
                   />
                   <Typography variant="caption" color="text.secondary">
@@ -368,7 +376,13 @@ export const ExamRiskRuleGlobalPcmsoDefaultsModal: FC<Props> = ({
                 label="Periodicidade (meses)"
               />
               {enableValidity && (
-                <Box display="flex" gap={2} pl={4} alignItems="center" flexWrap="wrap">
+                <Box
+                  display="flex"
+                  gap={2}
+                  pl={4}
+                  alignItems="center"
+                  flexWrap="wrap"
+                >
                   <TextField
                     size="small"
                     label="Meses"
@@ -398,7 +412,13 @@ export const ExamRiskRuleGlobalPcmsoDefaultsModal: FC<Props> = ({
                 label="Considerar (dias entre ocupacional)"
               />
               {enableConsiderDays && (
-                <Box display="flex" gap={2} pl={4} alignItems="center" flexWrap="wrap">
+                <Box
+                  display="flex"
+                  gap={2}
+                  pl={4}
+                  alignItems="center"
+                  flexWrap="wrap"
+                >
                   <TextField
                     size="small"
                     label="Dias"
@@ -499,21 +519,23 @@ export const ExamRiskRuleGlobalPcmsoDefaultsModal: FC<Props> = ({
             )}
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, py: 1.5 }}>
-          <Button variant="outlined" onClick={onClose} disabled={isSaving}>
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleRequestApply}
-            disabled={!hasChanges || selectedCount === 0 || isSaving}
-          >
-            {isSaving ? 'Aplicando...' : 'Aplicar padrões'}
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={6}
+          sx={{ px: 3, py: 1.5 }}
+          buttons={[
+            { text: 'Cancelar', onClick: onClose, disabled: isSaving },
+            {
+              text: isSaving ? 'Aplicando...' : 'Aplicar padrões',
+              onClick: handleRequestApply,
+              disabled: !hasChanges || selectedCount === 0 || isSaving,
+            },
+          ]}
+        />
       </Dialog>
 
       <Dialog
+        sx={examRiskRuleDialogSx}
         open={confirmOpen}
         onClose={isSaving ? undefined : () => setConfirmOpen(false)}
       >
@@ -528,21 +550,22 @@ export const ExamRiskRuleGlobalPcmsoDefaultsModal: FC<Props> = ({
             </Alert>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setConfirmOpen(false)}
-            disabled={isSaving}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleConfirmApply}
-            disabled={isSaving}
-          >
-            {isSaving ? 'Aplicando...' : 'Confirmar'}
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[
+            {
+              text: 'Cancelar',
+              onClick: () => setConfirmOpen(false),
+              disabled: isSaving,
+            },
+            {
+              text: isSaving ? 'Aplicando...' : 'Confirmar',
+              onClick: handleConfirmApply,
+              disabled: isSaving,
+            },
+          ]}
+        />
       </Dialog>
     </>
   );

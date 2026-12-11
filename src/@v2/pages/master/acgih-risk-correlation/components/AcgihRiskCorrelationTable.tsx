@@ -1,8 +1,13 @@
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
 import { FC } from 'react';
 
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
-import { Box, Chip, IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import { STextRow } from '@v2/components/organisms/STable/addons/addons-rows/STextRow/STextRow';
 import { STable } from '@v2/components/organisms/STable/common/STable/STable';
 import { ITableData } from '@v2/components/organisms/STable/common/STable/STable.types';
@@ -40,8 +45,7 @@ export type AcgihCorrelationTableRow = IAcgihRiskCorrelationItem & {
 const needsAmbiguousResolution = (examLink?: IAcgihExamPreviewLink): boolean =>
   examLink?.pendingReason === 'AMBIGUOUS_CANDIDATES' ||
   (examLink?.ambiguousCandidates?.length ?? 0) > 1 ||
-  (examLink?.status === 'AMBIGUOUS' &&
-    (examLink?.candidates?.length ?? 0) > 0);
+  (examLink?.status === 'AMBIGUOUS' && (examLink?.candidates?.length ?? 0) > 0);
 
 type Props = {
   data: AcgihCorrelationTableRow[];
@@ -87,7 +91,7 @@ export const AcgihRiskCorrelationTable: FC<Props> = ({
         <Box
           display="flex"
           flexDirection="column"
-          gap={0.25}
+          gap={2}
           alignItems="center"
           width="100%"
         >
@@ -118,7 +122,7 @@ export const AcgihRiskCorrelationTable: FC<Props> = ({
           <Box
             display="flex"
             flexDirection="column"
-            gap={0.25}
+            gap={2}
             alignItems="center"
             width="100%"
           >
@@ -131,9 +135,7 @@ export const AcgihRiskCorrelationTable: FC<Props> = ({
               />
             </Tooltip>
             {row.alreadyLinked && (
-              <Tooltip
-                title={promotionTooltips.alreadyLinkedRisk(riskNames)}
-              >
+              <Tooltip title={promotionTooltips.alreadyLinkedRisk(riskNames)}>
                 <Chip
                   size="small"
                   variant="outlined"
@@ -178,7 +180,8 @@ export const AcgihRiskCorrelationTable: FC<Props> = ({
       header: <STableHRow>Sugestão vínculo</STableHRow>,
       row: (row) => {
         const suggestion = formatExamSuggestion(row.examLink);
-        const candidates = row.examLink?.ambiguousCandidates ?? row.examLink?.candidates ?? [];
+        const candidates =
+          row.examLink?.ambiguousCandidates ?? row.examLink?.candidates ?? [];
         const tooltip =
           candidates.length > 0
             ? `Candidatos: ${candidates.map((c) => c.examName).join('; ')}`
@@ -190,7 +193,9 @@ export const AcgihRiskCorrelationTable: FC<Props> = ({
               fontSize={11}
               lineNumber={2}
               color={
-                row.examLink?.status === 'AMBIGUOUS' ? 'warning.main' : undefined
+                row.examLink?.status === 'AMBIGUOUS'
+                  ? 'warning.main'
+                  : undefined
               }
             />
           </Tooltip>
@@ -239,7 +244,7 @@ export const AcgihRiskCorrelationTable: FC<Props> = ({
           return <STextRow text="—" color="text.secondary" />;
         }
         return (
-          <Box display="flex" flexDirection="column" gap={0.25}>
+          <Box display="flex" flexDirection="column" gap={2}>
             {row.links.map((link) => (
               <STextRow
                 key={link.riskFactorId}
@@ -260,7 +265,7 @@ export const AcgihRiskCorrelationTable: FC<Props> = ({
           return <STextRow text="—" color="text.secondary" />;
         }
         return (
-          <Box display="flex" flexDirection="column" gap={0.25}>
+          <Box display="flex" flexDirection="column" gap={2}>
             {row.blockers.map((code) => (
               <Tooltip key={code} title={code}>
                 <Chip
@@ -299,7 +304,7 @@ export const AcgihRiskCorrelationTable: FC<Props> = ({
       column: '110px',
       header: <STableHRow justify="center">Ações</STableHRow>,
       row: (row) => (
-        <Box display="flex" justifyContent="center" gap={0.5} width="100%">
+        <Box display="flex" justifyContent="center" gap={3} width="100%">
           {needsAmbiguousResolution(row.examLink) && onResolveAmbiguous && (
             <Tooltip title="Resolver ambiguidade de exame">
               <IconButton
@@ -326,13 +331,19 @@ export const AcgihRiskCorrelationTable: FC<Props> = ({
       isLoading={isLoading}
       table={tableData}
       data={data}
-      renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+      renderHeader={(headers) => (
+        <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>
+      )}
       renderBody={({ data: rowsData, rows }) => (
         <STableBody
           rows={rowsData}
           contentEmpty="Nenhum item ACGIH/BEI encontrado com os filtros atuais."
           renderRow={(row) => (
-            <STableRow key={row.acgihBeiIndicatorId} minHeight={40}>
+            <STableRow
+              key={row.acgihBeiIndicatorId}
+              minHeight={48}
+              sx={{ ...outlinedTableRowSx, borderRadius: '24px', py: 6 }}
+            >
               {rows.map((render) => render(row))}
             </STableRow>
           )}

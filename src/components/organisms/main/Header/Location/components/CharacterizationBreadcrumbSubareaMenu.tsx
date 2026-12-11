@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { IconButton, Menu, MenuItem } from '@mui/material';
 import { useRouter } from 'next/router';
+import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
 
 import {
   CharacterizationSubareaNavItem,
@@ -23,6 +24,7 @@ export function CharacterizationBreadcrumbSubareaMenu({
   companyId,
 }: Props): JSX.Element {
   const router = useRouter();
+  const { workspaceId: tabWorkspaceId } = useTabWorkspaceId();
   const { isMaster } = useAccess();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -45,7 +47,6 @@ export function CharacterizationBreadcrumbSubareaMenu({
   const handleNavigate = useCallback(
     (item: CharacterizationSubareaNavItem) => {
       handleClose();
-      const tabWorkspaceId = router.query.tabWorkspaceId as string | undefined;
 
       if (item.kind === 'external') {
         if (item.id === 'chemical-products') {
@@ -91,7 +92,7 @@ export function CharacterizationBreadcrumbSubareaMenu({
         { shallow: isOnSstPage },
       );
     },
-    [companyId, handleClose, router],
+    [companyId, handleClose, router, tabWorkspaceId],
   );
 
   if (!companyId || items.length === 0) return <></>;
@@ -101,7 +102,9 @@ export function CharacterizationBreadcrumbSubareaMenu({
       <IconButton
         size="small"
         aria-label="Ir para outra subárea de Caracterização"
-        aria-controls={open ? 'characterization-subarea-breadcrumb-menu' : undefined}
+        aria-controls={
+          open ? 'characterization-subarea-breadcrumb-menu' : undefined
+        }
         aria-haspopup="true"
         aria-expanded={open ? 'true' : undefined}
         onClick={handleOpen}

@@ -1,12 +1,14 @@
 import { Box } from '@mui/material';
 import { GridNavigationSelector } from './GridNavigationSelector';
+import { NavigationCatalogueLevels } from './NavigationCatalogueLevels';
 import { useAuth } from 'core/contexts/AuthContext';
 import { useMainMenuNavigation } from './hooks/useMainMenuNavigation';
 
-/** Global pages added to the main menu share one contextual entry point. */
+/** All global levels share the permission-filtered Central catalogue. */
 export function MainMenuPageNav() {
   const { user } = useAuth();
-  const { active, items, groups, favoriteCatalog } = useMainMenuNavigation();
+  const { active, items, groups, favoriteCatalog, rootLabel, levels } =
+    useMainMenuNavigation();
   if (!active) return null;
   return (
     <Box
@@ -29,10 +31,13 @@ export function MainMenuPageNav() {
         favoriteUserId={user?.id}
         favoriteCatalog={favoriteCatalog}
         title="Central de navegação"
-        triggerLabel={active.trail[active.trail.length - 1]}
+        triggerLabel={rootLabel}
         activeId={active.id}
         items={items}
         groups={groups}
+      />
+      <NavigationCatalogueLevels
+        levels={levels.filter((level) => level.id !== 'profile')}
       />
     </Box>
   );

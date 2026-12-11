@@ -1,3 +1,4 @@
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import React from 'react';
 
 import SModal, {
@@ -40,13 +41,22 @@ export const ModalAddExam = () => {
     >
       <SModalPaper
         p={8}
-        sx={{ overflow: 'auto' }}
+        sx={{
+          ...roundedModalSurfaceSx,
+          overflow: 'auto',
+          '& [data-field-label], & .MuiFormControlLabel-root, & .MuiFormControlLabel-label, & .MuiFormLabel-root:not(.Mui-error), & .MuiInputLabel-root:not(.Mui-error)':
+            { color: 'text.primary' },
+          '& .MuiFormHelperText-root:not(.Mui-error)': {
+            color: 'text.secondary',
+          },
+        }}
         center
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
         <SModalHeader
           tag={examData.id ? 'edit' : 'add'}
+          tagSx={{ borderRadius: '999px' }}
           onClose={onCloseUnsaved}
           title={'Exame'}
         />

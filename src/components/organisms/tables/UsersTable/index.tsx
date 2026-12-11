@@ -1,3 +1,8 @@
+import {
+  editorCommandSearchSx,
+  editorCommandSearchBoxSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import { outlinedTableRowSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { FC, ReactNode, useCallback, useState } from 'react';
 
 import { BoxProps } from '@mui/material';
@@ -19,7 +24,6 @@ import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
 import STablePagination from 'components/atoms/STable/components/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
 import STableTitle from 'components/atoms/STable/components/STableTitle';
-import { STagButton } from 'components/atoms/STagButton';
 import SText from 'components/atoms/SText';
 import { ModalAddAccessGroup } from 'components/organisms/modals/ModalAddAccessGroup';
 import { ModalAddUsers } from 'components/organisms/modals/ModalAddUsers';
@@ -30,7 +34,7 @@ import {
 } from 'components/organisms/modals/ModalAddUsers/hooks/useAddUser';
 import { UserAccessScopeEnum } from 'core/enums/user-access-scope.enum';
 import { ModalSelectAccessGroups } from 'components/organisms/modals/ModalSelectAccessGroup';
-import { StatusSelect } from 'components/organisms/tagSelects/StatusSelect';
+import { statusOptionsConstant } from 'core/constants/maps/status-options.constant';
 import dayjs from 'dayjs';
 import { useRouter } from 'next/router';
 import { useSnackbar } from 'notistack';
@@ -162,11 +166,14 @@ export const UsersTable: FC<
       )}
 
       <STableSearch
+        sx={editorCommandSearchSx}
+        autoFocus={false}
         placeholder="Pesquisar pelo nome..."
+        boxProps={{ sx: editorCommandSearchBoxSx }}
         toolbarSx={{ flexWrap: 'wrap', gap: 4 }}
         toolbarAfterAdd={
           <SActionButton
-            appearance="brand-heavy"
+            appearance="command"
             startIcon={<AddIcon />}
             onClick={() =>
               onStackOpenModal(ModalEnum.USER_ADD, {
@@ -231,21 +238,7 @@ export const UsersTable: FC<
             return (
               <STableRow
                 clickable
-                sx={{
-                  borderRadius: '999px',
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  boxShadow: 'none',
-                  minHeight: 48,
-                  px: 5,
-                  backgroundColor: 'transparent',
-                  '&& .table-row-text': { color: 'text.primary' },
-                  '&:hover': {
-                    backgroundColor: 'action.hover',
-                    borderColor: 'primary.main',
-                  },
-                  '& .MuiButton-root': { borderRadius: '999px' },
-                }}
+                sx={outlinedTableRowSx}
                 onClick={() =>
                   'companies' in row ? handleEditUser(row) : null
                 }
@@ -260,9 +253,9 @@ export const UsersTable: FC<
                   )}
                 />
                 {'token' in row && row.token && !row.hasAccess ? (
-                  <STagButton
-                    tooltipTitle={'Copiar link de convite'}
-                    icon={SCopyIcon}
+                  <SActionButton
+                    appearance="command"
+                    startIcon={<SCopyIcon />}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleCopy(
@@ -272,10 +265,12 @@ export const UsersTable: FC<
                       );
                     }}
                     sx={{ mr: 4, borderRadius: '999px' }}
-                    text={'Copiar convite'}
-                  />
+                  >
+                    Copiar convite
+                  </SActionButton>
                 ) : canReset && 'companies' in row ? (
                   <SActionButton
+                    appearance="command"
                     size="small"
                     startIcon={<LockResetIcon />}
                     onClick={(e) => {
@@ -292,24 +287,19 @@ export const UsersTable: FC<
                   </SText>
                 )}
                 <TextIconRow clickable text={row.email} />
-                <StatusSelect
-                  expiresDate={
-                    'expires_date' in row ? row.expires_date : undefined
-                  }
-                  large
-                  disabled
-                  sx={{ maxWidth: '120px', borderRadius: '999px' }}
-                  selected={
+                <SText fontSize={13} color="text.secondary" textAlign="center">
+                  {statusOptionsConstant[
                     'companies' in row
-                      ? userCompany?.status
+                      ? userCompany?.status || StatusEnum.ACTIVE
                       : dayjs(row.expires_date).isAfter(dayjs())
                         ? StatusEnum.PENDING
                         : StatusEnum.EXPIRED
-                  }
-                  statusOptions={[]}
-                />
+                  ]?.name || '—'}
+                </SText>
                 {'companies' in row ? (
                   <IconButtonRow
+                    aria-label="Editar usuário"
+                    tooltipTitle="Editar usuário"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleEditUser(row);
@@ -318,6 +308,8 @@ export const UsersTable: FC<
                   />
                 ) : (
                   <IconButtonRow
+                    aria-label="Excluir convite"
+                    tooltipTitle="Excluir convite"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDeleteInvite(row.id);
@@ -333,11 +325,16 @@ export const UsersTable: FC<
       </STable>
       <STablePagination
         sx={{
-          '& > div:last-child > *': {
-            borderRadius: '999px',
-            minWidth: 28,
-            height: 28,
-            maxHeight: 28,
+          '&& [data-pagination-item]': {
+            borderRadius: '50%',
+            width: 30,
+            minWidth: 30,
+            maxWidth: 30,
+            height: 30,
+            minHeight: 30,
+            maxHeight: 30,
+            p: 0,
+            boxShadow: 'none',
           },
         }}
         mt={2}

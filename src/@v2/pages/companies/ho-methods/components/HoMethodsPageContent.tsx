@@ -1,3 +1,12 @@
+import { SModalButtons } from 'components/molecules/SModal';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import STableSearch from 'components/atoms/STable/components/STableSearch';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { HoMethodNioshLookup } from './HoMethodNioshLookup';
 import { hoMethodLinkSx } from './ho-method-link-style';
@@ -9,7 +18,6 @@ import {
   Button,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Grid,
@@ -53,6 +61,7 @@ const AGENT_PREVIEW_LIMIT = 4;
 export const HoMethodsPageContent: FC = () => {
   const { companyId } = useGetCompanyId();
   const [page, setPage] = useState(1);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [agentName, setAgentName] = useState('');
   const [cas, setCas] = useState('');
@@ -72,9 +81,7 @@ export const HoMethodsPageContent: FC = () => {
   const [selectedMethod, setSelectedMethod] = useState<HoMethodRecord | null>(
     null,
   );
-  const [deleteTarget, setDeleteTarget] = useState<HoMethodRecord | null>(
-    null,
-  );
+  const [deleteTarget, setDeleteTarget] = useState<HoMethodRecord | null>(null);
 
   const browseParams = useMemo(
     () => ({
@@ -102,7 +109,8 @@ export const HoMethodsPageContent: FC = () => {
     ],
   );
 
-  const { data, isLoading, isError, error } = useFetchBrowseHoMethods(browseParams);
+  const { data, isLoading, isError, error } =
+    useFetchBrowseHoMethods(browseParams);
   const { data: editingMethod } = useFetchReadHoMethod(
     editingMethodId ?? '',
     formOpen && Boolean(editingMethodId),
@@ -190,7 +198,31 @@ export const HoMethodsPageContent: FC = () => {
   };
 
   return (
-    <Box display="flex" flexDirection="column" gap={3}>
+    <Box
+      display="flex"
+      flexDirection="column"
+      gap={6}
+      sx={{
+        color: 'text.primary',
+        '& .MuiOutlinedInput-root': {
+          borderRadius: '999px',
+          color: 'text.primary',
+          backgroundColor: 'transparent',
+        },
+        '& .MuiOutlinedInput-root.MuiInputBase-multiline': {
+          borderRadius: '20px',
+        },
+        '& .MuiFormLabel-root:not(.Mui-error), & .MuiFormControlLabel-label, & .MuiTypography-body1':
+          { color: 'text.primary' },
+        '& .MuiTypography-caption, & .MuiFormHelperText-root:not(.Mui-error)': {
+          color: 'text.secondary',
+        },
+        '&& .MuiTextField-root, && .MuiFormControl-root': {
+          backgroundColor: 'transparent',
+        },
+        '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
+      }}
+    >
       <Box>
         <Typography variant="body2" color="text.secondary">
           Nesta fase, o cadastro contempla métodos de amostragem e análise para
@@ -200,17 +232,19 @@ export const HoMethodsPageContent: FC = () => {
       </Box>
 
       <Alert severity="info" sx={{ mb: 2 }}>
-        Nesta fase, o Cadastro de Métodos de HO contempla métodos de
-        amostragem e análise para agentes químicos. Métodos de agentes físicos
-        serão tratados em etapa própria. A vazão e o volume efetivamente
-        utilizados em campo serão definidos posteriormente na Estratégia de
-        Amostragem.
+        Nesta fase, o Cadastro de Métodos de HO contempla métodos de amostragem
+        e análise para agentes químicos. Métodos de agentes físicos serão
+        tratados em etapa própria. A vazão e o volume efetivamente utilizados em
+        campo serão definidos posteriormente na Estratégia de Amostragem.
       </Alert>
 
       <Paper
         variant="outlined"
         sx={{
           p: 2,
+          backgroundColor: 'transparent',
+          backgroundImage: 'none',
+          boxShadow: 'none',
           display: 'flex',
           alignItems: 'stretch',
           justifyContent: 'space-between',
@@ -263,132 +297,186 @@ export const HoMethodsPageContent: FC = () => {
           </Typography>
         </Box>
 
-        <Button variant="outlined" onClick={() => setImportOpen(true)}>
+        <SActionButton
+          appearance="glass"
+          sx={{ alignSelf: 'center' }}
+          startIcon={<UploadFileIcon />}
+          onClick={() => setImportOpen(true)}
+        >
           Importar método por PDF
-        </Button>
+        </SActionButton>
       </Paper>
 
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 0,
+          border: 0,
+          backgroundColor: 'transparent',
+          boxShadow: 'none',
+        }}
+      >
         <Box
           display="flex"
-          justifyContent="space-between"
+          justifyContent="flex-start"
           alignItems="center"
           flexWrap="wrap"
-          gap={2}
-          mb={2}
+          gap={8}
+          mb={6}
         >
-          <Typography variant="subtitle1">Filtros</Typography>
-          <Button variant="contained" onClick={handleOpenCreate}>
-            Novo Método
-          </Button>
-        </Box>
-
-        <Grid container spacing={2}>
-          <Grid item xs={12} md={4}>
-            <TextField
-              fullWidth
-              label="Busca textual"
+          <Box sx={{ minWidth: 200, maxWidth: 420, flex: '1 1 300px' }}>
+            <STableSearch
+              autoFocus={false}
+              boxProps={{
+                sx: { minWidth: 0, width: '100%', maxWidth: '100%', flex: 1 },
+              }}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Nome, agente, CAS, amostrador..."
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleApplyFilters();
+              }}
+              placeholder="Pesquisar nome, agente, CAS, amostrador..."
+              sx={editorCommandSearchSx}
+              commandActions
             />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <TextField
-              fullWidth
-              label="Agente"
-              value={agentName}
-              onChange={(e) => setAgentName(e.target.value)}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <TextField
-              fullWidth
-              label="CAS"
-              value={cas}
-              onChange={(e) => setCas(e.target.value)}
-            />
-          </Grid>
-          <Grid item xs={12} md={3}>
-            <TextField
-              select
-              fullWidth
-              label="Instituição / fonte"
-              value={institution}
-              onChange={(e) =>
-                setInstitution(e.target.value as HoMethodSourceEnum | '')
-              }
+          </Box>
+          <SActionButton
+            appearance="command"
+            startIcon={<AddOutlinedIcon />}
+            onClick={handleOpenCreate}
+          >
+            Novo método
+          </SActionButton>
+          <SActionButton
+            appearance="command"
+            startIcon={<FilterListIcon />}
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((value) => !value)}
+          >
+            Filtrar
+          </SActionButton>
+        </Box>
+
+        {filtersOpen && (
+          <Grid container spacing={4}>
+            <Grid item xs={12} md={4}>
+              <TextField
+                fullWidth
+                label="Agente"
+                value={agentName}
+                onChange={(e) => setAgentName(e.target.value)}
+              />
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <TextField
+                fullWidth
+                label="CAS"
+                value={cas}
+                onChange={(e) => setCas(e.target.value)}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <TextField
+                select
+                fullWidth
+                label="Instituição / fonte"
+                value={institution}
+                onChange={(e) =>
+                  setInstitution(e.target.value as HoMethodSourceEnum | '')
+                }
+              >
+                <MenuItem value="">Todas</MenuItem>
+                {HO_METHOD_SOURCE_OPTIONS.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <TextField
+                fullWidth
+                label="Código do método"
+                value={methodCode}
+                onChange={(e) => setMethodCode(e.target.value)}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <TextField
+                fullWidth
+                label="Método analítico"
+                value={analyticalMethod}
+                onChange={(e) => setAnalyticalMethod(e.target.value)}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <TextField
+                select
+                fullWidth
+                label="Tipo de avaliação"
+                value={evaluationType}
+                onChange={(e) => setEvaluationType(e.target.value)}
+              >
+                <MenuItem value="">Todos</MenuItem>
+                {HO_METHOD_EVALUATION_TYPE_OPTIONS.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <TextField
+                select
+                fullWidth
+                label="Status"
+                value={status}
+                onChange={(e) =>
+                  setStatus(
+                    e.target.value as HoMethodAvailabilityStatusEnum | '',
+                  )
+                }
+              >
+                <MenuItem value="">Todos</MenuItem>
+                {HO_METHOD_STATUS_OPTIONS.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+            <Grid
+              item
+              xs={12}
+              md={6}
+              display="flex"
+              gap={1}
+              alignItems="center"
             >
-              <MenuItem value="">Todas</MenuItem>
-              {HO_METHOD_SOURCE_OPTIONS.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </TextField>
+              <SActionButton
+                appearance="glass"
+                startIcon={<FilterListIcon />}
+                onClick={handleApplyFilters}
+              >
+                Aplicar filtros
+              </SActionButton>
+              <SActionButton appearance="glass" onClick={handleClearFilters}>
+                Limpar
+              </SActionButton>
+            </Grid>
           </Grid>
-          <Grid item xs={12} md={3}>
-            <TextField
-              fullWidth
-              label="Código do método"
-              value={methodCode}
-              onChange={(e) => setMethodCode(e.target.value)}
-            />
-          </Grid>
-          <Grid item xs={12} md={3}>
-            <TextField
-              fullWidth
-              label="Método analítico"
-              value={analyticalMethod}
-              onChange={(e) => setAnalyticalMethod(e.target.value)}
-            />
-          </Grid>
-          <Grid item xs={12} md={3}>
-            <TextField
-              select
-              fullWidth
-              label="Tipo de avaliação"
-              value={evaluationType}
-              onChange={(e) => setEvaluationType(e.target.value)}
-            >
-              <MenuItem value="">Todos</MenuItem>
-              {HO_METHOD_EVALUATION_TYPE_OPTIONS.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-          <Grid item xs={12} md={3}>
-            <TextField
-              select
-              fullWidth
-              label="Status"
-              value={status}
-              onChange={(e) =>
-                setStatus(e.target.value as HoMethodAvailabilityStatusEnum | '')
-              }
-            >
-              <MenuItem value="">Todos</MenuItem>
-              {HO_METHOD_STATUS_OPTIONS.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-          <Grid item xs={12} md={6} display="flex" gap={1} alignItems="center">
-            <Button variant="contained" onClick={handleApplyFilters}>
-              Aplicar filtros
-            </Button>
-            <Button variant="text" onClick={handleClearFilters}>
-              Limpar
-            </Button>
-          </Grid>
-        </Grid>
+        )}
       </Paper>
 
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 0,
+          border: 0,
+          backgroundColor: 'transparent',
+          boxShadow: 'none',
+        }}
+      >
         <Typography variant="subtitle1" gutterBottom>
           Métodos cadastrados{listedCountLabel}
         </Typography>
@@ -411,7 +499,18 @@ export const HoMethodsPageContent: FC = () => {
 
         <Box display="flex" flexDirection="column" gap={2}>
           {methods.map((method) => (
-            <Paper key={method.id} variant="outlined" sx={{ p: 2 }}>
+            <Paper
+              key={method.id}
+              variant="outlined"
+              sx={{
+                p: 8,
+                borderRadius: '28px',
+                backgroundColor: 'transparent',
+                backgroundImage: 'none',
+                boxShadow: 'none',
+                borderColor: 'divider',
+              }}
+            >
               <Box
                 display="flex"
                 justifyContent="space-between"
@@ -443,7 +542,9 @@ export const HoMethodsPageContent: FC = () => {
                         clickable={Boolean(resolveHoMethodDocumentUrl(method))}
                         href={resolveHoMethodDocumentUrl(method) ?? undefined}
                         target={
-                          resolveHoMethodDocumentUrl(method) ? '_blank' : undefined
+                          resolveHoMethodDocumentUrl(method)
+                            ? '_blank'
+                            : undefined
                         }
                         rel={
                           resolveHoMethodDocumentUrl(method)
@@ -578,7 +679,11 @@ export const HoMethodsPageContent: FC = () => {
                     )}
                   </Typography>
                   {!!method.laboratories?.length && (
-                    <Typography variant="caption" display="block" color="text.secondary">
+                    <Typography
+                      variant="caption"
+                      display="block"
+                      color="text.secondary"
+                    >
                       Laboratórios:{' '}
                       {method.laboratories
                         .map((lab) => formatHoMethodLaboratorySummary(lab))
@@ -612,13 +717,13 @@ export const HoMethodsPageContent: FC = () => {
                   )}
                 </Box>
                 <Box display="flex" gap={1} alignItems="flex-start">
-                  <Button
-                    size="small"
-                    variant="outlined"
+                  <SActionButton
+                    appearance="command"
+                    startIcon={<EditOutlinedIcon />}
                     onClick={() => handleOpenEdit(method)}
                   >
                     Editar
-                  </Button>
+                  </SActionButton>
                   <Button
                     size="small"
                     color="error"
@@ -669,6 +774,15 @@ export const HoMethodsPageContent: FC = () => {
       />
 
       <Dialog
+        PaperProps={{
+          sx: {
+            ...roundedModalSurfaceSx,
+            '& .MuiTypography-body2, & .MuiDialogTitle-root, & .MuiFormLabel-root:not(.Mui-error), & .MuiFormControlLabel-root, & .MuiFormControlLabel-label':
+              { color: 'text.primary' },
+            '& .MuiTypography-caption, & .MuiFormHelperText-root:not(.Mui-error)':
+              { color: 'text.secondary' },
+          },
+        }}
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         maxWidth="sm"
@@ -680,8 +794,16 @@ export const HoMethodsPageContent: FC = () => {
             Deseja inativar o método &quot;{deleteTarget?.displayName}&quot;?
           </Typography>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleteTarget(null)}>Cancelar</Button>
+        <SModalButtons buttons={[]} mt={0} px={12} py={8}>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Cancelar',
+              primary: false,
+            })}
+            onClick={() => setDeleteTarget(null)}
+          >
+            Cancelar
+          </SActionButton>
           <Button
             color="error"
             variant="contained"
@@ -690,7 +812,7 @@ export const HoMethodsPageContent: FC = () => {
           >
             Inativar
           </Button>
-        </DialogActions>
+        </SModalButtons>
       </Dialog>
     </Box>
   );

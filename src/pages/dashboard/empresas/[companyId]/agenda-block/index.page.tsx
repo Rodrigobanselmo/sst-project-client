@@ -1,10 +1,9 @@
+import { outlinedMaterialTableSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
 import React from 'react';
 
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
-import { ModalAddCat } from 'components/organisms/modals/ModalAddCat/ModalAddCat';
 import { ModalAddScheduleBlock } from 'components/organisms/modals/ModalAddScheduleBlock/ModalAddScheduleBlock';
-import { CatsTable } from 'components/organisms/tables/CatTable';
 import { ScheduleBlockTable } from 'components/organisms/tables/ScheduleBlockTable/ScheduleBlockTable';
 import { NextPage } from 'next';
 
@@ -14,7 +13,14 @@ const Page: NextPage = () => {
   return (
     <>
       <SHeaderTag title={'Bloqueio de Agenda'} />
-      <SContainer>
+      <SContainer
+        sx={{
+          ...outlinedMaterialTableSx,
+          bgcolor: 'transparent',
+          boxShadow: 'none',
+          color: 'text.primary',
+        }}
+      >
         <ScheduleBlockTable hideTitle />
       </SContainer>
       <ModalAddScheduleBlock />

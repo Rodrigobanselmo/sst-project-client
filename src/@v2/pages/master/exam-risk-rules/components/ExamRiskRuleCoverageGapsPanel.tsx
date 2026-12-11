@@ -1,8 +1,10 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import ClearOutlinedIcon from '@mui/icons-material/ClearOutlined';
 import { FC, useMemo, useState } from 'react';
 
 import {
   Box,
-  Button,
   FormControlLabel,
   MenuItem,
   Paper,
@@ -104,9 +106,11 @@ export const ExamRiskRuleCoverageGapsPanel: FC = () => {
   };
 
   return (
-    <Box display="flex" flexDirection="column" gap={2}>
+    <Box display="flex" flexDirection="column" gap={6}>
       <Box>
-        <Typography variant="h6">Cobertura / Gaps</Typography>
+        <Typography variant="h6" color="text.primary" fontWeight={600}>
+          Cobertura / Gaps
+        </Typography>
         <Typography variant="body2" color="text.secondary">
           Riscos globais do catálogo SimpleSST relevantes para PCMSO e sua
           cobertura na Biblioteca Risco × Exame. Leitura apenas — não cria nem
@@ -119,8 +123,16 @@ export const ExamRiskRuleCoverageGapsPanel: FC = () => {
         isLoading={isLoading}
       />
 
-      <Paper sx={{ p: 2 }}>
-        <Box display="flex" gap={2} flexWrap="wrap" mb={2} alignItems="center">
+      <Paper
+        elevation={0}
+        sx={{
+          p: 0,
+          bgcolor: 'transparent',
+          backgroundImage: 'none',
+          boxShadow: 'none',
+        }}
+      >
+        <Box display="flex" gap={6} flexWrap="wrap" mb={6} alignItems="center">
           <TextField
             label="Buscar nome, CAS ou eSocial"
             value={search}
@@ -136,7 +148,9 @@ export const ExamRiskRuleCoverageGapsPanel: FC = () => {
             label="Tipo"
             value={type}
             onChange={(event) => {
-              setType(event.target.value as ExamRiskRuleCategoryEnum | typeof ALL);
+              setType(
+                event.target.value as ExamRiskRuleCategoryEnum | typeof ALL,
+              );
               setPage(1);
             }}
             size="small"
@@ -155,7 +169,9 @@ export const ExamRiskRuleCoverageGapsPanel: FC = () => {
             value={coverageStatus}
             onChange={(event) => {
               setCoverageStatus(
-                event.target.value as ExamRiskRuleCoverageStatusEnum | typeof ALL,
+                event.target.value as
+                  | ExamRiskRuleCoverageStatusEnum
+                  | typeof ALL,
               );
               setPage(1);
             }}
@@ -193,22 +209,24 @@ export const ExamRiskRuleCoverageGapsPanel: FC = () => {
             }
             label="Somente riscos PCMSO"
           />
-          <Button
-            variant="contained"
+          <SActionButton
+            appearance="command"
+            startIcon={<AutoAwesomeOutlinedIcon />}
             disabled={selectedRisks.length === 0}
             onClick={() => {
               if (selectedRisks.length > 0) setRiskToExamAssistantOpen(true);
             }}
           >
             Sugerir exames com IA
-          </Button>
+          </SActionButton>
           {selectedRisks.length > 0 && (
-            <Button
-              variant="text"
+            <SActionButton
+              appearance="command"
+              startIcon={<ClearOutlinedIcon />}
               onClick={() => setSelectedRisksById({})}
             >
               Limpar seleção ({selectedRisks.length})
-            </Button>
+            </SActionButton>
           )}
         </Box>
 

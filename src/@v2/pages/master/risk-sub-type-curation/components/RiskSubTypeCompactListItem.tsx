@@ -1,15 +1,10 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { FC } from 'react';
 
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import {
-  Box,
-  Chip,
-  Collapse,
-  IconButton,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+import { Box, Collapse, IconButton, Typography } from '@mui/material';
 import type { IRiskSubTypeMasterItem } from '@v2/services/security/risk/sub-type/risk-sub-type-master/risk-sub-type-master.types';
 import { StatusEnum } from 'project/enum/status.enum';
 
@@ -34,8 +29,11 @@ export const RiskSubTypeCompactListItem: FC<Props> = ({
     <Box
       border="1px solid"
       borderColor="divider"
-      borderRadius={1}
-      sx={{ '&:hover': { bgcolor: 'action.hover' } }}
+      borderRadius={12}
+      sx={{
+        bgcolor: 'transparent',
+        '&:hover': { borderColor: 'primary.main' },
+      }}
     >
       <Box
         display="flex"
@@ -50,7 +48,11 @@ export const RiskSubTypeCompactListItem: FC<Props> = ({
           aria-label={expanded ? 'Recolher subtipo' : 'Expandir subtipo'}
           onClick={onToggleExpand}
         >
-          {expanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+          {expanded ? (
+            <ExpandLessIcon fontSize="small" />
+          ) : (
+            <ExpandMoreIcon fontSize="small" />
+          )}
         </IconButton>
 
         <Box
@@ -63,50 +65,60 @@ export const RiskSubTypeCompactListItem: FC<Props> = ({
           sx={{ cursor: 'pointer' }}
           onClick={onToggleExpand}
         >
-          <Typography variant="body2" fontWeight={600} noWrap title={subtype.name}>
+          <Typography
+            variant="body2"
+            fontWeight={600}
+            noWrap
+            title={subtype.name}
+          >
             {title}
           </Typography>
           {tags.map((tag) => (
-            <Chip
-              key={tag}
-              size="small"
-              label={tag}
-              variant="outlined"
-              sx={{ height: 20, fontSize: 11 }}
-            />
+            <Typography key={tag} variant="caption" color="text.secondary">
+              {tag}
+            </Typography>
           ))}
           {subtype.system && (
-            <Chip size="small" label="Sistema" variant="outlined" sx={{ height: 20 }} />
+            <Typography variant="caption" color="text.secondary">
+              Sistema
+            </Typography>
           )}
           {subtype.status === StatusEnum.INACTIVE && (
-            <Chip size="small" label="Inativo" color="warning" sx={{ height: 20 }} />
+            <Typography variant="caption" color="text.secondary">
+              Inativo
+            </Typography>
           )}
         </Box>
 
-        <Tooltip title="Editar subtipo">
-          <IconButton
-            size="small"
-            aria-label="Editar subtipo"
-            onClick={(event) => {
-              event.stopPropagation();
-              onEdit();
-            }}
-          >
-            <Typography variant="caption" sx={{ px: 0.5 }}>
-              Editar
-            </Typography>
-          </IconButton>
-        </Tooltip>
+        <SActionButton
+          appearance="command"
+          startIcon={<EditOutlinedIcon />}
+          size="small"
+          onClick={(event) => {
+            event.stopPropagation();
+            onEdit();
+          }}
+        >
+          Editar
+        </SActionButton>
       </Box>
 
       <Collapse in={expanded}>
         <Box px={2} pb={1.5} pl={5}>
           {subtype.description ? (
-            <Typography variant="caption" color="text.secondary" display="block">
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              display="block"
+            >
               {subtype.description}
             </Typography>
           ) : (
-            <Typography variant="caption" color="text.secondary" display="block">
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              display="block"
+            >
               Sem descrição cadastrada.
             </Typography>
           )}

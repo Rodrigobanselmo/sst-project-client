@@ -1,12 +1,24 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import {
+  riskSubTypeSurfaceSx,
+  riskSubTypeDialogSx,
+} from './risk-sub-type-presentation.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
+import AddIcon from '@mui/icons-material/Add';
+import DoneIcon from '@mui/icons-material/Done';
+import ClearIcon from '@mui/icons-material/Clear';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import RadioButtonUncheckedRounded from '@mui/icons-material/RadioButtonUncheckedRounded';
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
 import { FC, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
@@ -17,7 +29,6 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { AiActionButtonGroup } from '@v2/components/molecules/AiActionButtonGroup/AiActionButtonGroup';
 import { buildMasterAiRequestOverrides } from '@v2/components/molecules/AiActionButtonGroup/build-master-ai-request-overrides.util';
 import type { SystemAiMasterConfig } from '@v2/components/molecules/AiActionButtonGroup/system-ai-master-config.types';
 import { persistKeys } from '@v2/hooks/usePersistState';
@@ -80,9 +91,13 @@ export const RiskSubTypeCurationPage: FC = () => {
     useState<ISuggestRiskSubtypeCandidatesResponse | null>(null);
   const [aiSuggestError, setAiSuggestError] = useState<string | null>(null);
   const [pendingAiApplyIds, setPendingAiApplyIds] = useState<string[]>([]);
-  const [expandedSubtypeId, setExpandedSubtypeId] = useState<number | null>(null);
+  const [expandedSubtypeId, setExpandedSubtypeId] = useState<number | null>(
+    null,
+  );
   const [aiConfigDialogOpen, setAiConfigDialogOpen] = useState(false);
-  const [aiMasterConfig, setAiMasterConfig] = useState<SystemAiMasterConfig>({});
+  const [aiMasterConfig, setAiMasterConfig] = useState<SystemAiMasterConfig>(
+    {},
+  );
 
   const { pageLimit, pageSizeOptions, createPageSizeChangeHandler } =
     useTablePageLimit(undefined, persistKeys.LIMIT_RISK_SUB_TYPE_CURATION);
@@ -100,9 +115,7 @@ export const RiskSubTypeCurationPage: FC = () => {
     });
 
   const subtypeFilterValue =
-    subtypeFilter === ALL
-      ? RiskSubtypeCurationFilterEnum.ALL
-      : subtypeFilter;
+    subtypeFilter === ALL ? RiskSubtypeCurationFilterEnum.ALL : subtypeFilter;
 
   const { data: risksData, isLoading: loadingRisks } =
     useFetchBrowseCurationRisks({
@@ -126,7 +139,10 @@ export const RiskSubTypeCurationPage: FC = () => {
   const bulkClear = useMutateBulkClearRiskSubtype();
   const suggestCandidates = useMutateSuggestRiskSubtypeCandidates();
 
-  const canSuggestWithAi = canEnableAiSuggestButton(riskType, selectedSubtypeId);
+  const canSuggestWithAi = canEnableAiSuggestButton(
+    riskType,
+    selectedSubtypeId,
+  );
 
   const subTypes = subTypesData?.results ?? [];
   const risks = risksData?.results ?? [];
@@ -136,10 +152,14 @@ export const RiskSubTypeCurationPage: FC = () => {
     [selectedSubtypeId, subTypes],
   );
 
-  const masterAiOverrides = buildMasterAiRequestOverrides(canAccess, aiMasterConfig);
+  const masterAiOverrides = buildMasterAiRequestOverrides(
+    canAccess,
+    aiMasterConfig,
+  );
 
   const allSelected =
-    risks.length > 0 && risks.every((r) => selectedRiskIds.includes(r.riskFactorId));
+    risks.length > 0 &&
+    risks.every((r) => selectedRiskIds.includes(r.riskFactorId));
 
   const toggleAll = () => {
     if (allSelected) {
@@ -285,7 +305,11 @@ export const RiskSubTypeCurationPage: FC = () => {
   };
 
   const handleLoadNextAiBatch = () => {
-    if (!canSuggestWithAi || selectedSubtypeId === '' || !aiSuggestData?.scope.hasNextPage) {
+    if (
+      !canSuggestWithAi ||
+      selectedSubtypeId === '' ||
+      !aiSuggestData?.scope.hasNextPage
+    ) {
       return;
     }
     const nextPage = aiSuggestData.scope.nextPage;
@@ -347,440 +371,476 @@ export const RiskSubTypeCurationPage: FC = () => {
   }
 
   return (
-    <Box display="flex" flexDirection="column" gap={3}>
-        <Box>
-          <Typography variant="body2" color="text.secondary">
-            Gerencie subtipos do catálogo global e aplique vínculos em massa aos
-            fatores de risco. Esta ação altera o catálogo global; não altera
-            caracterizações, PGR ou inventário diretamente.
-          </Typography>
-        </Box>
+    <Box
+      display="flex"
+      flexDirection="column"
+      gap={6}
+      sx={riskSubTypeSurfaceSx}
+    >
+      <Box>
+        <Typography variant="body2" color="text.secondary" textAlign="right">
+          Gerencie subtipos do catálogo global e aplique vínculos em massa aos
+          fatores de risco. Esta ação altera o catálogo global; não altera
+          caracterizações, PGR ou inventário diretamente.
+        </Typography>
+      </Box>
 
-        <Alert severity="info">
-          A IA sugere riscos compatíveis com o subtipo selecionado. A aplicação
-          depende de revisão e confirmação manual do MASTER.
-          <Box mt={1}>
-            <AiActionButtonGroup
-              variant="mui-outlined"
-              label={
-                suggestCandidates.isPending
-                  ? 'Analisando com IA…'
-                  : 'Sugerir candidatos com IA'
-              }
+      <Alert severity="info">
+        A IA sugere riscos compatíveis com o subtipo selecionado. A aplicação
+        depende de revisão e confirmação manual do MASTER.
+        <Box mt={1}>
+          <Box display="flex" gap={6} flexWrap="wrap">
+            <SActionButton
+              appearance="command"
+              startIcon={<AutoAwesomeOutlinedIcon />}
               loading={suggestCandidates.isPending}
               disabled={!canSuggestWithAi}
-              onExecute={handleSuggestWithAi}
-              onConfigure={() => setAiConfigDialogOpen(true)}
-              isMaster={canAccess}
-            />
-            {!canSuggestWithAi && (
-              <Typography variant="caption" display="block" mt={0.5}>
-                Disponível apenas para riscos químicos (QUI) com subtipo alvo
-                selecionado em &quot;Aplicar subtipo&quot;.
-              </Typography>
+              onClick={handleSuggestWithAi}
+            >
+              {suggestCandidates.isPending
+                ? 'Analisando com IA…'
+                : 'Sugerir candidatos com IA'}
+            </SActionButton>
+            {canAccess && (
+              <SActionButton
+                appearance="command"
+                startIcon={<SettingsOutlinedIcon />}
+                onClick={() => setAiConfigDialogOpen(true)}
+              >
+                Configurar prompt/modelo
+              </SActionButton>
             )}
           </Box>
-        </Alert>
+          {!canSuggestWithAi && (
+            <Typography variant="caption" display="block" mt={0.5}>
+              Disponível apenas para riscos químicos (QUI) com subtipo alvo
+              selecionado em &quot;Aplicar subtipo&quot;.
+            </Typography>
+          )}
+        </Box>
+      </Alert>
 
-        <Paper sx={{ p: 2 }}>
-          <Typography variant="subtitle1" gutterBottom>
-            Tipo de risco
-          </Typography>
+      <Paper
+        elevation={0}
+        sx={{
+          p: 0,
+          bgcolor: 'transparent',
+          backgroundImage: 'none',
+          boxShadow: 'none',
+        }}
+      >
+        <Typography variant="subtitle1" gutterBottom>
+          Tipo de risco
+        </Typography>
+        <TextField
+          select
+          size="small"
+          value={riskType}
+          onChange={(e) => {
+            setRiskType(e.target.value as RiskTypeEnum);
+            setSelectedRiskIds([]);
+            setSelectedSubtypeId('');
+            setRiskPage(1);
+          }}
+          sx={{ minWidth: 220 }}
+        >
+          {Object.values(RiskEnum).map((type) => (
+            <MenuItem key={type} value={type}>
+              {RiskMap[type]?.name ?? type}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Paper>
+
+      <Paper
+        elevation={0}
+        sx={{
+          p: 0,
+          bgcolor: 'transparent',
+          backgroundImage: 'none',
+          boxShadow: 'none',
+        }}
+      >
+        <Box
+          display="flex"
+          justifyContent="space-between"
+          alignItems="center"
+          mb={2}
+          flexWrap="wrap"
+          gap={1}
+        >
+          <Typography variant="h6">Subtipos</Typography>
+          <SActionButton
+            appearance="command"
+            startIcon={<AddIcon />}
+            size="small"
+            onClick={() => {
+              setEditingSubtype(null);
+              setFormOpen(true);
+            }}
+          >
+            Criar subtipo
+          </SActionButton>
+        </Box>
+        <TextField
+          size="small"
+          placeholder="Buscar subtipo..."
+          value={subtypeSearch}
+          onChange={(e) => setSubtypeSearch(e.target.value)}
+          sx={{ mb: 2, minWidth: 280 }}
+        />
+        <Box
+          display="flex"
+          flexDirection="column"
+          gap={0.75}
+          sx={{ maxHeight: { xs: 220, md: 280 }, overflowY: 'auto', pr: 0.5 }}
+        >
+          {loadingSubTypes && (
+            <Typography variant="body2">Carregando...</Typography>
+          )}
+          {!loadingSubTypes && subTypes.length === 0 && (
+            <Typography variant="body2" color="text.secondary">
+              Nenhum subtipo para este tipo.
+            </Typography>
+          )}
+          {subTypes.map((subtype) => (
+            <RiskSubTypeCompactListItem
+              key={subtype.id}
+              subtype={subtype}
+              expanded={expandedSubtypeId === subtype.id}
+              onToggleExpand={() =>
+                setExpandedSubtypeId((current) =>
+                  current === subtype.id ? null : subtype.id,
+                )
+              }
+              onEdit={() => {
+                setEditingSubtype(subtype);
+                setFormOpen(true);
+              }}
+            />
+          ))}
+        </Box>
+      </Paper>
+
+      <Paper
+        elevation={0}
+        sx={{
+          p: 0,
+          bgcolor: 'transparent',
+          backgroundImage: 'none',
+          boxShadow: 'none',
+        }}
+      >
+        <Typography variant="h6" gutterBottom>
+          Riscos do catálogo global
+        </Typography>
+        <Box display="flex" flexWrap="wrap" gap={2} mb={2}>
+          <TextField
+            size="small"
+            placeholder="Buscar nome, CAS ou eSocial..."
+            value={riskSearch}
+            onChange={(e) => {
+              setRiskSearch(e.target.value);
+              setRiskPage(1);
+            }}
+            sx={{ minWidth: 280 }}
+          />
           <TextField
             select
             size="small"
-            value={riskType}
+            label="Status"
+            value={riskStatus}
             onChange={(e) => {
-              setRiskType(e.target.value as RiskTypeEnum);
-              setSelectedRiskIds([]);
-              setSelectedSubtypeId('');
+              setRiskStatus(e.target.value as StatusEnum | typeof ALL);
               setRiskPage(1);
             }}
-            sx={{ minWidth: 220 }}
+            sx={{ minWidth: 140 }}
           >
-            {Object.values(RiskEnum).map((type) => (
-              <MenuItem key={type} value={type}>
-                {RiskMap[type]?.name ?? type}
-              </MenuItem>
-            ))}
+            <MenuItem value={ALL}>Todos</MenuItem>
+            <MenuItem value={StatusEnum.ACTIVE}>Ativo</MenuItem>
+            <MenuItem value={StatusEnum.INACTIVE}>Inativo</MenuItem>
           </TextField>
-        </Paper>
-
-        <Paper sx={{ p: 2 }}>
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            alignItems="center"
-            mb={2}
-            flexWrap="wrap"
-            gap={1}
-          >
-            <Typography variant="h6">Subtipos</Typography>
-            <Button
-              variant="contained"
-              size="small"
-              onClick={() => {
-                setEditingSubtype(null);
-                setFormOpen(true);
-              }}
-            >
-              Criar subtipo
-            </Button>
-          </Box>
           <TextField
+            select
             size="small"
-            placeholder="Buscar subtipo..."
-            value={subtypeSearch}
-            onChange={(e) => setSubtypeSearch(e.target.value)}
-            sx={{ mb: 2, minWidth: 280 }}
-          />
-          <Box
-            display="flex"
-            flexDirection="column"
-            gap={0.75}
-            sx={{ maxHeight: { xs: 220, md: 280 }, overflowY: 'auto', pr: 0.5 }}
+            label="Subtipo atual"
+            value={subtypeFilter}
+            onChange={(e) => {
+              setSubtypeFilter(
+                e.target.value as RiskSubtypeCurationFilterEnum | typeof ALL,
+              );
+              setRiskPage(1);
+            }}
+            sx={{ minWidth: 180 }}
           >
-            {loadingSubTypes && (
-              <Typography variant="body2">Carregando...</Typography>
-            )}
-            {!loadingSubTypes && subTypes.length === 0 && (
-              <Typography variant="body2" color="text.secondary">
-                Nenhum subtipo para este tipo.
-              </Typography>
-            )}
-            {subTypes.map((subtype) => (
-              <RiskSubTypeCompactListItem
-                key={subtype.id}
-                subtype={subtype}
-                expanded={expandedSubtypeId === subtype.id}
-                onToggleExpand={() =>
-                  setExpandedSubtypeId((current) =>
-                    current === subtype.id ? null : subtype.id,
-                  )
-                }
-                onEdit={() => {
-                  setEditingSubtype(subtype);
-                  setFormOpen(true);
-                }}
-              />
-            ))}
-          </Box>
-        </Paper>
-
-        <Paper sx={{ p: 2 }}>
-          <Typography variant="h6" gutterBottom>
-            Riscos do catálogo global
-          </Typography>
-          <Box display="flex" flexWrap="wrap" gap={2} mb={2}>
-            <TextField
-              size="small"
-              placeholder="Buscar nome, CAS ou eSocial..."
-              value={riskSearch}
-              onChange={(e) => {
-                setRiskSearch(e.target.value);
-                setRiskPage(1);
-              }}
-              sx={{ minWidth: 280 }}
-            />
+            <MenuItem value={ALL}>Todos</MenuItem>
+            <MenuItem value={RiskSubtypeCurationFilterEnum.NONE}>
+              Sem subtipo
+            </MenuItem>
+            <MenuItem value={RiskSubtypeCurationFilterEnum.SPECIFIC}>
+              Subtipo específico
+            </MenuItem>
+          </TextField>
+          {subtypeFilter === RiskSubtypeCurationFilterEnum.SPECIFIC && (
             <TextField
               select
               size="small"
-              label="Status"
-              value={riskStatus}
+              label="Subtipo"
+              value={filterSubtypeId}
               onChange={(e) => {
-                setRiskStatus(e.target.value as StatusEnum | typeof ALL);
-                setRiskPage(1);
-              }}
-              sx={{ minWidth: 140 }}
-            >
-              <MenuItem value={ALL}>Todos</MenuItem>
-              <MenuItem value={StatusEnum.ACTIVE}>Ativo</MenuItem>
-              <MenuItem value={StatusEnum.INACTIVE}>Inativo</MenuItem>
-            </TextField>
-            <TextField
-              select
-              size="small"
-              label="Subtipo atual"
-              value={subtypeFilter}
-              onChange={(e) => {
-                setSubtypeFilter(
-                  e.target.value as RiskSubtypeCurationFilterEnum | typeof ALL,
+                setFilterSubtypeId(
+                  e.target.value === '' ? '' : Number(e.target.value),
                 );
                 setRiskPage(1);
               }}
-              sx={{ minWidth: 180 }}
+              sx={{ minWidth: 220 }}
             >
-              <MenuItem value={ALL}>Todos</MenuItem>
-              <MenuItem value={RiskSubtypeCurationFilterEnum.NONE}>
-                Sem subtipo
-              </MenuItem>
-              <MenuItem value={RiskSubtypeCurationFilterEnum.SPECIFIC}>
-                Subtipo específico
-              </MenuItem>
+              {subTypes.map((s) => (
+                <MenuItem key={s.id} value={s.id}>
+                  {s.name}
+                </MenuItem>
+              ))}
             </TextField>
-            {subtypeFilter === RiskSubtypeCurationFilterEnum.SPECIFIC && (
-              <TextField
-                select
-                size="small"
-                label="Subtipo"
-                value={filterSubtypeId}
+          )}
+          <FormControlLabel
+            control={
+              <Switch
+                checked={onlyPcmso}
                 onChange={(e) => {
-                  setFilterSubtypeId(
-                    e.target.value === '' ? '' : Number(e.target.value),
-                  );
+                  setOnlyPcmso(e.target.checked);
                   setRiskPage(1);
                 }}
-                sx={{ minWidth: 220 }}
-              >
-                {subTypes.map((s) => (
-                  <MenuItem key={s.id} value={s.id}>
-                    {s.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={onlyPcmso}
-                  onChange={(e) => {
-                    setOnlyPcmso(e.target.checked);
-                    setRiskPage(1);
-                  }}
-                />
-              }
-              label="Somente PCMSO"
-            />
-          </Box>
-
-          <Box display="flex" flexWrap="wrap" gap={2} mb={2} alignItems="center">
-            <TextField
-              select
-              size="small"
-              label="Aplicar subtipo"
-              value={selectedSubtypeId}
-              onChange={(e) =>
-                setSelectedSubtypeId(
-                  e.target.value === '' ? '' : Number(e.target.value),
-                )
-              }
-              sx={{ minWidth: 240 }}
-            >
-              <MenuItem value="">Selecione...</MenuItem>
-              {subTypes
-                .filter((s) => s.status === StatusEnum.ACTIVE)
-                .map((s) => (
-                  <MenuItem key={s.id} value={s.id}>
-                    {s.name}
-                  </MenuItem>
-                ))}
-            </TextField>
-            <Button
-              variant="contained"
-              disabled={
-                !selectedRiskIds.length ||
-                selectedSubtypeId === '' ||
-                bulkAssign.isPending
-              }
-              onClick={() => setConfirmAssignOpen(true)}
-            >
-              Aplicar aos selecionados ({selectedRiskIds.length})
-            </Button>
-            <Button
-              variant="outlined"
-              color="warning"
-              disabled={!selectedRiskIds.length || bulkClear.isPending}
-              onClick={() => setConfirmClearOpen(true)}
-            >
-              Limpar subtipo
-            </Button>
-          </Box>
-
-          {lastBulkResult && (
-            <Alert severity="success" sx={{ mb: 2 }} onClose={() => setLastBulkResult(null)}>
-              {lastBulkResult}
-            </Alert>
-          )}
-
-          <Box sx={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr>
-                  <th style={{ textAlign: 'left', padding: 8 }}>
-                    <Checkbox checked={allSelected} onChange={toggleAll} />
-                  </th>
-                  <th style={{ textAlign: 'left', padding: 8 }}>Nome</th>
-                  <th style={{ textAlign: 'left', padding: 8 }}>CAS</th>
-                  <th style={{ textAlign: 'left', padding: 8 }}>eSocial</th>
-                  <th style={{ textAlign: 'left', padding: 8 }}>Subtipo</th>
-                  <th style={{ textAlign: 'left', padding: 8 }}>PCMSO</th>
-                  <th style={{ textAlign: 'left', padding: 8 }}>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loadingRisks && (
-                  <tr>
-                    <td colSpan={7} style={{ padding: 12 }}>
-                      Carregando...
-                    </td>
-                  </tr>
-                )}
-                {!loadingRisks &&
-                  risks.map((risk) => (
-                    <tr key={risk.riskFactorId}>
-                      <td style={{ padding: 8 }}>
-                        <Checkbox
-                          checked={selectedRiskIds.includes(risk.riskFactorId)}
-                          onChange={() => toggleRisk(risk.riskFactorId)}
-                        />
-                      </td>
-                      <td style={{ padding: 8 }}>{risk.name}</td>
-                      <td style={{ padding: 8 }}>{risk.cas ?? '—'}</td>
-                      <td style={{ padding: 8 }}>{risk.esocialCode ?? '—'}</td>
-                      <td style={{ padding: 8 }}>
-                        {(risk.subTypes ?? []).map((s) => s.name).join(', ') ||
-                          '—'}
-                      </td>
-                      <td style={{ padding: 8 }}>
-                        {risk.isPCMSO ? 'Sim' : 'Não'}
-                      </td>
-                      <td style={{ padding: 8 }}>{risk.status}</td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </Box>
-
-          <Box display="flex" justifyContent="space-between" alignItems="center" mt={2}>
-            <Typography variant="body2" color="text.secondary">
-              Total: {risksData?.pagination.total ?? 0}
-            </Typography>
-            <Box display="flex" gap={1} alignItems="center">
-              <Button
-                size="small"
-                disabled={riskPage <= 1}
-                onClick={() => setRiskPage((p) => Math.max(1, p - 1))}
-              >
-                Anterior
-              </Button>
-              <Typography variant="body2">Página {riskPage}</Typography>
-              <Button
-                size="small"
-                disabled={
-                  !risksData ||
-                  riskPage * pageLimit >= (risksData.pagination.total ?? 0)
-                }
-                onClick={() => setRiskPage((p) => p + 1)}
-              >
-                Próxima
-              </Button>
-              <TextField
-                select
-                size="small"
-                value={pageLimit}
-                onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              >
-                {pageSizeOptions.map((size) => (
-                  <MenuItem key={size} value={size}>
-                    {size}/página
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Box>
-          </Box>
-        </Paper>
-
-        <RiskSubTypeFormModal
-          open={formOpen}
-          onClose={() => {
-            setFormOpen(false);
-            setEditingSubtype(null);
-          }}
-          riskType={riskType}
-          editing={editingSubtype}
-          onSubmit={handleSaveSubtype}
-          loading={createSubtype.isPending || updateSubtype.isPending}
-        />
-
-        <Dialog open={confirmAssignOpen} onClose={() => {
-          setConfirmAssignOpen(false);
-          setPendingAiApplyIds([]);
-        }}>
-          <DialogTitle>Confirmar aplicação em massa</DialogTitle>
-          <DialogContent>
-            <DialogContentText>
-              Aplicar o subtipo <strong>{selectedSubtypeName}</strong> a{' '}
-              <strong>
-                {pendingAiApplyIds.length || selectedRiskIds.length}
-              </strong>{' '}
-              fator(es) de risco selecionado(s)?
-              <br />
-              <br />
-              Esta ação altera o catálogo global de fatores de risco. Não altera
-              caracterizações ou PGR existentes diretamente.
-            </DialogContentText>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => {
-              setConfirmAssignOpen(false);
-              setPendingAiApplyIds([]);
-            }}>
-              Cancelar
-            </Button>
-            <Button variant="contained" onClick={handleBulkAssign}>
-              Confirmar
-            </Button>
-          </DialogActions>
-        </Dialog>
-
-        <RiskSubTypeAiSuggestReviewModal
-          open={aiModalOpen}
-          loading={suggestCandidates.isPending && !aiSuggestData}
-          loadingNextBatch={suggestCandidates.isPending && !!aiSuggestData}
-          loadingScope={aiLoadingScope}
-          error={aiSuggestError}
-          data={aiSuggestData}
-          subTypeName={selectedSubtypeName}
-          applying={bulkAssign.isPending}
-          onClose={() => {
-            setAiModalOpen(false);
-            setAiSuggestData(null);
-            setAiSuggestError(null);
-          }}
-          onApplySelected={handleAiApplySelected}
-          onLoadNextBatch={handleLoadNextAiBatch}
-          onRefineSearch={() => {
-            setAiModalOpen(false);
-            setAiSuggestData(null);
-            setAiSuggestError(null);
-          }}
-        />
-
-        {canAccess && selectedSubtypeId !== '' && selectedSubtype && (
-          <RiskSubtypeCurationAiConfigDialog
-            open={aiConfigDialogOpen}
-            onClose={() => setAiConfigDialogOpen(false)}
-            onApply={setAiMasterConfig}
-            subTypeId={Number(selectedSubtypeId)}
-            subTypeName={selectedSubtype.name}
+              />
+            }
+            label="Somente PCMSO"
           />
+        </Box>
+
+        <Box display="flex" flexWrap="wrap" gap={2} mb={2} alignItems="center">
+          <TextField
+            select
+            size="small"
+            label="Aplicar subtipo"
+            value={selectedSubtypeId}
+            onChange={(e) =>
+              setSelectedSubtypeId(
+                e.target.value === '' ? '' : Number(e.target.value),
+              )
+            }
+            sx={{ minWidth: 240 }}
+          >
+            <MenuItem value="">Selecione...</MenuItem>
+            {subTypes
+              .filter((s) => s.status === StatusEnum.ACTIVE)
+              .map((s) => (
+                <MenuItem key={s.id} value={s.id}>
+                  {s.name}
+                </MenuItem>
+              ))}
+          </TextField>
+          <SActionButton
+            appearance="command"
+            startIcon={<DoneIcon />}
+            disabled={
+              !selectedRiskIds.length ||
+              selectedSubtypeId === '' ||
+              bulkAssign.isPending
+            }
+            onClick={() => setConfirmAssignOpen(true)}
+          >
+            Aplicar aos selecionados ({selectedRiskIds.length})
+          </SActionButton>
+          <SActionButton
+            appearance="command"
+            startIcon={<ClearIcon />}
+            disabled={!selectedRiskIds.length || bulkClear.isPending}
+            onClick={() => setConfirmClearOpen(true)}
+          >
+            Limpar subtipo
+          </SActionButton>
+        </Box>
+
+        {lastBulkResult && (
+          <Alert
+            severity="success"
+            sx={{ mb: 2 }}
+            onClose={() => setLastBulkResult(null)}
+          >
+            {lastBulkResult}
+          </Alert>
         )}
 
-        <Dialog open={confirmClearOpen} onClose={() => setConfirmClearOpen(false)}>
-          <DialogTitle>Confirmar remoção em massa</DialogTitle>
-          <DialogContent>
-            <DialogContentText>
-              Remover subtipo de <strong>{selectedRiskIds.length}</strong>{' '}
-              fator(es) de risco selecionado(s)?
-            </DialogContentText>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setConfirmClearOpen(false)}>Cancelar</Button>
-            <Button color="warning" variant="contained" onClick={handleBulkClear}>
-              Confirmar
-            </Button>
-          </DialogActions>
-        </Dialog>
+        <Box sx={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: 'left', padding: 8 }}>
+                  <Checkbox
+                    icon={<RadioButtonUncheckedRounded />}
+                    checkedIcon={<CheckCircleRounded />}
+                    checked={allSelected}
+                    onChange={toggleAll}
+                  />
+                </th>
+                <th style={{ textAlign: 'left', padding: 8 }}>Nome</th>
+                <th style={{ textAlign: 'left', padding: 8 }}>CAS</th>
+                <th style={{ textAlign: 'left', padding: 8 }}>eSocial</th>
+                <th style={{ textAlign: 'left', padding: 8 }}>Subtipo</th>
+                <th style={{ textAlign: 'left', padding: 8 }}>PCMSO</th>
+                <th style={{ textAlign: 'left', padding: 8 }}>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loadingRisks && (
+                <tr>
+                  <td colSpan={7} style={{ padding: 12 }}>
+                    Carregando...
+                  </td>
+                </tr>
+              )}
+              {!loadingRisks &&
+                risks.map((risk) => (
+                  <tr key={risk.riskFactorId}>
+                    <td style={{ padding: 8 }}>
+                      <Checkbox
+                        icon={<RadioButtonUncheckedRounded />}
+                        checkedIcon={<CheckCircleRounded />}
+                        checked={selectedRiskIds.includes(risk.riskFactorId)}
+                        onChange={() => toggleRisk(risk.riskFactorId)}
+                      />
+                    </td>
+                    <td style={{ padding: 8 }}>{risk.name}</td>
+                    <td style={{ padding: 8 }}>{risk.cas ?? '—'}</td>
+                    <td style={{ padding: 8 }}>{risk.esocialCode ?? '—'}</td>
+                    <td style={{ padding: 8 }}>
+                      {(risk.subTypes ?? []).map((s) => s.name).join(', ') ||
+                        '—'}
+                    </td>
+                    <td style={{ padding: 8 }}>
+                      {risk.isPCMSO ? 'Sim' : 'Não'}
+                    </td>
+                    <td style={{ padding: 8 }}>{risk.status}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </Box>
+
+        <STablePagination
+          total={risksData?.pagination.total ?? 0}
+          limit={pageLimit}
+          page={riskPage}
+          setPage={setRiskPage}
+          isLoading={loadingRisks}
+          pageSizeOptions={pageSizeOptions}
+          onPageSizeChange={onPageSizeChange}
+        />
+      </Paper>
+
+      <RiskSubTypeFormModal
+        open={formOpen}
+        onClose={() => {
+          setFormOpen(false);
+          setEditingSubtype(null);
+        }}
+        riskType={riskType}
+        editing={editingSubtype}
+        onSubmit={handleSaveSubtype}
+        loading={createSubtype.isPending || updateSubtype.isPending}
+      />
+
+      <Dialog
+        sx={riskSubTypeDialogSx}
+        open={confirmAssignOpen}
+        onClose={() => {
+          setConfirmAssignOpen(false);
+          setPendingAiApplyIds([]);
+        }}
+      >
+        <DialogTitle>Confirmar aplicação em massa</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Aplicar o subtipo <strong>{selectedSubtypeName}</strong> a{' '}
+            <strong>
+              {pendingAiApplyIds.length || selectedRiskIds.length}
+            </strong>{' '}
+            fator(es) de risco selecionado(s)?
+            <br />
+            <br />
+            Esta ação altera o catálogo global de fatores de risco. Não altera
+            caracterizações ou PGR existentes diretamente.
+          </DialogContentText>
+        </DialogContent>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[
+            {
+              text: 'Cancelar',
+              onClick: () => {
+                setConfirmAssignOpen(false);
+                setPendingAiApplyIds([]);
+              },
+            },
+            { text: 'Confirmar', onClick: handleBulkAssign },
+          ]}
+        />
+      </Dialog>
+
+      <RiskSubTypeAiSuggestReviewModal
+        open={aiModalOpen}
+        loading={suggestCandidates.isPending && !aiSuggestData}
+        loadingNextBatch={suggestCandidates.isPending && !!aiSuggestData}
+        loadingScope={aiLoadingScope}
+        error={aiSuggestError}
+        data={aiSuggestData}
+        subTypeName={selectedSubtypeName}
+        applying={bulkAssign.isPending}
+        onClose={() => {
+          setAiModalOpen(false);
+          setAiSuggestData(null);
+          setAiSuggestError(null);
+        }}
+        onApplySelected={handleAiApplySelected}
+        onLoadNextBatch={handleLoadNextAiBatch}
+        onRefineSearch={() => {
+          setAiModalOpen(false);
+          setAiSuggestData(null);
+          setAiSuggestError(null);
+        }}
+      />
+
+      {canAccess && selectedSubtypeId !== '' && selectedSubtype && (
+        <RiskSubtypeCurationAiConfigDialog
+          open={aiConfigDialogOpen}
+          onClose={() => setAiConfigDialogOpen(false)}
+          onApply={setAiMasterConfig}
+          subTypeId={Number(selectedSubtypeId)}
+          subTypeName={selectedSubtype.name}
+        />
+      )}
+
+      <Dialog
+        sx={riskSubTypeDialogSx}
+        open={confirmClearOpen}
+        onClose={() => setConfirmClearOpen(false)}
+      >
+        <DialogTitle>Confirmar remoção em massa</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Remover subtipo de <strong>{selectedRiskIds.length}</strong>{' '}
+            fator(es) de risco selecionado(s)?
+          </DialogContentText>
+        </DialogContent>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[
+            { text: 'Cancelar', onClick: () => setConfirmClearOpen(false) },
+            { text: 'Confirmar', color: 'warning', onClick: handleBulkClear },
+          ]}
+        />
+      </Dialog>
     </Box>
   );
 };

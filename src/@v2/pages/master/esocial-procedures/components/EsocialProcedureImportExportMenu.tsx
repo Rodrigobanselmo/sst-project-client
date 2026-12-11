@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC, useRef, useState } from 'react';
 
 import {
@@ -6,13 +7,7 @@ import {
   KeyboardArrowDown as KeyboardArrowDownIcon,
   SaveAlt as SaveAltIcon,
 } from '@mui/icons-material';
-import {
-  Button,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-} from '@mui/material';
+import { ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
 import {
   useApplyEsocialProcedureImport,
   useDownloadEsocialProcedureTemplate,
@@ -89,22 +84,34 @@ export const EsocialProcedureImportExportMenu: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Button
-        variant="outlined"
+      <SActionButton
+        appearance="command"
+        startIcon={<FileDownloadIcon />}
         onClick={(e) => setAnchorEl(e.currentTarget)}
         endIcon={<KeyboardArrowDownIcon />}
       >
         Excel (curadoria)
-      </Button>
+      </SActionButton>
 
-      <Menu anchorEl={anchorEl} open={open} onClose={closeMenu}>
+      <Menu
+        sx={{
+          '& .MuiMenuItem-root, & .MuiListItemIcon-root, & .MuiTypography-root':
+            { color: 'text.primary' },
+        }}
+        anchorEl={anchorEl}
+        open={open}
+        onClose={closeMenu}
+      >
         <MenuItem onClick={handleExport} disabled={exportMutation.isPending}>
           <ListItemIcon>
             <SaveAltIcon fontSize="small" />
           </ListItemIcon>
           <ListItemText>Exportar Excel</ListItemText>
         </MenuItem>
-        <MenuItem onClick={handleTemplate} disabled={templateMutation.isPending}>
+        <MenuItem
+          onClick={handleTemplate}
+          disabled={templateMutation.isPending}
+        >
           <ListItemIcon>
             <FileDownloadIcon fontSize="small" />
           </ListItemIcon>

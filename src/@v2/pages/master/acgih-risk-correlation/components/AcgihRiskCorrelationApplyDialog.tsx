@@ -1,12 +1,12 @@
+import { correlationDialogSx } from '../acgih-correlation-presentation.styles';
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
-  Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -73,9 +73,8 @@ export const AcgihRiskCorrelationApplyDialog: FC<Props> = ({
   expectedLinks,
 }) => {
   const [confirmText, setConfirmText] = useState('');
-  const [result, setResult] = useState<IAcgihRiskCorrelationApplyResponse | null>(
-    null,
-  );
+  const [result, setResult] =
+    useState<IAcgihRiskCorrelationApplyResponse | null>(null);
   const apply = useApplyAcgihRiskCorrelation();
 
   useEffect(() => {
@@ -121,7 +120,13 @@ export const AcgihRiskCorrelationApplyDialog: FC<Props> = ({
   );
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+    <Dialog
+      sx={correlationDialogSx}
+      open={open}
+      onClose={handleClose}
+      maxWidth="sm"
+      fullWidth
+    >
       {!result ? (
         <>
           <DialogTitle>Consolidar vínculos com Fatores de Risco</DialogTitle>
@@ -136,9 +141,9 @@ export const AcgihRiskCorrelationApplyDialog: FC<Props> = ({
               promovidos e os Fatores de Risco homologados. Esperado:{' '}
               <strong>{promotedCount}</strong> indicadores promovidos e{' '}
               <strong>{expectedLinks}</strong> vínculos de risco, pois o TDI
-              possui dois fatores. Esta ação <strong>não cria regras na
-              Biblioteca Risco × Exame</strong>, não cria exames, não altera
-              NR-7 e não altera fatores de risco.
+              possui dois fatores. Esta ação{' '}
+              <strong>não cria regras na Biblioteca Risco × Exame</strong>, não
+              cria exames, não altera NR-7 e não altera fatores de risco.
             </Alert>
 
             <Divider sx={{ my: 1.5 }} />
@@ -164,18 +169,22 @@ export const AcgihRiskCorrelationApplyDialog: FC<Props> = ({
               </Alert>
             )}
           </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose} disabled={apply.isPending}>
-              Cancelar
-            </Button>
-            <Button
-              variant="contained"
-              onClick={handleConfirm}
-              disabled={!canConfirm}
-            >
-              {apply.isPending ? 'Consolidando…' : 'Consolidar vínculos'}
-            </Button>
-          </DialogActions>
+          <SModalButtons
+            mt={0}
+            p={6}
+            buttons={[
+              {
+                text: 'Cancelar',
+                onClick: handleClose,
+                disabled: apply.isPending,
+              },
+              {
+                text: apply.isPending ? 'Consolidando…' : 'Consolidar vínculos',
+                onClick: handleConfirm,
+                disabled: !canConfirm,
+              },
+            ]}
+          />
         </>
       ) : (
         <>
@@ -184,8 +193,14 @@ export const AcgihRiskCorrelationApplyDialog: FC<Props> = ({
             <Box display="flex" gap={1.5} flexWrap="wrap" mb={2}>
               <Count label="Solicitados" value={result.totals.requestedItems} />
               <Count label="Elegíveis" value={result.totals.eligibleItems} />
-              <Count label="Vínculos criados" value={result.totals.createdLinks} />
-              <Count label="Já vinculados" value={result.totals.alreadyLinked} />
+              <Count
+                label="Vínculos criados"
+                value={result.totals.createdLinks}
+              />
+              <Count
+                label="Já vinculados"
+                value={result.totals.alreadyLinked}
+              />
               <Count label="Ignorados" value={result.totals.skipped} />
               <Count label="Falhas" value={result.totals.failed} />
             </Box>
@@ -233,9 +248,7 @@ export const AcgihRiskCorrelationApplyDialog: FC<Props> = ({
                             ? `Ignorado: ${item.skipReason}`
                             : item.error
                               ? item.error
-                              : item.links
-                                  .map((l) => l.riskName)
-                                  .join(', ')
+                              : item.links.map((l) => l.riskName).join(', ')
                         }
                         primaryTypographyProps={{ variant: 'body2' }}
                         secondaryTypographyProps={{ variant: 'caption' }}
@@ -246,11 +259,11 @@ export const AcgihRiskCorrelationApplyDialog: FC<Props> = ({
               </>
             )}
           </DialogContent>
-          <DialogActions>
-            <Button variant="contained" onClick={onClose}>
-              Fechar
-            </Button>
-          </DialogActions>
+          <SModalButtons
+            mt={0}
+            p={6}
+            buttons={[{ text: 'Fechar', onClick: onClose }]}
+          />
         </>
       )}
     </Dialog>

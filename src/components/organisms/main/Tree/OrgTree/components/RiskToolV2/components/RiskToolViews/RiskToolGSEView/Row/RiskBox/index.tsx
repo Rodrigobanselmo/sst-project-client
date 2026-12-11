@@ -1,3 +1,4 @@
+import { resolveRiskChip } from 'core/utils/risk-chip.util';
 import { OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH } from 'components/organisms/main/Tree/OrgTree/components/OccupationalRiskResultPill';
 import { isActiveRecommendation } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/utils/calculateSuggestedResidualProbability.util';
 import { HistoryView } from '@v2/features/sst-operational/HistoryView';
@@ -343,6 +344,11 @@ export const RiskToolGSEViewRowRiskBox: FC<
                 {!hideRiskTypeTag && (
                   <STooltip title={riskChipTooltip} placement="top" arrow>
                     <Box
+                      data-risk-type-color={
+                        !isRepresentAll
+                          ? resolveRiskChip(data).colorKey
+                          : undefined
+                      }
                       sx={{
                         flexShrink: 0,
                         px: 4,

@@ -1,13 +1,13 @@
+import { correlationDialogSx } from '../acgih-correlation-presentation.styles';
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
-  Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -76,7 +76,9 @@ const Count: FC<{ label: string; value: number }> = ({ label, value }) => (
  */
 export const AcgihExamResolveDialog: FC<Props> = ({ open, onClose }) => {
   const [confirmText, setConfirmText] = useState('');
-  const [preview, setPreview] = useState<IAcgihExamResolveResponse | null>(null);
+  const [preview, setPreview] = useState<IAcgihExamResolveResponse | null>(
+    null,
+  );
   const [result, setResult] = useState<IAcgihExamResolveResponse | null>(null);
   const resolve = useResolveAcgihExamLinks();
 
@@ -131,7 +133,13 @@ export const AcgihExamResolveDialog: FC<Props> = ({ open, onClose }) => {
   const isLoadingPreview = !preview && resolve.isPending && !result;
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+    <Dialog
+      sx={correlationDialogSx}
+      open={open}
+      onClose={handleClose}
+      maxWidth="md"
+      fullWidth
+    >
       <DialogTitle>
         {isResult
           ? 'Resolver exames ACGIH/BEI — resultado'
@@ -141,7 +149,9 @@ export const AcgihExamResolveDialog: FC<Props> = ({ open, onClose }) => {
         {isLoadingPreview && (
           <Box display="flex" alignItems="center" gap={1.5} py={3}>
             <CircularProgress size={20} />
-            <Typography variant="body2">Gerando prévia (sem escrita)…</Typography>
+            <Typography variant="body2">
+              Gerando prévia (sem escrita)…
+            </Typography>
           </Box>
         )}
 
@@ -259,16 +269,29 @@ export const AcgihExamResolveDialog: FC<Props> = ({ open, onClose }) => {
           </>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} disabled={resolve.isPending}>
-          {isResult ? 'Fechar' : 'Cancelar'}
-        </Button>
-        {!isResult && (
-          <Button variant="contained" onClick={handleConfirm} disabled={!canConfirm}>
-            {resolve.isPending && !!preview ? 'Resolvendo…' : 'Resolver exames'}
-          </Button>
-        )}
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          {
+            text: isResult ? 'Fechar' : 'Cancelar',
+            onClick: handleClose,
+            disabled: resolve.isPending,
+          },
+          ...(!isResult
+            ? [
+                {
+                  text:
+                    resolve.isPending && !!preview
+                      ? 'Resolvendo…'
+                      : 'Resolver exames',
+                  onClick: handleConfirm,
+                  disabled: !canConfirm,
+                },
+              ]
+            : []),
+        ]}
+      />
     </Dialog>
   );
 };

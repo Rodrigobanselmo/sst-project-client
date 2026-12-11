@@ -1,9 +1,13 @@
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
 import { FC } from 'react';
 
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditIcon from '@mui/icons-material/Edit';
-import { Box, Chip, IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import { useRouter } from 'next/router';
 import { STextRow } from '@v2/components/organisms/STable/addons/addons-rows/STextRow/STextRow';
 import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
@@ -17,9 +21,7 @@ import type { IAcgihBeiIndicator } from '@v2/services/medicine/acgih-bei-indicat
 import { RoutesEnum } from 'core/enums/routes.enums';
 
 import {
-  acgihBeiConfidenceColors,
   acgihBeiConfidenceLabels,
-  acgihBeiStatusColors,
   acgihBeiStatusLabels,
 } from '../acgih-bei-indicator-labels';
 import {
@@ -37,7 +39,18 @@ const PendenciesCell: FC<{ item: IAcgihBeiIndicator }> = ({ item }) => {
   if (!pendencies.length) {
     return (
       <Box display="flex" justifyContent="center" width="100%">
-        <Chip size="small" color="success" label="OK" sx={{ fontWeight: 600 }} />
+        <Box
+          component="span"
+          sx={{
+            color: (theme) =>
+              theme.palette.success[
+                theme.palette.mode === 'dark' ? 'main' : 'dark'
+              ],
+            fontWeight: 600,
+          }}
+        >
+          OK
+        </Box>
       </Box>
     );
   }
@@ -60,12 +73,25 @@ const PendenciesCell: FC<{ item: IAcgihBeiIndicator }> = ({ item }) => {
   return (
     <Box display="flex" justifyContent="center" width="100%">
       <Tooltip title={tooltip}>
-        <Chip
-          size="small"
-          color={critical > 0 ? 'warning' : 'default'}
-          label={pendencies.length}
-          sx={{ fontWeight: 600, cursor: 'default' }}
-        />
+        <Box
+          component="span"
+          sx={{
+            display: 'inline-flex',
+            width: 24,
+            height: 24,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            borderRadius: '50%',
+            bgcolor: critical > 0 ? 'warning.main' : 'action.selected',
+            color: critical > 0 ? 'warning.contrastText' : 'text.primary',
+            fontWeight: 600,
+            fontSize: '0.75rem',
+            cursor: 'default',
+          }}
+        >
+          {pendencies.length}
+        </Box>
       </Tooltip>
     </Box>
   );
@@ -116,13 +142,19 @@ export const AcgihBeiIndicatorTable: FC<Props> = ({
       column: 'minmax(180px, 1fr)',
       header: <STableHRow>Determinante</STableHRow>,
       row: (row) => (
-        <STextRow text={row.determinant ?? '—'} tooltipMinLength={30} lineNumber={2} />
+        <STextRow
+          text={row.determinant ?? '—'}
+          tooltipMinLength={30}
+          lineNumber={2}
+        />
       ),
     },
     {
       column: '130px',
       header: <STableHRow>Matriz</STableHRow>,
-      row: (row) => <STextRow text={row.biologicalMatrix ?? '—'} lineNumber={2} />,
+      row: (row) => (
+        <STextRow text={row.biologicalMatrix ?? '—'} lineNumber={2} />
+      ),
     },
     {
       column: '150px',
@@ -145,11 +177,21 @@ export const AcgihBeiIndicatorTable: FC<Props> = ({
       row: (row) => (
         <Box display="flex" justifyContent="center" width="100%">
           {row.confidence ? (
-            <Chip
-              size="small"
-              color={acgihBeiConfidenceColors[row.confidence]}
-              label={acgihBeiConfidenceLabels[row.confidence]}
-            />
+            <Box
+              component="span"
+              sx={{
+                color: (theme) =>
+                  theme.palette[
+                    row.confidence === 'HIGH'
+                      ? 'success'
+                      : row.confidence === 'MEDIUM'
+                        ? 'warning'
+                        : 'error'
+                  ][theme.palette.mode === 'dark' ? 'main' : 'dark'],
+              }}
+            >
+              {acgihBeiConfidenceLabels[row.confidence]}
+            </Box>
           ) : (
             <STextRow text="—" justify="center" />
           )}
@@ -161,11 +203,7 @@ export const AcgihBeiIndicatorTable: FC<Props> = ({
       header: <STableHRow justify="center">Status</STableHRow>,
       row: (row) => (
         <Box display="flex" justifyContent="center" width="100%">
-          <Chip
-            size="small"
-            color={acgihBeiStatusColors[row.status]}
-            label={acgihBeiStatusLabels[row.status]}
-          />
+          <STextRow text={acgihBeiStatusLabels[row.status]} justify="center" />
         </Box>
       ),
     },
@@ -195,7 +233,11 @@ export const AcgihBeiIndicatorTable: FC<Props> = ({
             </IconButton>
           </Tooltip>
           <Tooltip title="Remover indicador">
-            <IconButton size="small" color="error" onClick={() => onDelete(row)}>
+            <IconButton
+              size="small"
+              color="error"
+              onClick={() => onDelete(row)}
+            >
               <DeleteOutlineIcon fontSize="small" />
             </IconButton>
           </Tooltip>
@@ -210,13 +252,15 @@ export const AcgihBeiIndicatorTable: FC<Props> = ({
         isLoading={isLoading}
         table={tableData}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>
+        )}
         renderBody={({ data: rowsData, rows }) => (
           <STableBody
             rows={rowsData}
             contentEmpty="Nenhum indicador ACGIH/BEI encontrado com os filtros atuais."
             renderRow={(row) => (
-              <STableRow key={row.id} minHeight={40}>
+              <STableRow key={row.id} sx={outlinedTableRowSx}>
                 {rows.map((render) => render(row))}
               </STableRow>
             )}

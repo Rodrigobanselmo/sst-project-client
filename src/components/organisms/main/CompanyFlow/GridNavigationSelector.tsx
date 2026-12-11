@@ -4,6 +4,7 @@ import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton'
 import { useEffect, useState } from 'react';
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
+import { useNavigationHref } from 'core/hooks/useNavigationHref';
 import {
   Box,
   ButtonBase,
@@ -71,6 +72,7 @@ export function GridNavigationSelector({
   favoriteCatalog?: GridNavigationItem[];
 }) {
   const router = useRouter();
+  const navigationHref = useNavigationHref();
   const favorites = useNavigationFavorites(favoriteUserId);
   const canFavorite = navigationCenter || favoriteUserId != null;
   const favoriteKey = (item: GridNavigationItem) =>
@@ -178,7 +180,7 @@ export function GridNavigationSelector({
             <ButtonBase
               key={item.id}
               component={item.onClick ? 'button' : NextLink}
-              href={item.onClick ? undefined : item.href}
+              href={item.onClick ? undefined : navigationHref(item.href)}
               shallow={item.shallow}
               onClick={(event) => {
                 close();

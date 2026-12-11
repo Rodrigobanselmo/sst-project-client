@@ -1,8 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+import { userModalSx } from '../ModalAddUsers/userModal.styles';
 import React, { FC, useEffect, useState } from 'react';
 
-import { Box } from '@mui/material';
-import SText from 'components/atoms/SText';
 import SModal, {
   SModalButtons,
   SModalHeader,
@@ -10,10 +8,6 @@ import SModal, {
 } from 'components/molecules/SModal';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
 import { ReportAccordion } from 'components/organisms/accordions/ReportAccordion/ReportAccordion';
-import { ModalAddAccessGroup } from 'components/organisms/modals/ModalAddAccessGroup';
-import { ModalAddUsers } from 'components/organisms/modals/ModalAddUsers';
-import { ModalSelectAccessGroups } from 'components/organisms/modals/ModalSelectAccessGroup';
-import { UsersTable } from 'components/organisms/tables/UsersTable';
 
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useModal } from 'core/hooks/useModal';
@@ -35,7 +29,6 @@ export const ModalReportSelect: FC = () => {
       ModalEnum.REPORT_SELECT,
     ) as typeof initialReportSelectState;
 
-    // eslint-disable-next-line prettier/prettier
     if (
       initialData &&
       Object.keys(initialData)?.length &&
@@ -62,15 +55,10 @@ export const ModalReportSelect: FC = () => {
     onClose();
   };
 
-  const onSubmit = () => {
-    data.onSelect?.(data);
-    onClose();
-  };
-
   const buttons = [
     {
       variant: 'outlined',
-      text: 'Cancelar',
+      text: 'Fechar',
       onClick: () => onCloseNoSelect(),
     },
   ] as IModalButton[];
@@ -83,11 +71,13 @@ export const ModalReportSelect: FC = () => {
     >
       <SModalPaper
         sx={{
-          backgroundColor: (theme) => theme.palette.mode === 'dark' ? theme.palette.background.paper : theme.palette.grey[200],
+          ...userModalSx,
+          maxHeight: '90dvh',
+          overflowY: 'auto',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          width: ['100%', '100%', 600],
+          width: ['100%', '100%', 720],
         }}
         center
         p={8}

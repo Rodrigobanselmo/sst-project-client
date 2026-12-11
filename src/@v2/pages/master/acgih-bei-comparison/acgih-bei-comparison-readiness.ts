@@ -34,7 +34,8 @@ export const getComparisonReadiness = (
       key: 'acgih-low',
       label: 'ACGIH baixa confiança',
       color: 'error',
-      tooltip: 'Transcrição ACGIH/BEI com baixa confiança. Revisar contra a fonte.',
+      tooltip:
+        'Transcrição ACGIH/BEI com baixa confiança. Revisar contra a fonte.',
     });
   }
   if (row.acgihBeiStatus === 'DRAFT') {
@@ -148,13 +149,14 @@ export type TechnicalDiffPart = {
   detail: string;
 };
 
-const DIFF_PREFIX_LABELS: Array<{ match: RegExp; key: string; label: string }> = [
-  { match: /^determinante/i, key: 'determinante', label: 'Determinante' },
-  { match: /^matriz/i, key: 'matriz', label: 'Matriz' },
-  { match: /^momento/i, key: 'momento', label: 'Momento de coleta' },
-  { match: /^valor/i, key: 'valor', label: 'Valor' },
-  { match: /^unidade/i, key: 'unidade', label: 'Unidade' },
-];
+const DIFF_PREFIX_LABELS: Array<{ match: RegExp; key: string; label: string }> =
+  [
+    { match: /^determinante/i, key: 'determinante', label: 'Determinante' },
+    { match: /^matriz/i, key: 'matriz', label: 'Matriz' },
+    { match: /^momento/i, key: 'momento', label: 'Momento de coleta' },
+    { match: /^valor/i, key: 'valor', label: 'Valor' },
+    { match: /^unidade/i, key: 'unidade', label: 'Unidade' },
+  ];
 
 /**
  * Parsing seguro do technicalDiff (texto livre vindo da API). Formato esperado:

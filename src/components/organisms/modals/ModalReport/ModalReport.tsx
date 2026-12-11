@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+import { userModalSx } from '../ModalAddUsers/userModal.styles';
 import React, { FC, useEffect, useState } from 'react';
 import { UseMutationResult } from 'react-query';
 
@@ -58,7 +58,6 @@ export const ModalReport: FC = () => {
       ModalEnum.MODAL_REPORT,
     ) as typeof initialReportState;
 
-    // eslint-disable-next-line prettier/prettier
     if (
       initialData &&
       Object.keys(initialData)?.length &&
@@ -116,6 +115,7 @@ export const ModalReport: FC = () => {
   };
 
   const onCloseNoSelect = () => {
+    if (reportMutation.isLoading) return;
     data.onCloseWithoutSelect?.();
     onClose();
   };
@@ -156,7 +156,7 @@ export const ModalReport: FC = () => {
       onClick: () => onCloseNoSelect(),
     },
     {
-      text: 'Confirmar',
+      text: 'Gerar relatório',
       variant: 'contained',
       onClick: () => onSubmit(),
     },
@@ -177,7 +177,9 @@ export const ModalReport: FC = () => {
     >
       <SModalPaper
         sx={{
-          backgroundColor: (theme) => theme.palette.mode === 'dark' ? theme.palette.background.paper : theme.palette.grey[200],
+          ...userModalSx,
+          maxHeight: '90dvh',
+          overflowY: 'auto',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -194,10 +196,11 @@ export const ModalReport: FC = () => {
           title={data.title || ' '}
         />
 
-        <Box maxHeight={500} overflow={'hidden'}>
+        <Box maxHeight={500} overflow={'auto'}>
           <STableFilterBox
             mt={8}
             filterProps={{
+              polished: true,
               filters,
               ...filterProps,
               addFilter,

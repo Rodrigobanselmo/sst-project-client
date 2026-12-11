@@ -1,3 +1,4 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import { userModalSx } from '../../userModal.styles';
@@ -5,10 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -215,22 +214,32 @@ export function ChangeUserEmailDialog({
             </>
           )}
         </DialogContent>
-        <DialogActions sx={{ p: 8, gap: 4, flexWrap: 'wrap' }}>
-          <Button onClick={close} disabled={mutation.isLoading}>
-            {result ? 'Concluir' : 'Cancelar'}
-          </Button>
-          {!result && (
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={
-                mutation.isLoading || !email.trim() || !confirmation.trim()
-              }
-            >
-              {mutation.isLoading ? 'Alterando…' : 'Confirmar troca de e-mail'}
-            </Button>
-          )}
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={8}
+          onClose={close}
+          buttons={[
+            {
+              text: result ? 'Fechar' : 'Cancelar',
+              onClick: close,
+              disabled: mutation.isLoading,
+            },
+            ...(!result
+              ? [
+                  {
+                    text: mutation.isLoading
+                      ? 'Alterando…'
+                      : 'Confirmar troca de e-mail',
+                    type: 'submit' as const,
+                    disabled:
+                      mutation.isLoading ||
+                      !email.trim() ||
+                      !confirmation.trim(),
+                  },
+                ]
+              : []),
+          ]}
+        />
       </Box>
     </Dialog>
   );

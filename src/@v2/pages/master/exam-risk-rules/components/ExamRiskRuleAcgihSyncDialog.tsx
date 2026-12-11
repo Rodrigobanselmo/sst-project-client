@@ -1,12 +1,13 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { examRiskRuleDialogSx } from '../exam-risk-rule-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   List,
@@ -124,7 +125,13 @@ export const ExamRiskRuleAcgihSyncDialog: FC<Props> = ({ open, onClose }) => {
     result?.items.filter((i) => i.action === 'blocked') ?? [];
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+    <Dialog
+      sx={examRiskRuleDialogSx}
+      open={open}
+      onClose={handleClose}
+      maxWidth="md"
+      fullWidth
+    >
       {!result ? (
         <>
           <DialogTitle>Sincronizar ACGIH/BEI</DialogTitle>
@@ -133,18 +140,16 @@ export const ExamRiskRuleAcgihSyncDialog: FC<Props> = ({ open, onClose }) => {
               Esta ação sincroniza indicadores ACGIH/BEI consolidados com a
               Biblioteca Risco × Exame. Pode criar regras técnicas (
               <strong>Critério técnico</strong>) ou anexar ACGIH/BEI como fonte
-              complementar a regras NR-07 existentes. Não altera NR-7, não altera
-              fatores de risco e não cria vínculos diretamente em empresas.
+              complementar a regras NR-07 existentes. Não altera NR-7, não
+              altera fatores de risco e não cria vínculos diretamente em
+              empresas.
             </Alert>
 
             {totals && (
               <Box display="flex" gap={1} flexWrap="wrap" mb={2}>
                 <Count label="Indicadores" value={totals.indicators} />
                 <Count label="Regras novas" value={totals.rulesCreated} />
-                <Count
-                  label="Referências"
-                  value={totals.referencesCreated}
-                />
+                <Count label="Referências" value={totals.referencesCreated} />
                 <Count label="Bloqueados" value={totals.blocked} />
                 <Count label="Já sincronizados" value={totals.alreadySynced} />
               </Box>
@@ -155,16 +160,18 @@ export const ExamRiskRuleAcgihSyncDialog: FC<Props> = ({ open, onClose }) => {
                 severity="warning"
                 sx={{ mb: 2 }}
                 action={
-                  <Button
-                    color="inherit"
+                  <SActionButton
+                    appearance="command"
                     size="small"
                     onClick={() => {
                       onClose();
-                      router.push(RoutesEnum.DATABASE_ACGIH_BEI_RISK_CORRELATION);
+                      router.push(
+                        RoutesEnum.DATABASE_ACGIH_BEI_RISK_CORRELATION,
+                      );
                     }}
                   >
                     Ir para Correlação ACGIH/BEI
-                  </Button>
+                  </SActionButton>
                 }
               >
                 Existem indicadores ACGIH/BEI sem exame do sistema vinculado.
@@ -195,18 +202,24 @@ export const ExamRiskRuleAcgihSyncDialog: FC<Props> = ({ open, onClose }) => {
               </Alert>
             )}
           </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose} disabled={sync.isPending}>
-              Cancelar
-            </Button>
-            <Button
-              variant="contained"
-              onClick={handleConfirm}
-              disabled={!canConfirm}
-            >
-              {sync.isPending ? 'Sincronizando…' : 'Sincronizar ACGIH/BEI'}
-            </Button>
-          </DialogActions>
+          <SModalButtons
+            mt={0}
+            p={6}
+            buttons={[
+              {
+                text: 'Cancelar',
+                onClick: handleClose,
+                disabled: sync.isPending,
+              },
+              {
+                text: sync.isPending
+                  ? 'Sincronizando…'
+                  : 'Sincronizar ACGIH/BEI',
+                onClick: handleConfirm,
+                disabled: !canConfirm,
+              },
+            ]}
+          />
         </>
       ) : (
         <>
@@ -215,10 +228,7 @@ export const ExamRiskRuleAcgihSyncDialog: FC<Props> = ({ open, onClose }) => {
             {totals && (
               <Box display="flex" gap={1} flexWrap="wrap" mb={2}>
                 <Count label="Regras criadas" value={totals.rulesCreated} />
-                <Count
-                  label="Referências"
-                  value={totals.referencesCreated}
-                />
+                <Count label="Referências" value={totals.referencesCreated} />
                 <Count label="Já sincronizados" value={totals.alreadySynced} />
                 <Count label="Bloqueados" value={totals.blocked} />
                 <Count label="Falhas" value={totals.failed} />
@@ -230,7 +240,8 @@ export const ExamRiskRuleAcgihSyncDialog: FC<Props> = ({ open, onClose }) => {
               sx={{ mb: 2 }}
             >
               Sincronização concluída. Revise a biblioteca e teste o fator de
-              risco na empresa com &quot;Mostrar todos os exames&quot; desligado.
+              risco na empresa com &quot;Mostrar todos os exames&quot;
+              desligado.
             </Alert>
 
             {blockedItems.length > 0 && (
@@ -282,11 +293,11 @@ export const ExamRiskRuleAcgihSyncDialog: FC<Props> = ({ open, onClose }) => {
               </>
             )}
           </DialogContent>
-          <DialogActions>
-            <Button variant="contained" onClick={onClose}>
-              Fechar
-            </Button>
-          </DialogActions>
+          <SModalButtons
+            mt={0}
+            p={6}
+            buttons={[{ text: 'Fechar', onClick: onClose }]}
+          />
         </>
       )}
     </Dialog>

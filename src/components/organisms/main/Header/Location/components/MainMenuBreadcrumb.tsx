@@ -4,6 +4,7 @@ import { Box, Link, Typography } from '@mui/material';
 import NextLink from 'next/link';
 import { getCompanyNavigationColor } from '../../../CompanyFlow/navigation-colors';
 import { GroupedBreadcrumbArea } from './GroupedBreadcrumbArea';
+import { useNavigationHref } from 'core/hooks/useNavigationHref';
 
 export function MainMenuBreadcrumb({
   trail,
@@ -13,6 +14,7 @@ export function MainMenuBreadcrumb({
   companyId: string;
 }) {
   const { isTablet } = useSidebarDrawer();
+  const navigationHref = useNavigationHref(companyId);
   return (
     <Box
       component="nav"
@@ -29,7 +31,7 @@ export function MainMenuBreadcrumb({
         gap: 3,
       }}
     >
-      <NextLink href="/dashboard" passHref>
+      <NextLink href={navigationHref('/dashboard')} passHref>
         <Link
           aria-label="Home"
           title="Home"

@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Control,
@@ -9,7 +10,6 @@ import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import {
   Alert,
   Box,
-  Button,
   CircularProgress,
   IconButton,
   Tooltip,
@@ -327,7 +327,7 @@ export function NeutralLanguageReview({
         >
           {canReuse && !!proposal.existingOptions?.length && (
             <Box sx={{ mb: 8 }}>
-              <Typography color="text.main" fontWeight={600}>
+              <Typography color="text.primary" fontWeight={600}>
                 Cadastros semelhantes já disponíveis
               </Typography>
               <Typography
@@ -357,7 +357,7 @@ export function NeutralLanguageReview({
                     · {option.classification}
                   </Typography>
                   <Typography
-                    color="text.main"
+                    color="text.primary"
                     sx={{
                       mt: 3,
                       whiteSpace: 'pre-wrap',
@@ -373,9 +373,8 @@ export function NeutralLanguageReview({
                   >
                     {option.reason}
                   </Typography>
-                  <Button
+                  <SActionButton
                     type="button"
-                    variant="outlined"
                     sx={{ mt: 5 }}
                     disabled={!!choosing || disabled}
                     onClick={() => void chooseExisting(option)}
@@ -383,7 +382,7 @@ export function NeutralLanguageReview({
                     {choosing === option.id
                       ? 'Conferindo cadastro…'
                       : 'Usar este cadastro'}
-                  </Button>
+                  </SActionButton>
                 </Box>
               ))}
             </Box>
@@ -394,7 +393,7 @@ export function NeutralLanguageReview({
               selecionados.
             </Typography>
           )}
-          <Typography color="text.main" fontWeight={600} mb={4}>
+          <Typography color="text.primary" fontWeight={600} mb={4}>
             {proposal.status === 'REVISED'
               ? 'Confira a sugestão antes de aplicar'
               : proposal.status === 'UNCHANGED'
@@ -405,7 +404,7 @@ export function NeutralLanguageReview({
             Texto original
           </Typography>
           <Typography
-            color="text.main"
+            color="text.primary"
             sx={{
               whiteSpace: 'pre-wrap',
               overflowWrap: 'anywhere',
@@ -421,7 +420,7 @@ export function NeutralLanguageReview({
                 Sugestão de linguagem neutra
               </Typography>
               <Typography
-                color="text.main"
+                color="text.primary"
                 sx={{
                   whiteSpace: 'pre-wrap',
                   overflowWrap: 'anywhere',
@@ -448,16 +447,15 @@ export function NeutralLanguageReview({
           </Typography>
           <Box display="flex" flexWrap="wrap" gap={4} mt={6}>
             {proposal.status === 'REVISED' && (
-              <Button
+              <SActionButton
                 type="button"
-                variant="contained"
                 disabled={!!choosing || disabled}
                 onClick={accept}
               >
                 Aplicar sugestão
-              </Button>
+              </SActionButton>
             )}
-            <Button
+            <SActionButton
               type="button"
               disabled={!!choosing}
               onClick={() => setProposal(null)}
@@ -465,7 +463,7 @@ export function NeutralLanguageReview({
               {proposal.status === 'REVISED'
                 ? 'Manter texto original'
                 : 'Fechar revisão'}
-            </Button>
+            </SActionButton>
           </Box>
         </Box>
       )}

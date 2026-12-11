@@ -8,11 +8,13 @@ export function RecordNavigationBranch({
   activeIndex = 0,
   columns = 4,
   compact = false,
+  minContentWidth,
 }: {
   children: ReactNode;
   activeIndex?: number;
   columns?: number;
   compact?: boolean;
+  minContentWidth?: number;
 }) {
   return (
     <Box
@@ -23,7 +25,7 @@ export function RecordNavigationBranch({
           xs: '12px',
           md: `calc(${(activeIndex * 100) / columns}% + ${12 + (activeIndex * 6) / columns}px)`,
         },
-        minWidth: 0,
+        minWidth: minContentWidth ? { xs: 0, md: minContentWidth + 40 } : 0,
       }}
     >
       <Box

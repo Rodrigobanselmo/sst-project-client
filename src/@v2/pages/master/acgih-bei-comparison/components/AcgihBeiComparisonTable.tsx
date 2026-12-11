@@ -1,3 +1,11 @@
+import { ComparisonLabel as Chip } from './ComparisonLabel';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC } from 'react';
 
 import AddLinkIcon from '@mui/icons-material/AddLink';
@@ -5,7 +13,7 @@ import BiotechIcon from '@mui/icons-material/Biotech';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import ScienceIcon from '@mui/icons-material/Science';
-import { Box, Button, Chip, IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import { useRouter } from 'next/router';
 import { STextRow } from '@v2/components/organisms/STable/addons/addons-rows/STextRow/STextRow';
 import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
@@ -163,7 +171,7 @@ export const AcgihBeiComparisonTable: FC<Props> = ({
       column: 'minmax(160px, 1fr)',
       header: <STableHRow>Match NR-7</STableHRow>,
       row: (row) => (
-        <Box display="flex" flexDirection="column" gap={0.5}>
+        <Box display="flex" flexDirection="column" gap={3}>
           <Chip
             size="small"
             variant="outlined"
@@ -191,8 +199,8 @@ export const AcgihBeiComparisonTable: FC<Props> = ({
             ? row.ruleMatchMethod
             : null;
         return (
-          <Box display="flex" flexDirection="column" gap={0.5}>
-            <Box display="flex" gap={0.5} flexWrap="wrap" alignItems="center">
+          <Box display="flex" flexDirection="column" gap={3}>
+            <Box display="flex" gap={3} flexWrap="wrap" alignItems="center">
               <Chip
                 size="small"
                 variant="outlined"
@@ -235,9 +243,11 @@ export const AcgihBeiComparisonTable: FC<Props> = ({
           operational != null &&
           (operational as string) !== (row.comparisonStatus as string);
         return (
-          <Box display="flex" flexDirection="column" gap={0.5}>
-            <Box display="flex" gap={0.5} flexWrap="wrap">
-              <Tooltip title={comparisonStatusExplanations[row.comparisonStatus]}>
+          <Box display="flex" flexDirection="column" gap={3}>
+            <Box display="flex" gap={3} flexWrap="wrap">
+              <Tooltip
+                title={comparisonStatusExplanations[row.comparisonStatus]}
+              >
                 <Chip
                   size="small"
                   color={comparisonStatusColors[row.comparisonStatus]}
@@ -275,10 +285,14 @@ export const AcgihBeiComparisonTable: FC<Props> = ({
               <Box display="flex" flexDirection="column" gap={0.25}>
                 {diffParts.map((part) => (
                   <Tooltip key={part.key} title={part.detail}>
-                    <Box display="flex" gap={0.5} alignItems="baseline">
+                    <Box display="flex" gap={3} alignItems="baseline">
                       <Box
                         component="span"
-                        sx={{ fontSize: 11, fontWeight: 600, color: 'text.secondary' }}
+                        sx={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          color: 'text.secondary',
+                        }}
                       >
                         {part.label}:
                       </Box>
@@ -344,20 +358,21 @@ export const AcgihBeiComparisonTable: FC<Props> = ({
         if (!row.review) {
           return (
             <Box display="flex" width="100%">
-              <Button
+              <SActionButton
                 size="small"
-                variant="outlined"
+                appearance="command"
+                startIcon={<EditIcon />}
                 onClick={() => onRegisterDecision(row)}
               >
                 Registrar decisão
-              </Button>
+              </SActionButton>
             </Box>
           );
         }
         const isClearing = clearingId === row.acgihBeiId;
         return (
-          <Box display="flex" flexDirection="column" gap={0.5}>
-            <Box display="flex" gap={0.5} flexWrap="wrap" alignItems="center">
+          <Box display="flex" flexDirection="column" gap={3}>
+            <Box display="flex" gap={3} flexWrap="wrap" alignItems="center">
               <Tooltip
                 title={comparisonDecisionExplanations[row.review.decision]}
               >
@@ -404,23 +419,25 @@ export const AcgihBeiComparisonTable: FC<Props> = ({
               fontSize={10}
               color="text.secondary"
             />
-            <Box display="flex" gap={0.5}>
-              <Button
+            <Box display="flex" gap={3}>
+              <SActionButton
                 size="small"
-                variant="text"
+                appearance="command"
+                startIcon={<EditIcon />}
                 onClick={() => onRegisterDecision(row)}
               >
                 Editar
-              </Button>
-              <Button
+              </SActionButton>
+              <SActionButton
                 size="small"
-                variant="text"
-                color="error"
+                appearance="command"
+                sx={{ color: 'error.main' }}
                 disabled={isClearing}
+                startIcon={<DeleteOutlineIcon />}
                 onClick={() => onClearDecision(row)}
               >
                 Limpar
-              </Button>
+              </SActionButton>
             </Box>
           </Box>
         );
@@ -455,15 +472,15 @@ export const AcgihBeiComparisonTable: FC<Props> = ({
           <Box display="flex" justifyContent="center" width="100%">
             <Tooltip title={disabledReason}>
               <span>
-                <Button
+                <SActionButton
                   size="small"
-                  variant="outlined"
+                  appearance="command"
                   startIcon={<AddLinkIcon />}
                   disabled={!eligible || isApplying}
                   onClick={() => onAddReference(row)}
                 >
                   Adicionar
-                </Button>
+                </SActionButton>
               </span>
             </Tooltip>
           </Box>
@@ -474,7 +491,7 @@ export const AcgihBeiComparisonTable: FC<Props> = ({
       column: '130px',
       header: <STableHRow justify="center">Abrir</STableHRow>,
       row: (row) => (
-        <Box display="flex" justifyContent="center" gap={0.5} width="100%">
+        <Box display="flex" justifyContent="center" gap={3} width="100%">
           <Tooltip
             title={
               row.nr7IndicatorId
@@ -534,13 +551,19 @@ export const AcgihBeiComparisonTable: FC<Props> = ({
         isLoading={isLoading}
         table={tableData}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>
+        )}
         renderBody={({ data: rowsData, rows }) => (
           <STableBody
             rows={rowsData}
             contentEmpty="Nenhum item de comparação encontrado com os filtros atuais."
             renderRow={(row) => (
-              <STableRow key={row.acgihBeiId} minHeight={40}>
+              <STableRow
+                key={row.acgihBeiId}
+                minHeight={48}
+                sx={{ ...outlinedTableRowSx, borderRadius: '24px', py: 6 }}
+              >
                 {rows.map((render) => render(row))}
               </STableRow>
             )}

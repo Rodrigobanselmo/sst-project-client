@@ -44,6 +44,7 @@ export const ConfirmationModal = ({
       minWidthDesk={500}
       maxWidthDesk={500}
       closeButtonOptions={{
+        appearance: 'brand-light',
         text: cancelText,
         onClick: handleCancel,
       }}

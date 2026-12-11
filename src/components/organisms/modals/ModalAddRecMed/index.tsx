@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   Control,
@@ -77,7 +76,7 @@ function MeasureClassification({
                 borderRadius: '999px !important',
                 m: '0 !important',
                 px: 6,
-                color: 'text.main',
+                color: 'text.primary',
                 lineHeight: 1.3,
                 '&.Mui-selected, &.Mui-selected:hover': {
                   bgcolor: 'primary.main',
@@ -203,13 +202,13 @@ export const ModalAddRecMed = () => {
           maxWidth: 'calc(100vw - 24px) !important',
           maxHeight: 'calc(100dvh - 24px)',
           overflowY: 'auto',
-          borderRadius: '24px',
+          borderRadius: '28px',
           p: { xs: 8, sm: 12 },
           '& .MuiButton-root, & button, & [role="button"]': {
             borderRadius: '999px',
           },
           '& .MuiButton-root': { textTransform: 'none', minHeight: '38px' },
-          '& .MuiOutlinedInput-root': { borderRadius: '16px' },
+          '& .MuiOutlinedInput-root': { borderRadius: '20px' },
           '& .MuiChip-root': { borderRadius: '999px' },
           '& input[type="radio"] + .MuiTypography-root': {
             borderRadius: '999px !important',
@@ -273,7 +272,7 @@ export const ModalAddRecMed = () => {
             border: '1px solid',
             borderColor: 'divider',
             bgcolor: 'action.hover',
-            color: 'text.main',
+            color: 'text.primary',
           }}
         >
           <Typography color="text.main" variant="body2" fontWeight={600}>

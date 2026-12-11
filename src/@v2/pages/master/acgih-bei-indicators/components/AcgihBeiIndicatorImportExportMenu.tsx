@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { acgihBeiSurfaceSx } from '../acgih-bei-presentation.styles';
 import { FC, useRef, useState } from 'react';
 
 import {
@@ -6,13 +8,7 @@ import {
   KeyboardArrowDown as KeyboardArrowDownIcon,
   SaveAlt as SaveAltIcon,
 } from '@mui/icons-material';
-import {
-  Button,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-} from '@mui/material';
+import { ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
 import {
   useApplyAcgihBeiIndicatorImport,
   useDownloadAcgihBeiIndicatorTemplate,
@@ -89,22 +85,35 @@ export const AcgihBeiIndicatorImportExportMenu: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Button
-        variant="outlined"
+      <SActionButton
+        appearance="command"
+        startIcon={<FileDownloadIcon />}
         onClick={(e) => setAnchorEl(e.currentTarget)}
         endIcon={<KeyboardArrowDownIcon />}
       >
         Excel (curadoria)
-      </Button>
+      </SActionButton>
 
-      <Menu anchorEl={anchorEl} open={open} onClose={closeMenu}>
+      <Menu
+        sx={{
+          ...acgihBeiSurfaceSx,
+          '& .MuiMenuItem-root, & .MuiListItemText-primary, & .MuiListItemIcon-root':
+            { color: 'text.primary' },
+        }}
+        anchorEl={anchorEl}
+        open={open}
+        onClose={closeMenu}
+      >
         <MenuItem onClick={handleExport} disabled={exportMutation.isPending}>
           <ListItemIcon>
             <SaveAltIcon fontSize="small" />
           </ListItemIcon>
           <ListItemText>Exportar Excel</ListItemText>
         </MenuItem>
-        <MenuItem onClick={handleTemplate} disabled={templateMutation.isPending}>
+        <MenuItem
+          onClick={handleTemplate}
+          disabled={templateMutation.isPending}
+        >
           <ListItemIcon>
             <FileDownloadIcon fontSize="small" />
           </ListItemIcon>

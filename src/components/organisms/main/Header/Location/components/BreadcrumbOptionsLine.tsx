@@ -12,6 +12,7 @@ import {
   Popper,
 } from '@mui/material';
 import { useRouter } from 'next/router';
+import { useNavigationHref } from 'core/hooks/useNavigationHref';
 
 export type BreadcrumbOption = {
   id?: string;
@@ -35,6 +36,7 @@ export function BreadcrumbOptionsLine({
   trigger = 'line',
 }: Props) {
   const router = useRouter();
+  const navigationHref = useNavigationHref();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -188,7 +190,8 @@ export function BreadcrumbOptionsLine({
                     selected={item.label === label}
                     onClick={() => {
                       close();
-                      if (item.href) void router.push(item.href);
+                      if (item.href)
+                        void router.push(navigationHref(item.href));
                       else item.onClick?.();
                     }}
                     sx={{

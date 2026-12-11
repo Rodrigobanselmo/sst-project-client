@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { IconButton, Menu, MenuItem } from '@mui/material';
 import { useRouter } from 'next/router';
+import { useNavigationHref } from 'core/hooks/useNavigationHref';
 
 import { getGseAreaNavItems } from 'core/constants/gse-area-navigation.constants';
 
@@ -12,6 +13,7 @@ type Props = {
 
 export function GseBreadcrumbSubareaMenu({ companyId }: Props): JSX.Element {
   const router = useRouter();
+  const navigationHref = useNavigationHref(companyId);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const items = getGseAreaNavItems({
@@ -37,7 +39,7 @@ export function GseBreadcrumbSubareaMenu({ companyId }: Props): JSX.Element {
 
   const handleNavigate = (item: (typeof items)[number]) => {
     handleClose();
-    void router.push(item.href);
+    void router.push(navigationHref(item.href));
   };
 
   if (!companyId || items.length === 0) return <></>;

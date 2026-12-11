@@ -1,17 +1,24 @@
+import { useRouter } from 'next/router';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import AddIcon from '@mui/icons-material/Add';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import SyncOutlinedIcon from '@mui/icons-material/SyncOutlined';
+import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
+import {
+  examRiskRuleSurfaceSx,
+  examRiskRuleDialogSx,
+} from './exam-risk-rule-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useCallback, useMemo, useState } from 'react';
 
 import {
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
   MenuItem,
   Paper,
-  Tab,
-  Tabs,
   TextField,
   Typography,
 } from '@mui/material';
@@ -61,10 +68,11 @@ type SelectedRuleRef = {
   status: ExamRiskRuleStatusEnum;
 };
 
-type LibraryTab = 'rules' | 'coverage';
-
 export const ExamRiskRuleListPage: FC = () => {
-  const [activeTab, setActiveTab] = useState<LibraryTab>('rules');
+  const router = useRouter();
+  const activeTab = router.pathname.endsWith('/cobertura-gaps')
+    ? 'coverage'
+    : 'rules';
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [scope, setScope] = useState<ExamRiskRuleScopeEnum | typeof ALL>(ALL);
@@ -234,168 +242,186 @@ export const ExamRiskRuleListPage: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Box display="flex" flexDirection="column" gap={2}>
-        <Box display="flex" justifyContent="space-between" alignItems="flex-end">
+      <Box
+        display="flex"
+        flexDirection="column"
+        gap={6}
+        sx={examRiskRuleSurfaceSx}
+      >
+        <Box display="flex" flexDirection="column" gap={6}>
           <Box>
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              textAlign="right"
+            >
               Padrão SimpleSST de indicação de exames a partir dos fatores de
               risco. Esta biblioteca reúne as regras efetivamente elegíveis para
               uso técnico do sistema.
             </Typography>
           </Box>
-          <Box display="flex" gap={1}>
+          <Box display="flex" gap={6} flexWrap="wrap" justifyContent="flex-end">
             {activeTab === 'rules' && (
               <>
                 <ExamRiskRuleImportExportMenu />
-                <Button
-                  variant="outlined"
+                <SActionButton
+                  appearance="command"
+                  startIcon={<AutoAwesomeOutlinedIcon />}
                   onClick={() => setAiAssistantOpen(true)}
                 >
                   Assistente de padrões
-                </Button>
-                <Button
-                  variant="outlined"
+                </SActionButton>
+                <SActionButton
+                  appearance="command"
+                  startIcon={<SyncOutlinedIcon />}
                   onClick={() => setSyncConfirmOpen(true)}
                   disabled={syncMutation.isPending}
                 >
                   Sincronizar NR-07
-                </Button>
-                <Button
-                  variant="outlined"
+                </SActionButton>
+                <SActionButton
+                  appearance="command"
+                  startIcon={<SyncOutlinedIcon />}
                   onClick={() => setAcgihSyncOpen(true)}
                 >
                   Sincronizar ACGIH/BEI
-                </Button>
-                <Button variant="contained" onClick={handleOpenCreate}>
+                </SActionButton>
+                <SActionButton
+                  appearance="command"
+                  startIcon={<AddIcon />}
+                  onClick={handleOpenCreate}
+                >
                   Nova regra
-                </Button>
+                </SActionButton>
               </>
             )}
           </Box>
         </Box>
 
-        <Tabs
-          value={activeTab}
-          onChange={(_event, value: LibraryTab) => setActiveTab(value)}
-          sx={{ borderBottom: 1, borderColor: 'divider' }}
-        >
-          <Tab label="Regras" value="rules" />
-          <Tab label="Cobertura / Gaps" value="coverage" />
-        </Tabs>
-
         {activeTab === 'coverage' ? (
           <ExamRiskRuleCoverageGapsPanel />
         ) : (
-        <Paper sx={{ p: 2 }}>
-          <Box display="flex" gap={2} flexWrap="wrap" mb={2}>
-            <TextField
-              label="Buscar"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 220 }}
-            />
-            <TextField
-              select
-              label="Escopo"
-              value={scope}
-              onChange={(event) => {
-                setScope(event.target.value as ExamRiskRuleScopeEnum | typeof ALL);
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 170 }}
-            >
-              <MenuItem value={ALL}>Todos</MenuItem>
-              {Object.values(ExamRiskRuleScopeEnum).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {examRiskRuleScopeLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Status"
-              value={status}
-              onChange={(event) => {
-                setStatus(
-                  event.target.value as ExamRiskRuleStatusEnum | typeof ALL,
-                );
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 150 }}
-            >
-              <MenuItem value={ALL}>Todos</MenuItem>
-              {Object.values(ExamRiskRuleStatusEnum).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {examRiskRuleStatusLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Fonte"
-              value={source}
-              onChange={(event) => {
-                setSource(
-                  event.target.value as ExamRiskRuleSourceEnum | typeof ALL,
-                );
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 150 }}
-            >
-              <MenuItem value={ALL}>Todas</MenuItem>
-              {Object.values(ExamRiskRuleSourceEnum).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {examRiskRuleSourceLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Box>
-
-          <Box
-            display="flex"
-            alignItems="center"
-            gap={2}
-            mb={2}
-            flexWrap="wrap"
-          >
-            <Typography variant="body2" color="text.secondary">
-              {selectedRuleIds.length} regra(s) selecionada(s)
-            </Typography>
-            <Button
-              variant="outlined"
-              disabled={selectedRuleIds.length === 0}
-              onClick={() => setPcmsoDefaultsOpen(true)}
-            >
-              Padrões globais de PCMSO
-            </Button>
-          </Box>
-
-          <ExamRiskRuleTable
-            data={data?.data ?? []}
-            isLoading={isLoading}
-            pagination={{
-              total: data?.count ?? 0,
-              limit: pageLimit,
-              page,
+          <Paper
+            elevation={0}
+            sx={{
+              p: 0,
+              bgcolor: 'transparent',
+              backgroundImage: 'none',
+              boxShadow: 'none',
             }}
-            setPage={setPage}
-            pageSizeOptions={pageSizeOptions}
-            onPageSizeChange={onPageSizeChange}
-            onEdit={handleEdit}
-            onDelete={setToDelete}
-            onManageReferences={(rule) => setReferencesRuleId(rule.id)}
-            selectedRuleIds={selectedRuleIds}
-            onToggleRule={handleToggleRule}
-            onTogglePage={handleTogglePage}
-          />
-        </Paper>
+          >
+            <Box display="flex" gap={6} flexWrap="wrap" mb={6}>
+              <TextField
+                label="Buscar"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+                size="small"
+                sx={{ minWidth: 220, flex: '1 1 220px' }}
+              />
+              <TextField
+                select
+                label="Escopo"
+                value={scope}
+                onChange={(event) => {
+                  setScope(
+                    event.target.value as ExamRiskRuleScopeEnum | typeof ALL,
+                  );
+                  setPage(1);
+                }}
+                size="small"
+                sx={{ minWidth: 170, flex: '1 1 170px' }}
+              >
+                <MenuItem value={ALL}>Todos</MenuItem>
+                {Object.values(ExamRiskRuleScopeEnum).map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {examRiskRuleScopeLabels[value]}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Status"
+                value={status}
+                onChange={(event) => {
+                  setStatus(
+                    event.target.value as ExamRiskRuleStatusEnum | typeof ALL,
+                  );
+                  setPage(1);
+                }}
+                size="small"
+                sx={{ minWidth: 150, flex: '1 1 150px' }}
+              >
+                <MenuItem value={ALL}>Todos</MenuItem>
+                {Object.values(ExamRiskRuleStatusEnum).map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {examRiskRuleStatusLabels[value]}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Fonte"
+                value={source}
+                onChange={(event) => {
+                  setSource(
+                    event.target.value as ExamRiskRuleSourceEnum | typeof ALL,
+                  );
+                  setPage(1);
+                }}
+                size="small"
+                sx={{ minWidth: 150, flex: '1 1 150px' }}
+              >
+                <MenuItem value={ALL}>Todas</MenuItem>
+                {Object.values(ExamRiskRuleSourceEnum).map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {examRiskRuleSourceLabels[value]}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Box>
+
+            <Box
+              display="flex"
+              alignItems="center"
+              gap={2}
+              mb={2}
+              flexWrap="wrap"
+            >
+              <Typography variant="body2" color="text.secondary">
+                {selectedRuleIds.length} regra(s) selecionada(s)
+              </Typography>
+              <SActionButton
+                appearance="command"
+                disabled={selectedRuleIds.length === 0}
+                startIcon={<TuneOutlinedIcon />}
+                onClick={() => setPcmsoDefaultsOpen(true)}
+              >
+                Padrões globais de PCMSO
+              </SActionButton>
+            </Box>
+
+            <ExamRiskRuleTable
+              data={data?.data ?? []}
+              isLoading={isLoading}
+              pagination={{
+                total: data?.count ?? 0,
+                limit: pageLimit,
+                page,
+              }}
+              setPage={setPage}
+              pageSizeOptions={pageSizeOptions}
+              onPageSizeChange={onPageSizeChange}
+              onEdit={handleEdit}
+              onDelete={setToDelete}
+              onManageReferences={(rule) => setReferencesRuleId(rule.id)}
+              selectedRuleIds={selectedRuleIds}
+              onToggleRule={handleToggleRule}
+              onTogglePage={handleTogglePage}
+            />
+          </Paper>
         )}
       </Box>
 
@@ -434,7 +460,11 @@ export const ExamRiskRuleListPage: FC = () => {
         onClose={() => setApplyPcmsoResult(null)}
       />
 
-      <Dialog open={Boolean(toDelete)} onClose={() => setToDelete(null)}>
+      <Dialog
+        sx={examRiskRuleDialogSx}
+        open={Boolean(toDelete)}
+        onClose={() => setToDelete(null)}
+      >
         <DialogTitle>Remover regra</DialogTitle>
         <DialogContent>
           <DialogContentText>
@@ -442,25 +472,27 @@ export const ExamRiskRuleListPage: FC = () => {
             e não afeta nenhum vínculo de empresa.
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setToDelete(null)}
-            disabled={deleteMutation.isPending}
-          >
-            Cancelar
-          </Button>
-          <Button
-            color="error"
-            variant="contained"
-            onClick={handleConfirmDelete}
-            disabled={deleteMutation.isPending}
-          >
-            Remover
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[
+            {
+              text: 'Cancelar',
+              onClick: () => setToDelete(null),
+              disabled: deleteMutation.isPending,
+            },
+            {
+              text: 'Remover',
+              color: 'error',
+              onClick: handleConfirmDelete,
+              disabled: deleteMutation.isPending,
+            },
+          ]}
+        />
       </Dialog>
 
       <Dialog
+        sx={examRiskRuleDialogSx}
         open={syncConfirmOpen}
         onClose={() => setSyncConfirmOpen(false)}
       >
@@ -473,24 +505,26 @@ export const ExamRiskRuleListPage: FC = () => {
             não aplica nenhum vínculo em empresas.
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setSyncConfirmOpen(false)}
-            disabled={syncMutation.isPending}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleConfirmSync}
-            disabled={syncMutation.isPending}
-          >
-            {syncMutation.isPending ? 'Sincronizando...' : 'Sincronizar'}
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[
+            {
+              text: 'Cancelar',
+              onClick: () => setSyncConfirmOpen(false),
+              disabled: syncMutation.isPending,
+            },
+            {
+              text: syncMutation.isPending ? 'Sincronizando...' : 'Sincronizar',
+              onClick: handleConfirmSync,
+              disabled: syncMutation.isPending,
+            },
+          ]}
+        />
       </Dialog>
 
       <Dialog
+        sx={examRiskRuleDialogSx}
         open={Boolean(syncSummary)}
         onClose={() => setSyncSummary(null)}
       >
@@ -538,11 +572,11 @@ export const ExamRiskRuleListPage: FC = () => {
             </Box>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button variant="contained" onClick={() => setSyncSummary(null)}>
-            Fechar
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[{ text: 'Fechar', onClick: () => setSyncSummary(null) }]}
+        />
       </Dialog>
     </SAuthShow>
   );

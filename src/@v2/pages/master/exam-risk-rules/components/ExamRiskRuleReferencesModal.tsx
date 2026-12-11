@@ -1,12 +1,12 @@
+import { examRiskRuleDialogSx } from '../exam-risk-rule-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useState } from 'react';
 
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import {
   Box,
-  Button,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
@@ -49,7 +49,13 @@ export const ExamRiskRuleReferencesModal: FC<Props> = ({ rule, onClose }) => {
   };
 
   return (
-    <Dialog open={Boolean(rule)} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog
+      sx={examRiskRuleDialogSx}
+      open={Boolean(rule)}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+    >
       <DialogTitle>Fontes complementares da regra</DialogTitle>
       <DialogContent>
         <DialogContentText sx={{ mb: 2 }}>
@@ -121,9 +127,11 @@ export const ExamRiskRuleReferencesModal: FC<Props> = ({ rule, onClose }) => {
           </Box>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Fechar</Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[{ text: 'Fechar', onClick: onClose }]}
+      />
     </Dialog>
   );
 };

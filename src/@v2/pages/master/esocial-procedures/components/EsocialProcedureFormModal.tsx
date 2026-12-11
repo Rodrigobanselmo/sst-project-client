@@ -1,10 +1,10 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { esocialProcedureDialogSx } from '../esocial-procedure-presentation.styles';
 import { FC, useEffect, useState } from 'react';
 
 import {
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -67,8 +67,7 @@ export const EsocialProcedureFormModal: FC<Props> = ({
         payload: {
           status,
           isOccupationalRelevant,
-          technicalType:
-            technicalType === UNCLASSIFIED ? null : technicalType,
+          technicalType: technicalType === UNCLASSIFIED ? null : technicalType,
           internalNotes: internalNotes.trim() || null,
         },
       },
@@ -77,7 +76,13 @@ export const EsocialProcedureFormModal: FC<Props> = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog
+      sx={esocialProcedureDialogSx}
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+    >
       <DialogTitle>
         {item?.curation ? 'Editar curadoria' : 'Curar procedimento'}
       </DialogTitle>
@@ -164,18 +169,22 @@ export const EsocialProcedureFormModal: FC<Props> = ({
           />
         </Box>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={upsertMutation.isPending}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          onClick={handleSubmit}
-          disabled={upsertMutation.isPending}
-        >
-          {upsertMutation.isPending ? 'Salvando...' : 'Salvar'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          {
+            text: 'Cancelar',
+            onClick: onClose,
+            disabled: upsertMutation.isPending,
+          },
+          {
+            text: upsertMutation.isPending ? 'Salvando...' : 'Salvar',
+            onClick: handleSubmit,
+            disabled: upsertMutation.isPending,
+          },
+        ]}
+      />
     </Dialog>
   );
 };

@@ -1,3 +1,7 @@
+import { SModalButtons } from 'components/molecules/SModal';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
@@ -8,10 +12,8 @@ import { matrixRiskMap } from 'core/constants/maps/matriz-risk.constant';
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -285,11 +287,28 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
     selectedExamIds.length === allExamIds.length && allExamIds.length > 0;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth
+    <Dialog
+      PaperProps={{
+        sx: {
+          ...roundedModalSurfaceSx,
+          '& .MuiDialogTitle-root, & .MuiFormControlLabel-root, & .MuiFormControlLabel-label, & .MuiFormLabel-root':
+            { color: 'text.primary' },
+        },
+      }}
+      open={open}
+      onClose={onClose}
+      maxWidth="lg"
+      fullWidth
       sx={[
-        ...(Array.isArray(examRiskPresentationSx) ? examRiskPresentationSx : [examRiskPresentationSx]),
+        ...(Array.isArray(examRiskPresentationSx)
+          ? examRiskPresentationSx
+          : [examRiskPresentationSx]),
         {
-          '& .MuiDialog-paper': { borderRadius: '24px', backgroundImage: 'none', color: 'text.primary' },
+          '& .MuiDialog-paper': {
+            borderRadius: '24px',
+            backgroundImage: 'none',
+            color: 'text.primary',
+          },
           '& .MuiDialogTitle-root': { color: 'text.primary', fontWeight: 700 },
         },
       ]}
@@ -329,9 +348,9 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
                 key={exam.examId}
                 control={
                   <Checkbox
-                  icon={<RadioButtonUncheckedIcon />}
-                  checkedIcon={<CheckCircleIcon />}
-                  indeterminateIcon={<RemoveCircleOutlineIcon />}
+                    icon={<RadioButtonUncheckedIcon />}
+                    checkedIcon={<CheckCircleIcon />}
+                    indeterminateIcon={<RemoveCircleOutlineIcon />}
                     checked={selectedExamIds.includes(exam.examId)}
                     onChange={() => onToggleExam(exam.examId)}
                   />
@@ -397,29 +416,51 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
         )}
       </DialogContent>
 
-      <DialogActions>
+      <SModalButtons buttons={[]} mt={0} px={12} py={8}>
         {step === 'select' && (
           <>
-            <Button onClick={onClose}>Cancelar</Button>
-            <Button
-              variant="contained"
+            <SActionButton
+              appearance={modalActionAppearance({
+                text: 'Cancelar',
+                primary: false,
+              })}
+              onClick={onClose}
+            >
+              Cancelar
+            </SActionButton>
+            <SActionButton
+              appearance={modalActionAppearance({ text: '', primary: true })}
               disabled={!selectedExamIds.length || isLoading}
               onClick={onPreview}
             >
               Próximo
-            </Button>
+            </SActionButton>
           </>
         )}
         {step === 'preview' && (
           <>
-            <Button onClick={() => setStep('select')} disabled={isLoading}>
+            <SActionButton
+              appearance={modalActionAppearance({
+                text: 'Voltar',
+                primary: false,
+              })}
+              onClick={() => setStep('select')}
+              disabled={isLoading}
+            >
               Voltar
-            </Button>
-            <Button onClick={onClose} disabled={isLoading}>
+            </SActionButton>
+            <SActionButton
+              appearance={modalActionAppearance({
+                text: 'Cancelar',
+                primary: false,
+              })}
+              onClick={onClose}
+              disabled={isLoading}
+            >
               Cancelar
-            </Button>
-            <Button
-              variant="contained"
+            </SActionButton>
+            <SActionButton
+              appearance={modalActionAppearance({ text: '', primary: true })}
               disabled={
                 isLoading ||
                 !previewData?.previewFingerprint ||
@@ -428,15 +469,21 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
               onClick={onConfirm}
             >
               Confirmar
-            </Button>
+            </SActionButton>
           </>
         )}
         {step === 'result' && (
-          <Button variant="contained" onClick={onClose}>
+          <SActionButton
+            appearance={modalActionAppearance({
+              text: 'Fechar',
+              primary: false,
+            })}
+            onClick={onClose}
+          >
             Fechar
-          </Button>
+          </SActionButton>
         )}
-      </DialogActions>
+      </SModalButtons>
     </Dialog>
   );
 };

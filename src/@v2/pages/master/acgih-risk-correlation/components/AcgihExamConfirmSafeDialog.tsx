@@ -1,13 +1,13 @@
+import { correlationDialogSx } from '../acgih-correlation-presentation.styles';
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
-  Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -127,7 +127,13 @@ export const AcgihExamConfirmSafeDialog: FC<Props> = ({ open, onClose }) => {
   const isLoadingPreview = !preview && confirmSafe.isPending && !result;
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+    <Dialog
+      sx={correlationDialogSx}
+      open={open}
+      onClose={handleClose}
+      maxWidth="md"
+      fullWidth
+    >
       <DialogTitle>
         {isResult
           ? 'Confirmar pendentes seguros — resultado'
@@ -137,15 +143,17 @@ export const AcgihExamConfirmSafeDialog: FC<Props> = ({ open, onClose }) => {
         {isLoadingPreview && (
           <Box display="flex" alignItems="center" gap={1.5} py={3}>
             <CircularProgress size={20} />
-            <Typography variant="body2">Gerando prévia (sem escrita)…</Typography>
+            <Typography variant="body2">
+              Gerando prévia (sem escrita)…
+            </Typography>
           </Box>
         )}
 
         {!isResult && preview && (
           <Alert severity="info" sx={{ mb: 2 }}>
             Confirma apenas vínculos pendentes em que o{' '}
-            <strong>determinante ACGIH</strong> casa de forma forte com o exame e
-            a <strong>matriz/coleta</strong> está embutida no nome ou material
+            <strong>determinante ACGIH</strong> casa de forma forte com o exame
+            e a <strong>matriz/coleta</strong> está embutida no nome ou material
             (ex.: determinante + urina ↔ exame “na urina”). Não cria exame, não
             cria regra na Biblioteca e não altera vínculos de risco. Itens
             duvidosos ou ambíguos permanecem pendentes.
@@ -161,7 +169,10 @@ export const AcgihExamConfirmSafeDialog: FC<Props> = ({ open, onClose }) => {
                 value={view.totals.confirmed}
               />
               <Count label="Mantidos pendentes" value={view.totals.skipped} />
-              <Count label="Já confirmados" value={view.totals.alreadyConfirmed} />
+              <Count
+                label="Já confirmados"
+                value={view.totals.alreadyConfirmed}
+              />
               <Count label="Falhas" value={view.totals.failed} />
             </Box>
 
@@ -180,12 +191,21 @@ export const AcgihExamConfirmSafeDialog: FC<Props> = ({ open, onClose }) => {
             <Typography variant="subtitle2" gutterBottom>
               Detalhe por indicador
             </Typography>
-            <List dense disablePadding sx={{ maxHeight: 280, overflow: 'auto' }}>
+            <List
+              dense
+              disablePadding
+              sx={{ maxHeight: 280, overflow: 'auto' }}
+            >
               {view.items.map((item) => (
                 <ListItem key={item.indicatorId} disableGutters>
                   <ListItemText
                     primary={
-                      <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
+                      <Box
+                        display="flex"
+                        alignItems="center"
+                        gap={1}
+                        flexWrap="wrap"
+                      >
                         <Typography variant="body2" fontWeight={500}>
                           {item.substanceName}
                         </Typography>
@@ -222,21 +242,29 @@ export const AcgihExamConfirmSafeDialog: FC<Props> = ({ open, onClose }) => {
           />
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} disabled={confirmSafe.isPending}>
-          {isResult ? 'Fechar' : 'Cancelar'}
-        </Button>
-        {!isResult && (
-          <Button
-            variant="contained"
-            color="primary"
-            disabled={!canConfirm}
-            onClick={handleConfirm}
-          >
-            {confirmSafe.isPending ? 'Processando…' : 'Confirmar pendentes seguros'}
-          </Button>
-        )}
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          {
+            text: isResult ? 'Fechar' : 'Cancelar',
+            onClick: handleClose,
+            disabled: confirmSafe.isPending,
+          },
+          ...(!isResult
+            ? [
+                {
+                  text: confirmSafe.isPending
+                    ? 'Processando…'
+                    : 'Confirmar pendentes seguros',
+                  color: 'primary' as const,
+                  disabled: !canConfirm,
+                  onClick: handleConfirm,
+                },
+              ]
+            : []),
+        ]}
+      />
     </Dialog>
   );
 };

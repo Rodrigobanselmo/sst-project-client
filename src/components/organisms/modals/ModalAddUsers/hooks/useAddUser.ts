@@ -543,6 +543,7 @@ export const useAddUser = () => {
     };
 
     onStackOpenModal(ModalEnum.ACCESS_GROUP_SELECT, {
+      title: 'Selecionar grupo de permissões',
       onSelect: onSelectAccessGroup,
     } as Partial<typeof initialAccessGroupsSelectState>);
   };
@@ -560,6 +561,12 @@ export const useAddUser = () => {
     };
 
     onStackOpenModal(ModalEnum.COMPANY_SELECT, {
+      userManagement: true,
+      title: query?.isClinic
+        ? 'Selecionar clínicas'
+        : query?.isGroup
+          ? 'Selecionar grupos empresariais'
+          : 'Selecionar empresas',
       multiple: true,
       onSelect,
       selected: userData.companies,

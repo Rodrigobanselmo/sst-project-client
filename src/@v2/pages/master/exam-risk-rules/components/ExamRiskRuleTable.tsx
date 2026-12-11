@@ -1,6 +1,16 @@
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
+import RadioButtonUncheckedRounded from '@mui/icons-material/RadioButtonUncheckedRounded';
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
+import RemoveCircleRounded from '@mui/icons-material/RemoveCircleRounded';
 import { FC } from 'react';
 
-import { Box, Checkbox, Chip, IconButton, Tooltip, Typography } from '@mui/material';
+import { Box, Checkbox, IconButton, Tooltip, Typography } from '@mui/material';
 import { STextRow } from '@v2/components/organisms/STable/addons/addons-rows/STextRow/STextRow';
 import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import { STable } from '@v2/components/organisms/STable/common/STable/STable';
@@ -19,7 +29,6 @@ import { RoutesEnum } from 'core/enums/routes.enums';
 
 import {
   examRiskRuleSourceLabels,
-  examRiskRuleStatusColors,
   examRiskRuleStatusLabels,
 } from '../exam-risk-rule-labels';
 import {
@@ -162,6 +171,9 @@ export const ExamRiskRuleTable: FC<Props> = ({
       column: '54px',
       header: (
         <Checkbox
+          icon={<RadioButtonUncheckedRounded />}
+          checkedIcon={<CheckCircleRounded />}
+          indeterminateIcon={<RemoveCircleRounded />}
           size="small"
           checked={allPageSelected}
           indeterminate={selectedOnPageCount > 0 && !allPageSelected}
@@ -171,6 +183,9 @@ export const ExamRiskRuleTable: FC<Props> = ({
       ),
       row: (row) => (
         <Checkbox
+          icon={<RadioButtonUncheckedRounded />}
+          checkedIcon={<CheckCircleRounded />}
+          indeterminateIcon={<RemoveCircleRounded />}
           size="small"
           checked={selectedRuleIds.includes(row.id)}
           onChange={(event) => onToggleRule?.(row, event.target.checked)}
@@ -193,8 +208,7 @@ export const ExamRiskRuleTable: FC<Props> = ({
       row: (row) => {
         const summary = referencesSummary(row);
         const sourceLabel =
-          row.sourceDisplayLabel ??
-          examRiskRuleSourceLabels[row.source];
+          row.sourceDisplayLabel ?? examRiskRuleSourceLabels[row.source];
         const sourceOriginType =
           row.sourceOriginType ??
           (row.source === ExamRiskRuleSourceEnum.NR_07 ? 'NR_07' : null);
@@ -204,22 +218,22 @@ export const ExamRiskRuleTable: FC<Props> = ({
             ? row.sourceIndicatorId
             : null);
         return (
-          <Box display="flex" alignItems="center" gap={0.5} flexWrap="wrap">
+          <Box display="flex" alignItems="center" gap={3} flexWrap="wrap">
             <STextRow text={sourceLabel} lineNumber={1} />
             {sourceOriginType === 'NR_07' && sourceOriginId && (
-                <Tooltip title="Abrir indicador NR-7 de origem">
-                  <IconButton
-                    size="small"
-                    onClick={() =>
-                      router.push(
-                        `${RoutesEnum.DATABASE_BIOLOGICAL_INDICATORS}/${sourceOriginId}`,
-                      )
-                    }
-                  >
-                    <LaunchIcon fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-              )}
+              <Tooltip title="Abrir indicador NR-7 de origem">
+                <IconButton
+                  size="small"
+                  onClick={() =>
+                    router.push(
+                      `${RoutesEnum.DATABASE_BIOLOGICAL_INDICATORS}/${sourceOriginId}`,
+                    )
+                  }
+                >
+                  <LaunchIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
             {row.sourceOriginType === 'ACGIH_BEI' && row.sourceOriginId && (
               <Tooltip title="Abrir indicador ACGIH/BEI de origem">
                 <IconButton
@@ -241,13 +255,14 @@ export const ExamRiskRuleTable: FC<Props> = ({
             )}
             {summary && (
               <Tooltip title="Ver fontes complementares (evidências técnicas)">
-                <Chip
+                <SActionButton
+                  appearance="command"
                   size="small"
-                  color="secondary"
-                  variant="outlined"
-                  label={`+ ${summary}`}
+                  startIcon={<MenuBookIcon />}
                   onClick={() => onManageReferences(row)}
-                />
+                >
+                  + {summary}
+                </SActionButton>
               </Tooltip>
             )}
           </Box>
@@ -258,7 +273,11 @@ export const ExamRiskRuleTable: FC<Props> = ({
       column: 'minmax(140px, 0.6fr)',
       header: <STableHRow>Coleta</STableHRow>,
       row: (row) => (
-        <STextRow text={collectionLabel(row)} tooltipMinLength={20} lineNumber={1} />
+        <STextRow
+          text={collectionLabel(row)}
+          tooltipMinLength={20}
+          lineNumber={1}
+        />
       ),
     },
     {
@@ -268,7 +287,7 @@ export const ExamRiskRuleTable: FC<Props> = ({
         <Box display="flex" justifyContent="center" width="100%">
           <Chip
             size="small"
-            color={examRiskRuleStatusColors[row.status]}
+            color="default"
             label={examRiskRuleStatusLabels[row.status]}
           />
         </Box>
@@ -285,7 +304,11 @@ export const ExamRiskRuleTable: FC<Props> = ({
             </IconButton>
           </Tooltip>
           <Tooltip title="Remover">
-            <IconButton size="small" color="error" onClick={() => onDelete(row)}>
+            <IconButton
+              size="small"
+              color="error"
+              onClick={() => onDelete(row)}
+            >
               <DeleteOutlineIcon fontSize="small" />
             </IconButton>
           </Tooltip>
@@ -300,13 +323,15 @@ export const ExamRiskRuleTable: FC<Props> = ({
         isLoading={isLoading}
         table={tableData}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader sx={outlinedTableHeaderSx}>{headers}</STableHeader>
+        )}
         renderBody={({ data: rowsData, rows }) => (
           <STableBody
             rows={rowsData}
             contentEmpty="Nenhuma regra encontrada com os filtros atuais."
             renderRow={(row) => (
-              <STableRow key={row.id} minHeight={40}>
+              <STableRow key={row.id} sx={outlinedTableRowSx}>
                 {rows.map((render) => render(row))}
               </STableRow>
             )}

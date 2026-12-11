@@ -1,5 +1,6 @@
 import { useMainMenuNavigation } from '../../CompanyFlow/hooks/useMainMenuNavigation';
 import { MainMenuBreadcrumb } from './components/MainMenuBreadcrumb';
+import { GroupedBreadcrumbArea } from './components/GroupedBreadcrumbArea';
 import { getCompanyNavigationColor } from 'components/organisms/main/CompanyFlow/navigation-colors';
 import { useTheme } from '@mui/material/styles';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
@@ -45,7 +46,7 @@ export function Location(): JSX.Element {
     documentsBreadcrumbIndex,
     showDocumentsSubareaMenu,
     companyId,
-  } = useLocation();
+  } = useLocation(mainMenu);
 
   if (mainMenu.active) {
     return (
@@ -222,10 +223,7 @@ export function Location(): JSX.Element {
               )
             ) : null;
 
-          const label =
-            route.name.length > 20
-              ? `${route.name.slice(0, 20)}...`
-              : route.name;
+          const label = route.name;
           const isClickable = Boolean(route.action);
           const isCompanyWorkspace = companyBreadcrumbIndex >= 0;
           const isActiveNav = isCompanyWorkspace && index === lastVisibleIndex;
@@ -252,7 +250,14 @@ export function Location(): JSX.Element {
             >
               {isCompanyWorkspace ? (
                 index > companyBreadcrumbIndex ? (
-                  wheelGroup ? (
+                  route.navigationParentTrail ? (
+                    <GroupedBreadcrumbArea
+                      companyId={companyId}
+                      label={route.name}
+                      presentation="line"
+                      parentTrail={route.navigationParentTrail}
+                    />
+                  ) : wheelGroup ? (
                     <BreadcrumbWheel
                       companyId={companyId}
                       group={wheelGroup}
@@ -325,10 +330,14 @@ export function Location(): JSX.Element {
                 </NextLink>
               ) : isClickable ? (
                 <NextLink href={'/' + getRoutePath(route, index)} passHref>
-                  <Link underline="hover" title={route.name} sx={{ color: 'inherit' }}>
+                  <Link
+                    underline="hover"
+                    title={route.name}
+                    sx={{ color: 'inherit' }}
+                  >
                     <SText
                       sx={{
-                        textTransform: 'capitalize',
+                        textTransform: 'none',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -344,7 +353,7 @@ export function Location(): JSX.Element {
               ) : (
                 <SText
                   sx={{
-                    textTransform: 'capitalize',
+                    textTransform: 'none',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',

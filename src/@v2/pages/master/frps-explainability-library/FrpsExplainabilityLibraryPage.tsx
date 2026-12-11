@@ -1,9 +1,17 @@
-import { FC, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { SActionButton as Button } from '@v2/components/atoms/SActionButton/SActionButton';
+import { frpsLibraryPresentationSx } from './frps-library-presentation.styles';
+import {
+  FC,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   CircularProgress,
   Typography,
   useMediaQuery,
@@ -83,7 +91,8 @@ function getErrorMessage(error: unknown): string {
       message?: string;
     };
     const apiMessage = maybeAxios.response?.data?.message;
-    if (Array.isArray(apiMessage) && apiMessage[0]) return String(apiMessage[0]);
+    if (Array.isArray(apiMessage) && apiMessage[0])
+      return String(apiMessage[0]);
     if (typeof apiMessage === 'string' && apiMessage) return apiMessage;
     if (typeof maybeAxios.message === 'string' && maybeAxios.message) {
       return maybeAxios.message;
@@ -502,11 +511,8 @@ export const FrpsExplainabilityLibraryPage: FC = () => {
   };
 
   const closeEquivalenceDialog = () => {
-    setEquivalenceDialog({
-      open: false,
-      aliases: [],
-      preferManualPicker: false,
-    });
+    // Keep the last content during the closing transition; opening replaces it.
+    setEquivalenceDialog((previous) => ({ ...previous, open: false }));
   };
 
   const openUnlinkDialog = (row: FrpsLibraryTableRow) => {
@@ -624,14 +630,15 @@ export const FrpsExplainabilityLibraryPage: FC = () => {
   }
 
   return (
-    <Box style={{ ['--frps-library-sticky-offset' as string]: `${stickyOffsetPx}px` }}>
+    <Box
+      sx={frpsLibraryPresentationSx}
+      style={{
+        ['--frps-library-sticky-offset' as string]: `${stickyOffsetPx}px`,
+      }}
+    >
       <Box mb={isCompactViewport ? 1.5 : 2}>
         {!isCompactViewport ? (
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            maxWidth={860}
-          >
+          <Typography variant="body2" color="text.secondary" maxWidth={860}>
             Consulte itens globais e locais, acompanhe o status conceitual e
             registre equivalências alias → canônico sem sair desta tela,
             reutilizando o módulo de Equivalências de Catálogo.
@@ -686,17 +693,12 @@ export const FrpsExplainabilityLibraryPage: FC = () => {
             sx={{ mb: 0 }}
             action={
               <Box display="flex" gap={1}>
-                <Button
-                  color="inherit"
-                  size="small"
-                  onClick={() => setSelectedLocals([])}
-                >
+                <Button size="small" onClick={() => setSelectedLocals([])}>
                   Limpar
                 </Button>
                 <Button
-                  color="inherit"
                   size="small"
-                  variant="outlined"
+                  appearance="glass"
                   onClick={openEquivalenceDialogFromSelection}
                 >
                   {buildFrpsLinkToCanonicalButtonLabel(selectedLocals.length)}
@@ -714,16 +716,14 @@ export const FrpsExplainabilityLibraryPage: FC = () => {
         <Alert
           severity="error"
           action={
-            <Button color="inherit" size="small" onClick={() => refetch()}>
+            <Button size="small" onClick={() => refetch()}>
               Tentar novamente
             </Button>
           }
           sx={{ mb: 2 }}
         >
           Não foi possível carregar a biblioteca.
-          {error instanceof Error && error.message
-            ? ` ${error.message}`
-            : ''}
+          {error instanceof Error && error.message ? ` ${error.message}` : ''}
         </Alert>
       ) : null}
 
@@ -757,7 +757,7 @@ export const FrpsExplainabilityLibraryPage: FC = () => {
             </Typography>
             <Button
               size="small"
-              variant="outlined"
+              appearance="glass"
               onClick={handleToggleSelectVisible}
               disabled={!visibleSelectableRows.length && !allVisibleSelected}
             >

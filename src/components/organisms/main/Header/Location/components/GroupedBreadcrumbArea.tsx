@@ -1,4 +1,4 @@
-import { useRouter } from 'next/router';
+import { useNavigationHref } from 'core/hooks/useNavigationHref';
 import {
   useDrawerItems,
   IDrawerItems,
@@ -21,25 +21,11 @@ export function GroupedBreadcrumbArea({
   parentTrail?: string[];
 }) {
   const { sections } = useDrawerItems();
-  const { query } = useRouter();
-  const resolve = (href: string) => {
-    const destination = href
-      .replace(':companyId', companyId)
-      .replace(
-        ':stage',
-        typeof query.stage === 'string' ? query.stage : 'empresa',
-      );
-    if (
-      typeof query.tabWorkspaceId !== 'string' ||
-      !destination.startsWith(`/dashboard/empresas/${companyId}/`)
-    ) {
-      return destination;
-    }
-    const [path, search] = destination.split('?');
-    const params = new URLSearchParams(search);
-    params.set('tabWorkspaceId', query.tabWorkspaceId);
-    return `${path}?${params.toString()}`;
-  };
+  const navigationHref = useNavigationHref(companyId);
+  const resolve = (href: string) =>
+    navigationHref(
+      href.replace(':companyId', companyId).replace(':stage', 'empresa'),
+    );
   const flatten = (nodes: IDrawerItems[], depth = 1): BreadcrumbOption[] =>
     nodes.flatMap((node) => [
       {

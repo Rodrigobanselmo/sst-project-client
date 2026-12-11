@@ -1,3 +1,6 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { samplerDisplay } from '../utils/ho-sampler-display';
 import { useRouter } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
@@ -36,7 +39,6 @@ import STableSearch from 'components/atoms/STable/components/STableSearch';
 import STablePagination from 'components/atoms/STable/components/STablePagination';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
-import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
 
 async function loadMethods() {
   const methods: HoMethodRecord[] = [];
@@ -286,7 +288,40 @@ export function HoLaboratoryTable() {
     void methods.refetch();
   };
   return (
-    <Box display="flex" flexDirection="column" gap={3}>
+    <Box
+      display="flex"
+      flexDirection="column"
+      gap={6}
+      sx={{
+        color: 'text.primary',
+        '&& .MuiTextField-root, && .MuiTableContainer-root, && .MuiTable-root, && .MuiTableRow-root':
+          {
+            backgroundColor: 'transparent',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          },
+        '& .MuiOutlinedInput-root': {
+          borderRadius: '999px',
+          color: 'text.primary',
+          backgroundColor: 'transparent',
+        },
+        '& .MuiOutlinedInput-root.MuiInputBase-multiline': {
+          borderRadius: '20px',
+        },
+        '& .MuiFormLabel-root:not(.Mui-error), & .MuiFormControlLabel-label': {
+          color: 'text.primary',
+        },
+        '& .MuiPaginationItem-root, & [data-pagination-item]': {
+          borderRadius: '50%',
+          width: '32px',
+          minWidth: '32px',
+          height: '32px',
+          minHeight: '32px',
+          maxHeight: '32px',
+          p: 0,
+        },
+      }}
+    >
       <Typography variant="h5" color="text.primary">
         Laboratórios — métodos e agentes
       </Typography>
@@ -358,12 +393,14 @@ export function HoLaboratoryTable() {
               </MenuItem>
             ))}
         </TextField>
-        <Button
+        <SActionButton
+          appearance="command"
+          startIcon={<EditOutlinedIcon />}
           disabled={!selectedId || !methodId}
           onClick={() => setEditingId(methodId)}
         >
           Vincular / editar método
-        </Button>
+        </SActionButton>
       </Box>
       <Typography variant="body2" color="text.secondary">
         Para criar ou ajustar um vínculo, abra o método e preencha a seção
@@ -374,7 +411,9 @@ export function HoLaboratoryTable() {
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         placeholder="Pesquisar agente, CAS, método, amostrador ou solvente..."
-        identitySquareActions
+        autoFocus={false}
+        commandActions
+        sx={editorCommandSearchSx}
         pinToolbarWithFilter
         mb={2}
         boxProps={{ sx: { minWidth: 250, flex: 1, maxWidth: 550 } }}
@@ -393,12 +432,14 @@ export function HoLaboratoryTable() {
                 .map((label, index) => ({ label, value: String(index) }))}
               hiddenColumns={hiddenColumns}
               setHiddenColumns={setHiddenColumns}
-              tableButtonProps={tableUtilityPillButtonProps}
+              rounded
+              tableButtonProps={{ command: true }}
             />
             <STableFilterButton
               text={activeFilters ? `Filtrar (${activeFilters})` : 'Filtrar'}
               popperTile="Filtros do laboratório"
-              tableButtonProps={tableUtilityPillButtonProps}
+              rounded
+              tableButtonProps={{ command: true }}
             >
               <Box
                 display="flex"
@@ -406,6 +447,12 @@ export function HoLaboratoryTable() {
                 gap={3}
                 sx={{
                   width: { xs: 260, sm: 400 },
+                  color: 'text.primary',
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: '999px',
+                    color: 'text.primary',
+                  },
+                  '& .MuiFormLabel-root': { color: 'text.primary' },
                   maxHeight: '65vh',
                   overflowY: 'auto',
                   pr: 1,
@@ -470,7 +517,9 @@ export function HoLaboratoryTable() {
                     <MenuItem value="no">Sem valor informado</MenuItem>
                   </TextField>
                 ))}
-                <Button onClick={clearFilters}>Limpar filtros</Button>
+                <SActionButton appearance="glass" onClick={clearFilters}>
+                  Limpar filtros
+                </SActionButton>
               </Box>
             </STableFilterButton>
           </>
@@ -479,7 +528,9 @@ export function HoLaboratoryTable() {
       {activeFilters > 0 && (
         <Typography variant="body2">
           {activeFilters} filtro(s) aplicado(s){' '}
-          <Button onClick={clearFilters}>Limpar filtros</Button>
+          <SActionButton appearance="glass" onClick={clearFilters}>
+            Limpar filtros
+          </SActionButton>
         </Typography>
       )}
       <Box display="flex" gap={2} flexWrap="wrap">
@@ -507,7 +558,7 @@ export function HoLaboratoryTable() {
             <MenuItem value="auto">Sem limite de altura</MenuItem>
           </TextField>
         )}
-        <Typography variant="body2" alignSelf="center">
+        <Typography variant="body2" color="text.secondary" alignSelf="center">
           {rows.length} de {allRows.length} registros do laboratório
         </Typography>
       </Box>
@@ -516,6 +567,10 @@ export function HoLaboratoryTable() {
         variant="outlined"
         sx={{
           overflowX: 'auto',
+          border: 0,
+          backgroundColor: 'transparent',
+          backgroundImage: 'none',
+          boxShadow: 'none',
           maxHeight:
             continuous && tableHeight !== 'auto'
               ? Number(tableHeight)
@@ -532,6 +587,35 @@ export function HoLaboratoryTable() {
       >
         <Table
           sx={{
+            borderCollapse: 'separate',
+            borderSpacing: '0 8px',
+            '& .MuiTableCell-root': {
+              color: 'text.primary',
+              backgroundColor: 'transparent',
+              py: 6,
+            },
+            '& .MuiTableHead-root .MuiTableCell-root': {
+              fontWeight: 700,
+              borderBottom: '2px solid',
+              borderColor: 'text.primary',
+            },
+            '& .MuiTableBody-root .MuiTableCell-root': {
+              borderTop: '1px solid',
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+            },
+            '& .MuiTableBody-root .MuiTableCell-root:first-of-type': {
+              borderLeft: '1px solid',
+              borderColor: 'divider',
+              borderTopLeftRadius: '28px',
+              borderBottomLeftRadius: '28px',
+            },
+            '& .MuiTableBody-root .MuiTableCell-root:last-of-type': {
+              borderRight: '1px solid',
+              borderColor: 'divider',
+              borderTopRightRadius: '28px',
+              borderBottomRightRadius: '28px',
+            },
             ...Object.fromEntries(
               columns.flatMap((column, index) =>
                 [
@@ -775,9 +859,13 @@ export function HoLaboratoryTable() {
                     </Tooltip>
                   </TableCell>
                   <TableCell>
-                    <Button onClick={() => setEditingId(method.id)}>
+                    <SActionButton
+                      appearance="command"
+                      startIcon={<EditOutlinedIcon />}
+                      onClick={() => setEditingId(method.id)}
+                    >
                       Abrir / editar vínculo
-                    </Button>
+                    </SActionButton>
                   </TableCell>
                 </TableRow>
               );

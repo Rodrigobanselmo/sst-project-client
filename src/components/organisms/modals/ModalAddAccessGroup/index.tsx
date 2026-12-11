@@ -34,7 +34,8 @@ export const ModalAddAccessGroup = () => {
   const buttons = [
     {},
     {
-      text: 'Criar Cópia',
+      text: 'Criar cópia',
+      appearance: 'glass',
       variant: 'outlined',
       type: 'submit',
       onClick: () => {
@@ -64,14 +65,18 @@ export const ModalAddAccessGroup = () => {
       <SModalPaper
         center
         p={8}
-        sx={{ ...userModalSx, width: 'min(760px, calc(100vw - 32px))', minWidth: '0 !important' }}
+        sx={{
+          ...userModalSx,
+          width: 'min(760px, calc(100vw - 32px))',
+          minWidth: '0 !important',
+        }}
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
         <SModalHeader
           tag={isEdit ? 'edit' : 'add'}
           onClose={onCloseUnsaved}
-          title={'Grupo de Acesso'}
+          title={'Grupo de permissões'}
         />
         <SFlex gap={8} direction="column" mt={8}>
           <InputForm
@@ -81,7 +86,7 @@ export const ModalAddAccessGroup = () => {
             label="Nome"
             control={control}
             sx={{ width: '100%' }}
-            placeholder={'nome do grupo de perissões...'}
+            placeholder={'nome do grupo de permissões...'}
             name="name"
             size="small"
           />

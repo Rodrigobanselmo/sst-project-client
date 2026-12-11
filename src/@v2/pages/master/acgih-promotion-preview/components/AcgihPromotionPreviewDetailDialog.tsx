@@ -1,14 +1,14 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { promotionDialogSx } from '../acgih-promotion-presentation.styles';
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
 import { FC } from 'react';
 
 import {
   Alert,
   Box,
-  Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
-  Button,
   Divider,
   Tooltip,
   Typography,
@@ -38,7 +38,12 @@ const Row: FC<{ label: string; value?: string | number | null }> = ({
   label,
   value,
 }) => (
-  <Box display="flex" gap={1} alignItems="baseline">
+  <Box
+    display="flex"
+    gap={4}
+    alignItems="baseline"
+    sx={{ py: 2, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}
+  >
     <Typography
       variant="caption"
       color="text.secondary"
@@ -53,7 +58,7 @@ const Row: FC<{ label: string; value?: string | number | null }> = ({
 );
 
 const SectionTitle: FC<{ children: string }> = ({ children }) => (
-  <Typography variant="subtitle2" sx={{ mt: 1.5, mb: 0.5 }}>
+  <Typography variant="subtitle2" sx={{ mt: 6, mb: 3 }}>
     {children}
   </Typography>
 );
@@ -72,10 +77,16 @@ export const AcgihPromotionPreviewDetailDialog: FC<Props> = ({
     .join(', ');
 
   return (
-    <Dialog open={Boolean(item)} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog
+      sx={promotionDialogSx}
+      open={Boolean(item)}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+    >
       <DialogTitle>
         Preview — {item.substanceName}
-        <Box display="flex" gap={1} mt={1} flexWrap="wrap">
+        <Box display="flex" gap={4} mt={3} flexWrap="wrap">
           <Chip
             size="small"
             color={eligibilityStatusColors[item.eligibilityStatus]}
@@ -105,7 +116,7 @@ export const AcgihPromotionPreviewDetailDialog: FC<Props> = ({
         {item.blockers.length > 0 && (
           <>
             <SectionTitle>Bloqueios</SectionTitle>
-            <Box display="flex" gap={0.5} flexWrap="wrap">
+            <Box display="flex" gap={3} flexWrap="wrap">
               {item.blockers.map((code) => (
                 <Chip
                   key={code}
@@ -135,7 +146,7 @@ export const AcgihPromotionPreviewDetailDialog: FC<Props> = ({
         {item.missingFields.length > 0 && (
           <>
             <SectionTitle>Campos ausentes</SectionTitle>
-            <Box display="flex" gap={0.5} flexWrap="wrap">
+            <Box display="flex" gap={3} flexWrap="wrap">
               {item.missingFields.map((f) => (
                 <Chip
                   key={f}
@@ -151,7 +162,10 @@ export const AcgihPromotionPreviewDetailDialog: FC<Props> = ({
 
         <Divider sx={{ my: 1.5 }} />
         <SectionTitle>Momento de coleta</SectionTitle>
-        <Row label="Original (ACGIH)" value={item.mappedFields.collectionMoment.original} />
+        <Row
+          label="Original (ACGIH)"
+          value={item.mappedFields.collectionMoment.original}
+        />
         <Row
           label="Mapeado (NR-7)"
           value={formatCollectionMoment(
@@ -160,7 +174,11 @@ export const AcgihPromotionPreviewDetailDialog: FC<Props> = ({
         />
         <Row
           label="Confiança do mapeamento"
-          value={momentConfidenceLabels[item.mappedFields.collectionMoment.confidence]}
+          value={
+            momentConfidenceLabels[
+              item.mappedFields.collectionMoment.confidence
+            ]
+          }
         />
 
         <Divider sx={{ my: 1.5 }} />
@@ -175,7 +193,10 @@ export const AcgihPromotionPreviewDetailDialog: FC<Props> = ({
         <Row label="Substância" value={payload.substanceName} />
         <Row label="CAS primário" value={payload.casPrimary} />
         <Row label="CAS (lista)" value={payload.casNumbers.join(', ')} />
-        <Row label="Determinante (original)" value={payload.biologicalIndicatorOriginal} />
+        <Row
+          label="Determinante (original)"
+          value={payload.biologicalIndicatorOriginal}
+        />
         <Row label="Matriz biológica" value={payload.biologicalMatrix} />
         <Row
           label="Momento de coleta"
@@ -183,9 +204,15 @@ export const AcgihPromotionPreviewDetailDialog: FC<Props> = ({
         />
         <Row label="Valor de referência" value={payload.referenceValue} />
         <Row label="Unidade" value={payload.unit} />
-        <Row label="Versão normativa proposta" value={payload.normativeVersion} />
+        <Row
+          label="Versão normativa proposta"
+          value={payload.normativeVersion}
+        />
         <Row label="Página da fonte" value={payload.sourcePage} />
-        <Row label="Aplicabilidade (default conservador)" value={applicability} />
+        <Row
+          label="Aplicabilidade (default conservador)"
+          value={applicability}
+        />
         <Row label="Chave de idempotência" value={payload.idempotencyKey} />
 
         <Divider sx={{ my: 1.5 }} />
@@ -199,16 +226,16 @@ export const AcgihPromotionPreviewDetailDialog: FC<Props> = ({
           value={snapshot.hasComplementaryReference ? 'Sim' : 'Não'}
         />
       </DialogContent>
-      <DialogActions>
-        <Tooltip title="Aplicação real será tratada na 4P.2">
-          <span>
-            <Button disabled variant="contained">
-              Promover (4P.2)
-            </Button>
-          </span>
-        </Tooltip>
-        <Button onClick={onClose}>Fechar</Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[{ text: 'Fechar', onClick: onClose }]}
+      >
+        <Typography variant="caption" color="text.secondary">
+          Consulta somente leitura. A promoção é realizada pela ação principal
+          da página.
+        </Typography>
+      </SModalButtons>
     </Dialog>
   );
 };

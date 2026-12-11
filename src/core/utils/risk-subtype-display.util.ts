@@ -2,7 +2,7 @@ export function formatRiskSubTypeButtonLabel(name: string): string {
   const trimmed = name?.trim();
   if (!trimmed) return '';
 
-  const tags = [...trimmed.matchAll(/\[([^\]]+)\]/g)].map((match) => match[0]);
+  const tags = [...trimmed.matchAll(/\[([^\]]+)\]/g)].map((match) => match[1]);
   if (tags.length) {
     return tags[tags.length - 1];
   }

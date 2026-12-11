@@ -1,14 +1,16 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
+import { riskSubTypeDialogSx } from '../risk-sub-type-presentation.styles';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Chip,
   CircularProgress,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -110,7 +112,9 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
     if (freshCandidates.length) {
       const freshDefaults = getDefaultSelectedCandidateIds(freshCandidates);
       if (freshDefaults.length) {
-        setSelectedIds((current) => [...new Set([...current, ...freshDefaults])]);
+        setSelectedIds((current) => [
+          ...new Set([...current, ...freshDefaults]),
+        ]);
       }
       for (const candidate of freshCandidates) {
         knownCandidateIdsRef.current.add(candidate.riskFactorId);
@@ -178,7 +182,9 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
     if (data.scope.search) {
       parts.push(`com busca “${data.scope.search}”`);
     } else {
-      parts.push('na ordem retornada pelo backend — não necessariamente a página visível da tabela');
+      parts.push(
+        'na ordem retornada pelo backend — não necessariamente a página visível da tabela',
+      );
     }
     return `${parts.join(', ')}.`;
   }, [data]);
@@ -209,7 +215,10 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
     >
       <Box display="flex" alignItems="center" gap={1.5}>
         <CircularProgress size={compact ? 20 : 28} />
-        <Typography variant={compact ? 'body2' : 'body1'} color="text.secondary">
+        <Typography
+          variant={compact ? 'body2' : 'body1'}
+          color="text.secondary"
+        >
           Processando lote com enriquecimento químico e IA. Lotes grandes podem
           levar alguns minutos.
           {loadingBatchLabel}
@@ -224,7 +233,13 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
   );
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+    <Dialog
+      sx={riskSubTypeDialogSx}
+      open={open}
+      onClose={onClose}
+      maxWidth="lg"
+      fullWidth
+    >
       <DialogTitle>Revisão de candidatos sugeridos por IA</DialogTitle>
       <DialogContent>
         <Alert severity="info" sx={{ mb: 2 }}>
@@ -249,9 +264,7 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
 
             <Typography variant="subtitle2" sx={{ mb: 2 }}>
               {formatSuggestBatchLabel(data.scope)}
-              {batchesLoaded > 1
-                ? ` · ${batchesLoaded} lotes carregados`
-                : ''}
+              {batchesLoaded > 1 ? ` · ${batchesLoaded} lotes carregados` : ''}
             </Typography>
 
             <Box display="flex" flexWrap="wrap" gap={1} mb={2}>
@@ -295,7 +308,9 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
               <Alert
                 key={warning}
                 severity={
-                  warning.includes(ENRICHMENT_PARTIAL_WARNING) ? 'info' : 'warning'
+                  warning.includes(ENRICHMENT_PARTIAL_WARNING)
+                    ? 'info'
+                    : 'warning'
                 }
                 sx={{ mb: 1 }}
               >
@@ -312,17 +327,28 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
 
             {hiddenLowCount > 0 && (
               <Alert severity="info" sx={{ mb: 2 }}>
-                {hiddenLowCount} item(ns) de baixa confiança estão ocultos. Ative
-                &quot;Mostrar baixa confiança&quot; para revisar.
+                {hiddenLowCount} item(ns) de baixa confiança estão ocultos.
+                Ative &quot;Mostrar baixa confiança&quot; para revisar.
               </Alert>
             )}
 
-            <Typography variant="caption" color="text.secondary" display="block" mb={1}>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              display="block"
+              mb={1}
+            >
               Exibindo {filteredCandidates.length} de {data.candidates.length}{' '}
               acumulados ({cumulativeAnalyzed} analisados no total).
             </Typography>
 
-            <Box display="flex" flexWrap="wrap" gap={2} mb={2} alignItems="center">
+            <Box
+              display="flex"
+              flexWrap="wrap"
+              gap={2}
+              mb={2}
+              alignItems="center"
+            >
               <TextField
                 size="small"
                 placeholder="Buscar nesta revisão (nome, CAS, eSocial)..."
@@ -358,14 +384,20 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
                 label="Mostrar baixa confiança"
               />
               {onRefineSearch && (
-                <Button size="small" variant="text" onClick={onRefineSearch}>
+                <SActionButton
+                  size="small"
+                  appearance="command"
+                  startIcon={<TuneOutlinedIcon />}
+                  onClick={onRefineSearch}
+                >
                   Refinar busca na lista e analisar outro recorte
-                </Button>
+                </SActionButton>
               )}
               {data.scope.hasNextPage && onLoadNextBatch && (
-                <Button
+                <SActionButton
                   size="small"
-                  variant="outlined"
+                  appearance="command"
+                  startIcon={<TuneOutlinedIcon />}
                   disabled={isProcessingBatch}
                   onClick={() => {
                     if (isProcessingBatch) return;
@@ -375,7 +407,7 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
                   {loadingNextBatch
                     ? 'Analisando próximo lote…'
                     : 'Analisar próximo lote'}
-                </Button>
+                </SActionButton>
               )}
             </Box>
 
@@ -399,7 +431,9 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
                         <span>Decisão (confiança)</span>
                       </Tooltip>
                     </th>
-                    <th style={{ textAlign: 'left', padding: 8 }}>Justificativa</th>
+                    <th style={{ textAlign: 'left', padding: 8 }}>
+                      Justificativa
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -417,29 +451,36 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
                       >
                         <td style={{ padding: 8, verticalAlign: 'top' }}>
                           <Checkbox
-                            checked={selectedIds.includes(candidate.riskFactorId)}
+                            checked={selectedIds.includes(
+                              candidate.riskFactorId,
+                            )}
                             onChange={() => toggleOne(candidate.riskFactorId)}
                           />
                         </td>
-                      <td style={{ padding: 8, verticalAlign: 'top' }}>
-                        <Box display="flex" alignItems="center" gap={0.5} flexWrap="wrap">
-                          <span>{candidate.name}</span>
-                          {hasExternalChemicalIdentity(candidate) && (
-                            <Tooltip
-                              title={buildChemicalIdentityTooltip(
-                                candidate.chemicalIdentity!,
-                              )}
-                            >
-                              <Chip
-                                size="small"
-                                label="PubChem"
-                                variant="outlined"
-                                sx={{ height: 20, fontSize: 11 }}
-                              />
-                            </Tooltip>
-                          )}
-                        </Box>
-                      </td>
+                        <td style={{ padding: 8, verticalAlign: 'top' }}>
+                          <Box
+                            display="flex"
+                            alignItems="center"
+                            gap={0.5}
+                            flexWrap="wrap"
+                          >
+                            <span>{candidate.name}</span>
+                            {hasExternalChemicalIdentity(candidate) && (
+                              <Tooltip
+                                title={buildChemicalIdentityTooltip(
+                                  candidate.chemicalIdentity!,
+                                )}
+                              >
+                                <Chip
+                                  size="small"
+                                  label="PubChem"
+                                  variant="outlined"
+                                  sx={{ height: 20, fontSize: 11 }}
+                                />
+                              </Tooltip>
+                            )}
+                          </Box>
+                        </td>
                         <td style={{ padding: 8, verticalAlign: 'top' }}>
                           {candidate.cas ?? '—'}
                         </td>
@@ -451,7 +492,11 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
                             size="small"
                             label={decision.label}
                             color={decision.chipColor}
-                            variant={decision.tone === 'exclude' ? 'outlined' : 'filled'}
+                            variant={
+                              decision.tone === 'exclude'
+                                ? 'outlined'
+                                : 'filled'
+                            }
                           />
                           <Typography
                             variant="caption"
@@ -490,7 +535,8 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
                         {data.scope.hasNextPage && onLoadNextBatch && (
                           <>
                             {' '}
-                            Você pode analisar o próximo lote para continuar a busca.
+                            Você pode analisar o próximo lote para continuar a
+                            busca.
                           </>
                         )}
                       </td>
@@ -502,16 +548,18 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
           </>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Fechar</Button>
-        <Button
-          variant="contained"
-          disabled={!selectedIds.length || applying || isProcessingBatch}
-          onClick={() => onApplySelected(selectedIds)}
-        >
-          Aplicar selecionados ({selectedIds.length})
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        mt={0}
+        p={6}
+        buttons={[
+          { text: 'Fechar', onClick: onClose },
+          {
+            text: 'Aplicar selecionados ( {selectedIds.length} )',
+            disabled: !selectedIds.length || applying || isProcessingBatch,
+            onClick: () => onApplySelected(selectedIds),
+          },
+        ]}
+      />
     </Dialog>
   );
 };

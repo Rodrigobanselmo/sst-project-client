@@ -1,7 +1,12 @@
+import { riskEditorSurfaceSx } from '../RiskEditorFields/risk-editor.styles';
 import React, { FC, useState } from 'react';
 
-import { Box, Button, Typography } from '@mui/material';
-import SModal, { SModalHeader, SModalPaper } from 'components/molecules/SModal';
+import { Box, Typography } from '@mui/material';
+import SModal, {
+  SModalHeader,
+  SModalPaper,
+  SModalButtons,
+} from 'components/molecules/SModal';
 import { InputForm } from 'components/molecules/form/input';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -68,7 +73,7 @@ export const ModalCreateRiskSubType: FC<ModalCreateRiskSubTypeProps> = ({
 
   return (
     <SModal open={open} onClose={handleClose}>
-      <SModalPaper width={['100%', 480]} p={8} center>
+      <SModalPaper sx={riskEditorSurfaceSx} width={['100%', 480]} p={8} center>
         <SModalHeader title="Criar subtipo" onClose={handleClose} />
         <Box mt={4}>
           <Typography variant="body2" color="text.secondary" mb={4}>
@@ -94,18 +99,18 @@ export const ModalCreateRiskSubType: FC<ModalCreateRiskSubTypeProps> = ({
             minRows={2}
             sx={{ width: '100%' }}
           />
-          <Box mt={8} display="flex" justifyContent="flex-end" gap={2}>
-            <Button variant="outlined" onClick={handleClose} disabled={submitting}>
-              Cancelar
-            </Button>
-            <Button
-              variant="contained"
-              onClick={onSubmit}
-              disabled={submitting || createMutation.isPending}
-            >
-              Salvar
-            </Button>
-          </Box>
+          <SModalButtons
+            onClose={handleClose}
+            loading={submitting}
+            buttons={[
+              { text: 'Cancelar', onClick: handleClose, disabled: submitting },
+              {
+                text: 'Salvar',
+                onClick: onSubmit,
+                disabled: submitting || createMutation.isPending,
+              },
+            ]}
+          />
         </Box>
       </SModalPaper>
     </SModal>

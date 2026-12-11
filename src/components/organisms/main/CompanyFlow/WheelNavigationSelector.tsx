@@ -2,6 +2,7 @@ import { getCompanyNavigationColor } from './navigation-colors';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Box, ButtonBase, Typography, Portal } from '@mui/material';
 import { useRouter } from 'next/router';
+import { useNavigationHref } from 'core/hooks/useNavigationHref';
 import type { GridNavigationItem } from './GridNavigationSelector';
 
 const rowHeight = 38;
@@ -20,6 +21,7 @@ export function WheelNavigationSelector({
   compact?: boolean;
 }) {
   const router = useRouter();
+  const navigationHref = useNavigationHref();
   const activeIndex = Math.max(
     0,
     items.findIndex((item) => item.id === activeId),
@@ -97,7 +99,9 @@ export function WheelNavigationSelector({
     selectionTimer.current = setTimeout(() => {
       selectionTimer.current = null;
       setOpen(false);
-      void router.push(item.href, undefined, { shallow: item.shallow });
+      void router.push(navigationHref(item.href), undefined, {
+        shallow: item.shallow,
+      });
     }, 180);
   };
   return (

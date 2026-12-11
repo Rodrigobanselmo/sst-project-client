@@ -22,7 +22,7 @@ import { useQueryUsers } from 'core/services/hooks/queries/useQueryUsers';
 export const initialAccessGroupsSelectState = {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onSelect: (user: IAccessGroup | IAccessGroup[]) => {},
-  title: 'Selecione o Grupo de Acesso',
+  title: 'Selecionar grupo de permissões',
   multiple: false,
   selected: [] as IAccessGroup[],
   onCloseWithoutSelect: () => {},
@@ -94,18 +94,15 @@ export const ModalSelectAccessGroups: FC = () => {
       keepMounted={false}
       onClose={onCloseNoSelect}
     >
-      <SModalPaper
-        center
-        p={8}
-        sx={userModalSx}
-      >
-        <SModalHeader tag={'select'} onClose={onCloseNoSelect} title=" " />
+      <SModalPaper center p={8} sx={userModalSx}>
+        <SModalHeader
+          tag={'select'}
+          onClose={onCloseNoSelect}
+          title={selectData.title}
+        />
 
         <Box mt={8}>
           <SFlex direction="column" gap={5}>
-            <SText mt={-4} mr={40}>
-              {selectData.title}
-            </SText>
             <AccessGroupsTable onSelectData={(v) => handleSelect(v)} />
           </SFlex>
         </Box>

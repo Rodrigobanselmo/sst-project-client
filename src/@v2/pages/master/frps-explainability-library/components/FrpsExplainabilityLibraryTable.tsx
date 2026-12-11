@@ -1,6 +1,10 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import SearchIcon from '@mui/icons-material/Search';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import { SActionButton as Button } from '@v2/components/atoms/SActionButton/SActionButton';
 import {
   Box,
-  Button,
   Checkbox,
   Chip,
   CircularProgress,
@@ -64,7 +68,8 @@ function FrpsLibraryClampedName({
   }, [name, measure]);
 
   const text = (
-    <Typography color="text.primary"
+    <Typography
+      color="text.primary"
       ref={textRef}
       variant="body2"
       fontWeight={fontWeight}
@@ -141,7 +146,11 @@ export function FrpsExplainabilityLibraryTable({
       variant="outlined"
       sx={FRPS_LIBRARY_TABLE_CONTAINER_SX}
     >
-      <Table size="small" stickyHeader>
+      <Table
+        size="small"
+        stickyHeader
+        sx={{ minWidth: 1500, tableLayout: 'fixed' }}
+      >
         <TableHead>
           <TableRow>
             <TableCell
@@ -149,13 +158,13 @@ export function FrpsExplainabilityLibraryTable({
               width={48}
               sx={FRPS_LIBRARY_STICKY_TABLE_HEAD_SX}
             />
-            <TableCell sx={FRPS_LIBRARY_STICKY_TABLE_HEAD_SX}>
+            <TableCell width={390} sx={FRPS_LIBRARY_STICKY_TABLE_HEAD_SX}>
               Descrição da fonte geradora / recomendação
             </TableCell>
             <TableCell width={120} sx={FRPS_LIBRARY_STICKY_TABLE_HEAD_SX}>
               Tipo
             </TableCell>
-            <TableCell sx={FRPS_LIBRARY_STICKY_TABLE_HEAD_SX}>
+            <TableCell width={210} sx={FRPS_LIBRARY_STICKY_TABLE_HEAD_SX}>
               Fator de risco
             </TableCell>
             <TableCell width={90} sx={FRPS_LIBRARY_STICKY_TABLE_HEAD_SX}>
@@ -219,6 +228,8 @@ export function FrpsExplainabilityLibraryTable({
                 <TableCell padding="checkbox">
                   {selectable ? (
                     <Checkbox
+                      icon={<RadioButtonUncheckedIcon fontSize="small" />}
+                      checkedIcon={<CheckCircleIcon fontSize="small" />}
                       size="small"
                       checked={selectedLocalIds.has(row.catalogId)}
                       onChange={() => onToggleLocal(row)}
@@ -255,7 +266,9 @@ export function FrpsExplainabilityLibraryTable({
                           size="small"
                           variant="outlined"
                           label="Alias"
-                          color={row.isOrphanAliasOnPage ? 'warning' : 'default'}
+                          color={
+                            row.isOrphanAliasOnPage ? 'warning' : 'default'
+                          }
                         />
                       ) : null}
                       <FrpsLibraryClampedName
@@ -265,8 +278,7 @@ export function FrpsExplainabilityLibraryTable({
                       {showGroupToggle ? (
                         <Button
                           size="small"
-                          variant="text"
-                          color="inherit"
+                          appearance="command"
                           onClick={() => onToggleCanonicalGroup(row.catalogId)}
                           aria-expanded={isGroupExpanded}
                           aria-label={
@@ -383,7 +395,8 @@ export function FrpsExplainabilityLibraryTable({
                       ) : null}
                       <Button
                         size="small"
-                        variant="text"
+                        appearance="command"
+                        startIcon={<SearchIcon />}
                         onClick={() =>
                           onOpenCanonicalPicker(row, {
                             preferManualPicker: true,
@@ -417,8 +430,8 @@ export function FrpsExplainabilityLibraryTable({
                     {actions.canView ? (
                       <Button
                         size="small"
-                        color="primary"
-                        variant={resolveFrpsLibraryViewButtonVariant(row.status)}
+                        appearance="glass"
+                        startIcon={<VisibilityOutlinedIcon />}
                         onClick={() => onView(row)}
                         disabled={isGenerating}
                       >
@@ -428,13 +441,12 @@ export function FrpsExplainabilityLibraryTable({
                     {actions.canGenerate && row.origin === 'GLOBAL' ? (
                       <Button
                         size="small"
-                        color="primary"
-                        variant="contained"
+                        appearance="glass"
                         onClick={() => onGenerate(row)}
                         disabled={isGenerating || Boolean(generatingRowId)}
                         startIcon={
                           isGenerating ? (
-                            <CircularProgress size={14} color="inherit" />
+                            <CircularProgress size={14} />
                           ) : undefined
                         }
                       >
@@ -444,8 +456,7 @@ export function FrpsExplainabilityLibraryTable({
                     {actions.canUnlinkFromCanonical ? (
                       <Button
                         size="small"
-                        color="warning"
-                        variant="outlined"
+                        appearance="glass"
                         onClick={() => onUnlinkFromCanonical(row)}
                         disabled={isGenerating}
                         sx={{ textTransform: 'none' }}

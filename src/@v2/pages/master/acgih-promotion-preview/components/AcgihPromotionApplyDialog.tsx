@@ -1,12 +1,12 @@
+import { promotionDialogSx } from '../acgih-promotion-presentation.styles';
+import { ComparisonLabel as Chip } from '../../acgih-bei-comparison/components/ComparisonLabel';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
-  Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -115,7 +115,13 @@ export const AcgihPromotionApplyDialog: FC<Props> = ({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+    <Dialog
+      sx={promotionDialogSx}
+      open={open}
+      onClose={handleClose}
+      maxWidth="sm"
+      fullWidth
+    >
       {!result ? (
         <>
           <DialogTitle>Promover todos elegíveis — confirmar</DialogTitle>
@@ -135,22 +141,24 @@ export const AcgihPromotionApplyDialog: FC<Props> = ({
               Esta ação criará indicadores oficiais ACGIH/BEI (status{' '}
               <strong>DRAFT</strong>) para todos os itens{' '}
               <strong>elegíveis</strong> ainda não promovidos (primários e
-              derivados elegíveis). <strong>Não cria vínculos com Fatores de
-              Risco</strong> e <strong>não cria regras na Biblioteca Risco ×
-              Exame</strong>.
+              derivados elegíveis).{' '}
+              <strong>Não cria vínculos com Fatores de Risco</strong> e{' '}
+              <strong>não cria regras na Biblioteca Risco × Exame</strong>.
             </Alert>
 
             <Typography variant="body2" color="text.secondary" component="div">
               <ul style={{ margin: 0, paddingLeft: 18 }}>
                 <li>Itens já promovidos são ignorados (idempotente).</li>
                 <li>Não haverá vínculo automático com risco/exame.</li>
-                <li>Os indicadores criados ficam como DRAFT e exigem curadoria.</li>
+                <li>
+                  Os indicadores criados ficam como DRAFT e exigem curadoria.
+                </li>
                 <li>
                   A NR-7 permanece como referência legal brasileira obrigatória.
                 </li>
                 <li>
-                  A ACGIH/BEI é referência técnica adicional, não exigência legal
-                  NR-7.
+                  A ACGIH/BEI é referência técnica adicional, não exigência
+                  legal NR-7.
                 </li>
               </ul>
             </Typography>
@@ -178,18 +186,22 @@ export const AcgihPromotionApplyDialog: FC<Props> = ({
               </Alert>
             )}
           </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose} disabled={apply.isPending}>
-              Cancelar
-            </Button>
-            <Button
-              variant="contained"
-              onClick={handleConfirm}
-              disabled={!canConfirm}
-            >
-              {apply.isPending ? 'Promovendo…' : 'Promover'}
-            </Button>
-          </DialogActions>
+          <SModalButtons
+            mt={0}
+            p={6}
+            buttons={[
+              {
+                text: 'Cancelar',
+                onClick: handleClose,
+                disabled: apply.isPending,
+              },
+              {
+                text: apply.isPending ? 'Promovendo…' : 'Promover',
+                onClick: handleConfirm,
+                disabled: !canConfirm,
+              },
+            ]}
+          />
         </>
       ) : (
         <>
@@ -239,11 +251,11 @@ export const AcgihPromotionApplyDialog: FC<Props> = ({
               </>
             )}
           </DialogContent>
-          <DialogActions>
-            <Button variant="contained" onClick={onClose}>
-              Fechar
-            </Button>
-          </DialogActions>
+          <SModalButtons
+            mt={0}
+            p={6}
+            buttons={[{ text: 'Fechar', onClick: onClose }]}
+          />
         </>
       )}
     </Dialog>

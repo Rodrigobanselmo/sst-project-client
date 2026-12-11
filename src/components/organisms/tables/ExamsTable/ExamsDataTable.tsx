@@ -1,3 +1,4 @@
+import { sectionTableHeaderSx } from 'components/atoms/STable/section-table-header.styles';
 import { FC, ReactNode } from 'react';
 
 import { Box, Chip, IconButton } from '@mui/material';
@@ -32,6 +33,7 @@ export type ExamOrderBy = {
 };
 
 type Props = {
+  polished?: boolean;
   data: IExam[];
   isLoading?: boolean;
   hiddenColumns: Record<string, boolean>;
@@ -82,6 +84,7 @@ const SortableHeader: FC<{
 );
 
 export const ExamsDataTable: FC<Props> = ({
+  polished = false,
   data,
   isLoading,
   hiddenColumns,
@@ -118,7 +121,11 @@ export const ExamsDataTable: FC<Props> = ({
       header: header(ExamColumnEnum.NAME),
       row: (row) => (
         <Box>
-          <STextRow text={row.name || '-'} tooltipMinLength={28} lineNumber={2} />
+          <STextRow
+            text={row.name || '-'}
+            tooltipMinLength={28}
+            lineNumber={2}
+          />
           <ExamReferenceChips exam={row} />
         </Box>
       ),
@@ -128,7 +135,11 @@ export const ExamsDataTable: FC<Props> = ({
       hidden: isColumnHidden(hiddenColumns, ExamColumnEnum.ANALYSES),
       header: header(ExamColumnEnum.ANALYSES),
       row: (row) => (
-        <STextRow text={row.analyses || '-'} tooltipMinLength={28} lineNumber={2} />
+        <STextRow
+          text={row.analyses || '-'}
+          tooltipMinLength={28}
+          lineNumber={2}
+        />
       ),
     },
     {
@@ -136,7 +147,11 @@ export const ExamsDataTable: FC<Props> = ({
       hidden: isColumnHidden(hiddenColumns, ExamColumnEnum.MATERIAL),
       header: header(ExamColumnEnum.MATERIAL),
       row: (row) => (
-        <STextRow text={row.material || '-'} tooltipMinLength={28} lineNumber={2} />
+        <STextRow
+          text={row.material || '-'}
+          tooltipMinLength={28}
+          lineNumber={2}
+        />
       ),
     },
     {
@@ -145,9 +160,12 @@ export const ExamsDataTable: FC<Props> = ({
       header: header(ExamColumnEnum.ORIGIN, 'center'),
       row: (row) => {
         const catalogOrigin = normalizeExamOrigin(row.origin);
-        const origin = catalogOrigin === ExamOriginEnum.NR07 && row.references?.length
-          ? (row.system ? ExamOriginEnum.SYSTEM : ExamOriginEnum.CLIENT)
-          : catalogOrigin;
+        const origin =
+          catalogOrigin === ExamOriginEnum.NR07 && row.references?.length
+            ? row.system
+              ? ExamOriginEnum.SYSTEM
+              : ExamOriginEnum.CLIENT
+            : catalogOrigin;
         return (
           <STextRow
             justify="center"
@@ -218,7 +236,11 @@ export const ExamsDataTable: FC<Props> = ({
         isLoading={isLoading}
         table={tableData}
         data={data}
-        renderHeader={(headers) => <STableHeader>{headers}</STableHeader>}
+        renderHeader={(headers) => (
+          <STableHeader sx={polished ? sectionTableHeaderSx : undefined}>
+            {headers}
+          </STableHeader>
+        )}
         renderBody={({ data: rowsData, rows }) => (
           <STableBody
             rows={rowsData}
@@ -227,7 +249,21 @@ export const ExamsDataTable: FC<Props> = ({
               <STableRow
                 key={row.id}
                 clickable
-                minHeight={35}
+                minHeight={polished ? 56 : 35}
+                sx={
+                  polished
+                    ? {
+                        '&&, &&:hover, && .table-row-checkbox': {
+                          backgroundColor: 'transparent',
+                          backgroundImage: 'none',
+                        },
+                        borderRadius: '999px',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        boxShadow: 'none',
+                      }
+                    : undefined
+                }
                 onClick={() => onEditExam(row)}
               >
                 {rows.map((render) => render(row))}

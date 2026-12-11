@@ -1,9 +1,13 @@
+import SIconButton from 'components/atoms/SIconButton';
+import { frpsLibraryDialogSx } from '../frps-library-presentation.styles';
+import { userModalSx } from 'components/organisms/modals/ModalAddUsers/userModal.styles';
+import { SModalButtons } from 'components/molecules/SModal';
+import { SActionButton as Button } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useState } from 'react';
 
 import {
   Alert,
   Box,
-  Button,
   Chip,
   CircularProgress,
   Dialog,
@@ -67,7 +71,8 @@ function getErrorMessage(error: unknown): string {
       message?: string;
     };
     const apiMessage = maybeAxios.response?.data?.message;
-    if (Array.isArray(apiMessage) && apiMessage[0]) return String(apiMessage[0]);
+    if (Array.isArray(apiMessage) && apiMessage[0])
+      return String(apiMessage[0]);
     if (typeof apiMessage === 'string' && apiMessage) return apiMessage;
     if (typeof maybeAxios.message === 'string' && maybeAxios.message) {
       return maybeAxios.message;
@@ -95,15 +100,13 @@ export function FrpsLibraryConceptualViewDrawer({
 
   const { data, isLoading, isError, error, refetch } =
     useFetchFrpsConceptualExplanationById(
-      open ? target?.explanationId ?? null : null,
+      open ? (target?.explanationId ?? null) : null,
       open && Boolean(target?.explanationId),
     );
 
   const status = data?.validationStatus;
   const statusLabel =
-    status === 'DRAFT_AI' ||
-    status === 'VALIDATED' ||
-    status === 'REJECTED'
+    status === 'DRAFT_AI' || status === 'VALIDATED' || status === 'REJECTED'
       ? getFrpsLibraryStatusLabel(status)
       : status || null;
 
@@ -158,21 +161,33 @@ export function FrpsLibraryConceptualViewDrawer({
         anchor="right"
         open={open}
         onClose={handleClose}
-        PaperProps={{ sx: { width: { xs: '100%', sm: 480, md: 560 }, p: 0 } }}
+        PaperProps={{
+          sx: {
+            width: { xs: '100%', sm: 520, md: 640 },
+            p: 0,
+            bgcolor: 'background.paper',
+            '& .MuiChip-colorSuccess': { color: 'success.main' },
+            '& .MuiChip-colorWarning': { color: 'warning.main' },
+            '& .MuiChip-colorError': { color: 'error.main' },
+            '& .MuiTypography-subtitle2': { fontWeight: 400 },
+            '& .MuiChip-root': { bgcolor: 'transparent', border: 0 },
+          },
+        }}
       >
         <Box
           display="flex"
           alignItems="flex-start"
           justifyContent="space-between"
           gap={1}
-          px={2.5}
-          py={2}
+          px={12}
+          py={10}
         >
           <Box minWidth={0}>
             <Typography variant="overline" color="text.secondary">
               Conhecimento conceitual
             </Typography>
-            <Typography color="text.primary"
+            <Typography
+              color="text.primary"
               variant="h6"
               fontWeight={700}
               sx={{ wordBreak: 'break-word' }}
@@ -211,7 +226,16 @@ export function FrpsLibraryConceptualViewDrawer({
 
         <Divider />
 
-        <Box px={2.5} py={2.5} sx={{ overflowY: 'auto', flex: 1 }}>
+        <Box
+          px={12}
+          py={10}
+          sx={{
+            overflowY: 'auto',
+            flex: 1,
+            '& .MuiTypography-body2': { fontWeight: 400 },
+            '& .MuiTypography-body2 + .MuiBox-root': { mb: 8 },
+          }}
+        >
           {successMessage ? (
             <Alert severity="success" sx={{ mb: 2 }}>
               {successMessage}
@@ -231,7 +255,7 @@ export function FrpsLibraryConceptualViewDrawer({
           {showValidateButton ? (
             <Box mb={2}>
               <Button
-                variant="contained"
+                appearance="brand-heavy"
                 onClick={() => {
                   setValidateError(null);
                   setConfirmOpen(true);
@@ -253,7 +277,7 @@ export function FrpsLibraryConceptualViewDrawer({
             <Alert
               severity="error"
               action={
-                <Button color="inherit" size="small" onClick={() => refetch()}>
+                <Button size="small" onClick={() => refetch()}>
                   Tentar novamente
                 </Button>
               }
@@ -272,9 +296,17 @@ export function FrpsLibraryConceptualViewDrawer({
             />
           ) : null}
         </Box>
+        <SModalButtons
+          px={12}
+          pb={10}
+          buttons={[
+            { text: 'Fechar', onClick: handleClose, disabled: isValidating },
+          ]}
+        />
       </Drawer>
 
       <Dialog
+        PaperProps={{ sx: { ...userModalSx, ...frpsLibraryDialogSx } }}
         open={confirmOpen}
         onClose={() => {
           if (!isValidating) setConfirmOpen(false);
@@ -282,7 +314,23 @@ export function FrpsLibraryConceptualViewDrawer({
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>{FRPS_VALIDATE_CONCEPTUAL_CONFIRM_TITLE}</DialogTitle>
+        <DialogTitle
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          }}
+        >
+          {FRPS_VALIDATE_CONCEPTUAL_CONFIRM_TITLE}
+          <SIconButton
+            aria-label="Fechar confirmação"
+            onClick={() => setConfirmOpen(false)}
+            disabled={isValidating}
+          >
+            <CloseIcon />
+          </SIconButton>
+        </DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary">
             {FRPS_VALIDATE_CONCEPTUAL_CONFIRM_BODY}
@@ -293,26 +341,25 @@ export function FrpsLibraryConceptualViewDrawer({
             </Alert>
           ) : null}
         </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setConfirmOpen(false)}
-            disabled={isValidating}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            onClick={() => void handleConfirmValidate()}
-            disabled={isValidating}
-            startIcon={
-              isValidating ? (
-                <CircularProgress size={14} color="inherit" />
-              ) : undefined
-            }
-          >
-            {isValidating ? 'Validando…' : FRPS_VALIDATE_CONCEPTUAL_BUTTON_LABEL}
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          px={12}
+          pb={10}
+          buttons={[
+            {
+              text: 'Cancelar',
+              onClick: () => setConfirmOpen(false),
+              disabled: isValidating,
+            },
+            {
+              text: isValidating
+                ? 'Validando…'
+                : FRPS_VALIDATE_CONCEPTUAL_BUTTON_LABEL,
+              onClick: () => void handleConfirmValidate(),
+              disabled: isValidating,
+              appearance: 'brand-heavy',
+            },
+          ]}
+        />
       </Dialog>
     </>
   );

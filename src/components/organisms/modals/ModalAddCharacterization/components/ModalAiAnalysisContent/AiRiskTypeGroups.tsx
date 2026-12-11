@@ -2,7 +2,7 @@ import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 import UnfoldLessIcon from '@mui/icons-material/UnfoldLess';
 import { useState, type ReactNode } from 'react';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { alpha, darken, lighten } from '@mui/material/styles';
+import { riskTypeGlassSx } from 'components/atoms/STagRisk/risk-type-glass.styles';
 import {
   Box,
   Accordion,
@@ -98,7 +98,6 @@ export function AiRiskTypeGroups<T extends { type?: string }>({
                         theme.palette.risk[
                           type.toLowerCase() as keyof typeof theme.palette.risk
                         ];
-                      const dark = theme.palette.mode === 'dark';
                       return {
                         fontWeight: categoryPills ? 600 : 700,
                         fontSize: categoryPills ? '11px' : '0.9375rem',
@@ -113,15 +112,7 @@ export function AiRiskTypeGroups<T extends { type?: string }>({
                               borderRadius: '999px',
                               px: '12px',
                               py: 0,
-                              border: `1px solid ${alpha(color, dark ? 0.32 : 0.24)}`,
-                              backgroundColor: alpha(color, dark ? 0.14 : 0.09),
-                              backgroundImage: `linear-gradient(180deg, ${alpha(theme.palette.common.white, dark ? 0.08 : 0.48)}, ${alpha(theme.palette.common.white, dark ? 0.01 : 0.12)})`,
-                              backdropFilter: 'blur(12px) saturate(115%)',
-                              WebkitBackdropFilter: 'blur(12px) saturate(115%)',
-                              boxShadow: `inset 0 1px 0 ${alpha(theme.palette.common.white, dark ? 0.09 : 0.5)}`,
-                              color: dark
-                                ? lighten(color, 0.65)
-                                : darken(color, 0.4),
+                              ...riskTypeGlassSx(theme, color),
                               whiteSpace: 'nowrap',
                             }
                           : { color: 'text.primary' }),
