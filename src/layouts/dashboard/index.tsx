@@ -20,7 +20,7 @@ const DashboardLayoutContent: FC<React.PropsWithChildren<any>> = ({
   const { isOpen, panelWidth } = useAIChat();
   const { user } = useAuth();
   const isAIChatEnabled =
-    !asPath.includes('/canais') && !asPath.startsWith('/canal/');
+    !asPath.includes('/canais') && !asPath.startsWith('/canal/') && !asPath.startsWith('/autorizacao-privacidade') && !asPath.startsWith('/politica-privacidade-psicossocial');
 
   if (
     !user &&

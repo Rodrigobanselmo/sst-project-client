@@ -1,3 +1,5 @@
+import { PsychosocialPrivacyPolicyButton } from '@v2/features/frps-authorization/PsychosocialPrivacyPolicy';
+import { ExternalPrivacyAuthorization } from '@v2/features/frps-authorization/ExternalPrivacyAuthorization';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
@@ -123,6 +125,12 @@ export function FrpsPrivacySettingsBlock({
   const [draft, setDraft] = useState<FrpsRiskAnalysisAiMinParticipants | null>(
     null,
   );
+  const [emailAuthorization, setEmailAuthorization] = useState(true);
+  const [emailRequest, setEmailRequest] = useState<{
+    minimum: number;
+    sequence: number;
+  } | null>(null);
+  const [emailFlowNotice, setEmailFlowNotice] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingValue, setPendingValue] =
     useState<FrpsRiskAnalysisAiMinParticipants | null>(null);
@@ -173,6 +181,8 @@ export function FrpsPrivacySettingsBlock({
   const handleSelect = (next: FrpsRiskAnalysisAiMinParticipants) => {
     if (!canEdit) return;
     setDraft(next);
+    setEmailAuthorization(true);
+    setEmailFlowNotice('');
   };
 
   const pendingOnSaved = useRef<(() => void) | undefined>(undefined);
@@ -196,6 +206,16 @@ export function FrpsPrivacySettingsBlock({
     }
     if (!canEdit) return;
     const next = draft ?? serverValue;
+    if (dirty && next < serverValue && emailAuthorization) {
+      if (partialResultsChanged || policyChanged || aiLevelsChanged) {
+        setEmailFlowNotice(
+          'Salve separadamente as outras alterações de privacidade antes de solicitar a redução por e-mail. Nenhuma alteração foi aplicada.',
+        );
+        return;
+      }
+      setEmailRequest({ minimum: next, sequence: Date.now() });
+      return;
+    }
     if (
       newIndividualAccess ||
       requiresFrpsRiskAnalysisPrivacyConfirmation({
@@ -254,6 +274,9 @@ export function FrpsPrivacySettingsBlock({
 
   return (
     <Box>
+      <Box sx={{ mb: 8 }}>
+        <PsychosocialPrivacyPolicyButton />
+      </Box>
       <Box
         sx={{
           mb: 8,
@@ -439,11 +462,36 @@ export function FrpsPrivacySettingsBlock({
               ))}
             </Select>
           </FormControl>
+          {dirty && current < serverValue && (
+            <Box sx={{ mt: 6 }}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    icon={<RadioButtonUncheckedIcon />}
+                    checkedIcon={<CheckCircleIcon />}
+                    checked={emailAuthorization}
+                    onChange={(_, checked) => setEmailAuthorization(checked)}
+                  />
+                }
+                label={
+                  <Typography color="text.main">
+                    Solicitar autorização por e-mail
+                  </Typography>
+                }
+              />
+              <Typography variant="body2" color="text.secondary">
+                {emailAuthorization
+                  ? `O mínimo vigente permanece ${serverValue}. Selecione o contato na próxima etapa; a redução só será aplicada após a confirmação por e-mail e o aceite.`
+                  : 'A redução será confirmada diretamente pelo Administrador Máximo / MASTER e ficará registrada.'}
+              </Typography>
+            </Box>
+          )}
           <Typography variant="caption" color="text.secondary">
-            Padrão: 3. A redução exige confirmação do Administrador Máximo ou
-            MASTER e fica registrada. O mínimo de 1 também permite resultado de
-            fator de risco em setor com um único empregado; a empresa assume o
-            risco de atribuição do resultado a essa pessoa.
+            Padrão: 3. A redução pode ser autorizada pelo cliente por link e
+            confirmação de e-mail, ou pelo Administrador Máximo / MASTER. A
+            autorização fica registrada. O mínimo de 1 também permite resultado
+            de fator de risco em setor com um único empregado; a empresa assume
+            o risco de atribuição do resultado a essa pessoa.
           </Typography>
         </Box>
         <Box
@@ -522,10 +570,35 @@ export function FrpsPrivacySettingsBlock({
             }
             onClick={() => requestSave()}
           >
-            Salvar privacidade
+            {dirty && current < serverValue && emailAuthorization
+              ? 'Solicitar autorização por e-mail'
+              : 'Salvar privacidade'}
           </SActionButton>
         )}
       </SFlex>
+
+      {emailFlowNotice && (
+        <Alert severity="info" sx={{ mt: 6 }}>
+          {emailFlowNotice}
+        </Alert>
+      )}
+      {companyId && (
+        <ExternalPrivacyAuthorization
+          companyId={companyId}
+          request={emailRequest}
+          serverMinimum={serverValue}
+          onRequested={() => {
+            setDraft(null);
+            setEmailRequest(null);
+            setEmailFlowNotice(
+              'Convite enviado. O mínimo vigente permanece inalterado até o aceite do destinatário.',
+            );
+          }}
+          onApplied={() => {
+            void refetch();
+          }}
+        />
+      )}
 
       <Box mt={3}>
         <FormControlLabel

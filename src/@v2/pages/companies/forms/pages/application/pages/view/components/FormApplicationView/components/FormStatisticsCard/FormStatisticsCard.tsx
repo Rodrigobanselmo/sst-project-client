@@ -1,4 +1,7 @@
 import React from 'react';
+import PrivacyTipOutlinedIcon from '@mui/icons-material/PrivacyTipOutlined';
+import { useQuery } from 'react-query';
+import { api } from 'core/services/apiClient';
 
 import GroupIcon from '@mui/icons-material/Group';
 import InsertChartIcon from '@mui/icons-material/InsertChart';
@@ -8,6 +11,8 @@ import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
 import { Box, CircularProgress, Tooltip } from '@mui/material';
 
 interface StatisticsCardProps {
+  companyId?: string;
+  showRiskMinimum?: boolean;
   totalAnswers: number;
   respondedParticipantsCount?: number;
   totalParticipants: number;
@@ -18,6 +23,8 @@ interface StatisticsCardProps {
 }
 
 export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
+  companyId,
+  showRiskMinimum = false,
   totalAnswers,
   respondedParticipantsCount,
   totalParticipants,
@@ -26,6 +33,20 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
   participationGoal,
   isShareableLink,
 }) => {
+  const privacy = useQuery(
+    ['frps-external-authorizations', companyId],
+    async () =>
+      (await api.get(`v2/companies/${companyId}/frps-privacy/authorizations`))
+        .data,
+    {
+      enabled: Boolean(companyId && showRiskMinimum),
+      retry: false,
+      refetchOnWindowFocus: true,
+    },
+  );
+  const riskMinimum = privacy.isError
+    ? undefined
+    : privacy.data?.currentMinimum;
   const campaignRespondedCount = isShareableLink
     ? totalAnswers
     : (respondedParticipantsCount ?? totalAnswers);
@@ -87,7 +108,7 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
-        columnGap: 8,
+        columnGap: 6,
         rowGap: 3,
       }}
     >
@@ -125,6 +146,26 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
         <LinkOutlinedIcon sx={iconSx} />
         Acesso: {isShareableLink ? 'Público por link' : 'Identificação exigida'}
       </Box>
+      {showRiskMinimum && (
+        <Tooltip
+          arrow
+          describeChild
+          title={
+            riskMinimum
+              ? 'Mínimo de respondentes válidos configurado para fatores de risco da empresa. Com identidade protegida, aplicam-se as regras específicas da política de privacidade. Solicitações pendentes não alteram este valor.'
+              : 'O mínimo vigente ainda não está disponível. Nenhum valor padrão foi presumido.'
+          }
+        >
+          <Box component="span" tabIndex={0} sx={itemSx}>
+            <PrivacyTipOutlinedIcon sx={iconSx} />
+            {riskMinimum
+              ? `FRPS: mín. ${riskMinimum} ${riskMinimum === 1 ? 'respondente' : 'respondentes'}`
+              : privacy.isError
+                ? 'FRPS: mínimo indisponível'
+                : 'FRPS: consultando mínimo…'}
+          </Box>
+        </Tooltip>
+      )}
     </Box>
   );
 };

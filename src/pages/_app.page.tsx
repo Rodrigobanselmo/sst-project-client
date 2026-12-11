@@ -38,7 +38,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       <DefaultLayout>
         <SstEditSessionBanner />
         <Component {...pageProps} />
-        {!pathname.includes('/canal') && <Analytics />}
+        {!pathname.includes('/canal') && !['/autorizacao-privacidade', '/politica-privacidade-psicossocial'].includes(pathname) && <Analytics />}
       </DefaultLayout>
     </DefaultProviders>
   );

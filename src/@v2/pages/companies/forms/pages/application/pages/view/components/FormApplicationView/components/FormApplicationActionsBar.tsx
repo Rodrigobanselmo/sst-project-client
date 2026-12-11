@@ -1,3 +1,5 @@
+import { ExternalPrivacyAuthorization } from '@v2/features/frps-authorization/ExternalPrivacyAuthorization';
+import { PsychosocialPrivacyPolicyButton } from '@v2/features/frps-authorization/PsychosocialPrivacyPolicy';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SIconShare } from '@v2/assets/icons/SIconShare/SIconShare';
 import { SButton } from '@v2/components/atoms/SButton/SButton';
@@ -76,6 +78,14 @@ export const FormApplicationActionsBar = ({
         maxWidth: '100%',
       }}
     >
+      <PsychosocialPrivacyPolicyButton />
+      {formApplication.form?.type === FormTypeEnum.PSYCHOSOCIAL && (
+        <ExternalPrivacyAuthorization
+          companyId={companyId}
+          presentation="action"
+          onApplied={() => undefined}
+        />
+      )}
       {isSharable && (
         <SActionButton
           appearance="command"

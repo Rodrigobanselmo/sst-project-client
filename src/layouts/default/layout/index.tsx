@@ -58,7 +58,7 @@ const DefaultLayout: FC<React.PropsWithChildren<any>> = ({ children }) => {
 
     if (
       !isMarketingSite &&
-      !router.pathname.startsWith('/canal/') &&
+      !router.pathname.startsWith('/canal/') && !['/autorizacao-privacidade', '/politica-privacidade-psicossocial'].includes(router.pathname) &&
       router.pathname != RoutesEnum.ONBOARD_USER &&
       user &&
       // (!user.name || !user.cpf)
@@ -106,7 +106,7 @@ const DefaultLayout: FC<React.PropsWithChildren<any>> = ({ children }) => {
       <ModalBlank />
       {!isMarketingSite &&
         !isLoginPage &&
-        !router.pathname.includes('/canal') && <AIChatToggleButton />}
+        !router.pathname.includes('/canal') && !['/autorizacao-privacidade', '/politica-privacidade-psicossocial'].includes(router.pathname) && <AIChatToggleButton />}
     </main>
   );
 };

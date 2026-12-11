@@ -1,3 +1,4 @@
+import { FormTypeEnum } from '@v2/models/form/enums/form-type.enum';
 import { useMemo } from 'react';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { useFetchReadFormApplication } from '@v2/services/forms/form-application/read-form-application/hooks/useFetchReadFormApplication';
@@ -131,6 +132,10 @@ export const FormApplicationView = ({
         >
           <SFlex sx={{ flex: '1 1 480px', minWidth: 0 }}>
             <FormStatisticsCard
+              companyId={companyId}
+              showRiskMinimum={
+                formApplication.form?.type === FormTypeEnum.PSYCHOSOCIAL
+              }
               totalAnswers={formApplication.totalAnswers}
               respondedParticipantsCount={
                 formApplication.respondedParticipantsCount
