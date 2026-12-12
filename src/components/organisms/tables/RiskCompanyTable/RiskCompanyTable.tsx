@@ -801,6 +801,7 @@ export const RiskCompanyTable: FC<
                         Incluir o fator de risco em:
                       </SText>
                       <SCheckRiskDocInfo
+                        esocialCode={row.esocialCode || row.esocial?.id}
                         rounded
                         onUnmount={upsertRiskDocInfo.isError}
                         onSelectCheck={(docInfo) =>
@@ -841,6 +842,7 @@ export const RiskCompanyTable: FC<
                             (Cargo) {docInfo?.hierarchy?.name}
                           </SText>
                           <SCheckRiskDocInfo
+                            esocialCode={row.esocialCode || row.esocial?.id}
                             rounded
                             onUnmount={upsertRiskDocInfo.isError}
                             onSelectCheck={(docInfo) =>

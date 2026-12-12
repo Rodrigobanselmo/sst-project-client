@@ -71,6 +71,7 @@ export const useDuplicateRiskFactor = () => {
         {
           title: 'Duplicar fator de risco?',
           confirmText: 'Continuar',
+          confirmCancel: 'Cancelar',
           tag: 'warning',
         },
       );
@@ -88,6 +89,7 @@ export const useDuplicateRiskFactor = () => {
         {
           title: 'Criar cópia para minha empresa?',
           confirmText: 'Continuar',
+          confirmCancel: 'Cancelar',
           tag: 'warning',
         },
       );

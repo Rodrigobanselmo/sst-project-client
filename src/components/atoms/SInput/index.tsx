@@ -138,6 +138,7 @@ export const SInput: FC<{ children?: any } & SInputProps> = ({
           size={size}
           sub_variant={subVariant}
           errors={error ? 1 : 0}
+          error={Boolean(error)}
           InputProps={{
             startAdornment: startAdornment ? (
               <InputAdornment position="start">{startAdornment}</InputAdornment>

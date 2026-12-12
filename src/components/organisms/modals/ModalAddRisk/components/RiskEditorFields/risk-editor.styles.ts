@@ -20,10 +20,13 @@ export function riskTypeChoiceSx(theme: Theme, options: { value: string; code: s
       },
     ])),
     '&& input:checked + span': {
-      outline: `2px solid ${theme.palette.primary.main}`,
+      outline: `2px solid ${theme.palette.primary.border}`,
       outlineOffset: '2px',
     },
   };
 }
 
-export const riskEditorSurfaceSx = roundedModalSurfaceSx;
+export const riskEditorSurfaceSx = {
+  ...roundedModalSurfaceSx,
+  '&&&& .MuiOutlinedInput-root': { boxShadow: 'none' },
+};

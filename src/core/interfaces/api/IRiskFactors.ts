@@ -11,6 +11,7 @@ import { IExamToRisk } from './IExam';
 export enum ActivityTypeEnum {
   PERICULOSIDADE = 'PERICULOSIDADE',
   INSALUBRIDADE = 'INSALUBRIDADE',
+  NOCIVIDADE_PREVIDENCIARIA = 'NOCIVIDADE_PREVIDENCIARIA',
 }
 
 export type RiskFactorActivities = {

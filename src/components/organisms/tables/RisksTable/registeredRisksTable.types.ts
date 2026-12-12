@@ -4,11 +4,8 @@ export type RiskRegisteredColumnId =
   | 'subtype'
   | 'severity'
   | 'presentIn'
+  | 'esocial'
   | 'status'
   | 'edit';
 
-export type RiskRegisteredListSortBy =
-  | 'TYPE'
-  | 'NAME'
-  | 'SEVERITY'
-  | 'STATUS';
+export type RiskRegisteredListSortBy = 'TYPE' | 'NAME' | 'SEVERITY' | 'STATUS';

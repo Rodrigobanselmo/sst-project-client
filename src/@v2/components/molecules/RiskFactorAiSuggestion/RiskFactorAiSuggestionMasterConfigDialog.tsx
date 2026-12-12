@@ -33,12 +33,13 @@ export const RiskFactorAiSuggestionMasterConfigDialog: FC<
 
   return (
     <SystemAiPromptConfigDialog
+      showCloseButton
       open={open}
       onClose={onClose}
       onApply={onApply}
       promptKey={promptKey}
       factoryDefaultPrompt={factoryDefaultPrompt}
-      title={`Configurar Sugestão IA de Fator de Risco ${typeLabel}`}
+      title={`Configurar sugestão de IA · ${typeLabel}`}
       description={`Configuração central para fatores de risco ${typeLabel.toLowerCase()} no cadastro e, quando aplicável, no fluxo de métodos de HO.`}
       saveDefaultConfirmMessage={`O conteúdo atual será salvo como prompt padrão do sistema para sugestão IA de fator de risco ${typeLabel.toLowerCase()}. Deseja continuar?`}
     />

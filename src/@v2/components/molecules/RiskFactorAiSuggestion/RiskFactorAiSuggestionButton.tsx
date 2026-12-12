@@ -1,7 +1,7 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FC, useMemo, useRef, useState } from 'react';
 
-import { Alert, Box, Collapse, Typography } from '@mui/material';
+import { Alert, Box, Collapse, Tooltip, Typography } from '@mui/material';
 import type {
   UseFormGetValues,
   UseFormSetValue,
@@ -58,6 +58,7 @@ type RiskFactorAiSuggestionButtonProps = {
   subtypeCandidates?: { id: number; name: string; type: string }[];
   disabled?: boolean;
   label?: string;
+  compactConfiguration?: boolean;
 };
 
 export const RiskFactorAiSuggestionButton: FC<
@@ -73,6 +74,7 @@ export const RiskFactorAiSuggestionButton: FC<
   disabled,
   subtypeCandidates = [],
   label = 'Gerar sugestão com IA',
+  compactConfiguration = false,
 }) => {
   const { isMaster } = useAccess();
   const { generate, loading, error, lastResult, reset } =
@@ -245,7 +247,6 @@ export const RiskFactorAiSuggestionButton: FC<
       const normalizedSeverity = normalizeSuggestedSeverity(result.severity);
 
       if (isMaster) {
-        // eslint-disable-next-line no-console
         console.log(
           '[RiskFactorAiSuggestion] API response',
           formatRiskFactorAiSuggestionDebugLine({
@@ -309,16 +310,59 @@ export const RiskFactorAiSuggestionButton: FC<
   };
 
   return (
-    <Box sx={{ mt: 2, mb: 2 }}>
-      <AiActionButtonGroup
-        actionAppearance="glass"
-        label={loading ? 'Analisando com IA…' : label}
-        loading={loading}
-        disabled={disabled || (!form.name?.trim() && !form.cas?.trim())}
-        onExecute={() => void handleGenerate()}
-        onConfigure={() => setConfigDialogOpen(true)}
-        isMaster={isMaster}
-      />
+    <Box sx={{ mt: compactConfiguration ? 0 : 2, mb: 2 }}>
+      <Box
+        sx={
+          compactConfiguration
+            ? {
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 3,
+                flexWrap: 'wrap',
+              }
+            : undefined
+        }
+      >
+        <Tooltip
+          title={
+            compactConfiguration
+              ? 'A sugestão é assistida e deve ser revisada tecnicamente antes de salvar. O subtipo é preenchido apenas quando está vazio, usando o catálogo existente.'
+              : ''
+          }
+          describeChild
+        >
+          <Box
+            sx={{ flexShrink: 0 }}
+            tabIndex={compactConfiguration ? 0 : undefined}
+          >
+            <AiActionButtonGroup
+              actionAppearance="command"
+              compactConfiguration={compactConfiguration}
+              configureIconOnly={compactConfiguration}
+              label={loading ? 'Analisando com IA…' : label}
+              loading={loading}
+              disabled={disabled || (!form.name?.trim() && !form.cas?.trim())}
+              onExecute={() => void handleGenerate()}
+              onConfigure={() => setConfigDialogOpen(true)}
+              isMaster={isMaster}
+            />
+          </Box>
+        </Tooltip>
+        {!compactConfiguration && (
+          <Typography
+            variant="caption"
+            display="block"
+            color="text.secondary"
+            sx={{
+              mt: compactConfiguration ? 0 : 1,
+            }}
+          >
+            A sugestão é assistida e deve ser revisada tecnicamente antes de
+            salvar. O subtipo é preenchido apenas quando está vazio, usando o
+            catálogo existente.
+          </Typography>
+        )}
+      </Box>
 
       {sourceContext?.origin === 'chemical-fispq' &&
       Boolean(knownDataExtras?.fispqExcerpt?.trim()) ? (
@@ -332,17 +376,6 @@ export const RiskFactorAiSuggestionButton: FC<
           sugestão.
         </Typography>
       ) : null}
-
-      <Typography
-        variant="caption"
-        display="block"
-        color="text.secondary"
-        sx={{ mt: 1 }}
-      >
-        A sugestão é assistida e deve ser revisada tecnicamente antes de salvar.
-        O subtipo é preenchido apenas quando está vazio, usando o catálogo
-        existente.
-      </Typography>
 
       {isMaster && lastResult && (
         <Typography
@@ -437,6 +470,7 @@ export const RiskFactorAiSuggestionButton: FC<
       ) : null}
 
       <RiskFactorAiSuggestionApplyDialog
+        key={String(applyDialogOpen)}
         open={applyDialogOpen}
         onClose={() => {
           setApplyDialogOpen(false);

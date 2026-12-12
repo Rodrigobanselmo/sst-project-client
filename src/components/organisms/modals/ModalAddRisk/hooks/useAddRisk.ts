@@ -1,4 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { isPppAgentCode } from 'core/utils/risk-ppp-policy';
+import { mergePhysicochemicalProperties } from 'core/utils/physicochemical-properties';
+import { mergeLimitSpecifications } from 'core/utils/limit-specifications';
+import { defaultToleranceStatus } from 'core/utils/risk-tolerance-profile';
+import { riskEsocialClassification } from 'core/utils/risk-esocial-classification';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 
@@ -37,10 +42,7 @@ import { scrollToFirstFormError } from 'core/utils/scroll-to-first-form-error.ut
 import type { RiskFactorAiSuggestionKnownDataPayload } from '@v2/services/security/risk/risk-factor-ai-suggestions/service/risk-factor-ai-suggestions.types';
 import type { RiskFactorAiSuggestionSourceContextPayload } from '@v2/services/security/risk/risk-factor-ai-suggestions/service/risk-factor-ai-suggestions.types';
 
-import {
-  getRiskEditorSnapshot,
-  isRiskEditorDirty,
-} from './risk-editor-dirty';
+import { getRiskEditorSnapshot, isRiskEditorDirty } from './risk-editor-dirty';
 import { hydrateRiskFactorFromDetail } from './hydrate-risk-factor-detail.util';
 import { resolveRiskFormHydrationSource } from './risk-form-hydration';
 import { replaceRiskEditorWithDraft } from './risk-add-draft-replacement.util';
@@ -65,7 +67,7 @@ export const initialAddRiskState = {
   isAso: true,
   isPGR: true,
   isPCMSO: true,
-  isPPP: true,
+  isPPP: false,
   risk: undefined as string | undefined,
   symptoms: undefined as string | undefined,
   affectedRegion: undefined as string | undefined,
@@ -73,6 +75,7 @@ export const initialAddRiskState = {
   method: undefined as string | undefined,
   propagation: undefined as string | undefined,
   esocial: undefined as IEsocialTable24 | undefined,
+  esocialCode: undefined as string | undefined,
   unit: undefined as undefined | string,
   cas: undefined as undefined | string,
   nr15lt: undefined as undefined | string,
@@ -439,7 +442,6 @@ export const useAddRisk = (options?: IUseAddRiskOptions) => {
       });
     }
 
-    // eslint-disable-next-line prettier/prettier
     if (
       initialData &&
       Object.keys(initialData)?.length &&
@@ -536,7 +538,9 @@ export const useAddRisk = (options?: IUseAddRiskOptions) => {
 
     setRiskData(hydrated.editor);
     Object.entries(hydrated.formValues).forEach(([name, value]) => {
-      setValue(name as keyof IRiskSchema, value as never, { shouldDirty: false });
+      setValue(name as keyof IRiskSchema, value as never, {
+        shouldDirty: false,
+      });
     });
     initialDataRef.current = getRiskEditorSnapshot(hydrated.editor, {
       ...getValues(),
@@ -673,8 +677,10 @@ export const useAddRisk = (options?: IUseAddRiskOptions) => {
       isAso,
       isPGR,
       isPCMSO,
-      isPPP,
-      ...(esocial?.id && { esocialCode: esocial?.id }),
+      isPPP: isPppAgentCode(esocial?.id),
+      esocialCode:
+        esocial?.id ||
+        (riskData.json?.esocialClassification ? null : undefined),
       method,
       propagation: Array.isArray(propagation)
         ? propagation
@@ -708,7 +714,28 @@ export const useAddRisk = (options?: IUseAddRiskOptions) => {
       appendix,
       otherAppendix,
       grauInsalubridade: grauInsalubridade || null,
-      ...(riskData.json ? { json: riskData.json } : {}),
+      json: {
+        ...mergePhysicochemicalProperties(
+          mergeLimitSpecifications(
+            riskData.json,
+            getValues('limitSpecifications'),
+          ),
+          getValues('physicochemicalProperties'),
+        ),
+        ...(['NOT_APPLICABLE', 'NOT_INFORMED'].includes(
+          getValues('toleranceLimitsStatus'),
+        )
+          ? { toleranceLimitsStatus: getValues('toleranceLimitsStatus') }
+          : {
+              toleranceLimitsStatus:
+                riskData.json?.toleranceLimitsStatus ??
+                defaultToleranceStatus(type),
+            }),
+        esocialClassification: {
+          status: riskEsocialClassification(riskData).status,
+          source: riskEsocialClassification(riskData).source,
+        },
+      },
       ...(asLocalCompanyCopy ? { asLocalCompanyCopy: true } : {}),
     };
 
@@ -718,7 +745,6 @@ export const useAddRisk = (options?: IUseAddRiskOptions) => {
 
     //  add risk then connect generate source with recMed
     if (risk.id == '') {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { id: _omitId, ...createBody } = risk;
       let createPayload: Record<string, unknown> = createBody as Record<
         string,
@@ -857,6 +883,7 @@ export const useAddRisk = (options?: IUseAddRiskOptions) => {
     handleSubmit,
     setValue,
     getValues,
+    getFieldState,
     type,
     watch,
     riskEditorLayout: options?.riskEditorLayout ?? 'modal',

@@ -10,6 +10,7 @@ export interface IEsocialTable24SelectProps
   control: Control<any, object>;
   name: string;
   type?: RiskRecTypeEnum;
+  includeClassification?: boolean;
   label: string;
   onChange?: (value: IEsocialTable24) => void;
 }

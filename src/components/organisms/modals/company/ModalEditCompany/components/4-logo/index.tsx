@@ -277,6 +277,16 @@ export const FourthModalCompanyStep = (props: IUseAddCompany) => {
               helperText="Cor principal que será usada na identidade visual do sistema"
             />
 
+            <ColorHexInputForm
+              setValue={setValue}
+              defaultValue={companyData.metadata?.lowContrastColor}
+              label="Cor alternativa para baixo contraste"
+              control={control}
+              allowEmpty
+              name="metadata.lowContrastColor"
+              helperText="Opcional. Usada nos destaques quando a cor principal não contrasta com o fundo. Se ficar vazia ou também tiver pouco contraste, o sistema ajustará o tom automaticamente."
+            />
+
             <Box
               sx={{
                 display: 'grid',

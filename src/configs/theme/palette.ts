@@ -153,7 +153,7 @@ const palette = {
     light: '#899ed1',
   },
   background: {
-    default: '#F7F8FA',
+    default: '#F5F5F7',
     paper: '#FFFFFF',
     darkPaper: '#c4c4c4',
     dark: '#1A202C',

@@ -1,344 +1,43 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { FC } from 'react';
 
-import { Box, InputAdornment, TextField, Typography } from '@mui/material';
+import { Box, Link, Typography } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
+import { SInput } from 'components/atoms/SInput';
 import { InputForm } from 'components/molecules/form/input';
-import { extractRiskFactorIpvsMeta } from 'core/utils/extract-risk-factor-ipvs-meta.util';
+
+import { getRiskRespiratoryRecommendations } from './risk-respiratory-recommendations.util';
 
 import { IUseAddRisk } from '../../hooks/useAddRisk';
-import { OccupationalLimitSearchButton } from './OccupationalLimitSearchButton';
-
-const limitHelperTeto = 'utilizar "T" para indicar TETO';
-const limitHelperLegacyCeiling =
-  'Campo legado: se já houver limite Ceiling informado com C, ele será preservado. Para novos cadastros, prefira o campo ACGIH Ceiling.';
 
 export const RiskQuiContent: FC<{ children?: any } & IUseAddRisk> = ({
   riskData,
   control,
   setValue,
-  setRiskData,
-  getValues,
-  watch,
-  isCatalogReadOnly,
-  riskEditorLayout,
 }) => {
-  const ipvsMeta = extractRiskFactorIpvsMeta(riskData.json);
-  const ipvsUnitLabel = ipvsMeta?.unit || '';
+  const recommendations = getRiskRespiratoryRecommendations(riskData.json);
+  const hasVariants = recommendations.length > 1;
+  const translated =
+    recommendations.length > 0 &&
+    recommendations.every((item) => item.translated);
+  const recommendationText = recommendations
+    .map((item, index) =>
+      hasVariants ? `Variante ${index + 1}\n${item.text}` : item.text,
+    )
+    .join('\n\n');
+  const originalText = recommendations
+    .map((item, index) =>
+      hasVariants
+        ? `Variante ${index + 1} — ${item.name}\n${item.originalText}`
+        : item.originalText,
+    )
+    .join('\n\n');
 
   return (
     <>
       <SFlex mt={8}>
-        <Box
-          sx={
-            riskEditorLayout === 'inline'
-              ? { width: '100%', minWidth: 0 }
-              : { width: '100%', maxWidth: 760, minWidth: 0 }
-          }
-        >
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.cas}
-            label="Nº CAS"
-            control={control}
-            placeholder={'número CAS...'}
-            name="cas"
-            size="small"
-          />
-        </Box>
-      </SFlex>
-
-      <Typography color="text.primary" variant="subtitle2" sx={{ mt: 3, mb: 1 }}>
-        Limites NR-15
-      </Typography>
-      <SFlex mt={4}>
         <Box>
           <InputForm
-            setValue={setValue}
-            defaultValue={riskData.nr15lt}
-            label="NR-15 LT"
-            control={control}
-            placeholder={'valor...'}
-            name="nr15lt"
-            size="small"
-            helperText={limitHelperTeto}
-          />
-        </Box>
-      </SFlex>
-
-      <Typography color="text.primary" variant="subtitle2" sx={{ mt: 3, mb: 1 }}>
-        Limites ACGIH
-      </Typography>
-      <SFlex mt={4}>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.twa}
-            label="ACGIH TWA"
-            control={control}
-            placeholder={'valor...'}
-            name="twa"
-            size="small"
-            helperText={limitHelperLegacyCeiling}
-          />
-        </Box>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.stel}
-            label="ACGIH STEL"
-            control={control}
-            placeholder={'valor...'}
-            name="stel"
-            size="small"
-            helperText={limitHelperLegacyCeiling}
-          />
-        </Box>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.acgihCeiling}
-            label="ACGIH Ceiling"
-            control={control}
-            placeholder={'valor...'}
-            name="acgihCeiling"
-            size="small"
-          />
-        </Box>
-      </SFlex>
-
-      {!isCatalogReadOnly ? (
-        <OccupationalLimitSearchButton
-          riskData={riskData}
-          setRiskData={setRiskData}
-          setValue={setValue}
-          getValues={getValues}
-          watch={watch}
-        />
-      ) : null}
-
-      <Typography color="text.primary" variant="subtitle2" sx={{ mt: 1, mb: 1 }}>
-        Limites NIOSH
-      </Typography>
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        display="block"
-        sx={{ mb: 1 }}
-      >
-        A pesquisa acima preenche apenas campos vazios (NIOSH/OSHA/IPVS). ACGIH,
-        NR-15 e AIHA não são pesquisados automaticamente.
-      </Typography>
-      <SFlex mt={4}>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.nioshRel}
-            label="NIOSH REL"
-            control={control}
-            placeholder={'valor...'}
-            name="nioshRel"
-            size="small"
-          />
-        </Box>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.nioshStel}
-            label="NIOSH STEL"
-            control={control}
-            placeholder={'valor...'}
-            name="nioshStel"
-            size="small"
-          />
-        </Box>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.nioshCeiling}
-            label="NIOSH Ceiling"
-            control={control}
-            placeholder={'valor...'}
-            name="nioshCeiling"
-            size="small"
-          />
-        </Box>
-      </SFlex>
-      <SFlex mt={4} gap={8} alignItems="flex-start">
-        <Box flex={1}>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.ipvs}
-            label="NIOSH IDLH / IPVS"
-            control={control}
-            placeholder={'valor...'}
-            name="ipvs"
-            size="small"
-            InputProps={
-              ipvsUnitLabel
-                ? {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        {ipvsUnitLabel}
-                      </InputAdornment>
-                    ),
-                  }
-                : undefined
-            }
-            helperText={
-              ipvsUnitLabel &&
-              riskData.unit &&
-              riskData.unit !== ipvsUnitLabel
-                ? `Unidade dos OELs: ${riskData.unit}`
-                : undefined
-            }
-          />
-        </Box>
-        {ipvsMeta?.reference ? (
-          <Box width={220}>
-            <TextField
-              label="Referência"
-              value={ipvsMeta.reference}
-              size="small"
-              fullWidth
-              InputProps={{ readOnly: true }}
-              helperText={ipvsMeta.origin || undefined}
-            />
-          </Box>
-        ) : null}
-      </SFlex>
-
-      <Typography color="text.primary" variant="subtitle2" sx={{ mt: 3, mb: 1 }}>
-        Limites OSHA
-      </Typography>
-      <SFlex mt={4}>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.oshaPel}
-            label="OSHA PEL"
-            control={control}
-            placeholder={'valor...'}
-            name="oshaPel"
-            size="small"
-          />
-        </Box>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.oshaStel}
-            label="OSHA STEL"
-            control={control}
-            placeholder={'valor...'}
-            name="oshaStel"
-            size="small"
-          />
-        </Box>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.oshaCeiling}
-            label="OSHA Ceiling"
-            control={control}
-            placeholder={'valor...'}
-            name="oshaCeiling"
-            size="small"
-          />
-        </Box>
-      </SFlex>
-
-      <Typography color="text.primary" variant="subtitle2" sx={{ mt: 3, mb: 1 }}>
-        Limites AIHA
-      </Typography>
-      <SFlex mt={4}>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.aihaWeel}
-            label="AIHA WEEL"
-            control={control}
-            placeholder={'valor...'}
-            name="aihaWeel"
-            size="small"
-          />
-        </Box>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.aihaWeelStel}
-            label="AIHA WEEL-STEL"
-            control={control}
-            placeholder={'valor...'}
-            name="aihaWeelStel"
-            size="small"
-          />
-        </Box>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.aihaWeelCeiling}
-            label="AIHA WEEL-C"
-            control={control}
-            placeholder={'valor...'}
-            name="aihaWeelCeiling"
-            size="small"
-          />
-        </Box>
-      </SFlex>
-
-      <SFlex mt={8}>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.pv}
-            label="PV (mmHg)"
-            control={control}
-            placeholder={'valor PV...'}
-            name="pv"
-            size="small"
-          />
-        </Box>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.pe}
-            label="PE (ºC)"
-            control={control}
-            placeholder={'valor PE...'}
-            name="pe"
-            size="small"
-          />
-        </Box>
-      </SFlex>
-
-      <SFlex mt={8}>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.carnogenicityACGIH}
-            label="Carcinogenicidade ACGIH"
-            control={control}
-            placeholder={'...'}
-            name="carnogenicityACGIH"
-            size="small"
-          />
-        </Box>
-        <Box>
-          <InputForm
-            setValue={setValue}
-            defaultValue={riskData.carnogenicityLinach}
-            label="Carcinogenicidade LINACH "
-            control={control}
-            placeholder={'número CAS...'}
-            name="carnogenicityLinach"
-            size="small"
-          />
-        </Box>
-      </SFlex>
-
-      <SFlex mt={8}>
-        <Box>
-          <InputForm
+            labelPosition="center"
             setValue={setValue}
             defaultValue={riskData.breather}
             label="Respirador/Filtro"
@@ -350,6 +49,7 @@ export const RiskQuiContent: FC<{ children?: any } & IUseAddRisk> = ({
         </Box>
         <Box>
           <InputForm
+            labelPosition="center"
             setValue={setValue}
             defaultValue={riskData.fraction}
             label="Fração"
@@ -362,14 +62,83 @@ export const RiskQuiContent: FC<{ children?: any } & IUseAddRisk> = ({
       </SFlex>
       <Box mt={8}>
         <InputForm
+          labelPosition="center"
           setValue={setValue}
           defaultValue={riskData.coments}
-          label="Comentários respirador/filtro"
+          label="Guia da 3M"
+          InputLabelProps={{ shrink: true }}
+          multiline
+          minRows={3}
           control={control}
-          placeholder={'comentários...'}
+          placeholder="Informações do guia da 3M..."
           name="coments"
           size="small"
         />
+      </Box>
+      <Box mt={10} sx={{ minWidth: 0 }}>
+        <SInput
+          fullWidth
+          labelPosition="center"
+          label="Recomendações respiratórias — NIOSH/OSHA"
+          InputLabelProps={{ shrink: true }}
+          InputProps={{ readOnly: true }}
+          multiline
+          minRows={recommendationText ? 6 : 2}
+          maxRows={18}
+          value={recommendationText}
+          placeholder="Não há recomendações NIOSH/OSHA importadas para este agente."
+          size="small"
+          helperText={
+            recommendationText
+              ? `${translated ? 'Tradução em português; original em inglês disponível abaixo.' : 'Texto original em inglês; tradução não disponível para esta versão.'} ${hasVariants ? 'Há variantes na fonte; confirme a aplicável ao agente antes de utilizar no PPR.' : 'Referência para avaliação no PPR.'}`
+              : undefined
+          }
+        />
+        {recommendations.some((item) => item.translated) && (
+          <Box component="details" sx={{ mt: 5 }}>
+            <Typography
+              component="summary"
+              sx={{ cursor: 'pointer', color: 'text.primary', fontSize: 13 }}
+            >
+              Conferir original em inglês
+            </Typography>
+            <Box mt={8}>
+              <SInput
+                fullWidth
+                labelPosition="center"
+                label="Original em inglês — NIOSH/OSHA"
+                InputLabelProps={{ shrink: true }}
+                InputProps={{ readOnly: true }}
+                multiline
+                minRows={6}
+                maxRows={18}
+                value={originalText}
+                size="small"
+              />
+            </Box>
+          </Box>
+        )}
+        {recommendations.map(
+          (item, index) =>
+            item.url && (
+              <Link
+                key={`${item.url}-${index}`}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={{
+                  display: 'block',
+                  mt: 3,
+                  fontSize: 13,
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {hasVariants
+                  ? `Fonte NIOSH: ${item.name}`
+                  : 'Consultar fonte no NIOSH Pocket Guide'}
+              </Link>
+            ),
+        )}
       </Box>
     </>
   );

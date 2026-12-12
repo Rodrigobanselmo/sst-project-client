@@ -267,7 +267,9 @@ export const OccupationalLimitSearchButton: FC<
   };
 
   return (
-    <Box sx={{ mt: 2, mb: 1 }}>
+    <Box
+      sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}
+    >
       <Box
         sx={{
           display: 'flex',
@@ -277,6 +279,8 @@ export const OccupationalLimitSearchButton: FC<
         }}
       >
         <SActionButton
+          appearance="command"
+          sx={{ borderRadius: 0 }}
           size="small"
           startIcon={
             loading ? undefined : <SearchOutlinedIcon sx={{ fontSize: 18 }} />

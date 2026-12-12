@@ -39,6 +39,7 @@ export const useCompanyEdit = ({
     'values',
     'metadata.shortName',
     'metadata.primaryColor',
+    'metadata.lowContrastColor',
     'metadata.visualIdentityEnabled',
     'metadata.customLogoUrl',
     'metadata.logoLightUrl',

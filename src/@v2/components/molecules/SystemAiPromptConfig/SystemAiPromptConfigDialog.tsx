@@ -1,5 +1,7 @@
 import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import React, { FC, useEffect, useMemo } from 'react';
+import CloseRounded from '@mui/icons-material/CloseRounded';
+import { IconButton, Box } from '@mui/material';
 
 import {
   Alert,
@@ -38,6 +40,7 @@ type SystemAiPromptConfigForm = {
 export type SystemAiPromptConfigDialogProps = {
   additionalSettings?: React.ReactNode;
   open: boolean;
+  showCloseButton?: boolean;
   onClose: () => void;
   onApply: (config: SystemAiMasterConfig) => void;
   title: string;
@@ -87,6 +90,7 @@ export const SystemAiPromptConfigDialog: FC<
   SystemAiPromptConfigDialogProps
 > = ({
   open,
+  showCloseButton = false,
   additionalSettings,
   onClose,
   onApply,
@@ -324,7 +328,25 @@ export const SystemAiPromptConfigDialog: FC<
           }}
         >
           <DialogTitle sx={{ color: 'text.primary', px: 8, pt: 8, pb: 4 }}>
-            {title}
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: 6,
+              }}
+            >
+              <span>{title}</span>
+              {showCloseButton && (
+                <IconButton
+                  aria-label="Fechar configuração"
+                  onClick={onClose}
+                  sx={{ color: 'text.primary', mt: -2, mr: -2 }}
+                >
+                  <CloseRounded />
+                </IconButton>
+              )}
+            </Box>
           </DialogTitle>
           <DialogContent
             sx={{

@@ -6,6 +6,7 @@ export interface IVisualIdentityModel {
   companyId: string;
   companyName: string;
   primaryColor: string | null;
+  lowContrastColor?: string | null;
   shortName: string | null;
   logoUrl: string | null;
   customLogoUrl: string | null;

@@ -1,4 +1,9 @@
+import {
+  borderlessFieldRules,
+  outlinedFieldSurface,
+} from './borderless-fields';
 import { createTheme, Theme } from '@mui/material/styles';
+import { resolveBrandInteractionColor } from './generatePaletteFromColor';
 import { PaletteOptions } from '@mui/material/styles';
 import { MixinsOptions } from '@mui/material/styles/createMixins';
 
@@ -21,6 +26,7 @@ const mixins = customMixins as MixinsOptions;
 
 interface CustomThemeOptions {
   primaryColor?: string;
+  lowContrastColor?: string;
   /** Aceito pelo provider; ignorado na superfície do trilho (autoridade = modo). */
   sidebarBackgroundColor?: string;
   interfaceTheme?: InterfaceTheme | string;
@@ -77,7 +83,15 @@ export function createCustomTheme(
   const brand = customPalette.primary.main;
   const paper = customPalette.background.paper;
   const textMain = customPalette.text.main;
-  const interactive = getPrimaryInteractiveTokens(brand, mode, paper);
+  const interactionColor = resolveBrandInteractionColor(
+    brand,
+    [paper, surfaces.background.default, surfaces.background.box],
+    opts.lowContrastColor,
+  );
+  const interactive = {
+    ...getPrimaryInteractiveTokens(brand, mode, paper),
+    border: interactionColor,
+  };
 
   customPalette = {
     ...customPalette,
@@ -106,6 +120,11 @@ export function createCustomTheme(
     components: {
       MuiCssBaseline: {
         styleOverrides: {
+          ...borderlessFieldRules(
+            interactionColor,
+            customPalette.error.main,
+            customPalette.background.box,
+          ),
           ul: {
             listStyle: 'none',
           },
@@ -297,9 +316,7 @@ export function createCustomTheme(
             backgroundColor: customPalette.background.disabled,
             opacity: 1,
             boxSizing: 'border-box',
-            ...(mode === 'light'
-              ? { border: `1px solid ${textMain}` }
-              : {}),
+            ...(mode === 'light' ? { border: `1px solid ${textMain}` } : {}),
           },
         },
       },
@@ -325,23 +342,11 @@ export function createCustomTheme(
           root: {
             color: textMain,
             backgroundColor: paper,
-            '&:hover': {
-              '& .MuiOutlinedInput-notchedOutline': {
-                border: '2px solid',
-                borderColor: brandBorder + ' !important',
-                outline: 'none',
-              },
-            },
           },
         },
       },
       MuiOutlinedInput: {
-        styleOverrides: {
-          root: {
-            backgroundColor: paper,
-            color: textMain,
-          },
-        },
+        styleOverrides: { root: outlinedFieldSurface },
       },
       MuiSelect: {
         styleOverrides: {

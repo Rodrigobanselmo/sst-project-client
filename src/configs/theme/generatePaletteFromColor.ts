@@ -51,7 +51,8 @@ function readableBrandOnSurface(brand: string, surface: string): string {
     return brand;
   }
 
-  const darkenSurface = chroma(surface).luminance() > LIGHT_BRAND_LUMINANCE_THRESHOLD;
+  const darkenSurface =
+    chroma(surface).luminance() > LIGHT_BRAND_LUMINANCE_THRESHOLD;
   let color = chroma(brand);
 
   for (let i = 0; i < 12; i++) {
@@ -64,7 +65,33 @@ function readableBrandOnSurface(brand: string, surface: string): string {
   return getPrimaryContrastText(surface);
 }
 
-function visibleBrandFill(brand: string, surface: string, mode: 'light' | 'dark') {
+/** Shared foreground policy. Brand fills/logos keep the original identity. */
+export function resolveBrandInteractionColor(
+  brand: string,
+  surfaces: string[],
+  alternative?: string | null,
+): string {
+  const backgrounds = surfaces.filter((surface) => chroma.valid(surface));
+  const hasContrast = (color: string) =>
+    chroma.valid(color) &&
+    backgrounds.every((surface) => chroma.contrast(color, surface) >= 4.5);
+  if (hasContrast(brand)) return brand;
+  if (alternative && hasContrast(alternative)) return alternative;
+  const safeBrand = chroma.valid(brand) ? brand : NEUTRAL_PRIMARY_COLOR;
+  const darken = chroma(backgrounds[0] || '#FFFFFF').luminance() > 0.45;
+  let color = chroma(safeBrand);
+  for (let i = 0; i < 40; i++) {
+    if (hasContrast(color.hex())) return color.hex();
+    color = darken ? color.darken(0.15) : color.brighten(0.15);
+  }
+  return darken ? '#000000' : '#FFFFFF';
+}
+
+function visibleBrandFill(
+  brand: string,
+  surface: string,
+  mode: 'light' | 'dark',
+) {
   const minDeltaE = mode === 'dark' ? DARK_FILL_DELTA_E : LIGHT_FILL_DELTA_E;
   let amount = mode === 'dark' ? 0.16 : 0.14;
   let fill = mixBrandOnSurface(brand, surface, amount);
@@ -119,7 +146,9 @@ export function getPrimaryInteractiveTokens(
 
   const { fill, hover } = visibleBrandFill(safeBrand, safeSurface, mode);
   const border =
-    mode === 'dark' ? safeBrand : readableBrandOnSurface(safeBrand, safeSurface);
+    mode === 'dark'
+      ? safeBrand
+      : readableBrandOnSurface(safeBrand, safeSurface);
   const onSoft =
     chroma.contrast(border, fill) >= LIGHT_BORDER_CONTRAST
       ? border

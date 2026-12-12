@@ -75,12 +75,21 @@ export const ModalCreateRiskSubType: FC<ModalCreateRiskSubTypeProps> = ({
     <SModal open={open} onClose={handleClose}>
       <SModalPaper sx={riskEditorSurfaceSx} width={['100%', 480]} p={8} center>
         <SModalHeader title="Criar subtipo" onClose={handleClose} />
-        <Box mt={4}>
+        <Box
+          mt={8}
+          sx={{
+            '& .MuiFormHelperText-root:not(.Mui-error)': {
+              color: 'text.secondary',
+            },
+          }}
+        >
           <Typography variant="body2" color="text.secondary" mb={4}>
             Tipo de risco: <strong>{typeLabel}</strong>
           </Typography>
           <InputForm
+            labelPosition="center"
             label="Nome"
+            required
             name="name"
             control={control}
             setValue={setValue}
@@ -89,7 +98,9 @@ export const ModalCreateRiskSubType: FC<ModalCreateRiskSubTypeProps> = ({
             sx={{ width: '100%', mb: 4 }}
           />
           <InputForm
-            label="Descrição (opcional)"
+            labelPosition="center"
+            label="Descrição"
+            helperText="Opcional"
             name="description"
             control={control}
             setValue={setValue}

@@ -181,6 +181,9 @@ export const ModalViewRiskData = ({
 
               {!cantEdit && (
                 <SCheckRiskDocInfo
+                  esocialCode={
+                    data.riskFactor.esocialCode || data.riskFactor.esocial?.id
+                  }
                   onUnmount={upsertRiskDocInfo.isError}
                   onSelectCheck={(docInfo) =>
                     onChangeRiskDocInfo({

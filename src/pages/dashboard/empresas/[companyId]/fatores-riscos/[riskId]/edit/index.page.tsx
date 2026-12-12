@@ -3,15 +3,21 @@ import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useMutation, useQueryClient } from 'react-query';
 import { useSnackbar } from 'notistack';
+import { alpha, type Theme } from '@mui/material/styles';
+import { getSaveActionColor } from 'core/utils/save-action-color';
 import { Box, Chip, IconButton } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
-import SPageTitle from 'components/atoms/SPageTitle';
-import { SButton } from 'components/atoms/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal';
+import { riskEditorSurfaceSx } from 'components/organisms/modals/ModalAddRisk/components/RiskEditorFields/risk-editor.styles';
+import SaveOutlined from '@mui/icons-material/SaveOutlined';
+import SaveAsOutlined from '@mui/icons-material/SaveAsOutlined';
+import CancelOutlined from '@mui/icons-material/CancelOutlined';
+import PublishedWithChangesOutlined from '@mui/icons-material/PublishedWithChangesOutlined';
+import ContentCopyOutlined from '@mui/icons-material/ContentCopyOutlined';
 import SFlex from 'components/atoms/SFlex';
-import { SRiskFactorIcon } from 'assets/icons/SRiskFactorIcon';
 import { RiskEditorFields } from 'components/organisms/modals/ModalAddRisk/components/RiskEditorFields/RiskEditorFields';
 import { useAddRisk } from 'components/organisms/modals/ModalAddRisk/hooks/useAddRisk';
 import { StackModalAddRisk } from 'components/organisms/modals/ModalAddRisk';
@@ -26,7 +32,6 @@ import { RoutesEnum } from 'core/enums/routes.enums';
 import { useDuplicateRiskFactor } from 'core/hooks/useDuplicateRiskFactor';
 import { useQueryRisk } from 'core/services/hooks/queries/useQueryRisk/useQueryRisk';
 import { pickRisksListQueryFromRouter } from 'components/organisms/tables/RisksTable/risksListQuery.util';
-import { getSaveActionColor } from 'core/utils/save-action-color';
 
 import { withSSRAuth } from 'core/utils/auth/withSSRAuth';
 
@@ -100,7 +105,17 @@ const RiskEditPage: NextPage = () => {
     },
   );
 
-  const saveActionColor = getSaveActionColor(isDirty);
+  const saveCommandSx = (theme: Theme) => ({
+    '&&, &&:hover, &&:active': {
+      color:
+        getSaveActionColor(isDirty) === 'error'
+          ? theme.palette.error.main
+          : theme.palette.text.primary,
+      backgroundColor: 'transparent',
+      border: 0,
+    },
+    '&&.Mui-disabled': { color: theme.palette.text.disabled },
+  });
   const saveDisabled = isCatalogReadOnly || loading || promotion.isLoading;
 
   if (isLoading) {
@@ -109,7 +124,7 @@ const RiskEditPage: NextPage = () => {
         <SHeaderTag title={'Carregando...'} />
         <SContainer>
           <CompanyWorkspaceContextualNavBar />
-          <Box sx={{ px: 5, py: 10 }}>Carregando...</Box>
+          <Box sx={{ px: { xs: 4, sm: 8 }, py: 6 }}>Carregando...</Box>
         </SContainer>
       </>
     );
@@ -121,15 +136,14 @@ const RiskEditPage: NextPage = () => {
         <SHeaderTag title={'Erro ao carregar risco'} />
         <SContainer>
           <CompanyWorkspaceContextualNavBar />
-          <Box sx={{ px: 5, py: 10 }}>
+          <Box sx={{ px: { xs: 4, sm: 8 }, py: 6 }}>
             <p>
-              Não foi possível carregar o fator de risco. Se a API foi
-              atualizada recentemente, confirme que as migrations foram
-              aplicadas com <code>npx prisma migrate deploy</code>.
+              Não foi possível carregar o fator de risco. Se o serviço estiver
+              indisponível, tente novamente em alguns instantes.
             </p>
-            <SButton variant="outlined" onClick={handleBackToList}>
+            <SActionButton appearance="command" onClick={handleBackToList}>
               Voltar para lista
-            </SButton>
+            </SActionButton>
           </Box>
         </SContainer>
       </>
@@ -142,11 +156,11 @@ const RiskEditPage: NextPage = () => {
         <SHeaderTag title={'Risco não encontrado'} />
         <SContainer>
           <CompanyWorkspaceContextualNavBar />
-          <Box sx={{ px: 5, py: 10 }}>
+          <Box sx={{ px: { xs: 4, sm: 8 }, py: 6 }}>
             <p>Risco não encontrado</p>
-            <SButton variant="outlined" onClick={handleBackToList}>
+            <SActionButton appearance="command" onClick={handleBackToList}>
               Voltar para lista
-            </SButton>
+            </SActionButton>
           </Box>
         </SContainer>
       </>
@@ -158,27 +172,14 @@ const RiskEditPage: NextPage = () => {
       <SHeaderTag title={'Editar Fator de Risco'} />
       <SContainer>
         <CompanyWorkspaceContextualNavBar />
-        <Box sx={{ px: 5, py: 10 }}>
-          <SFlex align="center" gap={4} mb={8} justify="space-between">
-            <SFlex align="center" gap={4}>
-              <IconButton
-                onClick={onCloseUnsaved}
-                aria-label="Voltar"
-                sx={{
-                  color: 'text.primary',
-                  '&:hover': { backgroundColor: 'action.hover' },
-                }}
-              >
-                <ArrowBackIcon />
-              </IconButton>
-              <SPageTitle
-                mb={0}
-                icon={SRiskFactorIcon}
-                subtitle="Edição de fator de risco"
-              >
-                Editar Fator de Risco
-              </SPageTitle>
-            </SFlex>
+        <Box sx={{ px: { xs: 4, sm: 8 }, py: 6 }}>
+          <SFlex
+            align="center"
+            gap={6}
+            mb={2}
+            justify="flex-end"
+            flexWrap="wrap"
+          >
             <SFlex align="center" gap={2} flexWrap="wrap" justify="flex-end">
               <Chip
                 size="small"
@@ -189,46 +190,57 @@ const RiskEditPage: NextPage = () => {
                     : 'Cadastro local da empresa'
                 }
               />
-              <SButton variant="outlined" size="small" onClick={onCloseUnsaved}>
+              <SActionButton
+                appearance="command"
+                startIcon={<CancelOutlined />}
+                size="small"
+                onClick={onCloseUnsaved}
+              >
                 Cancelar
-              </SButton>
+              </SActionButton>
               {canDuplicateRiskFactor && (
-                <SButton
-                  variant="outlined"
+                <SActionButton
+                  appearance="command"
+                  startIcon={<ContentCopyOutlined />}
                   size="small"
                   onClick={() => requestDuplicateRiskFactor(risk)}
                 >
                   Duplicar
-                </SButton>
+                </SActionButton>
               )}
-              <SButton
-                variant="contained"
+              <SActionButton
+                appearance="command"
                 size="small"
                 type="submit"
                 form="risk-factor-editor-form"
-                color={saveActionColor}
                 loading={loading}
                 disabled={saveDisabled}
+                sx={saveCommandSx}
+                title={isDirty ? 'Alterações pendentes' : undefined}
+                startIcon={<SaveOutlined />}
                 onClick={() => requestSubmit('stay')}
               >
                 Salvar
-              </SButton>
-              <SButton
-                variant="outlined"
+              </SActionButton>
+              <SActionButton
+                appearance="command"
                 size="small"
                 type="submit"
                 form="risk-factor-editor-form"
-                color={saveActionColor}
                 loading={loading}
                 disabled={saveDisabled}
+                sx={saveCommandSx}
+                title={isDirty ? 'Alterações pendentes' : undefined}
+                startIcon={<SaveAsOutlined />}
                 onClick={() => requestSubmit('exit')}
               >
                 Salvar e sair
-              </SButton>
+              </SActionButton>
               {isMaster && !isGlobalRisk && (
-                <SButton
-                  variant="outlined"
+                <SActionButton
+                  appearance="command"
                   size="small"
+                  startIcon={<PublishedWithChangesOutlined />}
                   loading={promotion.isLoading}
                   disabled={
                     isDirty ||
@@ -257,12 +269,13 @@ const RiskEditPage: NextPage = () => {
                   }
                 >
                   Converter para padrão do sistema
-                </SButton>
+                </SActionButton>
               )}
               <IconButton
                 onClick={onCloseUnsaved}
                 aria-label="Fechar"
                 sx={{
+                  display: { xs: 'none', sm: 'inline-flex' },
                   color: 'text.primary',
                   '&:hover': { backgroundColor: 'action.hover' },
                 }}
@@ -276,15 +289,18 @@ const RiskEditPage: NextPage = () => {
             component="form"
             onSubmit={(handleSubmit as any)(onSubmit, onInvalidSubmit)}
             sx={{
-              mt: 6,
-              border: '1px solid',
-              borderColor: (theme) =>
-                theme.palette.mode === 'dark'
-                  ? theme.palette.background.border
-                  : theme.palette.divider,
-              borderRadius: 2,
-              p: 8,
-              backgroundColor: 'background.paper',
+              ...riskEditorSurfaceSx,
+              mt: 2,
+              border: 0,
+              borderRadius: 0,
+              p: 0,
+              backgroundColor: 'transparent',
+              // On a page the field owns the surface; dialogs retain their paper.
+              '&&&&&& .MuiOutlinedInput-root': {
+                backgroundColor: (theme) =>
+                  alpha(theme.palette.background.paper, 0.6),
+                boxShadow: 'none',
+              },
             }}
           >
             <RiskEditorFields
@@ -293,33 +309,45 @@ const RiskEditPage: NextPage = () => {
               onCopyToCompany={() => requestLocalCompanyCopy(risk, companyId)}
             />
 
-            <SFlex justify="end" mt={10} gap={4}>
-              <SButton variant="outlined" size="small" onClick={onCloseUnsaved}>
-                Cancelar
-              </SButton>
-              <SButton
-                variant="contained"
-                size="small"
-                type="submit"
-                color={saveActionColor}
-                loading={loading}
-                disabled={saveDisabled}
-                onClick={() => requestSubmit('stay')}
-              >
-                Salvar
-              </SButton>
-              <SButton
-                variant="outlined"
-                size="small"
-                type="submit"
-                color={saveActionColor}
-                loading={loading}
-                disabled={saveDisabled}
-                onClick={() => requestSubmit('exit')}
-              >
-                Salvar e sair
-              </SButton>
-            </SFlex>
+            <SModalButtons
+              sx={{
+                mt: 10,
+                pt: 8,
+                borderTop: '1px solid',
+                borderColor: 'divider',
+                flexWrap: 'wrap',
+              }}
+              buttons={[
+                {
+                  text: 'Cancelar',
+                  appearance: 'command',
+                  startIcon: <CancelOutlined />,
+                  onClick: onCloseUnsaved,
+                },
+                {
+                  text: 'Salvar e sair',
+                  appearance: 'command',
+                  startIcon: <SaveAsOutlined />,
+                  sx: saveCommandSx,
+                  title: isDirty ? 'Alterações pendentes' : undefined,
+                  type: 'submit',
+                  loading,
+                  disabled: saveDisabled,
+                  onClick: () => requestSubmit('exit'),
+                },
+                {
+                  text: 'Salvar',
+                  appearance: 'command',
+                  startIcon: <SaveOutlined />,
+                  sx: saveCommandSx,
+                  title: isDirty ? 'Alterações pendentes' : undefined,
+                  type: 'submit',
+                  loading,
+                  disabled: saveDisabled,
+                  onClick: () => requestSubmit('stay'),
+                },
+              ]}
+            />
           </Box>
         </Box>
         <StackModalAddRisk />

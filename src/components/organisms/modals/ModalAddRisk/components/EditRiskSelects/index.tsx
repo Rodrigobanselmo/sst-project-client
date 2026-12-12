@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { FC, useMemo } from 'react';
 
 import { Icon } from '@mui/material';
@@ -91,8 +90,9 @@ export const EditRiskSelects: FC<{ children?: any } & IEditRiskSelects> = ({
   const generateSourceLength = String(optionsGenerateSource.length);
 
   return (
-    <SFlex gap={8} mt={10} align="center">
+    <SFlex gap={8} mt={4} align="center" flexWrap="wrap">
       <StatusSelect
+        sx={{ borderRadius: '999px', px: 7, minHeight: 32 }}
         selected={effectiveRiskStatus(riskData)}
         statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
         handleSelectMenu={(option: any) =>
@@ -103,11 +103,12 @@ export const EditRiskSelects: FC<{ children?: any } & IEditRiskSelects> = ({
             deleted_at:
               option.value === StatusEnum.ACTIVE
                 ? null
-                : riskData.deleted_at ?? new Date().toISOString(),
+                : (riskData.deleted_at ?? new Date().toISOString()),
           })
         }
       />
       <STagSearchSelect
+        sx={{ borderRadius: '999px', px: 7, minHeight: 32 }}
         options={optionsGenerateSource}
         icon={SGenerateSource}
         additionalButton={handleAddGenerateSource}
@@ -119,6 +120,7 @@ export const EditRiskSelects: FC<{ children?: any } & IEditRiskSelects> = ({
         optionsFieldName={{ valueField: 'id', contentField: 'name' }}
       />
       <STagSearchSelect
+        sx={{ borderRadius: '999px', px: 7, minHeight: 32 }}
         options={optionsRec}
         icon={SRecommendationIcon}
         additionalButton={handleAddRecMed}
@@ -142,6 +144,7 @@ export const EditRiskSelects: FC<{ children?: any } & IEditRiskSelects> = ({
         optionsFieldName={{ valueField: 'id', contentField: 'recName' }}
       />
       <STagSearchSelect
+        sx={{ borderRadius: '999px', px: 7, minHeight: 32 }}
         options={optionsMed}
         icon={SMeasureControlIcon}
         additionalButton={handleAddRecMed}

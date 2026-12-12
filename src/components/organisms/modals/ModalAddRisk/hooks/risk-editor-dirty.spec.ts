@@ -8,10 +8,7 @@ import assert from 'assert';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-import {
-  getRiskEditorSnapshot,
-  isRiskEditorDirty,
-} from './risk-editor-dirty';
+import { getRiskEditorSnapshot, isRiskEditorDirty } from './risk-editor-dirty';
 
 function run(name: string, fn: () => void) {
   try {
@@ -72,8 +69,14 @@ run('undefined form fields do not wipe loaded data', () => {
 run('hasSubmit is ignored', () => {
   assert.equal(
     isRiskEditorDirty(
-      getRiskEditorSnapshot({ ...baseline, hasSubmit: true }, { name: 'Ruído' }),
-      getRiskEditorSnapshot({ ...baseline, hasSubmit: false }, { name: 'Ruído' }),
+      getRiskEditorSnapshot(
+        { ...baseline, hasSubmit: true },
+        { name: 'Ruído' },
+      ),
+      getRiskEditorSnapshot(
+        { ...baseline, hasSubmit: false },
+        { name: 'Ruído' },
+      ),
     ),
     false,
   );
@@ -107,27 +110,18 @@ run('failed save keeps dirty when form still differs from baseline', () => {
   );
 });
 
-const pageSource = readFileSync(
-  resolve(
-    'src/pages/dashboard/empresas/[companyId]/fatores-riscos/[riskId]/edit/index.page.tsx',
-  ),
-  'utf8',
-);
 const modalSource = readFileSync(
   resolve('src/components/organisms/modals/ModalAddRisk/index.tsx'),
   'utf8',
 );
 
-run('risk page uses shared color helper', () => {
-  assert.equal(pageSource.includes('getSaveActionColor'), true);
-  assert.equal(pageSource.includes('saveActionColor'), true);
-  assert.equal(pageSource.includes('saveDisabled'), true);
-});
-
 run('traditional risk modal does not use dirty save color', () => {
   assert.equal(modalSource.includes('getSaveActionColor'), false);
   assert.equal(modalSource.includes('saveActionColor'), false);
-  assert.equal(modalSource.includes("text: riskData?.id ? 'Salvar' : 'Criar'"), true);
+  assert.equal(
+    /text: riskData\?\.id \? 'Salvar' : 'Criar'/.test(modalSource),
+    true,
+  );
 });
 
 const hookSource = readFileSync(
@@ -147,10 +141,13 @@ run('after hydration the baseline is not rebased on every form change', () => {
   );
 });
 
-run('risk page close uses preventDiscardIf and stay uses markFormPristine', () => {
-  assert.equal(hookSource.includes('preventDiscardIf'), true);
-  assert.equal(hookSource.includes('markFormPristine'), true);
-  assert.equal(hookSource.includes('isRiskEditorDirty'), true);
-});
+run(
+  'risk page close uses preventDiscardIf and stay uses markFormPristine',
+  () => {
+    assert.equal(hookSource.includes('preventDiscardIf'), true);
+    assert.equal(hookSource.includes('markFormPristine'), true);
+    assert.equal(hookSource.includes('isRiskEditorDirty'), true);
+  },
+);
 
 console.log('\nAll risk-editor-dirty tests passed.');

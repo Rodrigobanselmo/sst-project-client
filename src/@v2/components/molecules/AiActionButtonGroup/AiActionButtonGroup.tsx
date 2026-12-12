@@ -62,12 +62,16 @@ export const AiActionButtonGroup: FC<AiActionButtonGroupProps> = ({
           tooltip={configureTooltip}
           disabled={loading}
           onClick={onConfigure}
-          iconButtonProps={{ 'aria-label': configureTooltip }}
+          iconButtonProps={{
+            'aria-label': configureTooltip,
+            sx: { color: 'text.primary' },
+          }}
         >
           <SettingsOutlinedIcon sx={{ fontSize: 18 }} />
         </SIconButton>
       ) : actionAppearance ? (
         <SActionButton
+          appearance={actionAppearance}
           size={size}
           startIcon={<SettingsOutlinedIcon />}
           onClick={onConfigure}

@@ -34,6 +34,7 @@ export const DynamicThemeProvider = ({
     if (visualIdentity) {
       return createCustomTheme({
         primaryColor: visualIdentity.primaryColor || undefined,
+        lowContrastColor: visualIdentity.lowContrastColor || undefined,
         sidebarBackgroundColor:
           visualIdentity.sidebarBackgroundColor || undefined,
         interfaceTheme,
@@ -44,6 +45,7 @@ export const DynamicThemeProvider = ({
   }, [
     visualIdentity,
     visualIdentity?.primaryColor,
+    visualIdentity?.lowContrastColor,
     visualIdentity?.sidebarBackgroundColor,
     visualIdentity?.interfaceTheme,
     themeOverride,

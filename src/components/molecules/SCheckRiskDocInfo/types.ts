@@ -4,6 +4,7 @@ import { IRiskDocInfo } from 'core/interfaces/api/IRiskFactors';
 
 export interface ISCheckRiskDocInfo extends BoxProps {
   rounded?: boolean;
+  esocialCode: string | null | undefined;
   riskDocInfo?: {
     isAso?: boolean;
     isPGR?: boolean;

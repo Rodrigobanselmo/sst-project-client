@@ -37,6 +37,11 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
     (activity) => activity.activityType === ActivityTypeEnum.INSALUBRIDADE,
   );
 
+  const nocivasActivities = typedFields.filter(
+    (activity) =>
+      activity.activityType === ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA,
+  );
+
   return (
     <Box mt={8}>
       {/* Atividades Periculosas */}
@@ -116,8 +121,6 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
         </Stack>
       </Box>
 
-      <Divider sx={{ my: 6 }} />
-
       {/* Atividades Insalubres */}
       <Box>
         <SFlex align="center" justify="space-between" mb={4}>
@@ -188,6 +191,87 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
                   onRemove={() => remove(globalIndex)}
                   totalActivities={fields.length}
                   activityType={ActivityTypeEnum.INSALUBRIDADE}
+                />
+              </Collapse>
+            );
+          })}
+        </Stack>
+      </Box>
+      {/* Atividades nocivas (previdenciárias) — LTCAT */}
+      <Box>
+        <SFlex align="center" justify="space-between" mb={4}>
+          <SFlex align="center" gap={2}>
+            <Box
+              sx={{
+                width: 8,
+                height: 32,
+                backgroundColor: 'info.main',
+                borderRadius: 1,
+              }}
+            />
+            <SText fontSize={16} fontWeight={600} color="text.primary">
+              Atividades nocivas (previdenciárias) — LTCAT
+            </SText>
+          </SFlex>
+          <SActionButton
+            aria-label="Adicionar atividade nociva previdenciária"
+            sx={{ minWidth: 36, width: 36, height: 32 }}
+            onClick={() =>
+              append({
+                description: '',
+                subActivities: [],
+                activityType: ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA,
+              })
+            }
+          >
+            <Icon component={AddIcon} sx={{ fontSize: 18 }} />
+          </SActionButton>
+        </SFlex>
+
+        {nocivasActivities.length === 0 && (
+          <Paper
+            sx={{
+              p: 6,
+              textAlign: 'center',
+              backgroundColor: 'background.box',
+              color: 'text.primary',
+              borderRadius: '20px',
+              backgroundImage: 'none',
+              border: '2px dashed',
+              borderColor: 'info.light',
+            }}
+          >
+            <SText color="text.primary" fontSize={14}>
+              Nenhuma atividade nociva previdenciária adicionada.
+            </SText>
+          </Paper>
+        )}
+
+        <Stack spacing={3}>
+          {typedFields.map((activity, globalIndex) => {
+            if (
+              activity.activityType !==
+              ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA
+            )
+              return null;
+            const relativeIndex =
+              typedFields
+                .slice(0, globalIndex)
+                .filter(
+                  (a) =>
+                    a.activityType ===
+                    ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA,
+                ).length + 1;
+            return (
+              <Collapse key={fields[globalIndex].id} in={true} timeout={300}>
+                <RiskActivityCard
+                  control={control}
+                  index={globalIndex}
+                  displayIndex={relativeIndex}
+                  setValue={setValue}
+                  onRemove={() => remove(globalIndex)}
+                  totalActivities={fields.length}
+                  activityType={ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA}
                 />
               </Collapse>
             );
@@ -311,6 +395,7 @@ export const RiskActivityCard: FC<
       {/* Activity Description */}
       <Box mb={fields.length > 0 ? 3 : 0}>
         <InputForm
+          labelPosition="center"
           multiline
           minRows={2}
           maxRows={5}
@@ -366,6 +451,7 @@ export const RiskActivityCard: FC<
                       </Box>
                       <Box flex={1}>
                         <InputForm
+                          labelPosition="center"
                           multiline
                           variant="outlined"
                           minRows={2}

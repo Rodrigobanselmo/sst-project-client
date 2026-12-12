@@ -1,6 +1,6 @@
 import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import { SModalButtons } from 'components/molecules/SModal';
-import { FC, useEffect, useState } from 'react';
+import { FC, useState } from 'react';
 
 import {
   Dialog,
@@ -26,10 +26,6 @@ export const RiskFactorAiSuggestionApplyDialog: FC<
   const [mode, setMode] =
     useState<RiskFactorAiSuggestionApplyMode>('fill-empty');
 
-  useEffect(() => {
-    if (open) setMode('fill-empty');
-  }, [open]);
-
   return (
     <Dialog
       PaperProps={{ sx: roundedModalSurfaceSx }}
@@ -38,8 +34,10 @@ export const RiskFactorAiSuggestionApplyDialog: FC<
       maxWidth="sm"
       fullWidth
     >
-      <DialogTitle>Aplicar sugestão da IA</DialogTitle>
-      <DialogContent>
+      <DialogTitle sx={{ px: 8, pt: 8, pb: 4, color: 'text.primary' }}>
+        Aplicar sugestão da IA
+      </DialogTitle>
+      <DialogContent sx={{ px: 8 }}>
         <Typography variant="body2" color="text.secondary">
           Já existem valores em Risco, Sintomas, Região atingida, Vias de
           absorção / entrada no organismo ou Severidade. A sugestão permanece no
@@ -51,17 +49,24 @@ export const RiskFactorAiSuggestionApplyDialog: FC<
           onChange={(event) =>
             setMode(event.target.value as RiskFactorAiSuggestionApplyMode)
           }
-          sx={{ mt: 2 }}
+          sx={{
+            mt: 6,
+            '& .MuiFormControlLabel-label': { color: 'text.primary' },
+          }}
         >
           <FormControlLabel
             value="fill-empty"
             control={<Radio />}
-            label="Preencher somente campos vazios"
+            label={
+              <Typography color="text.primary">
+                Preencher somente campos vazios
+              </Typography>
+            }
           />
           <Typography
             variant="caption"
             color="text.secondary"
-            sx={{ pl: 4, mb: 1 }}
+            sx={{ pl: 14, mb: 6 }}
           >
             Preserva integralmente o que já está preenchido, inclusive a
             severidade. Não concatena textos e não altera os demais campos do
@@ -70,9 +75,13 @@ export const RiskFactorAiSuggestionApplyDialog: FC<
           <FormControlLabel
             value="replace-all"
             control={<Radio />}
-            label="Atualizar todos os campos"
+            label={
+              <Typography color="text.primary">
+                Atualizar todos os campos
+              </Typography>
+            }
           />
-          <Typography variant="caption" color="text.secondary" sx={{ pl: 4 }}>
+          <Typography variant="caption" color="text.secondary" sx={{ pl: 14 }}>
             Substitui risco, sintomas, região atingida, vias de absorção e
             severidade pela sugestão. Esta opção exige confirmação.
           </Typography>
@@ -80,7 +89,7 @@ export const RiskFactorAiSuggestionApplyDialog: FC<
       </DialogContent>
       <SModalButtons
         onClose={onClose}
-        sx={{ px: 3, pb: 3 }}
+        sx={{ px: 8, pb: 8, pt: 6, flexWrap: 'wrap' }}
         buttons={[
           { text: 'Cancelar', onClick: onClose },
           {

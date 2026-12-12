@@ -1,3 +1,4 @@
+import { isPppAgentCode } from 'core/utils/risk-ppp-policy';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { FC, useRef } from 'react';
@@ -15,6 +16,7 @@ import { ISCheckRiskDocInfo } from './types';
 
 export const SCheckRiskDocInfo: FC<{ children?: any } & ISCheckRiskDocInfo> = ({
   rounded = false,
+  esocialCode,
   riskDocInfo,
   onUnmount,
   onSelectCheck,
@@ -23,7 +25,7 @@ export const SCheckRiskDocInfo: FC<{ children?: any } & ISCheckRiskDocInfo> = ({
   const ref = useRef({} as Partial<IRiskDocInfo>);
   const old = {
     isPGR: riskDocInfo?.isPGR,
-    isPPP: riskDocInfo?.isPPP,
+    isPPP: isPppAgentCode(esocialCode),
     isAso: riskDocInfo?.isAso,
     isPCMSO: riskDocInfo?.isPCMSO,
   };
@@ -34,7 +36,12 @@ export const SCheckRiskDocInfo: FC<{ children?: any } & ISCheckRiskDocInfo> = ({
   }, 800);
 
   const onChange = (data: Partial<IRiskDocInfo>) => {
-    ref.current = { ...old, ...ref.current, ...data };
+    ref.current = {
+      ...old,
+      ...ref.current,
+      ...data,
+      isPPP: isPppAgentCode(esocialCode),
+    };
     handleDebounceChange();
   };
 
@@ -85,11 +92,13 @@ export const SCheckRiskDocInfo: FC<{ children?: any } & ISCheckRiskDocInfo> = ({
             }
           : {})}
         label="PPP"
-        defaultChecked={riskDocInfo?.isPPP ?? true}
-        onChange={(e) => {
-          e.stopPropagation();
-          onChange({ isPPP: e.target?.checked });
-        }}
+        checked={isPppAgentCode(esocialCode)}
+        disabled
+        title={
+          esocialCode === '09.01.001'
+            ? 'Ausência de Risco é um registro especial; PPP permanece desmarcado.'
+            : 'PPP automático conforme o código eSocial do fator de risco.'
+        }
       />
       <SCheckBox
         {...(rounded

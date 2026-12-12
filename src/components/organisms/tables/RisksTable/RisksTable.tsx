@@ -1,3 +1,4 @@
+import { riskEsocialClassification } from 'core/utils/risk-esocial-classification';
 import { sectionTableHeaderSx } from 'components/atoms/STable/section-table-header.styles';
 import {
   editorCommandSearchSx,
@@ -392,6 +393,11 @@ export const RisksTable: FC<
         label: 'Presente em',
       },
       {
+        id: 'esocial',
+        column: 'minmax(160px, 1fr)',
+        label: 'Código eSocial',
+      },
+      {
         id: 'status',
         column: '90px',
         label: 'Status',
@@ -511,6 +517,7 @@ export const RisksTable: FC<
         return (
           <Box key="present" onClick={(e) => e.stopPropagation()}>
             <SCheckRiskDocInfo
+              esocialCode={row.esocialCode || row.esocial?.id}
               rounded={polished}
               onUnmount={upsertRiskDocInfo.isError}
               onSelectCheck={(docInfo) =>
@@ -524,6 +531,15 @@ export const RisksTable: FC<
               })}
             />
           </Box>
+        );
+      case 'esocial':
+        return (
+          <TextIconRow
+            key="esocial"
+            clickable
+            lineNumber={2}
+            text={riskEsocialClassification(row).label}
+          />
         );
       case 'status':
         return (

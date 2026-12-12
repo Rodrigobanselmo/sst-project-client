@@ -37,7 +37,7 @@ function toHexDisplay(raw: unknown): string {
 type ColorHexInputFormProps = Pick<
   InputFormProps,
   'control' | 'name' | 'setValue' | 'defaultValue' | 'label' | 'helperText'
->;
+> & { allowEmpty?: boolean };
 
 export const ColorHexInputForm = ({
   control,
@@ -46,6 +46,7 @@ export const ColorHexInputForm = ({
   defaultValue = '',
   label,
   helperText,
+  allowEmpty = false,
 }: ColorHexInputFormProps) => {
   useEffect(() => {
     defaultValue && setValue?.(name, defaultValue);
@@ -61,6 +62,7 @@ export const ColorHexInputForm = ({
         fieldState: { error },
       }) => (
         <ColorHexInputs
+          allowEmpty={allowEmpty}
           label={label}
           helperText={(error?.message as string | undefined) ?? helperText}
           error={!!error}
@@ -75,6 +77,7 @@ export const ColorHexInputForm = ({
 };
 
 const ColorHexInputs = ({
+  allowEmpty,
   label,
   helperText,
   error,
@@ -83,6 +86,7 @@ const ColorHexInputs = ({
   onBlur,
   inputRef,
 }: {
+  allowEmpty: boolean;
   label?: React.ReactNode;
   helperText?: React.ReactNode;
   error: boolean;
@@ -93,11 +97,11 @@ const ColorHexInputs = ({
 }) => {
   const [hexDraft, setHexDraft] = useState(() => toHexDisplay(value));
 
-  useEffect(() => {
-    const normalized =
-      typeof value === 'string' ? normalizeCssHex(value) : null;
-    if (normalized) setHexDraft(normalized);
-  }, [value]);
+  const [previousValue, setPreviousValue] = useState(value);
+  if (value !== previousValue) {
+    setPreviousValue(value);
+    setHexDraft(toHexDisplay(value));
+  }
 
   const fieldLabel = typeof label === 'string' ? label : 'Cor';
 
@@ -150,12 +154,16 @@ const ColorHexInputs = ({
               setHexDraft(next);
               const normalized = normalizeCssHex(next);
               if (normalized) onChange(normalized);
+              else if (allowEmpty && !next.trim()) onChange('');
             }}
             onBlur={() => {
               const normalized = normalizeCssHex(hexDraft);
               if (normalized) {
                 setHexDraft(normalized);
                 onChange(normalized);
+              } else if (allowEmpty && !hexDraft.trim()) {
+                setHexDraft('');
+                onChange('');
               } else {
                 setHexDraft(toHexDisplay(value));
               }
