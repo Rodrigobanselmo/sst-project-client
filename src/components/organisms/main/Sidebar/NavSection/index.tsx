@@ -25,10 +25,10 @@ export function NavSection({
   const showTitle = !hideTitle;
   const isCollapsible = Boolean(collapsible && sectionId && onToggleExpand);
   /**
-   * No rail, preserva ícones de todas as seções (preferência só afeta a
-   * sidebar expandida). Com sidebar aberta, respeita expansão.
+   * A expansão da seção independe da largura da barra para preservar
+   * a posição dos itens ao alternar entre os dois estados.
    */
-  const showItems = !isCollapsible || expanded || !isOpen;
+  const showItems = !isCollapsible || expanded;
   const panelId = sectionId ? sidebarSectionPanelId(sectionId) : undefined;
   const toggleLabel =
     isCollapsible && title
@@ -39,14 +39,16 @@ export function NavSection({
     <Box width="100%" minWidth={0} {...rest}>
       {showTitle && (
         <BoxStyledTitle
-          color={isOpen ? 'transparent' : 'background.divider'}
+          color="transparent"
           /**
            * Não usar mx + width 100%: a soma estoura o pai com overflow-x
            * hidden e clipa o chevron / comprime o texto.
            * Alinhamento lateral = padding do botão (igual aos NavLinks).
            */
           sx={{
-            width: isOpen ? '100%' : 0,
+            width: '100%',
+            height: 24,
+            visibility: isOpen ? 'visible' : 'hidden',
             maxWidth: '100%',
             minWidth: 0,
             mx: 0,
@@ -54,7 +56,7 @@ export function NavSection({
             boxSizing: 'border-box',
           }}
         >
-          {isCollapsible && isOpen ? (
+          {isCollapsible ? (
             <Box
               component="button"
               type="button"
@@ -126,8 +128,9 @@ export function NavSection({
               px={8}
               sx={{
                 opacity: isOpen ? 1 : 0,
-                height: isOpen ? 'auto' : 2,
-                width: isOpen ? '100%' : 0,
+                height: 24,
+                width: '100%',
+                visibility: isOpen ? 'visible' : 'hidden',
                 display: 'block',
               }}
             >
@@ -142,7 +145,7 @@ export function NavSection({
         pt={hideTitle ? 0 : 2}
         id={panelId}
         role={isCollapsible ? 'region' : undefined}
-        hidden={isCollapsible && isOpen && !expanded ? true : undefined}
+        hidden={isCollapsible && !expanded ? true : undefined}
         sx={{
           display: showItems ? undefined : 'none',
           width: '100%',

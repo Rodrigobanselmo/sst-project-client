@@ -19,37 +19,34 @@ const dark = createCustomTheme({
   interfaceTheme: 'dark',
 });
 
-assert.equal(light.palette.sidebar.background, light.palette.background.paper);
-assert.equal(light.palette.sidebar.background, '#FFFFFF');
+assert.equal(
+  light.palette.sidebar.background,
+  light.palette.background.default,
+);
+assert.equal(light.palette.sidebar.background, '#F5F5F7');
 assert.notEqual(light.palette.sidebar.background, FORCED_COMPANY_RAIL);
 
-assert.equal(dark.palette.sidebar.background, dark.palette.background.paper);
-assert.equal(dark.palette.sidebar.background, '#1A202C');
+assert.equal(dark.palette.sidebar.background, dark.palette.background.default);
+assert.notEqual(dark.palette.sidebar.background, dark.palette.background.paper);
 assert.notEqual(dark.palette.sidebar.background, FORCED_COMPANY_RAIL);
 
 assert.equal(light.palette.background.dark, '#1A202C');
 assert.equal(dark.palette.background.dark, '#1A202C');
 
-const themeIndex = readFileSync(
-  resolve('src/configs/theme/index.ts'),
-  'utf8',
-);
+const themeIndex = readFileSync(resolve('src/configs/theme/index.ts'), 'utf8');
 assert.equal(themeIndex.includes('sidebarBackgroundColor,'), false);
-assert.equal(themeIndex.includes('background: surfaces.background.paper'), true);
+assert.equal(
+  light.palette.sidebar.background,
+  light.palette.background.default,
+);
 
 const chatBox = readFileSync(
   resolve('src/layouts/dashboard/styles.ts'),
   'utf8',
 );
 assert.equal(chatBox.includes('STBoxAIChat'), true);
-assert.equal(
-  chatBox.includes('props.theme.palette.background.dark'),
-  true,
-);
-assert.equal(
-  /STBoxAIChat[\s\S]*sidebar\.background/.test(chatBox),
-  false,
-);
+assert.equal(chatBox.includes('props.theme.palette.background.dark'), true);
+assert.equal(/STBoxAIChat[\s\S]*sidebar\.background/.test(chatBox), false);
 
 const navLink = readFileSync(
   resolve('src/components/organisms/main/Sidebar/NavLink/styles.ts'),
@@ -70,7 +67,7 @@ const logoIcon = readFileSync(
   resolve('src/assets/logo/logo-simple/logo-simple.tsx'),
   'utf8',
 );
-assert.equal(logoIcon.includes("color = '#F27329'"), true);
+assert.match(logoIcon, /color = '#F27329'/);
 
 const sidebarLogo = readFileSync(
   resolve('src/components/organisms/main/Sidebar/Logo/index.tsx'),

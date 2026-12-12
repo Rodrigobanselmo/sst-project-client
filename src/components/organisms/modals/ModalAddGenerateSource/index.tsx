@@ -134,6 +134,7 @@ export const ModalAddGenerateSource = () => {
           mt={8}
         >
           <InputForm
+            labelPosition="center"
             autoFocus
             defaultValue={generateSourceData.name}
             multiline
@@ -151,6 +152,7 @@ export const ModalAddGenerateSource = () => {
           {!showRecMed && showRecMed && !generateSourceData.edit && (
             <>
               <InputForm
+                labelPosition="center"
                 multiline
                 minRows={2}
                 maxRows={4}
@@ -164,6 +166,7 @@ export const ModalAddGenerateSource = () => {
               />
               <Box position="relative">
                 <InputForm
+                  labelPosition="center"
                   multiline
                   minRows={3}
                   maxRows={3}

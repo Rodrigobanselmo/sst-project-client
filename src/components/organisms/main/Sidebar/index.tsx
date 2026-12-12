@@ -1,3 +1,4 @@
+import { alpha } from '@mui/material/styles';
 import Drawer from '@mui/material/Drawer';
 
 import { useSidebarDrawer } from '../../../../core/contexts/SidebarContext';
@@ -20,7 +21,14 @@ export function Sidebar(): JSX.Element {
               backgroundColor: 'sidebar.background',
               backgroundImage: 'none',
               borderRight: '1px solid',
-              borderColor: 'background.divider',
+              borderColor: (theme) =>
+                theme.palette.mode === 'light'
+                  ? alpha(theme.palette.text.primary, 0.08)
+                  : theme.palette.background.divider,
+              boxShadow: (theme) =>
+                theme.palette.mode === 'light'
+                  ? '2px 0 4px rgba(20,25,32,0.025)'
+                  : undefined,
             },
           }}
         >

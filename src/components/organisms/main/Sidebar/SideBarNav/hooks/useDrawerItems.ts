@@ -1,3 +1,4 @@
+import { GiSkullCrossedBones } from 'react-icons/gi';
 import HistoryIcon from '@mui/icons-material/History';
 import { COMPANIES_PAGE_NAV_ITEMS } from 'core/constants/companies-navigation.constants';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
@@ -622,7 +623,7 @@ export const useDrawerItems = () => {
           shouldMatchExactHref: true,
         },
       ],
-      Icon: SRiskFactorIcon,
+      Icon: GiSkullCrossedBones,
       href: RoutesEnum.RISKS,
       activePrefix: RoutesEnum.RISKS,
       roles: [RoleEnum.SECURITY],

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import CircleIcon from '@mui/icons-material/Circle';
 import RemoveIcon from '@mui/icons-material/Remove';
@@ -18,6 +18,7 @@ export function NavLink({
   forceActive,
   image,
   icon,
+  hideMarker = false,
   text,
   description,
   shouldMatchExactHref,
@@ -35,11 +36,12 @@ export function NavLink({
   const { isOpen } = useSidebarDrawer();
   const [open, setOpen] = useState(Boolean(forceShowSubItems));
 
-  useEffect(() => {
-    if (forceShowSubItems != null) {
-      setOpen(forceShowSubItems);
-    }
-  }, [forceShowSubItems]);
+  const [previousForcedOpen, setPreviousForcedOpen] =
+    useState(forceShowSubItems);
+  if (forceShowSubItems !== previousForcedOpen) {
+    setPreviousForcedOpen(forceShowSubItems);
+    if (forceShowSubItems != null) setOpen(forceShowSubItems);
+  }
 
   const shouldShowChildren = open;
 
@@ -80,54 +82,53 @@ export function NavLink({
                 // Nível 2 (isMenuPeer): ~3rem, com marcador bullet (•).
                 // Nível 3 (deep): ~4.5rem, com marcador dash (–), claramente
                 // mais à direita do pai.
-                ...(isMenuPeer && isOpen && { pl: 24 }),
-                ...(deep === 1 && { pl: isOpen ? 36 : 16 }),
+                ...(isMenuPeer && { pl: 24 }),
+                ...(deep === 1 && { pl: 36 }),
               }}
               {...rest}
             >
-              {(icon || deep) && (
+              {!hideMarker && (icon || deep) && (
                 <Icon
                   component={icon}
                   sx={{
                     fontSize: 20,
                     alignSelf: 'center',
+                    flexShrink: 0,
                     ...(isMenuPeer && {
                       width: 20,
                       minWidth: 20,
                       ml: 0,
                     }),
                     ...(!isMenuPeer && {
-                      ml: isOpen ? 0 : 2,
+                      ml: 0,
                     }),
                     // Nível 2 aberto: bullet discreto no lugar do ícone genérico.
-                    ...(isMenuPeer &&
-                      isOpen && {
-                        fontSize: 8,
-                        width: 8,
-                        minWidth: 8,
-                        ml: 0,
-                        color: 'inherit',
-                      }),
+                    ...(isMenuPeer && {
+                      fontSize: 8,
+                      width: 8,
+                      minWidth: 8,
+                      ml: 0,
+                      color: 'inherit',
+                    }),
                     // Nível 3 recolhido: bullet pequeno (comportamento original).
                     ...(deep === 1 && {
                       fontSize: 6,
                       width: 6,
                       minWidth: 6,
-                      ml: isOpen ? 0 : 6,
+                      ml: 0,
                     }),
                     // Nível 3 aberto: dash discreto, distinto do bullet do nível 2.
-                    ...(deep === 1 &&
-                      isOpen && {
-                        fontSize: 14,
-                        width: 14,
-                        minWidth: 14,
-                        ml: 0,
-                        color: 'inherit',
-                      }),
+                    ...(deep === 1 && {
+                      fontSize: 14,
+                      width: 14,
+                      minWidth: 14,
+                      ml: 0,
+                      color: 'inherit',
+                    }),
                   }}
-                  {...(isMenuPeer && isOpen && { component: CircleIcon })}
+                  {...(isMenuPeer && { component: CircleIcon })}
                   {...(deep === 1 && {
-                    component: isOpen ? RemoveIcon : CircleIcon,
+                    component: RemoveIcon,
                   })}
                 />
               )}
@@ -141,7 +142,7 @@ export function NavLink({
               )}
               <Box>
                 <SText
-                  ml={8}
+                  ml={hideMarker ? 0 : 8}
                   fontSize={'0.875rem'}
                   fontWeight="medium"
                   align="left"
@@ -150,8 +151,13 @@ export function NavLink({
                     // absorver o recuo maior sem estourar a largura aberta.
                     // Largura acompanha a sidebar para manter rótulos longos
                     // (ex.: "eSocial T-27 — Procedimentos curados") em até 2 linhas.
-                    width: isMenuPeer || deep ? '11.6rem' : '12rem',
-                    height: isOpen ? 'fit-content' : '6',
+                    width: hideMarker
+                      ? 'auto'
+                      : isMenuPeer || deep
+                        ? '11.6rem'
+                        : '12rem',
+                    ...(hideMarker && { whiteSpace: 'nowrap' }),
+                    height: 'fit-content',
                     opacity: isOpen ? '1' : '0',
                     transition: 'all 0.5s ease-in-out',
                   }}

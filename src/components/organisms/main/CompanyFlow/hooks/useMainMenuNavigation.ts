@@ -26,7 +26,16 @@ export function useMainMenuNavigation() {
   const router = useRouter();
   const { isMaster } = useAccess();
   const { workspaceId } = useTabWorkspaceId();
-  const { companyId = '' } = useGetCompanyId();
+  const { userCompanyId } = useGetCompanyId();
+  // The account's company is not a selected company. Global landing pages
+  // must not silently resolve modules or saved favorites against that company.
+  const isGlobalLanding =
+    router.pathname === RoutesEnum.DASHBOARD ||
+    router.pathname === RoutesEnum.COMPANIES;
+  const companyId =
+    !isGlobalLanding && typeof router.query.companyId === 'string'
+      ? router.query.companyId
+      : '';
   const navigationHref = useNavigationHref(companyId);
   const { sections } = useDrawerItems();
   const items: GridNavigationItem[] = [];
@@ -50,7 +59,9 @@ export function useMainMenuNavigation() {
   }> = [];
   const resolveHref = (href: string) =>
     navigationHref(
-      href.replace(':companyId', companyId).replace(':stage', 'empresa'),
+      href
+        .replace(':companyId', companyId || userCompanyId)
+        .replace(':stage', 'empresa'),
     );
   const visit = (
     nodes: IDrawerItems[],
@@ -65,7 +76,11 @@ export function useMainMenuNavigation() {
       if (node.href || node.onClick) {
         const href = node.href ? resolveHref(node.href) : '#';
         // Never expose unresolved company destinations outside a company context.
-        if (!node.href?.includes(':companyId') || companyId) {
+        if (
+          section !== 'companyManagement' ||
+          !node.href?.includes(':companyId') ||
+          companyId
+        ) {
           items.push({
             id,
             favoriteId: `${section}:${nextTrail.join('>')}`,
@@ -119,6 +134,7 @@ export function useMainMenuNavigation() {
   };
   sections.forEach((section) => {
     const id = section.data.id ?? 'profile';
+    if (id === 'companyManagement' && !companyId) return;
     groups.push({ id, label: section.data.text });
     visit(
       section.items,

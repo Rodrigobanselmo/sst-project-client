@@ -1,5 +1,5 @@
 import { Box } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { alpha, styled } from '@mui/material/styles';
 
 interface STGridBoxProps {
   ai_chat_width?: number;
@@ -21,7 +21,15 @@ export const STBoxSidebar = styled(Box)`
   grid-row: 1 / 3;
   grid-column: 1;
   background-color: ${(props) => props.theme.palette.sidebar.background};
-  border-right: 1px solid ${(props) => props.theme.palette.background.divider};
+  border-right: 1px solid
+    ${({ theme }) =>
+      theme.palette.mode === 'light'
+        ? alpha(theme.palette.text.primary, 0.08)
+        : theme.palette.background.divider};
+  box-shadow: ${({ theme }) =>
+    theme.palette.mode === 'light' ? '2px 0 4px rgba(20,25,32,0.025)' : 'none'};
+  position: relative;
+  z-index: 1;
 `;
 
 export const STBoxContent = styled(Box)`

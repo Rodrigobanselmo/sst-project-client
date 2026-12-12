@@ -46,8 +46,10 @@ import { NavigationCatalogueLevels } from './NavigationCatalogueLevels';
 
 export function CompanyWorkspaceContextualNav({
   companyId,
+  revealNavigationCenter = false,
 }: {
   companyId?: string;
+  revealNavigationCenter?: boolean;
 }) {
   const router = useRouter();
   const mainMenu = useMainMenuNavigation();
@@ -92,10 +94,13 @@ export function CompanyWorkspaceContextualNav({
         favoriteCatalog={mainMenu.favoriteCatalog}
         title="Central de navegação"
         groups={mainMenu.groups}
+        captionTrigger={revealNavigationCenter}
         triggerLabel={
-          mainMenu.rootLabel ??
-          items.find((item) => item.id === activeId)?.label ??
-          'Recursos da empresa'
+          revealNavigationCenter
+            ? 'Central de navegação'
+            : (mainMenu.rootLabel ??
+              items.find((item) => item.id === activeId)?.label ??
+              'Recursos da empresa')
         }
         activeId={mainMenu.menuActive?.id ?? null}
         presentation={
@@ -111,6 +116,11 @@ export function CompanyWorkspaceContextualNav({
         }
         items={mainMenu.items}
       />
+      {revealNavigationCenter && (
+        <NavigationLevelLabel
+          label={mainMenu.rootLabel ?? 'Cadastros Técnicos'}
+        />
+      )}
     </Box>
   );
   const companyModuleRoot = (

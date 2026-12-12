@@ -3,6 +3,7 @@ import { GridNavigationSelector } from './GridNavigationSelector';
 import { NavigationCatalogueLevels } from './NavigationCatalogueLevels';
 import { useAuth } from 'core/contexts/AuthContext';
 import { useMainMenuNavigation } from './hooks/useMainMenuNavigation';
+import { NavigationLevelLabel } from './NavigationLevelLabel';
 
 /** All global levels share the permission-filtered Central catalogue. */
 export function MainMenuPageNav() {
@@ -31,11 +32,13 @@ export function MainMenuPageNav() {
         favoriteUserId={user?.id}
         favoriteCatalog={favoriteCatalog}
         title="Central de navegação"
-        triggerLabel={rootLabel}
+        triggerLabel="Central de navegação"
+        captionTrigger
         activeId={active.id}
         items={items}
         groups={groups}
       />
+      {rootLabel && <NavigationLevelLabel label={rootLabel} />}
       <NavigationCatalogueLevels
         levels={levels.filter((level) => level.id !== 'profile')}
       />

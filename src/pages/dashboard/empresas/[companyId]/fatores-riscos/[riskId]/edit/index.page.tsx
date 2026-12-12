@@ -123,7 +123,7 @@ const RiskEditPage: NextPage = () => {
       <>
         <SHeaderTag title={'Carregando...'} />
         <SContainer>
-          <CompanyWorkspaceContextualNavBar />
+          <CompanyWorkspaceContextualNavBar revealNavigationCenter />
           <Box sx={{ px: { xs: 4, sm: 8 }, py: 6 }}>Carregando...</Box>
         </SContainer>
       </>
@@ -135,7 +135,7 @@ const RiskEditPage: NextPage = () => {
       <>
         <SHeaderTag title={'Erro ao carregar risco'} />
         <SContainer>
-          <CompanyWorkspaceContextualNavBar />
+          <CompanyWorkspaceContextualNavBar revealNavigationCenter />
           <Box sx={{ px: { xs: 4, sm: 8 }, py: 6 }}>
             <p>
               Não foi possível carregar o fator de risco. Se o serviço estiver
@@ -155,7 +155,7 @@ const RiskEditPage: NextPage = () => {
       <>
         <SHeaderTag title={'Risco não encontrado'} />
         <SContainer>
-          <CompanyWorkspaceContextualNavBar />
+          <CompanyWorkspaceContextualNavBar revealNavigationCenter />
           <Box sx={{ px: { xs: 4, sm: 8 }, py: 6 }}>
             <p>Risco não encontrado</p>
             <SActionButton appearance="command" onClick={handleBackToList}>
@@ -171,7 +171,7 @@ const RiskEditPage: NextPage = () => {
     <>
       <SHeaderTag title={'Editar Fator de Risco'} />
       <SContainer>
-        <CompanyWorkspaceContextualNavBar />
+        <CompanyWorkspaceContextualNavBar revealNavigationCenter />
         <Box sx={{ px: { xs: 4, sm: 8 }, py: 6 }}>
           <SFlex
             align="center"

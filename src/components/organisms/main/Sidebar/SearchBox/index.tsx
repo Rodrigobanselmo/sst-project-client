@@ -83,8 +83,11 @@ export function SearchBox({
             transition: 'margin 0.8s ease',
             alignSelf: 'center',
             fontSize: '15px',
-            color: 'text.medium',
-            ml: isOpen ? 0 : '-5px',
+            color: (theme) =>
+              theme.palette.mode === 'dark'
+                ? theme.palette.text.secondary
+                : theme.palette.text.medium,
+            ml: 0,
             cursor: 'pointer',
           }}
         />
@@ -97,7 +100,10 @@ export function SearchBox({
             sx={{
               alignSelf: 'center',
               fontSize: '20px',
-              color: 'text.medium',
+              color: (theme) =>
+                theme.palette.mode === 'dark'
+                  ? theme.palette.text.secondary
+                  : theme.palette.text.medium,
               ml: -2,
               cursor: 'pointer',
             }}

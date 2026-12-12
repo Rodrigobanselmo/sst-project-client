@@ -64,6 +64,9 @@ export const StyledNavImage = styled('img')<{
 `;
 
 export const LinkStyle = styled(Link)<LinkStyleProps>`
+  width: ${({ theme }) => theme.mixins.openSideBarWidth};
+  box-sizing: border-box;
+  flex-shrink: 0;
   border-left: 3px solid transparent;
   align-items: center;
   transition: background-color 0.3s ease;
@@ -83,7 +86,10 @@ export const LinkStyle = styled(Link)<LinkStyleProps>`
     color: ${({ theme }) => theme.palette.text.medium};
   }
   svg {
-    color: ${({ theme }) => theme.palette.text.medium};
+    color: ${({ theme }) =>
+      theme.palette.mode === 'dark'
+        ? theme.palette.text.secondary
+        : theme.palette.text.medium};
   }
   ${(props) =>
     props.is_active &&
@@ -121,7 +127,8 @@ export const LinkStyle = styled(Link)<LinkStyleProps>`
       }
 
       &:hover {
-        background-color: ${props.theme.palette.primary.identityBackgroundHover};
+        background-color: ${props.theme.palette.primary
+          .identityBackgroundHover};
         filter: none;
       }
     `}

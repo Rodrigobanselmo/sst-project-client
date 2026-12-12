@@ -6,6 +6,7 @@ import { ModalEnum } from 'core/enums/modal.enums';
 
 export interface INavLinkProps extends LinkProps {
   icon: ElementType;
+  hideMarker?: boolean;
   href?: string;
   /** Prefixo opcional para matcher de item ativo. */
   activePrefix?: string;

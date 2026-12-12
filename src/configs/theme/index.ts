@@ -2,6 +2,7 @@ import {
   borderlessFieldRules,
   outlinedFieldSurface,
 } from './borderless-fields';
+import { graphiteTooltip } from './tooltip';
 import { createTheme, Theme } from '@mui/material/styles';
 import { resolveBrandInteractionColor } from './generatePaletteFromColor';
 import { PaletteOptions } from '@mui/material/styles';
@@ -76,7 +77,7 @@ export function createCustomTheme(
     ...customPalette,
     sidebar: {
       ...customPalette.sidebar,
-      background: surfaces.background.paper,
+      background: surfaces.background.default,
     },
   };
 
@@ -118,6 +119,7 @@ export function createCustomTheme(
     // One spacing unit is 0.125rem (2px with a 16px root), not MUI's default 8px.
     spacing: (factor: number) => `${0.125 * factor}rem`,
     components: {
+      MuiTooltip: graphiteTooltip,
       MuiCssBaseline: {
         styleOverrides: {
           ...borderlessFieldRules(

@@ -52,10 +52,34 @@ export const ModalAddContact = () => {
       <SModalPaper
         center
         p={8}
+        sx={{
+          width: 'min(640px, calc(100vw - 32px))',
+          boxSizing: 'border-box',
+          borderRadius: '24px',
+          color: 'text.primary',
+          colorScheme: (theme) => theme.palette.mode,
+          '& .MuiFormControl-root': { width: '100%', minWidth: 0 },
+          '& .MuiOutlinedInput-root': { borderRadius: '20px' },
+          '& .MuiInputBase-input': { color: 'text.primary' },
+          '& input::placeholder, & textarea::placeholder': {
+            color: 'text.secondary',
+            opacity: 1,
+          },
+          '& .MuiInputAdornment-root, & .MuiInputAdornment-root .MuiSvgIcon-root':
+            {
+              color: 'text.secondary',
+            },
+        }}
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
         <SModalHeader
+          tagSx={{
+            borderRadius: '999px',
+            color: 'text.primary',
+            borderColor: 'divider',
+            '& .MuiSvgIcon-root': { color: 'text.secondary' },
+          }}
           tag={isEdit ? 'edit' : 'add'}
           onClose={onCloseUnsaved}
           title={'Contato'}
@@ -69,38 +93,39 @@ export const ModalAddContact = () => {
           setValue={setValue}
           label={'Nome para identificação'}
           labelPosition="center"
+          InputLabelProps={{ shrink: true }}
           control={control}
-          sx={{ minWidth: ['100%', 600], mb: 5 }}
+          sx={{ mb: 5 }}
           placeholder={'nome...'}
           name="name"
           size="small"
         />
         <SFlex flexWrap="wrap" mb={5} gap={5}>
-          <Box flex={1}>
+          <Box sx={{ flex: '1 1 240px', minWidth: 0 }}>
             <InputForm
               defaultValue={contactData.phone}
               label="Telefone Principal"
-              sx={{ minWidth: [100] }}
               setValue={setValue}
               control={control}
               placeholder={'(__) _____-____'}
               name="phone"
               labelPosition="center"
+              InputLabelProps={{ shrink: true }}
               size="small"
               mask={phoneMask.apply}
             />
           </Box>
-          <Box flex={1}>
+          <Box sx={{ flex: '1 1 240px', minWidth: 0 }}>
             <InputForm
               defaultValue={contactData.phone_1}
               label="Telefone Secundário"
               control={control}
               setValue={setValue}
-              sx={{ minWidth: 200 }}
               placeholder={'(__) _____-____'}
               name="phone_1"
               size="small"
               labelPosition="center"
+              InputLabelProps={{ shrink: true }}
               mask={phoneMask.apply}
             />
           </Box>
@@ -109,15 +134,17 @@ export const ModalAddContact = () => {
           defaultValue={contactData.email}
           label={'Email'}
           labelPosition="center"
+          InputLabelProps={{ shrink: true }}
           control={control}
           setValue={setValue}
-          sx={{ minWidth: ['100%', 600], mb: 10 }}
+          sx={{ mb: 5 }}
           placeholder={'email...'}
           name="email"
           size="small"
         />
         <InputForm
           labelPosition="center"
+          InputLabelProps={{ shrink: true }}
           defaultValue={contactData.obs}
           label={'Observações'}
           multiline

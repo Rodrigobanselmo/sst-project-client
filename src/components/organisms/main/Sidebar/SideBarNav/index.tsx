@@ -1,6 +1,6 @@
 import { resolveCompaniesPage } from 'core/constants/companies-navigation.constants';
 import { RoutesEnum } from 'core/enums/routes.enums';
-/* eslint-disable @typescript-eslint/no-empty-function */
+
 import { useCallback, useEffect, useMemo } from 'react';
 
 import { Stack } from '@mui/material';
@@ -27,7 +27,7 @@ import { IDrawerItems, useDrawerItems } from './hooks/useDrawerItems';
 import { BoxContainerStyled, BoxSectionStyled } from './styles';
 
 export function SideBarNav(): JSX.Element {
-  const { isTablet, open, close, isAlwaysClose, isOpen, searchQuery } =
+  const { isTablet, open, close, isAlwaysClose, searchQuery } =
     useSidebarDrawer();
   const { companyId, userCompanyId } = useGetCompanyId();
   const { sections } = useDrawerItems();
@@ -138,7 +138,7 @@ export function SideBarNav(): JSX.Element {
     }
   }, [hydrated, activeCollapsibleSectionIds, ensureExpanded]);
 
-  const renderSubItems = (items?: IDrawerItems[]) =>
+  const renderSubItems = (items?: IDrawerItems[], hideMarkers = false) =>
     items?.map((child) => (
       <NavLink
         isAlwaysClose={isAlwaysClose}
@@ -151,6 +151,7 @@ export function SideBarNav(): JSX.Element {
         icon={child.Icon}
         text={child.text}
         isMenuPeer
+        hideMarker={hideMarkers}
         expandToggleOffset={false}
         canOpen={Boolean(child.items?.length)}
         forceShowSubItems={shouldExpandSubItems(child.items)}
@@ -267,14 +268,17 @@ export function SideBarNav(): JSX.Element {
                         }
                         forceShowSubItems={
                           groupingParent
-                            ? isOpen
+                            ? true
                             : shouldExpandSubItems(item.items)
                         }
                         expandToggleOffset={false}
                         description={item.description}
                         shouldMatchExactHref={item.shouldMatchExactHref}
                       >
-                        {renderSubItems(item.items)}
+                        {renderSubItems(
+                          item.items,
+                          item.text === 'Fatores de Risco',
+                        )}
                       </NavLink>
                     );
                   })}
