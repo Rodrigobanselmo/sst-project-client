@@ -60,7 +60,7 @@ def render(file,name,english_name,cas,reviewed,cards,fields,translations,english
  origin='https://www.cdc.gov/niosh/npg/'+file
  title=english_name if english else name
  actions=f'<a href="/biblioteca/niosh/{file}">Ler em português</a>' if english else f'<a href="/biblioteca/niosh/en/{file}">Ficha completa em inglês</a>'
- header=f'<header class="hero"><p class="eyebrow">Guia de referência · CDC / NIOSH</p><h1>{esc(title)}</h1><p class="source-name">'+('Original em inglês' if english else 'Tradução técnica SimpleSST')+f' · {esc(english_name)}</p><div class="hero-bottom"><div class="badges"><span class="badge">CAS {esc(cas)}</span><span class="badge">Captura · dez/2026</span></div><div class="actions">{actions}<a href="{origin}" target="_blank" rel="noopener noreferrer">Fonte oficial CDC/NIOSH ↗</a><a href="/biblioteca/niosh/index.html">Todas as fichas</a></div></div><details class="provenance"><summary>Procedência, tradução e datas da referência</summary><p>Conteúdo técnico da ficha CDC/NIOSH usada no catálogo. A tradução é do SimpleSST; o original em inglês está disponível em cada campo e em uma ficha completa. Siglas, identificadores e designações comerciais são preservados. Temperaturas em português seguem as conversões já utilizadas no catálogo; confira as unidades no original.</p><p>Última revisão informada pelo CDC: {esc(reviewed)}. Captura do acervo: dezembro de 2026. Esta cópia não recebe atualizações automáticas. A autoria da fonte é CDC/NIOSH.</p></details></header>'
+ header=f'<header class="hero"><p class="eyebrow">Guia de referência · CDC / NIOSH</p><h1>{esc(title)}</h1><p class="source-name">'+('Original em inglês' if english else 'Tradução técnica SimpleSST')+f' · {esc(english_name)}</p><div class="hero-bottom"><div class="badges"><span class="badge">CAS {esc(cas)}</span><span class="badge">Captura · dez/2026</span></div><div class="actions">{actions}<a href="{origin}" target="_blank" rel="noopener noreferrer">Fonte oficial CDC/NIOSH ↗</a><a href="/biblioteca/niosh/index.html">Todas as fichas</a></div></div><details class="provenance"><summary>Procedência, tradução e datas da referência</summary><p>Conteúdo técnico da ficha CDC/NIOSH usada no catálogo. A tradução é do SimpleSST; o original em inglês está disponível em cada campo e em uma ficha completa. Siglas, identificadores e designações comerciais são preservados. Temperaturas em português são apresentadas em Celsius, com arredondamento a duas casas decimais; os valores e unidades originais permanecem disponíveis em inglês.</p><p>Última revisão informada pelo CDC: {esc(reviewed)}. Captura do acervo: dezembro de 2026. Esta cópia não recebe atualizações automáticas. A autoria da fonte é CDC/NIOSH.</p></details></header>'
  nav='<nav class="section-nav" aria-label="Seções da ficha">'+''.join(f'<a href="#grupo-{k}">{esc(en if english else pt)}</a>' for k,pt,en,_ in GROUPS)+'</nav>'
  missing=[];rendered=set();groups=[]
  def card(field):
@@ -72,7 +72,7 @@ def render(file,name,english_name,cas,reviewed,cards,fields,translations,english
   if english:content=body
   else:
    pt=field_translation(file,field,data['raw'],translations)
-   if field=='Synonyms & Trade Names':
+   if field=='Synonyms & Trade Names' and field not in translations.get(file,{}):
     aliases=names_for_aliases[file].get('catalogueSynonyms',[])
     pt='; '.join(aliases) if aliases else names_for_aliases[file]['name']
    if field in ['Respirator Recommendations','Exposure Limits','IDLH']:
@@ -80,7 +80,7 @@ def render(file,name,english_name,cas,reviewed,cards,fields,translations,english
      localized=number.replace(',','_').replace('.',',').replace('_','.')
      pt=pt.replace(number,localized)
    content='<div class="translation" lang="pt-BR">'+paragraphs(pt)+'</div>'
-   if field=='Synonyms & Trade Names':content+='<p class="note">Designações em português do catálogo SimpleSST. A lista original do NIOSH está disponível abaixo.</p>'
+   if field=='Synonyms & Trade Names':content+='<p class="note">'+('Tradução das designações da variante original do NIOSH.' if field in translations.get(file,{}) else 'Designações em português do catálogo SimpleSST.')+' A lista original do NIOSH está disponível abaixo.</p>'
    links=[]
    for url,text in data['links']:
     item=(hosted_link(url),link_label(url,text))

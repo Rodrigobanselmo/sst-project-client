@@ -16,5 +16,7 @@ for(const r of snapshot.records){
 for(const r of read('chemical-safety/translations.json'))for(const list of Object.values(r.data.sections))for(const e of list)add(e.sourceUrl,e.sourceField,e.originalText,e.translatedText,'CATALOGUE_REVIEWED_SAFETY');
 for(const r of read('respiratory-translations-pt-BR.json'))for(const e of r.translation.entries)add(e.sourceUrl,'Respirator Recommendations',e.originalText,e.translatedText,'CATALOGUE_REVIEWED_RESPIRATORY');
 for(const [file,field]of [['exposure-routes-pt-BR.json','Exposure Routes'],['measurement-methods-pt-BR.json','Measurement Methods']])for(const r of read(file))for(const e of r.metadata.entries)add(e.sourceUrl,field,e.originalText,e.translatedText,'CATALOGUE_REVIEWED_REFERENCE');
+// Explicit source-bound corrections take precedence over legacy catalogue conversions.
+for(const [file,fields] of Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname,'reviewed-corrections.json'),'utf8'))))Object.assign(result[file]??={},fields);
 fs.writeFileSync(path.join(__dirname,'translations-pt-BR.json'),JSON.stringify(result,null,2)+'\n');
 console.log('Source-bound translated sheets:',Object.keys(result).length);

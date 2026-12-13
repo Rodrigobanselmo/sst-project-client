@@ -1,0 +1,51 @@
+{
+  "npgd0344.html": {
+    "Synonyms & Trade Names": {
+      "original": "Ferric oxide, Iron(III) oxide [Iron oxide dust and fume (as Fe)]",
+      "value": "Óxido férrico; óxido de ferro(III) [poeiras e fumos de óxido de ferro (como Fe)].",
+      "method": "SOURCE_VARIANT_REVIEWED"
+    }
+  },
+  "npgd0549.html": {
+    "Synonyms & Trade Names": {
+      "original": "Iron(III)oxide [Rouge], Iron oxide red, Red iron oxide, Red oxide",
+      "value": "Óxido de ferro(III) [rouge]; óxido de ferro vermelho; óxido de ferro vermelho; óxido vermelho.",
+      "method": "SOURCE_VARIANT_REVIEWED"
+    }
+  },
+  "npgd0653.html": {
+    "Synonyms & Trade Names": {
+      "original": "Divanadium pentoxide dust, Vanadic anhydride dust, Vanadium oxide dust, Vanadium pentaoxide dust",
+      "value": "Poeira de pentóxido de divanádio; poeira de anidrido vanádico; poeira de óxido de vanádio; poeira de pentóxido de vanádio.",
+      "method": "SOURCE_VARIANT_REVIEWED"
+    }
+  },
+  "npgd0654.html": {
+    "Synonyms & Trade Names": {
+      "original": "Divanadium pentoxide fume, Vanadic anhydride fume, Vanadium oxide fume, Vanadium pentaoxide fume",
+      "value": "Fumos de pentóxido de divanádio; fumos de anidrido vanádico; fumos de óxido de vanádio; fumos de pentóxido de vanádio.",
+      "method": "SOURCE_VARIANT_REVIEWED"
+    }
+  },
+  "npgd0369.html": {
+    "Synonyms & Trade Names": {
+      "original": "Calcium carbonate [Limestone], Natural calcium carbonate [Limestone]\n[Note: Calcite & aragonite are commercially important natural calcium carbonates.]",
+      "value": "Carbonato de cálcio [calcário]; carbonato de cálcio natural [calcário].\n[Nota: Calcita e aragonita são carbonatos de cálcio naturais comercialmente importantes.]",
+      "method": "SOURCE_VARIANT_REVIEWED"
+    }
+  },
+  "npgd0382.html": {
+    "Synonyms & Trade Names": {
+      "original": "Calcium carbonate [Marble], Natural calcium carbonate [Marble]\n[Note: Marble is a metamorphic form of calcium carbonate.]",
+      "value": "Carbonato de cálcio [mármore]; carbonato de cálcio natural [mármore].\n[Nota: O mármore é uma forma metamórfica de carbonato de cálcio.]",
+      "method": "SOURCE_VARIANT_REVIEWED"
+    }
+  },
+  "npgd0645.html": {
+    "Boiling Point": {
+      "original": "10,701°F",
+      "value": "5927,22 °C",
+      "method": "SOURCE_REVIEWED_FAHRENHEIT_CONVERSION"
+    }
+  }
+}
