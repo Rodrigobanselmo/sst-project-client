@@ -27,7 +27,7 @@ export function NioshAdditionalFields({
       <Box component="details" sx={{ mt: 8 }}>
         <Typography
           component="summary"
-          sx={{ fontSize: 13, cursor: 'pointer' }}
+          sx={{ fontSize: 13, cursor: 'pointer', color: 'text.primary' }}
         >
           Fichas e publicações complementares — NIOSH
         </Typography>

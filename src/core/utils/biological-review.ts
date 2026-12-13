@@ -1,3 +1,4 @@
+import type { BiologicalLegalExplanations } from './biological-legal-explanations';
 export type BiologicalRiskSource = {
   type?: string | null;
   name?: string | null;
@@ -18,6 +19,7 @@ export type BiologicalReview = {
   referenceDegree: 'MAX' | 'MED' | null;
   esocialCode: string | null;
   condition: string;
+  legalExplanations?: BiologicalLegalExplanations;
   normativeReference: string | null;
   sources: string[];
 };

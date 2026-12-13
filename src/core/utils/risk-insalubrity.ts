@@ -1,3 +1,4 @@
+import { physicalInsalubrity } from './physical-review';
 import {
   biologicalClassification,
   biologicalReview,
@@ -81,6 +82,7 @@ export function nr15ChemicalReview(
 export function riskInsalubrity(
   risk: RiskInsalubritySource,
 ): { label: string; detail: string; annex?: string } | null {
+  if (risk.type === 'FIS') return physicalInsalubrity(risk);
   if (risk.type === 'BIO')
     return biologicalReview(risk)?.legalBasis === 'NR15_ANNEX14'
       ? biologicalClassification(risk)

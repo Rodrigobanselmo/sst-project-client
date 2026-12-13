@@ -125,39 +125,77 @@ export function RiskPhysicochemicalContent({
         )}
       </Box>
       {properties && (
-        <Box component="details" sx={{ mt: 7 }}>
+        <Box component="details" sx={{ mt: 7, color: 'text.primary' }}>
           <Typography
             component="summary"
-            sx={{ cursor: 'pointer', fontSize: 13 }}
+            sx={{ cursor: 'pointer', fontSize: 13, color: 'text.primary' }}
           >
             Conferir dados físico-químicos originais
           </Typography>
-          {(Object.keys(PHYSICOCHEMICAL_FIELDS) as PhysicochemicalKey[]).map(
-            (key) => (
-              <Box key={key} mt={6}>
-                <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
-                  {PHYSICOCHEMICAL_FIELDS[key]}
-                </Typography>
-                {properties.fields[key]?.entries?.map((entry, index) => (
+          <Box
+            sx={{
+              pl: { xs: 6, md: 8 },
+              mt: 4,
+              display: 'grid',
+              gap: 4,
+              minWidth: 0,
+            }}
+          >
+            {(Object.keys(PHYSICOCHEMICAL_FIELDS) as PhysicochemicalKey[]).map(
+              (key) => {
+                const entries = properties.fields[key]?.entries;
+                if (!entries?.length)
+                  return (
+                    <Typography
+                      key={key}
+                      sx={{
+                        fontSize: 13,
+                        color: 'text.secondary',
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      <Box
+                        component="span"
+                        sx={{ fontWeight: 600, color: 'text.primary' }}
+                      >
+                        {PHYSICOCHEMICAL_FIELDS[key]}:{' '}
+                      </Box>
+                      Não informado na fonte.
+                    </Typography>
+                  );
+                return entries.map((entry, index) => (
                   <Box
-                    key={index}
-                    sx={{ fontSize: 13, overflowWrap: 'anywhere', mt: 2 }}
+                    key={`${key}-${index}`}
+                    sx={{ minWidth: 0, overflowWrap: 'anywhere' }}
                   >
-                    <Typography sx={{ fontSize: 13, whiteSpace: 'pre-wrap' }}>
+                    <Typography
+                      sx={{
+                        fontSize: 13,
+                        whiteSpace: 'pre-wrap',
+                        color: 'text.secondary',
+                      }}
+                    >
+                      <Box
+                        component="span"
+                        sx={{ fontWeight: 600, color: 'text.primary' }}
+                      >
+                        {PHYSICOCHEMICAL_FIELDS[key]}:{' '}
+                      </Box>
                       {entry.originalValue ?? 'Não informado na fonte.'}
                     </Typography>
                     <Link
                       href={entry.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      sx={{ display: 'block', fontSize: 13, lineHeight: 1.4 }}
                     >
                       Fonte NIOSH — {entry.sourceField}
                     </Link>
                   </Box>
-                ))}
-              </Box>
-            ),
-          )}
+                ));
+              },
+            )}
+          </Box>
         </Box>
       )}
     </>

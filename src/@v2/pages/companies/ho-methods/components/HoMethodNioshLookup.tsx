@@ -2,7 +2,7 @@ import { SModalButtons } from 'components/molecules/SModal';
 import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
 import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useAuthShow } from 'components/molecules/SAuthShow';
 import { PermissionEnum } from 'project/enum/permission.enum';
@@ -34,6 +34,27 @@ import { api } from 'core/services/apiClient';
 import { useFetchHoMethodRiskSearch } from '@v2/services/occupational-hygiene/ho-method/hooks/useFetchHoMethodRiskSearch';
 import { hoMethodLinkSx } from './ho-method-link-style';
 import { getHoMethodApiErrorMessage } from '../utils/ho-method-error.util';
+
+function LinkedMethodsSection({
+  collapsible,
+  children,
+}: {
+  collapsible: boolean;
+  children: ReactNode;
+}) {
+  if (!collapsible) return <>{children}</>;
+  return (
+    <Box component="details" open sx={{ mb: 2 }}>
+      <Typography
+        component="summary"
+        sx={{ color: 'text.primary', fontSize: 13, cursor: 'pointer', mb: 2 }}
+      >
+        Métodos vinculados
+      </Typography>
+      {children}
+    </Box>
+  );
+}
 
 const HoMethodFormModal = dynamic(
   () =>
@@ -265,110 +286,108 @@ export function HoMethodNioshLookup({
 
   return (
     <>
-      {inRiskEditor && (
-        <Typography variant="subtitle2" color="text.primary" sx={{ mb: 2 }}>
-          Métodos vinculados
-        </Typography>
-      )}
-      {inRiskEditor &&
-        !linkedMethods.isError &&
-        (linkedMethods.isPending || !linkedMethods.data?.length) && (
-          <Typography variant="body2" color="text.secondary">
-            {linkedMethods.isPending
-              ? 'Carregando métodos…'
-              : 'Nenhum método vinculado'}
+      <LinkedMethodsSection collapsible={inRiskEditor}>
+        {inRiskEditor &&
+          !linkedMethods.isError &&
+          (linkedMethods.isPending || !linkedMethods.data?.length) && (
+            <Typography variant="body2" color="text.secondary">
+              {linkedMethods.isPending
+                ? 'Carregando métodos…'
+                : 'Nenhum método vinculado'}
+            </Typography>
+          )}
+        {!!linkedMethods.data?.length && (
+          <Stack spacing={2} mb={2} aria-label="Métodos de HO vinculados">
+            {linkedMethods.data.map((method) => {
+              const label = `${method.institution} ${method.methodCode}`;
+              const pdfUrl =
+                method.originalDocumentUrl ||
+                method.originalDocumentDownloadPath
+                  ? resolveHoMethodDocumentUrl(method)
+                  : null;
+
+              return (
+                <Typography key={method.id} variant="body2" color="text.dark">
+                  {pdfUrl ? (
+                    <Link
+                      sx={hoMethodLinkSx}
+                      href={pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Abrir PDF do método ${label}`}
+                    >
+                      {label} (PDF)
+                    </Link>
+                  ) : (
+                    label
+                  )}
+                  {method.casNumbers.length > 0 &&
+                    ` · CAS ${method.casNumbers.join('; ')}`}
+                </Typography>
+              );
+            })}
+          </Stack>
+        )}
+        {linkedMethods.isError && (
+          <Typography variant="caption" display="block" color="error.main">
+            Não foi possível carregar os métodos vinculados.
           </Typography>
         )}
-      {!!linkedMethods.data?.length && (
-        <Stack spacing={2} mb={2} aria-label="Métodos de HO vinculados">
-          {linkedMethods.data.map((method) => {
-            const label = `${method.institution} ${method.methodCode}`;
-            const pdfUrl =
-              method.originalDocumentUrl || method.originalDocumentDownloadPath
-                ? resolveHoMethodDocumentUrl(method)
-                : null;
-
-            return (
-              <Typography key={method.id} variant="body2" color="text.dark">
-                {pdfUrl ? (
-                  <Link
-                    sx={hoMethodLinkSx}
-                    href={pdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Abrir PDF do método ${label}`}
-                  >
-                    {label} (PDF)
-                  </Link>
-                ) : (
-                  label
-                )}
-                {method.casNumbers.length > 0 &&
-                  ` · CAS ${method.casNumbers.join('; ')}`}
-              </Typography>
-            );
-          })}
-        </Stack>
-      )}
-      {linkedMethods.isError && (
-        <Typography variant="caption" display="block" color="error.main">
-          Não foi possível carregar os métodos vinculados.
-        </Typography>
-      )}
-      {inRiskEditor && allowCatalogLink && (
-        <Stack spacing={2} sx={{ my: 3 }}>
-          <Autocomplete
-            size="small"
-            options={(catalogMethods.data?.results ?? []).filter(
-              (method) =>
-                method.agentType === 'CHEMICAL' &&
-                !linkedMethods.data?.some(({ id }) => id === method.id),
-            )}
-            value={catalogSelection}
-            inputValue={catalogSearch}
-            filterOptions={(options) => options}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            getOptionLabel={(method) => {
-              const code = `${method.institution} ${method.methodCode}`;
-              return method.displayName.startsWith(code)
-                ? method.displayName
-                : `${code} · ${method.displayName}`;
-            }}
-            onOpen={() => setPickerOpen(true)}
-            onClose={() => setPickerOpen(false)}
-            onInputChange={(_, value) => setCatalogSearch(value)}
-            onChange={(_, value) => {
-              setCatalogSelection(value);
-              setCatalogError('');
-            }}
-            loading={catalogMethods.isFetching}
-            disabled={catalogSaving}
-            noOptionsText={
-              catalogMethods.isError
-                ? 'Erro ao consultar o catálogo'
-                : 'Nenhum método encontrado'
-            }
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Vincular método do catálogo"
-                placeholder="Busque pelo nome ou código"
-              />
-            )}
-          />
-          {catalogSelection && (
-            <Button
-              type="button"
-              onClick={() => void saveCatalogLink()}
+        {inRiskEditor && allowCatalogLink && (
+          <Stack spacing={2} sx={{ my: 3 }}>
+            <Autocomplete
+              size="small"
+              options={(catalogMethods.data?.results ?? []).filter(
+                (method) =>
+                  method.agentType === 'CHEMICAL' &&
+                  !linkedMethods.data?.some(({ id }) => id === method.id),
+              )}
+              value={catalogSelection}
+              inputValue={catalogSearch}
+              filterOptions={(options) => options}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              getOptionLabel={(method) => {
+                const code = `${method.institution} ${method.methodCode}`;
+                return method.displayName.startsWith(code)
+                  ? method.displayName
+                  : `${code} · ${method.displayName}`;
+              }}
+              onOpen={() => setPickerOpen(true)}
+              onClose={() => setPickerOpen(false)}
+              onInputChange={(_, value) => setCatalogSearch(value)}
+              onChange={(_, value) => {
+                setCatalogSelection(value);
+                setCatalogError('');
+              }}
+              loading={catalogMethods.isFetching}
               disabled={catalogSaving}
-              sx={{ alignSelf: 'flex-start' }}
-            >
-              {catalogSaving ? 'Vinculando…' : 'Confirmar vínculo'}
-            </Button>
-          )}
-          {catalogError && <Alert severity="error">{catalogError}</Alert>}
-        </Stack>
-      )}
+              noOptionsText={
+                catalogMethods.isError
+                  ? 'Erro ao consultar o catálogo'
+                  : 'Nenhum método encontrado'
+              }
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Vincular método do catálogo"
+                  placeholder="Busque pelo nome ou código"
+                />
+              )}
+            />
+            {catalogSelection && (
+              <Button
+                type="button"
+                onClick={() => void saveCatalogLink()}
+                disabled={catalogSaving}
+                sx={{ alignSelf: 'flex-start' }}
+              >
+                {catalogSaving ? 'Vinculando…' : 'Confirmar vínculo'}
+              </Button>
+            )}
+            {catalogError && <Alert severity="error">{catalogError}</Alert>}
+          </Stack>
+        )}
+      </LinkedMethodsSection>
       <Link
         sx={hoMethodLinkSx}
         component="button"

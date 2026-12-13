@@ -1,12 +1,16 @@
-import { ReactNode, useId } from 'react';
+import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Box, Tooltip, Typography } from '@mui/material';
+import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded';
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 
-/** All fields remain mounted and visible, including validation errors. */
+/** Collapsing hides content without unmounting fields or losing draft values. */
 export function RiskEditorBlock({
   title,
   description,
   children,
   toolbar,
+  defaultExpanded = false,
   dividerBefore = false,
   dividerAfter = false,
 }: {
@@ -14,10 +18,31 @@ export function RiskEditorBlock({
   description?: string;
   children: ReactNode;
   toolbar?: ReactNode;
+  defaultExpanded?: boolean;
   dividerBefore?: boolean;
   dividerAfter?: boolean;
 }) {
   const id = useId();
+  const contentId = `${id}-content`;
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const contentRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (expanded || !contentRef.current) return;
+    const content = contentRef.current;
+    const revealErrors = () => {
+      if (content.querySelector('[aria-invalid="true"], .Mui-error'))
+        setExpanded(true);
+    };
+    revealErrors();
+    const observer = new MutationObserver(revealErrors);
+    observer.observe(content, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['aria-invalid', 'class'],
+    });
+    return () => observer.disconnect();
+  }, [expanded]);
   return (
     <Box
       component="section"
@@ -37,51 +62,61 @@ export function RiskEditorBlock({
       }}
     >
       <Box
-        sx={
-          toolbar
-            ? {
-                display: 'grid',
-                gridTemplateColumns: {
-                  xs: 'minmax(0, 1fr)',
-                  md: 'minmax(0, 1fr) minmax(0, 1fr)',
-                },
-                columnGap: 12,
-                rowGap: 6,
-                alignItems: 'start',
-                mb: 8,
-              }
-            : undefined
-        }
+        sx={{
+          display: 'grid',
+          gridTemplateColumns:
+            toolbar && expanded
+              ? { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }
+              : 'minmax(0, 1fr)',
+          columnGap: 12,
+          rowGap: expanded ? 6 : 0,
+          alignItems: 'start',
+          mb: expanded ? 8 : 0,
+        }}
       >
-        <Box
-          sx={{
-            minWidth: 0,
-            mb: toolbar ? 0 : 8,
-            minHeight: toolbar ? 32 : undefined,
-            display: 'flex',
-            alignItems: 'center',
-          }}
+        <Typography
+          id={id}
+          component="h2"
+          sx={{ minWidth: 0, fontSize: 18, fontWeight: 700, lineHeight: 1.5 }}
         >
           <Tooltip title={description || ''} describeChild>
-            <Typography
-              id={id}
-              component="h2"
-              tabIndex={description ? 0 : undefined}
+            <SActionButton
+              appearance="command"
+              aria-expanded={expanded}
+              aria-controls={contentId}
+              onClick={() => setExpanded((value) => !value)}
+              startIcon={
+                expanded ? <ExpandMoreRounded /> : <ChevronRightRounded />
+              }
               sx={{
+                p: 0,
+                minHeight: 32,
                 color: 'text.primary',
-                fontSize: 18,
-                fontWeight: 700,
-                lineHeight: 1.5,
-                cursor: description ? 'help' : undefined,
+                fontSize: 'inherit',
+                fontWeight: 'inherit',
+                textAlign: 'left',
+                justifyContent: 'flex-start',
+                '& .MuiButton-startIcon': { mr: 2 },
               }}
             >
               {title}
-            </Typography>
+            </SActionButton>
           </Tooltip>
-        </Box>
-        {toolbar && <Box sx={{ minWidth: 0 }}>{toolbar}</Box>}
+        </Typography>
+        {toolbar && (
+          <Box sx={{ minWidth: 0, display: expanded ? 'block' : 'none' }}>
+            {toolbar}
+          </Box>
+        )}
       </Box>
-      {children}
+      <Box
+        ref={contentRef}
+        id={contentId}
+        hidden={!expanded}
+        sx={{ minWidth: 0, display: expanded ? 'block' : 'none' }}
+      >
+        {children}
+      </Box>
     </Box>
   );
 }

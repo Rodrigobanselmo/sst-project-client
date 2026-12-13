@@ -1,7 +1,10 @@
-import {
-  biologicalReview,
-  biologicalClassification,
-} from 'core/utils/biological-review';
+import { SUBTYPE_CHIP_BY_NAME } from 'core/utils/risk-chip.util';
+import { ChemicalLegalReferences } from './ChemicalLegalReferences';
+import { chemicalLegalReview } from 'core/utils/chemical-legal-review';
+import { BiologicalLegalReferences } from './BiologicalLegalReferences';
+import { physicalReview } from 'core/utils/physical-review';
+import { PhysicalLegalReferences } from './PhysicalLegalReferences';
+import { biologicalReview } from 'core/utils/biological-review';
 import {
   riskInsalubrity,
   nr15ChemicalReview,
@@ -17,8 +20,10 @@ import {
 } from 'core/utils/risk-esocial-classification';
 import { IEsocialTable24 } from 'core/interfaces/api/IEsocial';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { riskTypeChoiceSx } from '../RiskEditorFields/risk-editor.styles';
-import { SUBTYPE_CHIP_BY_NAME } from 'core/utils/risk-chip.util';
+import {
+  riskTypeGlassColorKey,
+  riskTypeGlassForKeySx,
+} from 'components/atoms/STagRisk/risk-type-glass.styles';
 
 import React, { FC, useMemo, useState } from 'react';
 import { NioshAdditionalFields } from '../RiskQuiContent/NioshAdditionalFields';
@@ -46,7 +51,6 @@ import {
 import { SeverityEnum } from 'project/enum/severity.enums';
 
 import { enumToArray } from 'core/utils/helpers/convertEnum';
-import { formatRiskSubTypeButtonLabel } from 'core/utils/risk-subtype-display.util';
 import type { IRiskFactors } from 'core/interfaces/api/IRiskFactors';
 
 import { IUseAddRisk } from '../../hooks/useAddRisk';
@@ -79,11 +83,12 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
   const riskCompanyId = companyId || riskData.companyId;
   const showNioshLookup = type === RiskEnum.QUI && !riskData.isDuplicateDraft;
   const activityLinkedInsalubrity = hasActivityLinkedInsalubrity(riskData);
+  const physical = physicalReview(riskData);
   const biological = biologicalReview(riskData);
-  const biologicalTag = biologicalClassification(riskData);
   const fixedBiological =
     !!biological && biological.legalBasis !== 'UNSPECIFIED';
   const nr15Review = nr15ChemicalReview(riskData);
+  const chemical = chemicalLegalReview(riskData);
   const nr15Classification = riskInsalubrity(riskData);
   const hasNioshSearch = hasCurrentNioshNotFoundSearch(riskData);
   const [createSubTypeOpen, setCreateSubTypeOpen] = useState(false);
@@ -98,9 +103,6 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
       limit: 200,
     },
   });
-
-  const showSubTypeSection =
-    Boolean(type) && (Boolean(subTypes?.results.length) || isMaster);
 
   const severityOptions = useMemo(
     () =>
@@ -131,7 +133,7 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
       { id: '', name: 'Sem subtipo', tooltip: 'Sem subtipo' },
       ...merged.map((item) => ({
         id: item.id,
-        name: formatRiskSubTypeButtonLabel(item.name),
+        name: item.name,
         tooltip: item.name,
       })),
     ];
@@ -142,11 +144,21 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
       ? String(riskData.subType)
       : '';
 
+  const selectedSubTypeColor =
+    SUBTYPE_CHIP_BY_NAME[
+      subTypeRadioOptions.find(
+        (option) => String(option.id) === selectedSubTypeValue,
+      )?.tooltip || ''
+    ]?.colorKey ||
+    riskTypeGlassColorKey(type) ||
+    'grey.500';
+
   return (
     <>
       <Box>
         <RiskEditorBlock
           title="Identificação"
+          defaultExpanded
           description="Nome e termos usados para localizar este fator no catálogo."
         >
           <Box
@@ -302,91 +314,114 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
               />
             )}
           </Box>
-          {type === 'QUI' && (
-            <NioshAdditionalFields riskData={riskData} group="identification" />
-          )}
-        </RiskEditorBlock>
-        <RiskEditorBlock
-          title="Classificação"
-          description="Tipo e subtipo do fator de risco."
-        >
-          <RadioFormText
-            label="Tipo de risco"
-            sx={(theme) =>
-              riskTypeChoiceSx(
-                theme,
-                Object.keys(RiskEnum).map((code) => ({ value: code, code })),
-              )
-            }
-            setValue={setValue}
-            type="radio"
-            control={control}
-            defaultValue={riskData.type}
-            options={Object.keys(RiskEnum).map((code) => ({
-              value: code,
-              content: RiskMap[code as RiskEnum].name,
-            }))}
-            name="type"
-            mt={3}
-            columns={{ xs: 2, sm: 3, md: 6 }}
-          />
-          {showSubTypeSection && (
-            <Box mt={6}>
-              <RadioFormText
-                setValue={setValue}
-                type="radio"
-                label="Subtipo"
-                defaultValue={selectedSubTypeValue}
-                control={control}
-                controlled
-                syncDefaultValue={false}
-                unmountOnChangeDefault={false}
-                optionsFieldName={{ contentField: 'name', valueField: 'id' }}
-                options={subTypeRadioOptions}
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                md: 'repeat(2, minmax(0, 1fr))',
+              },
+              gap: 8,
+              mt: 8,
+              alignItems: 'start',
+            }}
+          >
+            <AutocompleteForm
+              name="type"
+              label="Tipo"
+              control={control}
+              defaultValue={riskData.type}
+              options={Object.keys(RiskEnum)}
+              freeSolo={false}
+              disableClearable
+              getOptionLabel={(code) => RiskMap[code as RiskEnum]?.name || ''}
+              inputProps={{
+                labelPosition: 'center',
+                placeholder: 'Selecione o tipo',
+              }}
+              sx={(theme) => ({
+                '& .MuiOutlinedInput-root': {
+                  '& input': {
+                    color: riskTypeGlassForKeySx(
+                      theme,
+                      riskTypeGlassColorKey(type) || 'grey.500',
+                    ).color,
+                  },
+                },
+              })}
+              onChange={(value) => {
+                if (!value || value === type) return;
+                setValue('subType', '', { shouldDirty: true });
+                setRiskData((current) => ({
+                  ...current,
+                  type: String(value),
+                  subType: undefined,
+                  subTypes: [],
+                }));
+              }}
+            />
+            <Box
+              sx={{
+                minWidth: 0,
+                display: 'grid',
+                gridTemplateColumns:
+                  isMaster && type ? 'minmax(0, 1fr) auto' : 'minmax(0, 1fr)',
+                gap: 4,
+                alignItems: 'center',
+              }}
+            >
+              <AutocompleteForm
                 name="subType"
-                columns={
-                  type === RiskEnum.QUI ? { xs: 3, sm: 5 } : { xs: 2, sm: 3 }
+                label="Subtipo"
+                control={control}
+                defaultValue={selectedSubTypeValue}
+                options={subTypeRadioOptions.map((option) => String(option.id))}
+                freeSolo={false}
+                disableClearable
+                disabled={!type}
+                getOptionLabel={(id) =>
+                  subTypeRadioOptions.find(
+                    (option) => String(option.id) === String(id),
+                  )?.tooltip || 'Sem subtipo'
                 }
-                sx={(theme) =>
-                  riskTypeChoiceSx(
-                    theme,
-                    subTypeRadioOptions.map((option) => ({
-                      value: String(option.id),
-                      code:
-                        option.name === 'Sem subtipo'
-                          ? 'UNKNOWN'
-                          : SUBTYPE_CHIP_BY_NAME[option.name]
-                            ? `ERG-${SUBTYPE_CHIP_BY_NAME[option.name].suffix}`
-                            : type,
-                    })),
-                    type === RiskEnum.QUI,
-                  )
-                }
-                onChange={(event) => {
-                  const rawValue = event.target.value;
-                  const nextSubType =
-                    rawValue === '' || rawValue === 'null'
-                      ? undefined
-                      : String(rawValue);
+                inputProps={{
+                  labelPosition: 'center',
+                  placeholder: type
+                    ? 'Sem subtipo'
+                    : 'Selecione o tipo primeiro',
+                }}
+                sx={(theme) => ({
+                  '& .MuiOutlinedInput-root': {
+                    '& input': {
+                      color: riskTypeGlassForKeySx(
+                        theme,
+                        selectedSubTypeValue
+                          ? selectedSubTypeColor
+                          : 'grey.500',
+                      ).color,
+                    },
+                  },
+                })}
+                onChange={(value) =>
                   setRiskData((current) => ({
                     ...current,
-                    subType: nextSubType,
-                  }));
-                }}
+                    subType: value ? String(value) : undefined,
+                  }))
+                }
               />
-              {isMaster && (
+              {isMaster && type && (
                 <SActionButton
                   appearance="command"
                   size="small"
                   startIcon={<AddRounded />}
-                  sx={{ mt: 4 }}
+                  sx={{ whiteSpace: 'nowrap' }}
                   onClick={() => setCreateSubTypeOpen(true)}
                 >
                   Criar subtipo
                 </SActionButton>
               )}
             </Box>
-          )}
+          </Box>
           <ModalCreateRiskSubType
             open={createSubTypeOpen}
             onClose={() => setCreateSubTypeOpen(false)}
@@ -400,6 +435,9 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
               }));
             }}
           />
+          {type === 'QUI' && (
+            <NioshAdditionalFields riskData={riskData} group="identification" />
+          )}
         </RiskEditorBlock>
         <RiskEditorBlock
           title="Efeitos e exposição"
@@ -694,253 +732,230 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
         >
           <Box
             sx={{
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: 'minmax(0, 1fr)',
-                lg: 'repeat(4, minmax(0, 1fr))',
+              position: 'relative',
+              '&::after': {
+                content: '""',
+                display: { xs: 'none', lg: 'block' },
+                position: 'absolute',
+                top: 8,
+                bottom: 0,
+                left: '50%',
+                borderLeft: '1px solid',
+                borderColor: 'divider',
+                pointerEvents: 'none',
               },
-              gap: 8,
-              mt: 4,
-              alignItems: 'start',
             }}
           >
-            <Box sx={{ minWidth: 0 }}>
-              <InputForm
-                labelPosition="center"
-                setValue={setValue}
-                defaultValue={riskData.appendix}
-                label="Anexo"
-                uneditable={fixedBiological}
-                control={control}
-                sx={{ width: '100%' }}
-                placeholder={'exemplo: 1'}
-                name="appendix"
-                size="small"
-              />
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <AutocompleteForm
-                name="grauInsalubridade"
-                readOnly={activityLinkedInsalubrity || fixedBiological}
-                forcePopupIcon={
-                  activityLinkedInsalubrity || fixedBiological
-                    ? false
-                    : undefined
-                }
-                disableClearable={activityLinkedInsalubrity || fixedBiological}
-                control={control}
-                freeSolo={false}
-                fullWidth
-                getOptionLabel={(option) =>
-                  GrauInsalubridadeOptions.find((o) => o.value === option)
-                    ?.label || ''
-                }
-                inputProps={{
-                  labelPosition: 'center',
-                  placeholder:
-                    biological?.status === 'SCENARIO_DEPENDENT'
-                      ? 'Enquadramento definido no cenário de uso'
-                      : biological?.status === 'NO_SPECIFIC_ENTRY'
-                        ? 'Não se enquadra como insalubre · NR-15'
-                        : biological?.legalBasis === 'RPS_ANNEX_IV'
-                          ? 'Não se aplica ao cadastro previdenciário'
-                          : activityLinkedInsalubrity
-                            ? 'Grau vinculado à atividade'
-                            : 'selecione o grau de insalubridade...',
-                }}
-                setValue={(v) => {
-                  setValue('grauInsalubridade', v);
-                  setRiskData((previous) => ({
-                    ...previous,
-                    grauInsalubridade:
-                      (v as GrauInsalubridadeEnum) || undefined,
-                  }));
-                }}
-                defaultValue={riskData.grauInsalubridade || null}
-                label="Grau de Insalubridade"
-                options={[
-                  null,
-                  ...GrauInsalubridadeOptions.map((o) => o.value),
-                ]}
-              />
-              {nr15Review && nr15Classification && (
-                <Box
-                  sx={{
-                    mt: 3,
-                    color: 'text.secondary',
-                    fontSize: 12,
-                    lineHeight: 1.5,
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: {
+                  xs: 'minmax(0, 1fr)',
+                  lg: 'repeat(4, minmax(0, 1fr))',
+                },
+                gap: 8,
+                mt: 4,
+                alignItems: 'start',
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <AutocompleteForm
+                  name="grauInsalubridade"
+                  readOnly={
+                    activityLinkedInsalubrity || fixedBiological || !!physical
+                  }
+                  forcePopupIcon={
+                    activityLinkedInsalubrity || fixedBiological || !!physical
+                      ? false
+                      : undefined
+                  }
+                  disableClearable={
+                    activityLinkedInsalubrity || fixedBiological || !!physical
+                  }
+                  control={control}
+                  freeSolo={false}
+                  fullWidth
+                  getOptionLabel={(option) =>
+                    GrauInsalubridadeOptions.find((o) => o.value === option)
+                      ?.label || ''
+                  }
+                  inputProps={{
+                    labelPosition: 'center',
+                    placeholder:
+                      biological?.status === 'SCENARIO_DEPENDENT'
+                        ? 'Enquadramento definido no cenário de uso'
+                        : biological?.status === 'NO_SPECIFIC_ENTRY'
+                          ? 'Não se enquadra como insalubre · NR-15'
+                          : biological?.legalBasis === 'RPS_ANNEX_IV'
+                            ? 'Não se aplica ao cadastro previdenciário'
+                            : activityLinkedInsalubrity
+                              ? 'Grau vinculado à atividade'
+                              : 'selecione o grau de insalubridade...',
                   }}
-                >
-                  <Box sx={{ fontWeight: 600, color: 'text.primary' }}>
-                    {nr15Classification.label}
-                  </Box>
-                  <Box>{nr15Review.subject}</Box>
-                  <Box sx={{ mt: 2 }}>{nr15Review.condition}</Box>
+                  setValue={(v) => {
+                    setValue('grauInsalubridade', v);
+                    setRiskData((previous) => ({
+                      ...previous,
+                      grauInsalubridade:
+                        (v as GrauInsalubridadeEnum) || undefined,
+                    }));
+                  }}
+                  defaultValue={riskData.grauInsalubridade || null}
+                  label="Grau de Insalubridade"
+                  options={[
+                    null,
+                    ...GrauInsalubridadeOptions.map((o) => o.value),
+                  ]}
+                />
+                {!chemical && nr15Review && nr15Classification && (
                   <Box
-                    component="a"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    href="https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-15-atualizada-2025.pdf"
                     sx={{
-                      display: 'inline-block',
-                      mt: 2,
-                      color: 'text.primary',
-                      textDecoration: 'underline',
+                      mt: 3,
+                      color: 'text.secondary',
+                      fontSize: 12,
+                      lineHeight: 1.5,
                     }}
                   >
-                    Fonte: MTE · NR-15 · Anexo {nr15Review.annex}
-                  </Box>
-                </Box>
-              )}
-              {biological?.status === 'SCENARIO_DEPENDENT' && (
-                <Box sx={{ mt: 3, color: 'text.secondary', fontSize: 12 }}>
-                  Enquadramento definido no cenário de uso, por seleção das
-                  referências opcionais independentes.
-                </Box>
-              )}
-              {biological?.status === 'NO_SPECIFIC_ENTRY' && (
-                <Box
-                  sx={{
-                    mt: 3,
-                    color: 'text.secondary',
-                    fontSize: 12,
-                    lineHeight: 1.5,
-                  }}
-                >
-                  Não se enquadra como insalubre · NR-15 (descrição cadastrada).
-                </Box>
-              )}
-              {biological && biologicalTag && (
-                <Box
-                  sx={{
-                    mt: 3,
-                    fontSize: 12,
-                    lineHeight: 1.5,
-                    overflowWrap: 'anywhere',
-                  }}
-                >
-                  <Box sx={{ color: 'text.primary' }}>
-                    {biologicalTag.label}
-                  </Box>
-                  <Box sx={{ mt: 2, color: 'text.secondary' }}>
-                    {biological.normativeReference}
-                  </Box>
-                  <Box sx={{ mt: 2, color: 'text.secondary' }}>
-                    {biological.condition}
-                  </Box>
-                  {biological.sources.map((url) => (
+                    <Box sx={{ fontWeight: 600, color: 'text.primary' }}>
+                      {nr15Classification.label}
+                    </Box>
+                    <Box>{nr15Review.subject}</Box>
+                    <Box sx={{ mt: 2 }}>{nr15Review.condition}</Box>
                     <Box
-                      key={url}
                       component="a"
-                      href={url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      href="https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-15-atualizada-2025.pdf"
                       sx={{
-                        display: 'block',
+                        display: 'inline-block',
                         mt: 2,
                         color: 'text.primary',
                         textDecoration: 'underline',
                       }}
                     >
-                      Fonte oficial ·{' '}
-                      {url.includes('nr-15')
-                        ? 'NR-15, Anexo 14'
-                        : url.includes('planalto')
-                          ? 'Decreto 3.048, Anexo IV'
-                          : url.includes('portalin')
-                            ? 'INSS — IN 128'
-                            : 'Tabela 24 do eSocial'}
+                      Fonte: MTE · NR-15 · Anexo {nr15Review.annex}
                     </Box>
-                  ))}
-                </Box>
-              )}
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <AutocompleteForm
-                name="otherAppendix"
-                control={control}
-                filterOptions={(x) => x}
-                unmountOnChangeDefault
-                freeSolo
-                fullWidth
-                getOptionLabel={(option) => String(option)}
-                inputProps={{
-                  labelPosition: 'center',
-                  placeholder: 'exemplo: ACGH, NR 16 Anexo 1...',
-                  name: 'otherAppendix',
-                }}
-                setValue={(v) => setValue('otherAppendix', String(v))}
-                defaultValue={riskData.otherAppendix || ''}
-                label="Outras Normas"
-                options={[
-                  'ACGH',
-                  'NR 16 Anexo 1',
-                  'NR 16 Anexo 2',
-                  'NR 16 Anexo 3',
-                  'NR 16 Anexo 4',
-                  'NR 16 Anexo 5',
-                ]}
-              />
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <Esocial24RiskSelect
-                includeClassification
-                type={type}
-                disabled={
-                  !type ||
-                  (!!biological && biological.legalBasis !== 'UNSPECIFIED')
-                }
-                onChange={(data) => {
-                  setRiskData((d) => ({
-                    ...d,
-                    esocial:
-                      data && !isEsocialClassificationOption(data.id)
-                        ? data
-                        : undefined,
-                    isPPP: isPppAgentCode(data?.id),
-                    esocialCode:
-                      data && !isEsocialClassificationOption(data.id)
-                        ? data.id
-                        : '',
-                    json: {
-                      ...d.json,
-                      esocialClassification: {
-                        status:
-                          data?.id === ESOCIAL_NOT_IDENTIFIED
-                            ? 'NOT_IDENTIFIED'
-                            : data && !isEsocialClassificationOption(data.id)
-                              ? 'CODE_IDENTIFIED'
-                              : 'UNASSESSED',
-                        source: 'MANUAL',
+                  </Box>
+                )}
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <InputForm
+                  labelPosition="center"
+                  setValue={setValue}
+                  defaultValue={riskData.appendix}
+                  label="Anexo"
+                  uneditable={fixedBiological || !!physical}
+                  control={control}
+                  sx={{ width: '100%' }}
+                  placeholder={'exemplo: 1'}
+                  name="appendix"
+                  size="small"
+                />
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <Esocial24RiskSelect
+                  includeClassification
+                  type={type}
+                  disabled={
+                    !type ||
+                    !!physical ||
+                    (!!biological && biological.legalBasis !== 'UNSPECIFIED')
+                  }
+                  onChange={(data) => {
+                    setRiskData((d) => ({
+                      ...d,
+                      esocial:
+                        data && !isEsocialClassificationOption(data.id)
+                          ? data
+                          : undefined,
+                      isPPP: isPppAgentCode(data?.id),
+                      esocialCode:
+                        data && !isEsocialClassificationOption(data.id)
+                          ? data.id
+                          : '',
+                      json: {
+                        ...d.json,
+                        esocialClassification: {
+                          status:
+                            data?.id === ESOCIAL_NOT_IDENTIFIED
+                              ? 'NOT_IDENTIFIED'
+                              : data && !isEsocialClassificationOption(data.id)
+                                ? 'CODE_IDENTIFIED'
+                                : 'UNASSESSED',
+                          source: 'MANUAL',
+                        },
                       },
-                    },
-                  }));
-                }}
-                inputProps={{
-                  labelPosition: 'center',
-                  placeholder: 'selecione código eSocial...',
-                }}
-                unmountOnChangeDefault
-                defaultValue={
-                  riskData.esocial ||
-                  ((riskData.esocialCode
-                    ? { id: riskData.esocialCode, name: '' }
-                    : {
-                        id:
-                          riskEsocialClassification(riskData).status ===
-                          'NOT_IDENTIFIED'
-                            ? ESOCIAL_NOT_IDENTIFIED
-                            : ESOCIAL_UNASSESSED,
-                        name: riskEsocialClassification(riskData).label,
-                      }) as IEsocialTable24)
-                }
-                name="esocial"
-                label="Código eSocial"
-                control={control}
-              />
+                    }));
+                  }}
+                  inputProps={{
+                    labelPosition: 'center',
+                    placeholder: 'selecione código eSocial...',
+                  }}
+                  unmountOnChangeDefault
+                  defaultValue={
+                    riskData.esocial ||
+                    ((riskData.esocialCode
+                      ? { id: riskData.esocialCode, name: '' }
+                      : {
+                          id:
+                            riskEsocialClassification(riskData).status ===
+                            'NOT_IDENTIFIED'
+                              ? ESOCIAL_NOT_IDENTIFIED
+                              : ESOCIAL_UNASSESSED,
+                          name: riskEsocialClassification(riskData).label,
+                        }) as IEsocialTable24)
+                  }
+                  name="esocial"
+                  label="Código eSocial"
+                  control={control}
+                />
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <AutocompleteForm
+                  name="otherAppendix"
+                  control={control}
+                  filterOptions={(x) => x}
+                  unmountOnChangeDefault
+                  freeSolo
+                  fullWidth
+                  getOptionLabel={(option) => String(option)}
+                  inputProps={{
+                    labelPosition: 'center',
+                    placeholder: 'exemplo: ACGH, NR 16 Anexo 1...',
+                    name: 'otherAppendix',
+                  }}
+                  setValue={(v) => setValue('otherAppendix', String(v))}
+                  defaultValue={riskData.otherAppendix || ''}
+                  label="Outras Normas"
+                  options={[
+                    'ACGH',
+                    'NR 16 Anexo 1',
+                    'NR 16 Anexo 2',
+                    'NR 16 Anexo 3',
+                    'NR 16 Anexo 4',
+                    'NR 16 Anexo 5',
+                  ]}
+                />
+              </Box>
             </Box>
+            {chemical && <ChemicalLegalReferences review={chemical} />}
+            {physical && <PhysicalLegalReferences review={physical} />}
+            {biological && <BiologicalLegalReferences review={biological} />}
           </Box>
+          {(chemical || physical || biological) && (
+            <Box
+              sx={{
+                mt: 4,
+                color: 'text.secondary',
+                fontSize: 12,
+                lineHeight: 1.5,
+              }}
+            >
+              {biological
+                ? 'Bases independentes, com fatores de risco separados. As explicações não atribuem grau, código ou PPP à outra base; a caracterização depende do cenário e do período aplicável.'
+                : 'Referências independentes. O enquadramento no cenário depende da exposição, da avaliação técnica e do período aplicável.'}
+            </Box>
+          )}
           <Box sx={{ mt: 6 }}>
             <SSwitch
               onChange={() => {
