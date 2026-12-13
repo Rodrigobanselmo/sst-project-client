@@ -4,6 +4,7 @@ import { Box, Link, MenuItem, TextField, Typography } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import {
   emptyLimitSpecification,
+  completeLimitValue,
   FRACTIONS,
   LimitField,
   Fraction,
@@ -159,6 +160,21 @@ export function LimitSpecificationEditor({
                 `Fração / forma do valor ${index + 1}`,
               )}
             </Box>
+            {row.notes && (
+              <Box component="details" sx={{ mt: 5 }}>
+                <Typography
+                  component="summary"
+                  sx={{ cursor: 'pointer', fontSize: 12 }}
+                >
+                  Condições e ressalvas da fonte
+                </Typography>
+                <Typography
+                  sx={{ fontSize: 12, mt: 4, whiteSpace: 'pre-line' }}
+                >
+                  {row.notes}
+                </Typography>
+              </Box>
+            )}
             {row.sourceUrl && (
               <Link
                 href={hostedNioshSource(row.sourceUrl, 'Exposure Limits')}
@@ -200,12 +216,7 @@ export function LimitSpecificationEditor({
         </Box>
       )}
       {getFieldState('limitSpecifications').error &&
-        spec.values.some(
-          (row) =>
-            !/^\d+(?:[.,]\d+)?$/.test(row.value) ||
-            !row.unit.trim() ||
-            row.fraction === 'UNSPECIFIED',
-        ) && (
+        spec.values.some((row) => !completeLimitValue(row)) && (
           <Typography color="error.main" sx={{ fontSize: 12, mt: 4 }}>
             {getFieldState('limitSpecifications').error?.message}
           </Typography>

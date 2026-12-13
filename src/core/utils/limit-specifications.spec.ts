@@ -78,3 +78,27 @@ assert.ok(
     true,
   ),
 );
+
+const qualifiedRow = {
+  value: '<0,1',
+  unit: 'ppm',
+  fraction: 'UNSPECIFIED',
+  notes: 'Menor que 0,1 ppm, conforme a fonte.',
+  sourceUrl: 'https://www.cdc.gov/niosh/npg/npgd0619.html',
+  originalText: 'TWA <0.1 ppm',
+};
+const sourceSpec = (row: object) => ({
+  version: 1,
+  fields: { nioshRel: { fraction: 'UNSPECIFIED', notes: '', values: [row] } },
+});
+assert.ok(parseLimitSpecifications(sourceSpec(qualifiedRow), true));
+for (const invalid of [
+  { ...qualifiedRow, sourceUrl: undefined },
+  { ...qualifiedRow, notes: '' },
+  { ...qualifiedRow, originalText: '' },
+  { ...qualifiedRow, value: '0,' },
+])
+  assert.equal(parseLimitSpecifications(sourceSpec(invalid), true), undefined);
+console.log(
+  'Source-qualified limits: inequalities and original conditions preserved; incomplete references rejected',
+);

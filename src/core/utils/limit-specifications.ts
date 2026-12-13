@@ -43,6 +43,32 @@ export type LimitSpecifications = {
 };
 const object = (v: unknown): v is Record<string, unknown> =>
   Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+export function isSourceQualifiedLimitValue(
+  row: Record<string, unknown>,
+): boolean {
+  return (
+    typeof row.sourceUrl === 'string' &&
+    /^https:\/\/www\.cdc\.gov\/niosh\/npg\/npgd\d{4}\.html$/.test(
+      row.sourceUrl,
+    ) &&
+    typeof row.originalText === 'string' &&
+    Boolean(row.originalText.trim()) &&
+    typeof row.notes === 'string' &&
+    Boolean(row.notes.trim())
+  );
+}
+export function completeLimitValue(row: Record<string, unknown>): boolean {
+  const qualified = isSourceQualifiedLimitValue(row);
+  return (
+    typeof row.value === 'string' &&
+    (qualified ? /^(?:[<>]=?\s*)?\d+(?:[.,]\d+)?$/ : /^\d+(?:[.,]\d+)?$/).test(
+      row.value,
+    ) &&
+    typeof row.unit === 'string' &&
+    Boolean(row.unit.trim()) &&
+    (row.fraction !== 'UNSPECIFIED' || qualified)
+  );
+}
 export function parseLimitSpecifications(
   value: unknown,
   complete = false,
@@ -72,13 +98,7 @@ export function parseLimitSpecifications(
         row.notes.length > 4000
       )
         return undefined;
-      if (
-        complete &&
-        (!/^\d+(?:[.,]\d+)?$/.test(row.value) ||
-          !row.unit.trim() ||
-          row.fraction === 'UNSPECIFIED')
-      )
-        return undefined;
+      if (complete && !completeLimitValue(row)) return undefined;
       if (
         row.sourceUrl !== undefined &&
         (typeof row.sourceUrl !== 'string' ||
