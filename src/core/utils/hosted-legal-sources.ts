@@ -51,6 +51,19 @@ export function hostedLegalCitations(
     ];
   if (mapped) return mapped;
   const base = url.split('#')[0];
+  // Explicit references to our hosted PDFs retain the reviewed physical page.
+  const hostedPath = base.replace(/^https:\/\/www\.simplesst\.com\.br/, '');
+  const hosted = Object.values(documents).find(
+    (doc) => doc.format === 'pdf' && doc.path === hostedPath,
+  );
+  const hostedPage = /#page=(\d+)$/.exec(url)?.[1];
+  if (hosted && hostedPage && Number(hostedPage) > 0)
+    return [
+      {
+        url: hosted.path + '#page=' + hostedPage,
+        label: hosted.title + ' · p. ' + hostedPage,
+      },
+    ];
   if (url.startsWith('/biblioteca/manual-aposentadoria-especial-inss-2018.pdf'))
     return [
       {

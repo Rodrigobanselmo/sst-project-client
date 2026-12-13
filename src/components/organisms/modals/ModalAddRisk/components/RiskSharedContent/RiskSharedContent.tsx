@@ -1,3 +1,4 @@
+import { Nr15OperationalReferences } from './Nr15OperationalReferences';
 import { hostedLegalCitations } from 'core/utils/hosted-legal-sources';
 import { LegalTemporalReferences } from './LegalTemporalReferences';
 import { SUBTYPE_CHIP_BY_NAME } from 'core/utils/risk-chip.util';
@@ -974,6 +975,7 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
                 : 'Referências independentes. O enquadramento no cenário depende da exposição, da avaliação técnica e do período aplicável.'}
             </Box>
           )}
+          <Nr15OperationalReferences risk={riskData} />
           <LegalTemporalReferences key={riskData.id} risk={riskData} />
           <Box sx={{ mt: 6 }}>
             <SSwitch

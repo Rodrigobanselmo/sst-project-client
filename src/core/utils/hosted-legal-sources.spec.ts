@@ -97,3 +97,15 @@ assert.equal(
   }),
   'NR-15 · Anexo 11 · p. 5',
 );
+
+for (const prefix of ['', 'https://www.simplesst.com.br']) {
+  const citation = hostedLegalCitations(
+    prefix + '/biblioteca/nr15-texto-oficial-2025.pdf#page=103',
+  )[0];
+  assert.equal(
+    citation.url,
+    '/biblioteca/nr15-texto-oficial-2025.pdf#page=103',
+  );
+  assert.match(citation.label, /NR-15/);
+  assert.match(citation.label, /p\. 103/);
+}
