@@ -1,0 +1,27 @@
+{
+  "sheets": 627,
+  "variantSourceSheets": 6,
+  "checks": {
+    "originalFields": 17779,
+    "unitFields": 16527,
+    "numericValues": 16840,
+    "fahrenheitConversions": 2354,
+    "atmosphereConversions": 62
+  },
+  "qualifiers": {
+    "animal evidence": 244,
+    "potential occupational carcinogen": 106,
+    "escape": 455,
+    "unknown concentration": 349,
+    "decomposition": 173,
+    "exception": 70,
+    "miscibility": 75,
+    "insolubility": 143,
+    "noncombustible": 144,
+    "nonflammable": 35,
+    "sublimation": 40,
+    "approximation": 95,
+    "variable property": 11
+  },
+  "issues": 0
+}
