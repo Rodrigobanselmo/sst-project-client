@@ -3,7 +3,7 @@
   "origin": "https://www.cdc.gov/niosh/npg/npgd0130.html",
   "path": "/biblioteca/niosh/npgd0130.html",
   "sourceSha256": "800fb21bd6961e44cdcd3212ccdd3a5056d50e5de933a3d94c53aed033820a84",
-  "sha256": "6a8123f20f31b5d26ade9bd505fb24db63fce7e013aae0c90234c4487a05ec7d",
+  "sha256": "5a81513fb38eca208d64ba55d679c5763fb8e2ef660fffccac62443f32994365",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -34,6 +34,8 @@
     "First Aid": "first-aid",
     "Respirator Recommendations": "respirator-recommendations",
     "See also": "see-also",
+    "DOT ID & Guide": "dot-id-guide",
+    "Cancer Site": "cancer-site",
     "Melting Point": "melting-point",
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"

@@ -3,7 +3,7 @@
   "origin": "https://www.cdc.gov/niosh/npg/npgd0145.html",
   "path": "/biblioteca/niosh/npgd0145.html",
   "sourceSha256": "fad50382cd5747f173f497640274cbcc87d44ce753135d3f864e538f4a6bd39b",
-  "sha256": "16b52aadc92ead1d2af185a85775f3e4ba0637e4360cdefe920c0bf707b258f7",
+  "sha256": "e247d924879bc8dcffc8e474fae25107f03b412a5f73f7ee340951539ab2e22d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -25,6 +25,8 @@
     "First Aid": "first-aid",
     "Respirator Recommendations": "respirator-recommendations",
     "See also": "see-also",
+    "Formula": "formula",
+    "Conversion": "conversion",
     "Boiling Point": "boiling-point",
     "Melting Point": "melting-point",
     "Freezing Point": "freezing-point",

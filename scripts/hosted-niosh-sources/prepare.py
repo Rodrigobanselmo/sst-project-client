@@ -30,7 +30,7 @@ for f in sorted(CACHE.glob('npgd[0-9][0-9][0-9][0-9].html')):
     attrs.update({k:v for k,v in tag.attrs.items() if k in ['colspan','rowspan']})
    tag.attrs=attrs
   sections.append(f'<section id="{ident}"><h2>{html.escape(field or "Flammability classification")}</h2>{body}</section>')
- for expected in ['Molecular Weight','Boiling Point','Melting Point','Freezing Point','Solubility','Vapor Pressure','Ionization Potential','Specific Gravity','Relative Gas Density','Flash Point','Upper Explosive Limit','Lower Explosive Limit','Minimum Explosive Concentration','']:
+ for expected in ['Formula','Conversion','RTECS® No.','DOT ID & Guide','Cancer Site','Symptoms','Target Organs','IDLH','Molecular Weight','Boiling Point','Melting Point','Freezing Point','Solubility','Vapor Pressure','Ionization Potential','Specific Gravity','Relative Gas Density','Flash Point','Upper Explosive Limit','Lower Explosive Limit','Minimum Explosive Concentration','']:
   if expected not in fields:
    ident=anchor(expected);fields[expected]=ident
    sections.append(f'<section id="{ident}"><h2>{html.escape(expected or "Flammability classification")}</h2><p lang="pt-BR">Nota da biblioteca SimpleSST: a ficha original copiada não apresenta um campo específico com este título. Consulte os demais dados e notas desta ficha; a ausência não significa inexistência da propriedade.</p></section>')

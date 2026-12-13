@@ -44,3 +44,16 @@ assert.equal(
 console.log(
   `Verified ${Object.keys(registry).length} sheets and ${count} section citations.`,
 );
+
+// Empty original fields must still open the corresponding absence note.
+for (const [file, field, anchor] of [
+  ['npgd0369.html', 'Conversion', 'conversion'],
+  ['npgd0382.html', 'DOT ID & Guide', 'dot-id-guide'],
+  ['npgd0549.html', 'Formula', 'formula'],
+  ['npgd0471.html', 'RTECS® No.', 'rtecs-no'],
+]) {
+  assert.equal(
+    hostedNioshSource(`https://www.cdc.gov/niosh/npg/${file}`, field),
+    `/biblioteca/niosh/${file}#${anchor}`,
+  );
+}
