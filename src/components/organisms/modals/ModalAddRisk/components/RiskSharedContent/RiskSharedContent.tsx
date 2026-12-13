@@ -1,3 +1,4 @@
+import { LegalTemporalReferences } from './LegalTemporalReferences';
 import { SUBTYPE_CHIP_BY_NAME } from 'core/utils/risk-chip.util';
 import { ChemicalLegalReferences } from './ChemicalLegalReferences';
 import { chemicalLegalReview } from 'core/utils/chemical-legal-review';
@@ -956,6 +957,7 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
                 : 'Referências independentes. O enquadramento no cenário depende da exposição, da avaliação técnica e do período aplicável.'}
             </Box>
           )}
+          <LegalTemporalReferences key={riskData.id} risk={riskData} />
           <Box sx={{ mt: 6 }}>
             <SSwitch
               onChange={() => {
