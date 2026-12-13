@@ -1,3 +1,4 @@
+import { hasActivityLinkedInsalubrity } from 'core/utils/risk-insalubrity';
 import { isPppAgentCode } from 'core/utils/risk-ppp-policy';
 import { mergePhysicochemicalProperties } from 'core/utils/physicochemical-properties';
 import { mergeLimitSpecifications } from 'core/utils/limit-specifications';
@@ -713,7 +714,9 @@ export const useAddRisk = (options?: IUseAddRiskOptions) => {
       carnogenicityLinach,
       appendix,
       otherAppendix,
-      grauInsalubridade: grauInsalubridade || null,
+      grauInsalubridade: hasActivityLinkedInsalubrity(riskData)
+        ? null
+        : grauInsalubridade || null,
       json: {
         ...mergePhysicochemicalProperties(
           mergeLimitSpecifications(

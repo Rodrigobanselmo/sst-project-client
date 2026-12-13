@@ -368,6 +368,7 @@ export const RiskCompanyTable: FC<
             color="text.secondary"
             text={row.name || '-'}
           />
+          <RiskClassificationTags risk={row} />
           {openRiskToolByRiskV2 && !isSelect && (
             <SActionButton
               appearance="command"
@@ -899,3 +900,4 @@ export const RiskCompanyTable: FC<
     </>
   );
 };
+import { RiskClassificationTags } from 'components/atoms/RiskClassificationTags';

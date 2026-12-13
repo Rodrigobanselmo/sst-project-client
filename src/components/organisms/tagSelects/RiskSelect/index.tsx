@@ -24,6 +24,7 @@ import { queryExams as queryLinkedRisks } from 'core/services/hooks/queries/useQ
 import EditIcon from 'assets/icons/SEditIcon';
 import { SScaleFactorPill } from 'components/atoms/SScaleFactorPill';
 import { STagRisk } from 'components/atoms/STagRisk';
+import { RiskClassificationTags } from 'components/atoms/RiskClassificationTags';
 
 import { IdsEnum } from 'core/enums/ids.enums';
 import { ModalEnum } from 'core/enums/modal.enums';
@@ -393,6 +394,25 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
         );
       }}
       optionsFieldName={{ valueField: 'id', contentField: 'name' }}
+      renderContent={(option) => (
+        <Box
+          component="span"
+          display="inline-flex"
+          alignItems="center"
+          flexWrap="wrap"
+          gap={3}
+        >
+          <Typography
+            component="span"
+            fontSize="inherit"
+            color="inherit"
+            sx={{ overflowWrap: 'anywhere' }}
+          >
+            {option.name}
+          </Typography>
+          <RiskClassificationTags risk={option as IRiskFactors} />
+        </Box>
+      )}
       {...props}
       menuProps={{
         polishedLayout: polishedAppearance,

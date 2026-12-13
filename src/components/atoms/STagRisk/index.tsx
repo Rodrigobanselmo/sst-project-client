@@ -2,6 +2,7 @@ import React from 'react';
 
 import { IRiskFactors } from 'core/interfaces/api/IRiskFactors';
 import { resolveRiskChip } from 'core/utils/risk-chip.util';
+import { RiskClassificationTags } from 'components/atoms/RiskClassificationTags';
 
 import SFlex from '../SFlex';
 import SText from '../SText';
@@ -88,7 +89,11 @@ export const STagRisk = ({
   }
 
   return (
-    <SFlex align="center" gap={1.5} sx={{ minWidth: 0, width: '100%' }}>
+    <SFlex
+      align="center"
+      gap={1.5}
+      sx={{ minWidth: 0, width: '100%', flexWrap: 'wrap' }}
+    >
       {chip}
       <SText
         component="span"
@@ -102,6 +107,7 @@ export const STagRisk = ({
       >
         {riskFactor?.name || ''}
       </SText>
+      <RiskClassificationTags risk={riskFactor} />
     </SFlex>
   );
 };

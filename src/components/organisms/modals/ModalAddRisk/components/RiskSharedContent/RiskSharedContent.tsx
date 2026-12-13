@@ -1,4 +1,10 @@
+import {
+  riskInsalubrity,
+  nr15ChemicalReview,
+  hasActivityLinkedInsalubrity,
+} from 'core/utils/risk-insalubrity';
 import { isPppAgentCode } from 'core/utils/risk-ppp-policy';
+import { RiskClassificationTags } from 'components/atoms/RiskClassificationTags';
 import {
   ESOCIAL_NOT_IDENTIFIED,
   ESOCIAL_UNASSESSED,
@@ -28,6 +34,7 @@ import { RadioFormText } from 'components/molecules/form/radio-text';
 import { Esocial24RiskSelect } from 'components/organisms/inputSelect/Esocial24RiskSelect/Esocial24RiskSelect';
 import {
   GrauInsalubridadeOptions,
+  GrauInsalubridadeEnum,
   RiskEnum,
   RiskMap,
   UnMedList,
@@ -67,6 +74,9 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
   const { isMaster } = useAccess();
   const riskCompanyId = companyId || riskData.companyId;
   const showNioshLookup = type === RiskEnum.QUI && !riskData.isDuplicateDraft;
+  const activityLinkedInsalubrity = hasActivityLinkedInsalubrity(riskData);
+  const nr15Review = nr15ChemicalReview(riskData);
+  const nr15Classification = riskInsalubrity(riskData);
   const hasNioshSearch = hasCurrentNioshNotFoundSearch(riskData);
   const [createSubTypeOpen, setCreateSubTypeOpen] = useState(false);
 
@@ -142,37 +152,49 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
               alignItems: 'start',
             }}
           >
-            <Box sx={{ minWidth: 0, pt: 2 }}>
-              <InputForm
-                labelPosition="center"
-                defaultValue={riskData.name}
-                autoFocus
-                multiline
-                minRows={1}
-                maxRows={3}
-                label="Perigo ou Fator de Risco Ocupacional (P/FRO)"
-                variant="standard"
-                InputLabelProps={{ shrink: true }}
-                sx={{
-                  '&&&& .MuiInput-root': {
-                    backgroundColor: 'transparent',
-                    boxShadow: 'none',
-                    borderRadius: 0,
-                  },
-                  '& .MuiInputBase-input': {
-                    fontSize: { xs: 22, sm: 30 },
-                    fontWeight: 600,
-                    lineHeight: 1.3,
-                  },
-                }}
-                required
-                control={control}
-                placeholder={'Informe o perigo ou fator de risco ocupacional'}
-                setValue={setValue}
-                name="name"
-                size="small"
-                firstLetterCapitalize
-              />
+            <Box
+              sx={{
+                minWidth: 0,
+                pt: 2,
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 4,
+              }}
+            >
+              <Box sx={{ minWidth: 0, flex: '1 1 280px' }}>
+                <InputForm
+                  labelPosition="center"
+                  defaultValue={riskData.name}
+                  autoFocus
+                  multiline
+                  minRows={1}
+                  maxRows={3}
+                  label="Perigo ou Fator de Risco Ocupacional (P/FRO)"
+                  variant="standard"
+                  InputLabelProps={{ shrink: true }}
+                  sx={{
+                    '&&&& .MuiInput-root': {
+                      backgroundColor: 'transparent',
+                      boxShadow: 'none',
+                      borderRadius: 0,
+                    },
+                    '& .MuiInputBase-input': {
+                      fontSize: { xs: 22, sm: 30 },
+                      fontWeight: 600,
+                      lineHeight: 1.3,
+                    },
+                  }}
+                  required
+                  control={control}
+                  placeholder={'Informe o perigo ou fator de risco ocupacional'}
+                  setValue={setValue}
+                  name="name"
+                  size="small"
+                  firstLetterCapitalize
+                />
+              </Box>
+              <RiskClassificationTags risk={riskData} />
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <RadioFormText
@@ -690,6 +712,9 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
             <Box sx={{ minWidth: 0 }}>
               <AutocompleteForm
                 name="grauInsalubridade"
+                readOnly={activityLinkedInsalubrity}
+                forcePopupIcon={activityLinkedInsalubrity ? false : undefined}
+                disableClearable={activityLinkedInsalubrity}
                 control={control}
                 freeSolo={false}
                 fullWidth
@@ -699,9 +724,18 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
                 }
                 inputProps={{
                   labelPosition: 'center',
-                  placeholder: 'selecione o grau de insalubridade...',
+                  placeholder: activityLinkedInsalubrity
+                    ? 'Grau vinculado à atividade'
+                    : 'selecione o grau de insalubridade...',
                 }}
-                setValue={(v) => setValue('grauInsalubridade', v)}
+                setValue={(v) => {
+                  setValue('grauInsalubridade', v);
+                  setRiskData((previous) => ({
+                    ...previous,
+                    grauInsalubridade:
+                      (v as GrauInsalubridadeEnum) || undefined,
+                  }));
+                }}
                 defaultValue={riskData.grauInsalubridade || null}
                 label="Grau de Insalubridade"
                 options={[
@@ -709,6 +743,36 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
                   ...GrauInsalubridadeOptions.map((o) => o.value),
                 ]}
               />
+              {nr15Review && nr15Classification && (
+                <Box
+                  sx={{
+                    mt: 3,
+                    color: 'text.secondary',
+                    fontSize: 12,
+                    lineHeight: 1.5,
+                  }}
+                >
+                  <Box sx={{ fontWeight: 600, color: 'text.primary' }}>
+                    {nr15Classification.label}
+                  </Box>
+                  <Box>{nr15Review.subject}</Box>
+                  <Box sx={{ mt: 2 }}>{nr15Review.condition}</Box>
+                  <Box
+                    component="a"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href="https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-15-atualizada-2025.pdf"
+                    sx={{
+                      display: 'inline-block',
+                      mt: 2,
+                      color: 'text.primary',
+                      textDecoration: 'underline',
+                    }}
+                  >
+                    Fonte: MTE · NR-15 · Anexo {nr15Review.annex}
+                  </Box>
+                </Box>
+              )}
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <AutocompleteForm

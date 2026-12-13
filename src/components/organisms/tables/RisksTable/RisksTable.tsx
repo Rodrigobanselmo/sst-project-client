@@ -1,4 +1,5 @@
 import { riskEsocialClassification } from 'core/utils/risk-esocial-classification';
+import { RiskClassificationTags } from 'components/atoms/RiskClassificationTags';
 import { sectionTableHeaderSx } from 'components/atoms/STable/section-table-header.styles';
 import {
   editorCommandSearchSx,
@@ -493,7 +494,19 @@ export const RisksTable: FC<
           />
         );
       case 'name':
-        return <TextIconRow key="name" clickable text={row.name || '-'} />;
+        return (
+          <Box
+            key="name"
+            display="flex"
+            alignItems="center"
+            flexWrap="wrap"
+            gap={3}
+            minWidth={0}
+          >
+            <TextIconRow clickable text={row.name || '-'} />
+            <RiskClassificationTags risk={row} />
+          </Box>
+        );
       case 'subtype': {
         const names =
           row.subTypes

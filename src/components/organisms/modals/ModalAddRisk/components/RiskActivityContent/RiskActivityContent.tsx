@@ -1,4 +1,5 @@
-import { FC } from 'react';
+import { FC, useId, useState } from 'react';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import { Box, Icon, Paper, Stack, Divider, Collapse } from '@mui/material';
 import { InputForm } from 'components/molecules/form/input';
@@ -9,276 +10,174 @@ import AddIcon, { SAddIcon } from 'assets/icons/SAddIcon';
 import { SDeleteIcon } from 'assets/icons/SDeleteIcon';
 import SIconButton from 'components/atoms/SIconButton';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
+import { AutocompleteForm } from 'components/molecules/form/autocomplete';
+import { GrauInsalubridadeOptions } from 'project/enum/risk.enums';
+import { hasActivityLinkedInsalubrity } from 'core/utils/risk-insalubrity';
 import { IUseAddRisk } from '../../hooks/useAddRisk';
 import {
   ActivityTypeEnum,
   RiskFactorActivities,
 } from 'core/interfaces/api/IRiskFactors';
 
+const activitySections = [
+  {
+    type: ActivityTypeEnum.PERICULOSIDADE,
+    title: 'Atividades Periculosas',
+    singular: 'periculosa',
+    color: 'error.main',
+    empty: 'Nenhuma atividade periculosa adicionada.',
+  },
+  {
+    type: ActivityTypeEnum.INSALUBRIDADE,
+    title: 'Atividades Insalubres',
+    singular: 'insalubre',
+    color: 'warning.main',
+    empty: 'Nenhuma atividade insalubre adicionada.',
+  },
+  {
+    type: ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA,
+    title: 'Atividades nocivas (previdenciárias) — LTCAT',
+    singular: 'nociva previdenciária',
+    color: 'info.main',
+    empty: 'Nenhuma atividade nociva previdenciária adicionada.',
+  },
+];
+
 export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
   riskData,
-  setRiskData,
   control,
   setValue,
-  type,
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'activities',
   });
-
+  const [expandedSections, setExpandedSections] = useState<
+    Partial<Record<ActivityTypeEnum, boolean>>
+  >({});
+  const sectionId = useId();
   const typedFields = fields as unknown as RiskFactorActivities[];
 
-  const periculosidadeActivities = typedFields.filter(
-    (activity) => activity.activityType === ActivityTypeEnum.PERICULOSIDADE,
-  );
-  const insalubridadeActivities = typedFields.filter(
-    (activity) => activity.activityType === ActivityTypeEnum.INSALUBRIDADE,
-  );
-
-  const nocivasActivities = typedFields.filter(
-    (activity) =>
-      activity.activityType === ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA,
-  );
-
   return (
-    <Box mt={8}>
-      {/* Atividades Periculosas */}
-      <Box mb={6}>
-        <SFlex align="center" justify="space-between" mb={4}>
-          <SFlex align="center" gap={2}>
-            <Box
-              sx={{
-                width: 8,
-                height: 32,
-                backgroundColor: 'error.main',
-                borderRadius: 1,
-              }}
-            />
-            <SText fontSize={16} fontWeight={600} color="text.primary">
-              Atividades Periculosas
-            </SText>
-          </SFlex>
-          <SActionButton
-            aria-label="Adicionar atividade periculosa"
-            sx={{ minWidth: 36, width: 36, height: 32 }}
-            onClick={() =>
-              append({
-                description: '',
-                subActivities: [],
-                activityType: ActivityTypeEnum.PERICULOSIDADE,
-              })
-            }
-          >
-            <Icon component={AddIcon} sx={{ fontSize: 18 }} />
-          </SActionButton>
-        </SFlex>
-
-        {periculosidadeActivities.length === 0 && (
-          <Paper
-            sx={{
-              p: 6,
-              textAlign: 'center',
-              backgroundColor: 'background.box',
-              color: 'text.primary',
-              borderRadius: '20px',
-              backgroundImage: 'none',
-              border: '2px dashed',
-              borderColor: 'error.light',
-            }}
-          >
-            <SText color="text.primary" fontSize={14}>
-              Nenhuma atividade periculosa adicionada.
-            </SText>
-          </Paper>
-        )}
-
-        <Stack spacing={3}>
-          {typedFields.map((activity, globalIndex) => {
-            if (activity.activityType !== ActivityTypeEnum.PERICULOSIDADE)
-              return null;
-            const relativeIndex =
-              typedFields
-                .slice(0, globalIndex)
-                .filter(
-                  (a) => a.activityType === ActivityTypeEnum.PERICULOSIDADE,
-                ).length + 1;
-            return (
-              <Collapse key={fields[globalIndex].id} in={true} timeout={300}>
-                <RiskActivityCard
-                  control={control}
-                  index={globalIndex}
-                  displayIndex={relativeIndex}
-                  setValue={setValue}
-                  onRemove={() => remove(globalIndex)}
-                  totalActivities={fields.length}
-                  activityType={ActivityTypeEnum.PERICULOSIDADE}
+    <Stack mt={8} spacing={4}>
+      {activitySections.map((section) => {
+        const items = typedFields
+          .map((activity, index) => ({ activity, index }))
+          .filter(({ activity }) => activity.activityType === section.type);
+        const expanded = !!expandedSections[section.type];
+        const panelId = `${sectionId}-${section.type}`;
+        return (
+          <Box key={section.type}>
+            <SFlex align="center" gap={3}>
+              <Box
+                sx={{
+                  width: 8,
+                  height: 32,
+                  flexShrink: 0,
+                  bgcolor: section.color,
+                  borderRadius: 1,
+                }}
+              />
+              <SActionButton
+                aria-expanded={expanded}
+                aria-controls={panelId}
+                aria-label={`${expanded ? 'Recolher' : 'Expandir'} ${section.title}`}
+                onClick={() =>
+                  setExpandedSections((previous) => ({
+                    ...previous,
+                    [section.type]: !previous[section.type],
+                  }))
+                }
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  justifyContent: 'space-between',
+                  gap: 3,
+                  textAlign: 'left',
+                  py: 3,
+                  px: 4,
+                }}
+              >
+                <Box sx={{ minWidth: 0 }}>
+                  <SText fontSize={16} fontWeight={600} color="text.primary">
+                    {section.title}
+                  </SText>
+                  <SText fontSize={12} color="text.secondary">
+                    {items.length}{' '}
+                    {items.length === 1
+                      ? 'atividade cadastrada'
+                      : 'atividades cadastradas'}
+                  </SText>
+                </Box>
+                <ExpandMoreIcon
+                  sx={{
+                    flexShrink: 0,
+                    transform: expanded ? 'rotate(180deg)' : 'none',
+                    transition: 'transform 200ms',
+                  }}
                 />
-              </Collapse>
-            );
-          })}
-        </Stack>
-      </Box>
-
-      {/* Atividades Insalubres */}
-      <Box>
-        <SFlex align="center" justify="space-between" mb={4}>
-          <SFlex align="center" gap={2}>
-            <Box
-              sx={{
-                width: 8,
-                height: 32,
-                backgroundColor: 'warning.main',
-                borderRadius: 1,
-              }}
-            />
-            <SText fontSize={16} fontWeight={600} color="text.primary">
-              Atividades Insalubres
-            </SText>
-          </SFlex>
-          <SActionButton
-            aria-label="Adicionar atividade insalubre"
-            sx={{ minWidth: 36, width: 36, height: 32 }}
-            onClick={() =>
-              append({
-                description: '',
-                subActivities: [],
-                activityType: ActivityTypeEnum.INSALUBRIDADE,
-              })
-            }
-          >
-            <Icon component={AddIcon} sx={{ fontSize: 18 }} />
-          </SActionButton>
-        </SFlex>
-
-        {insalubridadeActivities.length === 0 && (
-          <Paper
-            sx={{
-              p: 6,
-              textAlign: 'center',
-              backgroundColor: 'background.box',
-              color: 'text.primary',
-              borderRadius: '20px',
-              backgroundImage: 'none',
-              border: '2px dashed',
-              borderColor: 'warning.light',
-            }}
-          >
-            <SText color="text.primary" fontSize={14}>
-              Nenhuma atividade insalubre adicionada.
-            </SText>
-          </Paper>
-        )}
-
-        <Stack spacing={3}>
-          {typedFields.map((activity, globalIndex) => {
-            if (activity.activityType !== ActivityTypeEnum.INSALUBRIDADE)
-              return null;
-            const relativeIndex =
-              typedFields
-                .slice(0, globalIndex)
-                .filter(
-                  (a) => a.activityType === ActivityTypeEnum.INSALUBRIDADE,
-                ).length + 1;
-            return (
-              <Collapse key={fields[globalIndex].id} in={true} timeout={300}>
-                <RiskActivityCard
-                  control={control}
-                  index={globalIndex}
-                  displayIndex={relativeIndex}
-                  setValue={setValue}
-                  onRemove={() => remove(globalIndex)}
-                  totalActivities={fields.length}
-                  activityType={ActivityTypeEnum.INSALUBRIDADE}
-                />
-              </Collapse>
-            );
-          })}
-        </Stack>
-      </Box>
-      {/* Atividades nocivas (previdenciárias) — LTCAT */}
-      <Box>
-        <SFlex align="center" justify="space-between" mb={4}>
-          <SFlex align="center" gap={2}>
-            <Box
-              sx={{
-                width: 8,
-                height: 32,
-                backgroundColor: 'info.main',
-                borderRadius: 1,
-              }}
-            />
-            <SText fontSize={16} fontWeight={600} color="text.primary">
-              Atividades nocivas (previdenciárias) — LTCAT
-            </SText>
-          </SFlex>
-          <SActionButton
-            aria-label="Adicionar atividade nociva previdenciária"
-            sx={{ minWidth: 36, width: 36, height: 32 }}
-            onClick={() =>
-              append({
-                description: '',
-                subActivities: [],
-                activityType: ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA,
-              })
-            }
-          >
-            <Icon component={AddIcon} sx={{ fontSize: 18 }} />
-          </SActionButton>
-        </SFlex>
-
-        {nocivasActivities.length === 0 && (
-          <Paper
-            sx={{
-              p: 6,
-              textAlign: 'center',
-              backgroundColor: 'background.box',
-              color: 'text.primary',
-              borderRadius: '20px',
-              backgroundImage: 'none',
-              border: '2px dashed',
-              borderColor: 'info.light',
-            }}
-          >
-            <SText color="text.primary" fontSize={14}>
-              Nenhuma atividade nociva previdenciária adicionada.
-            </SText>
-          </Paper>
-        )}
-
-        <Stack spacing={3}>
-          {typedFields.map((activity, globalIndex) => {
-            if (
-              activity.activityType !==
-              ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA
-            )
-              return null;
-            const relativeIndex =
-              typedFields
-                .slice(0, globalIndex)
-                .filter(
-                  (a) =>
-                    a.activityType ===
-                    ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA,
-                ).length + 1;
-            return (
-              <Collapse key={fields[globalIndex].id} in={true} timeout={300}>
-                <RiskActivityCard
-                  control={control}
-                  index={globalIndex}
-                  displayIndex={relativeIndex}
-                  setValue={setValue}
-                  onRemove={() => remove(globalIndex)}
-                  totalActivities={fields.length}
-                  activityType={ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA}
-                />
-              </Collapse>
-            );
-          })}
-        </Stack>
-      </Box>
-    </Box>
+              </SActionButton>
+              <SActionButton
+                aria-label={`Adicionar atividade ${section.singular}`}
+                title={`Adicionar atividade ${section.singular}`}
+                sx={{ minWidth: 36, width: 36, height: 32, flexShrink: 0 }}
+                onClick={() => {
+                  setExpandedSections((previous) => ({
+                    ...previous,
+                    [section.type]: true,
+                  }));
+                  append({
+                    description: '',
+                    subActivities: [],
+                    activityType: section.type,
+                  });
+                }}
+              >
+                <Icon component={AddIcon} sx={{ fontSize: 18 }} />
+              </SActionButton>
+            </SFlex>
+            <Collapse in={expanded} timeout={200}>
+              <Stack id={panelId} spacing={3} sx={{ pt: 4 }}>
+                {items.length === 0 && (
+                  <SText
+                    fontSize={14}
+                    color="text.secondary"
+                    sx={{ px: 4, py: 3 }}
+                  >
+                    {section.empty}
+                  </SText>
+                )}
+                {items.map(({ activity, index }, relativeIndex) => (
+                  <RiskActivityCard
+                    key={fields[index].id}
+                    control={control}
+                    index={index}
+                    displayIndex={relativeIndex + 1}
+                    setValue={setValue}
+                    onRemove={() => remove(index)}
+                    totalActivities={fields.length}
+                    activityType={activity.activityType}
+                    legacyActivity={riskData.activities?.find(
+                      (original) =>
+                        !original.grauInsalubridade &&
+                        original.activityType === activity.activityType &&
+                        original.description === activity.description &&
+                        JSON.stringify(original.subActivities || []) ===
+                          JSON.stringify(activity.subActivities || []),
+                    )}
+                    requireInsalubrityGrade={
+                      section.type === ActivityTypeEnum.INSALUBRIDADE &&
+                      hasActivityLinkedInsalubrity(riskData)
+                    }
+                  />
+                ))}
+              </Stack>
+            </Collapse>
+          </Box>
+        );
+      })}
+    </Stack>
   );
 };
 
@@ -290,6 +189,8 @@ export const RiskActivityCard: FC<
     onRemove: () => void;
     totalActivities: number;
     activityType?: ActivityTypeEnum;
+    requireInsalubrityGrade?: boolean;
+    legacyActivity?: RiskFactorActivities;
   } & Pick<IUseAddRisk, 'control' | 'setValue'>
 > = ({
   control,
@@ -299,11 +200,32 @@ export const RiskActivityCard: FC<
   onRemove,
   totalActivities,
   activityType,
+  requireInsalubrityGrade,
+  legacyActivity,
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,
     name: `activities.${index}.subActivities`,
   });
+
+  const currentActivity = useWatch({ control, name: `activities.${index}` });
+  const description = currentActivity?.description;
+  const activityGrade = currentActivity?.grauInsalubridade;
+  const normativeReference = currentActivity?.normativeReference;
+  const activityGradeLabel = GrauInsalubridadeOptions.find(
+    (option) => option.value === activityGrade,
+  )?.label;
+  const [expanded, setExpanded] = useState(() => !description?.trim());
+  const detailsId = useId();
+  const unchangedUngradedLegacy =
+    legacyActivity &&
+    !legacyActivity.grauInsalubridade &&
+    description === legacyActivity.description &&
+    currentActivity?.activityType === legacyActivity.activityType &&
+    currentActivity?.normativeCode === legacyActivity.normativeCode &&
+    normativeReference === legacyActivity.normativeReference &&
+    JSON.stringify(currentActivity?.subActivities || []) ===
+      JSON.stringify(legacyActivity.subActivities || []);
 
   const borderColor =
     activityType === ActivityTypeEnum.PERICULOSIDADE
@@ -344,43 +266,66 @@ export const RiskActivityCard: FC<
         },
       }}
     >
-      {/* Activity Header */}
-      <SFlex align="flex-start" justify="space-between" mb={3}>
-        <SFlex align="center" gap={2}>
-          <Box
+      <SFlex align="flex-start" justify="space-between" gap={2}>
+        <SActionButton
+          aria-label={`${expanded ? 'Recolher' : 'Expandir'} atividade ${displayIndex}`}
+          aria-expanded={expanded}
+          aria-controls={detailsId}
+          onClick={() => setExpanded((previous) => !previous)}
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            textAlign: 'left',
+            justifyContent: 'flex-start',
+            gap: 3,
+            px: 3,
+            py: 2,
+          }}
+        >
+          <ExpandMoreIcon
             sx={{
-              width: 32,
-              height: 32,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              flexShrink: 0,
+              transform: expanded ? 'rotate(180deg)' : 'none',
+              transition: 'transform 200ms',
             }}
-          >
+          />
+          <Box sx={{ minWidth: 0 }}>
             <SText fontSize={14} fontWeight={600}>
-              {displayIndex}.
+              Atividade {displayIndex}
             </SText>
+            <SText
+              fontSize={13}
+              color="text.secondary"
+              sx={{
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+              }}
+            >
+              {description || 'Nova atividade'}
+            </SText>
+            {fields.length > 0 && (
+              <SText fontSize={12} color="text.secondary">
+                {fields.length}{' '}
+                {fields.length === 1 ? 'subatividade' : 'subatividades'}
+              </SText>
+            )}
           </Box>
-          <SText fontSize={15} fontWeight={500} color="text.secondary">
-            Atividade
-          </SText>
-        </SFlex>
-
-        <SFlex gap={1}>
-          <SIconButton
-            size="small"
-            onClick={() => append({ description: '' })}
-            tooltip="Adicionar sub-atividade"
-            sx={{
-              backgroundColor: 'success.light',
-              '&:hover': { backgroundColor: 'success.main' },
-              borderRadius: '50%',
+        </SActionButton>
+        <SFlex gap={1} sx={{ flexShrink: 0 }}>
+          <SActionButton
+            aria-label="Adicionar sub-atividade"
+            title="Adicionar sub-atividade"
+            onClick={() => {
+              setExpanded(true);
+              append({ description: '' });
             }}
+            sx={{ minWidth: 32, width: 32, height: 32, borderRadius: '50%' }}
           >
-            <Icon
-              component={SAddIcon}
-              sx={{ fontSize: '1.1rem', color: 'white' }}
-            />
-          </SIconButton>
+            <Icon component={SAddIcon} sx={{ fontSize: '1.1rem' }} />
+          </SActionButton>
           <SIconButton
             size="small"
             onClick={onRemove}
@@ -391,98 +336,157 @@ export const RiskActivityCard: FC<
           </SIconButton>
         </SFlex>
       </SFlex>
-
-      {/* Activity Description */}
-      <Box mb={fields.length > 0 ? 3 : 0}>
-        <InputForm
-          labelPosition="center"
-          multiline
-          minRows={2}
-          maxRows={5}
-          setValue={setValue}
-          label="Descrição da Atividade"
-          control={control}
-          sx={{ width: '100%' }}
-          placeholder={`Descreva a atividade ${displayIndex}...`}
-          name={`activities.${index}.description`}
-          size="small"
-        />
-      </Box>
-
-      {/* Sub-activities Section */}
-      {fields.length > 0 && (
-        <>
-          <Divider sx={{ my: 3 }} />
-          <Box>
-            <SText fontSize={14} fontWeight={500} color="text.secondary" mb={2}>
-              Sub-atividades / Áreas de Risco
+      {(normativeReference || activityGradeLabel) && (
+        <Box
+          sx={{
+            mt: 3,
+            px: 3,
+            py: 3,
+            borderRadius: 2,
+            bgcolor: 'action.hover',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {normativeReference && (
+            <SText fontSize={12} color="text.primary">
+              Referência normativa: {normativeReference}
             </SText>
-            <Stack spacing={2}>
-              {fields.map((subActivity, _index) => (
-                <Collapse key={subActivity.id} in={true} timeout={200}>
-                  <Box
-                    sx={{
-                      pl: 4,
-                      borderLeft: '3px solid',
-                      borderColor: 'primary.light',
-                      position: 'relative',
-                    }}
-                  >
-                    <SFlex align="flex-start" gap={2}>
+          )}
+          {activityType === ActivityTypeEnum.INSALUBRIDADE && (
+            <SText fontSize={12} color="text.secondary" sx={{ mt: 1 }}>
+              Grau de referência: {activityGradeLabel || 'Não informado'}
+            </SText>
+          )}
+        </Box>
+      )}
+      <Collapse in={expanded} timeout={200}>
+        <Box id={detailsId} sx={{ pt: 4 }}>
+          {/* Activity Description */}
+          <Box mb={fields.length > 0 ? 3 : 0}>
+            <InputForm
+              labelPosition="center"
+              multiline
+              minRows={2}
+              maxRows={5}
+              setValue={setValue}
+              label="Descrição da Atividade"
+              control={control}
+              sx={{ width: '100%' }}
+              placeholder={`Descreva a atividade ${displayIndex}...`}
+              name={`activities.${index}.description`}
+              size="small"
+            />
+          </Box>
+
+          {activityType === ActivityTypeEnum.INSALUBRIDADE && (
+            <Box sx={{ mt: 6, maxWidth: { xs: '100%', sm: 360 } }}>
+              <AutocompleteForm
+                name={`activities.${index}.grauInsalubridade`}
+                control={control}
+                defaultValue={activityGrade || ''}
+                freeSolo={false}
+                fullWidth
+                label="Grau de referência da atividade"
+                inputProps={{
+                  labelPosition: 'center',
+                  required: requireInsalubrityGrade && !unchangedUngradedLegacy,
+                  helperText:
+                    unchangedUngradedLegacy && !activityGrade
+                      ? 'Atividade legada sem grau confirmado. Informe o grau ao alterar esta atividade.'
+                      : undefined,
+                  placeholder: 'Selecione o grau desta atividade',
+                }}
+                getOptionLabel={(option) =>
+                  GrauInsalubridadeOptions.find((o) => o.value === option)
+                    ?.label || ''
+                }
+                options={GrauInsalubridadeOptions.map((o) => o.value)}
+                onGetValue={(v) => v || ''}
+              />
+            </Box>
+          )}
+
+          {/* Sub-activities Section */}
+          {fields.length > 0 && (
+            <>
+              <Divider sx={{ my: 3 }} />
+              <Box>
+                <SText
+                  fontSize={14}
+                  fontWeight={500}
+                  color="text.secondary"
+                  mb={2}
+                >
+                  Sub-atividades / Áreas de Risco
+                </SText>
+                <Stack spacing={2}>
+                  {fields.map((subActivity, _index) => (
+                    <Collapse key={subActivity.id} in={true} timeout={200}>
                       <Box
                         sx={{
-                          minWidth: 24,
-                          height: 24,
-                          borderRadius: '50%',
-                          backgroundColor: 'action.hover',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          mt: 2,
+                          pl: 4,
+                          borderLeft: '3px solid',
+                          borderColor: 'primary.light',
+                          position: 'relative',
                         }}
                       >
-                        <SText
-                          fontSize={11}
-                          fontWeight={600}
-                          color="text.primary"
-                        >
-                          {_index + 1}
-                        </SText>
+                        <SFlex align="flex-start" gap={2}>
+                          <Box
+                            sx={{
+                              minWidth: 24,
+                              height: 24,
+                              borderRadius: '50%',
+                              backgroundColor: 'action.hover',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              mt: 2,
+                            }}
+                          >
+                            <SText
+                              fontSize={11}
+                              fontWeight={600}
+                              color="text.primary"
+                            >
+                              {_index + 1}
+                            </SText>
+                          </Box>
+                          <Box flex={1}>
+                            <InputForm
+                              labelPosition="center"
+                              multiline
+                              variant="outlined"
+                              minRows={2}
+                              maxRows={5}
+                              setValue={setValue}
+                              control={control}
+                              sx={{ width: '100%' }}
+                              placeholder={`Descrição da sub-atividade ${_index + 1} / área de risco`}
+                              name={`activities.${index}.subActivities.${_index}.description`}
+                              size="small"
+                            />
+                          </Box>
+                          <SIconButton
+                            size="small"
+                            onClick={() => remove(_index)}
+                            tooltip="Remover sub-atividade"
+                            color="error"
+                          >
+                            <Icon
+                              component={SDeleteIcon}
+                              sx={{ fontSize: '0.9rem' }}
+                            />
+                          </SIconButton>
+                        </SFlex>
                       </Box>
-                      <Box flex={1}>
-                        <InputForm
-                          labelPosition="center"
-                          multiline
-                          variant="outlined"
-                          minRows={2}
-                          maxRows={5}
-                          setValue={setValue}
-                          control={control}
-                          sx={{ width: '100%' }}
-                          placeholder={`Descrição da sub-atividade ${_index + 1} / área de risco`}
-                          name={`activities.${index}.subActivities.${_index}.description`}
-                          size="small"
-                        />
-                      </Box>
-                      <SIconButton
-                        size="small"
-                        onClick={() => remove(_index)}
-                        tooltip="Remover sub-atividade"
-                        color="error"
-                      >
-                        <Icon
-                          component={SDeleteIcon}
-                          sx={{ fontSize: '0.9rem' }}
-                        />
-                      </SIconButton>
-                    </SFlex>
-                  </Box>
-                </Collapse>
-              ))}
-            </Stack>
-          </Box>
-        </>
-      )}
+                    </Collapse>
+                  ))}
+                </Stack>
+              </Box>
+            </>
+          )}
+        </Box>
+      </Collapse>
     </Paper>
   );
 };

@@ -16,6 +16,9 @@ export enum ActivityTypeEnum {
 
 export type RiskFactorActivities = {
   description: string;
+  grauInsalubridade?: GrauInsalubridadeEnum | null;
+  normativeCode?: string;
+  normativeReference?: string;
   activityType?: ActivityTypeEnum;
   subActivities?: {
     description: string;

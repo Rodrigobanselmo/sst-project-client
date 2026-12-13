@@ -336,6 +336,7 @@ export function AddRiskFlowModal({
               >
                 {risk.name}
               </Typography>
+              <RiskClassificationTags risk={risk} />
               <Box display="flex" alignItems="center" gap={2}>
                 <Typography color="text.secondary" fontSize={12}>
                   Severidade
@@ -734,3 +735,4 @@ export function AddRiskFlowModal({
     </Dialog>
   );
 }
+import { RiskClassificationTags } from 'components/atoms/RiskClassificationTags';
