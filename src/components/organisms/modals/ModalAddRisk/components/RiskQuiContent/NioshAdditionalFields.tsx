@@ -1,3 +1,4 @@
+import { hostedNioshSource } from 'core/utils/hosted-niosh-sources';
 import { Box, Link, Typography } from '@mui/material';
 import { SInput } from 'components/atoms/SInput';
 import { IUseAddRisk } from '../../hooks/useAddRisk';
@@ -34,7 +35,7 @@ export function NioshAdditionalFields({
         {links.map((url) => (
           <Link
             key={url}
-            href={url}
+            href={hostedNioshSource(url)}
             target="_blank"
             rel="noopener noreferrer"
             sx={{ display: 'block', mt: 5, fontSize: 13 }}
@@ -85,16 +86,20 @@ export function NioshAdditionalFields({
               maxRows={8}
               size="small"
             />
-            {property?.entries?.[0] && (
+            {property?.entries?.map((entry, index) => (
               <Link
-                href={property.entries[0].sourceUrl}
+                key={`${entry.sourceUrl}-${index}`}
+                href={hostedNioshSource(entry.sourceUrl, entry.sourceField)}
                 target="_blank"
                 rel="noopener noreferrer"
                 sx={{ display: 'block', fontSize: 12, mt: 3 }}
               >
                 Fonte: NIOSH Pocket Guide
+                {property.entries && property.entries.length > 1
+                  ? ` — variante ${index + 1}`
+                  : ''}
               </Link>
-            )}
+            ))}
             {group === 'evidence' &&
               property?.entries?.map((entry, i) => (
                 <Box

@@ -1,3 +1,4 @@
+import { hostedNioshSource } from 'core/utils/hosted-niosh-sources';
 import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import { SModalButtons } from 'components/molecules/SModal';
 import { OccupationalSearchSummary } from './OccupationalSearchSummary';
@@ -257,7 +258,10 @@ export const OccupationalLimitReviewDialog: FC<
                             </Typography>
                             {row.sourceUrl ? (
                               <Link
-                                href={row.sourceUrl}
+                                href={hostedNioshSource(
+                                  row.sourceUrl,
+                                  'Exposure Limits',
+                                )}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 variant="caption"

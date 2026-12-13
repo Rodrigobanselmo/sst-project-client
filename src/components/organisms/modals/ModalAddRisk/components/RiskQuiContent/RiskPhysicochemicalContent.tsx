@@ -1,3 +1,4 @@
+import { hostedNioshSource } from 'core/utils/hosted-niosh-sources';
 import { Box, Link, TextField, Typography } from '@mui/material';
 import { InputForm } from 'components/molecules/form/input';
 import {
@@ -184,7 +185,10 @@ export function RiskPhysicochemicalContent({
                       {entry.originalValue ?? 'Não informado na fonte.'}
                     </Typography>
                     <Link
-                      href={entry.sourceUrl}
+                      href={hostedNioshSource(
+                        entry.sourceUrl,
+                        entry.sourceField,
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       sx={{ display: 'block', fontSize: 13, lineHeight: 1.4 }}

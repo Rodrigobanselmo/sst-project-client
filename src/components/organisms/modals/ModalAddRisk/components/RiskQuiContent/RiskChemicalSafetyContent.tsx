@@ -1,3 +1,4 @@
+import { hostedNioshSource } from 'core/utils/hosted-niosh-sources';
 import { Box, Link, Typography } from '@mui/material';
 import { SInput } from 'components/atoms/SInput';
 import { IUseAddRisk } from '../../hooks/useAddRisk';
@@ -72,7 +73,10 @@ export function RiskChemicalSafetyContent({
           {entries.map((e, i) => (
             <Link
               key={`${e.url}-${i}`}
-              href={e.url}
+              href={hostedNioshSource(
+                e.url,
+                CHEMICAL_SAFETY_SECTIONS[section].field,
+              )}
               target="_blank"
               rel="noopener noreferrer"
               sx={{
@@ -90,7 +94,7 @@ export function RiskChemicalSafetyContent({
           {links.map((url) => (
             <Link
               key={url}
-              href={url}
+              href={hostedNioshSource(url)}
               target="_blank"
               rel="noopener noreferrer"
               sx={{

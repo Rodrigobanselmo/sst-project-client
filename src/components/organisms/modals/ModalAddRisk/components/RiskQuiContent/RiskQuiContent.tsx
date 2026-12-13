@@ -1,3 +1,4 @@
+import { hostedNioshSource } from 'core/utils/hosted-niosh-sources';
 import React, { FC } from 'react';
 
 import { Box, Link, Typography } from '@mui/material';
@@ -123,7 +124,7 @@ export const RiskQuiContent: FC<{ children?: any } & IUseAddRisk> = ({
             item.url && (
               <Link
                 key={`${item.url}-${index}`}
-                href={item.url}
+                href={hostedNioshSource(item.url, 'Respirator Recommendations')}
                 target="_blank"
                 rel="noopener noreferrer"
                 sx={{

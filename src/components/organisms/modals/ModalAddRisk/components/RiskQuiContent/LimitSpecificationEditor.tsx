@@ -1,3 +1,4 @@
+import { hostedNioshSource } from 'core/utils/hosted-niosh-sources';
 import { ReactNode } from 'react';
 import { Box, Link, MenuItem, TextField, Typography } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -160,7 +161,7 @@ export function LimitSpecificationEditor({
             </Box>
             {row.sourceUrl && (
               <Link
-                href={row.sourceUrl}
+                href={hostedNioshSource(row.sourceUrl, 'Exposure Limits')}
                 target="_blank"
                 rel="noopener noreferrer"
                 sx={{ display: 'block', mt: 3, fontSize: 12 }}

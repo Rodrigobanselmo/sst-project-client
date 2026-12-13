@@ -63,7 +63,7 @@ export function nioshSupplementLink(url: string) {
   if (url === 'https://www.cdc.gov/niosh/npg/pgintrod.html')
     return 'Como interpretar os dados do NIOSH Pocket Guide';
   if (url === 'https://www.cdc.gov/niosh/docs/2005-110/')
-    return 'Publicação NIOSH sobre exames médicos';
+    return 'Publicação NIOSH sobre exames médicos — edição histórica de 2004 · p. 1';
   if (/^https:\/\/www\.ilo\.org\/dyn\/icsc\/showcard\.display\?/.test(url))
     return 'Ficha Internacional de Segurança Química — ICSC';
   return undefined;

@@ -1,3 +1,4 @@
+import { hostedNioshSource } from 'core/utils/hosted-niosh-sources';
 import {
   Box,
   InputAdornment,
@@ -362,7 +363,7 @@ export function RiskChemicalLimits(editor: IUseAddRisk) {
                 />
                 {entry.url && (
                   <Link
-                    href={entry.url}
+                    href={hostedNioshSource(entry.url, 'Exposure Limits')}
                     target="_blank"
                     rel="noopener noreferrer"
                     sx={{ display: 'block', mt: 3, fontSize: 13 }}
