@@ -1,9 +1,9 @@
 {
-  "title": "2-Isopropoxyethanol",
+  "title": "2-Isopropoxietanol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0357.html",
   "path": "/biblioteca/niosh/npgd0357.html",
   "sourceSha256": "aa1aa13cf7ddf4531c1027c7f6be0e6e1c46bd87cdde719f9074631ffc794d5c",
-  "sha256": "6003d24e0bd8139eb386b57d1968e32446102d44e4aa9f8de9f7d3a0a9064ceb",
+  "sha256": "6025b9a59c1560ab2ff90f2d04490c1086b25be2eb7e0c4feaac59ff25ca9490",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

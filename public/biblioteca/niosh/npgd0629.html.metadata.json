@@ -1,9 +1,9 @@
 {
-  "title": "Trichloroethylene",
+  "title": "Tricloroetileno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0629.html",
   "path": "/biblioteca/niosh/npgd0629.html",
   "sourceSha256": "f0c794ea3f71599f432c9995220d99b50b67e707516512b77777986cf7d31a41",
-  "sha256": "35929799eb78aecc8ef5e04b4c6aa88c052e45d9ec17d7885ec8433dce5b76c6",
+  "sha256": "4d16e2cc913b5f35fc0d38dfe500da635ef3eda80d272771e16aaac7e923668b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

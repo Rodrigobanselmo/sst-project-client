@@ -1,9 +1,9 @@
 {
-  "title": "Dichlorodifluoromethane",
+  "title": "Diclorodifluormetano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0192.html",
   "path": "/biblioteca/niosh/npgd0192.html",
   "sourceSha256": "39eeba11c8f46e95b1fc415774046096bf80c29c998b9ba4c0cb41072c3fafc4",
-  "sha256": "e8efcd164218dec03349dc787e24750c77e123235b3ecefd715a607847b67c45",
+  "sha256": "75610e61dcb139b46935cfcfe61be4ce6b1c5140b6cdf2a1f7a295ad1b02d4e2",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

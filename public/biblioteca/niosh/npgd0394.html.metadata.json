@@ -1,9 +1,9 @@
 {
-  "title": "Methyl acrylate",
+  "title": "Acrilato de metila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0394.html",
   "path": "/biblioteca/niosh/npgd0394.html",
   "sourceSha256": "d1880285e4caa9d8fb8c73c0e5eef2d0f095b87e3780f8ab64dc39db731b2c4b",
-  "sha256": "992951d1df90371135127bb55bb08f9d4122d7223b4c6aeaa6a2c8f10cf0f7c4",
+  "sha256": "afff5b3da7156c0d7d0fe5bbaaf1c71593ebbb51c43539d26960efd2c4bf844e",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

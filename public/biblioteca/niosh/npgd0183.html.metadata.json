@@ -1,9 +1,9 @@
 {
-  "title": "Diborane",
+  "title": "Diborano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0183.html",
   "path": "/biblioteca/niosh/npgd0183.html",
   "sourceSha256": "361759202d2b9f33a19ace3195e8af4d043b75776cd2a0cb5cd376dcac8b3755",
-  "sha256": "944e773b12f60c5d25ee4c3e3ccb5b8c4078278264a92165393540ed20d9c151",
+  "sha256": "8a0678a036261cd2aa919c0293072c628a6e5854b133f34d0d4e6f6a4fe50de1",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

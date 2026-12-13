@@ -1,9 +1,9 @@
 {
-  "title": "Methyl isocyanate",
+  "title": "Isocianato de metila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0423.html",
   "path": "/biblioteca/niosh/npgd0423.html",
   "sourceSha256": "0e338fadace5b8f7633075d41fa7237d5dca115c24fc9fd76ca9716a63837c20",
-  "sha256": "79c37a57e0a4b2594a000b4f30da14be8de42a275371cc454d20066abf559204",
+  "sha256": "8e1fe8e2a2b2948547e0bc2ea4f55898b05bb8dc18c7539c932639a360169fd8",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "4,4'-Methylenebis(2-chloroaniline)",
+  "title": "4,4-metileno-bis-(2-cloroanilina)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0411.html",
   "path": "/biblioteca/niosh/npgd0411.html",
   "sourceSha256": "f3c76d40a7202c68219808288e773d7563138ad9b090096934dcbf50fda2f46b",
-  "sha256": "55e07c040afe36b1564cedfe318582b10611eb47f3ff2e45a3a31d8588fe542b",
+  "sha256": "c33730ec2884bf0661d365d1a04836df15568b39f1cb78777e70af2b9fd2998e",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Minimum Explosive Concentration": "minimum-explosive-concentration",
     "": "flammability-classification"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

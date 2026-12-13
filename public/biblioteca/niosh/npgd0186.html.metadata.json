@@ -1,9 +1,9 @@
 {
-  "title": "Dibutyl phosphate",
+  "title": "Fosfato de dibutila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0186.html",
   "path": "/biblioteca/niosh/npgd0186.html",
   "sourceSha256": "2ba28698364ef91e476b57bfb36a1c89ec166531083d5e5fe50b54bd2972088c",
-  "sha256": "6b78e81033b18a9b3d59cccc01028c589a773d89aeca206ecdc488938c3dfc43",
+  "sha256": "ce73ca46974572b262f71c88e1c17cedf702580fba9f03ca69546487b6022ba8",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Chlorodiphenyl (42% chlorine)",
+  "title": "Clorodifenil (42% de Cloro)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0125.html",
   "path": "/biblioteca/niosh/npgd0125.html",
   "sourceSha256": "d1f3bc5b0993e8b0e03592d84fb922e8dcdb833c39da3273b1aa89acb267323f",
-  "sha256": "da6bb8edf49376cada9d87ea3a21b47e470ebf391a4d67c66f263298d6c99508",
+  "sha256": "13d7be79d7ba5152d4d1e712bb7f24c93ad6352c2847e94a49139d7257602f41",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

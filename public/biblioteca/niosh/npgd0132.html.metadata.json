@@ -1,9 +1,9 @@
 {
-  "title": "Chloropicrin",
+  "title": "Cloropicrina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0132.html",
   "path": "/biblioteca/niosh/npgd0132.html",
   "sourceSha256": "9db48f81df3bfd2bcdcf659e7ffd3d5cca1f2c4316ad9844e302b917d64c17ba",
-  "sha256": "5c1879f3a2dd6f29e187be10ddd43615993de6735797eb4e10cb09629e1af857",
+  "sha256": "981c03dc0c29416076f6f5cac8921dd2c5286efd7d8795cd142df4e764cae68a",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

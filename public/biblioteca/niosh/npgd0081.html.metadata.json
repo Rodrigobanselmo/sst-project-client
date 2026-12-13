@@ -1,9 +1,9 @@
 {
-  "title": "n-Butyl glycidyl ether",
+  "title": "Éter n-Butil glicidílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0081.html",
   "path": "/biblioteca/niosh/npgd0081.html",
   "sourceSha256": "743468aea9fabe43396cde8db027924ed65a90cde4152ec17f306230bfc7bcaf",
-  "sha256": "4edd3ccf284c7debdfc48bbe4aabeb6f34d89f6cce9601039f6cc8c253c5f3ab",
+  "sha256": "4c35412510471b080bfddc7d4d008876bbe663910d41eec9e4b5126a27f4b65b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

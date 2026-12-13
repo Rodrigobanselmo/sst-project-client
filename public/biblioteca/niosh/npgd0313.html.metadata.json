@@ -1,9 +1,9 @@
 {
-  "title": "1-Heptanethiol",
+  "title": "1-Heptanotiol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0313.html",
   "path": "/biblioteca/niosh/npgd0313.html",
   "sourceSha256": "caa30e919287e32bf1dc54eecf4849e87851e964da7b3424f1c54392d5893ced",
-  "sha256": "57c33a82a5fa853814bbf7e098a9b5bfacba8f505cf4a6d27274a7008c95b871",
+  "sha256": "d3c504589a906237aa9ac99fe74a26a356ea6e3f4818453e2552f91b2ebc4173",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

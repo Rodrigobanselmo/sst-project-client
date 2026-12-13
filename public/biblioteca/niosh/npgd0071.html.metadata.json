@@ -1,9 +1,9 @@
 {
-  "title": "2-Butoxyethanol acetate",
+  "title": "Acetato de 2-butoxietila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0071.html",
   "path": "/biblioteca/niosh/npgd0071.html",
   "sourceSha256": "d62d6e4c324b78a5c4876086961e8db1af13722513147599b10459b7f586b834",
-  "sha256": "28291a6c39beb932659614f0643a3ec3e42b3858a805d493846657d5d13a0925",
+  "sha256": "7b6a621febd04cc35e91d7d3c7eae702e52ea5efa498e795202f3c4a0fe414ab",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

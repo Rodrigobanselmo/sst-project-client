@@ -1,9 +1,9 @@
 {
-  "title": "Nicotine",
+  "title": "Nicotina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0446.html",
   "path": "/biblioteca/niosh/npgd0446.html",
   "sourceSha256": "49d14d5d2aacecefd3978f73280897c77e37d1c0f81cd100693edd8e08950f0c",
-  "sha256": "c026a737cfcdd19d89555f7f82e377bf9743275b9bd5252114aecb0cb28bbd7d",
+  "sha256": "5c6d2358b1bb4e45322c17a74eae5b963f7ef4fce32ca447570523b7b61d80de",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

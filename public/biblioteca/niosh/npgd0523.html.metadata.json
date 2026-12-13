@@ -1,9 +1,9 @@
 {
-  "title": "Potassium hydroxide",
+  "title": "Hidróxido de potássio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0523.html",
   "path": "/biblioteca/niosh/npgd0523.html",
   "sourceSha256": "e406dd004bb394792060223b2d56e428d0683f4a7335750c96d13a7924f76335",
-  "sha256": "ed9baa9a76b6f51e47771be3be25ca04cc54c8dd871e74740ceaffbe859530ca",
+  "sha256": "b5d08f2ef035a48f79242e0c5eaa362ec82c4ec18d6cea063cb63c9727f7358c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

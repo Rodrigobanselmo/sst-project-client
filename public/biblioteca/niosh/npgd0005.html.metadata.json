@@ -1,9 +1,9 @@
 {
-  "title": "Acetone cyanohydrin",
+  "title": "Acetona cianidrina, como CN",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0005.html",
   "path": "/biblioteca/niosh/npgd0005.html",
   "sourceSha256": "a00a11eaa9654e62602b5e6593e8004a90a1109777f46cfdce99c0b99bf7e994",
-  "sha256": "0ef1a9e49396f70c4ae5eb8570d9fd4bda32ca9afb1f1b84c9e8adae41b8a06a",
+  "sha256": "c4dedf7c3d3cf447f7106a853e50e1ba2063f9c6b369aecb8ff3b5e2a5f3b093",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

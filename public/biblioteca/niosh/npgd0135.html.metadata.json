@@ -1,9 +1,9 @@
 {
-  "title": "o-Chlorotoluene",
+  "title": "o-Clorotolueno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0135.html",
   "path": "/biblioteca/niosh/npgd0135.html",
   "sourceSha256": "97e1ff08f504723504445fdeb478773420c8c9275397cc29b28aef68057608ae",
-  "sha256": "1b84dd7b873ce7703fd9d1d987a3348d4553bd129b4d6a55043a590b572c1e50",
+  "sha256": "5dd16d102333f4702ab3be7c933cc5d33c25a5421d65c1ba15cc1986b1604bb0",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

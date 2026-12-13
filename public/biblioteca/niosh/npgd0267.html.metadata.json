@@ -1,9 +1,9 @@
 {
-  "title": "Ethyl chloride",
+  "title": "Cloreto de etila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0267.html",
   "path": "/biblioteca/niosh/npgd0267.html",
   "sourceSha256": "c3ff733d1ebeac64d85e10836db41de4f21f7bea28efbb87a38e3cedf8f3e49c",
-  "sha256": "40852c0c5658c7d300d050c67488e4510237c6f7731425c6cb7768fcd6060615",
+  "sha256": "9f3a5b42d163588dd1fa86e3af9a61e18edb0e5a38161bc7bf554c5dc24ebcad",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Melting Point": "melting-point",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

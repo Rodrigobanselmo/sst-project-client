@@ -1,9 +1,9 @@
 {
-  "title": "m-Phthalodinitrile",
+  "title": "M-ftalonitrila, Fração inalável e vapor",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0513.html",
   "path": "/biblioteca/niosh/npgd0513.html",
   "sourceSha256": "78f1ada364803382e2c117d02b82cf1f324b6235b66e2bc6606bfe554c1bfdb2",
-  "sha256": "16be4e8774eebe7b7b9497fc74b6f57effa715259e43c6ab3f316df290fccb31",
+  "sha256": "59f26ff7f562611031a96477a41d5351d98d56ffd9fa86e4ad4c1b9ba84bca19",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

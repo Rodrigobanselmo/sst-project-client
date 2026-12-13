@@ -1,9 +1,9 @@
 {
-  "title": "Allyl glycidyl ether",
+  "title": "Éter alil glicidílico (EAG)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0019.html",
   "path": "/biblioteca/niosh/npgd0019.html",
   "sourceSha256": "f98217aaddab9450b6b9f492bf34b56c8682d600f6d88e81e4a884968c5f5808",
-  "sha256": "39a493788654784648614014e155f99b9ff14ee47f1c7d3e3bff7f44db49699d",
+  "sha256": "c70f54e1bee30a8a1ebd66d8e688725b6e1225025ebf05ea7aed485c756fffd7",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

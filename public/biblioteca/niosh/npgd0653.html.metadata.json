@@ -1,9 +1,9 @@
 {
-  "title": "Vanadium dust",
+  "title": "Pentóxido de vanádio — poeira",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0653.html",
   "path": "/biblioteca/niosh/npgd0653.html",
   "sourceSha256": "96d25dd13e6583d7e7d7f6fd67c47102401cc1ee81b4f04fbb55ae572c9a6539",
-  "sha256": "5b2ce52797f66943a23743889cf2058073267f0c387b894a9f22b2230e443ddc",
+  "sha256": "5fde4e21778cfc70341dd8ab31778bfc062cb0144d627f3f004a05f5166372a0",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

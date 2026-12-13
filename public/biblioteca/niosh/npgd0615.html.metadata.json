@@ -1,9 +1,9 @@
 {
-  "title": "Tin(II) oxide (as Sn)",
+  "title": "Óxido de estanho(II) (como Sn)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0615.html",
   "path": "/biblioteca/niosh/npgd0615.html",
   "sourceSha256": "f8e398c7140472bd113dc4a747d3fe1212a6729ce1afbd8ebfd7a7b278723909",
-  "sha256": "18e09728bae008467a9934bce3caaa10c1e5f810b3035bad31fb3abdfef0069d",
+  "sha256": "09d40142e1a21c12420819da1f2227848dd410648a6fa5671b6160cd50e728b5",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Minimum Explosive Concentration": "minimum-explosive-concentration",
     "": "flammability-classification"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

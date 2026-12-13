@@ -1,9 +1,9 @@
 {
-  "title": "1-Hexadecanethiol",
+  "title": "1-Hexadecanotiol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0318.html",
   "path": "/biblioteca/niosh/npgd0318.html",
   "sourceSha256": "03281497c459c2a43a5d983141ae9efcfe207a5cdb83a6b167ea9a920729e0ba",
-  "sha256": "4ed4978f1841637edbee602dec6ffd0c57c8046ff76adad8bb4a913231a118d7",
+  "sha256": "d94c27b07d6bec71b0f6879bf4bab6f875a71648d096cf3dfed39b94acc6e30e",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

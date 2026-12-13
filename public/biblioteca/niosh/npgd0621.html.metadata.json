@@ -1,9 +1,9 @@
 {
-  "title": "Toluene-2,4-diisocyanate",
+  "title": "2,4 Diisocianato de tolueno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0621.html",
   "path": "/biblioteca/niosh/npgd0621.html",
   "sourceSha256": "db33cfa57647bdec2d9138d8b2267719e48447b6f88df963ae123a81fda877e5",
-  "sha256": "b49e5ea781d7da7088efd587b8bd9ad6e5a702b371c71dae88561b67ef2f196c",
+  "sha256": "57bfd761d48b277067dff8e9f5f63bc815a1b4aeae277de3a174a3d49b773efd",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "1,3-Dichloro-5,5-dimethylhydantoin",
+  "title": "1,3-Dicloro-5,5-dimetil hidantoina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0193.html",
   "path": "/biblioteca/niosh/npgd0193.html",
   "sourceSha256": "3b467050cea71e6b1f5dc8e69503fcaf6d4e64d349f0f399d9ce580743a2118b",
-  "sha256": "06bfbefe12be54f3f3062e14635f6092c43f6d40791f1a87796944c6dfd6b528",
+  "sha256": "151c4d1f395aa21071e9748870f5faf4fc0394abd079f9a29d094271525c1add",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

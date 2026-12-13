@@ -1,9 +1,9 @@
 {
-  "title": "Phorate",
+  "title": "Forate",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0502.html",
   "path": "/biblioteca/niosh/npgd0502.html",
   "sourceSha256": "d2016a08a1e5a1c80617dd02163d9b6a9e9bb77b162ae176efd2fd0b5356d657",
-  "sha256": "217ccbeeae9296ead5645e1990a46004035a2060c459144101b3fcb30ec15ae2",
+  "sha256": "db48b85c0aa595844b4cfa714ea8ab35c779de37a627824a0adb657ad9f24c9e",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

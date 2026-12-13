@@ -1,9 +1,9 @@
 {
-  "title": "Fensulfothion",
+  "title": "Fensulfotion",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0284.html",
   "path": "/biblioteca/niosh/npgd0284.html",
   "sourceSha256": "44c87b1b07ab5b930110b5bdfc64939a76576b34fb776e5b99ef584d3bddceb9",
-  "sha256": "15d418a2edca3b244d3907a48a2bbbd8623b50f33fcd09cb3e456687e5310cbd",
+  "sha256": "1292e35ef54f44ac4345449d0d91ba4fc22a9dfb304eb9e99ba191d37750d424",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "beta-Chloroprene",
+  "title": "Cloropreno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0133.html",
   "path": "/biblioteca/niosh/npgd0133.html",
   "sourceSha256": "c48a031fe489c7b8e91ac9b1d267ccb77896acd7950d3976d0f72a4dedae1f68",
-  "sha256": "7d0d0c5a33a247926af5157f7ccabfd9b76a87c87c5fdca87971417329e8dda2",
+  "sha256": "bab424bac020716d24da30104c4001889fd29ad73b6abae5a863c1c054c5b586",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

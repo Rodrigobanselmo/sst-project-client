@@ -1,9 +1,9 @@
 {
-  "title": "Coal tar pitch volatiles",
+  "title": "Breu de alcatrão de hulha",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0145.html",
   "path": "/biblioteca/niosh/npgd0145.html",
   "sourceSha256": "fad50382cd5747f173f497640274cbcc87d44ce753135d3f864e538f4a6bd39b",
-  "sha256": "e247d924879bc8dcffc8e474fae25107f03b412a5f73f7ee340951539ab2e22d",
+  "sha256": "8dd3b0943a8084fbd4424176bdbb797b236eeec6202a1715160fc120feabd7d3",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Lower Explosive Limit": "lower-explosive-limit",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Dinitolmide",
+  "title": "2-Metil-3,5-dinitrobenzamida",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0230.html",
   "path": "/biblioteca/niosh/npgd0230.html",
   "sourceSha256": "17e63476be4c0c6b55838e33f2d9d5e055541ff059122c99865a0265d551c269",
-  "sha256": "d8b9e7d0958021db089a4de6245af6a55702e9762d67e80da954f4cd42bf1b96",
+  "sha256": "b73cd6ecf5c7ebfc26694428d18abe125c219a2f2066fd028104d3adb394e369",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

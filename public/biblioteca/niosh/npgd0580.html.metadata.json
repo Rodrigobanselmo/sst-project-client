@@ -1,9 +1,9 @@
 {
-  "title": "Sulfur tetrafluoride",
+  "title": "Tetrafluoreto de enxofre",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0580.html",
   "path": "/biblioteca/niosh/npgd0580.html",
   "sourceSha256": "1c970ee50087c05120903e37c791decc83d1b9c2f5a1852cf64b23db3ec3b4ab",
-  "sha256": "38edc757dfc2460a5d791684d3f19664379b8611bf10a0fc66be81295a21052a",
+  "sha256": "dfe4a17ffe50474332d37abadf2dab6d5b7442296b19f2b6c34664c6dde03327",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -3,7 +3,7 @@
   "origin": "https://www.cdc.gov/niosh/npg/npgd0286.html",
   "path": "/biblioteca/niosh/npgd0286.html",
   "sourceSha256": "79345cc142926fed6fcbb2d1e69c968d1730e8b872c9a18d5f4069898b41873c",
-  "sha256": "2ba21a12ab90518bdb206257b680b1252043cc71d02f60f2364e7225741c8d21",
+  "sha256": "6402ed538ce546c7babd46c94d54ea9bccd494d2f09cf6da9a59864b80b11485",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Freezing Point": "freezing-point",
     "Relative Gas Density": "relative-gas-density"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

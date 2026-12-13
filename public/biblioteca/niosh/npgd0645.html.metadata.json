@@ -1,9 +1,9 @@
 {
-  "title": "Tungsten",
+  "title": "Tungstênio - Metal e compostos insolúveis",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0645.html",
   "path": "/biblioteca/niosh/npgd0645.html",
   "sourceSha256": "77d821a787ee40a043c8fb822e8954b2b7a11736afe0082e2903a31ffc6390ff",
-  "sha256": "1562dd5a399e62d6404ca66f7386a533233fa520b0c1284ff08ba17c406815d6",
+  "sha256": "7e37b563b324cb390fce2a53382be92803e0cfa473b2617d9c3d78e6f4245be6",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

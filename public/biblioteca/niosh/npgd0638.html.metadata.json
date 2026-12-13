@@ -1,9 +1,9 @@
 {
-  "title": "1,2,4-Trimethylbenzene",
+  "title": "1,2,4-Trimetilbenzeno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0638.html",
   "path": "/biblioteca/niosh/npgd0638.html",
   "sourceSha256": "765358a15d6fd606358e4cf3ba8fb7263fbb57f7f14117e41f88e8b4a6500147",
-  "sha256": "748af48b6f61dbce4422f5979d8b7b791f74c060b5b51e5bd069eff645be4b64",
+  "sha256": "c31fbba795ed1121a0d1221b47c728c5b753b0ae88871965ef42b6a7a56fca92",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

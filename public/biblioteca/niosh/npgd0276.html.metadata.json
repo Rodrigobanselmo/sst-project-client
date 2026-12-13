@@ -1,9 +1,9 @@
 {
-  "title": "Ethylene thiourea",
+  "title": "Etilenotiureia",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0276.html",
   "path": "/biblioteca/niosh/npgd0276.html",
   "sourceSha256": "fb8a1d66313179a66707a3c36a71adaed48cce8f2fc31d638b312e8323628fe7",
-  "sha256": "3e8c1710970c6a9c0d1f70a955196424baf87bc3b46def0775a04f25170cd578",
+  "sha256": "fa4bba11ca22d25ff26ee4811d66afc39c340602dfa64c849979f80a52f02278",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

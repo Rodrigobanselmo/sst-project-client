@@ -1,9 +1,9 @@
 {
-  "title": "Sodium fluoroacetate",
+  "title": "Fluoracetato de sódio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0564.html",
   "path": "/biblioteca/niosh/npgd0564.html",
   "sourceSha256": "ba6aba5d368ff816a98c8373696ecbaa87e187da921217a0613cb9a77157cf60",
-  "sha256": "e736ae65ef4fcc60634f4d1fcf9220a7a0474392132d301725dc96e215280981",
+  "sha256": "9e03948e57318221e6a7907ff52a6ad33e7c49f89abc723c2426cf2d3971d3c5",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Toluene",
+  "title": "Tolueno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0619.html",
   "path": "/biblioteca/niosh/npgd0619.html",
   "sourceSha256": "c38dd6073d9290394884844f8ce66576dd75c8911461bf7a7bb1f84af8422624",
-  "sha256": "9c608d7fc07f62f66b7494a3d0b5aa156630e99a84906d1fab0273e5bbccc28b",
+  "sha256": "b7b795a4ca190b7c2563ad95fe309502b93e47f0166b7a27aa43a31543902d4e",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

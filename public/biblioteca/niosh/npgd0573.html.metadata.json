@@ -1,9 +1,9 @@
 {
-  "title": "Succinonitrile",
+  "title": "Succinonitrila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0573.html",
   "path": "/biblioteca/niosh/npgd0573.html",
   "sourceSha256": "90e10081921386bdc02c174a14a7dd9e2d467e69323385d6f28ee0264c1c1500",
-  "sha256": "0a8b687d29cac242b1af567fd519e0451fbcaf66ba298d554e4dee18ef0088bd",
+  "sha256": "5859b8ec71825ae4ee38be148eaf1c267790db716bbf1a60f514f96fa76af69d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

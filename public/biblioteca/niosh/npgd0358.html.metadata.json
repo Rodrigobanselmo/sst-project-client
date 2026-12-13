@@ -1,9 +1,9 @@
 {
-  "title": "Isopropyl acetate",
+  "title": "Acetato de isopropila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0358.html",
   "path": "/biblioteca/niosh/npgd0358.html",
   "sourceSha256": "a9dba086bd26e6b4d0c86603c7005b15e9141ee81f5172ae5412ccdf5334c206",
-  "sha256": "c1c4853696209a4a65a37ba2b030b10b59f5194ac9482f3aa74259cb58c03acf",
+  "sha256": "6ca139e3abd687dd33a05f0bf99207386eecf5d6c845ec0ddb28ca02488e189d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

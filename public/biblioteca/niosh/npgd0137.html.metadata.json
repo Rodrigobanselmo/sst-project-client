@@ -1,9 +1,9 @@
 {
-  "title": "Chlorpyrifos",
+  "title": "Cloropirifos",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0137.html",
   "path": "/biblioteca/niosh/npgd0137.html",
   "sourceSha256": "b9110958f956af6c693f72ae7206486dee58c701fb70398fb4848ffb52463743",
-  "sha256": "5afbb21effb8c58a245162b73127755839f0080799e1d2479a034cee0cc9a0ef",
+  "sha256": "4636c63c2ffd26f5522b0d4d83b1f97f601a0453487a63bbb4670be20f999a9e",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

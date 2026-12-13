@@ -1,9 +1,9 @@
 {
-  "title": "Copper (dusts and mists, as Cu)",
+  "title": "Cobre, Fumos",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0150.html",
   "path": "/biblioteca/niosh/npgd0150.html",
   "sourceSha256": "3d5e934545d3f11aa1765ccfa58f1d88cd11a9d8871f721d86ceb52092d55108",
-  "sha256": "f8af681ed407bfaff09bee79d37fda42ebbab18d3d8fc59300af5b29bbc24c32",
+  "sha256": "d3cef984335ab434349a72c445be70b9b048748bc31b6139496f44fd521bf200",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

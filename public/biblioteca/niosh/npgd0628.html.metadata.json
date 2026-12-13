@@ -1,9 +1,9 @@
 {
-  "title": "1,1,2-Trichloroethane",
+  "title": "1,1,2-Tricloroetano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0628.html",
   "path": "/biblioteca/niosh/npgd0628.html",
   "sourceSha256": "27d362e4a2ca26824641fbd97bd6fdf925d944302dcfd3cdbdce598147bcbb03",
-  "sha256": "2037415a0f718c0125ed52362cbb8df50db78f58972608158d94107169281c46",
+  "sha256": "76b264282cde5d8853b7a7b642c551a0a37e1fe0c04e9dd863d1e1146f5bf295",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

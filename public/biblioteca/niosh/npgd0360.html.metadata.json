@@ -1,9 +1,9 @@
 {
-  "title": "Isopropylamine",
+  "title": "Isopropilamina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0360.html",
   "path": "/biblioteca/niosh/npgd0360.html",
   "sourceSha256": "e3e0861c272e0dba67f8e374c3f1dcc8f50080da25abfd7d6986805bebe1e7ad",
-  "sha256": "86d1bd4f1d18227dcff257ae9ba56c867826803801d69ae14f759d96be88c4d5",
+  "sha256": "97534583cd8688688a2b84b5f136aa07c70a43947eb65dd734a7659a452b96ad",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

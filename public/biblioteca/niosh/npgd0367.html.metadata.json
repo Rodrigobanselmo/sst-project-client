@@ -1,9 +1,9 @@
 {
-  "title": "Ketene",
+  "title": "Ceteno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0367.html",
   "path": "/biblioteca/niosh/npgd0367.html",
   "sourceSha256": "c4ee91a66267f9af650721155e58bf81814bb7092502dd2f7304a6929865a620",
-  "sha256": "4980b3677a36a6a4381a6bf381e71d259465d7aaaed62cd32749bc9ddd662e95",
+  "sha256": "5f4fcbf59217dad4bdb817ee53474bc275f875f87c1058988676308bff0f9f73",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

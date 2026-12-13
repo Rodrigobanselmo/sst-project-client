@@ -1,9 +1,9 @@
 {
-  "title": "Tetranitromethane",
+  "title": "Tetranitrometano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0605.html",
   "path": "/biblioteca/niosh/npgd0605.html",
   "sourceSha256": "12125a4fc9e4433df15e52cc2692fb144a695ff36d810f8f298c100e00f9fcf7",
-  "sha256": "3079c1bc0ffff26da850b6d8eb1e5087e9ce1ef75611bbbd90083badd1272775",
+  "sha256": "623c0479b8f24767d179a195703fdf40be9be06629a4b777223ff1f2176db965",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

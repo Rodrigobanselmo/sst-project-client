@@ -1,9 +1,9 @@
 {
-  "title": "Acetic anhydride",
+  "title": "Anidrido acético",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0003.html",
   "path": "/biblioteca/niosh/npgd0003.html",
   "sourceSha256": "530b963c5f05ae229d1d47a4d89be225ffdcb9fa653ba8ecca1f0d56a2f63efb",
-  "sha256": "090d2e8f1f5d5de1c90e4896edd25a9397d1448aea333fe6f8a3c9590af36141",
+  "sha256": "a280ac5a1c7a2dc138aa3f43c7819ba87c4848932f7f69b1a3c5e5f18000ebdb",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

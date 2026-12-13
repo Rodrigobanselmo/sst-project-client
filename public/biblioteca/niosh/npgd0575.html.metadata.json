@@ -1,9 +1,9 @@
 {
-  "title": "Sulfur dioxide",
+  "title": "Dióxido de enxofre",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0575.html",
   "path": "/biblioteca/niosh/npgd0575.html",
   "sourceSha256": "06bb4506048d766084553b0d15b3bb2f75c6ee5832b4441b2cd33c7284d75edd",
-  "sha256": "3875b412d2bebbd4ff36f3293d1e8256de597add1de5456a64c4b425e3a77531",
+  "sha256": "52bd3958e85452db8d7d8eb40d3bee7705298947246878be1adca2b0f1529edd",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

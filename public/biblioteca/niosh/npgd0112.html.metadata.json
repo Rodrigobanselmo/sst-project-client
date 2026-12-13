@@ -1,9 +1,9 @@
 {
-  "title": "Chlordane",
+  "title": "Clordane",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0112.html",
   "path": "/biblioteca/niosh/npgd0112.html",
   "sourceSha256": "47de106ec370ebd7b16e7b125eab4fc2ed8ed368a3dc7fd14cf86f57ec88643e",
-  "sha256": "22837c88cf2b83cc1ad723e23bdce50aec1b16125f332743b1a7a077d6eac94c",
+  "sha256": "e30e2b30a52194d0e4a8f125377d588644bce0e9cbda5401f40563c0e3e4f154",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "p-Nitrotoluene",
+  "title": "p-Nitrotolueno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0464.html",
   "path": "/biblioteca/niosh/npgd0464.html",
   "sourceSha256": "cfdb988b5eeb04056bfa1a030ede44715105395cf5daa0391ac0bfc8659a4c39",
-  "sha256": "27d40de97e3d8a5d9566cd3d95fce68a25727f463d028c510e43224593491b1c",
+  "sha256": "8b4692b347986eec5581532d7b211ccada8a953e38c99fb755f00fbfebf3061f",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

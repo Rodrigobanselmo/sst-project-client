@@ -1,9 +1,9 @@
 {
-  "title": "Paraquat (Paraquat dichloride)",
+  "title": "Paraquate (dicloreto de paraquate)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0478.html",
   "path": "/biblioteca/niosh/npgd0478.html",
   "sourceSha256": "97a8f29e93fc4bb581669bf5a0c553f351243cf811b9e784fbed7b58b6690d13",
-  "sha256": "cb8c7575fe2d656fc9c4372ec692af7793c1eb7e7722c5c231ebca37d8adb4df",
+  "sha256": "78d919b80c6e8433f47c3f0b34b71ec146d884474148f498353d54e713b62901",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "2,3,7,8-Tetrachloro-dibenzo-p-dioxin",
+  "title": "2,3,7,8-Tetraclorodibenzo-para-dioxina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0594.html",
   "path": "/biblioteca/niosh/npgd0594.html",
   "sourceSha256": "bcc05a9e27d84b998dab40032d4ae6f6c27d2209fdb0f5a3272dc6edaf9c4ea1",
-  "sha256": "d5bb6fdf7ba9fa0305de0f66c123cea4735a59c51200d032ccec6fb256c763fc",
+  "sha256": "04392227ba740e768cd5a4ef5499e3f8725cde49ef39575a330d9276023eaf73",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Minimum Explosive Concentration": "minimum-explosive-concentration",
     "": "flammability-classification"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

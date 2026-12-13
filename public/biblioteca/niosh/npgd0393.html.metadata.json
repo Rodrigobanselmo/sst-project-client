@@ -1,9 +1,9 @@
 {
-  "title": "Methyl acetylene-propadiene mixture",
+  "title": "Metil acetileno e propadieno, mistura",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0393.html",
   "path": "/biblioteca/niosh/npgd0393.html",
   "sourceSha256": "c9b43d0129c40e7493112216630ac4e6beb7a86117d8a34c9c4c0e8065408888",
-  "sha256": "d63944f1478fe575f9100430c892988208af093d25a838fa9431577cc0846548",
+  "sha256": "bb2c17fdbc8feb317ee738b88db21e340af262acdebaf194195947267ef88331",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

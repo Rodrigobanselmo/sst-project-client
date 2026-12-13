@@ -1,9 +1,9 @@
 {
-  "title": "Mesityl oxide",
+  "title": "Óxido de mesitila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0385.html",
   "path": "/biblioteca/niosh/npgd0385.html",
   "sourceSha256": "914f607cc0e120db20cb24e7de82317775bc7861c023bf334538af4201449c8b",
-  "sha256": "8b57e886e38f61f764c9621fe57c98cfe5d307a8d833b95411394581a8fca60d",
+  "sha256": "94d20528ff9ccb2a7fcf8b70b0e7d739cb72cb58d4a87bf735461a28c8e71722",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

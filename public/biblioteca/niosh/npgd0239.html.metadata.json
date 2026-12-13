@@ -1,9 +1,9 @@
 {
-  "title": "Diphenyl",
+  "title": "Bifenil",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0239.html",
   "path": "/biblioteca/niosh/npgd0239.html",
   "sourceSha256": "15e0c260a0f3fca995f8719f5aa057ff5293c796fbe3967279a08c5c504614f8",
-  "sha256": "2a3b49ba2d2f968497ed0627ef108f750b754ec49524e3e2bde65afd3a849442",
+  "sha256": "92cad03ec38aeb573c3a9a9c6e5aef104d76438daee3c9fd381b258b79fd09f5",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

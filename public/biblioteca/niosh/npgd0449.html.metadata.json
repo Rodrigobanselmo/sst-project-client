@@ -1,9 +1,9 @@
 {
-  "title": "p-Nitroaniline",
+  "title": "p-Nitroanilina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0449.html",
   "path": "/biblioteca/niosh/npgd0449.html",
   "sourceSha256": "c961d666663988dfacbc02d9991ea7e9c1979f9589a870995e2cb8bc1d2cf6c2",
-  "sha256": "d5556a763399a69421c40b74c3045fef93f2c28e2288cb3e2a64d9d1e64e1d53",
+  "sha256": "2790da032f50b5ed916feecef0f6fe7e3cfd660ddb3d74de8bdb52b930254311",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

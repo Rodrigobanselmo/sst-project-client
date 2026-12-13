@@ -1,9 +1,9 @@
 {
-  "title": "Allyl propyl disulfide",
+  "title": "Dissulfeto de alil propila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0020.html",
   "path": "/biblioteca/niosh/npgd0020.html",
   "sourceSha256": "02d8ef9915ad22898db9136059c9e8dc05d8f91e8c0a60a29a768552870aca39",
-  "sha256": "829acb07ed52b06b59f27e2fae44420c8c9a31e6ea7a80069e28cf0cc441e43f",
+  "sha256": "39417e4a02ff9ad64757ef03574986b9bd0a6c91d7e008f788c140fbb683639b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

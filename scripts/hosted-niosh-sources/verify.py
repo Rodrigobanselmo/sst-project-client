@@ -3,8 +3,8 @@ from bs4 import BeautifulSoup
 import hashlib,json
 ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'public/biblioteca/niosh'
 count=0
-for f in OUT.glob('*.metadata.json'):
- meta=json.loads(f.read_text());doc=OUT/f.name.removesuffix('.metadata.json');b=doc.read_bytes()
+for f in OUT.rglob('*.metadata.json'):
+ meta=json.loads(f.read_text());doc=f.parent/f.name.removesuffix('.metadata.json');b=doc.read_bytes()
  assert hashlib.sha256(b).hexdigest()==meta['sha256'],doc
  if doc.suffix=='.html':
   s=BeautifulSoup(b,'html.parser');assert not s.find(['script','iframe','form','object','embed'])

@@ -1,9 +1,9 @@
 {
-  "title": "Malononitrile",
+  "title": "Malononitrila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0378.html",
   "path": "/biblioteca/niosh/npgd0378.html",
   "sourceSha256": "d01b78484cd3f5887839096d2cd01a90da6a9e57545a90bfbe6ecb35e8e2e1ea",
-  "sha256": "2ab73abcd2b311a1214f1ea5ca041f9c90985b2e6beefd5ee272e0a28e718199",
+  "sha256": "29e622d16629003f242413ee1e1cd2849b1314796919055736e7a25c1b328522",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

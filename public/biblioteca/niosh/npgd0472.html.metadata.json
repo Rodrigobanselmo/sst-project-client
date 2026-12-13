@@ -1,9 +1,9 @@
 {
-  "title": "Oil mist (mineral)",
+  "title": "Óleo mineral, excluídos os fluídos de trabalho com metais — Puro, alta e severamente refinado — Fração inalável",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0472.html",
   "path": "/biblioteca/niosh/npgd0472.html",
   "sourceSha256": "868dff5203b12057bc9b66104942c143e63dfee05c10a9835d8ea04ab13d356a",
-  "sha256": "3c84cea6b6943aa6d5320e7d388d9b922202bdec85288b3cfe7a1603437ec46c",
+  "sha256": "c7b682026eb405189d55d2d533cb747173c3abc6337c45d12f772b85c6496fae",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

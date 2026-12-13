@@ -1,9 +1,9 @@
 {
-  "title": "Graphite (natural)",
+  "title": "Grafite (todas as formas, exceto fibras de grafite)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0306.html",
   "path": "/biblioteca/niosh/npgd0306.html",
   "sourceSha256": "f3a9f0fffbc171e9cadd686e3eea0b2d21bfdfa9040975836085f74b7c5b5e38",
-  "sha256": "92219aa41e87eff1aed44ae4e8e671814f2a09b13f46858d026323e422ca9dc5",
+  "sha256": "bb3223698a5fbe745698b8c5e820002cfd7bc8d6465a2ab1ea3aa3178dcceeae",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

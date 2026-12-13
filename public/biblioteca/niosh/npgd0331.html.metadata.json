@@ -1,9 +1,9 @@
 {
-  "title": "Hydrogen bromide",
+  "title": "Ácido bromídrico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0331.html",
   "path": "/biblioteca/niosh/npgd0331.html",
   "sourceSha256": "1a4fee11330721651ff3cf2d907117882ce36ebb969eba815a21ff3e372170c1",
-  "sha256": "7300116c224d56d7874d4b5fefeabfc4d9b0f3a934aec4d18b5f9dcd2af2aaa6",
+  "sha256": "bcb3e6f3526db42763f125d84152c7e69e3665322673d622d35dae1d4428e6ee",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

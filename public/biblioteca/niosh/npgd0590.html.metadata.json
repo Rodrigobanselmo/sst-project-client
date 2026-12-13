@@ -1,9 +1,9 @@
 {
-  "title": "TEPP",
+  "title": "Pirofosfato de tetraetila (TEPP)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0590.html",
   "path": "/biblioteca/niosh/npgd0590.html",
   "sourceSha256": "415889a084814da2ae8e1983ec276fbb0bffb1e0582322d3b5cb6ab249c41363",
-  "sha256": "9b36f5c2a4d35a126f019a1afd518868f631c427bef81e8bebfb4bc95be0fdc9",
+  "sha256": "11a3c818d16f231aa8ffdfcfb5d7cc3166bc02e5cd851d3b193debd33cf91c5c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

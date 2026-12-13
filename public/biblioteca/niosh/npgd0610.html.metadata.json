@@ -1,9 +1,9 @@
 {
-  "title": "Thioglycolic acid",
+  "title": "Ácido tioglicólico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0610.html",
   "path": "/biblioteca/niosh/npgd0610.html",
   "sourceSha256": "ccd97a60246a5b7010d4519259eb416b07cbf24cd74ec803c9ad8d7ce23ce32a",
-  "sha256": "86d917676b2e03995e5252e22aada66dbb2de6ff22da6a90a12fbfadbc588e0e",
+  "sha256": "83e95bfa5bf051f1e4365209181036e492d0f84d7348af265415c1f879ea6ea3",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

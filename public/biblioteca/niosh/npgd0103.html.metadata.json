@@ -1,9 +1,9 @@
 {
-  "title": "Carbon dioxide",
+  "title": "Dióxido de carbono",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0103.html",
   "path": "/biblioteca/niosh/npgd0103.html",
   "sourceSha256": "6a02558c17fd838d7195f9afc0b4953d3e456ada222a5f1283a0db2ccc017a61",
-  "sha256": "90f8e0ab21548c3f1904ec63ff2077c7d4de2da8aeff5f334c668e675ff5a9a8",
+  "sha256": "9c9fab3013fd702c67ff10b3ded8711efa385272687890f9be36a0a884aa7074",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

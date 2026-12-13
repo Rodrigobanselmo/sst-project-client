@@ -1,9 +1,9 @@
 {
-  "title": "Carbonyl fluoride",
+  "title": "Fluoreto de carbonila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0108.html",
   "path": "/biblioteca/niosh/npgd0108.html",
   "sourceSha256": "209f28d17e5f0eb40af777dc8e79cce4f53b6127ca4947e129010d3a0b31da11",
-  "sha256": "14262c54bf3c2b55bbf722686813e6b24262d3460b3cc4403fa9d8667fc9f07a",
+  "sha256": "7c60cc68dfa6566b0b8830ebcea19e4d912e8d9d6bb7ab4c2beaacc6f1926e2c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

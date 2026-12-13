@@ -1,9 +1,9 @@
 {
-  "title": "Bismuth telluride, undoped",
+  "title": "Telureto de bismuto - Não aditivado, como Bi2Te3",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0056.html",
   "path": "/biblioteca/niosh/npgd0056.html",
   "sourceSha256": "ac17f3b694c32cb486b39f016cfec268ec4d9097da114753ca201b8fc8ce54a7",
-  "sha256": "608e7f92d6ce833bced6b9028c4e96e034caac430e757422ac1b47c33508c205",
+  "sha256": "8509f2dc9099e561e4f729480f5199bc6c92f7c097088ab0479c5429d0eb654d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

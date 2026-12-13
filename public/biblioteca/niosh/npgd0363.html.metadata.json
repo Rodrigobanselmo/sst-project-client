@@ -1,9 +1,9 @@
 {
-  "title": "Isopropyl glycidyl ether",
+  "title": "Éter isopropil glicidílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0363.html",
   "path": "/biblioteca/niosh/npgd0363.html",
   "sourceSha256": "c21c7e255f169ffc65560fa29ecf20d5fb7ca8bb94899c3f91fec5efbe36a68f",
-  "sha256": "4a20e3d8610cbad3bd6407b0e77feb4fef345d80a03d276a3d310563d50570dd",
+  "sha256": "bbd2b3d24554ada044fb16b724adfebabb5996818e595e74762567b786cd3d51",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

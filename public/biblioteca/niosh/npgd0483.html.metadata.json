@@ -1,9 +1,9 @@
 {
-  "title": "Pentachloronaphthalene",
+  "title": "Pentacloronaftaleno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0483.html",
   "path": "/biblioteca/niosh/npgd0483.html",
   "sourceSha256": "4252166dc7a54a28405ad5977db696845648a3b6286e89d66c87bcf777d9a919",
-  "sha256": "dc3bd8b086d9e35bda4b5e642102dc3e733b86cd2c216213620ed4bff15854cb",
+  "sha256": "8599677e1744087e696e6205fd0e948102c595cdd48e1caea644b6d0d205ab94",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

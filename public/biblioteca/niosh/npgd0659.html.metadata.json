@@ -1,9 +1,9 @@
 {
-  "title": "Vinyl cyclohexene dioxide",
+  "title": "Dióxido de vinilciclohexano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0659.html",
   "path": "/biblioteca/niosh/npgd0659.html",
   "sourceSha256": "09716f6f952cffc5abc00301e9786a648ebecfe698c391c77b8a0eb90223f3ed",
-  "sha256": "e0a8d27351ab76b542e27026b1272c7f6a256e18dd3559d761b057d9a72104c0",
+  "sha256": "0172f29f8fb536ffc8ed476755be53e8189dca671b8a867ca6c2567ebc1eb089",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

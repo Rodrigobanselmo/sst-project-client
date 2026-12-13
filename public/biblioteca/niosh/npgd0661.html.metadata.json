@@ -1,9 +1,9 @@
 {
-  "title": "Vinylidene chloride",
+  "title": "Cloreto de vinilideno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0661.html",
   "path": "/biblioteca/niosh/npgd0661.html",
   "sourceSha256": "39100cf91fcddd3cfd70166026915e4e8eca03f42a82cf0058e0567c12d3f4a2",
-  "sha256": "2bca697d3c0f6c1a7e72d0b144d7f82b28e8517d317becb82636ead52f458879",
+  "sha256": "e9a9d453bab6bd04791c1fa981a7ed2bbc6c808edbbbf9638c9747aa54c7277b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

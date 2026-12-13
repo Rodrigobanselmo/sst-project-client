@@ -1,9 +1,9 @@
 {
-  "title": "Hexachloronaphthalene",
+  "title": "Hexacloronaftaleno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0317.html",
   "path": "/biblioteca/niosh/npgd0317.html",
   "sourceSha256": "dd2c421a80ffdc17e12ce81ad4e0bdb25c7887430d4015ebd75b39816fa647f2",
-  "sha256": "e418326bd059b9a939429236051ad7f07582187648d28e0c546999fd7b411bdc",
+  "sha256": "3e02de8e9accc5db80d6f1554799707cd05d93bb8f4d77ca2eb2b62b6b024175",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

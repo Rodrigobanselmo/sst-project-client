@@ -1,9 +1,9 @@
 {
-  "title": "Isoamyl acetate",
+  "title": "Acetato de isoamila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0347.html",
   "path": "/biblioteca/niosh/npgd0347.html",
   "sourceSha256": "aecf3766e14f9d6c690f1e297f59c73476c9acb030f1143dfc9fe0b26a4e6e34",
-  "sha256": "b41d25917d54ed832a26a45e2f2c1ea657558d720a2c016a7d9b7dea198e4253",
+  "sha256": "3f39577bb933dc099c02216e3eae411f632fb33ad0a2e4eaaf4a1d37a11093ac",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

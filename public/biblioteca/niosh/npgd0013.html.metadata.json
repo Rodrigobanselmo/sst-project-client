@@ -1,9 +1,9 @@
 {
-  "title": "Acrylic acid",
+  "title": "Ácido acrílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0013.html",
   "path": "/biblioteca/niosh/npgd0013.html",
   "sourceSha256": "82b08ecbcf56b3c7feccdac1048070c51ade2d6018d29b66b2d1b03ccf6ffa7c",
-  "sha256": "46508800557cd872aff4dad26dfdb77194287e1c57389c317ff0f2004e39e3a2",
+  "sha256": "5b1967e17e18e8aa57540973baacef8413d4c4711fd8e4b71dc6280f620e804a",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

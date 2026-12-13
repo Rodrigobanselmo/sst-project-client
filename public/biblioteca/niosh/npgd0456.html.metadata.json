@@ -1,9 +1,9 @@
 {
-  "title": "Nitroglycerine",
+  "title": "Nitroglicerina (NG)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0456.html",
   "path": "/biblioteca/niosh/npgd0456.html",
   "sourceSha256": "352e19142425f2167dd87ebfa3dbe3ae9e16ee11a95f9cba8c98d5ecfa6e6184",
-  "sha256": "8c7bac167e735ec3d6fa96b35aea534f21b824d13e4d69009d91ddcd5cb1a492",
+  "sha256": "573d615539a9b926fcaa950c30360e479310b737b010fb7058c27a100b625e87",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

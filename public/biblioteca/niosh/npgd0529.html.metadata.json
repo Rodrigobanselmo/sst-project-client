@@ -1,9 +1,9 @@
 {
-  "title": "Propionic acid",
+  "title": "Ácido propiônico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0529.html",
   "path": "/biblioteca/niosh/npgd0529.html",
   "sourceSha256": "10007a6ceaf70f1e2ddd910c13aaecc3cbc561f57ecf5206755555a8406fc800",
-  "sha256": "78c3e7d9cbce41c3e93f18c95972b33c6473061e3ea4525ea24c0e901564afcd",
+  "sha256": "bff7aeaa80d54b8c1abd548d37da8ff276c94086e603c7a593040bddcbdbe1d1",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

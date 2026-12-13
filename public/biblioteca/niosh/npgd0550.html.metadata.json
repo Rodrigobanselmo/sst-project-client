@@ -1,9 +1,9 @@
 {
-  "title": "Selenium",
+  "title": "Selênio e compostos, como Se",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0550.html",
   "path": "/biblioteca/niosh/npgd0550.html",
   "sourceSha256": "59270bd4e4b32a5211c092a91455667880b693d6a35058239018c4e7a7896978",
-  "sha256": "20aa10faf8830102807151aab88fb16eba647c6c027f63ede16c34346c0aa7c1",
+  "sha256": "14e3e098378cfe75761f1be7052aa0e513ef4481b5163fc74efa13968199ded9",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Diazomethane",
+  "title": "Diazometano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0182.html",
   "path": "/biblioteca/niosh/npgd0182.html",
   "sourceSha256": "95ec5a2f380197f09b27c05b4273edff098632e77c179c8732b76989aa5796d3",
-  "sha256": "b87d9eafd5933daa31362d4366979914423ca60eaff42578479a2ac8fc8dac9a",
+  "sha256": "e276f9ea2e2f7bfad291dca9a47fefe06629b3c80c987f3d813b4a093967e1b9",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

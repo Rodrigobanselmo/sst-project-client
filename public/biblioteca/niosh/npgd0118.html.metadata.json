@@ -1,9 +1,9 @@
 {
-  "title": "Chloroacetaldehyde",
+  "title": "Cloroacetaldeído",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0118.html",
   "path": "/biblioteca/niosh/npgd0118.html",
   "sourceSha256": "7db157115d4bb0a4835e31a6542e56e1519013b691302e13325cb209d6533506",
-  "sha256": "7914f1054d692ebb5f01009116a2d519d1f6d7f81f3797fbd50119519890dbdc",
+  "sha256": "99d180d098c25fbad19b3c2d2a673c8e6227e1e88d003f91c841cf7fb9297671",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "n-Butyl lactate",
+  "title": "Lactato de n-butila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0082.html",
   "path": "/biblioteca/niosh/npgd0082.html",
   "sourceSha256": "fb88d069ef4762c65dc77de860d5964251b1e8968084f99ee6edcbe32b567ffb",
-  "sha256": "f446b36d1f154aac142ac110f3de27a52d032bcf0d1a2419b3ae26616a2d5de6",
+  "sha256": "056502b613fea7517409971b8c6302c366cedd814b6153f3f4799191f7de7ede",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

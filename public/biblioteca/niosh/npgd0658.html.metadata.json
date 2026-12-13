@@ -1,9 +1,9 @@
 {
-  "title": "Vinyl chloride",
+  "title": "Cloreto de vinila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0658.html",
   "path": "/biblioteca/niosh/npgd0658.html",
   "sourceSha256": "256842ddf35fb42874e7e88a11f78a6e86978d5eb29f7031702a5009499341cb",
-  "sha256": "693396cd90c4f75bd81a3adabcd62aa46f6dcca47bdd185d9cb419942b5391bc",
+  "sha256": "b632d8be2c4c228722175bab0f5ababa9f72e603195ce4be2a3433e10fa07aa7",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

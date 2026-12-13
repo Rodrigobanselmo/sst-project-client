@@ -1,9 +1,9 @@
 {
-  "title": "Hydrogen cyanide",
+  "title": "Ácido cianídrico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0333.html",
   "path": "/biblioteca/niosh/npgd0333.html",
   "sourceSha256": "5a7ea3bf7e855f096569792b6ef236059812734a24f878d0799742d1f7e44634",
-  "sha256": "13484c47669236db62e32f99e5d6487010cde5af035ef39ad847ca164d61d652",
+  "sha256": "c22f00cc6b47ffa10e5b2798459ccb23138f3f66031c493ecaef2b9ae7974edf",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

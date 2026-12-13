@@ -1,9 +1,9 @@
 {
-  "title": "Ethyl formate",
+  "title": "Formiato de etila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0278.html",
   "path": "/biblioteca/niosh/npgd0278.html",
   "sourceSha256": "4e7342ebaa50dd85c8c2fd789378a9695364e320712ab28987994ed409c03a39",
-  "sha256": "93315a6a82ed3bd99bb058c69c5e45ecd38ed1c293efcbea09d5ef9d22d546df",
+  "sha256": "99b124783781447966b2bf289ceca35c70d4bb8a61df5ba6150afd600804c8da",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

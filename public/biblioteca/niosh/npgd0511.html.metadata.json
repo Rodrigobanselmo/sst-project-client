@@ -1,9 +1,9 @@
 {
-  "title": "Phosphorus trichloride",
+  "title": "Tricloreto de fósforo",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0511.html",
   "path": "/biblioteca/niosh/npgd0511.html",
   "sourceSha256": "34836a4072352791975a27535dfb56b5513d76df8bb494eb9d17710ea10b1308",
-  "sha256": "2f924bf38beca523d4000a7f3d74b30b706953fd2518133f4353b625db56944b",
+  "sha256": "9e59dcfe6dcaa7b468701151b2991e01d5c732895e755de63cc5963b6af73263",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

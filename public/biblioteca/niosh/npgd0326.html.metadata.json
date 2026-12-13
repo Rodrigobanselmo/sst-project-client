@@ -1,9 +1,9 @@
 {
-  "title": "Hexone",
+  "title": "4-Methyl-2-pentanone",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0326.html",
   "path": "/biblioteca/niosh/npgd0326.html",
   "sourceSha256": "21ae4a4a336c6e6ddd84f8cda6029bc453ffe07c5b93e46005a8e5885df239d7",
-  "sha256": "b9957a78e1fa9b72afb725ecec6643df2ed75e75086e2139090c6267be5e34cd",
+  "sha256": "39fcadda31211d9e1e35f918817578011b111720fc2425039695af7defc3395f",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

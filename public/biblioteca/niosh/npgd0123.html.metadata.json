@@ -1,9 +1,9 @@
 {
-  "title": "Chlorobromomethane",
+  "title": "Clorobromometano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0123.html",
   "path": "/biblioteca/niosh/npgd0123.html",
   "sourceSha256": "47c97ca178cbdaf2b0ae0e4aae4f234b2d66902b2d037a984e0ac2ebf909683a",
-  "sha256": "1f613df07597a21b8f2d2f6d1e5be0b0c0f1e4c5d25be25661d09f7f13cde3f1",
+  "sha256": "c011bdda17a92b3c3b5df11fca89614b175126dce525039560e8db87b79a9ae5",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Phenol",
+  "title": "Fenol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0493.html",
   "path": "/biblioteca/niosh/npgd0493.html",
   "sourceSha256": "dc587456025f44e013e87e3369ff2705d868a9181adcd9f8ff35115c9d5ea269",
-  "sha256": "4b12de25f2b478af1fe777b038a3649d97f7152c40a0c7fbcd11b2554ef7d5f8",
+  "sha256": "570c0e275e0048b18048a8e399105da14f9d0e194fac0898e35ad3811b741f2f",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

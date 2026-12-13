@@ -1,9 +1,9 @@
 {
-  "title": "Paraffin wax fume",
+  "title": "Parafina, cera (fumos)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0477.html",
   "path": "/biblioteca/niosh/npgd0477.html",
   "sourceSha256": "a70615d52b8945475c02879fb8b3ef14ff9fa6c8e5e8fa82270e17643f9bf3e2",
-  "sha256": "033c4b8b24fb9197fd6ee536b68a46c43f10e7d8777d2873e229e4d0943d473d",
+  "sha256": "710974a0821099e3cdea8fae609531f6af7a2d761a015bbd58503c682e8f6eb1",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Hexamethylene diisocyanate",
+  "title": "Hexametileno diisocianato (HDI)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0320.html",
   "path": "/biblioteca/niosh/npgd0320.html",
   "sourceSha256": "c1686f6a7a7c1d92cf05cd2f5339ea4a433f127044468c172da8df873ed665a8",
-  "sha256": "4e8d1f157172f058ba6ff8d8c61062e9d2ac6d9d4c20c514432324532136af17",
+  "sha256": "6201f7b92326069558e568483e2dbb44b2ea622395e7711fced8f7a468624135",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

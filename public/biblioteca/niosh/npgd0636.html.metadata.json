@@ -1,9 +1,9 @@
 {
-  "title": "Trimethylamine",
+  "title": "Trimetilamina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0636.html",
   "path": "/biblioteca/niosh/npgd0636.html",
   "sourceSha256": "d98d9af1a4c66ad93e83cc0507cc785ed6ee0167a3bb9616d56c92ac48217975",
-  "sha256": "380d2964ba312c22a96d8a2930a7187341e50a378d3f300451ffca4c81575baf",
+  "sha256": "db0bc32435ffd97975af3183cf63e48af7f33c3f49c20bcfe8586de1bafbdd5b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

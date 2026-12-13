@@ -1,9 +1,9 @@
 {
-  "title": "Ethyl mercaptan",
+  "title": "Etil mercaptana",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0280.html",
   "path": "/biblioteca/niosh/npgd0280.html",
   "sourceSha256": "c86a048543b7a5ddaf734948da5505104cf9389dc29be59640c1b72da11d622c",
-  "sha256": "4d26f6eab63d3e5aff17530389c4666704433a64ad2f1e36ed166617268473fb",
+  "sha256": "cd488f4156f0c8ee1d3575fb420a7d22cc7fcb2d24f7980d085f008d6bfaef90",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

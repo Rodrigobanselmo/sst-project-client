@@ -1,9 +1,9 @@
 {
-  "title": "tert-Butyl acetate",
+  "title": "Acetato de terc-butila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0074.html",
   "path": "/biblioteca/niosh/npgd0074.html",
   "sourceSha256": "580cfa1221bbf45c388a94fc050517355dd4f1712237929d762e5429cc528d05",
-  "sha256": "2c56794c5569b3d9212b820cb5a3b62534af9b4554ba99d4e08f8f7bb1871da1",
+  "sha256": "7e8abcf46ca3570416669e33b09edd63fe34e2c5528f5ae82f383d913abfad9e",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

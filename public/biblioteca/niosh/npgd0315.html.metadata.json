@@ -1,9 +1,9 @@
 {
-  "title": "Hexachlorocyclopentadiene",
+  "title": "Hexaclorociclopentadieno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0315.html",
   "path": "/biblioteca/niosh/npgd0315.html",
   "sourceSha256": "be3cecc1dbf5f21b006452cf09b83acc32c165e940d098c533053ff49656466e",
-  "sha256": "d72c821d1bbba805d62bbc7f99df8f7655d78515da84d27667fe61c56015598a",
+  "sha256": "5c87b954abea524ad28ff508ac143c5c5a967b50d519b05308d3220c998b3cfc",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

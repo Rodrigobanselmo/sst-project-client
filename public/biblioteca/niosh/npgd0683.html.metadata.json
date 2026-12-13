@@ -1,9 +1,9 @@
 {
-  "title": "Phenyl ether-biphenyl mixture (vapor)",
+  "title": "Fenil éter-bifenil mistura vapor",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0683.html",
   "path": "/biblioteca/niosh/npgd0683.html",
   "sourceSha256": "8b05161068dfe449699a6aa39b680833d0a09032a0214014df4cd9aa1c314e79",
-  "sha256": "0bbe4a0104157db4d4e6700a4c24e6cddede485c391bfd8eba2d9d9f67d1fe43",
+  "sha256": "76a4892a67421fafa03f35996a6bc615408be177367b35c4d468a8b101b996f6",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

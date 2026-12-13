@@ -1,9 +1,9 @@
 {
-  "title": "Isobutane",
+  "title": "Isobutano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0350.html",
   "path": "/biblioteca/niosh/npgd0350.html",
   "sourceSha256": "f998cb3e05502e20ee97e359c99ef369e7d06c7d17599decf8ac75b47964d442",
-  "sha256": "222c3791a8ec8b2c0edc832b2a67cc49bdcc494592f948be716cb0045a979753",
+  "sha256": "5e1ff32c6c80099aca7b60dd6fd4c278133a050705d218d859da736bd9cf0110",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

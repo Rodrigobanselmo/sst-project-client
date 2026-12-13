@@ -1,9 +1,9 @@
 {
-  "title": "1-Decanethiol",
+  "title": "1-Decanotiol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0176.html",
   "path": "/biblioteca/niosh/npgd0176.html",
   "sourceSha256": "121edc607cca7e724ebaa93e85612655b3c3d28a05be21ed8f668fbd8209e838",
-  "sha256": "81c18e6021f26a5d8c92c7fbbe9ba58ae9242c61b1f23a1b73df7ca197c06aee",
+  "sha256": "82e3bfe401167fa921d97dbf0ad6c0b8b8f87a7c9fe0d7ab87365c722d0f3666",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Calcium hydroxide",
+  "title": "Hidróxido de cálcio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0092.html",
   "path": "/biblioteca/niosh/npgd0092.html",
   "sourceSha256": "01b7d03fb4d97502480b16a213b0cfdf0ed30c1e06ba69ae12761038eed5f827",
-  "sha256": "5cb37592b539a06be4f435f827ad7394c8ceb75663665d68b86177f3ff8558b8",
+  "sha256": "f46b3aceb120cae1798cd5d2de9f8d1142d82e17d39699829d3c274f63089723",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

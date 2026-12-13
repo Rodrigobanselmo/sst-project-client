@@ -1,9 +1,9 @@
 {
-  "title": "m-Terphenyl",
+  "title": "m-Terfenila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0592.html",
   "path": "/biblioteca/niosh/npgd0592.html",
   "sourceSha256": "0cfd28244cb8bc2f0f45f076024fbc6de77a34d5e76dfde35c748fe26a3ab518",
-  "sha256": "830be43864070686b82ed2f9ab36e551ef326b60786002a95e8dcb7f3de0f4cf",
+  "sha256": "8bf2afd7d8ca882844ba85bb94d4a8c988b1a9fa9ee0cdffd6fd374a853b5a4f",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

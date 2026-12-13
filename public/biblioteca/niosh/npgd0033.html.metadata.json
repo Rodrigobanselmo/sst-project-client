@@ -1,9 +1,9 @@
 {
-  "title": "Aniline (and homologs)",
+  "title": "Anilina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0033.html",
   "path": "/biblioteca/niosh/npgd0033.html",
   "sourceSha256": "7e59a7ac8654f38218295b6a46ee57866f5a8fda8053e540e50103cb4d8e28f6",
-  "sha256": "c57b638ab94b42919f847bad7466d961623b0478098f5e6ef020744e8aeb77c3",
+  "sha256": "6a7bc045737fbc38b42c5512a20d008e3d2d54ab556e61b373b42972af6325ba",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

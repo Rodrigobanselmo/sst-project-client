@@ -1,9 +1,9 @@
 {
-  "title": "Glutaraldehyde",
+  "title": "Glutaraldeído, ativado e não ativado",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0301.html",
   "path": "/biblioteca/niosh/npgd0301.html",
   "sourceSha256": "d221950d57a23351bf0b030912d85e6cfc3cca014139fb57deaad13af20c1a94",
-  "sha256": "e6a21e4c8d70ce293ca49b6b590d7cd36b3661cc1c5c32e26e51bef557271695",
+  "sha256": "b085d5f2193418ca003dc070fc37fe9ae64dd56e8e9bdd1d7a2b5b916abb5f27",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

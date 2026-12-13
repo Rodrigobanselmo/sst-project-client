@@ -1,9 +1,9 @@
 {
-  "title": "1,1-Dichloroethane",
+  "title": "1,1 Dicloroetano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0194.html",
   "path": "/biblioteca/niosh/npgd0194.html",
   "sourceSha256": "715338119fb3c121d6aadc46330e7f156ded27a8f08c5a31ccf0e9cdccc91a1c",
-  "sha256": "526e1ae1772d11155ce857a9b6be80bb0bd8eeb570fc50472f3c753aa809b637",
+  "sha256": "9c2f6f02e38baa15888f1a1dfa9c0f1c54c5293df7d4457bba9afe72f75495c3",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

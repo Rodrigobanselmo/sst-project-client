@@ -1,9 +1,9 @@
 {
-  "title": "1-Octadecanethiol",
+  "title": "1-Octadecanotiol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0469.html",
   "path": "/biblioteca/niosh/npgd0469.html",
   "sourceSha256": "351037b6c478b7023b6657fe913238e4a5d76d1aa18949a24d33eb0dba87cea7",
-  "sha256": "ece6f76c0180481af03da7b1db6c7c02320dc914731880538b5bc01149d41259",
+  "sha256": "7357b688062ab64408c392251b4e44c5263d6f539e7554cca4f11726a084a9d0",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

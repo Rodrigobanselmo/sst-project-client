@@ -1,9 +1,9 @@
 {
-  "title": "1,2-Dibromo-3-chloropropane",
+  "title": "Dibromocloropropano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0184.html",
   "path": "/biblioteca/niosh/npgd0184.html",
   "sourceSha256": "1f93d0b0e5f787fde40a68f4f8b30fa6bc1651b23e9f0ddfd967f3ff6d5e01e1",
-  "sha256": "8a24631e71dc07c5e3473bfa8e15714e1274dbdac0eb4a151cab38301337eb28",
+  "sha256": "bd043326c91e9faddb461465ac68e08435ec7df49d734414883cef0e737dab71",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Propylene oxide",
+  "title": "Óxido de propileno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0538.html",
   "path": "/biblioteca/niosh/npgd0538.html",
   "sourceSha256": "897c477884bae06eaec375fb5264494b7fe3301fc84bb0e98d073d70b09a8dc6",
-  "sha256": "55dcc4a40e44512cd4454da7dc5d4b789d0e151057f891d86e2b5be2f0c66cb0",
+  "sha256": "b00a4141a9f2a941896d911359158992b0e2de9ab2d3f63629686a6d79302b97",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

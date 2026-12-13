@@ -1,9 +1,9 @@
 {
-  "title": "Methyl iodide",
+  "title": "Iodeto de metila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0420.html",
   "path": "/biblioteca/niosh/npgd0420.html",
   "sourceSha256": "4a8489ad320392de483b2d70a08aff3f7a9b5137f99b4a6032950861e7c61f8e",
-  "sha256": "b23b12bf1d4127a5632300666a4677f8d1d8a76579d3514c0329395de2da799c",
+  "sha256": "bccf60f098d226c9d1fa31e6b197f23cd28922473ca0c8128ca8ae393a029b80",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

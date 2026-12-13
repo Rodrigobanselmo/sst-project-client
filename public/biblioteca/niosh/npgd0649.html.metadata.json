@@ -1,9 +1,9 @@
 {
-  "title": "1-Undecanethiol",
+  "title": "1-Undecanotiol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0649.html",
   "path": "/biblioteca/niosh/npgd0649.html",
   "sourceSha256": "f390c6d5f509151326ddb9f6f3f34fc5912e28b19592dcb0b3e48f412df93c48",
-  "sha256": "5260b809991f7980180280b0e0725478765a53003319610156667ba9864f853a",
+  "sha256": "8ff4ab5edccf93792fe0398f20f537e8eaabad33be6fcb93b103285a3f3a7d23",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

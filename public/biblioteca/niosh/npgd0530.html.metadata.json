@@ -1,9 +1,9 @@
 {
-  "title": "Propionitrile",
+  "title": "Propionitrila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0530.html",
   "path": "/biblioteca/niosh/npgd0530.html",
   "sourceSha256": "41387eb68407ab33c1f641b6a939b2852573bc738a01ad127852e84c07d1b38c",
-  "sha256": "3e14290f6a1dc02f4643124cfe37e576df88bf88523ad60bdf0faaba67272fbb",
+  "sha256": "4cfc5215970b6f2c24e5181c2e3fb736f6940ca416d4f45e771793b89a0523ff",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

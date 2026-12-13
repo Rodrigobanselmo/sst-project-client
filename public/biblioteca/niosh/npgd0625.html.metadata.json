@@ -1,9 +1,9 @@
 {
-  "title": "Tributyl phosphate",
+  "title": "Fosfato de tributila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0625.html",
   "path": "/biblioteca/niosh/npgd0625.html",
   "sourceSha256": "514bbf5bece06d4b6e3f6c68c0d46f329f4f2e0811402341e30762ecc630f8e7",
-  "sha256": "881e8a2f434b442d04e575dff30d78ed52bbc4138575cf668ae9e5c585dc0577",
+  "sha256": "1d10d7568184963286e896ef4444cf9c2e2b7c3e1713a0ced76541053b09d96c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Tetrahydrofuran",
+  "title": "Tetrahidrofurano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0602.html",
   "path": "/biblioteca/niosh/npgd0602.html",
   "sourceSha256": "53afb09545056f78c9e438eca8bddc15fe41744056e0ab2416111a2212e44108",
-  "sha256": "67ca01822ea0acc64d6e9f8afcee554538ce00d37a036073c665357e105bb425",
+  "sha256": "1fd08e1f5f6b7c7b8a41d5d194cae02c11d6f95df938f1cfbdda12cc6561ed35",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

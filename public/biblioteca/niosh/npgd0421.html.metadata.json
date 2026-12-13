@@ -1,9 +1,9 @@
 {
-  "title": "Methyl isoamyl ketone",
+  "title": "Metil isoamil cetona",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0421.html",
   "path": "/biblioteca/niosh/npgd0421.html",
   "sourceSha256": "9390f6315720125d692a52af2d29a08fd29b45dba25f224750d40847798b74a6",
-  "sha256": "4f8335797cb08b281b01ea7b31b4c64de6771a7a860bf7a8f96684ec893146bd",
+  "sha256": "2b7a57f3df354204fc3d28c7b541db03e80e9bec396ccef0e34a32d974247a4b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

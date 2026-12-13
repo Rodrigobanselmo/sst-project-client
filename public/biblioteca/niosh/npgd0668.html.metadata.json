@@ -1,9 +1,9 @@
 {
-  "title": "o-Xylene",
+  "title": "1,2-dimetil-benzeno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0668.html",
   "path": "/biblioteca/niosh/npgd0668.html",
   "sourceSha256": "60e5c0ae99a4e25d4554113fa3b6cb0c80af007a5935d383c02796c9ab86afc6",
-  "sha256": "db6c97fea6e76df3f72f50da76ff2a091f16499f85fa50545069778c4e8054b0",
+  "sha256": "b18885bce5afaee9289a6aa7e58fcaf16798e970ff2d0d0f86eafa56b86f63ec",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

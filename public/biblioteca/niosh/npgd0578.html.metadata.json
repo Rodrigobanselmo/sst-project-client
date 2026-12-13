@@ -1,9 +1,9 @@
 {
-  "title": "Sulfur monochloride",
+  "title": "Monocloreto de enxofre",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0578.html",
   "path": "/biblioteca/niosh/npgd0578.html",
   "sourceSha256": "be68d479ef5334cae3788cd59e008adbfee4e759979bcb05aef79e7798b9281e",
-  "sha256": "d89007358bc7051dc515c9ead40cb8fd7c39e2ce10240842c7e4db28f56817cb",
+  "sha256": "e287adfa5bcaf0351c784ca3879917f512abe328600a3e82d050f62785849447",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

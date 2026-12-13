@@ -1,9 +1,9 @@
 {
-  "title": "1,1,2,2-Tetrachloroethane",
+  "title": "Tetracloroetano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0598.html",
   "path": "/biblioteca/niosh/npgd0598.html",
   "sourceSha256": "8e609d7996381e2e3b1b9138c3c537057758c7f983ac8c2452bbda0e7fb0a18b",
-  "sha256": "51ca47d87efbd4c72cf738bf5755ce512e0e3aa4dce4550e43468650158d8c6f",
+  "sha256": "9bb95550d15cddd324a516e05a91ec2cd6f6b46303ef995a8a1ae434064d89c7",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

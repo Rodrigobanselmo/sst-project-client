@@ -1,9 +1,9 @@
 {
-  "title": "Lindane",
+  "title": "Lindano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0370.html",
   "path": "/biblioteca/niosh/npgd0370.html",
   "sourceSha256": "bf86d57e6a01aa603887aa58ef5be75192ff7e3f5851dd02f8703b8f61fc0eca",
-  "sha256": "f12eef1130eb4eb5a6fd2fbd6ba1aaa0906091a78179f19f969d106768ba91f9",
+  "sha256": "64092219a5fff0f96d4a0568cbb8fe0750a4e4299fd16ad81f1a481f9ceab423",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

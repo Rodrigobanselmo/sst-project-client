@@ -1,9 +1,9 @@
 {
-  "title": "Stoddard solvent",
+  "title": "Aguarrás mineral",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0569.html",
   "path": "/biblioteca/niosh/npgd0569.html",
   "sourceSha256": "47ab39f52496c2324e2e716c2d5656cacd9eb1e79926ad19870bfc5453dd3164",
-  "sha256": "4a5c529b02f97038a4d77f40abebd6aa3465765dc11a9599818209e16530e9aa",
+  "sha256": "c198aac1939748bf80cb5cf870f0ac32d602c74f080f84bfaafb85888c1893b2",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

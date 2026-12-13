@@ -1,9 +1,9 @@
 {
-  "title": "Ethyleneimine",
+  "title": "Etilenoimina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0274.html",
   "path": "/biblioteca/niosh/npgd0274.html",
   "sourceSha256": "fc6a979a16a861927a933a871c503139654102d9725effb479c35d16386409fc",
-  "sha256": "c9d99a4fef3361ef318a6dab03d1b7fac813f4ed7a2f112365c6609a621e140e",
+  "sha256": "95a87228344e90dc92834a6aa81c612f4e676a539830328aead630456623f488",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

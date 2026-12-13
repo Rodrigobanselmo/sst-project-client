@@ -1,9 +1,9 @@
 {
-  "title": "sec-Hexyl acetate",
+  "title": "Acetato de sec-hexila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0327.html",
   "path": "/biblioteca/niosh/npgd0327.html",
   "sourceSha256": "9c2e5d258f08eb578cf4c7a0162878b1fcdf43dd247c16b10cd10c3eed2042f9",
-  "sha256": "ce8e4be51f4d481c75d394543d75e13ad44bafd8f1f8279b5eaea857ccf8a8c9",
+  "sha256": "d8fcfdab408f0cc1675bc603e8d475f01b50fda47eed4616a43b7d9f3229c855",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Halothane",
+  "title": "Halotano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0310.html",
   "path": "/biblioteca/niosh/npgd0310.html",
   "sourceSha256": "36b8d42ae835893b0ddb6b619c115b754d496e010d396a06bc467ce2712a2463",
-  "sha256": "c64206b99f7d29578799489257ec831a79c31b5fe6356452d1d60fecfee179d4",
+  "sha256": "3986da8da6cd48deaa360389d86ff470a9b8fb315b21c7d3a89fc18f3a7e2ea5",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

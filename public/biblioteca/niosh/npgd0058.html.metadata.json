@@ -1,9 +1,9 @@
 {
-  "title": "Borates, tetra, sodium salts (Decahydrate)",
+  "title": "Tetraborato de sódio (deca-hidratado)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0058.html",
   "path": "/biblioteca/niosh/npgd0058.html",
   "sourceSha256": "164a12e354e502fc97e96a3cc6165f651ce0167ad8ef33eeaeb84b3b3ff3d3a8",
-  "sha256": "905923273bf8ae1a8ec9f3e2efa413e0b747e276bd0d2440b8b32a470590befd",
+  "sha256": "c60160f9360a5114a5bdb5dd592a863c189f0647114dd1a76b059d9ab0c624b1",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

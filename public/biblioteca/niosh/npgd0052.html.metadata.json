@@ -1,9 +1,9 @@
 {
-  "title": "Benzoyl peroxide",
+  "title": "Peróxido de benzoíla",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0052.html",
   "path": "/biblioteca/niosh/npgd0052.html",
   "sourceSha256": "de58ed89fd32a7045b827e0e9cd8943e7bf50a02bd972c0b223ccf08062a2815",
-  "sha256": "1f4b6a4598072ffe2e95263bf2af806f31259487511c53522ae51e796b5d8131",
+  "sha256": "c2e0af758cc396c92a70173560706520a042af09769ce82c264adab008bd1e0b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

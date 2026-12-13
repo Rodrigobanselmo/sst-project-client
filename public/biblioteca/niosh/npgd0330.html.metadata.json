@@ -1,9 +1,9 @@
 {
-  "title": "Hydrogenated terphenyls",
+  "title": "Terfenilas hidrogenadas (não irradiadas)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0330.html",
   "path": "/biblioteca/niosh/npgd0330.html",
   "sourceSha256": "8b7c62bb71ac52eb3df03cea2d5cc510ac1d94ce3985b35d40c894b33eb19f54",
-  "sha256": "9a8354bd901d64192333a7366140c4c7e846b03b911302699cafd30af984fb64",
+  "sha256": "eb5c092896f22db58654de85604529e8de7f83edc42c4c8e7046b9dd048f5d9b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "n-Hexanethiol",
+  "title": "n-Hexanotiol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0324.html",
   "path": "/biblioteca/niosh/npgd0324.html",
   "sourceSha256": "0eff404ddb6734250c9b70d5c2df56e425c391e2013f899eae1f76cf3647a29b",
-  "sha256": "8412a436e8c47783a21e7a53a86704b1a1dcfc90303dd7c377e435a93313fd0b",
+  "sha256": "13259e0311c877764043a9d0b736d3a9a9cc5ad61393bb7bb599380cf88c468f",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

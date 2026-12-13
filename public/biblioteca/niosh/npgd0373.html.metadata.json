@@ -1,9 +1,9 @@
 {
-  "title": "Magnesite",
+  "title": "Magnesita",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0373.html",
   "path": "/biblioteca/niosh/npgd0373.html",
   "sourceSha256": "7ca8f76d92e33bb1235be286ecd4ab8496eb107cf1f5e6294206d01796c1b954",
-  "sha256": "4d3221e2016a3c046c679e0d19b5a11917665d020986d8d180bbfb00c2af7378",
+  "sha256": "ae116499f2de35da0937b6d3a2e2936c2b9d57d44a37042cefb480da926d16d1",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

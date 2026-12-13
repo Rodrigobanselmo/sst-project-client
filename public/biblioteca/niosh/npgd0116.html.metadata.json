@@ -1,9 +1,9 @@
 {
-  "title": "Chlorine dioxide",
+  "title": "Dióxido de cloro",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0116.html",
   "path": "/biblioteca/niosh/npgd0116.html",
   "sourceSha256": "fce74b63f4bda47cfb1183845b882fca958ace71880f5ce089f15fb7bef5c1d5",
-  "sha256": "786c973188e9fc08c610d0bf8ce0df82c4ef59ce6f4e3be0ac2eed8bf00c49dd",
+  "sha256": "2efdf326df85532eab33c7fd0b1fbc3c5ac0309221c2e256b95162b66d35b780",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Melting Point": "melting-point",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

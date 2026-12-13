@@ -1,9 +1,9 @@
 {
-  "title": "Isoamyl alcohol (secondary)",
+  "title": "Álcool isoamílico (secundário)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0349.html",
   "path": "/biblioteca/niosh/npgd0349.html",
   "sourceSha256": "ec31c5de755507639a647b7a2e4cf5deb58128c2fe9f6b43b56a1377cbb256e6",
-  "sha256": "19f18b012c527e534807b4ae9eb5e4272446f85c9f0710af4469dfcd17f8dfed",
+  "sha256": "7d416d1e95ee9a7356e80c23e19e1d9fc36ef7edfc670b64af021fe86bcc13e8",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

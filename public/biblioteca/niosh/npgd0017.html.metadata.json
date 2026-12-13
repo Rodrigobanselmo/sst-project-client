@@ -1,9 +1,9 @@
 {
-  "title": "Allyl alcohol",
+  "title": "Álcool alílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0017.html",
   "path": "/biblioteca/niosh/npgd0017.html",
   "sourceSha256": "315744cf12876c9eaac96ac3394e57e83e5f0bc4e8fe024c2d53a360ac0e0494",
-  "sha256": "569c617aab4c1ecbd4397864ccc8546e5ad36286827d62753a39e1601070339e",
+  "sha256": "e6d1558f3905223865b7b6f8575f2c61a59ac861f6804da87247a26d2ea5daec",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

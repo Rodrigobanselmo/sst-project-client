@@ -1,9 +1,9 @@
 {
-  "title": "p-Phenylene diamine",
+  "title": "p-Fenileno diamina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0495.html",
   "path": "/biblioteca/niosh/npgd0495.html",
   "sourceSha256": "3642b4b55e52256a53d4c2a7c2119c068a41d02eae0b9ff69bfcc86bf85e5075",
-  "sha256": "96730057398874fec65a74c887b2db697e73c85795c17e93ec689839e8684c4d",
+  "sha256": "c257c7f593f4139a9d101843f1c1860f8445d45671eb6cc444666e8d33e5cabe",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

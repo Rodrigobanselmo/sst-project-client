@@ -1,9 +1,9 @@
 {
-  "title": "Iron oxide dust and fume (as Fe)",
+  "title": "Óxido de ferro: poeiras e fumos (como Fe)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0344.html",
   "path": "/biblioteca/niosh/npgd0344.html",
   "sourceSha256": "b41e3fcde92eee731f6e75a25d6320ef5637a87c3ad0d8433ba3d74d0fb0af68",
-  "sha256": "76db6bd2b39e4d5774310140aa000ebc7f4b02c32f13f8282f40f94942e67813",
+  "sha256": "da56a261e00946e1cab4829b0debf2e656e189e3468218a9e44170b55ed9dbb4",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

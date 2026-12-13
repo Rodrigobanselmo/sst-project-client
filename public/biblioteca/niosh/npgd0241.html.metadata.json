@@ -1,9 +1,9 @@
 {
-  "title": "Dipropylene glycol methyl ether",
+  "title": "Éter metílico de dipropilenoglicol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0241.html",
   "path": "/biblioteca/niosh/npgd0241.html",
   "sourceSha256": "5149800643c641ec619ebfe17bb2cf86c6ac09c32e7887d3848988c12b80df78",
-  "sha256": "7ab8ab44d7fa09d32fb2f904d279804a0657a68e5f69f39275cb30cc4ac9410f",
+  "sha256": "5a69bba4774a1902ca8e1256f9b08f4a55857d21e2156aeda98a07b35c5091c1",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

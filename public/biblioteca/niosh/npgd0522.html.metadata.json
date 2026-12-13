@@ -1,9 +1,9 @@
 {
-  "title": "Potassium cyanide (as CN)",
+  "title": "Cianeto de potássio (como CN)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0522.html",
   "path": "/biblioteca/niosh/npgd0522.html",
   "sourceSha256": "ba2c277074c548c21eb57a82333d664734008777d242af832a7bae3c452cca62",
-  "sha256": "77d36add757a88b016f943d19d9f716e283e38387bcda6d9c26afb3c0b539ec7",
+  "sha256": "79b04f5cb0efdfa5bf0a0bfa070db09adb2282e3d4706c90b14e23fd280f053c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

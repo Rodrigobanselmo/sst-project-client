@@ -1,9 +1,9 @@
 {
-  "title": "Petroleum distillates (naphtha)",
+  "title": "Destilados de petróleo",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0492.html",
   "path": "/biblioteca/niosh/npgd0492.html",
   "sourceSha256": "f0541365f9c8e666e82e0732b91c471f3554b7b44779aa1ef82e1116b2f23e2f",
-  "sha256": "d6863e051ec141c2f72528bff244588eece2e80e798a636cee1ed0947926da86",
+  "sha256": "036a79af15cedb5572811fcc50842c3dc142bb6722d0e7073c6d807cd718180f",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

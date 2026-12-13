@@ -1,9 +1,9 @@
 {
-  "title": "1,1,2,2-Tetrachloro-1,2-difluoroethane",
+  "title": "1,1,2,2-Tetracloro-1,2-difluoretano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0596.html",
   "path": "/biblioteca/niosh/npgd0596.html",
   "sourceSha256": "830877610554e8950434ff401c346fb5053faf6541ba4e08d92b22763c8575af",
-  "sha256": "9af2e8b81efcdd2365c396cfa7424509a4c23385816e5acb247553c51b5ebe4d",
+  "sha256": "cc38b4f81529cfe309b6af9adeddcbc306825c378ebd6f2cf2f4623baf0f1e9a",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Chloroacetyl chloride",
+  "title": "Cloreto de cloroacetila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0120.html",
   "path": "/biblioteca/niosh/npgd0120.html",
   "sourceSha256": "9cdc1fee3912fc04b9a242369837e4314110715cf46354380b4ee70ec9a3fbe6",
-  "sha256": "a8451f81bbd5ca49653a5cef00e309f695324dcd306e60202b2f1aeb2258d786",
+  "sha256": "a897d2e5c5e48adf3dc5fc34bcc0af8dee969f87d5b6279f5d52127bc55c5d85",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

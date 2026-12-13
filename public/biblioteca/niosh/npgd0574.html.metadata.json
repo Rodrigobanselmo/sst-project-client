@@ -1,9 +1,9 @@
 {
-  "title": "Sucrose",
+  "title": "Sacarose",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0574.html",
   "path": "/biblioteca/niosh/npgd0574.html",
   "sourceSha256": "b5c4b79f86de7fbc949fc3a7c15a5595fce56a8a03f8072af854f5e6deaaddc9",
-  "sha256": "96c3329e1b7f6a475aa84bac01a6da940ffc8dcfdd023c1847a3d83221510afc",
+  "sha256": "2822c6e362e6c372f58fca08eef110977f7d360d021a060296afce40d1697a5f",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Freezing Point": "freezing-point",
     "Relative Gas Density": "relative-gas-density"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

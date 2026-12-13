@@ -1,9 +1,9 @@
 {
-  "title": "Aluminum",
+  "title": "Alumínio metal e compostos insolúveis",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0022.html",
   "path": "/biblioteca/niosh/npgd0022.html",
   "sourceSha256": "a7f4f2442763bdf3d1a81520895ef43a810c51c6eb39095595dac997714a59de",
-  "sha256": "7c0cc233067cc386a89f96284302f75f154b438bb42b7b1c0dbfb2be01a4fddd",
+  "sha256": "ae67be0443132cb9fa5c239330ea819001998f3beca126e9f6c7a9475e2f913b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Phosphorus (yellow)",
+  "title": "Fósforo e seus compostos tóxicos.",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0507.html",
   "path": "/biblioteca/niosh/npgd0507.html",
   "sourceSha256": "af1563eec5eb071da4d30171c4ea6744a14471f56e16720daeec2a3219a6597e",
-  "sha256": "e78f2605987c00840939fc3f1320ac99cb6322e9bc838199349c266f236c0fa3",
+  "sha256": "3166529d13d8526761463795f63caef700a8094b7920ef02f0ce801887f26dbf",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

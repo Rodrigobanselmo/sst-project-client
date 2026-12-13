@@ -1,9 +1,9 @@
 {
-  "title": "Dimethyl carbamoyl chloride",
+  "title": "Cloreto de dimetil carbamila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0224.html",
   "path": "/biblioteca/niosh/npgd0224.html",
   "sourceSha256": "10c36109236359b050d4e1037fc9ab0e80607dc3c03acb9c836b9093d74bff7c",
-  "sha256": "ecfd4ed6e3ed8109b73220de2290f3fb80e57c0fdc19b45b58ef51a30f3f138e",
+  "sha256": "cb1692f7f6e1245e283cfe1be585eb1a7b67666fb64c593b3944b96ffaa64d0e",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

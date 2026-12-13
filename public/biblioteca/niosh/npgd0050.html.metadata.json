@@ -1,9 +1,9 @@
 {
-  "title": "Benzenethiol",
+  "title": "Fenil mercaptana",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0050.html",
   "path": "/biblioteca/niosh/npgd0050.html",
   "sourceSha256": "0eed6508b761cd1c8f83087ac1e54e58d65a385d09a1560dbd441e56b98963ee",
-  "sha256": "6457860f5ddd788dca39351f552032c014ea590c3c9cd51fc92bda20329e3cf0",
+  "sha256": "27715c244b9d76265c2fb0cd48505bc8b76faab5546a69f833b8eb2f8445d120",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

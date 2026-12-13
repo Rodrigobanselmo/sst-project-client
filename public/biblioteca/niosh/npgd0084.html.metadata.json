@@ -1,9 +1,9 @@
 {
-  "title": "o-sec-Butylphenol",
+  "title": "o-sec Butilfenol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0084.html",
   "path": "/biblioteca/niosh/npgd0084.html",
   "sourceSha256": "896e13f2573306ab0dcf1da96fb20d933f69ec8cc99ee38d24838d515a03f646",
-  "sha256": "0f5a7dc49712d9ac9d1cd9ee2e1a373d2449b63ec591af770ee2948ba0d303f7",
+  "sha256": "ff50f3ff76898d3a2b4a8f51d254f49ba2ed2054ae6a80603b21e3192505cf76",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Triphenyl phosphate",
+  "title": "Fosfato de trifenila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0644.html",
   "path": "/biblioteca/niosh/npgd0644.html",
   "sourceSha256": "1fd7bbb8d1795c1fbd7446078085099cbee250e1aec80fca17df54af27c8b2ec",
-  "sha256": "52073f2d576f64acc65ec9335f2f95a4023f5cc2e2773ac3c9deaa974a0e23ab",
+  "sha256": "51012e77bf73dc38a642762f5ef7469de4a7f5156c94a369717a3b949fe5848b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

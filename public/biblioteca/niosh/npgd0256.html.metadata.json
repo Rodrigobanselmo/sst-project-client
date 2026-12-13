@@ -1,9 +1,9 @@
 {
-  "title": "Ethanolamine",
+  "title": "Monoetanolamina (MEA)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0256.html",
   "path": "/biblioteca/niosh/npgd0256.html",
   "sourceSha256": "b23c0f2b1317e1e30245ac5b89a1342353d535d44a7e112e883cce1f798b0b2b",
-  "sha256": "a0697859ca86a04a8bf4a610a7e21fc72079b3fa37597aa14864607e1597bf31",
+  "sha256": "8b1ef0a0d451eb8d801fff92bb2eb998c2c7499bdac59ea97b542f893baee81d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

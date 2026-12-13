@@ -1,9 +1,9 @@
 {
-  "title": "Triorthocresyl phosphate",
+  "title": "Fosfato de triortocresila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0642.html",
   "path": "/biblioteca/niosh/npgd0642.html",
   "sourceSha256": "e5a857f8d702eeac3d178788fc1d61fc05fbb52e2a1778de0df892ebd6062e4e",
-  "sha256": "cad79ac571e48358ab43a8a798173ffae58e56faac199c2ce46be2bb13be65b6",
+  "sha256": "b4e2229532c5bbdd54f61ccfb348e28e7f33373df5f6afe3797c14fd8947e6e5",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

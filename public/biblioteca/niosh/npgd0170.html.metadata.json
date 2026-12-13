@@ -1,9 +1,9 @@
 {
-  "title": "Cyclopentadiene",
+  "title": "Ciclopentadieno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0170.html",
   "path": "/biblioteca/niosh/npgd0170.html",
   "sourceSha256": "92b55a1633743f82454b81bebe6867a82b8cd1d42d9e10b1a5c1b0d6c6121483",
-  "sha256": "d63b2ed22a7a691ea84f77db1403c15181f9786c583af0cbb684ed02a8a9b2a5",
+  "sha256": "92c66d26c648a88276bf515f72349c587021f30db2f8d5d672ceed565d269a48",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

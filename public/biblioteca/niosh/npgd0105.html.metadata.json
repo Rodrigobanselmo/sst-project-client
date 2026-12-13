@@ -1,9 +1,9 @@
 {
-  "title": "Carbon monoxide",
+  "title": "Monóxido de carbono (Asfixiante Químico)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0105.html",
   "path": "/biblioteca/niosh/npgd0105.html",
   "sourceSha256": "b184061c26a4855795aaad7d425c6fc0c263b791d9b135bc1f772aad6dcb682b",
-  "sha256": "47f715368bceff85ae41e754c6c964aa2a8a80a8d0af336d29e1170ac71244ea",
+  "sha256": "33884e45339db7c47aba35fa038f3d66d5cb9f1a7dbcad0abb007d4b465c9446",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

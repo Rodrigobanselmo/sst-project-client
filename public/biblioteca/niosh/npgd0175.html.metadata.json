@@ -1,9 +1,9 @@
 {
-  "title": "Decaborane",
+  "title": "Decaborano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0175.html",
   "path": "/biblioteca/niosh/npgd0175.html",
   "sourceSha256": "fd0baad4f65b5d14832b3bb3e1892b0c6b398765044bcf9461a25a8c4bbfbdfa",
-  "sha256": "4e9714a491075edc7baab7500f1b52fc9cc1774601088a58008438646a4537a1",
+  "sha256": "63c270f23e3a73b9a8b955ed8e7c7f77f0c5696483a9d1566c076c09d1b90630",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

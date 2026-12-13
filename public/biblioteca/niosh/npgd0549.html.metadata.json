@@ -1,9 +1,9 @@
 {
-  "title": "Rouge",
+  "title": "Óxido de ferro vermelho (rouge)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0549.html",
   "path": "/biblioteca/niosh/npgd0549.html",
   "sourceSha256": "69adc606f4ae6f48f900cada792fd80632ea9914261a8500153683367eb719ec",
-  "sha256": "a0d8947b3e258ef1546c700a459f88f642244bcd3c3c70a102112d8e3fefcdf1",
+  "sha256": "8230c9dbdc537b43e19d8e05f8cddb5df17caf7c60d2faef9f83cfe251b8bb16",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

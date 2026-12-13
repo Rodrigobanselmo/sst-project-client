@@ -1,9 +1,9 @@
 {
-  "title": "Vegetable oil mist",
+  "title": "Névoa de óleo vegetal",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0655.html",
   "path": "/biblioteca/niosh/npgd0655.html",
   "sourceSha256": "5c026fedfdd1ed2b54b5e0393dc9008b00c176f8ecc0ffdccb6bbe5178d671f2",
-  "sha256": "8d568bf28caaeb81e83cf9a422a5a48a5e0a18207418ff990e5c46a87afce174",
+  "sha256": "d67462a2f595ac0c76fbcc9005cb77d2ddf7fe1caa2e507e87efca898738e9eb",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

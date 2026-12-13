@@ -3,7 +3,7 @@
   "origin": "https://www.cdc.gov/niosh/npg/npgd0174.html",
   "path": "/biblioteca/niosh/npgd0174.html",
   "sourceSha256": "34ffae504f76970953582bd6cc41864ef19e6fff6a8d5f6d7f346e46454d767e",
-  "sha256": "a40e224ee674404a9bf046ffbf4daa1549b4cf164d797191db8d4c1452578bc8",
+  "sha256": "792a3204eaf4c24ed888895bdd952a922598278fac8e44cd38dde0ca22efd636",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

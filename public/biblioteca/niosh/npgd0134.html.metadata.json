@@ -1,9 +1,9 @@
 {
-  "title": "o-Chlorostyrene",
+  "title": "o-Cloroestireno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0134.html",
   "path": "/biblioteca/niosh/npgd0134.html",
   "sourceSha256": "efd45c90eb0bcbd8db97708bebbde3e41b5412f41d2b08d839a2e6afaa311db3",
-  "sha256": "4c7829ff07f72a80f9a4a4da04b800b54c13c9e181d7568374ad78f3bbbceeeb",
+  "sha256": "328a7a89015d6242028a6d9b324967874a55555187ff0f1a260af1b24c34c5ae",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Turpentine",
+  "title": "Terebintina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0648.html",
   "path": "/biblioteca/niosh/npgd0648.html",
   "sourceSha256": "ff3b2c830efd11fe8aa23bfbc598dd981d26e1b8a2f8076d626c282e220a22a6",
-  "sha256": "de1244ac290f8c626188235e18d35f9b214ae0a6cbb46f037dd06b1727281252",
+  "sha256": "3d14ffa047a3b7557a98e547e183c0b64402c1630e2cf0ef07d1564f6871c8ce",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

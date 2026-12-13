@@ -1,9 +1,9 @@
 {
-  "title": "Trichloroacetic acid",
+  "title": "Ácido tricloroacético",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0626.html",
   "path": "/biblioteca/niosh/npgd0626.html",
   "sourceSha256": "07c90a6f5cc6ad8b7967d40b58b51bcf958ac4a06e841cabd6c171c54b19260f",
-  "sha256": "664379d7b333f1fcbbed539d92bdf0a31dc8d694d330814240ea07eaf35778e3",
+  "sha256": "1cc18f2eac37c9035cf5a2df12d8c5cd566acee6add961153c4b0d2eb611a793",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Methomyl",
+  "title": "Metomil",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0387.html",
   "path": "/biblioteca/niosh/npgd0387.html",
   "sourceSha256": "19564e3cb49ef3d8dbf29b2aed7aa75c95468f53e7494cf7a692c88c8a14347e",
-  "sha256": "de0ded6115c7919cb47c5fb4d0861cce2a7ef56ff87aab6b9d66b13731d8ca0f",
+  "sha256": "482a0e19ee1841520790e1dee5c54ecbc889e916c443a985899e659bc2570847",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

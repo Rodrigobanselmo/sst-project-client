@@ -1,9 +1,9 @@
 {
-  "title": "Formic acid",
+  "title": "Ácido fórmico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0296.html",
   "path": "/biblioteca/niosh/npgd0296.html",
   "sourceSha256": "c043a811447459e4fbf77a0e77af9fca71eaeb1c489239867d8d4375431bd777",
-  "sha256": "cd49770c5182fdfafd5b4153d9a07976f3c4d4b593de8ed4f342d031db8d424d",
+  "sha256": "176d4ccae490bfa66b794c555dc626620460d7eb341343bebd63c4803da85db9",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

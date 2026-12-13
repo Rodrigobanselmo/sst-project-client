@@ -1,9 +1,9 @@
 {
-  "title": "Propargyl alcohol",
+  "title": "Álcool propargílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0527.html",
   "path": "/biblioteca/niosh/npgd0527.html",
   "sourceSha256": "31ff6a5f57ae44491062998d2fc551ddca5f8d2f062bff76a62b246bba3b7d0a",
-  "sha256": "4ebfb470804ff0be818526f1464a9ec30c9625e72224fbb1b12f1fe6f18dc650",
+  "sha256": "3b6c034dbb006daf494a28777e66482c0efb678705736ab4b4346c521bdaf181",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

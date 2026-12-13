@@ -1,9 +1,9 @@
 {
-  "title": "Cyclohexanol",
+  "title": "Ciclohexanol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0165.html",
   "path": "/biblioteca/niosh/npgd0165.html",
   "sourceSha256": "f9c924d37b509c12b5cd94314774c3b49a30162f27b3127d43b38380d43ed739",
-  "sha256": "6ac498b23b05576913d839cbc6c9c12c72e6744288817de74ecc6c65438ed9a6",
+  "sha256": "bdc41fafd4ea3b33b34544117f0aee03e69879a14e4c20dfe8c11026d52ec370",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

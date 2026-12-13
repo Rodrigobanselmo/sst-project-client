@@ -1,9 +1,9 @@
 {
-  "title": "Glycidol",
+  "title": "Glicidol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0303.html",
   "path": "/biblioteca/niosh/npgd0303.html",
   "sourceSha256": "89756e5dbaadfe51d7f2a3580f2f93f95c187aa3b7b8dda416fa99fed5c2d713",
-  "sha256": "d26d465aeb894f84f1aef18e1d84b6b5260c4ab167dba9f77befa99472ddaba1",
+  "sha256": "862a6996687957e39f1b08ad5230b19acfeb4ab2172f71929dfab29a68358a39",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

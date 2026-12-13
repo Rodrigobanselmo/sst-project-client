@@ -1,9 +1,9 @@
 {
-  "title": "Pyridine",
+  "title": "Piridina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0541.html",
   "path": "/biblioteca/niosh/npgd0541.html",
   "sourceSha256": "0f93eed018b3d07c79593c3822831d5793b39f7378d36e5b45134b0484b93ac8",
-  "sha256": "2534b84d4d72b540724ea6756baaf74be81f6307222d491d84636166030fb0e5",
+  "sha256": "fd36b2cb55cbc77dd49417212e30434c0b202b96b2c6bc1057af15169ca84756",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

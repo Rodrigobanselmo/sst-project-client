@@ -1,9 +1,9 @@
 {
-  "title": "Isophorone",
+  "title": "Isoforona",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0355.html",
   "path": "/biblioteca/niosh/npgd0355.html",
   "sourceSha256": "cece3a0e1bf0ba2a8ab069d738a260b9f96cbe37d1f7bb6e39b7b4d59ce595ca",
-  "sha256": "2067194d3c6edd2ca8dbd8eaf643b14f0f095994eec5ed40badf568847f6abcf",
+  "sha256": "8b6ddccf5f87d72a1959896e40450bdeea4760d939961959ba474d47caf91b2a",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

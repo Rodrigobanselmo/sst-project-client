@@ -1,9 +1,9 @@
 {
-  "title": "2-Nitronaphthalene",
+  "title": "2-Nitronaftaleno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0458.html",
   "path": "/biblioteca/niosh/npgd0458.html",
   "sourceSha256": "3370c580892fff99f41460d2efb21021fc7bcbefebcc7de543afb0f0f121f3eb",
-  "sha256": "f70f5bbced3b93b39bc177ded5d6746fcee2b7263f6aafaa5e90e207e463b257",
+  "sha256": "8f38c52a2d4a78997d78bad5be1bac26f1b21d544a5e580228497cadad6b284c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

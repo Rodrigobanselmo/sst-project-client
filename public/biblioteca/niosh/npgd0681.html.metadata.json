@@ -1,9 +1,9 @@
 {
-  "title": "Azinphos-methyl",
+  "title": "Azinfos metil",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0681.html",
   "path": "/biblioteca/niosh/npgd0681.html",
   "sourceSha256": "761cd2eb70121abc961568fec4c042b1694ddf94c368b44f91549b1493577b17",
-  "sha256": "e713f57750d404d87a8599845679a78ee21af14ecbb1df1e951a1396835ee67e",
+  "sha256": "6656647eb33101d782fd4918a46eb8aabfe2b495c443da3690a16ada3386243b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Rotenone",
+  "title": "Rotenona (comercial)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0548.html",
   "path": "/biblioteca/niosh/npgd0548.html",
   "sourceSha256": "333f33ffab1451abf568a48ad7493e47e7a110d3b0815ab3f577e5e136ac412e",
-  "sha256": "92b43f2c6adca4783c0f846d24e4a9f996dd8fdf7de1ca40bb6ce94786f5a7d9",
+  "sha256": "164827509b4b64d1f9b554d08a723edca0b5354c184dbfb63108892e58c576b5",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

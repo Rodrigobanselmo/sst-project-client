@@ -1,9 +1,9 @@
 {
-  "title": "2,6-Di-tert-butyl-p-cresol",
+  "title": "4,4-Tiobis",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0246.html",
   "path": "/biblioteca/niosh/npgd0246.html",
   "sourceSha256": "0af918f34cdbfe2ebf11aec1c636e336e9b7942efcbf36557778f6b22f25567b",
-  "sha256": "04e856a632247760075338a7e89baf7ac218e3cc29644ee08af54c964d6de417",
+  "sha256": "fdbf238e508c3f89650cc87791ab0e805bd73335e5057b15a8a102972a3d9380",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

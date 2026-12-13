@@ -1,9 +1,9 @@
 {
-  "title": "Ethylene dibromide",
+  "title": "1,2-Dibramoetano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0270.html",
   "path": "/biblioteca/niosh/npgd0270.html",
   "sourceSha256": "4821d182d872160e266b65c65fd1c455a79c5ad12036d9efab8e1359baf4c429",
-  "sha256": "7f9ea8107d5a91cf410016099a6e5383bf33c0922e1c9a72f3e1c96fe4e83475",
+  "sha256": "1c8f125d6b3498d5fbd5a191ebe263042aa3145c8ab5632f69f25a69ea384701",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

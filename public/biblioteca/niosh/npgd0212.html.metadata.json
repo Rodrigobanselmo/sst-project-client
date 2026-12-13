@@ -1,9 +1,9 @@
 {
-  "title": "Diethyl ketone",
+  "title": "Dietilcetona",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0212.html",
   "path": "/biblioteca/niosh/npgd0212.html",
   "sourceSha256": "352bb8b167584c5ccc47d9f6612beb5060e6758d9b4c07e70579d32f5627dfec",
-  "sha256": "ad4619a5a58df387b00ff70810f45c949f3d73b22f1ce24811b11268d2e52d6f",
+  "sha256": "f7c4684f8405fba46745333fd757f0b48803e5a486f2cc6fa39c2c054a19cd35",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

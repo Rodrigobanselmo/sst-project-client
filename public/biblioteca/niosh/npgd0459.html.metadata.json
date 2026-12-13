@@ -1,9 +1,9 @@
 {
-  "title": "1-Nitropropane",
+  "title": "1-Nitropropano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0459.html",
   "path": "/biblioteca/niosh/npgd0459.html",
   "sourceSha256": "b917a4ee1c6576af4f9f857a8918e0b04cbfb5104ba83a0297b7139de45b88fa",
-  "sha256": "ed0db6a516566fcf5fd8be956185c42e82d338baeed47be59f6c23847e636951",
+  "sha256": "f6380c81e805b686ccc3ffd3540e964c659ec09e500747c8c80155603c8aae73",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

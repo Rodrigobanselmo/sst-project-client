@@ -1,9 +1,9 @@
 {
-  "title": "Dimethyl sulfate",
+  "title": "Sulfato de dimetila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0229.html",
   "path": "/biblioteca/niosh/npgd0229.html",
   "sourceSha256": "53dffafbb3dcc5c941d4d88bfd2fcec21de3e6c988c6f99826d6bb4a79a80de9",
-  "sha256": "a0346b510047a95e5d92ae5a3f40ab534949c69771e8d05cc65080f8a0701a69",
+  "sha256": "efd01d1125d6bab4d13c4ab345ef7f2efe1ae6196ef6d772a697ca4bc90ea2fe",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "1,1-Dimethylhydrazine",
+  "title": "1,1-Dimetil hidrazina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0227.html",
   "path": "/biblioteca/niosh/npgd0227.html",
   "sourceSha256": "6a167353bd64260ad8a8fe6944851b7549e780fb3c6430f090576800670b167c",
-  "sha256": "cad30718276bd012a4be2dc224bc17ffcd87bf79650da944a06385c861582919",
+  "sha256": "e67262a9c046575a20f8a473e84203d50a1f4ecc1db81f6d2cd57ac95c1b8a14",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

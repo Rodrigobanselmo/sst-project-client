@@ -1,9 +1,9 @@
 {
-  "title": "Benzene",
+  "title": "Benzeno e seus compostos tóxicos.",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0049.html",
   "path": "/biblioteca/niosh/npgd0049.html",
   "sourceSha256": "1003a750da2224cc7b4fb1ba8b2ebfb5387a3a3bf1764aa9728f53af85c1145b",
-  "sha256": "36137321e7c62d0b4202f1a53071a3798be12caad65233d38f9318337b114f97",
+  "sha256": "6b26512351de4d1fd1a0c619c61708ded0fabb00861852f7cdc1ddf76e01056b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

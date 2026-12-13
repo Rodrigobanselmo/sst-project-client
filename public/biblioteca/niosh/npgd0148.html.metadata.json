@@ -1,9 +1,9 @@
 {
-  "title": "Cobalt hydrocarbonyl (as Co)",
+  "title": "Cobalto hidrocarbonila, como Co",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0148.html",
   "path": "/biblioteca/niosh/npgd0148.html",
   "sourceSha256": "15e2624c480f71b65eb74a772a73ba41d06e2f73ac6018de5d707fdf6dad2a24",
-  "sha256": "a2e77b93c1100472009c6349726f0fbf5fdc421dea201d5c7848b47361221876",
+  "sha256": "54b5b25bee883954da93540f3ac48d740ac00cc34770421a4a97728ec874ea36",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

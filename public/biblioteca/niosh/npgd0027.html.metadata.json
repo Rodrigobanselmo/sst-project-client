@@ -1,9 +1,9 @@
 {
-  "title": "Amitrole",
+  "title": "Amitrol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0027.html",
   "path": "/biblioteca/niosh/npgd0027.html",
   "sourceSha256": "3bc6968637260c2b2c4709b2cae70198d26e092392770834317a350f38402a70",
-  "sha256": "5cea9a191b20dbcbf43986ceb9128c4b7f4a4f6e545896f812038757c666e1fc",
+  "sha256": "e4474c26940b3dd0bf32ed71951843e03656d06e25863c0bc8e2959df2478695",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Xylidine",
+  "title": "Xilidina (mistura de isômeros)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0672.html",
   "path": "/biblioteca/niosh/npgd0672.html",
   "sourceSha256": "3ac92c81d6854e55fda3fe9d4e54501df6638d1616ef0996e7531b0cd1fa7cc9",
-  "sha256": "807b581ea94b71417ae4eeb6b39da1c34ff3ee55ba53e0f44d29592a73148db1",
+  "sha256": "3217df5d45f2ec82581ae5011657ea06a1b94434d07e8ec454da63c089460a10",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Tetrasodium pyrophosphate",
+  "title": "Pirofosfato tetrassódico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0606.html",
   "path": "/biblioteca/niosh/npgd0606.html",
   "sourceSha256": "dde920567e9d22ed565f0a02817195172fab1078c4a9d6ab0d72c58a0379d8a3",
-  "sha256": "572b2a316eaa71a5b4af7e50dbeb743b76d086cc30a6384c0825a4df4340dd33",
+  "sha256": "b46022b2427362166f1323c5e991c6788cac5c15fece6a678612e0bb7093ed3e",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

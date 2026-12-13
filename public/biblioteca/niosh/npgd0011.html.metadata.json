@@ -1,9 +1,9 @@
 {
-  "title": "Acrolein",
+  "title": "Acroleína",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0011.html",
   "path": "/biblioteca/niosh/npgd0011.html",
   "sourceSha256": "90868f7b8e97fb117550956d50ed14c8ed932791d21e0665276afa91a27ae05c",
-  "sha256": "c6a9a5b63e5a677c90792549b975fa87b39b304b31a036dc8115f7a996a5cee8",
+  "sha256": "b5ce6d10648a1f7df6873d5f49a0658096884ef4669e29add2709335a00f33cc",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

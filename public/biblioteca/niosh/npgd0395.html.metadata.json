@@ -1,9 +1,9 @@
 {
-  "title": "Methylacrylonitrile",
+  "title": "Metilacrilonitrila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0395.html",
   "path": "/biblioteca/niosh/npgd0395.html",
   "sourceSha256": "d887b26f530da3632bd4ca81a18ada7c670d5cf2598ebf7be241daa10a79047d",
-  "sha256": "f4b4890cfb58f8f37d82d02c242ffffe7522348d7a923661fb03f915e61d8e71",
+  "sha256": "80cc25061823b2cc871a38598f3e81a6a7e329f0cd8f01503bce23e36a745b6a",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

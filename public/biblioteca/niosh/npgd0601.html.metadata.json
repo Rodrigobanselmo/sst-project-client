@@ -1,9 +1,9 @@
 {
-  "title": "Tetraethyl lead (as Pb)",
+  "title": "Chumbo tetraetila, como Pb",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0601.html",
   "path": "/biblioteca/niosh/npgd0601.html",
   "sourceSha256": "d2f47ac81990c5fa6070070ba4a1819027713dd21a7be0c6c10785ecbcf7ccce",
-  "sha256": "ca4442dbf79a456297b6d1bba234e4f45e2ddee2237c32908ddf72d4e549422b",
+  "sha256": "e773bceff4f0957a9fa56b55ecb0a2260e93babff80a1ca37ae0b4d35e12fe39",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

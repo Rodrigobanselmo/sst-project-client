@@ -1,9 +1,9 @@
 {
-  "title": "Methyl acetate",
+  "title": "Acetato de metila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0391.html",
   "path": "/biblioteca/niosh/npgd0391.html",
   "sourceSha256": "8305239d0cb3a644d192d1b4de3191021192eab7d695ea2afd3feb050a2f8408",
-  "sha256": "6a2eb5d8d9a256674e33ea68944c1b2edb93ef025c49427dfc4ed4e97f9d6f5a",
+  "sha256": "36042a6e51849f5170e4fb4f73b8c67a9212bd7429791e12b4ab1572db213fc1",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

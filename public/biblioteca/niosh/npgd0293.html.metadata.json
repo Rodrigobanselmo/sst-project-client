@@ -1,9 +1,9 @@
 {
-  "title": "Formaldehyde",
+  "title": "Formaldeído",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0293.html",
   "path": "/biblioteca/niosh/npgd0293.html",
   "sourceSha256": "9239ff474172fa6b03b1cdf3162c1ed7cf9c89d6edef216df95e929a9702034d",
-  "sha256": "e06af03811979f1fc7962b3e4fa41988d7989074dbf26513f6f463423ce99db0",
+  "sha256": "5f03f73c28b3b5e2f8f4afc3b76e651f8dd04403e0fa10937b680ea21ce091bd",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

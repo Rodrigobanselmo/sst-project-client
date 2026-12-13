@@ -1,9 +1,9 @@
 {
-  "title": "Malonaldehyde",
+  "title": "Malonaldeído",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0377.html",
   "path": "/biblioteca/niosh/npgd0377.html",
   "sourceSha256": "b70d687402848bcf79ab9e4f5ad26784a4317ae7ae75cff26f583c8613a33a13",
-  "sha256": "6f5443a04da147088b7c91bce217d5f72fa112e1e7527106348f634a94ad7fb7",
+  "sha256": "9903604f237815e50ba729374d74d4fa67e6a5958982694f1a51dfe61518200f",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Minimum Explosive Concentration": "minimum-explosive-concentration",
     "": "flammability-classification"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Methyl methacrylate",
+  "title": "Metacrilato de metila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0426.html",
   "path": "/biblioteca/niosh/npgd0426.html",
   "sourceSha256": "996c737e7def11895eb4cfbe7dd7f1c83902e3a7e10919e36306af03ebd3e396",
-  "sha256": "d1f47c9f959ffaaa2a97ab97dbe75642385e0aa8c3e3c0d61c7cd5a768a136b9",
+  "sha256": "d3304e72f081ca11f61130974bd955fd548f7d771e7b24edbca6071e60316088",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

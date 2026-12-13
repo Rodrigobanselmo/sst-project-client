@@ -1,9 +1,9 @@
 {
-  "title": "n-Heptane",
+  "title": "n-Heptano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0312.html",
   "path": "/biblioteca/niosh/npgd0312.html",
   "sourceSha256": "c363036a467799a96e9f185a6ff2c243d43e953c0129b4665d1eabc11f62d7ae",
-  "sha256": "7728307c21ddcb99640a0218bdae239f1303f5c19b2face538f8b1d99bb9c268",
+  "sha256": "55f2ea9bb0e857da4501749ad1f1f9633aa0674f05aac7dd8ae28bfd9efc2a98",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Diacetone alcohol",
+  "title": "Diacetona álcool",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0178.html",
   "path": "/biblioteca/niosh/npgd0178.html",
   "sourceSha256": "6537a71313093c024fa634ed7b59b9a202fea133d3249baf59cad84902447d82",
-  "sha256": "fce2c9e91c24558748f928c5b43e06e5c22baecff1c6b81b5aeca258c343c8a1",
+  "sha256": "bc256b195bf69ff771f4a7bad693d7c9a7aeb6ea79da34deca8410e1523ed302",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

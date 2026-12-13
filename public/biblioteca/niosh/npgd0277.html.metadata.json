@@ -1,9 +1,9 @@
 {
-  "title": "Ethyl ether",
+  "title": "Éter etílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0277.html",
   "path": "/biblioteca/niosh/npgd0277.html",
   "sourceSha256": "3cbf09272e17b486b14dc82bab68b396591abbcfec817e51eb77f3d02d3f05a2",
-  "sha256": "dac9844fc100d0c131a26ab5c455f57b94d8cc55044962718461fd470bad2ce5",
+  "sha256": "6d1c6afdf12523df84e16d00ea4197dc81afe026ba83a9af75c2f59e9d3b57c3",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

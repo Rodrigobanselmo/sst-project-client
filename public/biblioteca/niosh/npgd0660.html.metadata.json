@@ -1,9 +1,9 @@
 {
-  "title": "Vinyl fluoride",
+  "title": "Fluoreto de vinila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0660.html",
   "path": "/biblioteca/niosh/npgd0660.html",
   "sourceSha256": "395d1e3393854d326ef80ff9b6d66b30e6075225d81a1d2604224344c8d1704d",
-  "sha256": "8367dbac28ea59dfe2022a8df5409a22fb916c13b5e1e8cd6ef494c2d0731aa3",
+  "sha256": "df16c00ffd96b4b152f9030e284f5ad99c7bb8465a04ce2875ea851ff630faa7",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

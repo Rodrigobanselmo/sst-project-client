@@ -1,9 +1,9 @@
 {
-  "title": "Methyl ethyl ketone peroxide",
+  "title": "Peróxido de metil etil cetona",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0416.html",
   "path": "/biblioteca/niosh/npgd0416.html",
   "sourceSha256": "569434b5450c676937a72df6819695d2311ca66c31bebdcbc0fcbf1e74be9f9c",
-  "sha256": "98aa22f05c4773431e9fed533638e0af55dec67836e3bc1e1335c69d8edf0c10",
+  "sha256": "00b43c9667cc41de20f0592ebc6f98afd9aa622311001e5b94c6acdbb839c47c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

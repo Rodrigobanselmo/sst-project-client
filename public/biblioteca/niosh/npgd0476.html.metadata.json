@@ -1,9 +1,9 @@
 {
-  "title": "Ozone",
+  "title": "Ozônio Trabalho leve",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0476.html",
   "path": "/biblioteca/niosh/npgd0476.html",
   "sourceSha256": "60fdc0d1ca4489c5be8da203c2cea4764bb5d85fa2ef5c1b36b46023b32c9ddf",
-  "sha256": "6ed5e545d705783fcf392808a43e8f7262f90daa8e49c78d68e3d2ca2faf8507",
+  "sha256": "6a46714f084cd6307a8f8f09d49d78dd2edd712a334e474fdb44f2b6645f42bc",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

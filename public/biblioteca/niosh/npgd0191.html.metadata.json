@@ -1,9 +1,9 @@
 {
-  "title": "3,3'-Dichlorobenzidine (and its salts)",
+  "title": "3,3-Dicloro-benzidina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0191.html",
   "path": "/biblioteca/niosh/npgd0191.html",
   "sourceSha256": "8903c1065e0547fc5417189a741a0d519b8623d06f854687c2a73ac9879820b9",
-  "sha256": "08da771c168f27b1e0a8f36789a1b5c9deec99bdc359616ff4a6df18c3c71e3a",
+  "sha256": "515605cdcb621be30e41497d6b618bf1d6036023ff10a51e84ffb92980ccaa55",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Minimum Explosive Concentration": "minimum-explosive-concentration",
     "": "flammability-classification"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

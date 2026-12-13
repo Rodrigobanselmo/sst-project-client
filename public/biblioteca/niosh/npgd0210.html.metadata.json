@@ -1,9 +1,9 @@
 {
-  "title": "2-Diethylaminoethanol",
+  "title": "2-Dietilaminoetanol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0210.html",
   "path": "/biblioteca/niosh/npgd0210.html",
   "sourceSha256": "11f39ae98a8ce206ec7d8c43bf6764f0d08d24a749eb35c5f757477fc6012333",
-  "sha256": "4a8ff17ae9f04b1b16384c5d16694fb482949ed6d311725e6ea8aea3c3d7ecb9",
+  "sha256": "31ce216487f284df22b2f076083b878fbe039b8bd1b09c6c1d7553d6f541b254",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

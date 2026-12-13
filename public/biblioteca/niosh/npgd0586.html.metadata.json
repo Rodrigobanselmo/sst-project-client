@@ -1,9 +1,9 @@
 {
-  "title": "TEDP",
+  "title": "Sulfotep (TEDP)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0586.html",
   "path": "/biblioteca/niosh/npgd0586.html",
   "sourceSha256": "82582f2d46f5fb1cdf3cb8988a06551e96f853c0cfcef2b0ba3087759a207d8f",
-  "sha256": "f3a959658d6e24e2f2bc32cd6cdb3894e58561fe8a1f3a1790341f83d64f73ec",
+  "sha256": "dc594d4b51135c535b84950b40ebfd4c373214712180a6affb77da1ace0f3773",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

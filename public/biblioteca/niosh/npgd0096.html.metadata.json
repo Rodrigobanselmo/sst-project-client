@@ -1,9 +1,9 @@
 {
-  "title": "Camphor (synthetic)",
+  "title": "Cânfora, sintética",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0096.html",
   "path": "/biblioteca/niosh/npgd0096.html",
   "sourceSha256": "ddf75a60a6339b427befe49f32d80e719a6f7dd4fcced055269de9fc8cfd5352",
-  "sha256": "2180ed2617b66c411b34591a62e318cc4c23d42b11210ef7eebb5d419fd0bd69",
+  "sha256": "149ca0adfdd4cac542deb9de84d793bee0705b7825df9596349949906f14b2be",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

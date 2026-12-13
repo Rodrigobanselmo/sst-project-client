@@ -1,9 +1,9 @@
 {
-  "title": "Manganese cyclopentadienyl tricarbonyl (as Mn)",
+  "title": "2-Metilciclopentadienil manganês tricarbonila, como Mn",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0380.html",
   "path": "/biblioteca/niosh/npgd0380.html",
   "sourceSha256": "2059891a716303b9f6771e241749fb15bf5f622089d1dd883bca52ef9adfa2e0",
-  "sha256": "9045780191de41ec063e5db15a271960ee4d45ce4271cf30796a70bfde6b7f50",
+  "sha256": "bb04d590b2bc8d0b7067e92c9165835be9f1d0d3c51fc7c5485d8eebf1b6dbdd",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

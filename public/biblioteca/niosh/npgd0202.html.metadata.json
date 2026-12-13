@@ -1,9 +1,9 @@
 {
-  "title": "Dichlorvos",
+  "title": "Diclorvos",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0202.html",
   "path": "/biblioteca/niosh/npgd0202.html",
   "sourceSha256": "d242ca984ce38e853d4e4f08f5e8accfe71c9f9c5dc3fa5e71739a0b2752c644",
-  "sha256": "22055024bacd9a9b40bd799e24361d7300760d565867ee8458ee100d769b7115",
+  "sha256": "ba8a6defc33f9f7e94540cdb14af6822e9a9eb421d21f415e7909a75c561d304",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,0 +1,5604 @@
+{
+  "npgd0452.html": {
+    "name": "p-Nitroclorobenzeno",
+    "originalName": "p-Nitrochlorobenzene",
+    "cas": "100-00-5",
+    "sourceSha256": "8016884347b71fe23e3409f1c33bddfbab5bd477989707b7c1bc94512f48c553",
+    "catalogueSynonyms": [
+      "1-Cloro-4-nitrobenzeno",
+      "4-Cloronitrobenzeno",
+      "p-Cloronitrobenzeno",
+      "NCB"
+    ]
+  },
+  "npgd0449.html": {
+    "name": "p-Nitroanilina",
+    "originalName": "p-Nitroaniline",
+    "cas": "100-01-6",
+    "sourceSha256": "c961d666663988dfacbc02d9991ea7e9c1979f9589a870995e2cb8bc1d2cf6c2",
+    "catalogueSynonyms": [
+      "1-Amino-4-nitrobenzeno",
+      "Dazo azóico componente 37",
+      "Fast Red GG base",
+      "p-Aminonitro-benzeno",
+      "4-Nitroanilina"
+    ]
+  },
+  "npgd0233.html": {
+    "name": "p-Dinitrobenzeno",
+    "originalName": "p-Dinitrobenzene",
+    "cas": "100-25-4",
+    "sourceSha256": "f5182c470c792543369d8229f39008eb13e9c7bff7503f98f3333bba2caeaeac",
+    "catalogueSynonyms": []
+  },
+  "npgd0210.html": {
+    "name": "2-Dietilaminoetanol",
+    "originalName": "2-Diethylaminoethanol",
+    "cas": "100-37-8",
+    "sourceSha256": "11f39ae98a8ce206ec7d8c43bf6764f0d08d24a749eb35c5f757477fc6012333",
+    "catalogueSynonyms": [
+      "Álcool 2-Dietilaminoetil",
+      "N- Dietiletanolamina"
+    ]
+  },
+  "npgd0264.html": {
+    "name": "Etilbenzeno",
+    "originalName": "Ethyl benzene",
+    "cas": "100-41-4",
+    "sourceSha256": "2d3150b15b6d17d27a40a591033fbcd36adfcee0ec30bc2ff8d33a620f43abe2",
+    "catalogueSynonyms": [
+      "Estilbenzeno",
+      "Feniletano",
+      "Etilbenzol"
+    ]
+  },
+  "npgd0571.html": {
+    "name": "Estireno",
+    "originalName": "Styrene",
+    "cas": "100-42-5",
+    "sourceSha256": "ecc061a4c90d9f90d1e0cc88f6350f154b6c1dc25b19e80daf2a7d669a74d057",
+    "catalogueSynonyms": [
+      "Cinnamene",
+      "Feniletileno",
+      "Monômero de estireno",
+      "Vinil benzeno"
+    ]
+  },
+  "npgd0053.html": {
+    "name": "Cloreto de benzila",
+    "originalName": "Benzyl chloride",
+    "cas": "100-44-7",
+    "sourceSha256": "dad323ecf2baa36d57e94e2be703e53af9e55d9697962bd3ad74dbc4779cf455",
+    "catalogueSynonyms": [
+      "a-Clorotolueno"
+    ]
+  },
+  "npgd0436.html": {
+    "name": "N-Metil anilina",
+    "originalName": "Monomethyl aniline",
+    "cas": "100-61-8",
+    "sourceSha256": "ef9beb087afeb74667d776cbe22d9a58ff4d983aec3bb9a5bdebd52cb8dafdc1",
+    "catalogueSynonyms": [
+      "5-Nitro-o-toluidina",
+      "Monometil anilina"
+    ]
+  },
+  "npgd0499.html": {
+    "name": "Fenilhidrazina",
+    "originalName": "Phenylhydrazine",
+    "cas": "100-63-0",
+    "sourceSha256": "65412c9c27aacd049f526e1f3b3c95c6dc7ff0910639dcc43c08550ac982678c",
+    "catalogueSynonyms": [
+      "Hidrazinobenzeno"
+    ]
+  },
+  "npgd0281.html": {
+    "name": "N-Etil morfolina",
+    "originalName": "N-Ethylmorpholine",
+    "cas": "100-74-3",
+    "sourceSha256": "ff58ca3fc48229291537547b03c527a8637e6291be00c16f3ea736377c9a81c8",
+    "catalogueSynonyms": [
+      "4-Etilmorfolina"
+    ]
+  },
+  "npgd0046.html": {
+    "name": "Nitrato de bário (como Ba)",
+    "originalName": "Barium nitrate (as Ba)",
+    "cas": "10022-31-8",
+    "sourceSha256": "87e9cc35b24f657e52898c4207810e273c313bde026e57757ab2887237e4ea6e",
+    "catalogueSynonyms": []
+  },
+  "npgd0465.html": {
+    "name": "Óxido nitroso (N2O) (Asfixiante Simples)",
+    "originalName": "Nitrous oxide",
+    "cas": "10024-97-2",
+    "sourceSha256": "ea3b9e93fbefd60a9302eb7050da41f40766d2c45631de87ca369a3950dfa910",
+    "catalogueSynonyms": [
+      "Monóxido de dinitrogênio"
+    ]
+  },
+  "npgd0578.html": {
+    "name": "Monocloreto de enxofre",
+    "originalName": "Sulfur monochloride",
+    "cas": "10025-67-9",
+    "sourceSha256": "be68d479ef5334cae3788cd59e008adbfee4e759979bcb05aef79e7798b9281e",
+    "catalogueSynonyms": []
+  },
+  "npgd0508.html": {
+    "name": "Oxicloreto de fósforo",
+    "originalName": "Phosphorus oxychloride",
+    "cas": "10025-87-3",
+    "sourceSha256": "68f48de1aed95642876fecb9cfb83b7d75af0972002a91730f0ea0269c60107b",
+    "catalogueSynonyms": [
+      "Cloreto de fosforila"
+    ]
+  },
+  "npgd0509.html": {
+    "name": "Pentacloreto de fósforo",
+    "originalName": "Phosphorus pentachloride",
+    "cas": "10026-13-8",
+    "sourceSha256": "3ca015cb6b593a5431bb8fb775f6b211f3e87e0574918b13184297dc7a219f62",
+    "catalogueSynonyms": [
+      "Cloreto fosfórico"
+    ]
+  },
+  "npgd0476.html": {
+    "name": "Ozônio Trabalho leve",
+    "originalName": "Ozone",
+    "cas": "10028-15-6",
+    "sourceSha256": "60fdc0d1ca4489c5be8da203c2cea4764bb5d85fa2ef5c1b36b46023b32c9ddf",
+    "catalogueSynonyms": [
+      "Ozônio",
+      "Ozona",
+      "Trioxigênio",
+      "leve (=2horas)"
+    ]
+  },
+  "npgd0331.html": {
+    "name": "Ácido bromídrico",
+    "originalName": "Hydrogen bromide",
+    "cas": "10035-10-6",
+    "sourceSha256": "1a4fee11330721651ff3cf2d907117882ce36ebb969eba815a21ff3e372170c1",
+    "catalogueSynonyms": [
+      "brometo de hidrogênio"
+    ]
+  },
+  "npgd0116.html": {
+    "name": "Dióxido de cloro",
+    "originalName": "Chlorine dioxide",
+    "cas": "10049-04-4",
+    "sourceSha256": "fce74b63f4bda47cfb1183845b882fca958ace71880f5ce089f15fb7bef5c1d5",
+    "catalogueSynonyms": [
+      "Óxido de cloro",
+      "Peróxido de cloro"
+    ]
+  },
+  "npgd0411.html": {
+    "name": "4,4-metileno-bis-(2-cloroanilina)",
+    "originalName": "4,4'-Methylenebis(2-chloroaniline)",
+    "cas": "101-14-4",
+    "sourceSha256": "f3c76d40a7202c68219808288e773d7563138ad9b090096934dcbf50fda2f46b",
+    "catalogueSynonyms": [
+      "MOCA®",
+      "MBOCA®",
+      "Metileno-ortocloroanilina (MOCA)",
+      "4,4'-Metileno-bis-(2-clorobenzamina)"
+    ]
+  },
+  "npgd0413.html": {
+    "name": "Metileno bisfenil isocianato (MDI)",
+    "originalName": "Methylene bisphenyl isocyanate",
+    "cas": "101-68-8",
+    "sourceSha256": "e64c1436f6d11583355acddc8fe3b32dac6fabb00c1a49d46c051689f1f55496",
+    "catalogueSynonyms": [
+      "4-4 Difenilmetano diisocianato",
+      "Metileno-bis-(4-fenil isocianato)"
+    ]
+  },
+  "npgd0415.html": {
+    "name": "4,4-Metileno dianilina",
+    "originalName": "4,4'-Methylenedianiline",
+    "cas": "101-77-9",
+    "sourceSha256": "151678868fb5779b68ebf2cbf054001d4bdb8d593aae79b6167244bcf8b77278",
+    "catalogueSynonyms": [
+      "4,4'-Diaminodifenilmetano"
+    ]
+  },
+  "npgd0496.html": {
+    "name": "Óxido de difenila o-clorada",
+    "originalName": "Phenyl ether (vapor)",
+    "cas": "101-84-8",
+    "sourceSha256": "cca8eb59beaccbfc74c13586631559e332afcb432b1c379e05de62f769974036",
+    "catalogueSynonyms": []
+  },
+  "npgd0448.html": {
+    "name": "Óxido nítrico (NO)",
+    "originalName": "Nitric oxide",
+    "cas": "10102-43-9",
+    "sourceSha256": "b54979f490315d51df1b44d94ea46f3b4216c86601daafa48ddb0a773c87eafc",
+    "catalogueSynonyms": [
+      "Monóxido de nitrogênio"
+    ]
+  },
+  "npgd0454.html": {
+    "name": "Dióxido de nitrogênio",
+    "originalName": "Nitrogen dioxide",
+    "cas": "10102-44-0",
+    "sourceSha256": "6b7d0bb632d3da94caa18001f1b5668bc1dece981205cd8c6670d29d4edfacf8",
+    "catalogueSynonyms": [
+      "Peróxido de nitrogênio"
+    ]
+  },
+  "npgd0205.html": {
+    "name": "Ferro diciclopentadienila, como Fe",
+    "originalName": "Dicyclopentadienyl iron",
+    "cas": "102-54-5",
+    "sourceSha256": "388f49571466744af8b684e83c03427a7ede6a01b62f69efc4b8007b94e05503",
+    "catalogueSynonyms": [
+      "bis-Ciclopentadienila de ferro (como Fe)"
+    ]
+  },
+  "npgd0185.html": {
+    "name": "2-N-Dibutilaminoetanol",
+    "originalName": "2-N-Dibutylaminoethanol",
+    "cas": "102-81-8",
+    "sourceSha256": "3fda2d4b06848c6c4f1fc0b0b696040add834af7cbb39e251b26eb65735e11bd",
+    "catalogueSynonyms": [
+      "N-Dibutil-N-(2-hidroxietil) amina"
+    ]
+  },
+  "npgd0147.html": {
+    "name": "Cobalto carbonila, como Co",
+    "originalName": "Cobalt carbonyl (as Co)",
+    "cas": "10210-68-1",
+    "sourceSha256": "b037a17bcff8df7f1c2f9a0cb126e9367f262614954a06624d4b41ce8663836b",
+    "catalogueSynonyms": [
+      "Cobalto carbonila (como Co)"
+    ]
+  },
+  "npgd0061.html": {
+    "name": "Tribrometo de boro",
+    "originalName": "Boron tribromide",
+    "cas": "10294-33-4",
+    "sourceSha256": "a067bcf1ad901d15eaccc2bc1ae5cff451e92a511e0ae5a4752a8dbbe4e3bc9c",
+    "catalogueSynonyms": [
+      "Brometo de boro"
+    ]
+  },
+  "npgd0045.html": {
+    "name": "Cloreto de bário (como Ba)",
+    "originalName": "Barium chloride (as Ba)",
+    "cas": "10361-37-2",
+    "sourceSha256": "d8d962228ed5f42d7e8db571cbf0943bec6f1cdb3dfed2059099a396914112b2",
+    "catalogueSynonyms": []
+  },
+  "npgd0035.html": {
+    "name": "P-Anisidina",
+    "originalName": "p-Anisidine",
+    "cas": "104-94-9",
+    "sourceSha256": "939adfcea5b426293c0a4b11ae8f5fa2317dd466510c0ccc6e73d59299d34929",
+    "catalogueSynonyms": [
+      "Aminoderivado, 4-Metoxianilina, p-Metoxianilina (solido)"
+    ]
+  },
+  "npgd0073.html": {
+    "name": "Acetato de sec-butila",
+    "originalName": "sec-Butyl acetate",
+    "cas": "105-46-4",
+    "sourceSha256": "88b2e7d753860a93b66075694af6fce0e6f0f51ca9dc4e17ffa4dc797617cf16",
+    "catalogueSynonyms": [
+      "Acetato de 1-Metilpropila"
+    ]
+  },
+  "npgd0097.html": {
+    "name": "Caprolactama",
+    "originalName": "Caprolactam",
+    "cas": "105-60-2",
+    "sourceSha256": "ddda8cf4865cbb5223169dd21af801f96bf63db88b3960b46f5d0ea2dfc39e3b",
+    "catalogueSynonyms": [
+      "Amino capróico lactama",
+      "2-Oxo- hexametilenoimina"
+    ]
+  },
+  "npgd0266.html": {
+    "name": "Etil butil cetona",
+    "originalName": "Ethyl butyl ketone",
+    "cas": "106-35-4",
+    "sourceSha256": "aeef7dbccefc2cf742bb46ecda8c4c30636636435d1fe5edbd85bed6df6dd77c",
+    "catalogueSynonyms": [
+      "3-Heptanona"
+    ]
+  },
+  "npgd0670.html": {
+    "name": "1,4-dimetil-benzeno (para-xileno)",
+    "originalName": "p-Xylene",
+    "cas": "106-42-3",
+    "sourceSha256": "6b9ed425cb448861ceee2a2d2a0e9ce2d1e0bb7f33fc75d39b7e9c10e1feff39",
+    "catalogueSynonyms": []
+  },
+  "npgd0156.html": {
+    "name": "p-Cresol",
+    "originalName": "p-Cresol",
+    "cas": "106-44-5",
+    "sourceSha256": "1afd4621a97f15dd5d11118cd10230bc738d9db5ad81ecaf7cf916be50c6b926",
+    "catalogueSynonyms": []
+  },
+  "npgd0190.html": {
+    "name": "p-Diclorobenzeno",
+    "originalName": "p-Dichlorobenzene",
+    "cas": "106-46-7",
+    "sourceSha256": "5eaf8c7e2ba377ec61937effebdd2d55b926c0f50b7ec3a73cb2027753358011",
+    "catalogueSynonyms": [
+      "1,4-Diclorobenzeno",
+      "Dicloricida",
+      "PDCB"
+    ]
+  },
+  "npgd0624.html": {
+    "name": "p-Toluidina",
+    "originalName": "p-Toluidine",
+    "cas": "106-49-0",
+    "sourceSha256": "2ad7a94ae7d1f6779da9529a0a1dff97c848263f896d6781adc7bc098f696e29",
+    "catalogueSynonyms": [
+      "p-Aminotolueno"
+    ]
+  },
+  "npgd0495.html": {
+    "name": "p-Fenileno diamina",
+    "originalName": "p-Phenylene diamine",
+    "cas": "106-50-3",
+    "sourceSha256": "3642b4b55e52256a53d4c2a7c2119c068a41d02eae0b9ff69bfcc86bf85e5075",
+    "catalogueSynonyms": [
+      "1,4-Diaminobenzeno",
+      "p-Diaminobenzeno"
+    ]
+  },
+  "npgd0542.html": {
+    "name": "Quinona",
+    "originalName": "Quinone",
+    "cas": "106-51-4",
+    "sourceSha256": "894a9fef1c7cca24d66aea5ac1f7fe0bd3cfbcf988e89daa23819d68ad40212d",
+    "catalogueSynonyms": [
+      "Benzoquinona",
+      "p-Benzoquinona"
+    ]
+  },
+  "npgd0659.html": {
+    "name": "Dióxido de vinilciclohexano",
+    "originalName": "Vinyl cyclohexene dioxide",
+    "cas": "106-87-6",
+    "sourceSha256": "09716f6f952cffc5abc00301e9786a648ebecfe698c391c77b8a0eb90223f3ed",
+    "catalogueSynonyms": [
+      "Dióxido de vinil ciclo hexano"
+    ]
+  },
+  "npgd0254.html": {
+    "name": "Epicloridrina",
+    "originalName": "Epichlorohydrin",
+    "cas": "106-89-8",
+    "sourceSha256": "f36a844f855b9efd67a04e5b43481ace7ad2962149d7c63e7711f1c66b2f511e",
+    "catalogueSynonyms": [
+      "Óxido de 2-Cloropropileno",
+      "gama-Óxido de Cloropropileno",
+      "1-Cloro-2,3-epóxipropano"
+    ]
+  },
+  "npgd0019.html": {
+    "name": "Éter alil glicidílico (EAG)",
+    "originalName": "Allyl glycidyl ether",
+    "cas": "106-92-3",
+    "sourceSha256": "f98217aaddab9450b6b9f492bf34b56c8682d600f6d88e81e4a884968c5f5808",
+    "catalogueSynonyms": []
+  },
+  "npgd0270.html": {
+    "name": "1,2-Dibramoetano",
+    "originalName": "Ethylene dibromide",
+    "cas": "106-93-4",
+    "sourceSha256": "4821d182d872160e266b65c65fd1c455a79c5ad12036d9efab8e1359baf4c429",
+    "catalogueSynonyms": [
+      "Dibrometo de etileno"
+    ]
+  },
+  "npgd0068.html": {
+    "name": "N-Butano",
+    "originalName": "n-Butane",
+    "cas": "106-97-8",
+    "sourceSha256": "84de0c317d299a691f4ee235f44505ec375dd87375ef2013b20b3078e09f940e",
+    "catalogueSynonyms": [
+      "Butano, todos os isômeros, Butano normal, hidreto de butil, dietilo, metiletilmetano"
+    ]
+  },
+  "npgd0067.html": {
+    "name": "1,3-Butadieno",
+    "originalName": "1,3-Butadiene",
+    "cas": "106-99-0",
+    "sourceSha256": "0dc46fe4ec728e0cfc687348e89173b0e2974003148a314afbac4a0ef06222ae",
+    "catalogueSynonyms": [
+      "Eritreno",
+      "Bietileno",
+      "Divinila"
+    ]
+  },
+  "npgd0011.html": {
+    "name": "Acroleína",
+    "originalName": "Acrolein",
+    "cas": "107-02-8",
+    "sourceSha256": "90868f7b8e97fb117550956d50ed14c8ed932791d21e0665276afa91a27ae05c",
+    "catalogueSynonyms": [
+      "Aldeído alílico",
+      "Acrilaldeído",
+      "Aldeído acrílico"
+    ]
+  },
+  "npgd0526.html": {
+    "name": "1-Propanotiol",
+    "originalName": "1-Propanethiol",
+    "cas": "107-03-9",
+    "sourceSha256": "e2b3c1c954c9c5073cc0ff3fc49bfb8e0578d4a961ef2f7fe2373bbdfd3afeee",
+    "catalogueSynonyms": []
+  },
+  "npgd0018.html": {
+    "name": "Cloreto de alila",
+    "originalName": "Allyl chloride",
+    "cas": "107-05-1",
+    "sourceSha256": "24dd5ab5e24a92780ad520923c000fb480640a2dc6aa95ed91584ffd53df82d6",
+    "catalogueSynonyms": [
+      "3-Cloropropeno",
+      "1-Cloro-2-propeno"
+    ]
+  },
+  "npgd0271.html": {
+    "name": "1,2 Dicloroetano",
+    "originalName": "Ethylene dichloride",
+    "cas": "107-06-2",
+    "sourceSha256": "f395402883fe163b6bbd0bd9b9cb3e0274436718406979cd9bc30a3b8c0adebe",
+    "catalogueSynonyms": [
+      "EDC, Dicloreto de etileno, cloreto de etileno, dicloreto de glicol"
+    ]
+  },
+  "npgd0268.html": {
+    "name": "Etileno cloridrina",
+    "originalName": "Ethylene chlorohydrin",
+    "cas": "107-07-3",
+    "sourceSha256": "ed4b1fe3d6fa481706ebabeb9bde5d4c6d39ceb6388c56ec80eee0f897871aa0",
+    "catalogueSynonyms": [
+      "2-Cloroetanol",
+      "2-Cloroetil Alcool"
+    ]
+  },
+  "npgd0530.html": {
+    "name": "Propionitrila",
+    "originalName": "Propionitrile",
+    "cas": "107-12-0",
+    "sourceSha256": "41387eb68407ab33c1f641b6a939b2852573bc738a01ad127852e84c07d1b38c",
+    "catalogueSynonyms": []
+  },
+  "npgd0014.html": {
+    "name": "Acronitrila",
+    "originalName": "Acrylonitrile",
+    "cas": "107-13-1",
+    "sourceSha256": "073ebf497d40e6ab0058d235c0462bc9c6fcc06491985baae306e2f27383f17d",
+    "catalogueSynonyms": [
+      "Cianeto de vinila",
+      "Monômero de acrilonitrilo",
+      "cianoetileno",
+      "propenitrilo",
+      "2-propenenitrilo",
+      "cianeto de vinil",
+      "Propenonitrila"
+    ]
+  },
+  "npgd0269.html": {
+    "name": "Etilenoamina",
+    "originalName": "Ethylenediamine",
+    "cas": "107-15-3",
+    "sourceSha256": "4588eb69faae13d74c65fa1db9ba7928486b24316dae333a290feeef9df5c8cf",
+    "catalogueSynonyms": [
+      "1,2-Diaminoetano",
+      "1,2-Etanodiamina"
+    ]
+  },
+  "npgd0304.html": {
+    "name": "Glicolonitrila",
+    "originalName": "Glycolonitrile",
+    "cas": "107-16-4",
+    "sourceSha256": "b2d285f23b5c6ca07660abb3b3caa2b2bbeb23bd9dfe3387448520cee8dfb3a0",
+    "catalogueSynonyms": []
+  },
+  "npgd0017.html": {
+    "name": "Álcool alílico",
+    "originalName": "Allyl alcohol",
+    "cas": "107-18-6",
+    "sourceSha256": "315744cf12876c9eaac96ac3394e57e83e5f0bc4e8fe024c2d53a360ac0e0494",
+    "catalogueSynonyms": [
+      "2-Propen-1-ol",
+      "Vinil carbinol"
+    ]
+  },
+  "npgd0527.html": {
+    "name": "Álcool propargílico",
+    "originalName": "Propargyl alcohol",
+    "cas": "107-19-7",
+    "sourceSha256": "31ff6a5f57ae44491062998d2fc551ddca5f8d2f062bff76a62b246bba3b7d0a",
+    "catalogueSynonyms": [
+      "2-Propin-1-ol"
+    ]
+  },
+  "npgd0118.html": {
+    "name": "Cloroacetaldeído",
+    "originalName": "Chloroacetaldehyde",
+    "cas": "107-20-0",
+    "sourceSha256": "7db157115d4bb0a4835e31a6542e56e1519013b691302e13325cb209d6533506",
+    "catalogueSynonyms": [
+      "Cloroacetaldeído (40% aquoso)",
+      "2- Cloroetanal"
+    ]
+  },
+  "npgd0272.html": {
+    "name": "Etileno Glicol (Vapor, Fração vapor)",
+    "originalName": "Ethylene glycol",
+    "cas": "107-21-1",
+    "sourceSha256": "163a5dafd9401c9640080f7a9fadc3ca0c56140df6860d20824f53a89b33be6c",
+    "catalogueSynonyms": [
+      "1,2-Etanodiol aerosol, Monoetileno diol aerosol, MEG aerosol",
+      "1,2-Etanodiol vapor, Monetileno diol vappor, MEG vapor"
+    ]
+  },
+  "npgd0129.html": {
+    "name": "Clorometileter",
+    "originalName": "Chloromethyl methyl ether",
+    "cas": "107-30-2",
+    "sourceSha256": "6f6bfca42d1d18404de073afa0490cb3e43347bbb9cd124531cd5862a558e7dd",
+    "catalogueSynonyms": []
+  },
+  "npgd0417.html": {
+    "name": "Formiato de metila",
+    "originalName": "Methyl formate",
+    "cas": "107-31-3",
+    "sourceSha256": "a552a39c0039a1aa7fd2fa0023d30e4d438a690f85fdd1cf3f3c8a98854ce373",
+    "catalogueSynonyms": [
+      "Metanoato de metila",
+      "Éster metílico do ácido fórmico"
+    ]
+  },
+  "npgd0328.html": {
+    "name": "Hexileno glicol",
+    "originalName": "Hexylene glycol",
+    "cas": "107-41-5",
+    "sourceSha256": "e9ef5c667b580b6a832ed6365cd72aa6c6b066f67bae24c89bee20f5669eb740",
+    "catalogueSynonyms": []
+  },
+  "npgd0590.html": {
+    "name": "Pirofosfato de tetraetila (TEPP)",
+    "originalName": "TEPP",
+    "cas": "107-49-3",
+    "sourceSha256": "415889a084814da2ae8e1983ec276fbb0bffb1e0582322d3b5cb6ab249c41363",
+    "catalogueSynonyms": []
+  },
+  "npgd0186.html": {
+    "name": "Fosfato de dibutila",
+    "originalName": "Dibutyl phosphate",
+    "cas": "107-66-4",
+    "sourceSha256": "2ba28698364ef91e476b57bfb36a1c89ec166531083d5e5fe50b54bd2972088c",
+    "catalogueSynonyms": [
+      "Fosfato de di-n-butil hidrogênio",
+      "Dibutil ácido fosfórico",
+      "o-Fosfato ácido de dibutila"
+    ]
+  },
+  "npgd0488.html": {
+    "name": "Metil propil cetona",
+    "originalName": "2-Pentanone",
+    "cas": "107-87-9",
+    "sourceSha256": "38eefa58d8a8b45f03f3c6efe44af52d7dfd28baa08130763926430d301dc237",
+    "catalogueSynonyms": [
+      "2-Pentanona",
+      "Etil acetona"
+    ]
+  },
+  "npgd0536.html": {
+    "name": "1-Metóxi-2-propanol",
+    "originalName": "Propylene glycol monomethyl ether",
+    "cas": "107-98-2",
+    "sourceSha256": "2060daa733acafe8afd4aa424483a82b088036f262c2c6701803004bb0dc9e60",
+    "catalogueSynonyms": [
+      "Éter monometílico de propileno glicol",
+      "1- Metóxi-2- acetóxipropano"
+    ]
+  },
+  "npgd0459.html": {
+    "name": "1-Nitropropano",
+    "originalName": "1-Nitropropane",
+    "cas": "108-03-2",
+    "sourceSha256": "b917a4ee1c6576af4f9f857a8918e0b04cbfb5104ba83a0297b7139de45b88fa",
+    "catalogueSynonyms": [
+      "Xileno Isomeros"
+    ]
+  },
+  "npgd0656.html": {
+    "name": "Acetato de vinila",
+    "originalName": "Vinyl acetate",
+    "cas": "108-05-4",
+    "sourceSha256": "23708f33cdd51c1cbfe72dc7fdefc7afb9a55d530850fcae7ec3d6043791dcdc",
+    "catalogueSynonyms": [
+      "1-Acetoxietileno",
+      "Acetato de Etenilo",
+      "Etanoato de Etenilo",
+      "Monômero de Acetato de Vinil",
+      "Etanoato de Vinil",
+      "Acetato de etenila"
+    ]
+  },
+  "npgd0326.html": {
+    "name": "4-Methyl-2-pentanone",
+    "originalName": "Hexone",
+    "cas": "108-10-1",
+    "sourceSha256": "21ae4a4a336c6e6ddd84f8cda6029bc453ffe07c5b93e46005a8e5885df239d7",
+    "catalogueSynonyms": [
+      "Hexona"
+    ]
+  },
+  "npgd0422.html": {
+    "name": "Álcool metil amílico",
+    "originalName": "Methyl isobutyl carbinol",
+    "cas": "108-11-2",
+    "sourceSha256": "0812f62f675d72f66dfbc86ad5c018147902aadc18cb96868730b74e9cb7205e",
+    "catalogueSynonyms": [
+      "Metil isobutilcarbinol",
+      "Metil amil álcool"
+    ]
+  },
+  "npgd0217.html": {
+    "name": "Diisopropilamina",
+    "originalName": "Diisopropylamine",
+    "cas": "108-18-9",
+    "sourceSha256": "d5efe9918e7ccd0775800ed07f597cd9461c4170babe957d1629a56011d9efe3",
+    "catalogueSynonyms": []
+  },
+  "npgd0362.html": {
+    "name": "Éter isopropílico",
+    "originalName": "Isopropyl ether",
+    "cas": "108-20-3",
+    "sourceSha256": "abafbf7add8ec90c0a17c3f7376dfb55907688fffe16d404882f4d996901e39c",
+    "catalogueSynonyms": []
+  },
+  "npgd0358.html": {
+    "name": "Acetato de isopropila",
+    "originalName": "Isopropyl acetate",
+    "cas": "108-21-4",
+    "sourceSha256": "a9dba086bd26e6b4d0c86603c7005b15e9141ee81f5172ae5412ccdf5334c206",
+    "catalogueSynonyms": [
+      "Acetato de sec-Propila",
+      "Éster isopropílico do ácido acético",
+      "acetato de propila isômeros"
+    ]
+  },
+  "npgd0003.html": {
+    "name": "Anidrido acético",
+    "originalName": "Acetic anhydride",
+    "cas": "108-24-7",
+    "sourceSha256": "530b963c5f05ae229d1d47a4d89be225ffdcb9fa653ba8ecca1f0d56a2f63efb",
+    "catalogueSynonyms": [
+      "Anidrido do ácido acético",
+      "Anidrido etanóico",
+      "Óxido acetílico"
+    ]
+  },
+  "npgd0376.html": {
+    "name": "Anidrido maleico, Fração inalável e vapor",
+    "originalName": "Maleic anhydride",
+    "cas": "108-31-6",
+    "sourceSha256": "d1e53a1390dcee78fac64cafd60b85b4e77c32d35c518c2738baf5eff749eaa3",
+    "catalogueSynonyms": [
+      "2,5-Furanodiona",
+      "cis-Anidrido butenodióico",
+      "Anidrido do ácido maleico"
+    ]
+  },
+  "npgd0669.html": {
+    "name": "1,3-dimetil-benzeno",
+    "originalName": "m-Xylene",
+    "cas": "108-38-3",
+    "sourceSha256": "c0c387b1b9f312c100d7f36aeeb5c60ce9f4c7def113d493a637f6833cf35626",
+    "catalogueSynonyms": [
+      "meta-xileno"
+    ]
+  },
+  "npgd0155.html": {
+    "name": "m-Cresol",
+    "originalName": "m-Cresol",
+    "cas": "108-39-4",
+    "sourceSha256": "c5568d6279e8d35d015957c34c3039bdf30e8007c6a47ff2dcd237c3b96a0386",
+    "catalogueSynonyms": []
+  },
+  "npgd0623.html": {
+    "name": "m-Toluidina",
+    "originalName": "m-Toluidine",
+    "cas": "108-44-1",
+    "sourceSha256": "57b79329a52005c8e8c54bf75a0cf019735daba4c0ed368f44be5319615fed87",
+    "catalogueSynonyms": [
+      "m-Aminotolueno"
+    ]
+  },
+  "npgd0543.html": {
+    "name": "Resorcinol",
+    "originalName": "Resorcinol",
+    "cas": "108-46-3",
+    "sourceSha256": "54de986796f067b4815caf3b1c507cadbad2e47e34b7236797750073137531f9",
+    "catalogueSynonyms": [
+      "1,3-Benzenodiol",
+      "m-Dihidroxibenzeno"
+    ]
+  },
+  "npgd0639.html": {
+    "name": "1,3,5-Trimetilbenzeno",
+    "originalName": "1,3,5-Trimethylbenzene",
+    "cas": "108-67-8",
+    "sourceSha256": "5ac83f763b21d60ffc11675cfc03f37a8be2460995f117cc437849258c971524",
+    "catalogueSynonyms": []
+  },
+  "npgd0216.html": {
+    "name": "Diisobutil cetona",
+    "originalName": "Diisobutyl ketone",
+    "cas": "108-83-8",
+    "sourceSha256": "792273f46e398adf871f3b8e9ba3db540167cb3d5c69a44473df9603b1f1279d",
+    "catalogueSynonyms": [
+      "2,6-Dimetil-4-heptanona",
+      "sym-Diisopropilacetona"
+    ]
+  },
+  "npgd0327.html": {
+    "name": "Acetato de sec-hexila",
+    "originalName": "sec-Hexyl acetate",
+    "cas": "108-84-9",
+    "sourceSha256": "9c2e5d258f08eb578cf4c7a0162878b1fcdf43dd247c16b10cd10c3eed2042f9",
+    "catalogueSynonyms": [
+      "Metilisobutil carbinol",
+      "Acetato de 1,3-Dimetilbutila",
+      "Acetato de metilisomila",
+      "Acetato de metilamila"
+    ]
+  },
+  "npgd0406.html": {
+    "name": "Metil ciclohexano",
+    "originalName": "Methylcyclohexane",
+    "cas": "108-87-2",
+    "sourceSha256": "ea7ebbd1f7a29c6becf882873ea9fdba95c833e12c5bfe3cb5b3c53379774a74",
+    "catalogueSynonyms": [
+      "Hexahidrotolueno",
+      "Ciclohexilmetano"
+    ]
+  },
+  "npgd0619.html": {
+    "name": "Tolueno",
+    "originalName": "Toluene",
+    "cas": "108-88-3",
+    "sourceSha256": "c38dd6073d9290394884844f8ce66576dd75c8911461bf7a7bb1f84af8422624",
+    "catalogueSynonyms": [
+      "Metil benzeno",
+      "metil benzol",
+      "fenil metano"
+    ]
+  },
+  "npgd0121.html": {
+    "name": "Clorobenzeno",
+    "originalName": "Chlorobenzene",
+    "cas": "108-90-7",
+    "sourceSha256": "9eaf25da2318cd8c67a4035d835910d6e825037cf9e383be67670cf0ad24c5ed",
+    "catalogueSynonyms": [
+      "Cloreto de fenila",
+      "Monoclorobenzeno",
+      "Clorobenzol"
+    ]
+  },
+  "npgd0168.html": {
+    "name": "Ciclohexilamina",
+    "originalName": "Cyclohexylamine",
+    "cas": "108-91-8",
+    "sourceSha256": "1806e957e5433e097c4bc69fd7664e73101f13cfe98247896b3ccc07d15caf86",
+    "catalogueSynonyms": [
+      "Hexahidroanilina",
+      "Aminociclohexano"
+    ]
+  },
+  "npgd0165.html": {
+    "name": "Ciclohexanol",
+    "originalName": "Cyclohexanol",
+    "cas": "108-93-0",
+    "sourceSha256": "f9c924d37b509c12b5cd94314774c3b49a30162f27b3127d43b38380d43ed739",
+    "catalogueSynonyms": [
+      "Hidroxiciclohexano",
+      "Hidralin",
+      "Hexahidrofenol",
+      "Álcool ciclohexílico"
+    ]
+  },
+  "npgd0166.html": {
+    "name": "Ciclohexanona",
+    "originalName": "Cyclohexanone",
+    "cas": "108-94-1",
+    "sourceSha256": "572a55110ac63be825659d25848c6e2c8d956e94dea87fa086312c2817069fe2",
+    "catalogueSynonyms": [
+      "Ciclohexil cetona"
+    ]
+  },
+  "npgd0493.html": {
+    "name": "Fenol",
+    "originalName": "Phenol",
+    "cas": "108-95-2",
+    "sourceSha256": "dc587456025f44e013e87e3369ff2705d868a9181adcd9f8ff35115c9d5ea269",
+    "catalogueSynonyms": [
+      "Ácido carbólico",
+      "Hidroxibenzeno",
+      "Monohidroxibenzeno",
+      "Álcool fenílico",
+      "Hidróxido de fenilo",
+      "Monohidróxi benzeno"
+    ]
+  },
+  "npgd0050.html": {
+    "name": "Fenil mercaptana",
+    "originalName": "Benzenethiol",
+    "cas": "108-98-5",
+    "sourceSha256": "0eed6508b761cd1c8f83087ac1e54e58d65a385d09a1560dbd441e56b98963ee",
+    "catalogueSynonyms": [
+      "Benzenotiol",
+      "Tiofenol"
+    ]
+  },
+  "npgd0357.html": {
+    "name": "2-Isopropoxietanol",
+    "originalName": "2-Isopropoxyethanol",
+    "cas": "109-59-1",
+    "sourceSha256": "aa1aa13cf7ddf4531c1027c7f6be0e6e1c46bd87cdde719f9074631ffc794d5c",
+    "catalogueSynonyms": [
+      "Isopropil Cellosolve®",
+      "IPE",
+      "Isopropil glicol",
+      "Etileno glicol monoisopropil éter"
+    ]
+  },
+  "npgd0532.html": {
+    "name": "Acetato de n-propila",
+    "originalName": "n-Propyl acetate",
+    "cas": "109-60-4",
+    "sourceSha256": "d05338db3e883491f552582f7e9d425a01e4b3e701f3da794abd1c0d468d62a0",
+    "catalogueSynonyms": [
+      "Éster n-propílico do ácido acético",
+      "Acetato de propila",
+      "Acetato de propila isômeros"
+    ]
+  },
+  "npgd0486.html": {
+    "name": "N-Pentano",
+    "originalName": "n-Pentane",
+    "cas": "109-66-0",
+    "sourceSha256": "d6f2f1b6fdf38b70667c1de469b519c01fd9e2e0310b989d2252956ff81e59fa",
+    "catalogueSynonyms": [
+      "n-Pentano, pentano normal, pentano"
+    ]
+  },
+  "npgd0079.html": {
+    "name": "n-Butilamina",
+    "originalName": "n-Butylamine",
+    "cas": "109-73-9",
+    "sourceSha256": "c8dd2db2d65219815f8b19b3e991dde4dd5f1767763d513b6b4752d183b47b8f",
+    "catalogueSynonyms": []
+  },
+  "npgd0086.html": {
+    "name": "n-Butironitrila",
+    "originalName": "n-Butyronitrile",
+    "cas": "109-74-0",
+    "sourceSha256": "e422ab4dc5515e7177093516b6aa48a035898b4661aa878e6692f680393cbd96",
+    "catalogueSynonyms": []
+  },
+  "npgd0378.html": {
+    "name": "Malononitrila",
+    "originalName": "Malononitrile",
+    "cas": "109-77-3",
+    "sourceSha256": "d01b78484cd3f5887839096d2cd01a90da6a9e57545a90bfbe6ecb35e8e2e1ea",
+    "catalogueSynonyms": []
+  },
+  "npgd0083.html": {
+    "name": "n-Butil mercaptana",
+    "originalName": "n-Butyl mercaptan",
+    "cas": "109-79-5",
+    "sourceSha256": "2a922a8123f0a6c9bfd69d79851d0b37ffe925e7948859a3e186bc68ee449834",
+    "catalogueSynonyms": [
+      "1-Butanotiol",
+      "n-Butanotiol",
+      "1-Mercaptobutano"
+    ]
+  },
+  "npgd0401.html": {
+    "name": "Éter monometílico do etileno glicol — 2-Metóxietanol, Metil Cellosolve®, Éter etileno glicol monometílico, EGME",
+    "originalName": "Methyl Cellosolve®",
+    "cas": "109-86-4",
+    "sourceSha256": "c01f6ef503b62d3fcb846fc49e35db29de9dcddd7ed66b5a5dd482f09eb09070",
+    "catalogueSynonyms": [
+      "Metil cellosolve",
+      "2-Metoxi etanol",
+      "Éter etileno glicol monometílico"
+    ]
+  },
+  "npgd0396.html": {
+    "name": "Metilal",
+    "originalName": "Methylal",
+    "cas": "109-87-5",
+    "sourceSha256": "b8387797f2715ee1f4dabe072447e6adacce362a6bea53dc14b088cbf3f58514",
+    "catalogueSynonyms": [
+      "Dimetilacetal formaldeído",
+      "Metil formal",
+      "Dimetóximetano"
+    ]
+  },
+  "npgd0209.html": {
+    "name": "Dietilamina",
+    "originalName": "Diethylamine",
+    "cas": "109-89-7",
+    "sourceSha256": "3b89408f593c197b9fca59c6d47dfaa5038346a0ebd56fd83a21de9b3907ae26",
+    "catalogueSynonyms": []
+  },
+  "npgd0278.html": {
+    "name": "Formiato de etila",
+    "originalName": "Ethyl formate",
+    "cas": "109-94-4",
+    "sourceSha256": "4e7342ebaa50dd85c8c2fd789378a9695364e320712ab28987994ed409c03a39",
+    "catalogueSynonyms": [
+      "Éster etílico do ácido fórmico",
+      "Metanoato de etila"
+    ]
+  },
+  "npgd0602.html": {
+    "name": "Tetrahidrofurano",
+    "originalName": "Tetrahydrofuran",
+    "cas": "109-99-9",
+    "sourceSha256": "53afb09545056f78c9e438eca8bddc15fe41744056e0ab2416111a2212e44108",
+    "catalogueSynonyms": [
+      "Óxido de dietileno",
+      "Óxido de tetrametileno"
+    ]
+  },
+  "npgd0421.html": {
+    "name": "Metil isoamil cetona",
+    "originalName": "Methyl isoamyl ketone",
+    "cas": "110-12-3",
+    "sourceSha256": "9390f6315720125d692a52af2d29a08fd29b45dba25f224750d40847798b74a6",
+    "catalogueSynonyms": [
+      "2-Metil-5-hexanona",
+      "5-Metil-2- hexanona",
+      "MIBK, Hexona"
+    ]
+  },
+  "npgd0351.html": {
+    "name": "Acetato de isobutila",
+    "originalName": "Isobutyl acetate",
+    "cas": "110-19-0",
+    "sourceSha256": "731b2e487b38d36f4154de486343a8c4938d1500bbecb19454f9054ef196f716",
+    "catalogueSynonyms": []
+  },
+  "npgd0399.html": {
+    "name": "Metil n-amil cetona",
+    "originalName": "Methyl (n-amyl) ketone",
+    "cas": "110-43-0",
+    "sourceSha256": "36030012204706c6b1044148375a9c6f9cd7f60db246c3b8398a36722ef52a12",
+    "catalogueSynonyms": [
+      "Amil metil cetona",
+      "n-Amil metil cetona",
+      "Metil amil cetona",
+      "2-Heptanona"
+    ]
+  },
+  "npgd0402.html": {
+    "name": "Acetato de 2-metoxietila",
+    "originalName": "Methyl Cellosolve® acetate",
+    "cas": "110-49-6",
+    "sourceSha256": "e9115706425f3fc60cea285fd6c161edcc239106a85b5e024d2f205a0e5a563e",
+    "catalogueSynonyms": [
+      "Acetato de Methyl Cellosolve®, EGMEA, acetato de eter monometilglicol etílico, acetato de éter monometil glicol, acetato de 2-metoxietil"
+    ]
+  },
+  "npgd0322.html": {
+    "name": "N-Hexano",
+    "originalName": "n-Hexane",
+    "cas": "110-54-3",
+    "sourceSha256": "c1e1742273159a66aa56388bd89a0f9855e244a56a33918deafc8f442b73d1de",
+    "catalogueSynonyms": [
+      "Hexano",
+      "Hexano normal",
+      "hidreto de hexila",
+      "Normal hexano"
+    ]
+  },
+  "npgd0573.html": {
+    "name": "Succinonitrila",
+    "originalName": "Succinonitrile",
+    "cas": "110-61-2",
+    "sourceSha256": "90e10081921386bdc02c174a14a7dd9e2d467e69323385d6f28ee0264c1c1500",
+    "catalogueSynonyms": []
+  },
+  "npgd0652.html": {
+    "name": "n-Valeraldeído",
+    "originalName": "n-Valeraldehyde",
+    "cas": "110-62-3",
+    "sourceSha256": "37d04b6c8e29d0d9d42fb82de48a3307bdf579d93f9abe537c6435f05e1220b7",
+    "catalogueSynonyms": [
+      "Valeraldeído"
+    ]
+  },
+  "npgd0487.html": {
+    "name": "1-Pentanotiol",
+    "originalName": "1-Pentanethiol",
+    "cas": "110-66-7",
+    "sourceSha256": "a262410dbe664150c97216e15a20f59356f85afcffa611f8ab46cd8b201e05e4",
+    "catalogueSynonyms": []
+  },
+  "npgd0258.html": {
+    "name": "2-Etoxietanol",
+    "originalName": "2-Ethoxyethanol",
+    "cas": "110-80-5",
+    "sourceSha256": "7ba86acf2a64ae511961e34124dbc088aeba47adff3d83f1256909f0d9fc324b",
+    "catalogueSynonyms": [
+      "Cellosolve",
+      "Éter monoetílico do etileno glicol"
+    ]
+  },
+  "npgd0163.html": {
+    "name": "Ciclohexano",
+    "originalName": "Cyclohexane",
+    "cas": "110-82-7",
+    "sourceSha256": "26c0e43aa79810724492f07437945b5391c1d0165a7dd2797cfcc4c257f09072",
+    "catalogueSynonyms": [
+      "Hexahidreto de benzeno",
+      "hexahidrobenzeno",
+      "hexametileno",
+      "hexanafteno",
+      "Ciclohexeno",
+      "Tetrahidreto de benzeno"
+    ]
+  },
+  "npgd0167.html": {
+    "name": "Ciclohexeno",
+    "originalName": "Cyclohexene",
+    "cas": "110-83-8",
+    "sourceSha256": "7b2c80e30c33ea4fc9a1ddaa795e568e9eb0639d14bf1075d7b9506ace022d3f",
+    "catalogueSynonyms": []
+  },
+  "npgd0541.html": {
+    "name": "Piridina",
+    "originalName": "Pyridine",
+    "cas": "110-86-1",
+    "sourceSha256": "0f93eed018b3d07c79593c3822831d5793b39f7378d36e5b45134b0484b93ac8",
+    "catalogueSynonyms": []
+  },
+  "npgd0437.html": {
+    "name": "Morfolina",
+    "originalName": "Morpholine",
+    "cas": "110-91-8",
+    "sourceSha256": "7a434a8abbb7b00ea313973570d87b4aefa151f735bfef813ef488949d8e926d",
+    "catalogueSynonyms": [
+      "Óxido de dietilenoamina",
+      "Tetrahidro- 1,4-oxazina"
+    ]
+  },
+  "npgd0126.html": {
+    "name": "Clorodifenila (54% de cloro)",
+    "originalName": "Chlorodiphenyl (54% chlorine)",
+    "cas": "11097-69-1",
+    "sourceSha256": "d61bffcb795c9cd03211ae51bd912f68906d57856a353e1d0362881afa2481f0",
+    "catalogueSynonyms": []
+  },
+  "npgd0259.html": {
+    "name": "Acetato de 2-etoxietila",
+    "originalName": "2-Ethoxyethyl acetate",
+    "cas": "111-15-9",
+    "sourceSha256": "927733df97cc76e5d1ba34bf2b650d7f04c418b16fba46c37e0410e82c29f758",
+    "catalogueSynonyms": [
+      "Acetato de Cellosolve®",
+      "Acetato de éter monoetil de etil glicol",
+      "acetato de éter monoetil de glicol",
+      "Acetato de etileno glicol monoetil éter"
+    ]
+  },
+  "npgd0301.html": {
+    "name": "Glutaraldeído, ativado e não ativado",
+    "originalName": "Glutaraldehyde",
+    "cas": "111-30-8",
+    "sourceSha256": "d221950d57a23351bf0b030912d85e6cfc3cca014139fb57deaad13af20c1a94",
+    "catalogueSynonyms": [
+      "1,5-Pentanodial"
+    ]
+  },
+  "npgd0324.html": {
+    "name": "n-Hexanotiol",
+    "originalName": "n-Hexanethiol",
+    "cas": "111-31-9",
+    "sourceSha256": "0eff404ddb6734250c9b70d5c2df56e425c391e2013f899eae1f76cf3647a29b",
+    "catalogueSynonyms": []
+  },
+  "npgd0211.html": {
+    "name": "Dietileno triamina",
+    "originalName": "Diethylenetriamine",
+    "cas": "111-40-0",
+    "sourceSha256": "2564c3ed501e1b1fb4ac5436e87584677e1398bf47a4a4a88408ede731368dfe",
+    "catalogueSynonyms": []
+  },
+  "npgd0208.html": {
+    "name": "Dietanolamina (DEA)",
+    "originalName": "Diethanolamine",
+    "cas": "111-42-2",
+    "sourceSha256": "fe954d9cdf01a44bc2fb6f2cd59bb16e6f614e557ac3ade18220af2b9a1ef3b9",
+    "catalogueSynonyms": [
+      "2,2'-Di-hidroxidietilamina, Dióxido de Butadieno, DEA, Diolamina, N, N-Dietanolamina, di- (2-hidroxietil) amina, 2,2'-Iminobisetanol"
+    ]
+  },
+  "npgd0196.html": {
+    "name": "Biscloroetileter",
+    "originalName": "Dichloroethyl ether",
+    "cas": "111-44-4",
+    "sourceSha256": "d9c566ce143930dff0e7a73ca0adae7accfa671c779f8e060b8fdca41930efff",
+    "catalogueSynonyms": [
+      "bis-(2-Cloroetil) éter",
+      "2,2'-Diclorodietil éter"
+    ]
+  },
+  "npgd0470.html": {
+    "name": "Octano",
+    "originalName": "Octane",
+    "cas": "111-65-9",
+    "sourceSha256": "cd1519d7755d4e2208f02a7c0d5a7bcf738d612a5369b421eb906f46085f49f4",
+    "catalogueSynonyms": []
+  },
+  "npgd0015.html": {
+    "name": "Adiponitrila",
+    "originalName": "Adiponitrile",
+    "cas": "111-69-3",
+    "sourceSha256": "96afe99f45ecc71772b5b497e8f551e8eb85d7610e9260d59325ac02ab7925ac",
+    "catalogueSynonyms": [
+      "1,4-Dicianobutano",
+      "Hexanodinitrila",
+      "Cianeto de tetrametileno"
+    ]
+  },
+  "npgd0070.html": {
+    "name": "2-Butóxi etanol",
+    "originalName": "2-Butoxyethanol",
+    "cas": "111-76-2",
+    "sourceSha256": "3b8eaf33dc9a3ebb4e71dcff160b2ade4b7c6197efe6baf139cb98933d97037e",
+    "catalogueSynonyms": [
+      "Butil Cellosolve",
+      "Etileno glicol monobutil éter"
+    ]
+  },
+  "npgd0466.html": {
+    "name": "Nonano, todos os isômeros",
+    "originalName": "Nonane",
+    "cas": "111-84-2",
+    "sourceSha256": "74478b6afc9b87cec139eea0e115ee64de42a17c62f9bcc381b3da3db1c11607",
+    "catalogueSynonyms": [
+      "n-Nonano"
+    ]
+  },
+  "npgd0471.html": {
+    "name": "1-Octanotiol",
+    "originalName": "1-Octanethiol",
+    "cas": "111-88-6",
+    "sourceSha256": "0d64909cb11722ac2d7cb552d90714d92ba54b6b8bde930cce3cc7b3d24dea9c",
+    "catalogueSynonyms": []
+  },
+  "npgd0647.html": {
+    "name": "Carbeto de tungstênio (cimentado)",
+    "originalName": "Tungsten carbide (cemented)",
+    "cas": "37329-49-0",
+    "sourceSha256": "eeafc4a78f0219dbea69e6000118dbf163b235e0e608d6283f84d50a7c8dca78",
+    "catalogueSynonyms": []
+  },
+  "npgd0071.html": {
+    "name": "Acetato de 2-butoxietila",
+    "originalName": "2-Butoxyethanol acetate",
+    "cas": "112-07-2",
+    "sourceSha256": "d62d6e4c324b78a5c4876086961e8db1af13722513147599b10459b7f586b834",
+    "catalogueSynonyms": [
+      "EGBEA, Acetato de metil Cellosolve®, Acetato de etileno glicol metil éter, Acetato do éter etileno glicol monometílico"
+    ]
+  },
+  "npgd0249.html": {
+    "name": "Dodecil mercaptana",
+    "originalName": "1-Dodecanethiol",
+    "cas": "112-55-0",
+    "sourceSha256": "5ab3be717a236e061d0140b77c3382c9f4583f922016407f736ee9d35ea557b1",
+    "catalogueSynonyms": [
+      "Laurilmercaptana",
+      "1-Dodecanotiol"
+    ]
+  },
+  "npgd0525.html": {
+    "name": "Propanosultona (Propano sultone)",
+    "originalName": "Propane sultone",
+    "cas": "1120-71-4",
+    "sourceSha256": "eb32de25b028ff04470b02edaf81854cdbc6f96d0f0248548398e394566ad4f3",
+    "catalogueSynonyms": []
+  },
+  "npgd0531.html": {
+    "name": "Propoxur",
+    "originalName": "Propoxur",
+    "cas": "114-26-1",
+    "sourceSha256": "5f3000d6188070b1ac2d6f212023385d45c87534b8f8ec710007156656a9e6a0",
+    "catalogueSynonyms": []
+  },
+  "npgd0251.html": {
+    "name": "Endosulfan",
+    "originalName": "Endosulfan",
+    "cas": "115-29-7",
+    "sourceSha256": "cc51d5ce864ecdfd8e1d48e09db111be6c9ebc90765422efc7cf7522f16f3391",
+    "catalogueSynonyms": []
+  },
+  "npgd0485.html": {
+    "name": "Pentaeritritol",
+    "originalName": "Pentaerythritol",
+    "cas": "115-77-5",
+    "sourceSha256": "5e35070f2acb04abf56ca7af299b98a46aa9faf58fb9aeb5aba27a750493dad5",
+    "catalogueSynonyms": []
+  },
+  "npgd0644.html": {
+    "name": "Fosfato de trifenila",
+    "originalName": "Triphenyl phosphate",
+    "cas": "115-86-6",
+    "sourceSha256": "1fd7bbb8d1795c1fbd7446078085099cbee250e1aec80fca17df54af27c8b2ec",
+    "catalogueSynonyms": []
+  },
+  "npgd0284.html": {
+    "name": "Fensulfotion",
+    "originalName": "Fensulfothion",
+    "cas": "115-90-2",
+    "sourceSha256": "44c87b1b07ab5b930110b5bdfc64939a76576b34fb776e5b99ef584d3bddceb9",
+    "catalogueSynonyms": []
+  },
+  "npgd0236.html": {
+    "name": "Ftalato de di(2-etilhexila) (DOP)",
+    "originalName": "Di-sec octyl phthalate",
+    "cas": "117-81-7",
+    "sourceSha256": "a4b717602beea2a78408ed1f8491a5a4887b1b899e8a6a9f6df73ec7471bc203",
+    "catalogueSynonyms": [
+      "Di-sec-octil ftalato",
+      "Di-2-etilhexil ftalato"
+    ]
+  },
+  "npgd0193.html": {
+    "name": "1,3-Dicloro-5,5-dimetil hidantoina",
+    "originalName": "1,3-Dichloro-5,5-dimethylhydantoin",
+    "cas": "118-52-5",
+    "sourceSha256": "3b467050cea71e6b1f5dc8e69503fcaf6d4e64d349f0f399d9ce580743a2118b",
+    "catalogueSynonyms": []
+  },
+  "npgd0641.html": {
+    "name": "2,4,6-Trinitrotolueno",
+    "originalName": "2,4,6-Trinitrotoluene",
+    "cas": "118-96-7",
+    "sourceSha256": "63d8c2d77d2286917cc4e5ff5b503f3f612d3c96a46847792b38317d9de23a9c",
+    "catalogueSynonyms": []
+  },
+  "npgd0080.html": {
+    "name": "Cromato de terc-butila — Cr(VI)",
+    "originalName": "tert-Butyl chromate",
+    "cas": "1189-85-1",
+    "sourceSha256": "59ec575d5d3e7aaf3d9c84c6f343c22d97c1203d11b70adf0616869850b6d5c1",
+    "catalogueSynonyms": [
+      "Éster do ácido crômico e di-terc-butila"
+    ]
+  },
+  "npgd0180.html": {
+    "name": "o-Dianisidina",
+    "originalName": "o-Dianisidine",
+    "cas": "119-90-4",
+    "sourceSha256": "7bf977c4f68f0e04e732cc0b2a1626d0cd3b4cd2348203f4d85c94f4fe3f3d98",
+    "catalogueSynonyms": []
+  },
+  "npgd0618.html": {
+    "name": "o-Tolidina",
+    "originalName": "o-Tolidine",
+    "cas": "119-93-7",
+    "sourceSha256": "482462f65d1de9b6803a456757ecd695c76753ddd4e6e5409c7435dbfec5f726",
+    "catalogueSynonyms": []
+  },
+  "npgd0109.html": {
+    "name": "Catecol",
+    "originalName": "Catechol",
+    "cas": "120-80-9",
+    "sourceSha256": "e49126bb136c538c3f826e259670a37ab8b1cbf4b28e73eac142f0e9489a8f94",
+    "catalogueSynonyms": [
+      "Pirocatecól"
+    ]
+  },
+  "npgd0627.html": {
+    "name": "1,2,4-Triclorobenzeno",
+    "originalName": "1,2,4-Trichlorobenzene",
+    "cas": "120-82-1",
+    "sourceSha256": "daee1588134506d02958aba9479215b4de50eb3f974c0f17ce9d9ad86633b87f",
+    "catalogueSynonyms": []
+  },
+  "npgd0431.html": {
+    "name": "Mica (menos que 1% quartzo)",
+    "originalName": "Mica (containing less than 1% quartz)",
+    "cas": "12001-26-2",
+    "sourceSha256": "4cc2e2765c379402102e410257ccf24dd81b77c364b6cf02818500130b25afac",
+    "catalogueSynonyms": []
+  },
+  "npgd0380.html": {
+    "name": "2-Metilciclopentadienil manganês tricarbonila, como Mn",
+    "originalName": "Manganese cyclopentadienyl tricarbonyl (as Mn)",
+    "cas": "12079-65-1",
+    "sourceSha256": "2059891a716303b9f6771e241749fb15bf5f622089d1dd883bca52ef9adfa2e0",
+    "catalogueSynonyms": []
+  },
+  "npgd0633.html": {
+    "name": "Trietilamina",
+    "originalName": "Triethylamine",
+    "cas": "121-44-8",
+    "sourceSha256": "43417dadc4a27dbc8e638dc9ced3d7c80ab0f2a79edd51d48914a74e4abf374a",
+    "catalogueSynonyms": [
+      "N- Trietilamina",
+      "etc"
+    ]
+  },
+  "npgd0640.html": {
+    "name": "Fosfito de trimetila",
+    "originalName": "Trimethyl phosphite",
+    "cas": "121-45-9",
+    "sourceSha256": "e1a1c78da5e079b45487b35ba97e3399202ef6976300946d30a8f17aab33f245",
+    "catalogueSynonyms": [
+      "Éster metílico do ácido fosforoso",
+      "Fosfito de metila"
+    ]
+  },
+  "npgd0223.html": {
+    "name": "Dimetilanilina",
+    "originalName": "N,N-Dimethylaniline",
+    "cas": "121-69-7",
+    "sourceSha256": "11e6c3e47c80b0fcc04fb00b757ee119221035e33950b25e37bd4978ee25c41b",
+    "catalogueSynonyms": [
+      "N-Dimetilanilina"
+    ]
+  },
+  "npgd0375.html": {
+    "name": "Malation",
+    "originalName": "Malathion",
+    "cas": "121-75-5",
+    "sourceSha256": "78767b1e671d3794850888b983f1bbab7957cb7f337458f06c6f499f140ea8c3",
+    "catalogueSynonyms": []
+  },
+  "npgd0169.html": {
+    "name": "Ciclonita",
+    "originalName": "Cyclonite",
+    "cas": "121-82-4",
+    "sourceSha256": "446c7a194d38101780eff119f9bc2dd1f641c98012e2b9e569b300cb2e152269",
+    "catalogueSynonyms": [
+      "sym-Trimetileno trinitramina",
+      "Hexahidro-1,3",
+      "5-trinitro-sym-triazine"
+    ]
+  },
+  "npgd0409.html": {
+    "name": "Tricarbonila de metilciclopentadienil manganês (como Mn)",
+    "originalName": "Methyl cyclopentadienyl manganese tricarbonyl (as Mn)",
+    "cas": "12108-13-3",
+    "sourceSha256": "604b88b3df0a45e4cd2ec2146029ae46d94e31b38d6debb45655be5aab5b4af0",
+    "catalogueSynonyms": []
+  },
+  "npgd0029.html": {
+    "name": "Cloreto de amônio — fumos",
+    "originalName": "Ammonium chloride fume",
+    "cas": "12125-02-9",
+    "sourceSha256": "4b71c7973dbbca520a8ce99b984d454b2694337232753462d4bda51a6a4aaad4",
+    "catalogueSynonyms": [
+      "Cloreto de amônio (Sólido)",
+      "Cloreto de amônio (líquido)"
+    ]
+  },
+  "npgd0059.html": {
+    "name": "Tetraborato de sódio (penta-hidratado)",
+    "originalName": "Borates, tetra, sodium salts (Pentahydrate)",
+    "cas": "12179-04-3",
+    "sourceSha256": "49d3831537bafef4a06bc12e3f1c044baf04ae286229541d3ee2c23644b8d34e",
+    "catalogueSynonyms": []
+  },
+  "npgd0240.html": {
+    "name": "Difenilamina",
+    "originalName": "Diphenylamine",
+    "cas": "122-39-4",
+    "sourceSha256": "29c7ad08a40dfff38e8a76b533d082d0fabbcba1314c0356c372a28c943ceba3",
+    "catalogueSynonyms": [
+      "N-Fenilanilina"
+    ]
+  },
+  "npgd0498.html": {
+    "name": "Éter fenil glicidílico",
+    "originalName": "Phenyl glycidyl ether",
+    "cas": "122-60-1",
+    "sourceSha256": "86ba147d6b33f19982e2be2f41bf1ea07b9d4efb6a602edc629b3929df11d6db",
+    "catalogueSynonyms": []
+  },
+  "npgd0242.html": {
+    "name": "Dipropil cetona",
+    "originalName": "Dipropyl ketone",
+    "cas": "123-19-3",
+    "sourceSha256": "e471c1c1c7d137c7483516a1c023c4f891551fa0b1103a204c7619781576e209",
+    "catalogueSynonyms": [
+      "4-Heptanona",
+      "Butirano"
+    ]
+  },
+  "npgd0338.html": {
+    "name": "Hidroquinona",
+    "originalName": "Hydroquinone",
+    "cas": "123-31-9",
+    "sourceSha256": "7116b35023580dbc6e05fa75a2e42cf15db377b5b490f97dbd73ef25ed903014",
+    "catalogueSynonyms": [
+      "Dihidróxibenzeno",
+      "1,4-Benzenodiol"
+    ]
+  },
+  "npgd0178.html": {
+    "name": "Diacetona álcool",
+    "originalName": "Diacetone alcohol",
+    "cas": "123-42-2",
+    "sourceSha256": "6537a71313093c024fa634ed7b59b9a202fea133d3249baf59cad84902447d82",
+    "catalogueSynonyms": [
+      "Diacetona",
+      "2-Metil-2-pentanol-4-ona",
+      "4-Hydróxi-4-metil-2-pentanona"
+    ]
+  },
+  "npgd0348.html": {
+    "name": "Álcool isoamílico",
+    "originalName": "Isoamyl alcohol (primary)",
+    "cas": "123-51-3",
+    "sourceSha256": "c14e50b396e7e0ca11c653666c94495bf982140c6b67c19fc66e1d752ed0fc22",
+    "catalogueSynonyms": [
+      "3-Metil-1-butanol",
+      "Óleo fúsel",
+      "Isobutil carbinol",
+      "Álcool isopentílico"
+    ]
+  },
+  "npgd0072.html": {
+    "name": "Acetato de n-butila",
+    "originalName": "n-Butyl acetate",
+    "cas": "123-86-4",
+    "sourceSha256": "7448c6204a13e38e163247befa22c7208b141daf179969c99230f37bba74245a",
+    "catalogueSynonyms": []
+  },
+  "npgd0237.html": {
+    "name": "1,4-Dioxano",
+    "originalName": "Dioxane",
+    "cas": "123-91-1",
+    "sourceSha256": "02dc4e4d708fc11bc37f9dae4e513283e784134bd93950aeaa5d42757e1a164f",
+    "catalogueSynonyms": [
+      "Dióxido de dietileno",
+      "Diacetato",
+      "p-Dioxano",
+      "Dioxano"
+    ]
+  },
+  "npgd0347.html": {
+    "name": "Acetato de isoamila",
+    "originalName": "Isoamyl acetate",
+    "cas": "123-92-2",
+    "sourceSha256": "aecf3766e14f9d6c690f1e297f59c73476c9acb030f1143dfc9fe0b26a4e6e34",
+    "catalogueSynonyms": []
+  },
+  "npgd0103.html": {
+    "name": "Dióxido de carbono",
+    "originalName": "Carbon dioxide",
+    "cas": "124-38-9",
+    "sourceSha256": "6a02558c17fd838d7195f9afc0b4953d3e456ada222a5f1283a0db2ccc017a61",
+    "catalogueSynonyms": [
+      "Gás carbônico",
+      "Gelo seco",
+      "Ácido carbônico gas"
+    ]
+  },
+  "npgd0219.html": {
+    "name": "Dimetilamina",
+    "originalName": "Dimethylamine",
+    "cas": "124-40-3",
+    "sourceSha256": "09dedf647e5cb2c4c240e2d44588577271d540d654f10634efd940775e7b32cf",
+    "catalogueSynonyms": [
+      "Dimetilamina anidra"
+    ]
+  },
+  "npgd0625.html": {
+    "name": "Fosfato de tributila",
+    "originalName": "Tributyl phosphate",
+    "cas": "126-73-8",
+    "sourceSha256": "514bbf5bece06d4b6e3f6c68c0d46f329f4f2e0811402341e30762ecc630f8e7",
+    "catalogueSynonyms": [
+      "Fosfato de tri-n-butila, Tributil fosfato (Tributyl phosphate)"
+    ]
+  },
+  "npgd0395.html": {
+    "name": "Metilacrilonitrila",
+    "originalName": "Methylacrylonitrile",
+    "cas": "126-98-7",
+    "sourceSha256": "d887b26f530da3632bd4ca81a18ada7c670d5cf2598ebf7be241daa10a79047d",
+    "catalogueSynonyms": [
+      "2-Metil-2-propenonitrila",
+      "Cianeto de isopreno"
+    ]
+  },
+  "npgd0133.html": {
+    "name": "Cloropreno",
+    "originalName": "beta-Chloroprene",
+    "cas": "126-99-8",
+    "sourceSha256": "c48a031fe489c7b8e91ac9b1d267ccb77896acd7950d3976d0f72a4dedae1f68",
+    "catalogueSynonyms": [
+      "Cloroprene",
+      "ß-Cloropreno",
+      "2-Cloro-1,3-butadieno",
+      "beta- Cloropreno",
+      "Clorobutadieno"
+    ]
+  },
+  "npgd0287.html": {
+    "name": "Ferrovanádio, poeira",
+    "originalName": "Ferrovanadium dust",
+    "cas": "12604-58-9",
+    "sourceSha256": "1e8611f4354a305099506c0c2e210bf24b74c61fb9bee75ad0649c34ef2ad76c",
+    "catalogueSynonyms": []
+  },
+  "npgd0599.html": {
+    "name": "Percloroetileno",
+    "originalName": "Tetrachloroethylene",
+    "cas": "127-18-4",
+    "sourceSha256": "61027733bfc1b64c0e7a153c6e99bee26eaf51cfcc3c135a1dc15d1df1844a88",
+    "catalogueSynonyms": [
+      "Tetracloroetileno"
+    ]
+  },
+  "npgd0218.html": {
+    "name": "N,N-Dimetilacetamida",
+    "originalName": "Dimethyl acetamide",
+    "cas": "127-19-5",
+    "sourceSha256": "3ccc4eab9775fc019f3884d88f9e04eacf963f080349c5437c1ba798ca6b0c4c",
+    "catalogueSynonyms": [
+      "Dimetilacetamida"
+    ]
+  },
+  "npgd0246.html": {
+    "name": "4,4-Tiobis",
+    "originalName": "2,6-Di-tert-butyl-p-cresol",
+    "cas": "128-37-0",
+    "sourceSha256": "0af918f34cdbfe2ebf11aec1c636e336e9b7942efcbf36557778f6b22f25567b",
+    "catalogueSynonyms": [
+      "BHT, hidroxitolueno butilado, hidroxitolueno dibutilado, 4-metil-2,6-di-tert-butil fenol",
+      "6-terc-butil-m-cresol",
+      "2,6-Bis(1,1-Dimetiletil)-4-metilfenol",
+      "2,6-Di-terc-butil-p-cresol",
+      "DBPDT"
+    ]
+  },
+  "npgd0672.html": {
+    "name": "Xilidina (mistura de isômeros)",
+    "originalName": "Xylidine",
+    "cas": "1300-73-8",
+    "sourceSha256": "3ac92c81d6854e55fda3fe9d4e54501df6638d1616ef0996e7531b0cd1fa7cc9",
+    "catalogueSynonyms": [
+      "Dimetilaminobenzeno",
+      "Aminoxileno",
+      "dimetil anilina",
+      "Aminodimetil benzeno"
+    ]
+  },
+  "npgd0060.html": {
+    "name": "Óxido de boro",
+    "originalName": "Boron oxide",
+    "cas": "1303-86-2",
+    "sourceSha256": "fbfdbf79c32341cdca5f9be1f3ab5642c513256fa78bf25ae5c391b8cd071278",
+    "catalogueSynonyms": [
+      "Ácido bórico anidro",
+      "Óxido bórico",
+      "Anidrido bórico"
+    ]
+  },
+  "npgd0058.html": {
+    "name": "Tetraborato de sódio (deca-hidratado)",
+    "originalName": "Borates, tetra, sodium salts (Decahydrate)",
+    "cas": "1303-96-4",
+    "sourceSha256": "164a12e354e502fc97e96a3cc6165f651ce0167ad8ef33eeaeb84b3b3ff3d3a8",
+    "catalogueSynonyms": []
+  },
+  "npgd0056.html": {
+    "name": "Telureto de bismuto - Não aditivado, como Bi2Te3",
+    "originalName": "Bismuth telluride, undoped",
+    "cas": "1304-82-1",
+    "sourceSha256": "ac17f3b694c32cb486b39f016cfec268ec4d9097da114753ca201b8fc8ce54a7",
+    "catalogueSynonyms": [
+      "Telureto de bismuto (aditivado com SE",
+      "como Bi2Te3)",
+      "Sesquitelureto de bismuto (fração respirável)"
+    ]
+  },
+  "npgd0092.html": {
+    "name": "Hidróxido de cálcio",
+    "originalName": "Calcium hydroxide",
+    "cas": "1305-62-0",
+    "sourceSha256": "01b7d03fb4d97502480b16a213b0cfdf0ed30c1e06ba69ae12761038eed5f827",
+    "catalogueSynonyms": [
+      "Cal",
+      "Cal hidratada",
+      "Hidrato de cálcio"
+    ]
+  },
+  "npgd0093.html": {
+    "name": "Óxido de cálcio",
+    "originalName": "Calcium oxide",
+    "cas": "1305-78-8",
+    "sourceSha256": "e94625bed12935536be829a2a150bc887f723584976c9e4bdb3d1341f075d9b6",
+    "catalogueSynonyms": [
+      "Quicklime",
+      "monóxido de cálcio"
+    ]
+  },
+  "npgd0344.html": {
+    "name": "Óxido de ferro: poeiras e fumos (como Fe)",
+    "originalName": "Iron oxide dust and fume (as Fe)",
+    "cas": "1309-37-1",
+    "sourceSha256": "b41e3fcde92eee731f6e75a25d6320ef5637a87c3ad0d8433ba3d74d0fb0af68",
+    "catalogueSynonyms": []
+  },
+  "npgd0549.html": {
+    "name": "Óxido de ferro vermelho (rouge)",
+    "originalName": "Rouge",
+    "cas": "1309-37-1",
+    "sourceSha256": "69adc606f4ae6f48f900cada792fd80632ea9914261a8500153683367eb719ec",
+    "catalogueSynonyms": []
+  },
+  "npgd0374.html": {
+    "name": "Óxido de magnésio",
+    "originalName": "Magnesium oxide fume",
+    "cas": "1309-48-4",
+    "sourceSha256": "a4431bfaa2b8f8869eba5481983e7e5a8d6ce7bcd5af97417d86d7939ae8f3f6",
+    "catalogueSynonyms": [
+      "Magnésia fumos"
+    ]
+  },
+  "npgd0228.html": {
+    "name": "Dimetilftalato",
+    "originalName": "Dimethylphthalate",
+    "cas": "131-11-3",
+    "sourceSha256": "2cf4477540276e3c8b40c66e136c3e0100a471528b6fce8ba770b233ae9f31cb",
+    "catalogueSynonyms": []
+  },
+  "npgd0523.html": {
+    "name": "Hidróxido de potássio",
+    "originalName": "Potassium hydroxide",
+    "cas": "1310-58-3",
+    "sourceSha256": "e406dd004bb394792060223b2d56e428d0683f4a7335750c96d13a7924f76335",
+    "catalogueSynonyms": [
+      "Potássio cáustico",
+      "Lye [Hidróxido de potássio]",
+      "hidrato de potássio",
+      "Lye",
+      "Potassa cáustica"
+    ]
+  },
+  "npgd0565.html": {
+    "name": "Hidróxido de sódio",
+    "originalName": "Sodium hydroxide",
+    "cas": "1310-73-2",
+    "sourceSha256": "3bf7067df26e0d3b974cd2529de0284128e207d2280d2f90133d37c0b1be88a8",
+    "catalogueSynonyms": [
+      "Soda cáustica, lixídica [hidróxido de sódio], soda lye, hidrato de sódio"
+    ]
+  },
+  "npgd0172.html": {
+    "name": "Cihexatin",
+    "originalName": "Cyhexatin",
+    "cas": "13121-70-5",
+    "sourceSha256": "317f2262da6991f2f858aa54bb1c80c5535286b0196adcd91ddc5b61c10ba53b",
+    "catalogueSynonyms": []
+  },
+  "npgd0675.html": {
+    "name": "Óxido de zinco",
+    "originalName": "Zinc oxide",
+    "cas": "1314-13-2",
+    "sourceSha256": "55be5683c77745099cdcd93742585b87bff967a7ace5220b6e218c15e0166db9",
+    "catalogueSynonyms": [
+      "Óxido de zinco fumos (fração respirável)",
+      "Óxido de zinco (Fumos)"
+    ]
+  },
+  "npgd0653.html": {
+    "name": "Pentóxido de vanádio — poeira",
+    "originalName": "Vanadium dust",
+    "cas": "1314-62-1",
+    "sourceSha256": "96d25dd13e6583d7e7d7f6fd67c47102401cc1ee81b4f04fbb55ae572c9a6539",
+    "catalogueSynonyms": [
+      "Anidrido Vanádico, Óxido de Vanádio, Pentóxido de vanádio - Fumos, Pó de pentóxido de divanádio, pó de anidrido de vanádico, pó de óxido de vanádio, poeira de pentaóxido de vanádio"
+    ]
+  },
+  "npgd0654.html": {
+    "name": "Pentóxido de vanádio — fumos",
+    "originalName": "Vanadium fume",
+    "cas": "1314-62-1",
+    "sourceSha256": "9f033c6ccd21d17cdd5720b76663006b84f4b157318c56315a698e870f18190d",
+    "catalogueSynonyms": [
+      "Anidrido Vanádico, Óxido de Vanádio, Pentóxido de vanádio - Fumos, Pó de pentóxido de divanádio, pó de anidrido de vanádico, pó de óxido de vanádio, poeira de pentaóxido de vanádio"
+    ]
+  },
+  "npgd0510.html": {
+    "name": "Pentassulfeto de fósforo",
+    "originalName": "Phosphorus pentasulfide",
+    "cas": "1314-80-3",
+    "sourceSha256": "3529444e36f4bf0536d13dd2aeb55f7a5816023a063054b069b2128a42f63a5a",
+    "catalogueSynonyms": [
+      "Sulfeto fosfórico"
+    ]
+  },
+  "npgd0381.html": {
+    "name": "Tetróxido de manganês (como Mn)",
+    "originalName": "Manganese tetroxide (as Mn)",
+    "cas": "1317-35-7",
+    "sourceSha256": "9d8613a638ca43f22b66dd6bfefe47627e25f40945dc04d3b1fa8b359bd0f258",
+    "catalogueSynonyms": []
+  },
+  "npgd0369.html": {
+    "name": "Calcário",
+    "originalName": "Limestone",
+    "cas": "1317-65-3",
+    "sourceSha256": "798f3529262e431832cbb2179076bed110b1868a028b5f645cf269ae3fe65c42",
+    "catalogueSynonyms": [
+      "Pedra calcárea (total)",
+      "Mármore (total)",
+      "Pedra calcárea (fração respirável)",
+      "Mármore (fração respirável)"
+    ]
+  },
+  "npgd0382.html": {
+    "name": "Mármore",
+    "originalName": "Marble",
+    "cas": "1317-65-3",
+    "sourceSha256": "32d9fd3161963e9116ca6c5d07c2bc651b331d2745ee439ad5f76af4249f0204",
+    "catalogueSynonyms": [
+      "Pedra calcárea (total)",
+      "Mármore (total)",
+      "Pedra calcárea (fração respirável)",
+      "Mármore (fração respirável)"
+    ]
+  },
+  "npgd0483.html": {
+    "name": "Pentacloronaftaleno",
+    "originalName": "Pentachloronaphthalene",
+    "cas": "1321-64-8",
+    "sourceSha256": "4252166dc7a54a28405ad5977db696845648a3b6286e89d66c87bcf777d9a919",
+    "catalogueSynonyms": [
+      "Halowax™ 1013"
+    ]
+  },
+  "npgd0630.html": {
+    "name": "Tricloronaftaleno",
+    "originalName": "Trichloronaphthalene",
+    "cas": "1321-65-9",
+    "sourceSha256": "6e3009ed700ae6146dbd1e053deafaeb75a4be21f1d60876d2bb113cd7bb25af",
+    "catalogueSynonyms": [
+      "Halowax™",
+      "Seekay wax",
+      "Nibren wax"
+    ]
+  },
+  "npgd0099.html": {
+    "name": "Captan",
+    "originalName": "Captan",
+    "cas": "133-06-2",
+    "sourceSha256": "2d5dd7fdd838a38d4442e4cc1a4682ab71ec9b58254d7425fb0b11ee0876a9a9",
+    "catalogueSynonyms": [
+      "N-(triclorometiltio)-4-ciclohexeno-1,2 carboximida"
+    ]
+  },
+  "npgd0057.html": {
+    "name": "Tetraborato de sódio (anidro)",
+    "originalName": "Borates, tetra, sodium salts (Anhydrous)",
+    "cas": "1330-43-4",
+    "sourceSha256": "1a9f0cf616990877c81995af868b47b7f793235e56082ad224392523bcb0907f",
+    "catalogueSynonyms": []
+  },
+  "npgd0041.html": {
+    "name": "Asbestos (ou amianto), todas as formas.",
+    "originalName": "Asbestos",
+    "cas": "1332-21-4",
+    "sourceSha256": "84a7d677d646a8f42a230697202cb84fc991acd2a4d50aec79168bbc0fa3f479",
+    "catalogueSynonyms": [
+      "Amosita",
+      "Antofilita",
+      "Crisotila",
+      "Crocidolita",
+      "Tremolita",
+      "Amianto"
+    ]
+  },
+  "npgd0364.html": {
+    "name": "Caolim",
+    "originalName": "Kaolin",
+    "cas": "1332-58-7",
+    "sourceSha256": "8f56afda5bbe04b2fe4d6c8917c3cf50fae131aab1bad3c482867f56d17db361",
+    "catalogueSynonyms": [
+      "Silicato de alumínio"
+    ]
+  },
+  "npgd0102.html": {
+    "name": "Negro de fumo",
+    "originalName": "Carbon black",
+    "cas": "1333-86-4",
+    "sourceSha256": "020ddbfa1d8b8c9bbee8a53f97095f5ff6bca4b8d1830f13f6450db0f94a1499",
+    "catalogueSynonyms": [
+      "Fuligem Queima de Acetileno"
+    ]
+  },
+  "npgd0317.html": {
+    "name": "Hexacloronaftaleno",
+    "originalName": "Hexachloronaphthalene",
+    "cas": "1335-87-1",
+    "sourceSha256": "dd2c421a80ffdc17e12ce81ad4e0bdb25c7887430d4015ebd75b39816fa647f2",
+    "catalogueSynonyms": [
+      "Halowax™ 1014"
+    ]
+  },
+  "npgd0600.html": {
+    "name": "Tetracloronaftaleno",
+    "originalName": "Tetrachloronaphthalene",
+    "cas": "1335-88-2",
+    "sourceSha256": "0caa76770783fcb064bf5cad8ab2a2e40927dc29cdd0bf7386893bdd6eec63fa",
+    "catalogueSynonyms": [
+      "Halowax™",
+      "Seekay wax",
+      "Nibren wax"
+    ]
+  },
+  "npgd0416.html": {
+    "name": "Peróxido de metil etil cetona",
+    "originalName": "Methyl ethyl ketone peroxide",
+    "cas": "1338-23-4",
+    "sourceSha256": "569434b5450c676937a72df6819695d2311ca66c31bebdcbc0fcbf1e74be9f9c",
+    "catalogueSynonyms": []
+  },
+  "npgd0308.html": {
+    "name": "Gipsita",
+    "originalName": "Gypsum",
+    "cas": "13397-24-5",
+    "sourceSha256": "7cd9db8e61378f0eb6161aa56a7cfb9faaaf51219dd2dac1592f7e77752d4d1d",
+    "catalogueSynonyms": []
+  },
+  "npgd0441.html": {
+    "name": "alfa-Naftilamina",
+    "originalName": "alpha-Naphthylamine",
+    "cas": "134-32-7",
+    "sourceSha256": "796bceafbd591e486928927c254eb4621f3622ebbb1870aed9b62fe99289be82",
+    "catalogueSynonyms": []
+  },
+  "npgd0021.html": {
+    "name": "Alpha-Alumina (poeiras totais)",
+    "originalName": "alpha-Alumina",
+    "cas": "1344-28-1",
+    "sourceSha256": "9fba2e15af845d065fec1f84896d10a7647e173fb9e44f6bbc676487097bb9e9",
+    "catalogueSynonyms": [
+      "Alumina, óxido de alumínio [a-alumina], trióxido de alumínio [a-alumina] [Nota: α-alumina é o principal componente da alumina de grau técnico. O corindo é natural Al2O3. Emery é uma variedade cristalina impura de Al2O3.]"
+    ]
+  },
+  "npgd0094.html": {
+    "name": "Silicato de cálcio",
+    "originalName": "Calcium silicate",
+    "cas": "1344-95-2",
+    "sourceSha256": "ee97570e6d46f20637c22eea4b6baa9f2485066fc5822e8191020a33625c8950",
+    "catalogueSynonyms": [
+      "hidrosilicato de cálcio"
+    ]
+  },
+  "npgd0444.html": {
+    "name": "Níquel Carbonila",
+    "originalName": "Nickel carbonyl",
+    "cas": "13463-39-3",
+    "sourceSha256": "76271a488319689de8ea06e7dc1b9fbc74fa8b1e951536b64f5e7d98aeb270e7",
+    "catalogueSynonyms": [
+      "Níquel e seus compostos tóxicos (inclui níquel carbonila e níquel tetracarbonila), como Ni"
+    ]
+  },
+  "npgd0345.html": {
+    "name": "Ferro pentacarbonila, como Fe",
+    "originalName": "Iron pentacarbonyl (as Fe)",
+    "cas": "13463-40-6",
+    "sourceSha256": "31e22eee4319abed1e7685ac24b81766ed8b8cd952bab72392a2e34da48a5ab4",
+    "catalogueSynonyms": [
+      "Ferro carbonila (como Fe)"
+    ]
+  },
+  "npgd0617.html": {
+    "name": "Dióxido de titânio",
+    "originalName": "Titanium dioxide",
+    "cas": "13463-67-7",
+    "sourceSha256": "841a18d4994410b51b2701287fecd81dfb89f63c4fcb08dc520d3e1476c3a396",
+    "catalogueSynonyms": [
+      "Anatase",
+      "Rutilo",
+      "Brookite"
+    ]
+  },
+  "npgd0587.html": {
+    "name": "Telúrio e compostos (NOS), como Te, excluído telureto de hidrogênio",
+    "originalName": "Tellurium",
+    "cas": "13494-80-9",
+    "sourceSha256": "a7084c1a15061365bfc5cd4031717d90c6740607bee6a8cd5ccafec329802221",
+    "catalogueSynonyms": []
+  },
+  "npgd0500.html": {
+    "name": "N-Fenil-ß-naftilamina",
+    "originalName": "N-Phenyl-β-naphthylamine",
+    "cas": "135-88-6",
+    "sourceSha256": "4e50b4bc5738015f215e1f850e8e4e713a80b66c83aaa1c05537e0c70d59a54e",
+    "catalogueSynonyms": []
+  },
+  "npgd0153.html": {
+    "name": "Herbicida Crag®",
+    "originalName": "Crag® herbicide",
+    "cas": "136-78-7",
+    "sourceSha256": "f63b0870cbf759157bb5d283d872e0b37a21b97412897c4e591d7087c333ca1d",
+    "catalogueSynonyms": []
+  },
+  "npgd0405.html": {
+    "name": "2-Cianoacrilato de metila",
+    "originalName": "Methyl-2-cyanoacrylate",
+    "cas": "137-05-3",
+    "sourceSha256": "107399a7716ea5357b805dbe252409b638e481bb746602b89370db4ebe7f98e0",
+    "catalogueSynonyms": [
+      "Mecrilato",
+      "Metil 2-cianoacrilato"
+    ]
+  },
+  "npgd0612.html": {
+    "name": "Thiram",
+    "originalName": "Thiram",
+    "cas": "137-26-8",
+    "sourceSha256": "4c3a0c245984786e478c0a6e43b93230001bf7b0f1da041cd21cd15e4e41c8c3",
+    "catalogueSynonyms": [
+      "ThiramDissulfeto de tetrametiltioram",
+      "TMT",
+      "TMTD",
+      "TMTDS (fração inalável e vapor)"
+    ]
+  },
+  "npgd0082.html": {
+    "name": "Lactato de n-butila",
+    "originalName": "n-Butyl lactate",
+    "cas": "138-22-7",
+    "sourceSha256": "fb88d069ef4762c65dc77de860d5964251b1e8968084f99ee6edcbe32b567ffb",
+    "catalogueSynonyms": []
+  },
+  "npgd0253.html": {
+    "name": "Enflurano",
+    "originalName": "Enflurane",
+    "cas": "13838-16-9",
+    "sourceSha256": "7b1c46b357d1ddd6efee1eeba2fd58b7bc2e46e71bba02b5666d1010491d014f",
+    "catalogueSynonyms": []
+  },
+  "npgd0261.html": {
+    "name": "Acrilato de etila",
+    "originalName": "Ethyl acrylate",
+    "cas": "140-88-5",
+    "sourceSha256": "985eb2a71d07474af06fb5ffaaa53a392bc18a6dff0b7cb37fb14410ef2b5054",
+    "catalogueSynonyms": [
+      "Éster etílico do ácido acrílico"
+    ]
+  },
+  "npgd0075.html": {
+    "name": "Acrilato de n-butila",
+    "originalName": "Butyl acrylate",
+    "cas": "141-32-2",
+    "sourceSha256": "3546d79ab9a1a17454d9a6083b9f339df57d09dc82f626508e2b6cda8a02c40a",
+    "catalogueSynonyms": [
+      "Éster butílico do ácido 2-propenóico",
+      "Butil 2-propenoato"
+    ]
+  },
+  "npgd0256.html": {
+    "name": "Monoetanolamina (MEA)",
+    "originalName": "Ethanolamine",
+    "cas": "141-43-5",
+    "sourceSha256": "b23c0f2b1317e1e30245ac5b89a1342353d535d44a7e112e883cce1f798b0b2b",
+    "catalogueSynonyms": [
+      "Etanolamina, 2-Aminoetanol, Etilolamina, 2-Hidróxietil amina, Álcool b-aminoetílico, Monoetanolamina (MEA)"
+    ]
+  },
+  "npgd0203.html": {
+    "name": "Dicrotofós",
+    "originalName": "Dicrotophos",
+    "cas": "141-66-2",
+    "sourceSha256": "4b2af87e08b21974819c0d97ddaf034f32450d5c6e9bfe39c5e9a24649094bbd",
+    "catalogueSynonyms": []
+  },
+  "npgd0260.html": {
+    "name": "Acetato de etila",
+    "originalName": "Ethyl acetate",
+    "cas": "141-78-6",
+    "sourceSha256": "e0b180aacbbf50aa91bf9b28e724a2cf44722c54c7eb9e234bf7e30867662466",
+    "catalogueSynonyms": []
+  },
+  "npgd0385.html": {
+    "name": "Óxido de mesitila",
+    "originalName": "Mesityl oxide",
+    "cas": "141-79-7",
+    "sourceSha256": "914f607cc0e120db20cb24e7de82317775bc7861c023bf334538af4201449c8b",
+    "catalogueSynonyms": [
+      "Isopropilideno acetona",
+      "Metil isobutenil cetona",
+      "Isobutenil metil cetona"
+    ]
+  },
+  "npgd0517.html": {
+    "name": "Dihidrocloreto de piperazina",
+    "originalName": "Piperazine dihydrochloride",
+    "cas": "142-64-3",
+    "sourceSha256": "d9cd64414d1544ab4bca8d74193b814f274765e3a0b89fd1e12022de5818978c",
+    "catalogueSynonyms": []
+  },
+  "npgd0312.html": {
+    "name": "n-Heptano",
+    "originalName": "n-Heptane",
+    "cas": "142-82-5",
+    "sourceSha256": "c363036a467799a96e9f185a6ff2c243d43e953c0129b4665d1eabc11f62d7ae",
+    "catalogueSynonyms": []
+  },
+  "npgd0176.html": {
+    "name": "1-Decanotiol",
+    "originalName": "1-Decanethiol",
+    "cas": "143-10-2",
+    "sourceSha256": "121edc607cca7e724ebaa93e85612655b3c3d28a05be21ed8f668fbd8209e838",
+    "catalogueSynonyms": []
+  },
+  "npgd0562.html": {
+    "name": "Cianeto de sódio (como CN)",
+    "originalName": "Sodium cyanide (as CN)",
+    "cas": "143-33-9",
+    "sourceSha256": "2dfdec87a828064d6f4a6bc0c2e62692e6bb69c156c4c3f8684a1b011768e71f",
+    "catalogueSynonyms": []
+  },
+  "npgd0365.html": {
+    "name": "Clordecona (Kepone)",
+    "originalName": "Kepone",
+    "cas": "143-50-0",
+    "sourceSha256": "dbdd2df19a14d8a1616872d64ccc807973abfdbdd1118c188093153edbf21467",
+    "catalogueSynonyms": []
+  },
+  "npgd0474.html": {
+    "name": "Ácido oxálico",
+    "originalName": "Oxalic acid",
+    "cas": "144-62-7",
+    "sourceSha256": "5e34edc07c7e48819a098c0cf05fa5cd885ccfa4e0b23c38bf2d2ecf9ed55f69",
+    "catalogueSynonyms": []
+  },
+  "npgd0286.html": {
+    "name": "Ferbam",
+    "originalName": "Ferbam",
+    "cas": "14484-64-1",
+    "sourceSha256": "79345cc142926fed6fcbb2d1e69c968d1730e8b872c9a18d5f4069898b41873c",
+    "catalogueSynonyms": []
+  },
+  "npgd0467.html": {
+    "name": "1-Nonanotiol",
+    "originalName": "1-Nonanethiol",
+    "cas": "1455-21-6",
+    "sourceSha256": "acdc5649decfa52a41d730a077f13dfcc3555b24c773dfee59333884c72ee79b",
+    "catalogueSynonyms": []
+  },
+  "npgd0671.html": {
+    "name": "α,α'Diamina m-xileno",
+    "originalName": "m-Xylene-alpha,alpha'-diamine",
+    "cas": "1477-55-0",
+    "sourceSha256": "03e5a1a61b13d2fbf22dff967f8bfe2fa741269d2de1b48f9a13a89495b70dac",
+    "catalogueSynonyms": [
+      "m-Xileno a",
+      "a'-diamina"
+    ]
+  },
+  "npgd0230.html": {
+    "name": "2-Metil-3,5-dinitrobenzamida",
+    "originalName": "Dinitolmide",
+    "cas": "148-01-6",
+    "sourceSha256": "17e63476be4c0c6b55838e33f2d9d5e055541ff059122c99865a0265d551c269",
+    "catalogueSynonyms": []
+  },
+  "npgd0584.html": {
+    "name": "Talco Sem fibra de asbesto",
+    "originalName": "Talc (containing no asbestos and less than 1% quartz)",
+    "cas": "14807-96-6",
+    "sourceSha256": "7433136b4d621c5ac79987ef3896a0e27517111c2e8bca20cf5c7306ec28f8e9",
+    "catalogueSynonyms": [
+      "Talco-não fibroso",
+      "Silicato de magnésio hidratado",
+      "Talco não asbestiforme"
+    ]
+  },
+  "npgd0684.html": {
+    "name": "Poeira Total de Sílica Cristalina",
+    "originalName": "Silica, crystalline (as respirable dust)",
+    "cas": "14808-60-7",
+    "sourceSha256": "372095d08abdcbf4baf010998b0074cc2cf13864a8cf33311be3e1a986f1e4fc",
+    "catalogueSynonyms": [
+      "Cristobalite, Quartzo, Tridimita, Trípoli"
+    ]
+  },
+  "npgd0142.html": {
+    "name": "Cloreto de cromila",
+    "originalName": "Chromyl chloride",
+    "cas": "14977-61-8",
+    "sourceSha256": "c4186b7b897351f51f997791993f407697af0be83ed1eef6968fe7b6ea246bd5",
+    "catalogueSynonyms": [
+      "Anidrido cloro-crômico",
+      "Oxicloreto de cromo"
+    ]
+  },
+  "npgd0390.html": {
+    "name": "4-Metoxifenol",
+    "originalName": "4-Methoxyphenol",
+    "cas": "150-76-5",
+    "sourceSha256": "afa860c430e71738e689083fefc796dfc82391205059fac9a6c31acebb5388f1",
+    "catalogueSynonyms": [
+      "Hidroquinona monometil éter",
+      "p-Metóxifenol"
+    ]
+  },
+  "npgd0559.html": {
+    "name": "Criolita (como F)",
+    "originalName": "Sodium aluminum fluoride (as F)",
+    "cas": "15096-52-3",
+    "sourceSha256": "5c8179b30fbeae851271be6163c4a3152d9ae091e610b7132d239a64328abe8e",
+    "catalogueSynonyms": [
+      "Icetona (como F)",
+      "Greenland spar (como F)"
+    ]
+  },
+  "npgd0522.html": {
+    "name": "Cianeto de potássio (como CN)",
+    "originalName": "Potassium cyanide (as CN)",
+    "cas": "151-50-8",
+    "sourceSha256": "ba2c277074c548c21eb57a82333d664734008777d242af832a7bae3c452cca62",
+    "catalogueSynonyms": []
+  },
+  "npgd0274.html": {
+    "name": "Etilenoimina",
+    "originalName": "Ethyleneimine",
+    "cas": "151-56-4",
+    "sourceSha256": "fc6a979a16a861927a933a871c503139654102d9725effb479c35d16386409fc",
+    "catalogueSynonyms": []
+  },
+  "npgd0310.html": {
+    "name": "Halotano",
+    "originalName": "Halothane",
+    "cas": "151-67-7",
+    "sourceSha256": "36b8d42ae835893b0ddb6b619c115b754d496e010d396a06bc467ce2712a2463",
+    "catalogueSynonyms": [
+      "2-Bromo-2-cloro-1,1",
+      "1-trifluoroetano"
+    ]
+  },
+  "npgd0091.html": {
+    "name": "Cianamida de cálcio",
+    "originalName": "Calcium cyanamide",
+    "cas": "156-62-7",
+    "sourceSha256": "d77eb7e0ff98d9de4db1db988b71e6eeef7aee238c065fdd5101cc6e20573316",
+    "catalogueSynonyms": [
+      "Cálcio carbimida"
+    ]
+  },
+  "npgd0101.html": {
+    "name": "Carbofuran",
+    "originalName": "Carbofuran",
+    "cas": "1563-66-2",
+    "sourceSha256": "98d255c010355d4c0e628a71ad4403eb355396622dd77c304fc9486fb0feb731",
+    "catalogueSynonyms": []
+  },
+  "npgd0164.html": {
+    "name": "Ciclohexanotiol",
+    "originalName": "Cyclohexanethiol",
+    "cas": "1569-69-3",
+    "sourceSha256": "11322ed3a413d5e01437676905c661bb7c5523acece7e9bbd3614d95e7ed215e",
+    "catalogueSynonyms": []
+  },
+  "npgd0279.html": {
+    "name": "Etilideno norborneno",
+    "originalName": "Ethylidene norbornene",
+    "cas": "16219-75-3",
+    "sourceSha256": "b9cc6e1a4c1037ab860f74db679388375fbcd34ad4397d5f4dab23924ff17239",
+    "catalogueSynonyms": []
+  },
+  "npgd0313.html": {
+    "name": "1-Heptanotiol",
+    "originalName": "1-Heptanethiol",
+    "cas": "1639-09-4",
+    "sourceSha256": "caa30e919287e32bf1dc54eecf4849e87851e964da7b3424f1c54392d5893ced",
+    "catalogueSynonyms": []
+  },
+  "npgd0387.html": {
+    "name": "Metomil",
+    "originalName": "Methomyl",
+    "cas": "16752-77-5",
+    "sourceSha256": "19564e3cb49ef3d8dbf29b2aed7aa75c95468f53e7494cf7a692c88c8a14347e",
+    "catalogueSynonyms": []
+  },
+  "npgd0148.html": {
+    "name": "Cobalto hidrocarbonila, como Co",
+    "originalName": "Cobalt hydrocarbonyl (as Co)",
+    "cas": "16842-03-8",
+    "sourceSha256": "15e2624c480f71b65eb74a772a73ba41d06e2f73ac6018de5d707fdf6dad2a24",
+    "catalogueSynonyms": [
+      "Cobalto hidrocarbonila (como Co)"
+    ]
+  },
+  "npgd0222.html": {
+    "name": "Dimetilaminopropionitrila",
+    "originalName": "Dimethylaminopropionitrile",
+    "cas": "1738-25-6",
+    "sourceSha256": "2d151306b389c9cd7368fa1a08002282f1c39eccd489ede4df87e672d0aa751a",
+    "catalogueSynonyms": []
+  },
+  "npgd0594.html": {
+    "name": "2,3,7,8-Tetraclorodibenzo-para-dioxina",
+    "originalName": "2,3,7,8-Tetrachloro-dibenzo-p-dioxin",
+    "cas": "1746-01-6",
+    "sourceSha256": "bcc05a9e27d84b998dab40032d4ae6f6c27d2209fdb0f5a3272dc6edaf9c4ea1",
+    "catalogueSynonyms": []
+  },
+  "npgd0175.html": {
+    "name": "Decaborano",
+    "originalName": "Decaborane",
+    "cas": "17702-41-9",
+    "sourceSha256": "fd0baad4f65b5d14832b3bb3e1892b0c6b398765044bcf9461a25a8c4bbfbdfa",
+    "catalogueSynonyms": []
+  },
+  "npgd0048.html": {
+    "name": "Benomil",
+    "originalName": "Benomyl",
+    "cas": "17804-35-2",
+    "sourceSha256": "6c350da7aeec06d31d00e71b8e29939524c55994300f5569a79c9298146c24c4",
+    "catalogueSynonyms": []
+  },
+  "npgd0616.html": {
+    "name": "Óxido de estanho(IV) (como Sn)",
+    "originalName": "Tin(IV) oxide (as Sn)",
+    "cas": "18282-10-5",
+    "sourceSha256": "e11447ae2e9a9e36402daa4251894deabe840161e14709148c9a968afd8750f6",
+    "catalogueSynonyms": []
+  },
+  "npgd0478.html": {
+    "name": "Paraquate (dicloreto de paraquate)",
+    "originalName": "Paraquat (Paraquat dichloride)",
+    "cas": "1910-42-5",
+    "sourceSha256": "97a8f29e93fc4bb581669bf5a0c553f351243cf811b9e784fbed7b58b6690d13",
+    "catalogueSynonyms": []
+  },
+  "npgd0043.html": {
+    "name": "Atrazine (e triazinas simétricas relacionadas)",
+    "originalName": "Atrazine",
+    "cas": "1912-24-9",
+    "sourceSha256": "500b47cfafaac5412b99f0f9c81a8dbbfdefa3c60006f46626bc067ba2361aee",
+    "catalogueSynonyms": []
+  },
+  "npgd0514.html": {
+    "name": "Picloram",
+    "originalName": "Picloram",
+    "cas": "1918-02-1",
+    "sourceSha256": "18ba67362687d4d8cb2928b5d02d9d26cc43442a4a4cb454fa10a15e9c1a2d40",
+    "catalogueSynonyms": []
+  },
+  "npgd0183.html": {
+    "name": "Diborano",
+    "originalName": "Diborane",
+    "cas": "19287-45-7",
+    "sourceSha256": "361759202d2b9f33a19ace3195e8af4d043b75776cd2a0cb5cd376dcac8b3755",
+    "catalogueSynonyms": [
+      "Boroetano"
+    ]
+  },
+  "npgd0136.html": {
+    "name": "Nitrapirin",
+    "originalName": "2-Chloro-6-trichloromethyl pyridine",
+    "cas": "1929-82-4",
+    "sourceSha256": "e97cbf107f4a1cdc9ddc4629a698c6cbc5e7b980a7296c0d08f5e996a8a8fe00",
+    "catalogueSynonyms": []
+  },
+  "npgd0481.html": {
+    "name": "Pentaborano",
+    "originalName": "Pentaborane",
+    "cas": "19624-22-7",
+    "sourceSha256": "fe1fed3e65d89e7df65d87237fcf781128a738b43ada31fdf54e6c044c09a47f",
+    "catalogueSynonyms": [
+      "Pentaborano nonohidratado",
+      "Pentaborano estável"
+    ]
+  },
+  "npgd0134.html": {
+    "name": "o-Cloroestireno",
+    "originalName": "o-Chlorostyrene",
+    "cas": "2039-87-4",
+    "sourceSha256": "efd45c90eb0bcbd8db97708bebbde3e41b5412f41d2b08d839a2e6afaa311db3",
+    "catalogueSynonyms": [
+      "1-Cloro-2-etenilbenzeno",
+      "2-Cloroestireno"
+    ]
+  },
+  "npgd0473.html": {
+    "name": "Tetróxido de ósmio,como Os",
+    "originalName": "Osmium tetroxide",
+    "cas": "20816-12-0",
+    "sourceSha256": "c4415fa96912afbd81f918bba71fc6fec162bb4254f68420ec508f7fabef2bf7",
+    "catalogueSynonyms": [
+      "Ácido ósmico (como Os)"
+    ]
+  },
+  "npgd0255.html": {
+    "name": "EPN",
+    "originalName": "EPN",
+    "cas": "2104-64-5",
+    "sourceSha256": "4cca3690fae85dece9be25958a39836882ba327df35737f7657e290cbf6280ce",
+    "catalogueSynonyms": []
+  },
+  "npgd0430.html": {
+    "name": "Metribuzin",
+    "originalName": "Metribuzin",
+    "cas": "21087-64-9",
+    "sourceSha256": "b7b97738210f8953b0be1161896c2c2026b778be4b57a91e3f9db20cb8592307",
+    "catalogueSynonyms": []
+  },
+  "npgd0111.html": {
+    "name": "Hidróxido de césio",
+    "originalName": "Cesium hydroxide",
+    "cas": "21351-79-1",
+    "sourceSha256": "1d7c644da896f3c34880bbeeb5a5ab348bdd9ad0e53349ac36d9b0c69f22de88",
+    "catalogueSynonyms": [
+      "Hidrato de césio"
+    ]
+  },
+  "npgd0615.html": {
+    "name": "Óxido de estanho(II) (como Sn)",
+    "originalName": "Tin(II) oxide (as Sn)",
+    "cas": "21651-19-4",
+    "sourceSha256": "f8e398c7140472bd113dc4a747d3fe1212a6729ce1afbd8ebfd7a7b278723909",
+    "catalogueSynonyms": []
+  },
+  "npgd0020.html": {
+    "name": "Dissulfeto de alil propila",
+    "originalName": "Allyl propyl disulfide",
+    "cas": "2179-59-1",
+    "sourceSha256": "02d8ef9915ad22898db9136059c9e8dc05d8f91e8c0a60a29a768552870aca39",
+    "catalogueSynonyms": [
+      "Óleo de cebola"
+    ]
+  },
+  "npgd0283.html": {
+    "name": "Fenamifos",
+    "originalName": "Fenamiphos",
+    "cas": "22224-92-6",
+    "sourceSha256": "c481549ec51672562eacd3a13b3f3c89adf6efefaf662617127da939222c0555",
+    "catalogueSynonyms": []
+  },
+  "npgd0468.html": {
+    "name": "Octacloronaftaleno",
+    "originalName": "Octachloronaphthalene",
+    "cas": "2234-13-1",
+    "sourceSha256": "9e39a5ec318002f575a3e54fb3fef0da6c37443d7a9889c86a7ce3e0ff058dc0",
+    "catalogueSynonyms": [
+      "Halowax™ 1051"
+    ]
+  },
+  "npgd0215.html": {
+    "name": "Éter diglicidílico",
+    "originalName": "Diglycidyl ether",
+    "cas": "2238-07-5",
+    "sourceSha256": "358fe9da593148a54b7efd5111c55a30cb389d6d30b27c99a64dbc6ea9fdeaa7",
+    "catalogueSynonyms": [
+      "EDG",
+      "Diglicidil eter"
+    ]
+  },
+  "npgd0098.html": {
+    "name": "Captafol",
+    "originalName": "Captafol",
+    "cas": "2425-06-1",
+    "sourceSha256": "60e0e7e825c1f2cc634e808653c62d6888dc9655b61a84df59b6cefcb3067a2a",
+    "catalogueSynonyms": []
+  },
+  "npgd0081.html": {
+    "name": "Éter n-Butil glicidílico",
+    "originalName": "n-Butyl glycidyl ether",
+    "cas": "2426-08-6",
+    "sourceSha256": "743468aea9fabe43396cde8db027924ed65a90cde4152ec17f306230bfc7bcaf",
+    "catalogueSynonyms": [
+      "1,2-Epoxi 3-Butoxipropano"
+    ]
+  },
+  "npgd0235.html": {
+    "name": "Dinitrotolueno",
+    "originalName": "Dinitrotoluene",
+    "cas": "25321-14-6",
+    "sourceSha256": "3785eb1ac8709e518b7ef701dd000c219d4c4b3108d80d6c55c006e656ff34fb",
+    "catalogueSynonyms": []
+  },
+  "npgd0620.html": {
+    "name": "Tolueno diamina",
+    "originalName": "Toluenediamine",
+    "cas": "25376-45-8",
+    "sourceSha256": "c197e1166688cadb7faa73fdf8c126164f5a5e73770c6315877ba2f2fa6ad296",
+    "catalogueSynonyms": [
+      "Diaminotolueno"
+    ]
+  },
+  "npgd0576.html": {
+    "name": "Hexafluoreto de enxofre",
+    "originalName": "Sulfur hexafluoride",
+    "cas": "2551-62-4",
+    "sourceSha256": "32c985d1fd5621e3c9e08b66bcb9f358d31e38fbba3974d4a8957647aa467f08",
+    "catalogueSynonyms": [
+      "SF6"
+    ]
+  },
+  "npgd0407.html": {
+    "name": "Metilciclohexanol",
+    "originalName": "Methylcyclohexanol",
+    "cas": "25639-42-3",
+    "sourceSha256": "fc59310bf18d19cc0a6231d080e6f5f751562744aa9581d4fbea6868744f48d3",
+    "catalogueSynonyms": [
+      "Hexahidrocresóis"
+    ]
+  },
+  "npgd0518.html": {
+    "name": "Gesso de Paris",
+    "originalName": "Plaster of Paris",
+    "cas": "26499-65-0",
+    "sourceSha256": "80a216e8e71fa99db52d122bbcd1aebae643d25932625dc824a3fe3f4d495e89",
+    "catalogueSynonyms": []
+  },
+  "npgd0560.html": {
+    "name": "Azida de sódio como Azida de sódio",
+    "originalName": "Sodium azide",
+    "cas": "26628-22-8",
+    "sourceSha256": "67e79818a6eebf1de8c2933aa241a13b72f0241da211a8dffe720ba97a51231c",
+    "catalogueSynonyms": [
+      "Como Azida de sódio (sem vapor)",
+      "Ácido hidrazóico (vapor)"
+    ]
+  },
+  "npgd0354.html": {
+    "name": "Álcool isooctílico",
+    "originalName": "Isooctyl alcohol",
+    "cas": "26952-21-6",
+    "sourceSha256": "1e55a3048a3c94393b4d4fe27f0d3fcc82a7b9ecb522a57b4ca4e267c1e6a6ec",
+    "catalogueSynonyms": []
+  },
+  "npgd0122.html": {
+    "name": "o-Clorobenzilideno malononitrila",
+    "originalName": "o-Chlorobenzylidene malononitrile",
+    "cas": "2698-41-1",
+    "sourceSha256": "7680d4d052a7a9c554f9ad7daf04aaf4db9e81054c079f4dd7a4c5bd1bd1960f",
+    "catalogueSynonyms": []
+  },
+  "npgd0581.html": {
+    "name": "Fluoreto de sulfurila",
+    "originalName": "Sulfuryl fluoride",
+    "cas": "2699-79-8",
+    "sourceSha256": "45ceaaba1ed195a978375b336366365a36055e3253f93ad7d664aa4e7204ba28",
+    "catalogueSynonyms": []
+  },
+  "npgd0171.html": {
+    "name": "Ciclopentano",
+    "originalName": "Cyclopentane",
+    "cas": "287-92-3",
+    "sourceSha256": "00782cf60af1e07541a8527c9ec5ef77b5f8e1929b9ce301888097d9bdfc74e8",
+    "catalogueSynonyms": [
+      "Pentametileno"
+    ]
+  },
+  "npgd0469.html": {
+    "name": "1-Octadecanotiol",
+    "originalName": "1-Octadecanethiol",
+    "cas": "2885-00-9",
+    "sourceSha256": "351037b6c478b7023b6657fe913238e4a5d76d1aa18949a24d33eb0dba87cea7",
+    "catalogueSynonyms": []
+  },
+  "npgd0318.html": {
+    "name": "1-Hexadecanotiol",
+    "originalName": "1-Hexadecanethiol",
+    "cas": "2917-26-2",
+    "sourceSha256": "03281497c459c2a43a5d983141ae9efcfe207a5cdb83a6b167ea9a920729e0ba",
+    "catalogueSynonyms": []
+  },
+  "npgd0137.html": {
+    "name": "Cloropirifos",
+    "originalName": "Chlorpyrifos",
+    "cas": "2921-88-2",
+    "sourceSha256": "b9110958f956af6c693f72ae7206486dee58c701fb70398fb4848ffb52463743",
+    "catalogueSynonyms": []
+  },
+  "npgd0143.html": {
+    "name": "Clopidol",
+    "originalName": "Clopidol",
+    "cas": "2971-90-6",
+    "sourceSha256": "5c504cb67de5c4e8d1e5864486aaa16dfd0b33eb464b9bf4cac4e97bcbefbc41",
+    "catalogueSynonyms": []
+  },
+  "npgd0427.html": {
+    "name": "Metil paration",
+    "originalName": "Methyl parathion",
+    "cas": "298-00-0",
+    "sourceSha256": "ad9ddc59634adfad155841cd5717d328700d3f259ebc9d2c65effe6e924dd716",
+    "catalogueSynonyms": [
+      "Paration"
+    ]
+  },
+  "npgd0502.html": {
+    "name": "Forate",
+    "originalName": "Phorate",
+    "cas": "298-02-2",
+    "sourceSha256": "d2016a08a1e5a1c80617dd02163d9b6a9e9bb77b162ae176efd2fd0b5356d657",
+    "catalogueSynonyms": []
+  },
+  "npgd0245.html": {
+    "name": "Dissulfoton",
+    "originalName": "Disulfoton",
+    "cas": "298-04-4",
+    "sourceSha256": "23b3b634bf87ca12082a436236d73e0005b1db7fe560dc2d625905948e08f5fd",
+    "catalogueSynonyms": []
+  },
+  "npgd0546.html": {
+    "name": "Ronnel",
+    "originalName": "Ronnel",
+    "cas": "299-84-3",
+    "sourceSha256": "73650c5e7fc54ee15735744e670a59a0b2ca4cbbee0b53409763bac81db6e8ac",
+    "catalogueSynonyms": []
+  },
+  "npgd0158.html": {
+    "name": "Crufomate",
+    "originalName": "Crufomate",
+    "cas": "299-86-5",
+    "sourceSha256": "3137000bb1702ffc987f1ea28dcf921b241b02c1224286332cae73ad207d51c0",
+    "catalogueSynonyms": []
+  },
+  "npgd0225.html": {
+    "name": "Naled",
+    "originalName": "Dimethyl-1,2-dibromo-2,2-dichlorethyl phosphate",
+    "cas": "300-76-5",
+    "sourceSha256": "5a6a8eb0124519def51569196295f35af4030509d021c226b1ab75a317f08d8d",
+    "catalogueSynonyms": []
+  },
+  "npgd0329.html": {
+    "name": "Hidrazina",
+    "originalName": "Hydrazine",
+    "cas": "302-01-2",
+    "sourceSha256": "26f85111bf0691e28d9e3b340ebbb406a92f72ad7f54c2adf8fdc98a5402eb86",
+    "catalogueSynonyms": [
+      "Hidrazina anidra"
+    ]
+  },
+  "npgd0221.html": {
+    "name": "Éter bis (2-dimetilaminoetil)",
+    "originalName": "bis(2-(Dimethylamino)ethyl)ether",
+    "cas": "3033-62-3",
+    "sourceSha256": "f6ff10171fb8be926e475e8f31025fc49b430ebc74c5a8361a21379d7e4f8458",
+    "catalogueSynonyms": [
+      "DMAEE"
+    ]
+  },
+  "npgd0016.html": {
+    "name": "Aldrin",
+    "originalName": "Aldrin",
+    "cas": "309-00-2",
+    "sourceSha256": "6308043a0e7bd43187ad1163ce7d269736aac11ac5d33fad8b8cb79e09c6f5e3",
+    "catalogueSynonyms": []
+  },
+  "npgd0063.html": {
+    "name": "Bromacil",
+    "originalName": "Bromacil",
+    "cas": "314-40-9",
+    "sourceSha256": "aa5aa611b74841584671382b32ddd9abfc2230f1d403019447b57d98af666d1f",
+    "catalogueSynonyms": []
+  },
+  "npgd0440.html": {
+    "name": "Diisocianato de naftaleno",
+    "originalName": "Naphthalene diisocyanate",
+    "cas": "3173-72-6",
+    "sourceSha256": "f180ff74621e31d2b37568b55879eead7d510deb5bbe9f82dba75948f3bd4779",
+    "catalogueSynonyms": []
+  },
+  "npgd0247.html": {
+    "name": "Diuron",
+    "originalName": "Diuron",
+    "cas": "330-54-1",
+    "sourceSha256": "31c09aa48db0b9ee9ac437b07040aa744ad73c1577a71857415005aa6ff35fa2",
+    "catalogueSynonyms": []
+  },
+  "npgd0181.html": {
+    "name": "Diazinon",
+    "originalName": "Diazinon®",
+    "cas": "333-41-5",
+    "sourceSha256": "2575a786f92faedf650365a8b5b7c7be443c6ab47e0dabb1b90bb189e92bd773",
+    "catalogueSynonyms": []
+  },
+  "npgd0604.html": {
+    "name": "Tetrametil succinonitrila",
+    "originalName": "Tetramethyl succinonitrile",
+    "cas": "3333-52-6",
+    "sourceSha256": "02d05cdd7b3a7805f2d00f1d5af0b31b3f42265435ce01ba75032b6555275bb7",
+    "catalogueSynonyms": []
+  },
+  "npgd0182.html": {
+    "name": "Diazometano",
+    "originalName": "Diazomethane",
+    "cas": "334-88-3",
+    "sourceSha256": "95ec5a2f380197f09b27c05b4273edff098632e77c179c8732b76989aa5796d3",
+    "catalogueSynonyms": [
+      "Azimetileno"
+    ]
+  },
+  "npgd0589.html": {
+    "name": "Temefós",
+    "originalName": "Temephos",
+    "cas": "3383-96-8",
+    "sourceSha256": "32459fc58d1b39b8bad1879869306db96849a05cae20681c27392f43fe25c278",
+    "catalogueSynonyms": []
+  },
+  "npgd0241.html": {
+    "name": "Éter metílico de dipropilenoglicol",
+    "originalName": "Dipropylene glycol methyl ether",
+    "cas": "34590-94-8",
+    "sourceSha256": "5149800643c641ec619ebfe17bb2cf86c6ac09c32e7887d3848988c12b80df78",
+    "catalogueSynonyms": [
+      "DPGME",
+      "Dipropileno glicol metil éter",
+      "Dowanol™ 50B",
+      "bis(2-metoxipropil) éter"
+    ]
+  },
+  "npgd0108.html": {
+    "name": "Fluoreto de carbonila",
+    "originalName": "Carbonyl fluoride",
+    "cas": "353-50-4",
+    "sourceSha256": "209f28d17e5f0eb40af777dc8e79cce4f53b6127ca4947e129010d3a0b31da11",
+    "catalogueSynonyms": [
+      "Fluoreto de fluoroformila",
+      "oxifluoreto de carbono"
+    ]
+  },
+  "npgd0582.html": {
+    "name": "Sulprofos",
+    "originalName": "Sulprofos",
+    "cas": "35400-43-2",
+    "sourceSha256": "950857c863cc273ccfdc6cca13ceb2464eef90c1710c07287fc01d4e8fe2454c",
+    "catalogueSynonyms": []
+  },
+  "npgd0586.html": {
+    "name": "Sulfotep (TEDP)",
+    "originalName": "TEDP",
+    "cas": "3689-24-5",
+    "sourceSha256": "82582f2d46f5fb1cdf3cb8988a06551e96f853c0cfcef2b0ba3087759a207d8f",
+    "catalogueSynonyms": []
+  },
+  "npgd0363.html": {
+    "name": "Éter isopropil glicidílico",
+    "originalName": "Isopropyl glycidyl ether",
+    "cas": "4016-14-2",
+    "sourceSha256": "c21c7e255f169ffc65560fa29ecf20d5fb7ca8bb94899c3f91fec5efbe36a68f",
+    "catalogueSynonyms": [
+      "1,2-Epóxi-3-isopropóxi-propano",
+      "Éter isopropil epoxipropílico",
+      "Isopropoximetil-oxiran"
+    ]
+  },
+  "npgd0291.html": {
+    "name": "Fluroxeno",
+    "originalName": "Fluoroxene",
+    "cas": "406-90-6",
+    "sourceSha256": "66de9c892574f66fc508795a5ca4a6f2780e5a7d500f6475989e1639bbf6bc16",
+    "catalogueSynonyms": []
+  },
+  "npgd0555.html": {
+    "name": "Carbeto de Silício (não fibroso), sem asbestos e menos que 1% de silica cristalina",
+    "originalName": "Silicon carbide",
+    "cas": "409-21-2",
+    "sourceSha256": "e8df0cd88b37a6425a0c96b37ec0d9f88cd0058549e809688192b23d3b52a327",
+    "catalogueSynonyms": [
+      "Carbeto de Silício (não fibroso",
+      "respirável)"
+    ]
+  },
+  "npgd0356.html": {
+    "name": "Diisocianato de isoforona",
+    "originalName": "Isophorone diisocyanate",
+    "cas": "4098-71-9",
+    "sourceSha256": "72f64bb38fda6f2cbeda698dd2b1cd35eaf43b9d58fb941d44ff8d0120da9c53",
+    "catalogueSynonyms": []
+  },
+  "npgd0157.html": {
+    "name": "Crotonaldeído",
+    "originalName": "Crotonaldehyde",
+    "cas": "4170-30-3",
+    "sourceSha256": "05cb8e111a757217462563fec2ce4aa0f29b8b21712e508ff469e611b82957ef",
+    "catalogueSynonyms": []
+  },
+  "npgd0160.html": {
+    "name": "Cianamida",
+    "originalName": "Cyanamide",
+    "cas": "420-04-2",
+    "sourceSha256": "d8a4ab02707feae7383778b751052b6e3776eb14b62da988cd2ac6edba5d2197",
+    "catalogueSynonyms": [
+      "Carbodiimida",
+      "Cianogenamida"
+    ]
+  },
+  "npgd0161.html": {
+    "name": "Cianogênio (Asfixiante Químico)",
+    "originalName": "Cyanogen",
+    "cas": "460-19-5",
+    "sourceSha256": "2526620a0a7360467606d0a41a7c454b84f55289537f5d04b949c05f7d4c8975",
+    "catalogueSynonyms": [
+      "Oxalonitrila"
+    ]
+  },
+  "npgd0367.html": {
+    "name": "Ceteno",
+    "originalName": "Ketene",
+    "cas": "463-51-4",
+    "sourceSha256": "c4ee91a66267f9af650721155e58bf81814bb7092502dd2f7304a6929865a620",
+    "catalogueSynonyms": []
+  },
+  "npgd0607.html": {
+    "name": "Tetril",
+    "originalName": "Tetryl",
+    "cas": "479-45-8",
+    "sourceSha256": "e4196617135dc31b9ef0c22395a225b50bec8cccaf4dedb9882b2c07596a1f8b",
+    "catalogueSynonyms": [
+      "2,4",
+      "6-Trinitrofenilmetilnitramina",
+      "N-Metil-N-2,4",
+      "6-tetranitroanilina",
+      "Nitramina",
+      "Tetralite"
+    ]
+  },
+  "npgd0293.html": {
+    "name": "Formaldeído",
+    "originalName": "Formaldehyde",
+    "cas": "50-00-0",
+    "sourceSha256": "9239ff474172fa6b03b1cdf3162c1ed7cf9c89d6edef216df95e929a9702034d",
+    "catalogueSynonyms": [
+      "Formol",
+      "Aldeído fórmico",
+      "Formalina",
+      "Óxido de metileno"
+    ]
+  },
+  "npgd0174.html": {
+    "name": "DDT",
+    "originalName": "DDT",
+    "cas": "50-29-3",
+    "sourceSha256": "34ffae504f76970953582bd6cc41864ef19e6fff6a8d5f6d7f346e46454d767e",
+    "catalogueSynonyms": []
+  },
+  "npgd0010.html": {
+    "name": "Ácido acetilsalicílico",
+    "originalName": "Acetylsalicylic acid",
+    "cas": "50-78-2",
+    "sourceSha256": "79f4b3c5123411ccf3323f3d3964b533b9cdeaae988500be7c69d37e91ceccd9",
+    "catalogueSynonyms": [
+      "Aspirina"
+    ]
+  },
+  "npgd0026.html": {
+    "name": "2-Aminopiridina",
+    "originalName": "2-Aminopyridine",
+    "cas": "504-29-0",
+    "sourceSha256": "70adca0e5096f248301a7ffc9c2540dfb47a539cfe57f8747fbe0a23ee7d0fd6",
+    "catalogueSynonyms": [
+      "a-Aminopiridina"
+    ]
+  },
+  "npgd0162.html": {
+    "name": "Cloreto de cianogênio",
+    "originalName": "Cyanogen chloride",
+    "cas": "506-77-4",
+    "sourceSha256": "514d617598c299df31308509c977cec46420e3af5b73836bd9bec97929ac7bfb",
+    "catalogueSynonyms": [
+      "CNCl"
+    ]
+  },
+  "npgd0605.html": {
+    "name": "Tetranitrometano",
+    "originalName": "Tetranitromethane",
+    "cas": "509-14-8",
+    "sourceSha256": "12125a4fc9e4433df15e52cc2692fb144a695ff36d810f8f298c100e00f9fcf7",
+    "catalogueSynonyms": []
+  },
+  "npgd0412.html": {
+    "name": "Metileno-bis-(4-ciclohexilisocianato)",
+    "originalName": "Methylene bis(4-cyclohexylisocyanate)",
+    "cas": "5124-30-1",
+    "sourceSha256": "cda4d1768a1aab4a7422564218d9795068e7206365323296438e3aa02a435d72",
+    "catalogueSynonyms": [
+      "Metileno-bis(4-ciclohexilisocianato)"
+    ]
+  },
+  "npgd0637.html": {
+    "name": "1,2,3-Trimetilbenzeno",
+    "originalName": "1,2,3-Trimethylbenzene",
+    "cas": "526-73-8",
+    "sourceSha256": "b92a6df1b2407ba8c855b77c0f454d9fb630adc44c9fbff717dc35ec9850bc38",
+    "catalogueSynonyms": []
+  },
+  "npgd0231.html": {
+    "name": "o-Dinitrobenzeno",
+    "originalName": "o-Dinitrobenzene",
+    "cas": "528-29-0",
+    "sourceSha256": "e160174452d1ae35021003dafdae27d2ad9eb9635edb8eb2c3d61844d959542d",
+    "catalogueSynonyms": []
+  },
+  "npgd0007.html": {
+    "name": "2-Acetilaminofluoreno",
+    "originalName": "2-Acetylaminofluorene",
+    "cas": "53-96-3",
+    "sourceSha256": "3528e0ffe47bfbf3386e6424b64aceadf2e0d47a8a80f60168f6a3a6d4fd4ef5",
+    "catalogueSynonyms": []
+  },
+  "npgd0119.html": {
+    "name": "2-Cloroacetofenona",
+    "originalName": "alpha-Chloroacetophenone",
+    "cas": "532-27-4",
+    "sourceSha256": "e84169035107f28396a491b99d14c2454eba4ae0206129d1bf61670a63dabe67",
+    "catalogueSynonyms": []
+  },
+  "npgd0649.html": {
+    "name": "1-Undecanotiol",
+    "originalName": "1-Undecanethiol",
+    "cas": "5332-52-5",
+    "sourceSha256": "f390c6d5f509151326ddb9f6f3f34fc5912e28b19592dcb0b3e48f412df93c48",
+    "catalogueSynonyms": []
+  },
+  "npgd0234.html": {
+    "name": "Dinitro-o-cresol",
+    "originalName": "Dinitro-o-cresol",
+    "cas": "534-52-1",
+    "sourceSha256": "f4ebc2e1519b508e0e873ca8d1536338f061b52f6b76ce7546b5b4fc601ec66f",
+    "catalogueSynonyms": []
+  },
+  "npgd0125.html": {
+    "name": "Clorodifenil (42% de Cloro)",
+    "originalName": "Chlorodiphenyl (42% chlorine)",
+    "cas": "53469-21-9",
+    "sourceSha256": "d1f3bc5b0993e8b0e03592d84fb922e8dcdb833c39da3273b1aa89acb267323f",
+    "catalogueSynonyms": [
+      "Bifenilas policloradas (42% cloro)",
+      "PCB (54% chlorine)",
+      "Bifenilas policloradas (54% cloro)"
+    ]
+  },
+  "npgd0446.html": {
+    "name": "Nicotina",
+    "originalName": "Nicotine",
+    "cas": "54-11-5",
+    "sourceSha256": "49d14d5d2aacecefd3978f73280897c77e37d1c0f81cd100693edd8e08950f0c",
+    "catalogueSynonyms": [
+      "3-(1-Metil-2-pirrolidil) piridina"
+    ]
+  },
+  "npgd0195.html": {
+    "name": "1,2-Dicloroetileno",
+    "originalName": "1,2-Dichloroethylene",
+    "cas": "540-59-0",
+    "sourceSha256": "078c0310deaa6f7431b6b1a908f871a6179f819b107ba0083735a00b6f1447c5",
+    "catalogueSynonyms": []
+  },
+  "npgd0074.html": {
+    "name": "Acetato de terc-butila",
+    "originalName": "tert-Butyl acetate",
+    "cas": "540-88-5",
+    "sourceSha256": "580cfa1221bbf45c388a94fc050517355dd4f1712237929d762e5429cc528d05",
+    "catalogueSynonyms": [
+      "Éster terc-butílico do ácido acético"
+    ]
+  },
+  "npgd0418.html": {
+    "name": "Etil amil cetona",
+    "originalName": "5-Methyl-3-heptanone",
+    "cas": "541-85-5",
+    "sourceSha256": "e43fa5e42878e2952a1c45ae4bc318f72439cab4e92b0dcdd9971d0c01bbc18a",
+    "catalogueSynonyms": [
+      "5-Metil-3-heptanona",
+      "EAK"
+    ]
+  },
+  "npgd0199.html": {
+    "name": "1,3-Dicloropropeno",
+    "originalName": "1,3-Dichloropropene",
+    "cas": "542-75-6",
+    "sourceSha256": "0755d75b53fded100ef82672af56a5a2d99eea4931d8904d2552765d247ce5cf",
+    "catalogueSynonyms": [
+      "1,3-Dicloropropileno"
+    ]
+  },
+  "npgd0377.html": {
+    "name": "Malonaldeído",
+    "originalName": "Malonaldehyde",
+    "cas": "542-78-9",
+    "sourceSha256": "b70d687402848bcf79ab9e4f5ad26784a4317ae7ae75cff26f583c8613a33a13",
+    "catalogueSynonyms": []
+  },
+  "npgd0128.html": {
+    "name": "Bis (cloro metil) éter",
+    "originalName": "bis-Chloromethyl ether",
+    "cas": "542-88-1",
+    "sourceSha256": "f70689c03091fa364d572b4f1cb553c611bf86dcbb8efc51e80603dd72dfdc2b",
+    "catalogueSynonyms": [
+      "Cloro (clorometóxi) metano",
+      "Clorometil éter",
+      "diclorometileter"
+    ]
+  },
+  "npgd0170.html": {
+    "name": "Ciclopentadieno",
+    "originalName": "Cyclopentadiene",
+    "cas": "542-92-7",
+    "sourceSha256": "92b55a1633743f82454b81bebe6867a82b8cd1d42d9e10b1a5c1b0d6c6121483",
+    "catalogueSynonyms": [
+      "1,3-Ciclopentadieno"
+    ]
+  },
+  "npgd0373.html": {
+    "name": "Magnesita",
+    "originalName": "Magnesite",
+    "cas": "546-93-0",
+    "sourceSha256": "7ca8f76d92e33bb1235be286ecd4ab8496eb107cf1f5e6294206d01796c1b954",
+    "catalogueSynonyms": [
+      "Carbonato de magnésio (total)",
+      "Carbonato de magnésio (fração respirável)"
+    ]
+  },
+  "npgd0285.html": {
+    "name": "Fention",
+    "originalName": "Fenthion",
+    "cas": "55-38-9",
+    "sourceSha256": "803b7ff1d1a499ab81c601b342ac102ffd12fd2f58f3ef151bf23989313b66b3",
+    "catalogueSynonyms": []
+  },
+  "npgd0456.html": {
+    "name": "Nitroglicerina (NG)",
+    "originalName": "Nitroglycerine",
+    "cas": "55-63-0",
+    "sourceSha256": "352e19142425f2167dd87ebfa3dbe3ae9e16ee11a95f9cba8c98d5ecfa6e6184",
+    "catalogueSynonyms": [
+      "Trinitrato de gliceril",
+      "Trinitroglicerina"
+    ]
+  },
+  "npgd0635.html": {
+    "name": "Anidrido trimelítico",
+    "originalName": "Trimellitic anhydride",
+    "cas": "552-30-7",
+    "sourceSha256": "8c521d84e3fb6abdb9a8b01278422d610f03fd8cb110bd97784b46fb27727f45",
+    "catalogueSynonyms": [
+      "Ácido anidrotrimetílico",
+      "TMA",
+      "ácido trimetílico anidro"
+    ]
+  },
+  "npgd0303.html": {
+    "name": "Glicidol",
+    "originalName": "Glycidol",
+    "cas": "556-52-5",
+    "sourceSha256": "89756e5dbaadfe51d7f2a3580f2f93f95c187aa3b7b8dda416fa99fed5c2d713",
+    "catalogueSynonyms": [
+      "2,3-Epóxi-1-propanol",
+      "2-Hidróxi metiloxirano",
+      "Épóxipropil álcool",
+      "Óxido de 3-hidroxipropileno",
+      "Óxido de hidroximetil etileno"
+    ]
+  },
+  "npgd0676.html": {
+    "name": "Estearato de zinco",
+    "originalName": "Zinc stearate",
+    "cas": "557-05-1",
+    "sourceSha256": "8a596e82e96df37a22f75ca09d89248871076c02f29e0946b8224126f40de1b5",
+    "catalogueSynonyms": []
+  },
+  "npgd0106.html": {
+    "name": "Tetrabrometo de carbono",
+    "originalName": "Carbon tetrabromide",
+    "cas": "558-13-4",
+    "sourceSha256": "5538451a7316498aebb10251db50f49faf42aa5a4cc22b5d8074e97c05a73311",
+    "catalogueSynonyms": [
+      "Tetrabromometano"
+    ]
+  },
+  "npgd0107.html": {
+    "name": "Tetracloreto de carbono",
+    "originalName": "Carbon tetrachloride",
+    "cas": "56-23-5",
+    "sourceSha256": "8cf4b6622143cf574c2a9132da765eb97756c48a7dfdfd7217df015bc708331c",
+    "catalogueSynonyms": [
+      "Tetraclorometano"
+    ]
+  },
+  "npgd0479.html": {
+    "name": "Paration",
+    "originalName": "Parathion",
+    "cas": "56-38-2",
+    "sourceSha256": "fbd75cfe4aad23d79b86115564ab4ad3e8b83296d84b18ddb9db5b58378bd129",
+    "catalogueSynonyms": []
+  },
+  "npgd0302.html": {
+    "name": "Glicerina, névoas",
+    "originalName": "Glycerin (mist)",
+    "cas": "56-81-5",
+    "sourceSha256": "773d3662a478bd247c6a2e396341f48aabee100ebf5571247b77c634cb6db9b7",
+    "catalogueSynonyms": [
+      "Glicerol (fração respirável)"
+    ]
+  },
+  "npgd0257.html": {
+    "name": "Etion",
+    "originalName": "Ethion",
+    "cas": "563-12-2",
+    "sourceSha256": "6febb0e71f6e5e60f41962fa554f32005a17415565b60ad152d2434d78030f7e",
+    "catalogueSynonyms": []
+  },
+  "npgd0424.html": {
+    "name": "Metil isopropil cetona",
+    "originalName": "Methyl isopropyl ketone",
+    "cas": "563-80-4",
+    "sourceSha256": "e1eab236daacb63db9535d564620cd61c940c9b04f1ac418adfbb18f4a6d2908",
+    "catalogueSynonyms": [
+      "3-Metil-2-butanona"
+    ]
+  },
+  "npgd0227.html": {
+    "name": "1,1-Dimetil hidrazina",
+    "originalName": "1,1-Dimethylhydrazine",
+    "cas": "57-14-7",
+    "sourceSha256": "6a167353bd64260ad8a8fe6944851b7549e780fb3c6430f090576800670b167c",
+    "catalogueSynonyms": [
+      "1,1-Dimetilhidrazina"
+    ]
+  },
+  "npgd0570.html": {
+    "name": "Estricnina",
+    "originalName": "Strychnine",
+    "cas": "57-24-9",
+    "sourceSha256": "f36dabbcb936be6e453cf5a92129d4d3cc0140cc73858492537edca4db142fbd",
+    "catalogueSynonyms": []
+  },
+  "npgd0574.html": {
+    "name": "Sacarose",
+    "originalName": "Sucrose",
+    "cas": "57-50-1",
+    "sourceSha256": "b5c4b79f86de7fbc949fc3a7c15a5595fce56a8a03f8072af854f5e6deaaddc9",
+    "catalogueSynonyms": [
+      "Açúcar de mesa"
+    ]
+  },
+  "npgd0528.html": {
+    "name": "ß-Propiolactona",
+    "originalName": "beta-Propiolactone",
+    "cas": "57-57-8",
+    "sourceSha256": "cd2ca2083b21dc822f1e25dcbf2dca09744b5109f89652cf545cf0b68d3d5473",
+    "catalogueSynonyms": [
+      "Beta-propiolactona",
+      "betapropiolactona",
+      "3-Hidróxi beta-lactona",
+      "Ácido 3-hydróxipropiônico",
+      "Ácido hidroacrílico",
+      "beta-lactone"
+    ]
+  },
+  "npgd0112.html": {
+    "name": "Clordane",
+    "originalName": "Chlordane",
+    "cas": "57-74-9",
+    "sourceSha256": "47de106ec370ebd7b16e7b125eab4fc2ed8ed368a3dc7fd14cf86f57ec88643e",
+    "catalogueSynonyms": []
+  },
+  "npgd0579.html": {
+    "name": "Pentafluoreto de enxofre",
+    "originalName": "Sulfur pentafluoride",
+    "cas": "5714-22-7",
+    "sourceSha256": "4ae20e4879cf11e5cbf5422a1f8be4d0e45b47d77123583e30c80fe7dfb1da03",
+    "catalogueSynonyms": [
+      "Decafluoreto de dienxofre"
+    ]
+  },
+  "npgd0370.html": {
+    "name": "Lindano",
+    "originalName": "Lindane",
+    "cas": "58-89-9",
+    "sourceSha256": "bf86d57e6a01aa603887aa58ef5be75192ff7e3f5851dd02f8703b8f61fc0eca",
+    "catalogueSynonyms": []
+  },
+  "npgd0458.html": {
+    "name": "2-Nitronaftaleno",
+    "originalName": "2-Nitronaphthalene",
+    "cas": "581-89-5",
+    "sourceSha256": "3370c580892fff99f41460d2efb21021fc7bcbefebcc7de543afb0f0f121f3eb",
+    "catalogueSynonyms": []
+  },
+  "npgd0408.html": {
+    "name": "o-Metilciclohexanona",
+    "originalName": "o-Methylcyclohexanone",
+    "cas": "583-60-8",
+    "sourceSha256": "7b0bcec2e6f2fc12909204fa363560ff2c44a151153d8a2819457dafb7342608",
+    "catalogueSynonyms": [
+      "2-Metilciclohexanona"
+    ]
+  },
+  "npgd0621.html": {
+    "name": "2,4 Diisocianato de tolueno",
+    "originalName": "Toluene-2,4-diisocyanate",
+    "cas": "584-84-9",
+    "sourceSha256": "db33cfa57647bdec2d9138d8b2267719e48447b6f88df963ae123a81fda877e5",
+    "catalogueSynonyms": [
+      "Diisocianato de tolueno (TDI)"
+    ]
+  },
+  "npgd0325.html": {
+    "name": "Metil n-butil cetona",
+    "originalName": "2-Hexanone",
+    "cas": "591-78-6",
+    "sourceSha256": "7104a4ecdf67548ade6e6e01bbc681b74fbffa4030610a3618322a055a243191",
+    "catalogueSynonyms": [
+      "2-Hexanona"
+    ]
+  },
+  "npgd0657.html": {
+    "name": "Brometo de vinila",
+    "originalName": "Vinyl bromide",
+    "cas": "593-60-2",
+    "sourceSha256": "21d181184a3baba229468a82f15e400e293a0f168429971ee9419707138e135f",
+    "catalogueSynonyms": [
+      "Bromoetileno"
+    ]
+  },
+  "npgd0393.html": {
+    "name": "Metil acetileno e propadieno, mistura",
+    "originalName": "Methyl acetylene-propadiene mixture",
+    "cas": "59355-75-8",
+    "sourceSha256": "c9b43d0129c40e7493112216630ac4e6beb7a86117d8a34c9c4c0e8065408888",
+    "catalogueSynonyms": [
+      "Gás MAPP",
+      "propino-aleno mistura"
+    ]
+  },
+  "npgd0489.html": {
+    "name": "Perclorometil mercaptana",
+    "originalName": "Perchloromethyl mercaptan",
+    "cas": "594-42-3",
+    "sourceSha256": "68556203c70b5332a9a41298f5aceb50bd87364f345481765c7f9b02217fefab",
+    "catalogueSynonyms": [
+      "Cloreto de triclorometila sulfurada"
+    ]
+  },
+  "npgd0198.html": {
+    "name": "1,1-Dicloro-1-nitroetano",
+    "originalName": "1,1-Dichloro-1-nitroethane",
+    "cas": "594-72-9",
+    "sourceSha256": "98270c08430a491cf92246e7bb7dfffc0f174501eb83fdcac8e12eb0d9c045e5",
+    "catalogueSynonyms": []
+  },
+  "npgd0220.html": {
+    "name": "Nitronaftilamina 4-Dimetil-aminoazobenzeno",
+    "originalName": "4-Dimethylaminoazobenzene",
+    "cas": "60-11-7",
+    "sourceSha256": "e686e7d30272ae59724ddfacd034357ad26d79eea2f65194fcf7f68024271bda",
+    "catalogueSynonyms": []
+  },
+  "npgd0277.html": {
+    "name": "Éter etílico",
+    "originalName": "Ethyl ether",
+    "cas": "60-29-7",
+    "sourceSha256": "3cbf09272e17b486b14dc82bab68b396591abbcfec817e51eb77f3d02d3f05a2",
+    "catalogueSynonyms": [
+      "Dietil éter, Éter, Óxido de etila, Éter dietílico"
+    ]
+  },
+  "npgd0419.html": {
+    "name": "Monometil hidrazina (metil hidrazina)",
+    "originalName": "Methyl hydrazine",
+    "cas": "60-34-4",
+    "sourceSha256": "1c9e73ce83bebb0d1164224428a5fb2962775f292a47928bc6f8aedf1c1d3a9d",
+    "catalogueSynonyms": [
+      "Monometil hidrazina"
+    ]
+  },
+  "npgd0206.html": {
+    "name": "Dieldrin",
+    "originalName": "Dieldrin",
+    "cas": "60-57-1",
+    "sourceSha256": "5a3faf555675b61a62aae7398bd80b80ff14888ce1d74836d0d6bd9fb95dad43",
+    "catalogueSynonyms": []
+  },
+  "npgd0130.html": {
+    "name": "1-Cloro-1-nitropropano",
+    "originalName": "1-Chloro-1-nitropropane",
+    "cas": "600-25-9",
+    "sourceSha256": "800fb21bd6961e44cdcd3212ccdd3a5056d50e5de933a3d94c53aed033820a84",
+    "catalogueSynonyms": []
+  },
+  "npgd0643.html": {
+    "name": "Trifenilamina",
+    "originalName": "Triphenylamine",
+    "cas": "603-34-9",
+    "sourceSha256": "478b6c7a00a18bc35dfa60cd9743ace3a77107f59e8437814e523070e59348cc",
+    "catalogueSynonyms": []
+  },
+  "npgd0349.html": {
+    "name": "Álcool isoamílico (secundário)",
+    "originalName": "Isoamyl alcohol (secondary)",
+    "cas": "6032-29-7",
+    "sourceSha256": "ec31c5de755507639a647b7a2e4cf5deb58128c2fe9f6b43b56a1377cbb256e6",
+    "catalogueSynonyms": []
+  },
+  "npgd0027.html": {
+    "name": "Amitrol",
+    "originalName": "Amitrole",
+    "cas": "61-82-5",
+    "sourceSha256": "3bc6968637260c2b2c4709b2cae70198d26e092392770834317a350f38402a70",
+    "catalogueSynonyms": [
+      "3-amina-1,2,4-triazol"
+    ]
+  },
+  "npgd0179.html": {
+    "name": "2,4-Diaminoanisol (e seus sais)",
+    "originalName": "2,4-Diaminoanisole (and its salts)",
+    "cas": "615-05-4",
+    "sourceSha256": "a9c8359dcacb1870e60a5868203912f5480ab01427418b5c6837cba94f14bf38",
+    "catalogueSynonyms": []
+  },
+  "npgd0330.html": {
+    "name": "Terfenilas hidrogenadas (não irradiadas)",
+    "originalName": "Hydrogenated terphenyls",
+    "cas": "61788-32-7",
+    "sourceSha256": "8b7c62bb71ac52eb3df03cea2d5cc510ac1d94ce3985b35d40c894b33eb19f54",
+    "catalogueSynonyms": [
+      "Terfenilas hidrogenadas"
+    ]
+  },
+  "npgd0033.html": {
+    "name": "Anilina",
+    "originalName": "Aniline (and homologs)",
+    "cas": "62-53-3",
+    "sourceSha256": "7e59a7ac8654f38218295b6a46ee57866f5a8fda8053e540e50103cb4d8e28f6",
+    "catalogueSynonyms": [
+      "Aminobenzeno",
+      "Óleo de anilina",
+      "Fenilamina"
+    ]
+  },
+  "npgd0202.html": {
+    "name": "Diclorvos",
+    "originalName": "Dichlorvos",
+    "cas": "62-73-7",
+    "sourceSha256": "d242ca984ce38e853d4e4f08f5e8accfe71c9f9c5dc3fa5e71739a0b2752c644",
+    "catalogueSynonyms": []
+  },
+  "npgd0564.html": {
+    "name": "Fluoracetato de sódio",
+    "originalName": "Sodium fluoroacetate",
+    "cas": "62-74-8",
+    "sourceSha256": "ba6aba5d368ff816a98c8373696ecbaa87e187da921217a0613cb9a77157cf60",
+    "catalogueSynonyms": [
+      "1080",
+      "Monofluoroacetato de sódio"
+    ]
+  },
+  "npgd0461.html": {
+    "name": "N-Nitrosodimetilamina",
+    "originalName": "N-Nitrosodimethylamine",
+    "cas": "62-75-9",
+    "sourceSha256": "f5e2d173620904d1967b2722f69448642b3768b1c0416d7c144e8ad4d853d4a8",
+    "catalogueSynonyms": []
+  },
+  "npgd0423.html": {
+    "name": "Isocianato de metila",
+    "originalName": "Methyl isocyanate",
+    "cas": "624-83-9",
+    "sourceSha256": "0e338fadace5b8f7633075d41fa7237d5dca115c24fc9fd76ca9716a63837c20",
+    "catalogueSynonyms": [
+      "Éster metílico do ácido isociânico"
+    ]
+  },
+  "npgd0513.html": {
+    "name": "M-ftalonitrila, Fração inalável e vapor",
+    "originalName": "m-Phthalodinitrile",
+    "cas": "626-17-5",
+    "sourceSha256": "78f1ada364803382e2c117d02b82cf1f324b6235b66e2bc6606bfe554c1bfdb2",
+    "catalogueSynonyms": [
+      "IPN",
+      "Issoftalonitrila",
+      "m-Dicianobenzeno"
+    ]
+  },
+  "npgd0032.html": {
+    "name": "Acetato de sec-amila",
+    "originalName": "sec-Amyl acetate",
+    "cas": "626-38-0",
+    "sourceSha256": "3c372b121420ad0d537b37cc82ac3bb983aff5c359b95896e77ca7d471307170",
+    "catalogueSynonyms": []
+  },
+  "npgd0539.html": {
+    "name": "Nitrato de n-propila",
+    "originalName": "n-Propyl nitrate",
+    "cas": "627-13-4",
+    "sourceSha256": "0e937d7c183d26aafecf5d1d8db3d76cace0bf173f7feb7c279cc09a2b82e08b",
+    "catalogueSynonyms": []
+  },
+  "npgd0443.html": {
+    "name": "Catalisador Niax® ESN",
+    "originalName": "Niax® Catalyst ESN",
+    "cas": "62765-93-9",
+    "sourceSha256": "66b10260da9c9430e17b81e8d37eac5abfd173f9f8747ced8099afcfb0b6dfb1",
+    "catalogueSynonyms": []
+  },
+  "npgd0031.html": {
+    "name": "Acetato de n-amila",
+    "originalName": "n-Amyl acetate",
+    "cas": "628-63-7",
+    "sourceSha256": "45b35909687327b62cd12c2587ba746cd52088af8d9cbc96092b1cbc397190e2",
+    "catalogueSynonyms": []
+  },
+  "npgd0273.html": {
+    "name": "Dinitrato de etileno glicol",
+    "originalName": "Ethylene glycol dinitrate",
+    "cas": "628-96-6",
+    "sourceSha256": "58f04a82222897fa95f28aab48b3018d1a540d46a3bf2af7276a3a0e0a06bdf3",
+    "catalogueSynonyms": [
+      "Dinitrato de glicol",
+      "Nitroglicol"
+    ]
+  },
+  "npgd0100.html": {
+    "name": "Carbaril",
+    "originalName": "Carbaryl",
+    "cas": "63-25-2",
+    "sourceSha256": "2fca864728c3d0c4481364b6cc901de8f14bffc87c4d2527fdb7d3c36555a3ed",
+    "catalogueSynonyms": []
+  },
+  "npgd0105.html": {
+    "name": "Monóxido de carbono (Asfixiante Químico)",
+    "originalName": "Carbon monoxide",
+    "cas": "630-08-0",
+    "sourceSha256": "b184061c26a4855795aaad7d425c6fc0c263b791d9b135bc1f772aad6dcb682b",
+    "catalogueSynonyms": [
+      "Monóxido"
+    ]
+  },
+  "npgd0597.html": {
+    "name": "1,1,1,2-Tetracloroetano",
+    "originalName": "1,1,1,2-Tetrachloroethane",
+    "cas": "630-20-6",
+    "sourceSha256": "0877e27db9886e121f53ddd2fa74655dc4645f1d26d607ab9a3b5e5d51881344",
+    "catalogueSynonyms": []
+  },
+  "npgd0501.html": {
+    "name": "Fenilfosfina",
+    "originalName": "Phenylphosphine",
+    "cas": "638-21-1",
+    "sourceSha256": "c37d176e0073cda426ee2501275ba443bc4a04c728a234e367fa5354f5ba7e12",
+    "catalogueSynonyms": []
+  },
+  "npgd0262.html": {
+    "name": "Álcool etílico",
+    "originalName": "Ethyl alcohol",
+    "cas": "64-17-5",
+    "sourceSha256": "f92d83a802c0390dea2a5e1a49525796d2ef5b36de187094e0a069e4de5d2932",
+    "catalogueSynonyms": [
+      "Etanol"
+    ]
+  },
+  "npgd0296.html": {
+    "name": "Ácido fórmico",
+    "originalName": "Formic acid",
+    "cas": "64-18-6",
+    "sourceSha256": "c043a811447459e4fbf77a0e77af9fca71eaeb1c489239867d8d4375431bd777",
+    "catalogueSynonyms": [
+      "Ácido fórmico (85-95% em solução aquosa)",
+      "ácido carboxílico hidrogênio",
+      "ácido metanóico",
+      "Ácido hidrogenocarboxílico"
+    ]
+  },
+  "npgd0002.html": {
+    "name": "Ácido Acético",
+    "originalName": "Acetic acid",
+    "cas": "64-19-7",
+    "sourceSha256": "50e126b7e2e4cc7025cc4302082c94a4624a9f8cb0f0ea5445767983c542b9e8",
+    "catalogueSynonyms": [
+      "Ácido etanóico, ácido acético glacial, ácido metano carboxílico, Ácido acético (aquoso), Ácido vinagre"
+    ]
+  },
+  "npgd0535.html": {
+    "name": "Dinitrato de propileno glicol",
+    "originalName": "Propylene glycol dinitrate",
+    "cas": "6423-43-4",
+    "sourceSha256": "3d4baa4caca429c498fd649c5ec0733d4617a548355fbe9e040bd42c0e0811e7",
+    "catalogueSynonyms": [
+      "Dinitrato de 1,2-propanodiol",
+      "Dinitrato de 1,2-propileno glicol"
+    ]
+  },
+  "npgd0145.html": {
+    "name": "Breu de alcatrão de hulha",
+    "originalName": "Coal tar pitch volatiles",
+    "cas": "65996-93-2",
+    "sourceSha256": "fad50382cd5747f173f497640274cbcc87d44ce753135d3f864e538f4a6bd39b",
+    "catalogueSynonyms": [
+      "Particulados Hidrocarbonetos aromáticos policíclicos (como solúveis em benzeno)",
+      "PPAH"
+    ]
+  },
+  "npgd0521.html": {
+    "name": "Cimento portland",
+    "originalName": "Portland cement",
+    "cas": "65997-15-1",
+    "sourceSha256": "4f73f418185b0f7565e3eff800ba463e9b1c5e3bd5b292e762c1093da43ab2b6",
+    "catalogueSynonyms": [
+      "Cimento",
+      "Cimento hidráulico",
+      "Cimento Portland silicato"
+    ]
+  },
+  "npgd0397.html": {
+    "name": "Álcool metílico",
+    "originalName": "Methyl alcohol",
+    "cas": "67-56-1",
+    "sourceSha256": "6de000e4767e9d37388a7327c7804ecf3046c564e65b4e8fb976ef4f5f603166",
+    "catalogueSynonyms": [
+      "Metanol",
+      "bebidas alcoólicas colombianas",
+      "álcool pirolíno",
+      "álcool de madeira",
+      "nafta de madeira"
+    ]
+  },
+  "npgd0359.html": {
+    "name": "Álcool Isopropílico",
+    "originalName": "Isopropyl alcohol",
+    "cas": "67-63-0",
+    "sourceSha256": "954d6276183f4dade20c8b3d21552860c6fa2f32936f180437bd7c8e77dc641d",
+    "catalogueSynonyms": [
+      "2-propanol, Éter isopropílico"
+    ]
+  },
+  "npgd0004.html": {
+    "name": "Acetona",
+    "originalName": "Acetone",
+    "cas": "67-64-1",
+    "sourceSha256": "c2ad587ac311907f2a8f2565095fdfb357fb84139fd81c6095e5dc7160408ee0",
+    "catalogueSynonyms": [
+      "Propanona",
+      "2-Propanona",
+      "Dimetil cetona",
+      "Propano cetona."
+    ]
+  },
+  "npgd0127.html": {
+    "name": "Clorofórmio",
+    "originalName": "Chloroform",
+    "cas": "67-66-3",
+    "sourceSha256": "1ed9b2e47b33b9c5339fbee476e56c294d46503f2e6192a96d7ad823a297aa6a",
+    "catalogueSynonyms": [
+      "Triclorometano"
+    ]
+  },
+  "npgd0316.html": {
+    "name": "Hexacloroetano",
+    "originalName": "Hexachloroethane",
+    "cas": "67-72-1",
+    "sourceSha256": "8c6b9fe756f66e839a085a13dd596216662f0fbf837d9d68d411834331252d13",
+    "catalogueSynonyms": [
+      "Percloroetano"
+    ]
+  },
+  "npgd0610.html": {
+    "name": "Ácido tioglicólico",
+    "originalName": "Thioglycolic acid",
+    "cas": "68-11-1",
+    "sourceSha256": "ccd97a60246a5b7010d4519259eb416b07cbf24cd74ec803c9ad8d7ce23ce32a",
+    "catalogueSynonyms": [
+      "Ácido mercaptoacético",
+      "Ácido Tiorânico"
+    ]
+  },
+  "npgd0226.html": {
+    "name": "Dimetilformamida",
+    "originalName": "Dimethylformamide",
+    "cas": "68-12-2",
+    "sourceSha256": "15f110e646533b78d4045360100ef6bb4017a772f439b57ea7b1eedfb512a1ae",
+    "catalogueSynonyms": [
+      "Dimetil formamida",
+      "N-Dimetilformamida",
+      "N-Dimetil formamida"
+    ]
+  },
+  "npgd0321.html": {
+    "name": "Hexametilfosforamida",
+    "originalName": "Hexamethyl phosphoramide",
+    "cas": "680-31-9",
+    "sourceSha256": "3b15ba3e9f889548e7f732c6e94251f5f4f9f8b03a5ddafa4f8692915a9c09aa",
+    "catalogueSynonyms": []
+  },
+  "npgd0428.html": {
+    "name": "Silicato de metila",
+    "originalName": "Methyl silicate",
+    "cas": "681-84-5",
+    "sourceSha256": "e237c8d0751c09acd9280dc55ebf345ba2030bb737448881d59d491009987c1d",
+    "catalogueSynonyms": [
+      "Tetrametóxi silano"
+    ]
+  },
+  "npgd0319.html": {
+    "name": "Hexafluoracetona",
+    "originalName": "Hexafluoroacetone",
+    "cas": "684-16-2",
+    "sourceSha256": "77b4fec847b16cb557841d6a8deac8bd3589662c76171c28463b2815949e2408",
+    "catalogueSynonyms": []
+  },
+  "npgd0679.html": {
+    "name": "Gás Liquefeito de Petróleo (GLP)",
+    "originalName": "L.P.G.",
+    "cas": "68476-85-7",
+    "sourceSha256": "d114e940f533b6b59b2db8836538c7ea73134384920a311b99cdfdd613bd4f51",
+    "catalogueSynonyms": [
+      "Gás de Botijão",
+      "Gás engarrafado",
+      "gás de petróleo comprimido",
+      "gás hidrocarboneto liquefeito",
+      "gás de petróleo liquefeito [Nota: Uma mistura de combustível de propano",
+      "propileno",
+      "butanos e butilenos.]",
+      "Gás Liquefeito de Petróleo"
+    ]
+  },
+  "npgd0655.html": {
+    "name": "Névoa de óleo vegetal",
+    "originalName": "Vegetable oil mist",
+    "cas": "68956-68-3",
+    "sourceSha256": "5c026fedfdd1ed2b54b5e0393dc9008b00c176f8ecc0ffdccb6bbe5178d671f2",
+    "catalogueSynonyms": []
+  },
+  "npgd0435.html": {
+    "name": "Monocrotofós",
+    "originalName": "Monocrotophos",
+    "cas": "6923-22-4",
+    "sourceSha256": "7e80acfab6be691c648171463a53821c72939f2f637bfd8f3b7f4cdb02f5f84f",
+    "catalogueSynonyms": []
+  },
+  "npgd0533.html": {
+    "name": "Álcool n-propílico",
+    "originalName": "n-Propyl alcohol",
+    "cas": "71-23-8",
+    "sourceSha256": "7deebb0a0a75c7a629537b9e541ffdab98a0a018f5076d3bebe663ef5e4d0b4f",
+    "catalogueSynonyms": [
+      "1-Propanol, Etil carbinol, Álcool n-propílico, propan-1-ol"
+    ]
+  },
+  "npgd0076.html": {
+    "name": "Álcool n-butílico",
+    "originalName": "n-Butyl alcohol",
+    "cas": "71-36-3",
+    "sourceSha256": "d00601b15a1a9ba6c999ae878a77586830a684e40c1afd4e0b01ee87087aead2",
+    "catalogueSynonyms": [
+      "n-butanol, 1-butanol, 1-hidroxibutano, Álcool butílico, butílico hidróxido, álcool butírico, Metilolpropano, n-butanol, n-propil-carbinol, propil metanol"
+    ]
+  },
+  "npgd0049.html": {
+    "name": "Benzeno e seus compostos tóxicos.",
+    "originalName": "Benzene",
+    "cas": "71-43-2",
+    "sourceSha256": "1003a750da2224cc7b4fb1ba8b2ebfb5387a3a3bf1764aa9728f53af85c1145b",
+    "catalogueSynonyms": [
+      "Benzol",
+      "Hidreto de fenila"
+    ]
+  },
+  "npgd0404.html": {
+    "name": "1,1,1-Tricloroetano",
+    "originalName": "Methyl chloroform",
+    "cas": "71-55-6",
+    "sourceSha256": "81b585484b353b8839464a4a4bc248e873290fcc31459bd8f564e603fcce1fdf",
+    "catalogueSynonyms": [
+      "Metilclorofórmio",
+      "1,1",
+      "1-Tricloroetano"
+    ]
+  },
+  "npgd0252.html": {
+    "name": "Endrin",
+    "originalName": "Endrin",
+    "cas": "72-20-8",
+    "sourceSha256": "40783742a8febac46ee4c7dcc7b4ac07b4d2a73a0948be18bd938cd5f027ea4f",
+    "catalogueSynonyms": []
+  },
+  "npgd0388.html": {
+    "name": "Metoxicloro",
+    "originalName": "Methoxychlor",
+    "cas": "72-43-5",
+    "sourceSha256": "71d2af5c12cd05d2d371d798d1c972f97abb8835e798234474517ee259d8165e",
+    "catalogueSynonyms": []
+  },
+  "npgd0400.html": {
+    "name": "Brometo de metila",
+    "originalName": "Methyl bromide",
+    "cas": "74-83-9",
+    "sourceSha256": "3e849bc0670217e824c701a788558f0f9150ad7a8d9bda1eeabb250ec7f02dd0",
+    "catalogueSynonyms": [
+      "Bromometano"
+    ]
+  },
+  "npgd0008.html": {
+    "name": "Acetileno (Asfixiante Simples)",
+    "originalName": "Acetylene",
+    "cas": "74-86-2",
+    "sourceSha256": "cc824ac2fd2d353c3b501a1f05dd3ceb986aac33cb73f1b45e07d45d049035c7",
+    "catalogueSynonyms": []
+  },
+  "npgd0403.html": {
+    "name": "Cloreto de metila",
+    "originalName": "Methyl chloride",
+    "cas": "74-87-3",
+    "sourceSha256": "d5e05a562fb7e0dba3ef2e14974762a155593d8fcea0497484948f2ba7d922a5",
+    "catalogueSynonyms": [
+      "Clorometano"
+    ]
+  },
+  "npgd0420.html": {
+    "name": "Iodeto de metila",
+    "originalName": "Methyl iodide",
+    "cas": "74-88-4",
+    "sourceSha256": "4a8489ad320392de483b2d70a08aff3f7a9b5137f99b4a6032950861e7c61f8e",
+    "catalogueSynonyms": [
+      "Iodometano"
+    ]
+  },
+  "npgd0398.html": {
+    "name": "Metilamina",
+    "originalName": "Methylamine",
+    "cas": "74-89-5",
+    "sourceSha256": "a8efa05731f2f17316eb803c8fdc5015b2ff3b1af7d9f9cc8549401c98f46a79",
+    "catalogueSynonyms": [
+      "Monometilamina"
+    ]
+  },
+  "npgd0333.html": {
+    "name": "Ácido cianídrico",
+    "originalName": "Hydrogen cyanide",
+    "cas": "74-90-8",
+    "sourceSha256": "5a7ea3bf7e855f096569792b6ef236059812734a24f878d0799742d1f7e44634",
+    "catalogueSynonyms": [
+      "Cianeto de hidrogênio, Ácido hidrociânico, ácido prússico, Ácido Cianídrico, Formonitrilo"
+    ]
+  },
+  "npgd0425.html": {
+    "name": "Metil mercaptana",
+    "originalName": "Methyl mercaptan",
+    "cas": "74-93-1",
+    "sourceSha256": "e8addfe6330af10c3098b883beb0308bde3517bb427378cf2e0ffc1fe82ad0e3",
+    "catalogueSynonyms": [
+      "Metanotiol",
+      "Mercaptometano"
+    ]
+  },
+  "npgd0265.html": {
+    "name": "Brometo de etila",
+    "originalName": "Ethyl bromide",
+    "cas": "74-96-4",
+    "sourceSha256": "ce770f88a9d9a4b3528a76ab2352dfaebe62bc492f58e7c116033028aa616998",
+    "catalogueSynonyms": [
+      "Bromoetano"
+    ]
+  },
+  "npgd0123.html": {
+    "name": "Clorobromometano",
+    "originalName": "Chlorobromomethane",
+    "cas": "74-97-5",
+    "sourceSha256": "47c97ca178cbdaf2b0ae0e4aae4f234b2d66902b2d037a984e0ac2ebf909683a",
+    "catalogueSynonyms": [
+      "Bromoclorometano",
+      "Clorobrometo de metileno",
+      "Halon™ 1011"
+    ]
+  },
+  "npgd0524.html": {
+    "name": "Propano",
+    "originalName": "Propane",
+    "cas": "74-98-6",
+    "sourceSha256": "52f37672724efdb47b26accca686cd6b892f2706445566ba6617dd8145bd8eaf",
+    "catalogueSynonyms": [
+      "Dimetil metano"
+    ]
+  },
+  "npgd0392.html": {
+    "name": "Metil acetileno",
+    "originalName": "Methyl acetylene",
+    "cas": "74-99-7",
+    "sourceSha256": "1efd5969bd1d0d03b10bae14829a3fac65c057f762051c1bbc7b810387ae0f36",
+    "catalogueSynonyms": [
+      "Alileno",
+      "Propino",
+      "metilacetileno"
+    ]
+  },
+  "npgd0022.html": {
+    "name": "Alumínio metal e compostos insolúveis",
+    "originalName": "Aluminum",
+    "cas": "7429-90-5",
+    "sourceSha256": "a7f4f2442763bdf3d1a81520895ef43a810c51c6eb39095595dac997714a59de",
+    "catalogueSynonyms": [
+      "Alumínio como composto insolúveis (poeira total)",
+      "Alumínio como composto insolúveis (particulados respiráveis)"
+    ]
+  },
+  "npgd0368.html": {
+    "name": "Chumbo e seus compostos tóxicos & Chumbo e compostos inorgânicos, como Pb.",
+    "originalName": "Lead",
+    "cas": "7439-92-1",
+    "sourceSha256": "855bbb8c91b3d9e888b1a93cb7922c9eed25a35c6557a447a1d018f5864bc5b1",
+    "catalogueSynonyms": []
+  },
+  "npgd0433.html": {
+    "name": "Molibdênio - Compostos solúveis",
+    "originalName": "Molybdenum",
+    "cas": "7439-98-7",
+    "sourceSha256": "b21ca9ab878d2091c647cc04749ade7eceab5f6d3911381d20ee86abd6ba1f88",
+    "catalogueSynonyms": [
+      "Molibdênio (Fumos)",
+      "Molibdênio",
+      "compostos solúveis (como Mo) (partículas respiráveis)",
+      "Molibdênio e compostos insolúveis (como Mo) (partículas inaláveis)"
+    ]
+  },
+  "npgd0519.html": {
+    "name": "Platina metal (como Pt)",
+    "originalName": "Platinum",
+    "cas": "7440-06-4",
+    "sourceSha256": "2813cfe81642894c9291926defb28ed13b1f61f15917ec0bdc9c5d3642b95f94",
+    "catalogueSynonyms": []
+  },
+  "npgd0554.html": {
+    "name": "Silício",
+    "originalName": "Silicon",
+    "cas": "7440-21-3",
+    "sourceSha256": "a158058738c0d803de23d7b7b8eb2de50bc8527a98cefc29ae88d6c49b0938c1",
+    "catalogueSynonyms": [
+      "Silício (poeira total)",
+      "Silício (fração respirável)"
+    ]
+  },
+  "npgd0613.html": {
+    "name": "Estanho, como Sn Metal",
+    "originalName": "Tin",
+    "cas": "7440-31-5",
+    "sourceSha256": "b6a25291859df42221dcc4c103388f06fa97e228b25587b98358a696aadd044c",
+    "catalogueSynonyms": [
+      "Estanho - compostos orgânicos (como Sn)",
+      "Estanho (metal e compostos inorgânicos",
+      "exceto SnH4)"
+    ]
+  },
+  "npgd0645.html": {
+    "name": "Tungstênio - Metal e compostos insolúveis",
+    "originalName": "Tungsten",
+    "cas": "7440-33-7",
+    "sourceSha256": "77d821a787ee40a043c8fb822e8954b2b7a11736afe0082e2903a31ffc6390ff",
+    "catalogueSynonyms": []
+  },
+  "npgd0036.html": {
+    "name": "Antimônio e seus compostos, como Sb",
+    "originalName": "Antimony",
+    "cas": "7440-36-0",
+    "sourceSha256": "0d08782635a73f503abf2f499f1b79cd5cd59456bff2fc2219882e1f75526266",
+    "catalogueSynonyms": []
+  },
+  "npgd0141.html": {
+    "name": "Cromo e seus compostos tóxicos.",
+    "originalName": "Chromium metal",
+    "cas": "7440-47-3",
+    "sourceSha256": "26722a19178a7c5ee75a329a80f4c119bb4cde74d39f4439e24978935018cf96",
+    "catalogueSynonyms": [
+      "Cromo (II) compostos como (Cr), Cromo metálico, como CR, e compostos inorgânicosFração inalável"
+    ]
+  },
+  "npgd0146.html": {
+    "name": "Cobalto e seus compostos inorgânicos, como Co",
+    "originalName": "Cobalt metal dust and fume (as Co)",
+    "cas": "7440-48-4",
+    "sourceSha256": "1fb3b98351e35cd122039d4935171ce8455e78e8eddf2059913dccfef5749b36",
+    "catalogueSynonyms": []
+  },
+  "npgd0150.html": {
+    "name": "Cobre, Fumos",
+    "originalName": "Copper (dusts and mists, as Cu)",
+    "cas": "7440-50-8",
+    "sourceSha256": "3d5e934545d3f11aa1765ccfa58f1d88cd11a9d8871f721d86ceb52092d55108",
+    "catalogueSynonyms": []
+  },
+  "npgd0309.html": {
+    "name": "Háfnio e compostos como Hf",
+    "originalName": "Hafnium",
+    "cas": "7440-58-6",
+    "sourceSha256": "0926503dffc41ee73506ec1df58777506e9ae42763348bfaef73bfbedd9859ec",
+    "catalogueSynonyms": []
+  },
+  "npgd0673.html": {
+    "name": "Ítrio e compostos, como Y",
+    "originalName": "Yttrium",
+    "cas": "7440-65-5",
+    "sourceSha256": "c5fac781a1f5f00890786ce6cd525e7f02e4b3cd625d964e8b3af57c3a736d8f",
+    "catalogueSynonyms": []
+  },
+  "npgd0341.html": {
+    "name": "Índio e compostos, como In",
+    "originalName": "Indium",
+    "cas": "7440-74-6",
+    "sourceSha256": "9996cd290b8da042b0e8d3e764e604ea5c10ebb6677593d9d7a1b2953e77a7de",
+    "catalogueSynonyms": []
+  },
+  "npgd0575.html": {
+    "name": "Dióxido de enxofre",
+    "originalName": "Sulfur dioxide",
+    "cas": "7446-09-5",
+    "sourceSha256": "06bb4506048d766084553b0d15b3bb2f75c6ee5832b4441b2cd33c7284d75edd",
+    "catalogueSynonyms": [
+      "Anidrido sulfuroso",
+      "SO₂"
+    ]
+  },
+  "npgd0267.html": {
+    "name": "Cloreto de etila",
+    "originalName": "Ethyl chloride",
+    "cas": "75-00-3",
+    "sourceSha256": "c3ff733d1ebeac64d85e10836db41de4f21f7bea28efbb87a38e3cedf8f3e49c",
+    "catalogueSynonyms": [
+      "Cloroetano",
+      "Éter Clorídrico",
+      "Monocloroetano",
+      "Éter Muriático",
+      "éster do ácido clorídrico"
+    ]
+  },
+  "npgd0658.html": {
+    "name": "Cloreto de vinila",
+    "originalName": "Vinyl chloride",
+    "cas": "75-01-4",
+    "sourceSha256": "256842ddf35fb42874e7e88a11f78a6e86978d5eb29f7031702a5009499341cb",
+    "catalogueSynonyms": [
+      "MVC",
+      "Cloroetílico",
+      "Cloroeteno",
+      "Cloroetileno",
+      "Monocloreto de Etileno",
+      "Monocloroeteno",
+      "Monocloroetileno",
+      "Monômero de cloreto de vinil (VCM)",
+      "Cloreto de vinila monômero"
+    ]
+  },
+  "npgd0660.html": {
+    "name": "Fluoreto de vinila",
+    "originalName": "Vinyl fluoride",
+    "cas": "75-02-5",
+    "sourceSha256": "395d1e3393854d326ef80ff9b6d66b30e6075225d81a1d2604224344c8d1704d",
+    "catalogueSynonyms": [
+      "Fluoreteno",
+      "Fluoretileno",
+      "Monofluoretileno"
+    ]
+  },
+  "npgd0263.html": {
+    "name": "Etilamina",
+    "originalName": "Ethylamine",
+    "cas": "75-04-7",
+    "sourceSha256": "a9746127f267c749e5c52ad159274dffc650a5c9c524404b9433e37f8e138fcc",
+    "catalogueSynonyms": [
+      "Aminoetano",
+      "Etilamina anidra",
+      "Monoetilamina"
+    ]
+  },
+  "npgd0006.html": {
+    "name": "Acetonitrila",
+    "originalName": "Acetonitrile",
+    "cas": "75-05-8",
+    "sourceSha256": "315cd082dd4862574c7e113b4dd602861dcdafe9fb044c54c393f4fe68dd7fcd",
+    "catalogueSynonyms": [
+      "Cianeto de metila",
+      "cianometano",
+      "etil nitrilo",
+      "metil cianeto",
+      "Etano nitrila",
+      "Etil nitrila",
+      "Metanocarbonitrila"
+    ]
+  },
+  "npgd0001.html": {
+    "name": "Acetaldeído",
+    "originalName": "Acetaldehyde",
+    "cas": "75-07-0",
+    "sourceSha256": "a6c51c35b20cc9b07cc6e7ac50aa74f1ef14f199e990980a1edd5e3b8f124490",
+    "catalogueSynonyms": [
+      "Aldeído acético, Etal, Etilaldeído, Etanal"
+    ]
+  },
+  "npgd0280.html": {
+    "name": "Etil mercaptana",
+    "originalName": "Ethyl mercaptan",
+    "cas": "75-08-1",
+    "sourceSha256": "c86a048543b7a5ddaf734948da5505104cf9389dc29be59640c1b72da11d622c",
+    "catalogueSynonyms": [
+      "Etanotiol",
+      "Sulfidrato de etila"
+    ]
+  },
+  "npgd0414.html": {
+    "name": "Diclorometano",
+    "originalName": "Methylene chloride",
+    "cas": "75-09-2",
+    "sourceSha256": "e5fe608968b856b0b951791853232c7ef13634478ff66a606af31728ce46e881",
+    "catalogueSynonyms": [
+      "Dicloreto de metileno, Cloreto de metileno"
+    ]
+  },
+  "npgd0295.html": {
+    "name": "Formamida",
+    "originalName": "Formamide",
+    "cas": "75-12-7",
+    "sourceSha256": "07109ffa8483eec4c5fb52e136fca55564ed659c331937ec292fcb7dc91e5588",
+    "catalogueSynonyms": [
+      "Metanamida"
+    ]
+  },
+  "npgd0104.html": {
+    "name": "Dissulfeto de carbono",
+    "originalName": "Carbon disulfide",
+    "cas": "75-15-0",
+    "sourceSha256": "282b1da5b5eeb1d5fc9d5ae6ae088c68666a1d9c6f5af9adbc855c924a25a871",
+    "catalogueSynonyms": [
+      "Bissulfeto de carbono",
+      "carbono bissulfur",
+      "sulfeto de carbono",
+      "anidrido ditiocarbônico",
+      "anidrido sulfocarbônico",
+      "Weevitox"
+    ]
+  },
+  "npgd0275.html": {
+    "name": "Óxido de etileno",
+    "originalName": "Ethylene oxide",
+    "cas": "75-21-8",
+    "sourceSha256": "e2c98d497b880603e9de13f6c4eb4df62d0fc33a4db6ca4a6f52290a533bbe62",
+    "catalogueSynonyms": [
+      "2-Epoxyethane",
+      "1,2-Epóxietano",
+      "Óxido de dimetileno",
+      "Oxirano"
+    ]
+  },
+  "npgd0066.html": {
+    "name": "Bromofórmio",
+    "originalName": "Bromoform",
+    "cas": "75-25-2",
+    "sourceSha256": "4ae1c8920ae9eeac8730056f72383bc314fe5a4a42b8944dcf7fd5369187a0e4",
+    "catalogueSynonyms": [
+      "Tribromometano"
+    ]
+  },
+  "npgd0350.html": {
+    "name": "Isobutano",
+    "originalName": "Isobutane",
+    "cas": "75-28-5",
+    "sourceSha256": "f998cb3e05502e20ee97e359c99ef369e7d06c7d17599decf8ac75b47964d442",
+    "catalogueSynonyms": []
+  },
+  "npgd0360.html": {
+    "name": "Isopropilamina",
+    "originalName": "Isopropylamine",
+    "cas": "75-31-0",
+    "sourceSha256": "e3e0861c272e0dba67f8e374c3f1dcc8f50080da25abfd7d6986805bebe1e7ad",
+    "catalogueSynonyms": [
+      "2-Aminopropano",
+      "Monoisopropilamina"
+    ]
+  },
+  "npgd0194.html": {
+    "name": "1,1 Dicloroetano",
+    "originalName": "1,1-Dichloroethane",
+    "cas": "75-34-3",
+    "sourceSha256": "715338119fb3c121d6aadc46330e7f156ded27a8f08c5a31ccf0e9cdccc91a1c",
+    "catalogueSynonyms": [
+      "Dicloroetano assimétrico, cloreto de etilideno, dicloreto de 1,1-etilideno"
+    ]
+  },
+  "npgd0661.html": {
+    "name": "Cloreto de vinilideno",
+    "originalName": "Vinylidene chloride",
+    "cas": "75-35-4",
+    "sourceSha256": "39100cf91fcddd3cfd70166026915e4e8eca03f42a82cf0058e0567c12d3f4a2",
+    "catalogueSynonyms": [
+      "1,1 Dicloreotileno, 1,1-DCE, 1,1-Dicloroeteno, 1,1-Dicloroetileno, VDC, Monômero de cloreto de vinilideno, Dicloreto de vinilideno"
+    ]
+  },
+  "npgd0662.html": {
+    "name": "Fluoreto de vinilideno",
+    "originalName": "Vinylidene fluoride",
+    "cas": "75-38-7",
+    "sourceSha256": "7cfb44d90b2948321b5c8404527ba345646b1ee2c032da5808957a82546d0b61",
+    "catalogueSynonyms": [
+      "1,1-difluoreteno",
+      "1,1-difluoretileno",
+      "eteno 1,1-difluoro",
+      "etileno 1,1-difluoro",
+      "Difluoreto de vinilideno"
+    ]
+  },
+  "npgd0197.html": {
+    "name": "Dicloromonofluorometano",
+    "originalName": "Dichloromonofluoromethane",
+    "cas": "75-43-4",
+    "sourceSha256": "1f0b614b05a56ff67115d7c8ee6196157e004ef33ebd1f2353984052954539fb",
+    "catalogueSynonyms": []
+  },
+  "npgd0504.html": {
+    "name": "Fosgênio",
+    "originalName": "Phosgene",
+    "cas": "75-44-5",
+    "sourceSha256": "e2cf751374896297d54adddd2f82843cc80a79af8ad404fe9bbea63a9c30e868",
+    "catalogueSynonyms": [
+      "Cloreto de carbonila",
+      "Oxicloreto de carbono",
+      "Cloreto de clorofórmila"
+    ]
+  },
+  "npgd0124.html": {
+    "name": "Clorodifluormetano",
+    "originalName": "Chlorodifluoromethane",
+    "cas": "75-45-6",
+    "sourceSha256": "54b812daa5bb7068c34101c22694955fe10daa979122d1a900c2935b1e977cc8",
+    "catalogueSynonyms": [
+      "Freon 22"
+    ]
+  },
+  "npgd0343.html": {
+    "name": "Iodofórmio",
+    "originalName": "Iodoform",
+    "cas": "75-47-8",
+    "sourceSha256": "cc339699aff67f50af82429feb676155bea2fd9475a800e83676a6c110539291",
+    "catalogueSynonyms": [
+      "Triiodometano"
+    ]
+  },
+  "npgd0636.html": {
+    "name": "Trimetilamina",
+    "originalName": "Trimethylamine",
+    "cas": "75-50-3",
+    "sourceSha256": "d98d9af1a4c66ad93e83cc0507cc785ed6ee0167a3bb9616d56c92ac48217975",
+    "catalogueSynonyms": [
+      "N-Dimetil metanoamina",
+      "N-Trimetilamina",
+      "TMA"
+    ]
+  },
+  "npgd0457.html": {
+    "name": "Nitrometano",
+    "originalName": "Nitromethane",
+    "cas": "75-52-5",
+    "sourceSha256": "f822b693a1c9620d11671279950ab5676fbf6cd6de33349111d73e1280bae132",
+    "catalogueSynonyms": []
+  },
+  "npgd0537.html": {
+    "name": "Propileno imina",
+    "originalName": "Propylene imine",
+    "cas": "75-55-8",
+    "sourceSha256": "0dfe7fe3d561bd1f2992c8fa817d75aa51118e7c692e5fe688a7a2e274642607",
+    "catalogueSynonyms": [
+      "2-Metilaziridina"
+    ]
+  },
+  "npgd0538.html": {
+    "name": "Óxido de propileno",
+    "originalName": "Propylene oxide",
+    "cas": "75-56-9",
+    "sourceSha256": "897c477884bae06eaec375fb5264494b7fe3301fc84bb0e98d073d70b09a8dc6",
+    "catalogueSynonyms": [
+      "1,2-Epóxipropano",
+      "1,2-Óxido de propileno",
+      "2,3-epoxipropano",
+      "Metiloxirano",
+      "óxido de propeno"
+    ]
+  },
+  "npgd0214.html": {
+    "name": "Difluordibromometano",
+    "originalName": "Difluorodibromomethane",
+    "cas": "75-61-6",
+    "sourceSha256": "23d7ce4aaa0d51371ff4824f603c46380546f0f24de8a8bc858bddb496f7391f",
+    "catalogueSynonyms": [
+      "DFBM",
+      "Dibromodifluormetano"
+    ]
+  },
+  "npgd0634.html": {
+    "name": "Trifluorobromometano",
+    "originalName": "Trifluorobromomethane",
+    "cas": "75-63-8",
+    "sourceSha256": "4f89bd1de49050c146a73289ac096ecc309d21daff3fcd64faa22c74c0798cc5",
+    "catalogueSynonyms": []
+  },
+  "npgd0078.html": {
+    "name": "Álcool terc-butílico",
+    "originalName": "tert-Butyl alcohol",
+    "cas": "75-65-0",
+    "sourceSha256": "5cf97e5e52a246a9742ac4cc9555113827071467af2d6b9902d1857c88ffa471",
+    "catalogueSynonyms": [
+      "2-butanol",
+      "2-Metil-2-propanol",
+      "TBA",
+      "Trimetil carbinol"
+    ]
+  },
+  "npgd0290.html": {
+    "name": "Triclorofluormetano",
+    "originalName": "Fluorotrichloromethane",
+    "cas": "75-69-4",
+    "sourceSha256": "baaad08a53c8b9c9785c06f5280fa1ab701dc125c029817508e0d9d659549ac2",
+    "catalogueSynonyms": [
+      "Freon 11",
+      "CFC-11",
+      "Freon™ 11",
+      "Tricloromonofluormetano"
+    ]
+  },
+  "npgd0192.html": {
+    "name": "Diclorodifluormetano",
+    "originalName": "Dichlorodifluoromethane",
+    "cas": "75-71-8",
+    "sourceSha256": "39eeba11c8f46e95b1fc415774046096bf80c29c998b9ba4c0cb41072c3fafc4",
+    "catalogueSynonyms": [
+      "Freon 12",
+      "Refrigerante 12"
+    ]
+  },
+  "npgd0603.html": {
+    "name": "Chumbo tetrametila, como Pb",
+    "originalName": "Tetramethyl lead (as Pb)",
+    "cas": "75-74-1",
+    "sourceSha256": "ced500d09d4fd310a0c370e9cbf0bcaa5c1d4b99e627cfbfe350da5730b6ce73",
+    "catalogueSynonyms": [
+      "Tetrametil chumbo (como Pb)"
+    ]
+  },
+  "npgd0005.html": {
+    "name": "Acetona cianidrina, como CN",
+    "originalName": "Acetone cyanohydrin",
+    "cas": "75-86-5",
+    "sourceSha256": "a00a11eaa9654e62602b5e6593e8004a90a1109777f46cfdce99c0b99bf7e994",
+    "catalogueSynonyms": [
+      "2-Ciano-2-propanol",
+      "2-hidroxi-2- metil propanonitrila",
+      "2-metilactonila",
+      "2-propano cianidrina",
+      "a-hidroxi isobutironitrila",
+      "todos(como CN)"
+    ]
+  },
+  "npgd0200.html": {
+    "name": "Ácido 2,2-dicloropropiônico",
+    "originalName": "2,2-Dichloropropionic acid",
+    "cas": "75-99-0",
+    "sourceSha256": "a2939318f1696161e0f07d5d17ab675ccc97ba54f8a0677bf12504b4e8682e8b",
+    "catalogueSynonyms": [
+      "Dalapon™"
+    ]
+  },
+  "npgd0342.html": {
+    "name": "Iodo",
+    "originalName": "Iodine",
+    "cas": "7553-56-2",
+    "sourceSha256": "77fcdd7850f6a714fda4b6319cd6dd474a74b47dcff892042ec6fda92675178a",
+    "catalogueSynonyms": []
+  },
+  "npgd0188.html": {
+    "name": "Dicloroacetileno",
+    "originalName": "Dichloroacetylene",
+    "cas": "7572-29-4",
+    "sourceSha256": "77c520ece370737f145d33a06cb2c75d34355d18a6a10fa695e563f5882453b1",
+    "catalogueSynonyms": []
+  },
+  "npgd0371.html": {
+    "name": "Hidreto de lítio",
+    "originalName": "Lithium hydride",
+    "cas": "7580-67-8",
+    "sourceSha256": "9dbba3312aec258fbd15d54757f601f64d5688ed72ffe69512af432c6bc8d70e",
+    "catalogueSynonyms": []
+  },
+  "npgd0482.html": {
+    "name": "Pentacloroetano",
+    "originalName": "Pentachloroethane",
+    "cas": "76-01-7",
+    "sourceSha256": "3a1aa791ecb8b3ae5cfa8150af7f3579aadaeb95001e700a5dd04a8e0538e524",
+    "catalogueSynonyms": []
+  },
+  "npgd0626.html": {
+    "name": "Ácido tricloroacético",
+    "originalName": "Trichloroacetic acid",
+    "cas": "76-03-9",
+    "sourceSha256": "07c90a6f5cc6ad8b7967d40b58b51bcf958ac4a06e841cabd6c171c54b19260f",
+    "catalogueSynonyms": []
+  },
+  "npgd0132.html": {
+    "name": "Cloropicrina",
+    "originalName": "Chloropicrin",
+    "cas": "76-06-2",
+    "sourceSha256": "9db48f81df3bfd2bcdcf659e7ffd3d5cca1f2c4316ad9844e302b917d64c17ba",
+    "catalogueSynonyms": [
+      "Nitroclorofórmio",
+      "Nitrotriclorometano",
+      "Tricloronitrometano"
+    ]
+  },
+  "npgd0595.html": {
+    "name": "1,1,1,2-Tetracloro-2,2-difluoroetano",
+    "originalName": "1,1,1,2-Tetrachloro-2,2-difluoroethane",
+    "cas": "76-11-9",
+    "sourceSha256": "a3b45c8be364b127afae47e475630915b88964a76b1d373c7979b635d244d320",
+    "catalogueSynonyms": []
+  },
+  "npgd0596.html": {
+    "name": "1,1,2,2-Tetracloro-1,2-difluoretano",
+    "originalName": "1,1,2,2-Tetrachloro-1,2-difluoroethane",
+    "cas": "76-12-0",
+    "sourceSha256": "830877610554e8950434ff401c346fb5053faf6541ba4e08d92b22763c8575af",
+    "catalogueSynonyms": [
+      "Refrigerante 112"
+    ]
+  },
+  "npgd0632.html": {
+    "name": "1,1,2-Tricloro-1,2,2-trifluoretano",
+    "originalName": "1,1,2-Trichloro-1,2,2-trifluoroethane",
+    "cas": "76-13-1",
+    "sourceSha256": "4f9d9527e2d8c0cd6766119e080c41d9285bc145bdd7689c0d7c7514981bce01",
+    "catalogueSynonyms": [
+      "Freon 113",
+      "1,1",
+      "2-Tricloro-1,2",
+      "2-trifluoretano",
+      "FC-113",
+      "Refrigerante 113"
+    ]
+  },
+  "npgd0201.html": {
+    "name": "Diclorotetrafluoretano",
+    "originalName": "Dichlorotetrafluoroethane",
+    "cas": "76-14-2",
+    "sourceSha256": "8ad282ee58738febdfbb3dead101d558bc65ecbec2dee9c13de9adf1421eff65",
+    "catalogueSynonyms": [
+      "Freon 114"
+    ]
+  },
+  "npgd0131.html": {
+    "name": "Cloropentafluoretano",
+    "originalName": "Chloropentafluoroethane",
+    "cas": "76-15-3",
+    "sourceSha256": "dd5485b4a81f49ca6c31142e28d1fcf271f40d9c8bcfb63fe8fd129de843e611",
+    "catalogueSynonyms": []
+  },
+  "npgd0096.html": {
+    "name": "Cânfora, sintética",
+    "originalName": "Camphor (synthetic)",
+    "cas": "76-22-2",
+    "sourceSha256": "ddf75a60a6339b427befe49f32d80e719a6f7dd4fcced055269de9fc8cfd5352",
+    "catalogueSynonyms": [
+      "2-Canfonone",
+      "Goma de cânfora",
+      "Cânfora Loura"
+    ]
+  },
+  "npgd0389.html": {
+    "name": "Metoxiflurano",
+    "originalName": "Methoxyflurane",
+    "cas": "76-38-0",
+    "sourceSha256": "4b99f4f64e177a316f32560d41b12fbc4499d64fa6caec51ef5ef8da44b6ff40",
+    "catalogueSynonyms": []
+  },
+  "npgd0311.html": {
+    "name": "Heptacloro — Heptachlor; 1,4,5,6,7,8,8-Heptacloro-3a,4,7,7a-tetrahidro-4,7-metanoindeno",
+    "originalName": "Heptachlor",
+    "cas": "76-44-8",
+    "sourceSha256": "3540f029b3fa68d9b09c9af9fa45eab25d62ad9472f37cd13a1436ee85231126",
+    "catalogueSynonyms": []
+  },
+  "npgd0490.html": {
+    "name": "Fluoreto de perclorila",
+    "originalName": "Perchloryl fluoride",
+    "cas": "7616-94-6",
+    "sourceSha256": "7dc45339377c598bf3a8470e560938116e479e4d46d0db0414a0abcb22cfca07",
+    "catalogueSynonyms": [
+      "Oxifluoreto de cloro"
+    ]
+  },
+  "npgd0552.html": {
+    "name": "Sílica amorfa",
+    "originalName": "Silica, amorphous",
+    "cas": "7631-86-9",
+    "sourceSha256": "d62159f483d8c32b9bd4e1fda962107526dde1783c654864f9151e36e28d0186",
+    "catalogueSynonyms": []
+  },
+  "npgd0561.html": {
+    "name": "Bissulfito de sódio",
+    "originalName": "Sodium bisulfite",
+    "cas": "7631-90-5",
+    "sourceSha256": "26fb7fec995baa1ef81f06148edb10d27fd5b052d6be80a8fd18a03404c7cde7",
+    "catalogueSynonyms": [
+      "Sulfeto hidrogenado de sódio"
+    ]
+  },
+  "npgd0062.html": {
+    "name": "Trifluoreto de boro",
+    "originalName": "Boron trifluoride",
+    "cas": "7637-07-2",
+    "sourceSha256": "1a5f7066341aa9d00b4ccef431de6e039b43024b74b7c2748a5c7c1a618a3f21",
+    "catalogueSynonyms": []
+  },
+  "npgd0674.html": {
+    "name": "Cloreto de zinco, fumos",
+    "originalName": "Zinc chloride fume",
+    "cas": "7646-85-7",
+    "sourceSha256": "20d1aff1719953f16aef1a2a6bd2009f212b3412be9f5c8a8154e11f44342565",
+    "catalogueSynonyms": [
+      "Cloreto de zinco fumos"
+    ]
+  },
+  "npgd0332.html": {
+    "name": "Ácido clorídrico",
+    "originalName": "Hydrogen chloride",
+    "cas": "7647-01-0",
+    "sourceSha256": "178bc6e8d1c1cae98c52e2b9f07269e81bf392723b19a2d5b54ecb18ed0c9a34",
+    "catalogueSynonyms": [
+      "HCL, Gás clorídrico, Cloreto de hidrogênio, Cloreto de hidrogênio anidro, cloreto de hidrogênio aquoso, ácido clorídrico [Nota: Frequentemente usado em uma solução aquosa.]"
+    ]
+  },
+  "npgd0506.html": {
+    "name": "Ácido fosfórico",
+    "originalName": "Phosphoric acid",
+    "cas": "7664-38-2",
+    "sourceSha256": "5c07fe6c77e0bdd0141fd145e5810ec010f2ea3a063d7f798caa9ca63ff5f1c1",
+    "catalogueSynonyms": [
+      "m-Ácido fosfórico",
+      "o-Ácido fosfórico",
+      "Ácido fosfórico branco"
+    ]
+  },
+  "npgd0334.html": {
+    "name": "Ácido fluorídrico",
+    "originalName": "Hydrogen fluoride",
+    "cas": "7664-39-3",
+    "sourceSha256": "820b038d55270d942d5a07d72e75ad2779b94d7d9897b5774b4e00ea31ea4e1e",
+    "catalogueSynonyms": [
+      "Fluoreto de hidrogênio como F",
+      "Fluoreto de hidrogênio anidro",
+      "fluoreto de hidrogênio aquoso",
+      "Hydrofluoric acid)",
+      "Ácido anidrofluórico",
+      "Ácido fluórico"
+    ]
+  },
+  "npgd0028.html": {
+    "name": "Amônia",
+    "originalName": "Ammonia",
+    "cas": "7664-41-7",
+    "sourceSha256": "9721ae094d14da5a56d62424d5d5d70405486e7c62cc8242db7f6b2c6dbe111f",
+    "catalogueSynonyms": [
+      "Gás amoníaco",
+      "Amônia anidra",
+      "amônia aquática",
+      "amônia aquosa [Nota: Frequentemente usada em uma solução aquosa.]",
+      "Aqueous ammonia"
+    ]
+  },
+  "npgd0577.html": {
+    "name": "Ácido sulfúrico",
+    "originalName": "Sulfuric acid",
+    "cas": "7664-93-9",
+    "sourceSha256": "02eafaffd4c88c77e5b10ec8553d7de57e0da065ae967404ddb6c1dfc1050ddf",
+    "catalogueSynonyms": [
+      "Óleo de vitriol, Ácido de bateria, sulfato de hidrogênio, óleo de vitríolo, ácido sulfúrico (aquoso)"
+    ]
+  },
+  "npgd0361.html": {
+    "name": "N-Isopropilanilina",
+    "originalName": "N-Isopropylaniline",
+    "cas": "768-52-5",
+    "sourceSha256": "eab47b2a2e5e6c24a6a398a7fa44abda597f48850ff044a482038b2786f271fb",
+    "catalogueSynonyms": [
+      "o-Aminoisopropilbenzeno",
+      "o-Isopropilanilina"
+    ]
+  },
+  "npgd0563.html": {
+    "name": "Fluoreto de sódio (como F)",
+    "originalName": "Sodium fluoride (as F)",
+    "cas": "7681-49-4",
+    "sourceSha256": "d1e146586896898ebc08931384f496408585d2581c5f2111d13c28c33db5e03b",
+    "catalogueSynonyms": []
+  },
+  "npgd0566.html": {
+    "name": "Metabisulfito de sódio",
+    "originalName": "Sodium metabisulfite",
+    "cas": "7681-57-4",
+    "sourceSha256": "a1b867e316ceb40e85cdc81206380de4aa9a1908e9e31a2616e3f86a03e3684f",
+    "catalogueSynonyms": []
+  },
+  "npgd0447.html": {
+    "name": "Ácido nítrico",
+    "originalName": "Nitric acid",
+    "cas": "7697-37-2",
+    "sourceSha256": "8bf1bbe146de4c285f5c143b38c40b0f1478312856b5a4a458842d4cee2e0edc",
+    "catalogueSynonyms": [
+      "Nitrato de hidrogênio",
+      "Ácido nítrico fumegante vermelho",
+      "WFNA",
+      "Ácido nítrico fumegante branco"
+    ]
+  },
+  "npgd0315.html": {
+    "name": "Hexaclorociclopentadieno",
+    "originalName": "Hexachlorocyclopentadiene",
+    "cas": "77-47-4",
+    "sourceSha256": "be3cecc1dbf5f21b006452cf09b83acc32c165e940d098c533053ff49656466e",
+    "catalogueSynonyms": []
+  },
+  "npgd0204.html": {
+    "name": "Diciclopentadieno",
+    "originalName": "Dicyclopentadiene",
+    "cas": "77-73-6",
+    "sourceSha256": "4b5728123aaa623bcc392a3b469a3894b41b54cb947ab52e50704f92ab0fd610",
+    "catalogueSynonyms": [
+      "Biciclopentadieno, DCPD, 1,3-Diciclopentadieno dimérico, 3a,4,7,7a-Tetrahidro-4,7-metanoindeno"
+    ]
+  },
+  "npgd0229.html": {
+    "name": "Sulfato de dimetila",
+    "originalName": "Dimethyl sulfate",
+    "cas": "77-78-1",
+    "sourceSha256": "53dffafbb3dcc5c941d4d88bfd2fcec21de3e6c988c6f99826d6bb4a79a80de9",
+    "catalogueSynonyms": [
+      "Dimetilsulfato",
+      "Sulfato de metila"
+    ]
+  },
+  "npgd0611.html": {
+    "name": "Cloreto de tionila",
+    "originalName": "Thionyl chloride",
+    "cas": "7719-09-7",
+    "sourceSha256": "38bfc73d398f76a5d115248067e9c1efc139a52d3d40b85c89a4912b5fc7ab62",
+    "catalogueSynonyms": [
+      "Oxicloreto de enxofre",
+      "oxicloreto sulfuroso"
+    ]
+  },
+  "npgd0511.html": {
+    "name": "Tricloreto de fósforo",
+    "originalName": "Phosphorus trichloride",
+    "cas": "7719-12-2",
+    "sourceSha256": "34836a4072352791975a27535dfb56b5513d76df8bb494eb9d17710ea10b1308",
+    "catalogueSynonyms": []
+  },
+  "npgd0335.html": {
+    "name": "Peróxido de hidrogênio",
+    "originalName": "Hydrogen peroxide",
+    "cas": "7722-84-1",
+    "sourceSha256": "2d069a4b017a48de5b181fdd8f39d8655f22017901838606cdc3097ce1fdfc92",
+    "catalogueSynonyms": [
+      "Dióxido de hidrogênio, Peróxido de dihirogênio, água oxigenada"
+    ]
+  },
+  "npgd0606.html": {
+    "name": "Pirofosfato tetrassódico",
+    "originalName": "Tetrasodium pyrophosphate",
+    "cas": "7722-88-5",
+    "sourceSha256": "dde920567e9d22ed565f0a02817195172fab1078c4a9d6ab0d72c58a0379d8a3",
+    "catalogueSynonyms": []
+  },
+  "npgd0507.html": {
+    "name": "Fósforo e seus compostos tóxicos.",
+    "originalName": "Phosphorus (yellow)",
+    "cas": "7723-14-0",
+    "sourceSha256": "af1563eec5eb071da4d30171c4ea6744a14471f56e16720daeec2a3219a6597e",
+    "catalogueSynonyms": []
+  },
+  "npgd0064.html": {
+    "name": "Bromo e seus compostos tóxicos.",
+    "originalName": "Bromine",
+    "cas": "7726-95-6",
+    "sourceSha256": "7a678d0986a667cbba0e542a8c9d694a0880cabe9eb92146bda95f6495edc637",
+    "catalogueSynonyms": [
+      "Bromo"
+    ]
+  },
+  "npgd0047.html": {
+    "name": "Sulfato de bário",
+    "originalName": "Barium sulfate",
+    "cas": "7727-43-7",
+    "sourceSha256": "0e4667a18760f0820a27543e2e9df3c02cd0e2b1b9bccb0105f89d961db1b338",
+    "catalogueSynonyms": []
+  },
+  "npgd0030.html": {
+    "name": "Sulfamato de amônio",
+    "originalName": "Ammonium sulfamate",
+    "cas": "7773-06-0",
+    "sourceSha256": "0ccf5e7ae8597a1952fb6d3c5669420d010ec394d6be7b448931fef4441fecd1",
+    "catalogueSynonyms": []
+  },
+  "npgd0095.html": {
+    "name": "Sulfato de cálcio",
+    "originalName": "Calcium sulfate",
+    "cas": "7778-18-9",
+    "sourceSha256": "3caf26e78fc0cf4d3434cf11ae3194139e16df31afca20786e81daffc5338070",
+    "catalogueSynonyms": []
+  },
+  "npgd0089.html": {
+    "name": "Arsenato de cálcio (como As)",
+    "originalName": "Calcium arsenate (as As)",
+    "cas": "7778-44-1",
+    "sourceSha256": "f1a64d41837ac0bea6f72a3045f71c64c7801f21d17d2e34ed40d7f3c9976e15",
+    "catalogueSynonyms": [
+      "Pó de pepino",
+      "arseniato tricálcico",
+      "o-arseniato tricálcico"
+    ]
+  },
+  "npgd0289.html": {
+    "name": "Flúor",
+    "originalName": "Fluorine",
+    "cas": "7782-41-4",
+    "sourceSha256": "d31925516240606fa96e1b37004003263f769c7d8b30d4b2231f0d4e7efc5151",
+    "catalogueSynonyms": []
+  },
+  "npgd0306.html": {
+    "name": "Grafite (todas as formas, exceto fibras de grafite)",
+    "originalName": "Graphite (natural)",
+    "cas": "7782-42-5",
+    "sourceSha256": "f3a9f0fffbc171e9cadd686e3eea0b2d21bfdfa9040975836085f74b7c5b5e38",
+    "catalogueSynonyms": [
+      "Chumbo negro",
+      "Chumbo prateado",
+      "Corbo minerais",
+      "Potelot"
+    ]
+  },
+  "npgd0550.html": {
+    "name": "Selênio e compostos, como Se",
+    "originalName": "Selenium",
+    "cas": "7782-49-2",
+    "sourceSha256": "59270bd4e4b32a5211c092a91455667880b693d6a35058239018c4e7a7896978",
+    "catalogueSynonyms": [
+      "Selênio & compostos (como Se)"
+    ]
+  },
+  "npgd0115.html": {
+    "name": "Cloro e seus compostos tóxicos.",
+    "originalName": "Chlorine",
+    "cas": "7782-50-5",
+    "sourceSha256": "cfdf3e1278592a5e27ff4c76058dbac3664e8d60f9c206272e26eeefebf1e360",
+    "catalogueSynonyms": [
+      "Cloro molecular",
+      "Cloro"
+    ]
+  },
+  "npgd0300.html": {
+    "name": "Tetrahidreto de germânio",
+    "originalName": "Germanium tetrahydride",
+    "cas": "7782-65-2",
+    "sourceSha256": "bd1b30b139598bed53c2d635d5e9840c0c34fc44ddf0eb0c1b66aa2773a90739",
+    "catalogueSynonyms": [
+      "Germânio",
+      "Hidreto de germânio"
+    ]
+  },
+  "npgd0337.html": {
+    "name": "Sulfeto de hidrogênio",
+    "originalName": "Hydrogen sulfide",
+    "cas": "7783-06-4",
+    "sourceSha256": "697a74fe2fc885f062384854150589187a98e007f4ee22d9b58d9ea89bb36650",
+    "catalogueSynonyms": [
+      "Gás sulfídrico",
+      "H2S",
+      "Gás hepático",
+      "Ácido hidrossulfúrico",
+      "Hidrogênio sulfetado"
+    ]
+  },
+  "npgd0336.html": {
+    "name": "Seleneto de hidrogênio",
+    "originalName": "Hydrogen selenide",
+    "cas": "7783-07-5",
+    "sourceSha256": "5b3cf0a51e7302cdccb7a77029083a79dca0759e6f84729b81d0f3d591ef14ed",
+    "catalogueSynonyms": []
+  },
+  "npgd0475.html": {
+    "name": "Difluoreto de oxigênio",
+    "originalName": "Oxygen difluoride",
+    "cas": "7783-41-7",
+    "sourceSha256": "26c011b07fff4660f43fff6a02c097d8f991d6798e72f7b723465209858db83b",
+    "catalogueSynonyms": [
+      "Monóxido de difluorina Monóxido de flúor"
+    ]
+  },
+  "npgd0455.html": {
+    "name": "Trifluoreto de nitrogênio",
+    "originalName": "Nitrogen trifluoride",
+    "cas": "7783-54-2",
+    "sourceSha256": "199c2b22ab1f1a323c88db6adf58f3f46ac35f421a439be049b778db70a0e718",
+    "catalogueSynonyms": [
+      "Fluoreto de nitrogênio"
+    ]
+  },
+  "npgd0580.html": {
+    "name": "Tetrafluoreto de enxofre",
+    "originalName": "Sulfur tetrafluoride",
+    "cas": "7783-60-0",
+    "sourceSha256": "1c970ee50087c05120903e37c791decc83d1b9c2f5a1852cf64b23db3ec3b4ab",
+    "catalogueSynonyms": []
+  },
+  "npgd0551.html": {
+    "name": "Hexafluoreto de selênio, como Se",
+    "originalName": "Selenium hexafluoride",
+    "cas": "7783-79-1",
+    "sourceSha256": "28a14e864c4f9b4d451778505a1d8cf7b3868c9bfc562d7171c043b5d2a9fe82",
+    "catalogueSynonyms": []
+  },
+  "npgd0588.html": {
+    "name": "Hexafluoreto de telúrio, como Te",
+    "originalName": "Tellurium hexafluoride",
+    "cas": "7783-80-4",
+    "sourceSha256": "655ba554539d19addfb3426649a7e047b38eb03fa19f01d6b0f41ba8352b58e0",
+    "catalogueSynonyms": []
+  },
+  "npgd0040.html": {
+    "name": "Arsina",
+    "originalName": "Arsine",
+    "cas": "7784-42-1",
+    "sourceSha256": "7f720c456a9cf0123d3fbf0af495a8e4810b88ded1a3068dc269e15653077d9a",
+    "catalogueSynonyms": [
+      "Arsenamina",
+      "Hidreto de arsênio",
+      "tri-hidreto de arsênio",
+      "Arseneto de hidrogênio"
+    ]
+  },
+  "npgd0503.html": {
+    "name": "Mevinfos",
+    "originalName": "Phosdrin",
+    "cas": "7786-34-7",
+    "sourceSha256": "db9c19907e9e3ef3274680921b8f807b1e24d9f161bce63f0bb79fab5670985c",
+    "catalogueSynonyms": []
+  },
+  "npgd0065.html": {
+    "name": "Pentafluoreto de bromo",
+    "originalName": "Bromine pentafluoride",
+    "cas": "7789-30-2",
+    "sourceSha256": "7b167d984bf5e72089fd1c83819a8875fa03bd63b8359d7a9d9110ff80dd7613",
+    "catalogueSynonyms": []
+  },
+  "npgd0117.html": {
+    "name": "Trifluoreto de cloro",
+    "originalName": "Chlorine trifluoride",
+    "cas": "7790-91-2",
+    "sourceSha256": "4064f0415ad4c2ce2a690591112370e18eedb089ee88c65ad2cd4262bbd760ad",
+    "catalogueSynonyms": [
+      "Fluoreto de cloro"
+    ]
+  },
+  "npgd0601.html": {
+    "name": "Chumbo tetraetila, como Pb",
+    "originalName": "Tetraethyl lead (as Pb)",
+    "cas": "78-00-2",
+    "sourceSha256": "d2f47ac81990c5fa6070070ba4a1819027713dd21a7be0c6c10785ecbcf7ccce",
+    "catalogueSynonyms": [
+      "Chumbo tetraetílico (como Pb)",
+      "TEL (como Pb)"
+    ]
+  },
+  "npgd0282.html": {
+    "name": "Silicato de etila",
+    "originalName": "Ethyl silicate",
+    "cas": "78-10-4",
+    "sourceSha256": "b4223d2334d9322d00ba6b3af1abf4e7d3be50b0483adec2445a2ab03568f812",
+    "catalogueSynonyms": [
+      "Ortossilicato de etila",
+      "Tetraetóxisilano",
+      "Silicato tetraetila"
+    ]
+  },
+  "npgd0642.html": {
+    "name": "Fosfato de triortocresila",
+    "originalName": "Triorthocresyl phosphate",
+    "cas": "78-30-8",
+    "sourceSha256": "e5a857f8d702eeac3d178788fc1d61fc05fbb52e2a1778de0df892ebd6062e4e",
+    "catalogueSynonyms": [
+      "Fosfato de o-tritolila",
+      "Tricresilfosfato"
+    ]
+  },
+  "npgd0238.html": {
+    "name": "Dioxation",
+    "originalName": "Dioxathion",
+    "cas": "78-34-2",
+    "sourceSha256": "906cc97a4bed2ef5dea8bb653af818d917364945e9d599f89283930a047c4cf6",
+    "catalogueSynonyms": []
+  },
+  "npgd0355.html": {
+    "name": "Isoforona",
+    "originalName": "Isophorone",
+    "cas": "78-59-1",
+    "sourceSha256": "cece3a0e1bf0ba2a8ab069d738a260b9f96cbe37d1f7bb6e39b7b4d59ce595ca",
+    "catalogueSynonyms": [
+      "3,5",
+      "5-Trimetil-2-ciclohexeno-1-ona"
+    ]
+  },
+  "npgd0353.html": {
+    "name": "Isobutironitrila",
+    "originalName": "Isobutyronitrile",
+    "cas": "78-82-0",
+    "sourceSha256": "1d385877751707827f566a9a42dda954978f83a6b2963a943bfc3d34e4e8826c",
+    "catalogueSynonyms": []
+  },
+  "npgd0352.html": {
+    "name": "Álcool isobutílico",
+    "originalName": "Isobutyl alcohol",
+    "cas": "78-83-1",
+    "sourceSha256": "cca400ad494605912335ed0fbd4ddaec5a3b4b3a870b1cadaac49addfa18d5f9",
+    "catalogueSynonyms": [
+      "isobutano"
+    ]
+  },
+  "npgd0534.html": {
+    "name": "1,2-Dicloropropano",
+    "originalName": "Propylene dichloride",
+    "cas": "78-87-5",
+    "sourceSha256": "50fe4795011981fa18a63e0d59501fb21b1492d124ccce20fafe0ecea016ee5a",
+    "catalogueSynonyms": [
+      "Dicloroacetileno"
+    ]
+  },
+  "npgd0077.html": {
+    "name": "sec-Butanol",
+    "originalName": "sec-Butyl alcohol",
+    "cas": "78-92-2",
+    "sourceSha256": "6fd975d9c844716e92971bafb7cb2cd54e5a73cf7db9bd14eb3a984589ac826d",
+    "catalogueSynonyms": [
+      "Metil etil carbinol"
+    ]
+  },
+  "npgd0069.html": {
+    "name": "Metil etil cetona",
+    "originalName": "2-Butanone",
+    "cas": "78-93-3",
+    "sourceSha256": "7a4f28c698010b4a58ecef8e4d34bc635757c1107f433e0bcab9d446d56d3ac8",
+    "catalogueSynonyms": [
+      "Butanona",
+      "2-Butanona",
+      "Etil metil cetona",
+      "metil acetona",
+      "Methylethyl ketone"
+    ]
+  },
+  "npgd0505.html": {
+    "name": "Fosfina (fosfamina)",
+    "originalName": "Phosphine",
+    "cas": "7803-51-2",
+    "sourceSha256": "a090f366c405acc4bd1d0882afd1cd42986e61cefaad48ada4cd707ac74e9333",
+    "catalogueSynonyms": [
+      "Fosfeto de hidrogênio",
+      "Hidreto fosforoso"
+    ]
+  },
+  "npgd0568.html": {
+    "name": "Hidreto de Antimônio",
+    "originalName": "Stibine",
+    "cas": "7803-52-3",
+    "sourceSha256": "ece53c96ee4e03acc78da2a2eadd08cae4b39673519cf646f59f6ec12975662a",
+    "catalogueSynonyms": [
+      "Estibina",
+      "Trihidreto de antimônio",
+      "Antimoneto de hidrogênio"
+    ]
+  },
+  "npgd0556.html": {
+    "name": "Tetrahidreto de silício",
+    "originalName": "Silicon tetrahydride",
+    "cas": "7803-62-5",
+    "sourceSha256": "085fa83ccb47ec539b7e4675e268a748c909c98dadd15070aa57e3b7f06e7291",
+    "catalogueSynonyms": [
+      "Silano"
+    ]
+  },
+  "npgd0628.html": {
+    "name": "1,1,2-Tricloroetano",
+    "originalName": "1,1,2-Trichloroethane",
+    "cas": "79-00-5",
+    "sourceSha256": "27d362e4a2ca26824641fbd97bd6fdf925d944302dcfd3cdbdce598147bcbb03",
+    "catalogueSynonyms": [
+      "Tricloreto de vinila",
+      "b-Tricloroetano"
+    ]
+  },
+  "npgd0629.html": {
+    "name": "Tricloroetileno",
+    "originalName": "Trichloroethylene",
+    "cas": "79-01-6",
+    "sourceSha256": "f0c794ea3f71599f432c9995220d99b50b67e707516512b77777986cf7d31a41",
+    "catalogueSynonyms": [
+      "Metil clorofórmio",
+      "1,1",
+      "2-TCE",
+      "1-Cloro-2,2-dicloroetileno",
+      "Tricloreto de etileno",
+      "Triclene™"
+    ]
+  },
+  "npgd0120.html": {
+    "name": "Cloreto de cloroacetila",
+    "originalName": "Chloroacetyl chloride",
+    "cas": "79-04-9",
+    "sourceSha256": "9cdc1fee3912fc04b9a242369837e4314110715cf46354380b4ee70ec9a3fbe6",
+    "catalogueSynonyms": []
+  },
+  "npgd0012.html": {
+    "name": "Acrilamida",
+    "originalName": "Acrylamide",
+    "cas": "79-06-1",
+    "sourceSha256": "23292da4e29587cd9c92970c8b4e934feab5db6aaf3f9db87d25f2a59f6b8f69",
+    "catalogueSynonyms": [
+      "Acrilamida monômero",
+      "Amida acrílica",
+      "Propenamida"
+    ]
+  },
+  "npgd0529.html": {
+    "name": "Ácido propiônico",
+    "originalName": "Propionic acid",
+    "cas": "79-09-4",
+    "sourceSha256": "10007a6ceaf70f1e2ddd910c13aaecc3cbc561f57ecf5206755555a8406fc800",
+    "catalogueSynonyms": []
+  },
+  "npgd0013.html": {
+    "name": "Ácido acrílico",
+    "originalName": "Acrylic acid",
+    "cas": "79-10-7",
+    "sourceSha256": "82b08ecbcf56b3c7feccdac1048070c51ade2d6018d29b66b2d1b03ccf6ffa7c",
+    "catalogueSynonyms": []
+  },
+  "npgd0391.html": {
+    "name": "Acetato de metila",
+    "originalName": "Methyl acetate",
+    "cas": "79-20-9",
+    "sourceSha256": "8305239d0cb3a644d192d1b4de3191021192eab7d695ea2afd3feb050a2f8408",
+    "catalogueSynonyms": [
+      "Éster metílico do ácido acético",
+      "Éster metil acético",
+      "Etanoato de metila"
+    ]
+  },
+  "npgd0453.html": {
+    "name": "Nitroetano",
+    "originalName": "Nitroethane",
+    "cas": "79-24-3",
+    "sourceSha256": "b6bcae2db3fd320b1579eabd89f33da8857f490b2b674e30e39d5085d28167f3",
+    "catalogueSynonyms": []
+  },
+  "npgd0009.html": {
+    "name": "Tetrabrometo de acetileno (1,1,2,2-Tetrabromoetano)",
+    "originalName": "Acetylene tetrabromide",
+    "cas": "79-27-6",
+    "sourceSha256": "d96c922c7cc8c1c08cb94c30bd8cec1cb479db968283ba6cd57fc258e6b9278e",
+    "catalogueSynonyms": [
+      "1,1",
+      "2,2-Tetrabromoetano",
+      "Líquido de Muthmann",
+      "Tetrabromoetano",
+      "Tetrabromoetileno"
+    ]
+  },
+  "npgd0598.html": {
+    "name": "Tetracloroetano",
+    "originalName": "1,1,2,2-Tetrachloroethane",
+    "cas": "79-34-5",
+    "sourceSha256": "8e609d7996381e2e3b1b9138c3c537057758c7f983ac8c2452bbda0e7fb0a18b",
+    "catalogueSynonyms": [
+      "1,1",
+      "2,2-Tetracloroetano",
+      "Tetracloreto de acetileno"
+    ]
+  },
+  "npgd0386.html": {
+    "name": "Ácido metacrílico",
+    "originalName": "Methacrylic acid",
+    "cas": "79-41-4",
+    "sourceSha256": "16d87ff939784870bc99c902bd31c9537f5f955038b74184529ada8754017cef",
+    "catalogueSynonyms": [
+      "Ácido a-metacrílico"
+    ]
+  },
+  "npgd0224.html": {
+    "name": "Cloreto de dimetil carbamila",
+    "originalName": "Dimethyl carbamoyl chloride",
+    "cas": "79-44-7",
+    "sourceSha256": "10c36109236359b050d4e1037fc9ab0e80607dc3c03acb9c836b9093d74bff7c",
+    "catalogueSynonyms": [
+      "Ácido Dimetilamida clorofórmico",
+      "cloreto de dimetil carbâmico"
+    ]
+  },
+  "npgd0460.html": {
+    "name": "2-Nitropropano",
+    "originalName": "2-Nitropropane",
+    "cas": "79-46-9",
+    "sourceSha256": "24cba7ad1dda0cfc317a8378a37e9fa00e6328d56afe8c8579a95de848b82f99",
+    "catalogueSynonyms": [
+      "sec-Nitropropano"
+    ]
+  },
+  "npgd0426.html": {
+    "name": "Metacrilato de metila",
+    "originalName": "Methyl methacrylate",
+    "cas": "80-62-6",
+    "sourceSha256": "996c737e7def11895eb4cfbe7dd7f1c83902e3a7e10919e36306af03ebd3e396",
+    "catalogueSynonyms": [
+      "Ácido 2-metil-2-propenóico éster metílico",
+      "Éster metílico do ácido metacrílico",
+      "Metil-alphametil-acrilato",
+      "Metil-2-metil-2-propenoato",
+      "MMA"
+    ]
+  },
+  "npgd0113.html": {
+    "name": "Canfeno clorado",
+    "originalName": "Chlorinated camphene",
+    "cas": "8001-35-2",
+    "sourceSha256": "1119edd634e7c8b2f2c91c3a257f0f2b75562d66f403643c2e139a878ce30b9f",
+    "catalogueSynonyms": []
+  },
+  "npgd0492.html": {
+    "name": "Destilados de petróleo",
+    "originalName": "Petroleum distillates (naphtha)",
+    "cas": "8002-05-9",
+    "sourceSha256": "f0541365f9c8e666e82e0732b91c471f3554b7b44779aa1ef82e1116b2f23e2f",
+    "catalogueSynonyms": [
+      "Nafta alifática de petróleo",
+      "Éter de petróleo (ponto de ebulição entre 95- 115 graus C)",
+      "Nafta de petróleo"
+    ]
+  },
+  "npgd0477.html": {
+    "name": "Parafina, cera (fumos)",
+    "originalName": "Paraffin wax fume",
+    "cas": "8002-74-2",
+    "sourceSha256": "a70615d52b8945475c02879fb8b3ef14ff9fa6c8e5e8fa82270e17643f9bf3e2",
+    "catalogueSynonyms": [
+      "Parafina cera fumos"
+    ]
+  },
+  "npgd0685.html": {
+    "name": "Piretro",
+    "originalName": "Pyrethrum",
+    "cas": "8003-34-7",
+    "sourceSha256": "a2f09c8191e4a342d2a859ad65019b6700b6e5c3e941f285387fbea1ddfe1133",
+    "catalogueSynonyms": []
+  },
+  "npgd0683.html": {
+    "name": "Fenil éter-bifenil mistura vapor",
+    "originalName": "Phenyl ether-biphenyl mixture (vapor)",
+    "cas": "8004-13-5",
+    "sourceSha256": "8b05161068dfe449699a6aa39b680833d0a09032a0214014df4cd9aa1c314e79",
+    "catalogueSynonyms": [
+      "Óxido difenílico-mistura difenílica",
+      "Dowtherm™ A"
+    ]
+  },
+  "npgd0299.html": {
+    "name": "Gasolina",
+    "originalName": "Gasoline",
+    "cas": "8006-61-9",
+    "sourceSha256": "7fcd2f93778a5b4febe1356ed1ff8c465a37b2191050f305662c790aa2ed1399",
+    "catalogueSynonyms": []
+  },
+  "npgd0648.html": {
+    "name": "Terebintina",
+    "originalName": "Turpentine",
+    "cas": "8006-64-2",
+    "sourceSha256": "ff3b2c830efd11fe8aa23bfbc598dd981d26e1b8a2f8076d626c282e220a22a6",
+    "catalogueSynonyms": []
+  },
+  "npgd0366.html": {
+    "name": "Querosene, combustível de avião, como vapor de hidrocarbonetos totais, aplicação em aerosol suave",
+    "originalName": "Kerosene",
+    "cas": "8008-20-6",
+    "sourceSha256": "4ddfb2df5dcf99424be7a96b2ce2fe89a6834e864ebe2e6fe7efd72d54be5d2e",
+    "catalogueSynonyms": [
+      "Deobase",
+      "Diesel No.1",
+      "Óleo combustível n.º 1",
+      "JP-4",
+      "JP-5",
+      "JP-8"
+    ]
+  },
+  "npgd0472.html": {
+    "name": "Óleo mineral, excluídos os fluídos de trabalho com metais — Puro, alta e severamente refinado — Fração inalável",
+    "originalName": "Oil mist (mineral)",
+    "cas": "8012-95-1",
+    "sourceSha256": "868dff5203b12057bc9b66104942c143e63dfee05c10a9835d8ea04ab13d356a",
+    "catalogueSynonyms": [
+      "Óleo de parafina, Óleo mineral USP, óleo mineral branco"
+    ]
+  },
+  "npgd0410.html": {
+    "name": "Demetom-metílico",
+    "originalName": "Methyl demeton",
+    "cas": "8022-00-2",
+    "sourceSha256": "d1a6a3ff1e4cae4cab5c1090a21b0dbc1bacd531a6a48bc209117faf29fbed41",
+    "catalogueSynonyms": []
+  },
+  "npgd0438.html": {
+    "name": "Nafta (alcatrão de carvão)",
+    "originalName": "Naphtha (coal tar)",
+    "cas": "8030-30-6",
+    "sourceSha256": "74933d277a4fdf158ff0d7568efcba9291a40b4c776dafd696e7e8da7529eed4",
+    "catalogueSynonyms": [
+      "Nafta de alcatrão de carvão - solvente cru",
+      "Solvente nafta alta",
+      "Solvente de borracha"
+    ]
+  },
+  "npgd0664.html": {
+    "name": "Nafta VM & P",
+    "originalName": "VM & P Naphtha",
+    "cas": "8032-32-4",
+    "sourceSha256": "91d629c59f617101d3d066500f8d38d28a3b2be81fbf5de2dd26ebea3ed5434f",
+    "catalogueSynonyms": []
+  },
+  "npgd0569.html": {
+    "name": "Aguarrás mineral",
+    "originalName": "Stoddard solvent",
+    "cas": "8052-41-3",
+    "sourceSha256": "47ab39f52496c2324e2e716c2d5656cacd9eb1e79926ad19870bfc5453dd3164",
+    "catalogueSynonyms": [
+      "Solvente de Stoddard",
+      "Varsol",
+      "Aguarrás",
+      "Solvente para limpeza a seco"
+    ]
+  },
+  "npgd0042.html": {
+    "name": "Betume",
+    "originalName": "Asphalt fumes",
+    "cas": "8052-42-4",
+    "sourceSha256": "481a7a2064e7145811b54637ea80f5a156df9cb3ba1c19200e6268d5f60c8d8f",
+    "catalogueSynonyms": [
+      "Betume asfáltico",
+      "asfalto de petróleo",
+      "Asfalto de estrada",
+      "Piche mineral",
+      "Asfalto (como aerossol solúvel em benzeno)"
+    ]
+  },
+  "npgd0177.html": {
+    "name": "Demeton",
+    "originalName": "Demeton",
+    "cas": "8065-48-3",
+    "sourceSha256": "3a880134f317f96e9cb7ea7d2a9b7712f779c646aca92ab8f1e21ed9656b993e",
+    "catalogueSynonyms": [
+      "Systox"
+    ]
+  },
+  "npgd0665.html": {
+    "name": "Warfarin",
+    "originalName": "Warfarin",
+    "cas": "81-81-2",
+    "sourceSha256": "11911e8f6276a9ce4790bce46fe81ec1b06db273859c55b3ee329db5401ea031",
+    "catalogueSynonyms": [
+      "Varfarina"
+    ]
+  },
+  "npgd0320.html": {
+    "name": "Hexametileno diisocianato (HDI)",
+    "originalName": "Hexamethylene diisocyanate",
+    "cas": "822-06-0",
+    "sourceSha256": "c1686f6a7a7c1d92cf05cd2f5339ea4a433f127044468c172da8df873ed665a8",
+    "catalogueSynonyms": []
+  },
+  "npgd0516.html": {
+    "name": "Pindone",
+    "originalName": "Pindone",
+    "cas": "83-26-1",
+    "sourceSha256": "d8aea663a7f96790f335586f42512b06e9afb2ac50a594b78fbdb2c4a48170f9",
+    "catalogueSynonyms": []
+  },
+  "npgd0548.html": {
+    "name": "Rotenona (comercial)",
+    "originalName": "Rotenone",
+    "cas": "83-79-4",
+    "sourceSha256": "333f33ffab1451abf568a48ad7493e47e7a110d3b0815ab3f577e5e136ac412e",
+    "catalogueSynonyms": []
+  },
+  "npgd0591.html": {
+    "name": "o-Terfenila",
+    "originalName": "o-Terphenyl",
+    "cas": "84-15-1",
+    "sourceSha256": "a97e19065bb20ea8941f624bfa377b6b02e27675372ce266b85de3547afe4813",
+    "catalogueSynonyms": []
+  },
+  "npgd0213.html": {
+    "name": "Dietilftalato",
+    "originalName": "Diethyl phthalate",
+    "cas": "84-66-2",
+    "sourceSha256": "cc28b467207f35718e2b53743aade306594bf32a2da1bd51181ac13f4a93ba5b",
+    "catalogueSynonyms": [
+      "Etilftalato"
+    ]
+  },
+  "npgd0187.html": {
+    "name": "Dibutilftalato",
+    "originalName": "Dibutyl phthalate",
+    "cas": "84-74-2",
+    "sourceSha256": "1efad58a6182846c752d85a6dbce1612e11011495cd9dba1c0e140cb0804ee37",
+    "catalogueSynonyms": [
+      "1,2-Benzeno dicarboxilato",
+      "Dibutila"
+    ]
+  },
+  "npgd0243.html": {
+    "name": "Diquat (I)",
+    "originalName": "Diquat (Diquat dibromide)",
+    "cas": "85-00-7",
+    "sourceSha256": "c51b38892c1eb7dbfb38aec4e20e42949ffc9a08a2c11d41e635b0d766362c9c",
+    "catalogueSynonyms": []
+  },
+  "npgd0512.html": {
+    "name": "Anidrido ftálico",
+    "originalName": "Phthalic anhydride",
+    "cas": "85-44-9",
+    "sourceSha256": "9dc6e3533b6e3f6ff34a712ec4c777f3382516cd278550c1a7a4c03c9dcb12e7",
+    "catalogueSynonyms": [
+      "1,3-Isobenzofurandiona"
+    ]
+  },
+  "npgd0681.html": {
+    "name": "Azinfos metil",
+    "originalName": "Azinphos-methyl",
+    "cas": "86-50-0",
+    "sourceSha256": "761cd2eb70121abc961568fec4c042b1694ddf94c368b44f91549b1493577b17",
+    "catalogueSynonyms": []
+  },
+  "npgd0037.html": {
+    "name": "ANTU",
+    "originalName": "ANTU",
+    "cas": "86-88-4",
+    "sourceSha256": "1a62d71bbe1e2cc7791235ba99ea40af0d785c14c69a164ed79748d10b4192a8",
+    "catalogueSynonyms": []
+  },
+  "npgd0314.html": {
+    "name": "Hexaclorobutadieno",
+    "originalName": "Hexachlorobutadiene",
+    "cas": "87-68-3",
+    "sourceSha256": "4ca657d48f93839e7ee3fd382c2151a8c22d7bdc9912827450541c70e191f830",
+    "catalogueSynonyms": [
+      "Hexacloro-1,3-butadieno",
+      "Perclorobutadieno"
+    ]
+  },
+  "npgd0484.html": {
+    "name": "Pentaclorofenol",
+    "originalName": "Pentachlorophenol",
+    "cas": "87-86-5",
+    "sourceSha256": "0fb4acd24aae1a2cf2aa64aad3fbf2f2635accc77d96bd7a4f5a87f7fbf80740",
+    "catalogueSynonyms": []
+  },
+  "npgd0462.html": {
+    "name": "o-Nitrotolueno",
+    "originalName": "o-Nitrotoluene",
+    "cas": "88-72-2",
+    "sourceSha256": "afb3b232cd92317236705600fdaa8fefae373d7a74c0e3565c5b63245ef6d814",
+    "catalogueSynonyms": []
+  },
+  "npgd0515.html": {
+    "name": "Ácido pícrico",
+    "originalName": "Picric acid",
+    "cas": "88-89-1",
+    "sourceSha256": "a2548745a7afcdd421fdbc6852e14fccbd55adf4c54cd62c66874867b3a43e83",
+    "catalogueSynonyms": [
+      "2,4",
+      "6-Trinitrofenol",
+      "Lyddite",
+      "Melinite",
+      "Pertita",
+      "Shimose"
+    ]
+  },
+  "npgd0084.html": {
+    "name": "o-sec Butilfenol",
+    "originalName": "o-sec-Butylphenol",
+    "cas": "89-72-5",
+    "sourceSha256": "896e13f2573306ab0dcf1da96fb20d933f69ec8cc99ee38d24838d515a03f646",
+    "catalogueSynonyms": [
+      "2-sec-Butilfenol"
+    ]
+  },
+  "npgd0034.html": {
+    "name": "O-Anisidina",
+    "originalName": "o-Anisidine",
+    "cas": "90-04-0",
+    "sourceSha256": "4160606343db4120d37f5a16a8994e0156c2e105c0bb49078e9c215be5c6ddaf",
+    "catalogueSynonyms": [
+      "Aminoderivado, 2-Metóxianilina, o-aminoanisol, o-metoxianilina (óleo)"
+    ]
+  },
+  "npgd0110.html": {
+    "name": "Celulose",
+    "originalName": "Cellulose",
+    "cas": "9004-34-6",
+    "sourceSha256": "7851200fbb39b2798389a1344a2c1b23bee833fb49b1f8b31baf3df8f58506c5",
+    "catalogueSynonyms": [
+      "Fibra de papel (fração respirável)"
+    ]
+  },
+  "npgd0567.html": {
+    "name": "Amido",
+    "originalName": "Starch",
+    "cas": "9005-25-8",
+    "sourceSha256": "58c7153092f3c13e2499c0400da116ad18fdbba2988af841e5a5a8c7f32c606a",
+    "catalogueSynonyms": [
+      "Amido de milho",
+      "Amido de milho (fração respirável)"
+    ]
+  },
+  "npgd0439.html": {
+    "name": "Naftaleno",
+    "originalName": "Naphthalene",
+    "cas": "91-20-3",
+    "sourceSha256": "dc921f5ef124b0318db72fb9dc73fe822d7b805e59ee82af34b8f9e7eac78653",
+    "catalogueSynonyms": [
+      "Alcatrão branco",
+      "Naftalina"
+    ]
+  },
+  "npgd0442.html": {
+    "name": "Β-naftilamina",
+    "originalName": "beta-Naphthylamine",
+    "cas": "91-59-8",
+    "sourceSha256": "8989560e5ab9e821046420292a4f89a0aaec60145d10f9e82df0ebc438c3a4f4",
+    "catalogueSynonyms": [
+      "Betanaftilamina"
+    ]
+  },
+  "npgd0191.html": {
+    "name": "3,3-Dicloro-benzidina",
+    "originalName": "3,3'-Dichlorobenzidine (and its salts)",
+    "cas": "91-94-1",
+    "sourceSha256": "8903c1065e0547fc5417189a741a0d519b8623d06f854687c2a73ac9879820b9",
+    "catalogueSynonyms": [
+      "Diclorobenzidina"
+    ]
+  },
+  "npgd0592.html": {
+    "name": "m-Terfenila",
+    "originalName": "m-Terphenyl",
+    "cas": "92-06-8",
+    "sourceSha256": "0cfd28244cb8bc2f0f45f076024fbc6de77a34d5e76dfde35c748fe26a3ab518",
+    "catalogueSynonyms": []
+  },
+  "npgd0239.html": {
+    "name": "Bifenil",
+    "originalName": "Diphenyl",
+    "cas": "92-52-4",
+    "sourceSha256": "15e0c260a0f3fca995f8719f5aa057ff5293c796fbe3967279a08c5c504614f8",
+    "catalogueSynonyms": [
+      "Difenil",
+      "Fenilbenzeno"
+    ]
+  },
+  "npgd0025.html": {
+    "name": "4-Aminodifenil",
+    "originalName": "4-Aminodiphenyl",
+    "cas": "92-67-1",
+    "sourceSha256": "9b5b110fa163ef19e2c8e2529641bdec2a4de9e1413133b0f91561036ecb3b9f",
+    "catalogueSynonyms": [
+      "p-xenilamina"
+    ]
+  },
+  "npgd0494.html": {
+    "name": "Fenotiazine",
+    "originalName": "Phenothiazine",
+    "cas": "92-84-2",
+    "sourceSha256": "3635c392c4857ba738faf71b3b3da8b8c71706b46eebdca289e1df64f772138d",
+    "catalogueSynonyms": []
+  },
+  "npgd0051.html": {
+    "name": "Benzidina",
+    "originalName": "Benzidine",
+    "cas": "92-87-5",
+    "sourceSha256": "b191d1ea913e457236a9f687b46d2009b78084f4735cc4104698ca09ebeb5393",
+    "catalogueSynonyms": []
+  },
+  "npgd0451.html": {
+    "name": "4-Nitrodifenil",
+    "originalName": "4-Nitrobiphenyl",
+    "cas": "92-93-3",
+    "sourceSha256": "01d5fa7015f8404396aa7e2f02a5a706bb6582d5954921a53ce11f29b34ce8ab",
+    "catalogueSynonyms": [
+      "4-Nitrodifenila"
+    ]
+  },
+  "npgd0593.html": {
+    "name": "p-Terfenila",
+    "originalName": "p-Terphenyl",
+    "cas": "92-94-4",
+    "sourceSha256": "351b092d9d9019a59b8064cb8bc694716982fc156dfbb75fd7768ca8f8e21c1f",
+    "catalogueSynonyms": []
+  },
+  "npgd0583.html": {
+    "name": "2,4,5-T",
+    "originalName": "2,4,5-T",
+    "cas": "93-76-5",
+    "sourceSha256": "f550244e0b9d902228567c013fd90842d150c542135e97bdb014d0786da8bc66",
+    "catalogueSynonyms": []
+  },
+  "npgd0491.html": {
+    "name": "Perlita",
+    "originalName": "Perlite",
+    "cas": "93763-70-3",
+    "sourceSha256": "5a4f043f43e98079e473cb010d6cf502b1246f8d8d1a53f005c6a8e7faf20d3c",
+    "catalogueSynonyms": []
+  },
+  "npgd0052.html": {
+    "name": "Peróxido de benzoíla",
+    "originalName": "Benzoyl peroxide",
+    "cas": "94-36-0",
+    "sourceSha256": "de58ed89fd32a7045b827e0e9cd8943e7bf50a02bd972c0b223ccf08062a2815",
+    "catalogueSynonyms": [
+      "Peróxido de dibenzoíla"
+    ]
+  },
+  "npgd0173.html": {
+    "name": "2,4 D",
+    "originalName": "2,4-D",
+    "cas": "94-75-7",
+    "sourceSha256": "f240610134ec12da375d94b45291c27dc89af993e120bce4f0bd7a6754520567",
+    "catalogueSynonyms": []
+  },
+  "npgd0292.html": {
+    "name": "Fonofos",
+    "originalName": "Fonofos",
+    "cas": "944-22-9",
+    "sourceSha256": "c710c2c95f1ec8aa8d5bb190709ff9ff723957a6f22ce4255b6340f8b72d9325",
+    "catalogueSynonyms": []
+  },
+  "npgd0340.html": {
+    "name": "Indeno",
+    "originalName": "Indene",
+    "cas": "95-13-6",
+    "sourceSha256": "e3608e5435d9caf394a7b22b5421136e36af70162ef86cba8dbce68513e88c55",
+    "catalogueSynonyms": [
+      "Indonafeno"
+    ]
+  },
+  "npgd0668.html": {
+    "name": "1,2-dimetil-benzeno",
+    "originalName": "o-Xylene",
+    "cas": "95-47-6",
+    "sourceSha256": "60e5c0ae99a4e25d4554113fa3b6cb0c80af007a5935d383c02796c9ab86afc6",
+    "catalogueSynonyms": [
+      "orto-xileno",
+      "Dimetilbenzeno (isômeros o-",
+      "1,2-dimetilbenzeno",
+      "1,3-dimetilbenzeno",
+      "1,4-dimetilbenzeno"
+    ]
+  },
+  "npgd0154.html": {
+    "name": "o-Cresol",
+    "originalName": "o-Cresol",
+    "cas": "95-48-7",
+    "sourceSha256": "a3ba92f0d6febcfa046e719cb95568e2ab5d787bc8dbf50239c6ddaed5abec9b",
+    "catalogueSynonyms": []
+  },
+  "npgd0135.html": {
+    "name": "o-Clorotolueno",
+    "originalName": "o-Chlorotoluene",
+    "cas": "95-49-8",
+    "sourceSha256": "97e1ff08f504723504445fdeb478773420c8c9275397cc29b28aef68057608ae",
+    "catalogueSynonyms": [
+      "2-Cloro-1-metilbenzeno"
+    ]
+  },
+  "npgd0189.html": {
+    "name": "o-Diclorobenzeno",
+    "originalName": "o-Dichlorobenzene",
+    "cas": "95-50-1",
+    "sourceSha256": "3d6294ba33090b17035c6bf31365b421ea3b0246b3bce07ce65c1a30502ca627",
+    "catalogueSynonyms": [
+      "1,2-Diclorobenzeno",
+      "o-Diclorobenzol"
+    ]
+  },
+  "npgd0622.html": {
+    "name": "O-toluidina",
+    "originalName": "o-Toluidine",
+    "cas": "95-53-4",
+    "sourceSha256": "492607bec8651c79f4ce7b32ab4fcfaf51727a7d92e77a0b48c5bc9b0432b11d",
+    "catalogueSynonyms": [
+      "Ortotoluidina",
+      "Metil-1,2-aminobenzeno",
+      "Metilanilina",
+      "o-Aminotolueno"
+    ]
+  },
+  "npgd0638.html": {
+    "name": "1,2,4-Trimetilbenzeno",
+    "originalName": "1,2,4-Trimethylbenzene",
+    "cas": "95-63-6",
+    "sourceSha256": "765358a15d6fd606358e4cf3ba8fb7263fbb57f7f14117e41f88e8b4a6500147",
+    "catalogueSynonyms": []
+  },
+  "npgd0184.html": {
+    "name": "Dibromocloropropano",
+    "originalName": "1,2-Dibromo-3-chloropropane",
+    "cas": "96-12-8",
+    "sourceSha256": "1f93d0b0e5f787fde40a68f4f8b30fa6bc1651b23e9f0ddfd967f3ff6d5e01e1",
+    "catalogueSynonyms": [
+      "1,2-Dibromo-3-cloropropano",
+      "1-Cloro-2,3-dibromopropano"
+    ]
+  },
+  "npgd0631.html": {
+    "name": "1,2,3-Tricloropropano",
+    "originalName": "1,2,3-Trichloropropane",
+    "cas": "96-18-4",
+    "sourceSha256": "94fa00f30a63e0cc3347562feb666aa44242639d29226bb56f917cb4abbf40af",
+    "catalogueSynonyms": [
+      "Tricloreto de alila",
+      "Glicerina tricloridrina",
+      "etc"
+    ]
+  },
+  "npgd0212.html": {
+    "name": "Dietilcetona",
+    "originalName": "Diethyl ketone",
+    "cas": "96-22-0",
+    "sourceSha256": "352bb8b167584c5ccc47d9f6612beb5060e6758d9b4c07e70579d32f5627dfec",
+    "catalogueSynonyms": [
+      "3-Pentanona",
+      "Etil propionila",
+      "Metacetona",
+      "Propiona"
+    ]
+  },
+  "npgd0394.html": {
+    "name": "Acrilato de metila",
+    "originalName": "Methyl acrylate",
+    "cas": "96-33-3",
+    "sourceSha256": "d1880285e4caa9d8fb8c73c0e5eef2d0f095b87e3780f8ab64dc39db731b2c4b",
+    "catalogueSynonyms": [
+      "Metoxicarboniletileno, éster metílico de ácido acrílico, propenoato de metila"
+    ]
+  },
+  "npgd0276.html": {
+    "name": "Etilenotiureia",
+    "originalName": "Ethylene thiourea",
+    "cas": "96-45-7",
+    "sourceSha256": "fb8a1d66313179a66707a3c36a71adaed48cce8f2fc31d638b312e8323628fe7",
+    "catalogueSynonyms": []
+  },
+  "npgd0609.html": {
+    "name": "4,4'-Tiobis(6-terc-butil-m-cresol)",
+    "originalName": "4,4'-Thiobis(6-tert-butyl-m-cresol)",
+    "cas": "96-69-5",
+    "sourceSha256": "0b1c256a8d3e4c93229f670acb9fd7d4d4edf5d1178df75d1fbef8af4410b589",
+    "catalogueSynonyms": []
+  },
+  "npgd0244.html": {
+    "name": "Dissulfiram",
+    "originalName": "Disulfiram",
+    "cas": "97-77-8",
+    "sourceSha256": "712380635f80f8296b6a8afd1416df8fba72f349c1a7a558d6da8a2dd5986a36",
+    "catalogueSynonyms": []
+  },
+  "npgd0298.html": {
+    "name": "Álcool furfurílico",
+    "originalName": "Furfuryl alcohol",
+    "cas": "98-00-0",
+    "sourceSha256": "7d9d97679db357b9e2baaf3be4b56156cc2c712fd343932ceef76fe23c7beb52",
+    "catalogueSynonyms": [
+      "2- Hidróximetilfurano",
+      "2-Furfurilmetanol"
+    ]
+  },
+  "npgd0297.html": {
+    "name": "Furfural",
+    "originalName": "Furfural",
+    "cas": "98-01-1",
+    "sourceSha256": "b76951cc3082f683ca2bc3ad3f1fc6569ce53174c67935b74a2ea72b47adf4e6",
+    "catalogueSynonyms": [
+      "2-Furaldeído",
+      "2-Furancarbox aldeído",
+      "Furfuraldeído"
+    ]
+  },
+  "npgd0085.html": {
+    "name": "p-terc-Butiltolueno",
+    "originalName": "p-tert-Butyltoluene",
+    "cas": "98-51-1",
+    "sourceSha256": "7be888e7fb9b965afe5fd4567904f742af07eb66a046a2eac54ccb03720191e4",
+    "catalogueSynonyms": [
+      "1-Metil-4-terc-butilbenzeno"
+    ]
+  },
+  "npgd0159.html": {
+    "name": "Cumeno",
+    "originalName": "Cumene",
+    "cas": "98-82-8",
+    "sourceSha256": "6a583a7f38fd791cf78db224c7d1e58997928079ef133d213d087e0937c121af",
+    "catalogueSynonyms": [
+      "Isopropil benzeno, 2-Fenil propano, Cumol"
+    ]
+  },
+  "npgd0429.html": {
+    "name": "α-Metil estireno",
+    "originalName": "alpha-Methyl styrene",
+    "cas": "98-83-9",
+    "sourceSha256": "515f529f14db28d873e5e8f752172ed3b39d833fb1ee37b97a40e5fb84fcec4e",
+    "catalogueSynonyms": [
+      "1-Metil-1-feniletileno",
+      "MAS"
+    ]
+  },
+  "npgd0450.html": {
+    "name": "Nitrobenzeno",
+    "originalName": "Nitrobenzene",
+    "cas": "98-95-3",
+    "sourceSha256": "69c3015e8a737583e66878a090882526c615acbeec53d05ebb8dedb15558e356",
+    "catalogueSynonyms": [
+      "Óleo de mirbane"
+    ]
+  },
+  "npgd0463.html": {
+    "name": "m-Nitrotolueno",
+    "originalName": "m-Nitrotoluene",
+    "cas": "99-08-1",
+    "sourceSha256": "dbce48779106bd8c3bc556656facd8069fadbc4baab8b34096e404790003fda0",
+    "catalogueSynonyms": []
+  },
+  "npgd0232.html": {
+    "name": "m-Dinitrobenzeno",
+    "originalName": "m-Dinitrobenzene",
+    "cas": "99-65-0",
+    "sourceSha256": "79356762239cc89efd149a8481c38f728a4e436c85b6601cf9d743183d67c60d",
+    "catalogueSynonyms": []
+  },
+  "npgd0464.html": {
+    "name": "p-Nitrotolueno",
+    "originalName": "p-Nitrotoluene",
+    "cas": "99-99-0",
+    "sourceSha256": "cfdb988b5eeb04056bfa1a030ede44715105395cf5daa0391ac0bfc8659a4c39",
+    "catalogueSynonyms": []
+  },
+  "npgd0339.html": {
+    "name": "Acrilato de 2-hydroxipropila",
+    "originalName": "2-Hydroxypropyl acrylate",
+    "cas": "999-61-1",
+    "sourceSha256": "c0c182d3308bcfc6e3ce8120bc3edeaea0da65580322da52b6fb50d03f2a9ffc",
+    "catalogueSynonyms": []
+  }
+}

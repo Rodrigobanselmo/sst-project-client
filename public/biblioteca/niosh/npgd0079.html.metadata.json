@@ -1,9 +1,9 @@
 {
-  "title": "n-Butylamine",
+  "title": "n-Butilamina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0079.html",
   "path": "/biblioteca/niosh/npgd0079.html",
   "sourceSha256": "c8dd2db2d65219815f8b19b3e991dde4dd5f1767763d513b6b4752d183b47b8f",
-  "sha256": "6fa28dacaf95f746128d199f2f1036b4c2f03b4566263ce016ab101258605024",
+  "sha256": "c83552dc52dfa0248cbe1282a657e2cc855548cdd0d76a2200b52110c491ab98",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

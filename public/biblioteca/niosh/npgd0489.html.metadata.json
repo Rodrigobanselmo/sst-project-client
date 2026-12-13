@@ -1,9 +1,9 @@
 {
-  "title": "Perchloromethyl mercaptan",
+  "title": "Perclorometil mercaptana",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0489.html",
   "path": "/biblioteca/niosh/npgd0489.html",
   "sourceSha256": "68556203c70b5332a9a41298f5aceb50bd87364f345481765c7f9b02217fefab",
-  "sha256": "4e575fdbee65896d92ac92f8236c45c87ddb452ad75646e2c71c04d7ed22ec71",
+  "sha256": "fdf7f8c59aeb33a8d92bdd6e0d4f7f9865f30715dad41daa26389cae9d606029",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

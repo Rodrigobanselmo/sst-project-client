@@ -1,9 +1,9 @@
 {
-  "title": "o-Dinitrobenzene",
+  "title": "o-Dinitrobenzeno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0231.html",
   "path": "/biblioteca/niosh/npgd0231.html",
   "sourceSha256": "e160174452d1ae35021003dafdae27d2ad9eb9635edb8eb2c3d61844d959542d",
-  "sha256": "2c29d5df6dd1c3195860d91d8371c59b9298975df9fd8060f8b526d86a10443e",
+  "sha256": "74988a42a03d295d78cd2097f15d30ff9d161cab071218208b9a14d2540cbc1d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Indium",
+  "title": "Índio e compostos, como In",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0341.html",
   "path": "/biblioteca/niosh/npgd0341.html",
   "sourceSha256": "9996cd290b8da042b0e8d3e764e604ea5c10ebb6677593d9d7a1b2953e77a7de",
-  "sha256": "5084660339e3ffbb49be39f02443d99bcfd14d00bb7e0df417ad28628aafc908",
+  "sha256": "3dcfb9f398b1bbd1ebda61347234b88a917c973050103aae2ad8bdb004a0a6bb",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

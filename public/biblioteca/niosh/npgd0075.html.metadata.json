@@ -1,9 +1,9 @@
 {
-  "title": "Butyl acrylate",
+  "title": "Acrilato de n-butila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0075.html",
   "path": "/biblioteca/niosh/npgd0075.html",
   "sourceSha256": "3546d79ab9a1a17454d9a6083b9f339df57d09dc82f626508e2b6cda8a02c40a",
-  "sha256": "4ef4be072499e208816fe35adc1477f1284b04595da2b2c599c8983e2936fb72",
+  "sha256": "54bddbb79d9fccb2094ee00080d05fa144e4c576fda5c017dace2731ae7adcf5",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

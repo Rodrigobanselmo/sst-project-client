@@ -1,9 +1,9 @@
 {
-  "title": "Nitroethane",
+  "title": "Nitroetano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0453.html",
   "path": "/biblioteca/niosh/npgd0453.html",
   "sourceSha256": "b6bcae2db3fd320b1579eabd89f33da8857f490b2b674e30e39d5085d28167f3",
-  "sha256": "5314190262052d96ec82c3be0eb48f2258a619a7879003135a48b30cb964f0ef",
+  "sha256": "b9c9bbdd026499430adc31a292465e141e680f53b07d88bec641e17538b020d2",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Ammonium sulfamate",
+  "title": "Sulfamato de amônio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0030.html",
   "path": "/biblioteca/niosh/npgd0030.html",
   "sourceSha256": "0ccf5e7ae8597a1952fb6d3c5669420d010ec394d6be7b448931fef4441fecd1",
-  "sha256": "9a234b80a59791b7080793fdbcc1b15c105369dc28937ff501f59fff3835e73e",
+  "sha256": "f08186870bc75da62b94ee86447bb73262029003b9b70b8b2e1d5405f37a315c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

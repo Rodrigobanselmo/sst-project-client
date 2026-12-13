@@ -1,9 +1,9 @@
 {
-  "title": "Vinyl bromide",
+  "title": "Brometo de vinila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0657.html",
   "path": "/biblioteca/niosh/npgd0657.html",
   "sourceSha256": "21d181184a3baba229468a82f15e400e293a0f168429971ee9419707138e135f",
-  "sha256": "b2cae8eb955f8b52dfafe0cfa05d3d45d2825b4e64b15f94ca062ec58393d76d",
+  "sha256": "2b5866c6134f6256aa3fdb6d82305bcb53aedcdae1336bee5d110ddb2c379f1d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Melting Point": "melting-point",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

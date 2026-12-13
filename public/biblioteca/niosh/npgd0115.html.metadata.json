@@ -1,9 +1,9 @@
 {
-  "title": "Chlorine",
+  "title": "Cloro e seus compostos tóxicos.",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0115.html",
   "path": "/biblioteca/niosh/npgd0115.html",
   "sourceSha256": "cfdf3e1278592a5e27ff4c76058dbac3664e8d60f9c206272e26eeefebf1e360",
-  "sha256": "011a01f1f3266ce97bec7355c710f79d5c4c3fc2bb84438d690c6ac1110eb1c3",
+  "sha256": "2a99d9f07b9b4ac16e33c7f4b3ecb1ebaa9d272693489a17700f59e24ce6cef0",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "sec-Butyl acetate",
+  "title": "Acetato de sec-butila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0073.html",
   "path": "/biblioteca/niosh/npgd0073.html",
   "sourceSha256": "88b2e7d753860a93b66075694af6fce0e6f0f51ca9dc4e17ffa4dc797617cf16",
-  "sha256": "24592a4a8f1017c95bad88db801b50c9434946c2a2879ba9add260e3229bc9d5",
+  "sha256": "c277f90339013c50e29c27377907e1533f3467e05ef43fcced11d90b511aaadf",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

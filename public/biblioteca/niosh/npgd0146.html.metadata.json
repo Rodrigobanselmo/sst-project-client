@@ -1,9 +1,9 @@
 {
-  "title": "Cobalt metal dust and fume (as Co)",
+  "title": "Cobalto e seus compostos inorgânicos, como Co",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0146.html",
   "path": "/biblioteca/niosh/npgd0146.html",
   "sourceSha256": "1fb3b98351e35cd122039d4935171ce8455e78e8eddf2059913dccfef5749b36",
-  "sha256": "60428e76b47298e7f27163a9ef4202ccb12bd3a228a543100177b2317c787ce1",
+  "sha256": "0fff12772467cb267f73844685da2ea4c51235b465865b5194fe4747b22fa5cb",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

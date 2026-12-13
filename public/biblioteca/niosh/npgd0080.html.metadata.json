@@ -1,9 +1,9 @@
 {
-  "title": "tert-Butyl chromate",
+  "title": "Cromato de terc-butila — Cr(VI)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0080.html",
   "path": "/biblioteca/niosh/npgd0080.html",
   "sourceSha256": "59ec575d5d3e7aaf3d9c84c6f343c22d97c1203d11b70adf0616869850b6d5c1",
-  "sha256": "d9df9576735fa05855901b6534594b871d9bcc9a123956a76385443c57892e30",
+  "sha256": "68390d4ccdb81e9160c4d04a0bd4b3934fc8975017b27b00185487d682e787bc",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Minimum Explosive Concentration": "minimum-explosive-concentration",
     "": "flammability-classification"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

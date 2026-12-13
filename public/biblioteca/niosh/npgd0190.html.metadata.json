@@ -1,9 +1,9 @@
 {
-  "title": "p-Dichlorobenzene",
+  "title": "p-Diclorobenzeno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0190.html",
   "path": "/biblioteca/niosh/npgd0190.html",
   "sourceSha256": "5eaf8c7e2ba377ec61937effebdd2d55b926c0f50b7ec3a73cb2027753358011",
-  "sha256": "26d738608811c666d97de12a865c078c4c9ddf29e3c4e4c03da49acbc762111b",
+  "sha256": "d055d3a4f9d163ccf026f689e86c276ba75838c68d5758985735f92894c2f0da",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

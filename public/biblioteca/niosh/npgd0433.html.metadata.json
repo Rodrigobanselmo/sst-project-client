@@ -1,9 +1,9 @@
 {
-  "title": "Molybdenum",
+  "title": "Molibdênio - Compostos solúveis",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0433.html",
   "path": "/biblioteca/niosh/npgd0433.html",
   "sourceSha256": "b21ca9ab878d2091c647cc04749ade7eceab5f6d3911381d20ee86abd6ba1f88",
-  "sha256": "9d45626e18ffa885e31a8bdc173827b15577fe575fba56b23f5c897822efbbb1",
+  "sha256": "b0e0f44bf1c2ed3d7042065ab239026997d81d48f4d2dbac4586de5f107d37f9",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

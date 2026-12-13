@@ -1,9 +1,9 @@
 {
-  "title": "Sodium bisulfite",
+  "title": "Bissulfito de sódio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0561.html",
   "path": "/biblioteca/niosh/npgd0561.html",
   "sourceSha256": "26fb7fec995baa1ef81f06148edb10d27fd5b052d6be80a8fd18a03404c7cde7",
-  "sha256": "40d5c15abe0cd84052e314f48a17b2bba8bfbb79a450419cd2165637db69d108",
+  "sha256": "2049c4fb8edaea332e9d01ecbf3c19c29b07e7ef92da693e2dc642d857b7bf09",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

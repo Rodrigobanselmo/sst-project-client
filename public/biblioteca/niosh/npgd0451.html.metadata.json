@@ -1,9 +1,9 @@
 {
-  "title": "4-Nitrobiphenyl",
+  "title": "4-Nitrodifenil",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0451.html",
   "path": "/biblioteca/niosh/npgd0451.html",
   "sourceSha256": "01d5fa7015f8404396aa7e2f02a5a706bb6582d5954921a53ce11f29b34ce8ab",
-  "sha256": "3c48840443453c8cad5bcb225c14ff3bd515b27cccfc39c14960cac6e08cc8a6",
+  "sha256": "53761b7c16360dd808e6f10f2833f641f9f4104fdd8789cc9f754ff9194dd011",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

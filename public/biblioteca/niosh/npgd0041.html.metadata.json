@@ -1,9 +1,9 @@
 {
-  "title": "Asbestos",
+  "title": "Asbestos (ou amianto), todas as formas.",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0041.html",
   "path": "/biblioteca/niosh/npgd0041.html",
   "sourceSha256": "84a7d677d646a8f42a230697202cb84fc991acd2a4d50aec79168bbc0fa3f479",
-  "sha256": "5d1deeba3d4fd4a536494986d5a696c7636de06e1395af0fc3b2f6e61e2eae11",
+  "sha256": "ff3b06b6900b452c441cff7a99cc1b23a1b66c73c9e0f497a4683db4d2d17498",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

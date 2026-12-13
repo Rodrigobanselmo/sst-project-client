@@ -1,9 +1,9 @@
 {
-  "title": "Cyclopentane",
+  "title": "Ciclopentano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0171.html",
   "path": "/biblioteca/niosh/npgd0171.html",
   "sourceSha256": "00782cf60af1e07541a8527c9ec5ef77b5f8e1929b9ce301888097d9bdfc74e8",
-  "sha256": "6720bf3604702587cf5e23f8e2070a7d845bf7f9da7edacad12003f52a838019",
+  "sha256": "d3a69a51f2a8ed459c412591dc1d3d99e42c1f6d785f2129d1f26fd45d349dbb",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

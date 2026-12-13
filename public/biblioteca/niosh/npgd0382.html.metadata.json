@@ -1,9 +1,9 @@
 {
-  "title": "Marble",
+  "title": "Mármore",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0382.html",
   "path": "/biblioteca/niosh/npgd0382.html",
   "sourceSha256": "32d9fd3161963e9116ca6c5d07c2bc651b331d2745ee439ad5f76af4249f0204",
-  "sha256": "6eca359e0bae935011696061b229c523967367717ca4d39ce633ecf52e7e93d0",
+  "sha256": "cd2df4a4864b0177c15bbda2ccd4c81a09ef87870cbd1fc416bac39cbb85ed7b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

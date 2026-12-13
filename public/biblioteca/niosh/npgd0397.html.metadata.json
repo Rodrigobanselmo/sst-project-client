@@ -1,9 +1,9 @@
 {
-  "title": "Methyl alcohol",
+  "title": "Álcool metílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0397.html",
   "path": "/biblioteca/niosh/npgd0397.html",
   "sourceSha256": "6de000e4767e9d37388a7327c7804ecf3046c564e65b4e8fb976ef4f5f603166",
-  "sha256": "164a4f5562b09c20b686d9ebc2bda530c88b1128f6b0c44f27c1721620edd555",
+  "sha256": "4a58824b4e2d16478367b2c90c3fbc078fae81bc65e8a662234fd0db171069ed",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

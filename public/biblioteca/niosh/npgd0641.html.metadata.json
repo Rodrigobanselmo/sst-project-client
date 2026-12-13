@@ -1,9 +1,9 @@
 {
-  "title": "2,4,6-Trinitrotoluene",
+  "title": "2,4,6-Trinitrotolueno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0641.html",
   "path": "/biblioteca/niosh/npgd0641.html",
   "sourceSha256": "63d8c2d77d2286917cc4e5ff5b503f3f612d3c96a46847792b38317d9de23a9c",
-  "sha256": "699059378d72fca2bab40f5a9097f565013a762e8a927c84d2fa0ff84ff6f048",
+  "sha256": "7b57c7547111da6244d0ea98f30d3e3516194ff356a851590c66f425e4cccb7a",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

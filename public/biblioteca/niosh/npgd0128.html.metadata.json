@@ -1,9 +1,9 @@
 {
-  "title": "bis-Chloromethyl ether",
+  "title": "Bis (cloro metil) éter",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0128.html",
   "path": "/biblioteca/niosh/npgd0128.html",
   "sourceSha256": "f70689c03091fa364d572b4f1cb553c611bf86dcbb8efc51e80603dd72dfdc2b",
-  "sha256": "5276fae90c617c054e4a673266357e1aed5dccea0c40dc5f2bf5e8ffa96ab2f2",
+  "sha256": "83c3e8ef04fbc3f5d0cb58972827fc5641bf6cb228228d9e893e15f1e9625c32",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

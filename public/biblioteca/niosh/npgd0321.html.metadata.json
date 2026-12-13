@@ -1,9 +1,9 @@
 {
-  "title": "Hexamethyl phosphoramide",
+  "title": "Hexametilfosforamida",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0321.html",
   "path": "/biblioteca/niosh/npgd0321.html",
   "sourceSha256": "3b15ba3e9f889548e7f732c6e94251f5f4f9f8b03a5ddafa4f8692915a9c09aa",
-  "sha256": "fa144dc44b858cf4f2c38023c2a3a2efe1b14b9403f3201a29f13ee2fa4a39ab",
+  "sha256": "61068df4938e54a38bf9f271c7cf2ab73f790e0f7599674bd769dc52ef35ca8d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

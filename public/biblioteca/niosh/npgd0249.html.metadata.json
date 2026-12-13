@@ -1,9 +1,9 @@
 {
-  "title": "1-Dodecanethiol",
+  "title": "Dodecil mercaptana",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0249.html",
   "path": "/biblioteca/niosh/npgd0249.html",
   "sourceSha256": "5ab3be717a236e061d0140b77c3382c9f4583f922016407f736ee9d35ea557b1",
-  "sha256": "f45cfb9224e158533080e1d5919e84242eba631c19a6f6cea5b6845ea391317c",
+  "sha256": "0700ff002b9b1c44256306e67980c4a68332ac5caf427a559734b45944c9b65d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

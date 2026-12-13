@@ -1,9 +1,9 @@
 {
-  "title": "Arsine",
+  "title": "Arsina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0040.html",
   "path": "/biblioteca/niosh/npgd0040.html",
   "sourceSha256": "7f720c456a9cf0123d3fbf0af495a8e4810b88ded1a3068dc269e15653077d9a",
-  "sha256": "7e1441d66414a4a513b9ac9cc218230b6a7a27c5e3b937a94f934115b99f11d3",
+  "sha256": "14ce359feb6b64391211eebc1c11fcb25250981ab8659926d59b747997ca33dd",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

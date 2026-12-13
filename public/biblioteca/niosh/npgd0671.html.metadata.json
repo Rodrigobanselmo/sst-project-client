@@ -1,9 +1,9 @@
 {
-  "title": "m-Xylene-alpha,alpha'-diamine",
+  "title": "α,α'Diamina m-xileno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0671.html",
   "path": "/biblioteca/niosh/npgd0671.html",
   "sourceSha256": "03e5a1a61b13d2fbf22dff967f8bfe2fa741269d2de1b48f9a13a89495b70dac",
-  "sha256": "7993c417f3c789ce4a404c9f79bd5c9830f6c58dc7d170fa457560e2b6a08484",
+  "sha256": "bfd611ea811a60cd0cce133ae12cb4fa4415337df6c24e2306ef6aac68afcc2c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

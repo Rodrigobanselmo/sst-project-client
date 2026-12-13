@@ -1,9 +1,9 @@
 {
-  "title": "2-Hydroxypropyl acrylate",
+  "title": "Acrilato de 2-hydroxipropila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0339.html",
   "path": "/biblioteca/niosh/npgd0339.html",
   "sourceSha256": "c0c182d3308bcfc6e3ce8120bc3edeaea0da65580322da52b6fb50d03f2a9ffc",
-  "sha256": "92c305110d031f957a054fdd06a940718dafe2beae67c1a21c4070a795c799fe",
+  "sha256": "0af870c94c2f01603146dbd3488e9b2f23d100ecc544d1f78362ac0a64b3fd71",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

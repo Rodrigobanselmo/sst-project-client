@@ -1,9 +1,9 @@
 {
-  "title": "VM & P Naphtha",
+  "title": "Nafta VM & P",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0664.html",
   "path": "/biblioteca/niosh/npgd0664.html",
   "sourceSha256": "91d629c59f617101d3d066500f8d38d28a3b2be81fbf5de2dd26ebea3ed5434f",
-  "sha256": "f72df134d2c3f9a0b4119877c253e5f9737701d4660eb8193ab8b9d957af8175",
+  "sha256": "444cc0f3ed4b209174afe778482e5922c380a06add973bec0096bac4091d0335",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

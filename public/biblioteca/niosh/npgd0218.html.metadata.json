@@ -1,9 +1,9 @@
 {
-  "title": "Dimethyl acetamide",
+  "title": "N,N-Dimetilacetamida",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0218.html",
   "path": "/biblioteca/niosh/npgd0218.html",
   "sourceSha256": "3ccc4eab9775fc019f3884d88f9e04eacf963f080349c5437c1ba798ca6b0c4c",
-  "sha256": "6d611abd0fc47c957e8539bb79ce827885bb5de441c98d2454280bfe4328c8f9",
+  "sha256": "192b2485cafcef8acb581a1fedff98b56e8dcbf91b2e4f985db866d3612718a2",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

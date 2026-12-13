@@ -1,9 +1,9 @@
 {
-  "title": "Ethylidene norbornene",
+  "title": "Etilideno norborneno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0279.html",
   "path": "/biblioteca/niosh/npgd0279.html",
   "sourceSha256": "b9cc6e1a4c1037ab860f74db679388375fbcd34ad4397d5f4dab23924ff17239",
-  "sha256": "f80d10a0d0267fe362ed054ae20af5089b7c2e1195aecbf82e4ad0a1793bca6c",
+  "sha256": "3a94593ad5e33c253d6959e85e81d372ac0445b64bebfc81f5f4f09708cf04ef",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

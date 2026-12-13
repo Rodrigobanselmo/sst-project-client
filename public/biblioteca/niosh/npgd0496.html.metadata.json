@@ -1,9 +1,9 @@
 {
-  "title": "Phenyl ether (vapor)",
+  "title": "Óxido de difenila o-clorada",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0496.html",
   "path": "/biblioteca/niosh/npgd0496.html",
   "sourceSha256": "cca8eb59beaccbfc74c13586631559e332afcb432b1c379e05de62f769974036",
-  "sha256": "d47ab13b22c4df7a1a8c66c0592e043bea041fcfd6ff27c96cd27206517f65ee",
+  "sha256": "32cdd08d60ec49d76377b548a972bea732bdb255557c43daaa29aaea8c8aa08b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

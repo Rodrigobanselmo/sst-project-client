@@ -1,9 +1,9 @@
 {
-  "title": "2,4-Diaminoanisole (and its salts)",
+  "title": "2,4-Diaminoanisol (e seus sais)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0179.html",
   "path": "/biblioteca/niosh/npgd0179.html",
   "sourceSha256": "a9c8359dcacb1870e60a5868203912f5480ab01427418b5c6837cba94f14bf38",
-  "sha256": "7a69a74daaf0c10ccf467ab9f3572da0eae28a331fd1f6f5d8c4764d138fd8a6",
+  "sha256": "69ed94440b2a8b13b413c9cd39e21ef8a6be715601a086a4157148c5a775e99f",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

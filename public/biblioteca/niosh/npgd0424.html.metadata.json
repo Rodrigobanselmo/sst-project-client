@@ -1,9 +1,9 @@
 {
-  "title": "Methyl isopropyl ketone",
+  "title": "Metil isopropil cetona",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0424.html",
   "path": "/biblioteca/niosh/npgd0424.html",
   "sourceSha256": "e1eab236daacb63db9535d564620cd61c940c9b04f1ac418adfbb18f4a6d2908",
-  "sha256": "756f497f2a6eb8ec569639268ab8d25b4e011ccf981487e96cb53805efdcf435",
+  "sha256": "fc585cbd7e515726a89f22d58cd7e36d9b5f92fa6aa983edfe5c096ece8659db",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Diazinon®",
+  "title": "Diazinon",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0181.html",
   "path": "/biblioteca/niosh/npgd0181.html",
   "sourceSha256": "2575a786f92faedf650365a8b5b7c7be443c6ab47e0dabb1b90bb189e92bd773",
-  "sha256": "733c91f3bffae03955c8499676692a04b77f7b42f0dbc9e2c2a5fc1edcc4e39a",
+  "sha256": "d1ab318b5677fc27f0335c3070602c8adc3bc8c5e43a8bc128d75e7e9358c8e5",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

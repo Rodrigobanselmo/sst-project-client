@@ -1,9 +1,9 @@
 {
-  "title": "Dicyclopentadiene",
+  "title": "Diciclopentadieno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0204.html",
   "path": "/biblioteca/niosh/npgd0204.html",
   "sourceSha256": "4b5728123aaa623bcc392a3b469a3894b41b54cb947ab52e50704f92ab0fd610",
-  "sha256": "b23466dd8c7e73c0ec59b2c53a9bdddf9e04651fd55d348b2155fb85a7b4e9d3",
+  "sha256": "494b7e53229f83886eb2e40e297b0e641b7cfa3c9febea295dca56f48b4e1092",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

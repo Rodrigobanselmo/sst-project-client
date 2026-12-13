@@ -1,9 +1,9 @@
 {
-  "title": "o-Anisidine",
+  "title": "O-Anisidina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0034.html",
   "path": "/biblioteca/niosh/npgd0034.html",
   "sourceSha256": "4160606343db4120d37f5a16a8994e0156c2e105c0bb49078e9c215be5c6ddaf",
-  "sha256": "58d7d5e3387e3a5d21f70f4d9ca5fb23460b3d3969e3a5df8f25d9328534b19e",
+  "sha256": "08527eeb445255e4251bb47c91e66869061674b54d7823cbc1317010f5d7ba74",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Borates, tetra, sodium salts (Anhydrous)",
+  "title": "Tetraborato de sódio (anidro)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0057.html",
   "path": "/biblioteca/niosh/npgd0057.html",
   "sourceSha256": "1a9f0cf616990877c81995af868b47b7f793235e56082ad224392523bcb0907f",
-  "sha256": "ea333484369c0d1b5ec7f9c45bd78b698a84ea2aaa2c71c4060599578278d79c",
+  "sha256": "9382b96bfb4177e003f0a4d1cd011c1d10022c0899ba635d7c5f680d7b9551af",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

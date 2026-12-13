@@ -1,9 +1,9 @@
 {
-  "title": "N-Isopropylaniline",
+  "title": "N-Isopropilanilina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0361.html",
   "path": "/biblioteca/niosh/npgd0361.html",
   "sourceSha256": "eab47b2a2e5e6c24a6a398a7fa44abda597f48850ff044a482038b2786f271fb",
-  "sha256": "500dafefcc012e28962956321e20bc0605b3d3424b4d5f8368740aee515597f1",
+  "sha256": "7f3ec67e06d77153ade1c27809294b5643c14eb2f1df2d35c4c3942918cdc178",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

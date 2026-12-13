@@ -1,9 +1,9 @@
 {
-  "title": "Talc (containing no asbestos and less than 1% quartz)",
+  "title": "Talco Sem fibra de asbesto",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0584.html",
   "path": "/biblioteca/niosh/npgd0584.html",
   "sourceSha256": "7433136b4d621c5ac79987ef3896a0e27517111c2e8bca20cf5c7306ec28f8e9",
-  "sha256": "d1ad28fd3f566b7595e4234fa1113a53f918cfd954624ecadd3dc6f42ab929bb",
+  "sha256": "1e9ea49df6d8c990dd22f97814f994f5bfb8e881620eaad6c02cd8f9ce047165",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

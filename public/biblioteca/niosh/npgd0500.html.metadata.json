@@ -1,9 +1,9 @@
 {
-  "title": "N-Phenyl-β-naphthylamine",
+  "title": "N-Fenil-ß-naftilamina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0500.html",
   "path": "/biblioteca/niosh/npgd0500.html",
   "sourceSha256": "4e50b4bc5738015f215e1f850e8e4e713a80b66c83aaa1c05537e0c70d59a54e",
-  "sha256": "d66cf0924ac3c43c7bdde437038ce8c3e15cad46c72bac4e30a025a17d050b06",
+  "sha256": "a9a2fbd4d4004c22f8db851656facf492520f997f7758f9d2219eb4272fe335b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

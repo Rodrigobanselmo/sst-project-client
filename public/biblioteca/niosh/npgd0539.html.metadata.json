@@ -1,9 +1,9 @@
 {
-  "title": "n-Propyl nitrate",
+  "title": "Nitrato de n-propila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0539.html",
   "path": "/biblioteca/niosh/npgd0539.html",
   "sourceSha256": "0e937d7c183d26aafecf5d1d8db3d76cace0bf173f7feb7c279cc09a2b82e08b",
-  "sha256": "99a41754e2374b5c3112d638325444d1d86047268b4ccdcd7ab9f3330dcec3be",
+  "sha256": "bb81ca27e90322ae82a3ecd7f15e3bac18d1e0a7e9dd665c622956ed462eecaa",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

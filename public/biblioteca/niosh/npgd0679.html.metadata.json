@@ -1,9 +1,9 @@
 {
-  "title": "L.P.G.",
+  "title": "Gás Liquefeito de Petróleo (GLP)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0679.html",
   "path": "/biblioteca/niosh/npgd0679.html",
   "sourceSha256": "d114e940f533b6b59b2db8836538c7ea73134384920a311b99cdfdd613bd4f51",
-  "sha256": "923db0a1fe6126927bfdd10702b338a3ad9ddb5f1ca3acf438e06cec2604dfbd",
+  "sha256": "10e03106dbad556ba9065b8e1ee0a39944c655cb01a90b49e7c8277764219599",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

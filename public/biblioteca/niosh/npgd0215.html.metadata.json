@@ -1,9 +1,9 @@
 {
-  "title": "Diglycidyl ether",
+  "title": "Éter diglicidílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0215.html",
   "path": "/biblioteca/niosh/npgd0215.html",
   "sourceSha256": "358fe9da593148a54b7efd5111c55a30cb389d6d30b27c99a64dbc6ea9fdeaa7",
-  "sha256": "8263ef1db0fe08fc47da3dce043ecb67152b0a1958a97fb614b48c303e70b550",
+  "sha256": "91258427b5483e4c76ac2941d70bc558223f82ff2b3103284e1fd05fa515fa9e",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

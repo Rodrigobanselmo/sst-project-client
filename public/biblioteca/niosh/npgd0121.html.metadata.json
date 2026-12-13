@@ -1,9 +1,9 @@
 {
-  "title": "Chlorobenzene",
+  "title": "Clorobenzeno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0121.html",
   "path": "/biblioteca/niosh/npgd0121.html",
   "sourceSha256": "9eaf25da2318cd8c67a4035d835910d6e825037cf9e383be67670cf0ad24c5ed",
-  "sha256": "b8b4565f22984617dee6f17680468f72549f9f1c7ec71ebb1414a6bb2ee75d8e",
+  "sha256": "1e3cccedd443c72f40d588815a54e27c008d905b98836664670fce03391ccd01",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

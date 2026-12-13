@@ -1,9 +1,9 @@
 {
-  "title": "Diphenylamine",
+  "title": "Difenilamina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0240.html",
   "path": "/biblioteca/niosh/npgd0240.html",
   "sourceSha256": "29c7ad08a40dfff38e8a76b533d082d0fabbcba1314c0356c372a28c943ceba3",
-  "sha256": "5febb9620fb99edaa7045a71daba1937c006317270dc619f479a949218ff4bea",
+  "sha256": "bb8230b8dbff1363981e727778203ce7e3d1432e2e22a69acf8507e84604c783",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

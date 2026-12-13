@@ -1,9 +1,9 @@
 {
-  "title": "4-Dimethylaminoazobenzene",
+  "title": "Nitronaftilamina 4-Dimetil-aminoazobenzeno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0220.html",
   "path": "/biblioteca/niosh/npgd0220.html",
   "sourceSha256": "e686e7d30272ae59724ddfacd034357ad26d79eea2f65194fcf7f68024271bda",
-  "sha256": "ee694aa3bb942850ecb061ddae94fb116f2e39d2aa9868f06c47a55883db9e3e",
+  "sha256": "543289b069894ccaf9080801c003d9157169306ebec7c4b2fb78feb0c65b2c78",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Minimum Explosive Concentration": "minimum-explosive-concentration",
     "": "flammability-classification"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

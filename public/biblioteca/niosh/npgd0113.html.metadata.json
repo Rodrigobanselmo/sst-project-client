@@ -1,9 +1,9 @@
 {
-  "title": "Chlorinated camphene",
+  "title": "Canfeno clorado",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0113.html",
   "path": "/biblioteca/niosh/npgd0113.html",
   "sourceSha256": "1119edd634e7c8b2f2c91c3a257f0f2b75562d66f403643c2e139a878ce30b9f",
-  "sha256": "b7f81c4eb2b2144f4bbfd7bb0cae941b0d4968212df9b5d281e4cc91f505c1b8",
+  "sha256": "563966aab4deba4bebd8cfeca301f48571c730bd0f36b2c45a845020625f0a32",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Tetramethyl lead (as Pb)",
+  "title": "Chumbo tetrametila, como Pb",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0603.html",
   "path": "/biblioteca/niosh/npgd0603.html",
   "sourceSha256": "ced500d09d4fd310a0c370e9cbf0bcaa5c1d4b99e627cfbfe350da5730b6ce73",
-  "sha256": "51d44f63fc9ad85577b25a8f849f8febcea54b8be590b8958f278edaaf06db69",
+  "sha256": "c400b9045e16aa7a899d2ef7eda65919cb04a0505f78b6d4dc981c98f960b553",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

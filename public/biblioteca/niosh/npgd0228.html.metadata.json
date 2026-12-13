@@ -1,9 +1,9 @@
 {
-  "title": "Dimethylphthalate",
+  "title": "Dimetilftalato",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0228.html",
   "path": "/biblioteca/niosh/npgd0228.html",
   "sourceSha256": "2cf4477540276e3c8b40c66e136c3e0100a471528b6fce8ba770b233ae9f31cb",
-  "sha256": "64453368b832b8fac46712fc50c352ed7b19552fd1ac1986b89d0782dd0f4317",
+  "sha256": "fcaa581f29e7c834a0e4d8bfc1266f8243eecd94dba8cc35758a55d5bf637add",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

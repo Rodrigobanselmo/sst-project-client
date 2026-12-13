@@ -1,9 +1,9 @@
 {
-  "title": "Hexachlorobutadiene",
+  "title": "Hexaclorobutadieno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0314.html",
   "path": "/biblioteca/niosh/npgd0314.html",
   "sourceSha256": "4ca657d48f93839e7ee3fd382c2151a8c22d7bdc9912827450541c70e191f830",
-  "sha256": "437d82e107cb2460b83a266e78a67d29a34306a9cd1a4332088f0e3f5fd7a320",
+  "sha256": "77624cfc242becc0ceb060a46b3859fb38e9db75374a6a69c130cee6bdde5ae8",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

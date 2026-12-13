@@ -1,9 +1,9 @@
 {
-  "title": "Bromoform",
+  "title": "Bromofórmio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0066.html",
   "path": "/biblioteca/niosh/npgd0066.html",
   "sourceSha256": "4ae1c8920ae9eeac8730056f72383bc314fe5a4a42b8944dcf7fd5369187a0e4",
-  "sha256": "3299a73c3e74fa784f667e36bb9e644001e63330b7232af6eef064f873f5d65f",
+  "sha256": "06235153062a2d6ee7db29352eb72d5f6bedbc015257dd6d7987729eafca0599",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

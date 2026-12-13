@@ -1,9 +1,9 @@
 {
-  "title": "Caprolactam",
+  "title": "Caprolactama",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0097.html",
   "path": "/biblioteca/niosh/npgd0097.html",
   "sourceSha256": "ddda8cf4865cbb5223169dd21af801f96bf63db88b3960b46f5d0ea2dfc39e3b",
-  "sha256": "eccbe3d7634664b9c52770ed03aa1b97a7926f8231770650070fc276e24a7c3a",
+  "sha256": "fc4fb482ca1e86a58d74f680deb4cc0e5e7c33e09a9830259b6cc3d883ab508c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Chlorodiphenyl (54% chlorine)",
+  "title": "Clorodifenila (54% de cloro)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0126.html",
   "path": "/biblioteca/niosh/npgd0126.html",
   "sourceSha256": "d61bffcb795c9cd03211ae51bd912f68906d57856a353e1d0362881afa2481f0",
-  "sha256": "a410d5ef376cbeeecb88b91e6e0d64c74ff400b18d63866fe92f23e62b49f604",
+  "sha256": "449b96c088e35e0ff900fdce330b087862d1b0da7103afa78818d702fc7db866",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Plaster of Paris",
+  "title": "Gesso de Paris",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0518.html",
   "path": "/biblioteca/niosh/npgd0518.html",
   "sourceSha256": "80a216e8e71fa99db52d122bbcd1aebae643d25932625dc824a3fe3f4d495e89",
-  "sha256": "7efdbb1b0a6935fda9a919f9457268d0aef40e537170a199a4c020891b43fc46",
+  "sha256": "202dc3802a9828ec06c87258e8478a09f857b6983f7802884f3adf63b6d8a202",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

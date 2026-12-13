@@ -1,9 +1,9 @@
 {
-  "title": "Calcium sulfate",
+  "title": "Sulfato de cálcio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0095.html",
   "path": "/biblioteca/niosh/npgd0095.html",
   "sourceSha256": "3caf26e78fc0cf4d3434cf11ae3194139e16df31afca20786e81daffc5338070",
-  "sha256": "f5a484c994bec82c0354507259a50a66521078a3d835fea3ca5e76253cfb6b52",
+  "sha256": "1669a075f7f0d48584687a2b67f514bcd983fde1d0d19b239355c68d365d3c9b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

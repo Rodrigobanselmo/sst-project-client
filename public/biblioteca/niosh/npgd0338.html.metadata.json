@@ -1,9 +1,9 @@
 {
-  "title": "Hydroquinone",
+  "title": "Hidroquinona",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0338.html",
   "path": "/biblioteca/niosh/npgd0338.html",
   "sourceSha256": "7116b35023580dbc6e05fa75a2e42cf15db377b5b490f97dbd73ef25ed903014",
-  "sha256": "585348eed66547647182d605ed8668dd514898b94f664651e9cd2f9f75e367bc",
+  "sha256": "59a37b1a274c62651d5fb8bb913770e894c6d2d1b4d9b6e1eae2e97720c0f643",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

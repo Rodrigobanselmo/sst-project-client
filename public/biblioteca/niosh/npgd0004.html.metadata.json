@@ -1,9 +1,9 @@
 {
-  "title": "Acetone",
+  "title": "Acetona",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0004.html",
   "path": "/biblioteca/niosh/npgd0004.html",
   "sourceSha256": "c2ad587ac311907f2a8f2565095fdfb357fb84139fd81c6095e5dc7160408ee0",
-  "sha256": "ae12aebf46d5712cd2fec8859c4a6ebf7c913e81b465afaff6dab9014e76202e",
+  "sha256": "abc4c6114ed91f3e4a84a2bf703502a12c25aeb294728dc41898ca125f83b0bf",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Cobalt carbonyl (as Co)",
+  "title": "Cobalto carbonila, como Co",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0147.html",
   "path": "/biblioteca/niosh/npgd0147.html",
   "sourceSha256": "b037a17bcff8df7f1c2f9a0cb126e9367f262614954a06624d4b41ce8663836b",
-  "sha256": "e73c08ccfca40a7f4922cad5ad68bf183d8471c8feee3d45248fe94ec85a9a7e",
+  "sha256": "265e4ab10442f66f26d7b0fdc9c5c86eeb48fdc751fd6e5af654988b37af8d94",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

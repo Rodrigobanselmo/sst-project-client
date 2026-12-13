@@ -1,9 +1,9 @@
 {
-  "title": "Calcium arsenate (as As)",
+  "title": "Arsenato de cálcio (como As)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0089.html",
   "path": "/biblioteca/niosh/npgd0089.html",
   "sourceSha256": "f1a64d41837ac0bea6f72a3045f71c64c7801f21d17d2e34ed40d7f3c9976e15",
-  "sha256": "5c155ca7b5ed9155a2d52d9e744cc82b1082c39aa29edb397c70565de3826926",
+  "sha256": "3ab9d6127da5832f93b7f0d2dbbb403103a38fe758f6dc1f9046fef3cb2c2d8c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

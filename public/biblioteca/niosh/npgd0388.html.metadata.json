@@ -1,9 +1,9 @@
 {
-  "title": "Methoxychlor",
+  "title": "Metoxicloro",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0388.html",
   "path": "/biblioteca/niosh/npgd0388.html",
   "sourceSha256": "71d2af5c12cd05d2d371d798d1c972f97abb8835e798234474517ee259d8165e",
-  "sha256": "544815b730468e3cdeb57bc5d8839d4198070809099bfbad2a3c83f3e0e308eb",
+  "sha256": "763eff749cf79ba3fdef67ba40d060a4937eea1bdc0ba4fd878ce9b7fc270ecf",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

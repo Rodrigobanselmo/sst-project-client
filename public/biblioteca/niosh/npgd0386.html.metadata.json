@@ -1,9 +1,9 @@
 {
-  "title": "Methacrylic acid",
+  "title": "Ácido metacrílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0386.html",
   "path": "/biblioteca/niosh/npgd0386.html",
   "sourceSha256": "16d87ff939784870bc99c902bd31c9537f5f955038b74184529ada8754017cef",
-  "sha256": "03f7cbb4b3e620825590b5da91760346c75d4f2367f91e7fb7fc5522162c2430",
+  "sha256": "a951727291f4bb909b86faa6575c399bf5fad5254ace641480bb87b88e962c29",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

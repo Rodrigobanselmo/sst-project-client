@@ -1,9 +1,9 @@
 {
-  "title": "Zinc stearate",
+  "title": "Estearato de zinco",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0676.html",
   "path": "/biblioteca/niosh/npgd0676.html",
   "sourceSha256": "8a596e82e96df37a22f75ca09d89248871076c02f29e0946b8224126f40de1b5",
-  "sha256": "359383ae20b792e26c6f519661277c51667bd28cb1bf8e2e67e926aef15632f1",
+  "sha256": "2edb5267e5f704ec1824972cdfa0f5bdabfc71ccd26b03ab99fbaf5276fe2cfb",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Freezing Point": "freezing-point",
     "Relative Gas Density": "relative-gas-density"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

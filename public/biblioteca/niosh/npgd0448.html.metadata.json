@@ -1,9 +1,9 @@
 {
-  "title": "Nitric oxide",
+  "title": "Óxido nítrico (NO)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0448.html",
   "path": "/biblioteca/niosh/npgd0448.html",
   "sourceSha256": "b54979f490315d51df1b44d94ea46f3b4216c86601daafa48ddb0a773c87eafc",
-  "sha256": "b2acd0a7289a34b67632a43dc5986845b64fef3a5168b09903cfdd5abe99174a",
+  "sha256": "51a8f2733e3053dd9d0f7b477f80df0b58192d29c60f1e98eee800d54b0b017f",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

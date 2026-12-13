@@ -1,9 +1,9 @@
 {
-  "title": "Hydrogen sulfide",
+  "title": "Sulfeto de hidrogênio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0337.html",
   "path": "/biblioteca/niosh/npgd0337.html",
   "sourceSha256": "697a74fe2fc885f062384854150589187a98e007f4ee22d9b58d9ea89bb36650",
-  "sha256": "220e9a3e7094afe739f96839360d347c6612e664d8c7f07728ec4372db7550ff",
+  "sha256": "d29a5876aa786be7fce0f9b02c8f17166919ccae03013d54ef2049128790101c",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Silicon tetrahydride",
+  "title": "Tetrahidreto de silício",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0556.html",
   "path": "/biblioteca/niosh/npgd0556.html",
   "sourceSha256": "085fa83ccb47ec539b7e4675e268a748c909c98dadd15070aa57e3b7f06e7291",
-  "sha256": "0b22d9aec5742bf02e6eb8c2146e2343a698d9ac1f290df976c6facd7a551203",
+  "sha256": "ddbb9b4dd323b035ad2148fa673c3b6bb90ff07dd6817d353d6d86186d53bb05",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

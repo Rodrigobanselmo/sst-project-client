@@ -1,9 +1,9 @@
 {
-  "title": "Pentaerythritol",
+  "title": "Pentaeritritol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0485.html",
   "path": "/biblioteca/niosh/npgd0485.html",
   "sourceSha256": "5e35070f2acb04abf56ca7af299b98a46aa9faf58fb9aeb5aba27a750493dad5",
-  "sha256": "c24946d5f266b3a1378116afb2305373ace5f3fff49a300acbfa10ce5b322daf",
+  "sha256": "657e53d05cdbd847a1108ada1ae679bb40758b487d35c695e917bdba9783101a",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

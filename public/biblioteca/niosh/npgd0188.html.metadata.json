@@ -1,9 +1,9 @@
 {
-  "title": "Dichloroacetylene",
+  "title": "Dicloroacetileno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0188.html",
   "path": "/biblioteca/niosh/npgd0188.html",
   "sourceSha256": "77c520ece370737f145d33a06cb2c75d34355d18a6a10fa695e563f5882453b1",
-  "sha256": "8e96ab14f280b38f6d480a8c289cec3274dc1b327324ce8a044e022dba8be241",
+  "sha256": "9de0f4ae9624f736ba8bb294a81c8b51c926a5a31fc3a726b26953548024f45a",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

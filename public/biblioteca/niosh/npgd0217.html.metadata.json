@@ -1,9 +1,9 @@
 {
-  "title": "Diisopropylamine",
+  "title": "Diisopropilamina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0217.html",
   "path": "/biblioteca/niosh/npgd0217.html",
   "sourceSha256": "d5efe9918e7ccd0775800ed07f597cd9461c4170babe957d1629a56011d9efe3",
-  "sha256": "c2e71af950b9a70387bf0b6494a270b998b93e104d8096f7c1f2ac42987d51f6",
+  "sha256": "659e67ffdd8a5700d04053ff3649111675020215fc6382b4c67e10173e2bb483",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -3,7 +3,7 @@
   "origin": "https://www.cdc.gov/niosh/npg/npgd0516.html",
   "path": "/biblioteca/niosh/npgd0516.html",
   "sourceSha256": "d8aea663a7f96790f335586f42512b06e9afb2ac50a594b78fbdb2c4a48170f9",
-  "sha256": "999dd3d65a241cc8e88e09228c6944fa0e8fda6248ce6412c96ce0c1062f2363",
+  "sha256": "c0ec683ef889db6ce362bef98d3dce2b70e021a219d444a5955e92cea51ddbcd",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Minimum Explosive Concentration": "minimum-explosive-concentration",
     "": "flammability-classification"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

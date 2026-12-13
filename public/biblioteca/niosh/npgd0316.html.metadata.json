@@ -1,9 +1,9 @@
 {
-  "title": "Hexachloroethane",
+  "title": "Hexacloroetano",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0316.html",
   "path": "/biblioteca/niosh/npgd0316.html",
   "sourceSha256": "8c6b9fe756f66e839a085a13dd596216662f0fbf837d9d68d411834331252d13",
-  "sha256": "b44f6c5d7d0c85f8f5010221efadc87b76940c8095fd06f97e971809a746ff7f",
+  "sha256": "822f3f50ebf348289194e6e9dcccfce2ecfb5ed21f44592119d2dc5a843bcd26",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Thionyl chloride",
+  "title": "Cloreto de tionila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0611.html",
   "path": "/biblioteca/niosh/npgd0611.html",
   "sourceSha256": "38bfc73d398f76a5d115248067e9c1efc139a52d3d40b85c89a4912b5fc7ab62",
-  "sha256": "cb8667b65942faff9f397bb5a800c15472be1555bfa01d02d7448962bb5763bd",
+  "sha256": "b10cf0b4e44b73683c51bb9ed1f238374efe0e5ac2bb4bcaddeee77466cd1846",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

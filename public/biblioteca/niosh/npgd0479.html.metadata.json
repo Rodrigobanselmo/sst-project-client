@@ -1,9 +1,9 @@
 {
-  "title": "Parathion",
+  "title": "Paration",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0479.html",
   "path": "/biblioteca/niosh/npgd0479.html",
   "sourceSha256": "fbd75cfe4aad23d79b86115564ab4ad3e8b83296d84b18ddb9db5b58378bd129",
-  "sha256": "8b338bdc189959d771570050b8088b41b828f386c0a1160c81f372ffbc83d064",
+  "sha256": "1259fa7b008b63580115c679e7e28ca88fbce372b7424876b8bd300246f3b2d6",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

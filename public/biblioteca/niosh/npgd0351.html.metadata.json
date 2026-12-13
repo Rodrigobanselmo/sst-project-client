@@ -1,9 +1,9 @@
 {
-  "title": "Isobutyl acetate",
+  "title": "Acetato de isobutila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0351.html",
   "path": "/biblioteca/niosh/npgd0351.html",
   "sourceSha256": "731b2e487b38d36f4154de486343a8c4938d1500bbecb19454f9054ef196f716",
-  "sha256": "fbf915e041be2619702f77f06e8000d68cea3cc5c22ec66c31b3c5595e3b4990",
+  "sha256": "067b10097ef9151a0eb490d09f96207f0a1a8a69479277fd780591ddab87805b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Isoamyl alcohol (primary)",
+  "title": "Álcool isoamílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0348.html",
   "path": "/biblioteca/niosh/npgd0348.html",
   "sourceSha256": "c14e50b396e7e0ca11c653666c94495bf982140c6b67c19fc66e1d752ed0fc22",
-  "sha256": "4ad1c17f5a87b703aa21ce65624828a631022ca2cb38b4f88c5f1d8d570c4891",
+  "sha256": "6835825df215f5eba9d65ddfb0ccea72c77a0400cd4c43f3daf5b87f14ae5292",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

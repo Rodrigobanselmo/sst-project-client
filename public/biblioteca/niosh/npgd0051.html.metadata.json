@@ -1,9 +1,9 @@
 {
-  "title": "Benzidine",
+  "title": "Benzidina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0051.html",
   "path": "/biblioteca/niosh/npgd0051.html",
   "sourceSha256": "b191d1ea913e457236a9f687b46d2009b78084f4735cc4104698ca09ebeb5393",
-  "sha256": "76af7fb90d1a9d6d7f470b8187c158db48823d17c28e69fd7c6eb4c01d91fe4b",
+  "sha256": "eec904b87fb8f39ac18a4ce5d69663041e4544191fd0a481bb9fee125206a4bf",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

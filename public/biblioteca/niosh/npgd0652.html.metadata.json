@@ -1,9 +1,9 @@
 {
-  "title": "n-Valeraldehyde",
+  "title": "n-Valeraldeído",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0652.html",
   "path": "/biblioteca/niosh/npgd0652.html",
   "sourceSha256": "37d04b6c8e29d0d9d42fb82de48a3307bdf579d93f9abe537c6435f05e1220b7",
-  "sha256": "8d7eb239b8fdb4f060b83cbf786e86bfca25931c09dbc207b16820fe299b7c89",
+  "sha256": "953d81a79a3501b5714f5d5dfd0d7d2c17d2c861be331a3fbef767ce7ec7dabd",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

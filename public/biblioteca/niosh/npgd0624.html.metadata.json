@@ -1,9 +1,9 @@
 {
-  "title": "p-Toluidine",
+  "title": "p-Toluidina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0624.html",
   "path": "/biblioteca/niosh/npgd0624.html",
   "sourceSha256": "2ad7a94ae7d1f6779da9529a0a1dff97c848263f896d6781adc7bc098f696e29",
-  "sha256": "1ffae5425bfa6c1f7afcbb9eb1ee073500a915d35ff94c415c39809048dee568",
+  "sha256": "63d4ff6063d433554f259100e92d129f2bf6368d7b9a0915c32d9e568730593d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

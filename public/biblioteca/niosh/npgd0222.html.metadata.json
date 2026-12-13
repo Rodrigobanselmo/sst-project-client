@@ -1,9 +1,9 @@
 {
-  "title": "Dimethylaminopropionitrile",
+  "title": "Dimetilaminopropionitrila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0222.html",
   "path": "/biblioteca/niosh/npgd0222.html",
   "sourceSha256": "2d151306b389c9cd7368fa1a08002282f1c39eccd489ede4df87e672d0aa751a",
-  "sha256": "99ff07985f08aa58494ca00ef8a1715549995c732eda8d8a92035c709517421b",
+  "sha256": "9dc20d4d533e0f2b7759f7bb86b74a3df15bb48058e2960e4bbaa945ae91ac4d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Hydrogen peroxide",
+  "title": "Peróxido de hidrogênio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0335.html",
   "path": "/biblioteca/niosh/npgd0335.html",
   "sourceSha256": "2d069a4b017a48de5b181fdd8f39d8655f22017901838606cdc3097ce1fdfc92",
-  "sha256": "ef2d633c62d15e22bbc7046979b4e23ec671aefba5539ab7d4b0da739692cedd",
+  "sha256": "6de5ac5c5f24560fcd640e9867c25a93c0c9d88006b7afe7d88106602e79fdc2",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

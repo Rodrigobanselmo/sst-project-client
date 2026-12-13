@@ -1,9 +1,9 @@
 {
-  "title": "Catechol",
+  "title": "Catecol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0109.html",
   "path": "/biblioteca/niosh/npgd0109.html",
   "sourceSha256": "e49126bb136c538c3f826e259670a37ab8b1cbf4b28e73eac142f0e9489a8f94",
-  "sha256": "311fc74d3a1adf4e90dfc0f4883496a95f7d9c59dda707803778d6236be33cfa",
+  "sha256": "e1e2d6fe31f46ab975a016566f240b0a8ecac7fe5cc51ad4cd0804e753eea281",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Cesium hydroxide",
+  "title": "Hidróxido de césio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0111.html",
   "path": "/biblioteca/niosh/npgd0111.html",
   "sourceSha256": "1d7c644da896f3c34880bbeeb5a5ab348bdd9ad0e53349ac36d9b0c69f22de88",
-  "sha256": "04250cbbf1e1f8cb2d9bdf5db8a845918b3d2a4db50f9d6cf0cbec14ab517945",
+  "sha256": "f2e04776e936638df48ccbde9908e1b6a74e70ecb390248d6160769f2b624dde",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

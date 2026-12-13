@@ -1,9 +1,9 @@
 {
-  "title": "Pyrethrum",
+  "title": "Piretro",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0685.html",
   "path": "/biblioteca/niosh/npgd0685.html",
   "sourceSha256": "a2f09c8191e4a342d2a859ad65019b6700b6e5c3e941f285387fbea1ddfe1133",
-  "sha256": "438c3287d401ade6bd1dacda63bbd6f6b247940d0b7d41ef88101fae69e3847f",
+  "sha256": "38e204af59b9829f177ee24893ecbbfd5ada6405251b8879a38e9bc42798326d",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Methyl chloride",
+  "title": "Cloreto de metila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0403.html",
   "path": "/biblioteca/niosh/npgd0403.html",
   "sourceSha256": "d5e05a562fb7e0dba3ef2e14974762a155593d8fcea0497484948f2ba7d922a5",
-  "sha256": "585651b5d295af5d2e3cf3c9ff92c79addc73f670ddcda104d97f08d3615fc65",
+  "sha256": "e700d0fbac7fd708dc6b467dfb2ebcf021d8db55e83ca5d91f99877a4e4bf254",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

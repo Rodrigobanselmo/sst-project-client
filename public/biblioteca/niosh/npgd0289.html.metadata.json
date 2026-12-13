@@ -1,9 +1,9 @@
 {
-  "title": "Fluorine",
+  "title": "Flúor",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0289.html",
   "path": "/biblioteca/niosh/npgd0289.html",
   "sourceSha256": "d31925516240606fa96e1b37004003263f769c7d8b30d4b2231f0d4e7efc5151",
-  "sha256": "4b0fc8700b934af05a89166140ae7dc32b2c97571e410fff7fc9840b6b703214",
+  "sha256": "3dcc0f1a673d0d2a6923ae6edbb536bc9986e354be9c57373bbcce3e245f9d74",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Specific Gravity": "specific-gravity",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

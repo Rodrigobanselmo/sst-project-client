@@ -1,9 +1,9 @@
 {
-  "title": "Cyhexatin",
+  "title": "Cihexatin",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0172.html",
   "path": "/biblioteca/niosh/npgd0172.html",
   "sourceSha256": "317f2262da6991f2f858aa54bb1c80c5535286b0196adcd91ddc5b61c10ba53b",
-  "sha256": "631b6352459810214bcb51897bd285c5eb52491d8312f97cd702cd8ac274ae49",
+  "sha256": "41d9f47a0fa532773199a0298e0958247f8bd49ae0897b2bf49bfb7f8d99c94f",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Minimum Explosive Concentration": "minimum-explosive-concentration",
     "": "flammability-classification"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

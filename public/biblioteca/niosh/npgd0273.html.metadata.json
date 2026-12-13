@@ -1,9 +1,9 @@
 {
-  "title": "Ethylene glycol dinitrate",
+  "title": "Dinitrato de etileno glicol",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0273.html",
   "path": "/biblioteca/niosh/npgd0273.html",
   "sourceSha256": "58f04a82222897fa95f28aab48b3018d1a540d46a3bf2af7276a3a0e0a06bdf3",
-  "sha256": "87a63d8894d95e7b9da4c217ce7a83138e31b431b5d5807c196cfe462fa6d876",
+  "sha256": "830e903c7a9aa4816f345e5cbd9b31d8848d3504cb214cd31d48280b51b4b7dc",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

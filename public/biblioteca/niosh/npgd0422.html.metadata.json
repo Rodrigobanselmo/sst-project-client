@@ -1,9 +1,9 @@
 {
-  "title": "Methyl isobutyl carbinol",
+  "title": "Álcool metil amílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0422.html",
   "path": "/biblioteca/niosh/npgd0422.html",
   "sourceSha256": "0812f62f675d72f66dfbc86ad5c018147902aadc18cb96868730b74e9cb7205e",
-  "sha256": "872233bb6ca64e0fed3806ab3f85edc83c0a6fe71fce5348fa0cfafaeea39170",
+  "sha256": "961acce7fcbb6c1b20cfb377976a91c2f012a9a82984abf041bc6fcbe4313ac0",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

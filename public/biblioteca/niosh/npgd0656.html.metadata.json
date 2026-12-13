@@ -1,9 +1,9 @@
 {
-  "title": "Vinyl acetate",
+  "title": "Acetato de vinila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0656.html",
   "path": "/biblioteca/niosh/npgd0656.html",
   "sourceSha256": "23708f33cdd51c1cbfe72dc7fdefc7afb9a55d530850fcae7ec3d6043791dcdc",
-  "sha256": "e946643c67dae97d182515f9f4846daeac42c1668bbbef6a0321ac101764725d",
+  "sha256": "a399786aed340ea7e21cb1923c782ec913dbd61f0ffe9a75a1a989185b617bba",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "p-tert-Butyltoluene",
+  "title": "p-terc-Butiltolueno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0085.html",
   "path": "/biblioteca/niosh/npgd0085.html",
   "sourceSha256": "7be888e7fb9b965afe5fd4567904f742af07eb66a046a2eac54ccb03720191e4",
-  "sha256": "e3d6c3be3310286fb95ad8e05c208196d57ad965cf3d41e597b2914962f22610",
+  "sha256": "ea8596dc2159fe25fec9f49da040a3e66cd0ade4a16add6cc2d46d23a1c946a1",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

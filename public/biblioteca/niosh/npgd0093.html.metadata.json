@@ -1,9 +1,9 @@
 {
-  "title": "Calcium oxide",
+  "title": "Óxido de cálcio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0093.html",
   "path": "/biblioteca/niosh/npgd0093.html",
   "sourceSha256": "e94625bed12935536be829a2a150bc887f723584976c9e4bdb3d1341f075d9b6",
-  "sha256": "f8fd1bed65c3bf680eda5e7f31f674bfe6d9ad8ce517878a3ceb59bb2e282de5",
+  "sha256": "1a876cb3a29d0322aca851704107a8633aacb92f8c3718d804f17f2bc39e04e1",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

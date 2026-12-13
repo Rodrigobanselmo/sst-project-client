@@ -1,9 +1,9 @@
 {
-  "title": "n-Propyl acetate",
+  "title": "Acetato de n-propila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0532.html",
   "path": "/biblioteca/niosh/npgd0532.html",
   "sourceSha256": "d05338db3e883491f552582f7e9d425a01e4b3e701f3da794abd1c0d468d62a0",
-  "sha256": "224d1df903e4d5bd878befd272b2c29e66a361bfcd26a1ad7a092e84df2b7ff4",
+  "sha256": "71454dbd8f22ad6e13828b58454eed435fde7ff3ce272353e8c8eea7e52ada73",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Acetylene tetrabromide",
+  "title": "Tetrabrometo de acetileno (1,1,2,2-Tetrabromoetano)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0009.html",
   "path": "/biblioteca/niosh/npgd0009.html",
   "sourceSha256": "d96c922c7cc8c1c08cb94c30bd8cec1cb479db968283ba6cd57fc258e6b9278e",
-  "sha256": "9764234f07f8716690076db9aee2cb949dfe7dd8986e76ace98394f8ea006aeb",
+  "sha256": "5826f64028dd31be59a0f5a16e2f4c7b575990b240c499e9161c65d91ebd1531",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

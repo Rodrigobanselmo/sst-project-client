@@ -1,9 +1,9 @@
 {
-  "title": "Triphenylamine",
+  "title": "Trifenilamina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0643.html",
   "path": "/biblioteca/niosh/npgd0643.html",
   "sourceSha256": "478b6c7a00a18bc35dfa60cd9743ace3a77107f59e8437814e523070e59348cc",
-  "sha256": "0b383f86061b085a9ab737b9ad7d1df0d149e11f720211696757ba680fc56382",
+  "sha256": "f6d1f7e94c0c46cefd248bcac7fd80d1b2968013825fcd6cb5844e01db68def9",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Minimum Explosive Concentration": "minimum-explosive-concentration",
     "": "flammability-classification"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

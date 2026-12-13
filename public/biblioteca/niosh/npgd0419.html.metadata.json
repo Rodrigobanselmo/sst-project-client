@@ -1,9 +1,9 @@
 {
-  "title": "Methyl hydrazine",
+  "title": "Monometil hidrazina (metil hidrazina)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0419.html",
   "path": "/biblioteca/niosh/npgd0419.html",
   "sourceSha256": "1c9e73ce83bebb0d1164224428a5fb2962775f292a47928bc6f8aedf1c1d3a9d",
-  "sha256": "a6015dd3e841994e42781416b558c93c19e2f3f0b138aa7281a5b6b766350fc3",
+  "sha256": "fd06a38575dc36ff1b715a36f3c0d1e566bb60762d805e1782a2d85578280324",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

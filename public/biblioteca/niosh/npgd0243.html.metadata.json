@@ -1,9 +1,9 @@
 {
-  "title": "Diquat (Diquat dibromide)",
+  "title": "Diquat (I)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0243.html",
   "path": "/biblioteca/niosh/npgd0243.html",
   "sourceSha256": "c51b38892c1eb7dbfb38aec4e20e42949ffc9a08a2c11d41e635b0d766362c9c",
-  "sha256": "9f1f8522bca04612d41f8e0632955f02de7629c7911a85f39978a9fb23d89cc7",
+  "sha256": "4f67b1a6f6af48883a66b8a91bc40252d64c25b3f49f9d0f3785f20745ad131b",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

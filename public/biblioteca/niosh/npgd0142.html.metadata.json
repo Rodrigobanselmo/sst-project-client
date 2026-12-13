@@ -1,9 +1,9 @@
 {
-  "title": "Chromyl chloride",
+  "title": "Cloreto de cromila",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0142.html",
   "path": "/biblioteca/niosh/npgd0142.html",
   "sourceSha256": "c4186b7b897351f51f997791993f407697af0be83ed1eef6968fe7b6ea246bd5",
-  "sha256": "10b81992f0047d897a7f98d8238c90f077547059b5894370880723d939be382d",
+  "sha256": "a0aeb8d83d5300cfce44d7651f31054a2f131f5796260993b21769f133bd5cc2",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "2-Chloro-6-trichloromethyl pyridine",
+  "title": "Nitrapirin",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0136.html",
   "path": "/biblioteca/niosh/npgd0136.html",
   "sourceSha256": "e97cbf107f4a1cdc9ddc4629a698c6cbc5e7b980a7296c0d08f5e996a8a8fe00",
-  "sha256": "adbfaae8a2704a707df86284a9ca438ecf0f3629f059cc7b7727a23bac581268",
+  "sha256": "2ff12615bf5da1a396ebaa3057f9f3fa312692f5c7e92114bf330efc3ed7f8ad",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

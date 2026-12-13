@@ -1,9 +1,9 @@
 {
-  "title": "Dicyclopentadienyl iron",
+  "title": "Ferro diciclopentadienila, como Fe",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0205.html",
   "path": "/biblioteca/niosh/npgd0205.html",
   "sourceSha256": "388f49571466744af8b684e83c03427a7ede6a01b62f69efc4b8007b94e05503",
-  "sha256": "55edd69a10b9608745563a57d19e291498b8a2be71bc60c4294a020817d592d7",
+  "sha256": "59f731bfe0d4a7f426defaaace7a73dfafc845d371a957e624da24001b19e2ee",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

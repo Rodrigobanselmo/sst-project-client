@@ -1,9 +1,9 @@
 {
-  "title": "Trichloronaphthalene",
+  "title": "Tricloronaftaleno",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0630.html",
   "path": "/biblioteca/niosh/npgd0630.html",
   "sourceSha256": "6e3009ed700ae6146dbd1e053deafaeb75a4be21f1d60876d2bb113cd7bb25af",
-  "sha256": "ba178e0666c5750e17e4aff1813c40a33c855c4f7d180b20274defdc450dbf0d",
+  "sha256": "a80038b3b229a6311e2520f3c5e3171c9bb9c4b853b678db655f3599b5c9b120",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Triethylamine",
+  "title": "Trietilamina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0633.html",
   "path": "/biblioteca/niosh/npgd0633.html",
   "sourceSha256": "43417dadc4a27dbc8e638dc9ced3d7c80ab0f2a79edd51d48914a74e4abf374a",
-  "sha256": "057139dcc9cc86688001f8b1e84c61d0d298fd3af880add6aa2dd09fe92a6114",
+  "sha256": "2df4b49dfa645eb336399f72f7b87225a09ef72b63347bdc370f0d01127ef94e",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

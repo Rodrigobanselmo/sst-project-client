@@ -1,9 +1,9 @@
 {
-  "title": "Phthalic anhydride",
+  "title": "Anidrido ftálico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0512.html",
   "path": "/biblioteca/niosh/npgd0512.html",
   "sourceSha256": "9dc6e3533b6e3f6ff34a712ec4c777f3382516cd278550c1a7a4c03c9dcb12e7",
-  "sha256": "db244926cbe2375c4f30aff8b9305499afe0387b3710b2be3222d56c915f6248",
+  "sha256": "a6794d7e55a4666ad72f18367641cab0afa91d1c0488796199513b3055513562",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

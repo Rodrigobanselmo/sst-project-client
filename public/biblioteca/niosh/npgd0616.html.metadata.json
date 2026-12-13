@@ -1,9 +1,9 @@
 {
-  "title": "Tin(IV) oxide (as Sn)",
+  "title": "Óxido de estanho(IV) (como Sn)",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0616.html",
   "path": "/biblioteca/niosh/npgd0616.html",
   "sourceSha256": "e11447ae2e9a9e36402daa4251894deabe840161e14709148c9a968afd8750f6",
-  "sha256": "7bb007c1e5d7b38bd61d5abab917d99ee865c24ce365568bdcd3926bd057ac59",
+  "sha256": "868692b631387159fe649d92b8f007fda58ffda294c369a7a71524ef155b9741",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Minimum Explosive Concentration": "minimum-explosive-concentration",
     "": "flammability-classification"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

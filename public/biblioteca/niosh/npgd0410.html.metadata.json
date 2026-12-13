@@ -1,9 +1,9 @@
 {
-  "title": "Methyl demeton",
+  "title": "Demetom-metílico",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0410.html",
   "path": "/biblioteca/niosh/npgd0410.html",
   "sourceSha256": "d1a6a3ff1e4cae4cab5c1090a21b0dbc1bacd531a6a48bc209117faf29fbed41",
-  "sha256": "256b85db3ad833542878a5cec332acfc824c0fa041d674a0a6a8a53d36e67bdd",
+  "sha256": "1a38e87852a72cc8f75aafd24e8a7e9c73a13f677b6e9f45479a431b51dee986",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

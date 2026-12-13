@@ -1,9 +1,9 @@
 {
-  "title": "Acetic acid",
+  "title": "Ácido Acético",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0002.html",
   "path": "/biblioteca/niosh/npgd0002.html",
   "sourceSha256": "50e126b7e2e4cc7025cc4302082c94a4624a9f8cb0f0ea5445767983c542b9e8",
-  "sha256": "1c042961de4f7802a659a530085e164ca438cf2d55d37af67721b7fff67b2819",
+  "sha256": "4df36172a1dff645db6caa2ae48d67362b4a5c7d4303a8cfb22ada437fc66979",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

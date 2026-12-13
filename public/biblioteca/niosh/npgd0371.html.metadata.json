@@ -1,9 +1,9 @@
 {
-  "title": "Lithium hydride",
+  "title": "Hidreto de lítio",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0371.html",
   "path": "/biblioteca/niosh/npgd0371.html",
   "sourceSha256": "9dbba3312aec258fbd15d54757f601f64d5688ed72ffe69512af432c6bc8d70e",
-  "sha256": "2bd7c9090d6b21f0df5d724af8a167be7cd75afc4092706c864e54c12868ba08",
+  "sha256": "4de62f4550949effee0e7fecfadb39ad24f661e77b27a229b507d75e178cf728",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }

@@ -1,9 +1,9 @@
 {
-  "title": "Hydrazine",
+  "title": "Hidrazina",
   "origin": "https://www.cdc.gov/niosh/npg/npgd0329.html",
   "path": "/biblioteca/niosh/npgd0329.html",
   "sourceSha256": "26f85111bf0691e28d9e3b340ebbb406a92f72ad7f54c2adf8fdc98a5402eb86",
-  "sha256": "d1aab8f6b0418fee4a630744f9c767fe74fde2644327a16e4c5210bf6692da98",
+  "sha256": "8524cab3779b3ab5f5b3414b9d99b3288398b9fd6b29cfdc2a98b4fc163e5198",
   "sourceLastReviewed": "October 30, 2019",
   "fields": {
     "Synonyms & Trade Names": "synonyms-trade-names",
@@ -40,5 +40,7 @@
     "Relative Gas Density": "relative-gas-density",
     "Minimum Explosive Concentration": "minimum-explosive-concentration"
   },
-  "copyType": "Reprodução do conteúdo técnico da ficha CDC/NIOSH usada na importação do catálogo. Conteúdo original em inglês; não é tradução nem atualização automática. Captura do acervo: dezembro de 2026. Última revisão informada pelo CDC: October 30, 2019."
+  "language": "pt-BR",
+  "copyType": "Tradução técnica SimpleSST com reprodução verificável do original em inglês por campo.",
+  "translationSource": "Source-bound reviewed catalogue dictionaries; reviewed limit qualifiers."
 }
