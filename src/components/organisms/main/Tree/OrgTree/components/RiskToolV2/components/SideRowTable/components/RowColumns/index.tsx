@@ -21,6 +21,7 @@ import {
 
 import { OccupationalRiskResultPill } from 'components/organisms/main/Tree/OrgTree/components/OccupationalRiskResultPill';
 
+import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { useRowColumns } from '../../../../hooks/useRowColumns';
 import { SEndDateBox, STGridItem } from '../../styles';
 import { AdmColumn } from '../columns/AdmColumn';
@@ -33,7 +34,7 @@ import { RecColumn } from '../columns/RecColumn';
 import { SourceColumn } from '../columns/SourceColumn';
 import { RowColumnsProps } from './types';
 import { EsocialCodeEnum } from 'core/enums/esocial-code.enum';
-import { RiskDeclarationFields } from '@v2/features/sst-operational/RiskDeclarationFields';
+import { RiskDeclarationPanel } from '@v2/features/sst-operational/RiskDeclarationPanel';
 
 export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
   recordHeading,
@@ -59,6 +60,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
   ...props
 }) => {
   const { columns } = useRowColumns();
+  const { getCompanyId } = useGetCompanyId();
   const upsertMutation = useMutUpsertRiskData();
   const { selectStartEndDate } = useStartEndDate();
 
@@ -180,7 +182,14 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
     ) : null;
 
   return (
-    <Box sx={{ '& > .MuiAccordion-root': { bgcolor: 'transparent', borderRadius: '0 !important' } }}>
+    <Box
+      sx={{
+        '& > .MuiAccordion-root': {
+          bgcolor: 'transparent',
+          borderRadius: '0 !important',
+        },
+      }}
+    >
       {recordHeading && (
         <SFlex
           align="center"
@@ -324,8 +333,12 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
         )}
       </STGridItem>
       {!hide && !isRepresentAll && riskData?.id && risk?.id && (
-        <RiskDeclarationFields
+        <RiskDeclarationPanel
           key={riskData.id}
+          companyId={getCompanyId(riskData)}
+          riskId={risk.id}
+          assessmentId={riskData.id}
+          code={risk.esocial?.id || risk.esocialCode}
           json={riskData.json}
           disabled={readOnly || riskData.canEditOnThisEntity === false}
           epiCount={riskData.epis?.length || 0}
