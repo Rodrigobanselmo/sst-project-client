@@ -1,3 +1,4 @@
+import { Nr16ClassificationField, Nr16References } from './Nr16References';
 import { Nr15OperationalReferences } from './Nr15OperationalReferences';
 import { hostedLegalCitations } from 'core/utils/hosted-legal-sources';
 import { LegalTemporalReferences } from './LegalTemporalReferences';
@@ -733,6 +734,7 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
           title="Enquadramento e prevenção"
           description="Referências normativas, prevenção e informações para o eSocial."
         >
+          <Nr16ClassificationField risk={riskData} />
           <Box
             sx={{
               position: 'relative',
@@ -976,6 +978,7 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
             </Box>
           )}
           <Nr15OperationalReferences risk={riskData} />
+          <Nr16References risk={riskData} />
           <LegalTemporalReferences key={riskData.id} risk={riskData} />
           <Box sx={{ mt: 6 }}>
             <SSwitch

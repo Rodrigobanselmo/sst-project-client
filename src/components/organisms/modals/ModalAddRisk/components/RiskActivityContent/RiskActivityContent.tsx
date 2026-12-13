@@ -1,3 +1,4 @@
+import { nr16ActivitySource } from 'core/utils/nr16-review';
 import { optionalBiologicalReferences } from 'core/utils/biological-optional-references';
 import { OptionalBiologicalReferences } from './OptionalBiologicalReferences';
 import { FC, useId, useState } from 'react';
@@ -234,6 +235,8 @@ export const RiskActivityCard: FC<
   const description = currentActivity?.description;
   const activityGrade = currentActivity?.grauInsalubridade;
   const normativeReference = currentActivity?.normativeReference;
+  const nr16Source = nr16ActivitySource(currentActivity || {});
+  const reviewedNr16 = !!nr16Source;
   const activityGradeLabel = GrauInsalubridadeOptions.find(
     (option) => option.value === activityGrade,
   )?.label;
@@ -338,6 +341,7 @@ export const RiskActivityCard: FC<
         </SActionButton>
         <SFlex gap={1} sx={{ flexShrink: 0 }}>
           <SActionButton
+            disabled={reviewedNr16}
             aria-label="Adicionar sub-atividade"
             title="Adicionar sub-atividade"
             onClick={() => {
@@ -351,6 +355,7 @@ export const RiskActivityCard: FC<
           <SIconButton
             size="small"
             onClick={onRemove}
+            disabled={reviewedNr16}
             tooltip="Remover atividade"
             color="error"
           >
@@ -381,8 +386,31 @@ export const RiskActivityCard: FC<
           )}
         </Box>
       )}
+      {nr16Source && (
+        <Box
+          component="a"
+          href={nr16Source}
+          target="_blank"
+          rel="noopener noreferrer"
+          sx={{
+            display: 'inline-block',
+            mt: 3,
+            px: 3,
+            fontSize: 12,
+            color: 'text.primary',
+            textDecoration: 'underline',
+          }}
+        >
+          Conferir atividade e área de risco na NR-16
+        </Box>
+      )}
       <Collapse in={expanded} timeout={200}>
-        <Box id={detailsId} sx={{ pt: 4 }}>
+        <Box
+          component="fieldset"
+          disabled={reviewedNr16}
+          id={detailsId}
+          sx={{ pt: 4, p: 0, border: 0, minWidth: 0 }}
+        >
           {/* Activity Description */}
           <Box mb={fields.length > 0 ? 3 : 0}>
             <InputForm
