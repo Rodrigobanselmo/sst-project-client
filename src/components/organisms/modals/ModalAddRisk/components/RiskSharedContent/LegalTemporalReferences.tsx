@@ -1,3 +1,4 @@
+import { HostedLegalSources } from './HostedLegalSources';
 import { useState } from 'react';
 import { Box } from '@mui/material';
 import { SstDateField } from '@v2/features/sst-operational/SstDateField';
@@ -5,25 +6,8 @@ import {
   displayLegalDate,
   legalPeriodAt,
   legalTemporalReview,
-  type LegalSource,
 } from 'core/utils/legal-temporality';
 import type { RiskInsalubritySource } from 'core/utils/risk-insalubrity';
-const Source = ({ source }: { source: LegalSource }) => (
-  <Box
-    component="a"
-    href={source.url}
-    target="_blank"
-    rel="noopener noreferrer"
-    sx={{
-      display: 'block',
-      color: 'text.primary',
-      textDecoration: 'underline',
-      mt: 1,
-    }}
-  >
-    {source.label}
-  </Box>
-);
 export function LegalTemporalReferences({
   risk,
 }: {
@@ -134,13 +118,32 @@ export function LegalTemporalReferences({
           <Box key={i} sx={{ minWidth: 0 }}>
             <Box sx={{ color: 'text.primary', mb: 1 }}>{n.title}</Box>
             <Box>{n.text}</Box>
-            <Source source={n.source} />
+            <HostedLegalSources
+              urls={[n.source.url]}
+              context={n.text}
+              kind={review.kind}
+            />
           </Box>
         ))}
       </Box>
       <Box sx={{ mt: 5 }}>
         {review.sources.map((s) => (
-          <Source key={s.url} source={s} />
+          <HostedLegalSources
+            key={s.url}
+            urls={[s.url]}
+            kind={review.kind}
+            context={
+              review.kind === 'CHEMICAL'
+                ? 'arts. 297 e art. 298'
+                : review.kind === 'BIOLOGICAL'
+                  ? 'art. 299'
+                  : review.kind === 'VIBRATION'
+                    ? 'art. 296'
+                    : review.kind === 'NOISE' || review.kind === 'IMPACT_NOISE'
+                      ? 'art. 292'
+                      : 'art. 289'
+            }
+          />
         ))}
       </Box>
     </Box>

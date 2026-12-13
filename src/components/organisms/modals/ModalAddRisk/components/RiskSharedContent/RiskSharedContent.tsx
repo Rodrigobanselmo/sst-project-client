@@ -1,3 +1,4 @@
+import { hostedLegalCitations } from 'core/utils/hosted-legal-sources';
 import { LegalTemporalReferences } from './LegalTemporalReferences';
 import { SUBTYPE_CHIP_BY_NAME } from 'core/utils/risk-chip.util';
 import { ChemicalLegalReferences } from './ChemicalLegalReferences';
@@ -826,7 +827,21 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
                       component="a"
                       target="_blank"
                       rel="noopener noreferrer"
-                      href="https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-15-atualizada-2025.pdf"
+                      href={
+                        hostedLegalCitations(
+                          'https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-15-atualizada-2025.pdf',
+                          {
+                            riskId: riskData.id,
+                            scope: 'nr15',
+                            code: riskData.esocialCode,
+                            context:
+                              'NR-15 · Anexo ' +
+                              nr15Review.annex +
+                              ' · ' +
+                              nr15Review.subject,
+                          },
+                        )[0].url
+                      }
                       sx={{
                         display: 'inline-block',
                         mt: 2,
@@ -939,7 +954,9 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
                 />
               </Box>
             </Box>
-            {chemical && <ChemicalLegalReferences review={chemical} />}
+            {chemical && (
+              <ChemicalLegalReferences review={chemical} riskId={riskData.id} />
+            )}
             {physical && <PhysicalLegalReferences review={physical} />}
             {biological && <BiologicalLegalReferences review={biological} />}
           </Box>
