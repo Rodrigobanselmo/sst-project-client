@@ -12,7 +12,10 @@ export function Nr15OperationalReferences({
   return (
     <Box sx={{ mt: 8, fontSize: 12, lineHeight: 1.6 }}>
       <Box sx={{ mb: 4, color: 'text.primary', fontWeight: 400 }}>
-        NR-15 · Anexo {review.annex} · Condições da operação
+        NR-15 · Anexo {review.annex} ·{' '}
+        {review.annex === '11'
+          ? 'Identidade e aplicabilidade'
+          : 'Condições da operação'}
       </Box>
       <Box
         sx={{

@@ -95,3 +95,31 @@ test('rejects an incomplete note as a whole', () => {
     null,
   );
 });
+test('accepts reviewed xylene and nickel references only at their verified pages', () => {
+  for (const [annex, url] of [
+    ['11', '/biblioteca/epa-identidade-xilenos-1994.pdf#page=22'],
+    ['11', '/biblioteca/nr15-anexo-11-oficial.pdf#page=5'],
+    ['13', '/biblioteca/cetem-processamento-niquel-2009.pdf#page=2'],
+  ]) {
+    const sample = (sourceUrl: string) => ({
+      ...risk,
+      json: {
+        nr15OperationalSupplement: {
+          ...review,
+          annex,
+          notes: [
+            {
+              ...review.notes[0],
+              source: { label: 'Fonte conferida', url: sourceUrl },
+            },
+          ],
+        },
+      },
+    });
+    assert(nr15OperationalSupplement(sample(url)));
+    assert.equal(
+      nr15OperationalSupplement(sample(url.replace(/page=\d+/, 'page=999'))),
+      null,
+    );
+  }
+});
