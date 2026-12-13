@@ -1,3 +1,4 @@
+import { optionalBiologicalReferences } from 'core/utils/biological-optional-references';
 import { RiskEnum } from 'project/enum/risk.enums';
 
 import { QuantityTypeEnum } from 'core/constants/maps/quantity-risks';
@@ -31,7 +32,8 @@ export const isQuantity = (risk?: IRiskFactors | null) => {
 export const isActivity = (risk?: IRiskFactors | null) => {
   if (!risk) return;
 
-  if (risk.activities?.length) return true;
+  if (risk.activities?.length || optionalBiologicalReferences(risk).length)
+    return true;
 
   return null;
 };

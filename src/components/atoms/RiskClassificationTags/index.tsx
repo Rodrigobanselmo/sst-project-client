@@ -1,4 +1,5 @@
 import { Box } from '@mui/material';
+import { biologicalClassification } from 'core/utils/biological-review';
 import STooltip from 'components/atoms/STooltip';
 import { RiskNocivityTag } from 'components/atoms/RiskNocivityTag';
 import type { RiskNocivitySource } from 'core/utils/risk-nocivity';
@@ -13,13 +14,20 @@ export function RiskClassificationTags({
 }: {
   risk: RiskNocivitySource & RiskInsalubritySource;
 }) {
-  const classification = riskInsalubrity(risk);
+  const classification =
+    risk.type === 'BIO'
+      ? biologicalClassification(risk)
+      : riskInsalubrity(risk);
   const asphyxiant = riskAsphyxiant(risk);
   const tags = [
     asphyxiant,
     classification?.label === 'Asfixiante simples · sem grau percentual'
       ? null
-      : classification,
+      : risk.type === 'BIO' &&
+          !classification?.label.startsWith('Insalubre ·') &&
+          classification?.label !== 'Previdenciário · Anexo IV'
+        ? null
+        : classification,
   ].filter((tag): tag is { label: string; detail: string } => Boolean(tag));
   return (
     <>

@@ -1,3 +1,7 @@
+import {
+  optionalBiologicalReferences,
+  scenarioActivityChoice,
+} from 'core/utils/biological-optional-references';
 /* eslint-disable react/jsx-key */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
@@ -21,14 +25,25 @@ export const ActivityForm = (props: IUseModalActivity) => {
 
   const activities = watch('activities') || [];
 
+  const optionalReferences = optionalBiologicalReferences(data.risk);
+  const availableActivities = [
+    ...(data.risk.activities || []),
+    ...optionalReferences,
+  ];
   // Filter activities by type
-  const periculosaActivities = (data.risk.activities || []).filter(
+  const periculosaActivities = availableActivities.filter(
     (activity) => activity.activityType === ActivityTypeEnum.PERICULOSIDADE,
   );
-  const insalubreActivities = (data.risk.activities || []).filter(
+  const insalubreActivities = availableActivities.filter(
     (activity) => activity.activityType === ActivityTypeEnum.INSALUBRIDADE,
   );
 
+  const socialActivities = availableActivities.filter(
+    (a) => a.activityType === ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA,
+  );
+  const selectedSocial = activities.filter(
+    (a: any) => a.activityType === ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA,
+  );
   // Filter selected activities by type
   const selectedPericulosas = activities.filter(
     (activity: any) =>
@@ -43,15 +58,7 @@ export const ActivityForm = (props: IUseModalActivity) => {
 
     if (!subActivities.length)
       return (
-        <MenuItem
-          value={
-            {
-              id: option.description,
-              description: option.description,
-              activityType: option.activityType,
-            } as any
-          }
-        >
+        <MenuItem value={scenarioActivityChoice(option) as any}>
           {option.description}
         </MenuItem>
       );
@@ -63,14 +70,7 @@ export const ActivityForm = (props: IUseModalActivity) => {
       ...(subActivities.map((sub) => (
         <MenuItem
           key={sub.description as any}
-          value={
-            {
-              id: option.description + sub.description,
-              description: option.description,
-              subActivity: sub.description,
-              activityType: option.activityType,
-            } as any
-          }
+          value={scenarioActivityChoice(option, sub.description) as any}
         >
           {sub.description}
         </MenuItem>
@@ -88,6 +88,13 @@ export const ActivityForm = (props: IUseModalActivity) => {
           mb: 10,
         }}
       >
+        {optionalReferences.length > 0 && (
+          <SText fontSize={12}>
+            Referências opcionais e independentes. Selecione somente as
+            aplicáveis a este cenário e descreva a atividade real. A escolha não
+            altera o cadastro genérico nem marca PPP automaticamente.
+          </SText>
+        )}
         {/* Atividade Periculosa Selector */}
         {periculosaActivities.length > 0 && (
           <>
@@ -139,6 +146,20 @@ export const ActivityForm = (props: IUseModalActivity) => {
                     {activity.description}
                   </SText>
                   <SText color="error.main">{activity.subActivity}</SText>
+                  {activity.normativeReference && (
+                    <SText fontSize={12}>{activity.normativeReference}</SText>
+                  )}
+                  {activity.grauInsalubridade && (
+                    <SText fontSize={12}>
+                      Grau de referência selecionado:{' '}
+                      {activity.grauInsalubridade === 'MAX'
+                        ? '40%'
+                        : activity.grauInsalubridade}
+                    </SText>
+                  )}
+                  {activity.condition && (
+                    <SText fontSize={12}>{activity.condition}</SText>
+                  )}
                   <SIconButton
                     onClick={() => {
                       setValue(
@@ -213,6 +234,20 @@ export const ActivityForm = (props: IUseModalActivity) => {
                     {activity.description}
                   </SText>
                   <SText color="warning.main">{activity.subActivity}</SText>
+                  {activity.normativeReference && (
+                    <SText fontSize={12}>{activity.normativeReference}</SText>
+                  )}
+                  {activity.grauInsalubridade && (
+                    <SText fontSize={12}>
+                      Grau de referência selecionado:{' '}
+                      {activity.grauInsalubridade === 'MAX'
+                        ? '40%'
+                        : activity.grauInsalubridade}
+                    </SText>
+                  )}
+                  {activity.condition && (
+                    <SText fontSize={12}>{activity.condition}</SText>
+                  )}
                   <SIconButton
                     onClick={() => {
                       setValue(
@@ -229,6 +264,94 @@ export const ActivityForm = (props: IUseModalActivity) => {
                     }}
                   >
                     <SDeleteIcon sx={{ color: 'warning.main', fontSize: 18 }} />
+                  </SIconButton>
+                </Box>
+              );
+            })}
+          </>
+        )}
+
+        {/* Referência previdenciária — LTCAT Selector */}
+        {socialActivities.length > 0 && (
+          <>
+            <Box width={['100%']}>
+              <SSelect
+                size="small"
+                placeholder="selecione..."
+                label="Referência previdenciária — LTCAT"
+                labelPosition="top"
+                options={socialActivities}
+                onChange={(e) => {
+                  const value = e.target.value as any;
+                  // Check if already selected
+                  const isDuplicate = activities.some(
+                    (activity: any) => activity.id === value.id,
+                  );
+                  if (!isDuplicate) {
+                    const newActivities = [...activities, value];
+                    setValue('activities', newActivities);
+                  }
+                }}
+                fullWidth
+                value={null}
+                renderMenu={renderActivityMenu}
+              />
+            </Box>
+
+            {/* Display selected Insalubre activities */}
+            {selectedSocial.map((activity: any, index: number) => {
+              const globalIndex = activities.findIndex(
+                (a: any) => a.id === activity.id,
+              );
+              return (
+                <Box
+                  key={activity.id || index}
+                  width={['100%']}
+                  sx={{
+                    position: 'relative',
+                    border: '2px solid',
+                    borderColor: 'info.light',
+                    borderRadius: 1,
+                    minHeight: 40,
+                    p: 2,
+                    px: 5,
+                    backgroundColor: 'info.lighter',
+                  }}
+                >
+                  <SText color="info.dark" fontSize={13} fontWeight={600}>
+                    {activity.description}
+                  </SText>
+                  <SText color="info.main">{activity.subActivity}</SText>
+                  {activity.normativeReference && (
+                    <SText fontSize={12}>{activity.normativeReference}</SText>
+                  )}
+                  {activity.grauInsalubridade && (
+                    <SText fontSize={12}>
+                      Grau de referência selecionado:{' '}
+                      {activity.grauInsalubridade === 'MAX'
+                        ? '40%'
+                        : activity.grauInsalubridade}
+                    </SText>
+                  )}
+                  {activity.condition && (
+                    <SText fontSize={12}>{activity.condition}</SText>
+                  )}
+                  <SIconButton
+                    onClick={() => {
+                      setValue(
+                        'activities',
+                        activities.filter(
+                          (_: any, i: number) => i !== globalIndex,
+                        ),
+                      );
+                    }}
+                    sx={{
+                      position: 'absolute',
+                      top: 0,
+                      right: 0,
+                    }}
+                  >
+                    <SDeleteIcon sx={{ color: 'info.main', fontSize: 18 }} />
                   </SIconButton>
                 </Box>
               );

@@ -1,4 +1,10 @@
+import {
+  biologicalClassification,
+  biologicalReview,
+} from './biological-review';
 export type RiskInsalubritySource = {
+  name?: string | null;
+  esocialCode?: string | null;
   type?: string | null;
   grauInsalubridade?: string | null;
   cas?: string | null;
@@ -75,6 +81,10 @@ export function nr15ChemicalReview(
 export function riskInsalubrity(
   risk: RiskInsalubritySource,
 ): { label: string; detail: string; annex?: string } | null {
+  if (risk.type === 'BIO')
+    return biologicalReview(risk)?.legalBasis === 'NR15_ANNEX14'
+      ? biologicalClassification(risk)
+      : null;
   if (risk.type !== 'QUI') return null;
   const review = nr15ChemicalReview(risk);
   const degree = risk.grauInsalubridade || null;

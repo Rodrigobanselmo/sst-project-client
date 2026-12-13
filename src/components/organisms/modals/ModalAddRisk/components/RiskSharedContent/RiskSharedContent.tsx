@@ -1,4 +1,8 @@
 import {
+  biologicalReview,
+  biologicalClassification,
+} from 'core/utils/biological-review';
+import {
   riskInsalubrity,
   nr15ChemicalReview,
   hasActivityLinkedInsalubrity,
@@ -75,6 +79,10 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
   const riskCompanyId = companyId || riskData.companyId;
   const showNioshLookup = type === RiskEnum.QUI && !riskData.isDuplicateDraft;
   const activityLinkedInsalubrity = hasActivityLinkedInsalubrity(riskData);
+  const biological = biologicalReview(riskData);
+  const biologicalTag = biologicalClassification(riskData);
+  const fixedBiological =
+    !!biological && biological.legalBasis !== 'UNSPECIFIED';
   const nr15Review = nr15ChemicalReview(riskData);
   const nr15Classification = riskInsalubrity(riskData);
   const hasNioshSearch = hasCurrentNioshNotFoundSearch(riskData);
@@ -702,6 +710,7 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
                 setValue={setValue}
                 defaultValue={riskData.appendix}
                 label="Anexo"
+                uneditable={fixedBiological}
                 control={control}
                 sx={{ width: '100%' }}
                 placeholder={'exemplo: 1'}
@@ -712,9 +721,13 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
             <Box sx={{ minWidth: 0 }}>
               <AutocompleteForm
                 name="grauInsalubridade"
-                readOnly={activityLinkedInsalubrity}
-                forcePopupIcon={activityLinkedInsalubrity ? false : undefined}
-                disableClearable={activityLinkedInsalubrity}
+                readOnly={activityLinkedInsalubrity || fixedBiological}
+                forcePopupIcon={
+                  activityLinkedInsalubrity || fixedBiological
+                    ? false
+                    : undefined
+                }
+                disableClearable={activityLinkedInsalubrity || fixedBiological}
                 control={control}
                 freeSolo={false}
                 fullWidth
@@ -724,9 +737,16 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
                 }
                 inputProps={{
                   labelPosition: 'center',
-                  placeholder: activityLinkedInsalubrity
-                    ? 'Grau vinculado à atividade'
-                    : 'selecione o grau de insalubridade...',
+                  placeholder:
+                    biological?.status === 'SCENARIO_DEPENDENT'
+                      ? 'Enquadramento definido no cenário de uso'
+                      : biological?.status === 'NO_SPECIFIC_ENTRY'
+                        ? 'Não se enquadra como insalubre · NR-15'
+                        : biological?.legalBasis === 'RPS_ANNEX_IV'
+                          ? 'Não se aplica ao cadastro previdenciário'
+                          : activityLinkedInsalubrity
+                            ? 'Grau vinculado à atividade'
+                            : 'selecione o grau de insalubridade...',
                 }}
                 setValue={(v) => {
                   setValue('grauInsalubridade', v);
@@ -773,6 +793,68 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
                   </Box>
                 </Box>
               )}
+              {biological?.status === 'SCENARIO_DEPENDENT' && (
+                <Box sx={{ mt: 3, color: 'text.secondary', fontSize: 12 }}>
+                  Enquadramento definido no cenário de uso, por seleção das
+                  referências opcionais independentes.
+                </Box>
+              )}
+              {biological?.status === 'NO_SPECIFIC_ENTRY' && (
+                <Box
+                  sx={{
+                    mt: 3,
+                    color: 'text.secondary',
+                    fontSize: 12,
+                    lineHeight: 1.5,
+                  }}
+                >
+                  Não se enquadra como insalubre · NR-15 (descrição cadastrada).
+                </Box>
+              )}
+              {biological && biologicalTag && (
+                <Box
+                  sx={{
+                    mt: 3,
+                    fontSize: 12,
+                    lineHeight: 1.5,
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  <Box sx={{ color: 'text.primary' }}>
+                    {biologicalTag.label}
+                  </Box>
+                  <Box sx={{ mt: 2, color: 'text.secondary' }}>
+                    {biological.normativeReference}
+                  </Box>
+                  <Box sx={{ mt: 2, color: 'text.secondary' }}>
+                    {biological.condition}
+                  </Box>
+                  {biological.sources.map((url) => (
+                    <Box
+                      key={url}
+                      component="a"
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      sx={{
+                        display: 'block',
+                        mt: 2,
+                        color: 'text.primary',
+                        textDecoration: 'underline',
+                      }}
+                    >
+                      Fonte oficial ·{' '}
+                      {url.includes('nr-15')
+                        ? 'NR-15, Anexo 14'
+                        : url.includes('planalto')
+                          ? 'Decreto 3.048, Anexo IV'
+                          : url.includes('portalin')
+                            ? 'INSS — IN 128'
+                            : 'Tabela 24 do eSocial'}
+                    </Box>
+                  ))}
+                </Box>
+              )}
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <AutocompleteForm
@@ -805,7 +887,10 @@ export const RiskSharedContent: FC<{ children?: any } & IUseAddRisk> = ({
               <Esocial24RiskSelect
                 includeClassification
                 type={type}
-                disabled={!type}
+                disabled={
+                  !type ||
+                  (!!biological && biological.legalBasis !== 'UNSPECIFIED')
+                }
                 onChange={(data) => {
                   setRiskData((d) => ({
                     ...d,

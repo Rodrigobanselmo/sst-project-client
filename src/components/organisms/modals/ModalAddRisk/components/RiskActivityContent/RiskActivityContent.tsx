@@ -1,3 +1,5 @@
+import { optionalBiologicalReferences } from 'core/utils/biological-optional-references';
+import { OptionalBiologicalReferences } from './OptionalBiologicalReferences';
 import { FC, useId, useState } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
@@ -14,6 +16,7 @@ import { useFieldArray, useWatch } from 'react-hook-form';
 import { AutocompleteForm } from 'components/molecules/form/autocomplete';
 import { GrauInsalubridadeOptions } from 'project/enum/risk.enums';
 import { hasActivityLinkedInsalubrity } from 'core/utils/risk-insalubrity';
+import { biologicalReview } from 'core/utils/biological-review';
 import { IUseAddRisk } from '../../hooks/useAddRisk';
 import {
   ActivityTypeEnum,
@@ -58,10 +61,21 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
   >({});
   const sectionId = useId();
   const typedFields = fields as unknown as RiskFactorActivities[];
+  const biological = biologicalReview(riskData);
+  const visibleSections = activitySections.filter((section) =>
+    biological?.legalBasis === 'NR15_ANNEX14'
+      ? section.type === ActivityTypeEnum.INSALUBRIDADE
+      : biological?.legalBasis === 'RPS_ANNEX_IV'
+        ? section.type === ActivityTypeEnum.NOCIVIDADE_PREVIDENCIARIA
+        : true,
+  );
 
   return (
     <Stack mt={8} spacing={4}>
-      {activitySections.map((section) => {
+      <OptionalBiologicalReferences
+        references={optionalBiologicalReferences(riskData)}
+      />
+      {visibleSections.map((section) => {
         const items = typedFields
           .map((activity, index) => ({ activity, index }))
           .filter(({ activity }) => activity.activityType === section.type);
@@ -131,6 +145,9 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
                     description: '',
                     subActivities: [],
                     activityType: section.type,
+                    ...(biological?.legalBasis === 'NR15_ANNEX14'
+                      ? { grauInsalubridade: biological.referenceDegree }
+                      : {}),
                   });
                 }}
               >
@@ -158,6 +175,9 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
                     onRemove={() => remove(index)}
                     totalActivities={fields.length}
                     activityType={activity.activityType}
+                    fixedInsalubrityGrade={
+                      biological?.legalBasis === 'NR15_ANNEX14'
+                    }
                     legacyActivity={riskData.activities?.find(
                       (original) =>
                         !original.grauInsalubridade &&
@@ -190,6 +210,7 @@ export const RiskActivityCard: FC<
     totalActivities: number;
     activityType?: ActivityTypeEnum;
     requireInsalubrityGrade?: boolean;
+    fixedInsalubrityGrade?: boolean;
     legacyActivity?: RiskFactorActivities;
   } & Pick<IUseAddRisk, 'control' | 'setValue'>
 > = ({
@@ -201,6 +222,7 @@ export const RiskActivityCard: FC<
   totalActivities,
   activityType,
   requireInsalubrityGrade,
+  fixedInsalubrityGrade,
   legacyActivity,
 }) => {
   const { fields, append, remove } = useFieldArray({
@@ -387,6 +409,7 @@ export const RiskActivityCard: FC<
                 freeSolo={false}
                 fullWidth
                 label="Grau de referência da atividade"
+                readOnly={fixedInsalubrityGrade}
                 inputProps={{
                   labelPosition: 'center',
                   required: requireInsalubrityGrade && !unchangedUngradedLegacy,

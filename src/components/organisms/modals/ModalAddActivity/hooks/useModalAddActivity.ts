@@ -34,6 +34,8 @@ interface ISubmit {
     description?: string;
     subActivity?: string;
     activityType?: string;
+    optionalReferenceId?: string;
+    [key: string]: any;
   }[];
   realActivity?: string;
 }
@@ -54,8 +56,16 @@ export const useModalAddActivity = () => {
     ...initialActivityState,
   });
 
-  const { handleSubmit, control, reset, getValues, setValue, watch } =
-    useForm();
+  const {
+    handleSubmit,
+    control,
+    reset,
+    getValues,
+    setValue,
+    watch,
+    setError,
+    clearErrors,
+  } = useForm();
 
   useEffect(() => {
     const initialData =
@@ -101,11 +111,21 @@ export const useModalAddActivity = () => {
   };
 
   const onSubmit: SubmitHandler<ISubmit> = async (dataFrom) => {
+    if (
+      dataFrom.activities?.some((a) => a.optionalReferenceId) &&
+      !dataFrom.realActivity?.trim()
+    ) {
+      setError('realActivity', {
+        type: 'required',
+        message:
+          'Descreva a atividade real e a justificativa para as referências selecionadas.',
+      });
+      return;
+    }
+    clearErrors('realActivity');
     const submit = {
-      activities: dataFrom.activities.map((activity) => ({
-        description: activity.description,
-        subActivity: activity.subActivity,
-        activityType: activity.activityType,
+      activities: (dataFrom.activities || []).map((activity) => ({
+        ...activity,
       })),
       realActivity: dataFrom.realActivity,
     };
