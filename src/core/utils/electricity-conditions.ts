@@ -24,6 +24,7 @@ export type ElectricityConditions = {
   sep?: {
     group?: 'I' | 'II' | 'III' | 'IV';
     area?: string;
+    areaPosition?: 'INSIDE' | 'OUTSIDE' | 'UNKNOWN';
     operationMatches?: 'YES' | 'NO' | 'UNKNOWN';
   };
 };
@@ -123,7 +124,7 @@ export function normalizeElectricityConditionsDraft(
   exposure?: string,
 ) {
   const selected = selectedElectricalHypotheses(activities);
-  if (!selected.some((h) => h !== 'HIGH_VOLTAGE')) return undefined;
+  if (!selected.length) return undefined;
   const value: any = { ...draft, version: 1 };
   delete value.exposureNature;
   for (const key of ['current', 'system', 'energy', 'exposureNature'])
@@ -166,9 +167,8 @@ export function normalizeElectricityConditionsDraft(
     value.sep?.area &&
     (!value.sep.group ||
       !(
-        SEP_AREAS[
-          value.sep.group as keyof typeof SEP_AREAS
-        ] as readonly string[]
+        (SEP_AREAS[value.sep.group as keyof typeof SEP_AREAS] ||
+          []) as readonly string[]
       ).includes(value.sep.area))
   ) {
     value.sep = { ...value.sep };

@@ -28,7 +28,10 @@ import {
 import { ApiRoutesEnum } from 'core/enums/api-routes.enums';
 import { api } from 'core/services/apiClient';
 import type { PericulosidadeInterpretation } from 'core/interfaces/api/IRiskData';
-import { isElectricalPericulosidadeRisk } from 'core/utils/electricity-conditions';
+import {
+  isElectricalPericulosidadeRisk,
+  selectedElectricalHypotheses,
+} from 'core/utils/electricity-conditions';
 import { isExplosivesStorageActivity } from 'core/utils/explosives-storage';
 import { isExplosivesTransportActivity } from 'core/utils/explosives-transport';
 import { IRiskData } from 'core/interfaces/api/IRiskData';
@@ -130,7 +133,9 @@ export function PericulosidadeDiagnostic({
     choice: PericulosidadeInterpretation,
   ) => Promise<void>;
 }) {
-  const electrical = isElectricalPericulosidadeRisk(risk);
+  const electrical =
+    isElectricalPericulosidadeRisk(risk) ||
+    selectedElectricalHypotheses(row.activities?.activities || []).length > 0;
   const sumulaTooltip =
     'Nesta avaliação de eletricidade, o item 3 do Anexo 4 da NR-16 já equipara a exposição intermitente à permanente e exclui a eventual, fortuita ou fora da rotina. A Súmula 364 é dispensável para esse critério; esta opção não altera o enquadramento previsto na norma.';
   const flammables =
@@ -647,7 +652,7 @@ export function PericulosidadeDiagnostic({
                     : favorable
                       ? 'A atividade apresenta enquadramento de periculosidade nas condições cadastradas.'
                       : data.status === 'ACTIVITY_NOT_CHARACTERIZED'
-                        ? 'As condições caracterizadas não caracterizam as hipóteses selecionadas.'
+                        ? 'As condições avaliadas não caracterizam as hipóteses selecionadas.'
                         : data.status === 'REQUIRES_REVIEW'
                           ? 'A conclusão da atividade depende do esclarecimento das condições abaixo.'
                           : data.status === 'MISSING_ACTIVITY'
@@ -687,7 +692,7 @@ export function PericulosidadeDiagnostic({
                           CHARACTERIZED:
                             'Caracterizada nas condições caracterizadas',
                           NOT_CHARACTERIZED:
-                            'Não caracterizada nas condições caracterizadas',
+                            'Não caracterizada nas condições avaliadas',
                           PENDING: 'Pendente de esclarecimento',
                         } as Record<string, string>
                       )[h.status],
@@ -713,6 +718,78 @@ export function PericulosidadeDiagnostic({
                     'Fundamentação registrada pelo profissional',
                     data.interpretation.professionalBasis,
                   )}
+                {electrical && (
+                  <Box>
+                    <Typography variant="body2">
+                      Base técnica e legal — NR-16, Anexo IV
+                    </Typography>
+                    {[
+                      [
+                        'NR-16 — hipóteses, exclusões e frequência',
+                        '/biblioteca/nr16-texto-oficial-2025.pdf#page=13',
+                      ],
+                      [
+                        'NR-16 — atividades do SEP',
+                        '/biblioteca/nr16-texto-oficial-2025.pdf#page=14',
+                      ],
+                      [
+                        'NR-16 — Quadro I: atividades e áreas do SEP',
+                        '/biblioteca/nr16-texto-oficial-2025.pdf#page=15',
+                      ],
+                      [
+                        'NR-16 — Quadro I: continuação do treinamento',
+                        '/biblioteca/nr16-texto-oficial-2025.pdf#page=16',
+                      ],
+                      [
+                        'NR-10 — definições de alta e baixa tensão',
+                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=11',
+                      ],
+                      [
+                        'NR-10 — definição de extra-baixa tensão',
+                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=12',
+                      ],
+                      [
+                        'NR-10 — medidas de proteção coletiva (10.2.8)',
+                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=2',
+                      ],
+                      [
+                        'NR-10 — desenergização e liberação',
+                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=5',
+                      ],
+                      [
+                        'NR-10 — definições de proximidade e SEP',
+                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=13',
+                      ],
+                      [
+                        'NR-10 — zonas e distâncias',
+                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=14',
+                      ],
+                    ].map(([label, url]) => (
+                      <Box
+                        key={url}
+                        component="a"
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        sx={{
+                          display: 'block',
+                          color: 'text.primary',
+                          textDecoration: 'underline',
+                          fontSize: 13,
+                        }}
+                      >
+                        {label}
+                      </Box>
+                    ))}
+                    <Typography variant="body2">
+                      NR-10: redação de 2019 vigente até 31/05/2027. A nova
+                      redação tem vigência em 01/06/2027 e não foi antecipada
+                      neste diagnóstico. O item 3 do Anexo IV equipara a
+                      exposição intermitente à permanente; a Súmula 364 não é
+                      necessária para essa equiparação.
+                    </Typography>
+                  </Box>
+                )}
                 {robbery && (
                   <Box>
                     <Typography variant="body2">

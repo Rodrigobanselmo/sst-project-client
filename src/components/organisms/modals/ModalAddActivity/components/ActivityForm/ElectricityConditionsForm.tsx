@@ -16,12 +16,10 @@ import {
 export function ElectricityConditionsForm({
   watch,
   setValue,
-  data,
 }: IUseModalActivity) {
   const selected = selectedElectricalHypotheses(watch('activities') || []);
   const c = watch('electricityConditions') || {};
-  const detailed = selected.some((h) => h !== 'HIGH_VOLTAGE');
-  if (!detailed) return null;
+  if (!selected.length) return null;
   const set = (path: string, value: unknown) =>
     setValue(`electricityConditions.${path}`, value, { shouldDirty: true });
   const select = (
@@ -86,6 +84,19 @@ export function ElectricityConditionsForm({
       sx={{ borderTop: '1px solid', borderColor: 'divider', pt: 8 }}
     >
       {section('Condições da atividade elétrica')}
+      {watch('electricityConditions') &&
+        selected.length === 1 &&
+        selected[0] === 'HIGH_VOLTAGE' &&
+        !Object.keys(c).some(
+          (key) => !['version', 'exposureNature'].includes(key),
+        ) && (
+          <Alert severity="info">
+            Cadastro anterior sem condições elétricas detalhadas. O diagnóstico
+            anterior é preservado até a edição; confirme os dados técnicos ao
+            atualizar a avaliação. Não foram presumidos valores de tensão ou
+            corrente.
+          </Alert>
+        )}
       <Typography variant="caption" color="text.secondary">
         * Campos necessários para concluir a hipótese selecionada. É possível
         salvar com pendências. A obrigatoriedade acompanha a atividade e as
@@ -239,6 +250,16 @@ export function ElectricityConditionsForm({
                 (a): [string, string] => [a, a],
               ),
             )}
+          {select(
+            'O trabalhador atua ou permanece nesta área de risco?',
+            'sep.areaPosition',
+            c.sep?.areaPosition,
+            [
+              ['INSIDE', 'Sim, atua ou permanece na área'],
+              ['OUTSIDE', 'Não, permanece fora da área'],
+              ['UNKNOWN', 'Não verificado'],
+            ],
+          )}
           {select(
             'A operação real corresponde ao grupo e à atividade normativa?',
             'sep.operationMatches',
