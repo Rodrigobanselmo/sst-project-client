@@ -29,6 +29,7 @@ export const ModalAddActivity = () => {
       text: 'Salvar',
       variant: 'contained',
       type: 'submit',
+      disabled: !props.isDirty,
       onClick: () => {},
     },
   ] as IModalButton[];

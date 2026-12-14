@@ -1,3 +1,4 @@
+import type { FlammablesConditions } from 'core/utils/flammables-conditions';
 import type { ExplosivesOperationConditions } from 'core/utils/explosives-operations';
 import type { ExplosivesLoadingConditions } from 'core/utils/explosives-loading';
 import type { ExplosivesPrimingConditions } from 'core/utils/explosives-priming';
@@ -34,6 +35,7 @@ export const initialActivityState = {
   } as IRiskFactors,
   activities: [],
   realActivity: '',
+  flammablesConditions: undefined as FlammablesConditions | undefined,
   explosivesStorageConditions: undefined as
     | ExplosivesStorageConditions
     | undefined,
@@ -56,6 +58,7 @@ export const initialActivityState = {
 };
 
 interface ISubmit {
+  flammablesConditions?: FlammablesConditions;
   explosivesStorageConditions?: ExplosivesStorageConditions;
   explosivesTransportConditions?: ExplosivesTransportConditions;
   explosivesPrimingConditions?: ExplosivesPrimingConditions;
@@ -97,6 +100,7 @@ export const useModalAddActivity = () => {
     watch,
     setError,
     clearErrors,
+    formState: { isDirty },
   } = useForm();
 
   useEffect(() => {
@@ -117,6 +121,10 @@ export const useModalAddActivity = () => {
         initialDataRef.current = newData;
 
         setValue('activities', initialDataRef.current.activities);
+        setValue(
+          'flammablesConditions',
+          initialDataRef.current.flammablesConditions,
+        );
         setValue(
           'explosivesStorageConditions',
           initialDataRef.current.explosivesStorageConditions,
@@ -202,6 +210,8 @@ export const useModalAddActivity = () => {
       periculosidadeInterpretation: (initialDataRef.current as any)
         .periculosidadeInterpretation,
       electricityConditions,
+      flammablesConditions: dataFrom.flammablesConditions,
+      explosivesOperationConditions: dataFrom.explosivesOperationConditions,
       explosivesStorageConditions: dataFrom.explosivesStorageConditions,
       explosivesTransportConditions: dataFrom.explosivesTransportConditions,
       explosivesPrimingConditions: dataFrom.explosivesPrimingConditions,
@@ -218,6 +228,7 @@ export const useModalAddActivity = () => {
     onCloseUnsaved,
     onClose,
     onSubmit,
+    isDirty,
     loading: updateMutation.isLoading,
     loadingCep: cepMutation.isLoading,
     control,

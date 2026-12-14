@@ -1,3 +1,4 @@
+import type { FlammablesConditions } from 'core/utils/flammables-conditions';
 import type { ExplosivesOperationConditions } from 'core/utils/explosives-operations';
 import type { ExplosivesLoadingConditions } from 'core/utils/explosives-loading';
 import type { ExplosivesPrimingConditions } from 'core/utils/explosives-priming';
@@ -61,6 +62,7 @@ export type PericulosidadeInterpretation = {
 
 export type IRiskDataActivities = {
   periculosidadeInterpretation?: PericulosidadeInterpretation;
+  flammablesConditions?: FlammablesConditions;
   explosivesStorageConditions?: ExplosivesStorageConditions;
   explosivesTransportConditions?: ExplosivesTransportConditions;
   explosivesPrimingConditions?: ExplosivesPrimingConditions;

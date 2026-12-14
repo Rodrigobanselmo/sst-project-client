@@ -1,3 +1,5 @@
+import { selectedFlammablesOperations } from 'core/utils/flammables-conditions';
+import { FLAMMABLES_PUBLIC_SOURCE as FLAMMABLES_SOURCE } from 'core/utils/flammables-conditions';
 import { selectedExplosivesOperations } from 'core/utils/explosives-operations';
 import { isExplosivesLoadingActivity } from 'core/utils/explosives-loading';
 import { isExplosivesPrimingActivity } from 'core/utils/explosives-priming';
@@ -104,7 +106,11 @@ export function PericulosidadeDiagnostic({
   const electrical = isElectricalPericulosidadeRisk(risk);
   const sumulaTooltip =
     'Nesta avaliação de eletricidade, o item 3 do Anexo 4 da NR-16 já equipara a exposição intermitente à permanente e exclui a eventual, fortuita ou fora da rotina. A Súmula 364 é dispensável para esse critério; esta opção não altera o enquadramento previsto na norma.';
+  const flammables =
+    risk.otherAppendix === 'NR 16 Anexo 2' ||
+    selectedFlammablesOperations(row.activities?.activities).length > 0;
   const supportsLiteral =
+    flammables ||
     !!selectedExplosivesOperations(row.activities?.activities).length ||
     row.activities?.activities?.some(
       (a) =>
@@ -674,6 +680,35 @@ export function PericulosidadeDiagnostic({
                     'Fundamentação registrada pelo profissional',
                     data.interpretation.professionalBasis,
                   )}
+                {flammables && (
+                  <Box>
+                    <Typography variant="body2" color="text.primary">
+                      Base técnica e legal — NR-16, Anexo II
+                    </Typography>
+                    {[
+                      ['Parte geral: itens 16.6–16.8', 2],
+                      ['Atividades e definições', 4],
+                      ['Áreas de risco', 7],
+                      ['Exceções e Quadro I', 9],
+                    ].map(([label, page]) => (
+                      <Box
+                        key={label}
+                        component="a"
+                        href={`${FLAMMABLES_SOURCE}#page=${page}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        sx={{
+                          display: 'block',
+                          color: 'text.primary',
+                          textDecoration: 'underline',
+                          fontSize: 13,
+                        }}
+                      >
+                        {label} — página física {page}
+                      </Box>
+                    ))}
+                  </Box>
+                )}
                 {data.professionalReferences && (
                   <Box>
                     <Typography variant="body2" color="text.primary">
