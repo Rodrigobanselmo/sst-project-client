@@ -1,3 +1,4 @@
+import { RobberyConditionsForm } from './RobberyConditionsForm';
 import { FlammablesConditionsForm } from './FlammablesConditionsForm';
 import { ExplosivesOperationForm } from './ExplosivesOperationForm';
 import { ExplosivesLoadingForm } from './ExplosivesLoadingForm';
@@ -440,6 +441,7 @@ export const ActivityForm = (props: IUseModalActivity) => {
           </Stack>
         );
       })}
+      <RobberyConditionsForm {...props} />
       <FlammablesConditionsForm {...props} />
       <ElectricityConditionsForm {...props} />
       <ExplosivesStorageForm {...props} />

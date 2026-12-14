@@ -1,3 +1,4 @@
+import type { RobberyConditions } from 'core/utils/robbery-conditions';
 import type { FlammablesConditions } from 'core/utils/flammables-conditions';
 import type { ExplosivesOperationConditions } from 'core/utils/explosives-operations';
 import type { ExplosivesLoadingConditions } from 'core/utils/explosives-loading';
@@ -62,6 +63,7 @@ export type PericulosidadeInterpretation = {
 
 export type IRiskDataActivities = {
   periculosidadeInterpretation?: PericulosidadeInterpretation;
+  robberyConditions?: RobberyConditions;
   flammablesConditions?: FlammablesConditions;
   explosivesStorageConditions?: ExplosivesStorageConditions;
   explosivesTransportConditions?: ExplosivesTransportConditions;

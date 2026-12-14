@@ -1,3 +1,4 @@
+import type { RobberyConditions } from 'core/utils/robbery-conditions';
 import type { FlammablesConditions } from 'core/utils/flammables-conditions';
 import type { ExplosivesOperationConditions } from 'core/utils/explosives-operations';
 import type { ExplosivesLoadingConditions } from 'core/utils/explosives-loading';
@@ -35,6 +36,7 @@ export const initialActivityState = {
   } as IRiskFactors,
   activities: [],
   realActivity: '',
+  robberyConditions: undefined as RobberyConditions | undefined,
   flammablesConditions: undefined as FlammablesConditions | undefined,
   explosivesStorageConditions: undefined as
     | ExplosivesStorageConditions
@@ -58,6 +60,7 @@ export const initialActivityState = {
 };
 
 interface ISubmit {
+  robberyConditions?: RobberyConditions;
   flammablesConditions?: FlammablesConditions;
   explosivesStorageConditions?: ExplosivesStorageConditions;
   explosivesTransportConditions?: ExplosivesTransportConditions;
@@ -121,6 +124,7 @@ export const useModalAddActivity = () => {
         initialDataRef.current = newData;
 
         setValue('activities', initialDataRef.current.activities);
+        setValue('robberyConditions', initialDataRef.current.robberyConditions);
         setValue(
           'flammablesConditions',
           initialDataRef.current.flammablesConditions,
@@ -210,6 +214,7 @@ export const useModalAddActivity = () => {
       periculosidadeInterpretation: (initialDataRef.current as any)
         .periculosidadeInterpretation,
       electricityConditions,
+      robberyConditions: dataFrom.robberyConditions,
       flammablesConditions: dataFrom.flammablesConditions,
       explosivesOperationConditions: dataFrom.explosivesOperationConditions,
       explosivesStorageConditions: dataFrom.explosivesStorageConditions,

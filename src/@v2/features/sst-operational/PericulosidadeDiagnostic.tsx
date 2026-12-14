@@ -1,3 +1,8 @@
+import { periculosidadeConclusionEmphasis } from 'core/utils/periculosidade-conclusion-emphasis';
+import {
+  selectedRobberyOperations,
+  ROBBERY_PUBLIC_SOURCE,
+} from 'core/utils/robbery-conditions';
 import { selectedFlammablesOperations } from 'core/utils/flammables-conditions';
 import { FLAMMABLES_PUBLIC_SOURCE as FLAMMABLES_SOURCE } from 'core/utils/flammables-conditions';
 import { selectedExplosivesOperations } from 'core/utils/explosives-operations';
@@ -86,6 +91,28 @@ type Diagnostic = {
   workspace: { id: string; name: string };
   origin: { id: string; name: string };
 };
+function emphasizeConclusion(text: string) {
+  const [range] = periculosidadeConclusionEmphasis(text);
+  if (!range) return text;
+  return (
+    <>
+      {text.slice(0, range.offset)}
+      <Box
+        component="strong"
+        sx={(theme) => ({
+          color:
+            theme.palette.mode === 'dark'
+              ? theme.palette.primary.main
+              : 'inherit',
+          fontWeight: 700,
+        })}
+      >
+        {text.slice(range.offset, range.offset + range.length)}
+      </Box>
+      {text.slice(range.offset + range.length)}
+    </>
+  );
+}
 export function PericulosidadeDiagnostic({
   row,
   risk,
@@ -109,7 +136,11 @@ export function PericulosidadeDiagnostic({
   const flammables =
     risk.otherAppendix === 'NR 16 Anexo 2' ||
     selectedFlammablesOperations(row.activities?.activities).length > 0;
+  const robbery =
+    risk.otherAppendix === 'NR 16 Anexo 3' ||
+    selectedRobberyOperations(row.activities?.activities).length > 0;
   const supportsLiteral =
+    robbery ||
     flammables ||
     !!selectedExplosivesOperations(row.activities?.activities).length ||
     row.activities?.activities?.some(
@@ -264,7 +295,7 @@ export function PericulosidadeDiagnostic({
         color="text.primary"
         sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
       >
-        {text}
+        {emphasizeConclusion(text)}
       </Typography>
     </Box>
   );
@@ -591,8 +622,10 @@ export function PericulosidadeDiagnostic({
                   color="text.primary"
                   sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
                 >
-                  {scopedConclusion ||
-                    'Ainda não há conclusão disponível para este cadastro.'}
+                  {emphasizeConclusion(
+                    scopedConclusion ||
+                      'Ainda não há conclusão disponível para este cadastro.',
+                  )}
                 </Typography>
               )}
             </EsocialFormSection>
@@ -680,6 +713,40 @@ export function PericulosidadeDiagnostic({
                     'Fundamentação registrada pelo profissional',
                     data.interpretation.professionalBasis,
                   )}
+                {robbery && (
+                  <Box>
+                    <Typography variant="body2">
+                      Base técnica e legal — NR-16, Anexo III
+                    </Typography>
+                    <Box
+                      component="a"
+                      href={ROBBERY_PUBLIC_SOURCE}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      sx={{
+                        display: 'block',
+                        color: 'text.primary',
+                        textDecoration: 'underline',
+                        fontSize: 13,
+                      }}
+                    >
+                      Atividades e condições dos itens 1–3 — página física 12
+                    </Box>
+                    <Typography variant="body2">
+                      O item 2(a) mantém referência à Lei 7.102/1983, revogada
+                      pela Lei 14.967/2024. Verificar documentação e autorização
+                      no regime vigente.
+                    </Typography>
+                    <Box
+                      component="a"
+                      href="https://www.gov.br/pf/pt-br/assuntos/seguranca-privada/legislacao-normas-e-orientacoes/leis"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Polícia Federal — legislação de segurança privada
+                    </Box>
+                  </Box>
+                )}
                 {flammables && (
                   <Box>
                     <Typography variant="body2" color="text.primary">
