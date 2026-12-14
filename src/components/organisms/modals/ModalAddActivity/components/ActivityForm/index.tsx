@@ -1,3 +1,8 @@
+import { ExplosivesOperationForm } from './ExplosivesOperationForm';
+import { ExplosivesLoadingForm } from './ExplosivesLoadingForm';
+import { ExplosivesPrimingForm } from './ExplosivesPrimingForm';
+import { ExplosivesTransportForm } from './ExplosivesTransportForm';
+import { ExplosivesStorageForm } from './ExplosivesStorageForm';
 import {
   ElectricalExposureDefinition,
   ExposureTypeEnum,
@@ -435,6 +440,11 @@ export const ActivityForm = (props: IUseModalActivity) => {
         );
       })}
       <ElectricityConditionsForm {...props} />
+      <ExplosivesStorageForm {...props} />
+      <ExplosivesTransportForm {...props} />
+      <ExplosivesPrimingForm {...props} />
+      <ExplosivesLoadingForm {...props} />
+      <ExplosivesOperationForm {...props} />
     </Stack>
   );
 };

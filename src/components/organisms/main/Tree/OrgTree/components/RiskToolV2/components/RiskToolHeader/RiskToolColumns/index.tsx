@@ -1,3 +1,4 @@
+import { GeneralInformationActionOutlet } from '../../GeneralInformationActions';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { FC } from 'react';
 
@@ -70,9 +71,21 @@ export const RiskToolColumns: FC<
                 cursor: isSortable ? 'pointer' : 'default',
               }}
             >
-              <SText noBreak fontWeight={700} color="text.primary">
+              <SText
+                fontWeight={700}
+                color="text.primary"
+                sx={{
+                  minWidth: 0,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  textAlign: 'center',
+                  lineHeight: 1.25,
+                }}
+              >
                 {column.label}
               </SText>
+              <GeneralInformationActionOutlet column={column.filterKey} />
               {isSortable && (
                 <StyledSArrowUpFilterIcon
                   filter={isFilterSelected ? selectedGhoFilter.value || '' : ''}

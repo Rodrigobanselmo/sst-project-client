@@ -1,3 +1,4 @@
+import { GeneralInformationActionsProvider } from '../../GeneralInformationActions';
 import React, {
   createContext,
   useCallback,
@@ -122,9 +123,11 @@ export function RiskRowsExpandProvider({
   );
 
   return (
-    <RiskRowsExpandContext.Provider value={value}>
-      {children}
-    </RiskRowsExpandContext.Provider>
+    <GeneralInformationActionsProvider>
+      <RiskRowsExpandContext.Provider value={value}>
+        {children}
+      </RiskRowsExpandContext.Provider>
+    </GeneralInformationActionsProvider>
   );
 }
 

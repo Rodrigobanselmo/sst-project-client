@@ -1,3 +1,4 @@
+import { GeneralInformationScope } from '../../GeneralInformationActions';
 import type { IRiskData } from 'core/interfaces/api/IRiskData';
 import type { AiRiskOccurrenceIdentity } from '../../../risk-factors-ai/by-risk-occurrence/ai-risk-occurrence.identity';
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -71,8 +72,15 @@ export const RiskToolSingleRiskRow: FC<
     upsertRiskData,
   } = useColumnAction();
 
-  const handleSelect = async (values: Partial<IUpsertRiskData>, context?: { occurrence: AiRiskOccurrenceIdentity }, onSaved?: (row: IRiskData) => void) => {
-    if (!isOriginEdit && (readOnly || riskData?.canEditOnThisEntity === false)) {
+  const handleSelect = async (
+    values: Partial<IUpsertRiskData>,
+    context?: { occurrence: AiRiskOccurrenceIdentity },
+    onSaved?: (row: IRiskData) => void,
+  ) => {
+    if (
+      !isOriginEdit &&
+      (readOnly || riskData?.canEditOnThisEntity === false)
+    ) {
       return;
     }
     if (!risk?.id) return;
@@ -108,14 +116,23 @@ export const RiskToolSingleRiskRow: FC<
       riskFactorGroupDataId: riskGroupId as string,
       ...buildRiskDataUpsertWorkspaceFields({
         isHierarchy,
-        hierarchyWorkspaceId: selectedParts[1] ||
-          (targetGho?.type === 'HIERARCHY' && headerWorkspaceId && targetGho.workspaceIds?.includes(headerWorkspaceId)
-            ? headerWorkspaceId : undefined),
+        hierarchyWorkspaceId:
+          selectedParts[1] ||
+          (targetGho?.type === 'HIERARCHY' &&
+          headerWorkspaceId &&
+          targetGho.workspaceIds?.includes(headerWorkspaceId)
+            ? headerWorkspaceId
+            : undefined),
         explicitWorkspaceId: values.workspaceId,
         routeWorkspaceId: query.workspaceId,
         tabWorkspaceId: query.tabWorkspaceId,
       }),
-      ...(context?.occurrence ? { occurrence: context.occurrence, workspaceId: context.occurrence.workspaceId } : {}),
+      ...(context?.occurrence
+        ? {
+            occurrence: context.occurrence,
+            workspaceId: context.occurrence.workspaceId,
+          }
+        : {}),
     } as IUpsertRiskData;
 
     const prepared = prepareWorkspaceProbabilityWrite({
@@ -132,12 +149,17 @@ export const RiskToolSingleRiskRow: FC<
       return;
     }
 
-    const saved = await onHandleSelectSave({ ...prepared.values }, riskData, { keepEmpty: true });
+    const saved = await onHandleSelectSave({ ...prepared.values }, riskData, {
+      keepEmpty: true,
+    });
     if (saved) onSaved?.(saved);
   };
 
   const handleHelp = async (data: Partial<IUpsertRiskData>) => {
-    if (!isOriginEdit && (readOnly || riskData?.canEditOnThisEntity === false)) {
+    if (
+      !isOriginEdit &&
+      (readOnly || riskData?.canEditOnThisEntity === false)
+    ) {
       return;
     }
     if (!risk?.id || (!isOriginEdit && !gho?.id)) return;
@@ -171,7 +193,10 @@ export const RiskToolSingleRiskRow: FC<
   };
 
   const handleRemove = async (values: Partial<IUpsertRiskData>) => {
-    if (!isOriginEdit && (readOnly || riskData?.canEditOnThisEntity === false)) {
+    if (
+      !isOriginEdit &&
+      (readOnly || riskData?.canEditOnThisEntity === false)
+    ) {
       return;
     }
     if (!risk?.id) return;
@@ -195,47 +220,63 @@ export const RiskToolSingleRiskRow: FC<
   };
 
   const handleEditEpi = async (epi: IEpi) => {
-    if (!isOriginEdit && (readOnly || riskData?.canEditOnThisEntity === false)) {
+    if (
+      !isOriginEdit &&
+      (readOnly || riskData?.canEditOnThisEntity === false)
+    ) {
       return;
     }
     onHandleEditEpi(epi, (epis) => handleSelect({ epis }));
   };
 
   const handleEditEngs = async (eng: IRecMed) => {
-    if (!isOriginEdit && (readOnly || riskData?.canEditOnThisEntity === false)) {
+    if (
+      !isOriginEdit &&
+      (readOnly || riskData?.canEditOnThisEntity === false)
+    ) {
       return;
     }
     onHandleEditEngs(eng, (engs) => handleSelect({ engs }));
   };
 
   const handleEditExams = async (exam: IExam) => {
-    if (!isOriginEdit && (readOnly || riskData?.canEditOnThisEntity === false)) {
+    if (
+      !isOriginEdit &&
+      (readOnly || riskData?.canEditOnThisEntity === false)
+    ) {
       return;
     }
-    onHandleEditExams(exam, (exams) => handleSelect({ exams }), risk?.type, risk);
+    onHandleEditExams(
+      exam,
+      (exams) => handleSelect({ exams }),
+      risk?.type,
+      risk,
+    );
   };
 
   return (
-    <RowColumns
-      data-risk-data-id={riskData?.id || undefined}
-      isLoading={upsertRiskData.isLoading}
-      hide={hide}
-      handleSelect={handleSelect}
-      handleHelp={handleHelp}
-      handleRemove={handleRemove}
-      riskData={riskData}
-      handleEditExams={handleEditExams}
-      risk={risk}
-      handleEditEpi={handleEditEpi}
-      handleEditEngs={handleEditEngs}
-      isRepresentAll={isRepresentAll}
-      probabilityCountSource={buildProbabilityCountSource(
-        gho,
-        viewData,
-        headerWorkspaceId,
-      )}
-      planWorkspaceId={planWorkspaceId}
-      readOnly={readOnly}
-    />
+    <GeneralInformationScope value={!!isRepresentAll && !readOnly}>
+      <RowColumns
+        data-risk-data-id={riskData?.id || undefined}
+        isLoading={upsertRiskData.isLoading}
+        hide={hide}
+        handleSelect={handleSelect}
+        handleHelp={handleHelp}
+        handleRemove={handleRemove}
+        riskData={riskData}
+        handleEditExams={handleEditExams}
+        risk={risk}
+        handleEditEpi={handleEditEpi}
+        handleEditEngs={handleEditEngs}
+        isRepresentAll={isRepresentAll}
+        probabilityCountSource={buildProbabilityCountSource(
+          gho,
+          viewData,
+          headerWorkspaceId,
+        )}
+        planWorkspaceId={planWorkspaceId}
+        readOnly={readOnly}
+      />
+    </GeneralInformationScope>
   );
 };

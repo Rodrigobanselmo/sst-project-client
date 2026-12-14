@@ -214,7 +214,7 @@ run('real characterization edit page subscribes to live form and state for butto
   assert.equal(pageSource.includes('hasUnsavedChanges'), true);
   assert.equal(pageSource.includes('getSaveActionColor'), true);
   assert.equal(pageSource.includes('saveActionColor'), true);
-  assert.equal(pageSource.includes('color={saveActionColor}'), true);
+  assert.equal(pageSource.includes("pendingChanges={saveActionColor === 'error'}"), true);
   assert.equal(pageSource.includes("saveRef.current = true"), true);
   assert.equal(pageSource.includes("saveRef.current = false"), true);
 });
@@ -286,3 +286,9 @@ run('hook uses useWatch and freezes baseline after hydration', () => {
 });
 
 console.log('\nAll characterization-editor-dirty tests passed.');
+
+run('saved snapshot with profile IDs is idempotent and ignores autosaved risk fields', () => {
+  const snapshot = getCharacterizationEditorSnapshot({ current: baseline });
+  assert.deepStrictEqual(getCharacterizationEditorSnapshot({ current: snapshot }), snapshot);
+  assert.equal(isCharacterizationEditorDirty({ current: { ...baseline, riskDatas: [{ probability: 4 }], updated_at: new Date() }, baseline: snapshot, form: {} }), false);
+});

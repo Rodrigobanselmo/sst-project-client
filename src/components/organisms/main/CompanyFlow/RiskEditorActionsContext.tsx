@@ -92,13 +92,37 @@ export function RiskEditorActionsOutlet() {
 export function RiskEditorRecordAction({
   command,
   pendingChanges = false,
+  showLabel = false,
   children,
   ...props
 }: SActionButtonProps & {
   command: 'save' | 'exit' | 'cancel' | 'delete';
   pendingChanges?: boolean;
+  showLabel?: boolean;
 }) {
   const context = useContext(RiskEditorActionsContext);
+  if (showLabel) {
+    const Icon = {
+      save: SaveOutlined,
+      exit: ExitToAppOutlined,
+      cancel: CloseRounded,
+      delete: DeleteOutline,
+    }[command];
+    return (
+      <SActionButton
+        {...props}
+        startIcon={<Icon sx={{ fontSize: 20 }} />}
+        sx={[
+          ...(Array.isArray(props.sx) ? props.sx : props.sx ? [props.sx] : []),
+          ...(pendingChanges && (command === 'save' || command === 'exit')
+            ? [{ '&&, &&:hover, &&:active': { color: 'error.main' } }]
+            : []),
+        ]}
+      >
+        {children}
+      </SActionButton>
+    );
+  }
   if (!context || (!context.target && !context.compactActive))
     return <SActionButton {...props}>{children}</SActionButton>;
   if (command === 'exit') return null;

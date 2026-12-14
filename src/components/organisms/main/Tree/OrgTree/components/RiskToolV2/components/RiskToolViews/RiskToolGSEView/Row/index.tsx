@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 
-import { Box } from '@mui/material';
+import { Box, ButtonBase } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { RiskEnum } from 'project/enum/risk.enums';
 
 import { useAppSelector } from 'core/hooks/useAppSelector';
@@ -28,6 +29,7 @@ export const RiskToolGSEViewRow = React.memo<SideRowProps>(
     const searchSelected = useAppSelector((state) => state?.gho.searchRisk);
     const expandCtx = useRiskRowsExpandOptional();
     const dnd = useRiskCatalogDndOptional();
+    const [generalExpanded, setGeneralExpanded] = useState(false);
 
     const rowId = useMemo(
       () => String(riskData?.id || risk?.id || riskData?.riskId || ''),
@@ -52,6 +54,57 @@ export const RiskToolGSEViewRow = React.memo<SideRowProps>(
       isBatchSelecting && dnd?.batchSession?.sourceRiskId === risk.id;
     const isBatchDestination =
       isBatchSelecting && dnd?.batchSession?.sourceRiskId !== risk.id;
+
+    if (isRepresentAll)
+      return (
+        <RiskFactorAiOccurrenceBoundary riskData={riskData} disabled>
+          <Box
+            component="section"
+            aria-label="Informações gerais do conjunto caracterizado"
+            sx={{
+              width: '100%',
+              flexShrink: 0,
+              mt: 8,
+              pt: 6,
+              borderTop: '1px solid',
+              borderColor: 'divider',
+            }}
+          >
+            <ButtonBase
+              onClick={() => setGeneralExpanded((value) => !value)}
+              aria-expanded={generalExpanded}
+              aria-label={`${generalExpanded ? 'Recolher' : 'Expandir'} informações gerais`}
+              sx={{
+                px: 4,
+                py: 4,
+                color: 'text.secondary',
+                fontSize: 12,
+                gap: 2,
+              }}
+            >
+              <ExpandMoreIcon
+                sx={{
+                  fontSize: 20,
+                  transform: generalExpanded
+                    ? 'rotate(0deg)'
+                    : 'rotate(-90deg)',
+                }}
+              />
+              Informações gerais · aplicáveis a todo o conjunto caracterizado
+            </ButtonBase>
+            <Box sx={{ display: generalExpanded ? 'block' : 'none' }}>
+              <RiskToolSingleRiskRow
+                hide={false}
+                riskGroupId={riskGroupId}
+                risk={risk}
+                riskData={riskData}
+                isRepresentAll
+                readOnly={readOnly}
+              />
+            </Box>
+          </Box>
+        </RiskFactorAiOccurrenceBoundary>
+      );
 
     return (
       <RiskFactorAiOccurrenceBoundary

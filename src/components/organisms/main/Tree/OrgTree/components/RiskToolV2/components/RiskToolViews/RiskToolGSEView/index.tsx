@@ -172,6 +172,7 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
     () => [
       ...typeGroupIds,
       ...[...groupedRows.direct, ...groupedRows.inherited]
+        .filter(([, risk]) => !risk.representAll)
         .map(([riskData, risk]) =>
           String(riskData?.id || risk?.id || riskData?.riskId || ''),
         )
@@ -260,19 +261,17 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
           )}
         />
       )}
-      {(groupByRiskType
-        ? groupedRows.direct.filter(
-            ([, risk]) => risk.type === RiskEnum.OUTROS && risk.representAll,
-          )
-        : groupedRows.direct
-      ).map(([riskData, risk]) => (
-        <RiskToolGSEViewRow
-          key={riskData?.id || `direct-${risk?.id}`}
-          risk={risk}
-          riskData={riskData}
-          riskGroupId={riskGroupId}
-        />
-      ))}
+      {!groupByRiskType &&
+        groupedRows.direct
+          .filter(([, risk]) => !risk.representAll)
+          .map(([riskData, risk]) => (
+            <RiskToolGSEViewRow
+              key={riskData?.id || `direct-${risk?.id}`}
+              risk={risk}
+              riskData={riskData}
+              riskGroupId={riskGroupId}
+            />
+          ))}
       {showInheritedSection && (
         <>
           <Box
@@ -380,6 +379,18 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
           </Collapse>
         </>
       )}
+      {groupedRows.direct
+        .filter(
+          ([, risk]) => risk.type === RiskEnum.OUTROS && risk.representAll,
+        )
+        .map(([riskData, risk]) => (
+          <RiskToolGSEViewRow
+            key={riskData?.id || `general-${risk.id}`}
+            risk={risk}
+            riskData={riskData}
+            riskGroupId={riskGroupId}
+          />
+        ))}
     </>
   );
 };

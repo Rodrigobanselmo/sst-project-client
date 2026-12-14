@@ -1,9 +1,29 @@
+import { selectedExplosivesOperations } from 'core/utils/explosives-operations';
+import { isExplosivesLoadingActivity } from 'core/utils/explosives-loading';
+import { isExplosivesPrimingActivity } from 'core/utils/explosives-priming';
+import EditOutlined from '@mui/icons-material/EditOutlined';
+import RestoreRounded from '@mui/icons-material/RestoreRounded';
 import RefreshRounded from '@mui/icons-material/RefreshRounded';
 import { useState } from 'react';
 import { useQuery } from 'react-query';
-import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Radio,
+  RadioGroup,
+  TextField,
+  FormControlLabel,
+  CircularProgress,
+  Stack,
+  Typography,
+  Tooltip,
+} from '@mui/material';
 import { ApiRoutesEnum } from 'core/enums/api-routes.enums';
 import { api } from 'core/services/apiClient';
+import type { PericulosidadeInterpretation } from 'core/interfaces/api/IRiskData';
+import { isElectricalPericulosidadeRisk } from 'core/utils/electricity-conditions';
+import { isExplosivesStorageActivity } from 'core/utils/explosives-storage';
+import { isExplosivesTransportActivity } from 'core/utils/explosives-transport';
 import { IRiskData } from 'core/interfaces/api/IRiskData';
 import { IRiskFactors } from 'core/interfaces/api/IRiskFactors';
 import { ExposureTypeMap } from 'core/enums/exposure.enum';
@@ -11,7 +31,10 @@ import { EsocialFormSection } from './EsocialFormSection';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 
 type Diagnostic = {
+  automaticActivityConclusion?: string | null;
+  conclusionCustomized?: boolean;
   status:
+    | 'PROFESSIONAL_OPINION'
     | 'ACTIVITY_NOT_CHARACTERIZED'
     | 'ACTIVITY_CHARACTERIZED'
     | 'REQUIRES_REVIEW'
@@ -21,6 +44,25 @@ type Diagnostic = {
     | 'FAVORABLE_REPORT';
   exposure: IRiskData['exposure'];
   exposurePreview?: boolean;
+  interpretationPreview?: boolean;
+  interpretation?: {
+    considerSumula364: boolean;
+    mode?: 'TST_364' | 'CLT_193_LITERAL' | 'PROFESSIONAL';
+    professionalBasis?: string;
+    explicit: boolean;
+    reviewedAt?: string;
+    reviewedByUserId?: number;
+  };
+  professionalReferences?: {
+    note: { url: string; label: string };
+    references: { id: string; title: string; url: string; scope: string }[];
+  };
+  normativeAssessment?: {
+    status: string;
+    conclusion?: string;
+    pending?: string[];
+    technicalBasis?: string;
+  };
   hypotheses?: {
     hypothesis: string;
     status: string;
@@ -47,12 +89,70 @@ export function PericulosidadeDiagnostic({
   risk,
   companyId,
   workspaceId,
+  readOnly = false,
+  onInterpretationChange,
 }: {
   row: Partial<IRiskData>;
   risk: IRiskFactors;
   companyId: string;
   workspaceId?: string;
+  readOnly?: boolean;
+  onInterpretationChange?: (
+    choice: PericulosidadeInterpretation,
+  ) => Promise<void>;
 }) {
+  const electrical = isElectricalPericulosidadeRisk(risk);
+  const sumulaTooltip =
+    'Nesta avaliação de eletricidade, o item 3 do Anexo 4 da NR-16 já equipara a exposição intermitente à permanente e exclui a eventual, fortuita ou fora da rotina. A Súmula 364 é dispensável para esse critério; esta opção não altera o enquadramento previsto na norma.';
+  const supportsLiteral =
+    !!selectedExplosivesOperations(row.activities?.activities).length ||
+    row.activities?.activities?.some(
+      (a) =>
+        isExplosivesStorageActivity(a) ||
+        isExplosivesTransportActivity(a) ||
+        isExplosivesPrimingActivity(a) ||
+        isExplosivesLoadingActivity(a),
+    );
+  const supportsInterpretation =
+    !!risk.otherAppendix?.includes('NR 16') ||
+    !!risk.activities?.some((a) => a.activityType === 'PERICULOSIDADE') ||
+    !!row.activities?.activities?.some(
+      (a) => a.activityType === 'PERICULOSIDADE',
+    );
+  const choice = row.activities?.periculosidadeInterpretation;
+  const mode =
+    choice?.mode ||
+    (choice?.considerSumula364 === false ? 'CLT_193_LITERAL' : 'TST_364');
+  const [conclusionDraft, setConclusionDraft] = useState<string | null>(null);
+  const [basisDraft, setBasisDraft] = useState<string | null>(null);
+  const basisTemplate =
+    'A menor frequência ou duração da exposição pode reduzir a probabilidade de ocorrência, mas não elimina, por si só, o potencial de consequências graves ou fatais de um evento perigoso. Um único evento pode produzir danos relevantes, sem exigir exposição habitual, permanente ou crônica. Adoto esse critério técnico próprio para o cenário caracterizado, considerando a atividade, a fonte geradora, o mecanismo do evento e os controles existentes, reconhecendo que esse posicionamento pode divergir dos critérios legais e jurisprudenciais de concessão do adicional.';
+  const updateMode = async (
+    next: 'TST_364' | 'CLT_193_LITERAL' | 'PROFESSIONAL',
+  ) => {
+    setChoiceBusy(true);
+    setChoiceError(false);
+    try {
+      const { professionalBasis, ...previous } = choice || {};
+      await onInterpretationChange?.({
+        ...previous,
+        version: 1,
+        considerSumula364: next === 'TST_364',
+        mode: next,
+        ...(next === 'PROFESSIONAL'
+          ? { professionalBasis: professionalBasis || basisTemplate }
+          : {}),
+      });
+      setBasisDraft(null);
+      setConclusionDraft(null);
+    } catch {
+      setChoiceError(true);
+    } finally {
+      setChoiceBusy(false);
+    }
+  };
+  const [choiceBusy, setChoiceBusy] = useState(false);
+  const [choiceError, setChoiceError] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [conclusionExpanded, setConclusionExpanded] = useState(true);
   const [basisExpanded, setBasisExpanded] = useState(false);
@@ -72,7 +172,13 @@ export function PericulosidadeDiagnostic({
         await api.get(
           `${ApiRoutesEnum.RISK_DATA}/${companyId}/${row.riskFactorGroupDataId}/assessment/${row.id}/periculosidade`,
           {
-            params: { workspaceId, exposure: row.exposure ?? 'UNSPECIFIED' },
+            params: {
+              workspaceId,
+              exposure: row.exposure ?? 'UNSPECIFIED',
+              ...(supportsInterpretation && choice
+                ? { interpretationMode: mode }
+                : {}),
+            },
             signal,
           },
         )
@@ -102,6 +208,43 @@ export function PericulosidadeDiagnostic({
           : 'Ainda não há cargos abrangidos. A conclusão refere-se às condições da atividade descrita.'
       }`
     : data?.conclusion;
+  const quietFieldSx = {
+    '&&&& .MuiInputBase-root': {
+      backgroundColor: 'transparent',
+      borderRadius: '8px',
+      fontSize: '12px',
+      lineHeight: 1.6,
+      p: '12px',
+    },
+    '&&&& .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline': {
+      borderColor: (theme: any) => `${theme.palette.divider} !important`,
+      borderWidth: '1px !important',
+    },
+    '&&&& textarea': {
+      padding: '0 !important',
+      fontSize: 'inherit',
+      lineHeight: 'inherit',
+    },
+  };
+  const saveConclusion = async (text?: string) => {
+    setChoiceBusy(true);
+    setChoiceError(false);
+    try {
+      const { customConclusion, ...previous } = choice || {
+        version: 1 as const,
+        considerSumula364: true,
+      };
+      await onInterpretationChange?.({
+        ...previous,
+        ...(text ? { customConclusion: text.trim() } : {}),
+      });
+      setConclusionDraft(null);
+    } catch {
+      setChoiceError(true);
+    } finally {
+      setChoiceBusy(false);
+    }
+  };
   const favorable =
     data?.status === 'ACTIVITY_CHARACTERIZED' ||
     data?.status === 'FAVORABLE_REPORT';
@@ -145,55 +288,307 @@ export function PericulosidadeDiagnostic({
             <EsocialFormSection
               title="Conclusão"
               headerAction={
-                <SActionButton
-                  appearance="command"
-                  aria-label="Atualizar conclusão"
-                  title="Atualizar conclusão"
-                  aria-busy={query.isFetching}
-                  disabled={!workspaceId || query.isFetching}
-                  onClick={() => query.refetch()}
-                  sx={{
-                    minWidth: 24,
-                    minHeight: 24,
-                    width: 24,
-                    height: 24,
-                    p: 0,
-                    '&&, &&:hover, &&:active, &&.Mui-disabled': {
-                      background: 'transparent',
-                      border: 0,
-                      boxShadow: 'none',
-                      backdropFilter: 'none',
-                    },
-                  }}
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  flexWrap="wrap"
+                  spacing={4}
                 >
-                  {query.isFetching ? (
-                    <CircularProgress size={14} color="inherit" />
-                  ) : (
-                    <RefreshRounded sx={{ fontSize: 16 }} />
+                  <SActionButton
+                    appearance="command"
+                    aria-label="Atualizar conclusão"
+                    title="Atualizar conclusão"
+                    aria-busy={query.isFetching}
+                    disabled={!workspaceId || query.isFetching}
+                    onClick={() => query.refetch()}
+                    sx={{
+                      minWidth: 24,
+                      minHeight: 24,
+                      width: 24,
+                      height: 24,
+                      p: 0,
+                      '&&, &&:hover, &&:active, &&.Mui-disabled': {
+                        background: 'transparent',
+                        border: 0,
+                        boxShadow: 'none',
+                        backdropFilter: 'none',
+                      },
+                    }}
+                  >
+                    {query.isFetching ? (
+                      <CircularProgress size={14} color="inherit" />
+                    ) : (
+                      <RefreshRounded sx={{ fontSize: 16 }} />
+                    )}
+                  </SActionButton>
+                  {supportsInterpretation && (
+                    <RadioGroup
+                      row
+                      aria-label="Critério da conclusão de periculosidade"
+                      value={mode}
+                      onClick={(event) => event.stopPropagation()}
+                      onKeyDown={(event) => event.stopPropagation()}
+                      onChange={(_, next) =>
+                        updateMode(
+                          next as
+                            | 'TST_364'
+                            | 'CLT_193_LITERAL'
+                            | 'PROFESSIONAL',
+                        )
+                      }
+                    >
+                      {[
+                        ...(electrical
+                          ? [
+                              {
+                                value: 'TST_364',
+                                label: 'Enquadramento pela NR-16',
+                              },
+                            ]
+                          : []),
+                        {
+                          value: electrical ? 'SUMULA_NOT_REQUIRED' : 'TST_364',
+                          label: 'Considerar Súmula 364, I, do TST',
+                          unavailable: electrical,
+                        },
+                        ...(supportsLiteral
+                          ? [
+                              {
+                                value: 'CLT_193_LITERAL',
+                                label: 'Leitura literal da CLT',
+                              },
+                            ]
+                          : []),
+                        {
+                          value: 'PROFESSIONAL',
+                          label: 'Posicionamento técnico próprio',
+                        },
+                      ].map(
+                        ({
+                          value,
+                          label,
+                          unavailable = false,
+                        }: {
+                          value: string;
+                          label: string;
+                          unavailable?: boolean;
+                        }) => (
+                          <Tooltip
+                            key={value}
+                            title={unavailable ? sumulaTooltip : ''}
+                            arrow
+                          >
+                            <Box
+                              component="span"
+                              tabIndex={unavailable ? 0 : undefined}
+                              aria-label={
+                                unavailable ? sumulaTooltip : undefined
+                              }
+                              sx={{ display: 'inline-flex' }}
+                            >
+                              <FormControlLabel
+                                value={value}
+                                label={label}
+                                disabled={
+                                  unavailable ||
+                                  readOnly ||
+                                  choiceBusy ||
+                                  !onInterpretationChange
+                                }
+                                sx={{
+                                  m: 0,
+                                  mr: 4,
+                                  '& .MuiFormControlLabel-label': {
+                                    fontSize: 12,
+                                    color: unavailable
+                                      ? 'text.disabled'
+                                      : 'text.primary',
+                                  },
+                                }}
+                                control={<Radio size="small" />}
+                              />
+                            </Box>
+                          </Tooltip>
+                        ),
+                      )}
+                    </RadioGroup>
                   )}
-                </SActionButton>
+                </Stack>
               }
               expanded={conclusionExpanded}
               onChange={setConclusionExpanded}
             >
-              {data.exposurePreview && (
+              {choiceError && (
+                <Alert severity="error">
+                  Não foi possível salvar a alteração. A versão anterior foi
+                  preservada.
+                </Alert>
+              )}
+              {supportsInterpretation && (
                 <Typography
                   variant="caption"
                   color="text.secondary"
                   sx={{ display: 'block', mb: 4 }}
                 >
-                  Prévia com a exposição selecionada. Salve a avaliação para
+                  {mode === 'PROFESSIONAL'
+                    ? 'Posicionamento técnico do profissional; pode divergir do enquadramento normativo e jurisprudencial. Não altera a exposição nem registra decisão de pagamento da empresa.'
+                    : !supportsLiteral
+                      ? 'Resultado do enquadramento disponível no sistema, sujeito às condições e limitações de cada hipótese.'
+                      : mode === 'TST_364'
+                        ? 'Critério: CLT e NR-16, com a interpretação da Súmula 364.'
+                        : 'Critério: leitura literal do art. 193 da CLT e da NR-16. Apenas exposição habitual/permanente atende ao requisito de frequência neste modo.'}{' '}
+                  A escolha pertence somente a esta avaliação. O registro de
+                  usuário e data aparece na base técnica.
+                </Typography>
+              )}
+              {mode === 'PROFESSIONAL' && (
+                <Stack spacing={4} sx={{ mb: 6 }}>
+                  <TextField
+                    variant="outlined"
+                    sx={quietFieldSx}
+                    multiline
+                    minRows={3}
+                    fullWidth
+                    label="Fundamentação própria do profissional"
+                    value={
+                      basisDraft ?? (choice?.professionalBasis || basisTemplate)
+                    }
+                    onChange={(event) => setBasisDraft(event.target.value)}
+                    disabled={readOnly || choiceBusy}
+                    inputProps={{ maxLength: 6000 }}
+                    helperText="Registre como o mecanismo do evento, a fonte geradora e os controles do cenário sustentam sua conclusão. As referências ficam na base técnica."
+                  />
+                  {basisDraft !== null && (
+                    <SActionButton
+                      disabled={
+                        readOnly || choiceBusy || basisDraft.trim().length < 30
+                      }
+                      onClick={async () => {
+                        setChoiceBusy(true);
+                        setChoiceError(false);
+                        try {
+                          await onInterpretationChange?.({
+                            ...choice,
+                            version: 1,
+                            considerSumula364: false,
+                            mode: 'PROFESSIONAL',
+                            professionalBasis: basisDraft,
+                          });
+                          setBasisDraft(null);
+                        } catch {
+                          setChoiceError(true);
+                        } finally {
+                          setChoiceBusy(false);
+                        }
+                      }}
+                    >
+                      Registrar fundamentação
+                    </SActionButton>
+                  )}
+                </Stack>
+              )}
+              {(data.exposurePreview || data.interpretationPreview) && (
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ display: 'block', mb: 4 }}
+                >
+                  Prévia com os critérios selecionados. Salve a avaliação para
                   confirmar essa alteração.
                 </Typography>
               )}
-              <Typography
-                variant="body2"
-                color="text.primary"
-                sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+              <Stack
+                direction="row"
+                spacing={4}
+                sx={{ mb: 4, flexWrap: 'wrap', gap: 4 }}
               >
-                {scopedConclusion ||
-                  'Ainda não há conclusão disponível para este cadastro.'}
-              </Typography>
+                {conclusionDraft === null && (
+                  <SActionButton
+                    size="small"
+                    startIcon={<EditOutlined />}
+                    disabled={
+                      readOnly ||
+                      choiceBusy ||
+                      !onInterpretationChange ||
+                      !data.activityConclusion
+                    }
+                    onClick={() =>
+                      setConclusionDraft(data.activityConclusion || '')
+                    }
+                  >
+                    Editar conclusão
+                  </SActionButton>
+                )}
+                {(data.conclusionCustomized || conclusionDraft !== null) && (
+                  <SActionButton
+                    size="small"
+                    startIcon={<RestoreRounded />}
+                    disabled={readOnly || choiceBusy}
+                    onClick={() =>
+                      data.conclusionCustomized
+                        ? saveConclusion()
+                        : setConclusionDraft(null)
+                    }
+                  >
+                    Restaurar conclusão automática
+                  </SActionButton>
+                )}
+                {data.conclusionCustomized && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ alignSelf: 'center' }}
+                  >
+                    Conclusão personalizada pelo profissional
+                  </Typography>
+                )}
+              </Stack>
+              {conclusionDraft !== null ? (
+                <Stack spacing={4}>
+                  <TextField
+                    variant="outlined"
+                    sx={quietFieldSx}
+                    multiline
+                    minRows={5}
+                    fullWidth
+                    label="Conclusão personalizada"
+                    value={conclusionDraft}
+                    onChange={(e) => setConclusionDraft(e.target.value)}
+                    inputProps={{ maxLength: 12000 }}
+                    disabled={readOnly || choiceBusy}
+                    helperText="Texto da conclusão sob responsabilidade do profissional. Os cargos abrangidos continuam vinculados à avaliação."
+                  />
+                  <Stack direction="row" spacing={4}>
+                    <SActionButton
+                      appearance="brand-heavy"
+                      disabled={
+                        readOnly ||
+                        choiceBusy ||
+                        conclusionDraft.trim().length < 10
+                      }
+                      onClick={() => saveConclusion(conclusionDraft)}
+                    >
+                      Salvar conclusão
+                    </SActionButton>
+                    <SActionButton
+                      appearance="brand-light"
+                      disabled={choiceBusy}
+                      onClick={() => setConclusionDraft(null)}
+                    >
+                      Cancelar
+                    </SActionButton>
+                  </Stack>
+                </Stack>
+              ) : (
+                <Typography
+                  variant="body2"
+                  color="text.primary"
+                  sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+                >
+                  {scopedConclusion ||
+                    'Ainda não há conclusão disponível para este cadastro.'}
+                </Typography>
+              )}
             </EsocialFormSection>
             <EsocialFormSection
               title="Base técnica e legal"
@@ -208,18 +603,26 @@ export function PericulosidadeDiagnostic({
                   consulta.
                 </Typography>
                 <Alert severity={favorable ? 'warning' : 'info'}>
-                  {favorable
-                    ? 'A atividade apresenta enquadramento de periculosidade nas condições cadastradas.'
-                    : data.status === 'ACTIVITY_NOT_CHARACTERIZED'
-                      ? 'As condições declaradas não caracterizam as hipóteses selecionadas.'
-                      : data.status === 'REQUIRES_REVIEW'
-                        ? 'A conclusão da atividade depende do esclarecimento das condições abaixo.'
-                        : data.status === 'MISSING_ACTIVITY'
-                          ? 'O fator possui enquadramento NR-16, mas não entra na seleção atual do laudo porque não há dados de atividade salvos.'
-                          : data.status === 'OUT_OF_SCOPE'
-                            ? 'O fator não foi reconhecido pela seleção atual de anexos do laudo de periculosidade.'
-                            : 'Não há cargos abrangidos identificados neste contexto para emitir a conclusão.'}
+                  {data.status === 'PROFESSIONAL_OPINION'
+                    ? 'Conclusão técnica própria registrada. O enquadramento normativo do sistema permanece disponível abaixo.'
+                    : favorable
+                      ? 'A atividade apresenta enquadramento de periculosidade nas condições cadastradas.'
+                      : data.status === 'ACTIVITY_NOT_CHARACTERIZED'
+                        ? 'As condições caracterizadas não caracterizam as hipóteses selecionadas.'
+                        : data.status === 'REQUIRES_REVIEW'
+                          ? 'A conclusão da atividade depende do esclarecimento das condições abaixo.'
+                          : data.status === 'MISSING_ACTIVITY'
+                            ? 'O fator possui enquadramento NR-16, mas não entra na seleção atual do laudo porque não há dados de atividade salvos.'
+                            : data.status === 'OUT_OF_SCOPE'
+                              ? 'O fator não foi reconhecido pela seleção atual de anexos do laudo de periculosidade.'
+                              : 'Não há cargos abrangidos identificados neste contexto para emitir a conclusão.'}
                 </Alert>
+                {data.conclusionCustomized &&
+                  value(
+                    'Conclusão automática preservada',
+                    data.automaticActivityConclusion ||
+                      'Sem conclusão automática disponível.',
+                  )}
                 {value('Fator de risco', risk.name)}
                 {value(
                   'Origem da avaliação / estabelecimento',
@@ -243,9 +646,9 @@ export function PericulosidadeDiagnostic({
                       (
                         {
                           CHARACTERIZED:
-                            'Caracterizada nas condições declaradas',
+                            'Caracterizada nas condições caracterizadas',
                           NOT_CHARACTERIZED:
-                            'Não caracterizada nas condições declaradas',
+                            'Não caracterizada nas condições caracterizadas',
                           PENDING: 'Pendente de esclarecimento',
                         } as Record<string, string>
                       )[h.status],
@@ -253,6 +656,48 @@ export function PericulosidadeDiagnostic({
                       ...h.pending,
                     ].join('\n'),
                   ),
+                )}
+                {data.interpretation &&
+                  !data.interpretationPreview &&
+                  value(
+                    'Critério de interpretação registrado',
+                    `${data.interpretation.mode === 'PROFESSIONAL' ? 'Posicionamento técnico próprio' : data.interpretation.considerSumula364 ? 'Enquadramento do sistema' : 'Leitura literal da CLT, sem aplicar Súmula 364'}${data.interpretation.reviewedAt ? ` · registrado em ${new Date(data.interpretation.reviewedAt).toLocaleString('pt-BR')}, usuário ${data.interpretation.reviewedByUserId}` : ' · padrão anterior, sem confirmação registrada'}`,
+                  )}
+                {data.normativeAssessment &&
+                  value(
+                    'Resultado do enquadramento do sistema — preservado para comparação',
+                    data.normativeAssessment.conclusion ||
+                      data.normativeAssessment.status,
+                  )}
+                {data.interpretation?.professionalBasis &&
+                  value(
+                    'Fundamentação registrada pelo profissional',
+                    data.interpretation.professionalBasis,
+                  )}
+                {data.professionalReferences && (
+                  <Box>
+                    <Typography variant="body2" color="text.primary">
+                      Referências técnicas complementares — uso opcional
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      Apoio ao debate e a mecanismos específicos; não comprovam
+                      os fatos desta avaliação nem equivalem a norma ou consenso
+                      sobre adicional.
+                    </Typography>
+                    <Box
+                      component="a"
+                      href={data.professionalReferences.note.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      sx={{
+                        color: 'text.primary',
+                        textDecoration: 'underline',
+                        fontSize: 13,
+                      }}
+                    >
+                      Consultar síntese técnica e referências
+                    </Box>
+                  </Box>
                 )}
                 {data.technicalBasis &&
                   value(

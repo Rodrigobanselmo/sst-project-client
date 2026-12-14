@@ -1,0 +1,26 @@
+{
+  "path": "/biblioteca/periculosidade-posicionamento-profissional.html",
+  "authorship": "Nota de síntese original SimpleSST",
+  "reviewedAt": "2026-12-14",
+  "references": [
+    {
+      "id": "lazzarotti2021",
+      "title": "LAZZAROTTI, Giovani. Perícia Trabalhista. 2. ed. UNIASSELVI, 2021. p. 71 (PDF p. 80).",
+      "url": "https://www.uniasselvi.com.br/extranet/layout/request/trilha/materiais/livro/livro.php?codigo=252336#page=80",
+      "scope": "Registro de posição didática que inclui exposição eventual; não é comprovação de regra jurídica nem consenso técnico."
+    },
+    {
+      "id": "oshaArc",
+      "title": "OSHA. Electric-Arc Flash Hazards. Consulta em 14/12/2026.",
+      "url": "https://www.osha.gov/electrical/flash-hazards",
+      "scope": "Apoio ao mecanismo de dano agudo por arco elétrico. Não estabelece adicional brasileiro e não demonstra todos os demais agentes."
+    },
+    {
+      "id": "nioshArc",
+      "title": "NIOSH. Arc Flash Awareness. DHHS Publication 2007-116d, 2007.",
+      "url": "https://www.cdc.gov/niosh/publications/numbered/2007-116.html",
+      "scope": "Potencial de lesões graves e morte em eventos de arco elétrico. Aplicação física específica, sem regra remuneratória brasileira."
+    }
+  ],
+  "scope": "Apoio opcional; não é norma nem consenso"
+}

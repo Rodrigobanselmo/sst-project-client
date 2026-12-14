@@ -76,6 +76,40 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
       <OptionalBiologicalReferences
         references={optionalBiologicalReferences(riskData)}
       />
+      {(riskData.otherAppendix?.includes('NR 16') ||
+        typedFields.some(
+          (a) => a.activityType === ActivityTypeEnum.PERICULOSIDADE,
+        )) && (
+        <Box
+          sx={{
+            p: 4,
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 2,
+          }}
+        >
+          <SText fontSize={13} color="text.primary">
+            Fundamentação técnica complementar de periculosidade
+          </SText>
+          <SText fontSize={12} color="text.secondary">
+            Apoio ao posicionamento próprio do profissional, disponível sem
+            aplicação automática. As fontes têm escopos e limitações distintos.
+          </SText>
+          <Box
+            component="a"
+            href="/biblioteca/periculosidade-posicionamento-profissional.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            sx={{
+              color: 'text.primary',
+              fontSize: 12,
+              textDecoration: 'underline',
+            }}
+          >
+            Consultar síntese técnica e referências bibliográficas
+          </Box>
+        </Box>
+      )}
       {visibleSections.map((section) => {
         const items = typedFields
           .map((activity, index) => ({ activity, index }))

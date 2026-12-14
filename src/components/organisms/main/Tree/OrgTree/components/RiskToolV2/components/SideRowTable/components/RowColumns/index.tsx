@@ -37,6 +37,7 @@ import { EsocialCodeEnum } from 'core/enums/esocial-code.enum';
 import { useRiskDataOperationWorkspaceId } from 'core/services/hooks/queries/useQueryRiskData';
 import { PericulosidadeDiagnostic } from '@v2/features/sst-operational/PericulosidadeDiagnostic';
 import { RiskDeclarationPanel } from '@v2/features/sst-operational/RiskDeclarationPanel';
+import { EsocialFormSection } from '@v2/features/sst-operational/EsocialFormSection';
 
 export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
   recordHeading,
@@ -230,7 +231,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
       >
         {!hide && EsocialCodeEnum.AUSENCIA_DE_RISCO != risk?.esocialCode && (
           <>
-            {!isRepresentAll ? (
+            {
               <SourceColumn
                 handleSelect={handleSelect}
                 handleRemove={handleRemove}
@@ -238,9 +239,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
                 risk={risk}
                 readOnly={readOnly}
               />
-            ) : (
-              <div />
-            )}
+            }
             <EpiColumn
               handleSelect={handleSelect}
               handleEdit={handleEditEpi}
@@ -336,7 +335,28 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
         )}
       </STGridItem>
       {!hide && !isRepresentAll && riskData?.id && risk?.id && (
-        <>
+        <EsocialFormSection
+          key={riskData.id}
+          title="Diagnósticos e eSocial"
+        >
+          {(risk.otherAppendix?.includes('NR 16') ||
+            risk.activities?.some(
+              (activity) => activity.activityType === 'PERICULOSIDADE',
+            )) && (
+            <PericulosidadeDiagnostic
+              row={riskData}
+              readOnly={readOnly || riskData.canEditOnThisEntity === false}
+              onInterpretationChange={(periculosidadeInterpretation) => handleSelect({ activities: { ...riskData.activities, periculosidadeInterpretation }, keepEmpty: true })}
+              risk={risk}
+              companyId={getCompanyId(riskData)}
+              workspaceId={
+                planWorkspaceId ||
+                operationWorkspaceId ||
+                riskData.workspaceId ||
+                undefined
+              }
+            />
+          )}
           <RiskDeclarationPanel
             key={riskData.id}
             companyId={getCompanyId(riskData)}
@@ -349,18 +369,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
             epcCount={riskData.engs?.length || 0}
             onSave={(json) => handleSelect({ json, keepEmpty: true })}
           />
-          {(risk.otherAppendix?.includes('NR 16') ||
-            risk.activities?.some(
-              (activity) => activity.activityType === 'PERICULOSIDADE',
-            )) && (
-            <PericulosidadeDiagnostic
-              row={riskData}
-              risk={risk}
-              companyId={getCompanyId(riskData)}
-              workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined}
-            />
-          )}
-        </>
+        </EsocialFormSection>
       )}
 
       {!recordHeading && dateActions}

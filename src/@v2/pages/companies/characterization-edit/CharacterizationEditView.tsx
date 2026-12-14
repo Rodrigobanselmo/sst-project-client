@@ -4,7 +4,6 @@ import {
   RiskEditorRecordAction,
 } from 'components/organisms/main/CompanyFlow/RiskEditorActionsContext';
 import { resolveCharacterizationEntryStep } from '@v2/pages/companies/characterizations/components/CharacterizationTable/quick-actions/characterization-wizard-step.util';
-import { riskEditorSaveActionSx } from 'configs/theme/risk-editor-action';
 import { CharacterizationRecordNavigation } from 'components/organisms/main/CompanyFlow/CharacterizationRecordNavigation';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -144,7 +143,7 @@ export const CharacterizationEditView = ({
         : undefined,
   });
   const saveActionColor = getSaveActionColor(!!hasUnsavedChanges);
-  const saveDisabled = loading;
+  const saveDisabled = loading || !!isDetailLoading || !hasUnsavedChanges;
 
   const hasHydratedType = !!characterizationData?.type;
   const isEditEntity = !isNew && !!characterizationData?.id;
@@ -287,13 +286,14 @@ export const CharacterizationEditView = ({
       }}
     >
       <RiskEditorRecordAction
+        showLabel
         command="cancel"
-        appearance="brand-light"
-        style={{ minWidth: 100 }}
+        appearance="command"
+        style={{ minWidth: 100, order: 3 }}
         id={IdsEnum.CANCEL_BUTTON}
         onClick={onCloseUnsaved}
       >
-        Cancelar
+        Fechar
       </RiskEditorRecordAction>
       <SActionButton
         appearance="glass"
@@ -314,35 +314,30 @@ export const CharacterizationEditView = ({
         Salvar Perfil
       </SActionButton>
       <RiskEditorRecordAction
+        showLabel
         command="save"
         pendingChanges={saveActionColor === 'error'}
         type="submit"
         style={{ minWidth: 100 }}
         id={IdsEnum.ADD_CHARACTERIZATION_ID}
-        sx={
-          saveActionColor === 'error' ? riskEditorSaveActionSx(true) : undefined
-        }
-        appearance="brand-light"
+        appearance="command"
         disabled={saveDisabled}
         onClick={() => (saveRef.current = true)}
       >
         Salvar
       </RiskEditorRecordAction>
       <RiskEditorRecordAction
+        showLabel
         command="exit"
+        pendingChanges={saveActionColor === 'error'}
         type="submit"
         style={{ minWidth: 100 }}
-        sx={
-          saveActionColor === 'error'
-            ? riskEditorSaveActionSx(true, true)
-            : undefined
-        }
-        appearance="brand-heavy"
+        appearance="command"
         loading={loading}
         disabled={saveDisabled}
         onClick={() => (saveRef.current = false)}
       >
-        {characterizationData.id ? 'Salvar e Sair' : 'Criar'}
+        Salvar e sair
       </RiskEditorRecordAction>
     </SFlex>
   );

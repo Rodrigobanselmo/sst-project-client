@@ -485,6 +485,13 @@ export const useEditCharacterization = (
     didHydrateFromDetailQueryRef.current = entityId;
 
     const baselineBeforeDetail = editorBaseline;
+    // The complete server record is the saved reference, never the partial list
+    // or the form while its tabs are still mounting. Draft merging below still
+    // preserves fields the user actually changed before this response.
+    isHydratingRef.current = false;
+    setEditorBaseline(
+      getCharacterizationEditorSnapshot({ current: detailSource }),
+    );
 
     setCharacterizationData((oldData) => {
       const detailValues = cleanObjectNullValues({

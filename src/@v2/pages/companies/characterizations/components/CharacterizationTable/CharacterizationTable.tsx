@@ -580,6 +580,7 @@ export const CharacterizationTable = ({
           {[...orderChipList, ...paramsChipList]?.map((chip) => (
             <STableFilterChip
               key={1}
+              rounded
               leftLabel={chip.leftLabel}
               label={chip.label}
               onDelete={chip.onDelete}

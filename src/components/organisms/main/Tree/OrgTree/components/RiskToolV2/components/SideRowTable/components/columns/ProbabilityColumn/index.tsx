@@ -1,3 +1,4 @@
+import { isExplosivesPericulosidadeRisk } from 'core/utils/explosives-storage';
 import { isElectricalPericulosidadeRisk } from 'core/utils/electricity-conditions';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { initialActivityState } from 'components/organisms/modals/ModalAddActivity/hooks/useModalAddActivity';
@@ -221,6 +222,7 @@ const ProbabilityColumnContent: FC<
         exposure={exposure}
         onSelect={onChangeExposure}
         electrical={isElectricalPericulosidadeRisk(risk ?? {})}
+        explosives={isExplosivesPericulosidadeRisk(risk ?? {})}
       />
       {hasQuality && (
         <STagButton

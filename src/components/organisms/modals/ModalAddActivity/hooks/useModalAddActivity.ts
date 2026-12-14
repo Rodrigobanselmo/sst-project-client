@@ -1,3 +1,8 @@
+import type { ExplosivesOperationConditions } from 'core/utils/explosives-operations';
+import type { ExplosivesLoadingConditions } from 'core/utils/explosives-loading';
+import type { ExplosivesPrimingConditions } from 'core/utils/explosives-priming';
+import type { ExplosivesTransportConditions } from 'core/utils/explosives-transport';
+import type { ExplosivesStorageConditions } from 'core/utils/explosives-storage';
 import {
   ElectricityConditions,
   normalizeElectricityConditionsDraft,
@@ -29,6 +34,21 @@ export const initialActivityState = {
   } as IRiskFactors,
   activities: [],
   realActivity: '',
+  explosivesStorageConditions: undefined as
+    | ExplosivesStorageConditions
+    | undefined,
+  explosivesTransportConditions: undefined as
+    | ExplosivesTransportConditions
+    | undefined,
+  explosivesPrimingConditions: undefined as
+    | ExplosivesPrimingConditions
+    | undefined,
+  explosivesLoadingConditions: undefined as
+    | ExplosivesLoadingConditions
+    | undefined,
+  explosivesOperationConditions: undefined as
+    | ExplosivesOperationConditions
+    | undefined,
   electricityConditions: undefined as ElectricityConditions | undefined,
   exposure: undefined as string | undefined,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -36,6 +56,11 @@ export const initialActivityState = {
 };
 
 interface ISubmit {
+  explosivesStorageConditions?: ExplosivesStorageConditions;
+  explosivesTransportConditions?: ExplosivesTransportConditions;
+  explosivesPrimingConditions?: ExplosivesPrimingConditions;
+  explosivesLoadingConditions?: ExplosivesLoadingConditions;
+  explosivesOperationConditions?: ExplosivesOperationConditions;
   electricityConditions?: ElectricityConditions;
   activities: {
     description?: string;
@@ -92,6 +117,26 @@ export const useModalAddActivity = () => {
         initialDataRef.current = newData;
 
         setValue('activities', initialDataRef.current.activities);
+        setValue(
+          'explosivesStorageConditions',
+          initialDataRef.current.explosivesStorageConditions,
+        );
+        setValue(
+          'explosivesTransportConditions',
+          initialDataRef.current.explosivesTransportConditions,
+        );
+        setValue(
+          'explosivesPrimingConditions',
+          initialDataRef.current.explosivesPrimingConditions,
+        );
+        setValue(
+          'explosivesLoadingConditions',
+          initialDataRef.current.explosivesLoadingConditions,
+        );
+        setValue(
+          'explosivesOperationConditions',
+          initialDataRef.current.explosivesOperationConditions,
+        );
         setValue('realActivity', initialDataRef.current.realActivity);
         setValue(
           'electricityConditions',
@@ -154,7 +199,13 @@ export const useModalAddActivity = () => {
         ...activity,
       })),
       realActivity: dataFrom.realActivity,
+      periculosidadeInterpretation: (initialDataRef.current as any)
+        .periculosidadeInterpretation,
       electricityConditions,
+      explosivesStorageConditions: dataFrom.explosivesStorageConditions,
+      explosivesTransportConditions: dataFrom.explosivesTransportConditions,
+      explosivesPrimingConditions: dataFrom.explosivesPrimingConditions,
+      explosivesLoadingConditions: dataFrom.explosivesLoadingConditions,
     };
 
     data.onCreate && data.onCreate(submit);

@@ -1,3 +1,8 @@
+import type { ExplosivesOperationConditions } from 'core/utils/explosives-operations';
+import type { ExplosivesLoadingConditions } from 'core/utils/explosives-loading';
+import type { ExplosivesPrimingConditions } from 'core/utils/explosives-priming';
+import type { ExplosivesTransportConditions } from 'core/utils/explosives-transport';
+import type { ExplosivesStorageConditions } from 'core/utils/explosives-storage';
 import type { ElectricityConditions } from 'core/utils/electricity-conditions';
 import { StatusEnum } from 'project/enum/status.enum';
 
@@ -44,7 +49,23 @@ export type NoiseQuantityEvidence = {
   riskLevel: number;
 };
 
+export type PericulosidadeInterpretation = {
+  version: 1;
+  considerSumula364: boolean;
+  mode?: 'TST_364' | 'CLT_193_LITERAL' | 'PROFESSIONAL';
+  professionalBasis?: string;
+  customConclusion?: string;
+  reviewedAt?: string;
+  reviewedByUserId?: number;
+};
+
 export type IRiskDataActivities = {
+  periculosidadeInterpretation?: PericulosidadeInterpretation;
+  explosivesStorageConditions?: ExplosivesStorageConditions;
+  explosivesTransportConditions?: ExplosivesTransportConditions;
+  explosivesPrimingConditions?: ExplosivesPrimingConditions;
+  explosivesLoadingConditions?: ExplosivesLoadingConditions;
+  explosivesOperationConditions?: ExplosivesOperationConditions;
   electricityConditions?: ElectricityConditions;
   activities: {
     description?: string;

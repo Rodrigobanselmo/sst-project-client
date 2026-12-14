@@ -1,3 +1,8 @@
+import {
+  GeneralInformationAddAction,
+  useGeneralInformationScope,
+} from '../../../GeneralInformationActions';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { Box, Tooltip } from '@mui/material';
 import { MouseEvent } from 'react';
@@ -12,6 +17,25 @@ export function RiskColumnAddButton({
   label: string;
   disabled?: boolean;
 }) {
+  const general = useGeneralInformationScope();
+  if (general)
+    return (
+      <GeneralInformationAddAction label={label}>
+        <SActionButton
+          appearance="command"
+          aria-label={`${label} — geral do conjunto`}
+          title={`${label} — aplica-se ao conjunto caracterizado`}
+          disabled={disabled}
+          onClick={(event) => {
+            event.stopPropagation();
+            onClick(event as unknown as MouseEvent<HTMLDivElement>);
+          }}
+          sx={{ minWidth: 26, width: 26, height: 26, minHeight: 26, p: 0 }}
+        >
+          <AddRoundedIcon sx={{ fontSize: 18 }} />
+        </SActionButton>
+      </GeneralInformationAddAction>
+    );
   return (
     <Tooltip title={label}>
       <Box

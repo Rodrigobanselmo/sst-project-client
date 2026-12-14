@@ -584,7 +584,7 @@ export const RiskToolGhoHorizontal: FC<
         </RiskCommandBar>
       </Box>
 
-      {selected && !expandCtx?.allCollapsed && (
+      {selected && (
         <Box
           ref={columnsRef}
           mb={0}

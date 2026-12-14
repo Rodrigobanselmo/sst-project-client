@@ -68,7 +68,11 @@ export function getCharacterizationEditorSnapshot(params: {
     status: data.status,
     photos: resolvePhotoCount(data, params.photoCount),
     profiles: profiles
-      .map((profile) => (profile as { id?: string })?.id)
+      .map((profile) =>
+        typeof profile === 'string'
+          ? profile
+          : (profile as { id?: string })?.id,
+      )
       .filter(Boolean)
       .sort(),
   });
