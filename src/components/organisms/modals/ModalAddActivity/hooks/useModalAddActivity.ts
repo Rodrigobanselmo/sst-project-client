@@ -1,3 +1,4 @@
+import type { TrafficAgentConditions } from 'core/utils/traffic-agent-conditions';
 import type { MotorcycleConditions } from 'core/utils/motorcycle-conditions';
 import type { RobberyConditions } from 'core/utils/robbery-conditions';
 import type { FlammablesConditions } from 'core/utils/flammables-conditions';
@@ -36,6 +37,7 @@ export const initialActivityState = {
   } as IRiskFactors,
   activities: [],
   realActivity: '',
+  trafficAgentConditions: undefined as TrafficAgentConditions | undefined,
   motorcycleConditions: undefined as MotorcycleConditions | undefined,
   robberyConditions: undefined as RobberyConditions | undefined,
   flammablesConditions: undefined as FlammablesConditions | undefined,
@@ -60,6 +62,7 @@ export const initialActivityState = {
 };
 
 interface ISubmit {
+  trafficAgentConditions?: TrafficAgentConditions;
   motorcycleConditions?: MotorcycleConditions;
   robberyConditions?: RobberyConditions;
   flammablesConditions?: FlammablesConditions;
@@ -89,6 +92,7 @@ export const useModalAddActivity = () => {
   const updateMutation = useMutUpdateCompany();
   const cepMutation = useMutationCEP();
 
+  const [trafficAgentDateValid, setTrafficAgentDateValid] = useState(true);
   const [motorcycleDateValid, setMotorcycleDateValid] = useState(true);
   const { preventUnwantedChanges } = usePreventAction();
 
@@ -125,6 +129,11 @@ export const useModalAddActivity = () => {
         initialDataRef.current = newData;
 
         setValue('activities', initialDataRef.current.activities);
+        setTrafficAgentDateValid(true);
+        setValue(
+          'trafficAgentConditions',
+          initialDataRef.current.trafficAgentConditions,
+        );
         setMotorcycleDateValid(true);
         setValue(
           'motorcycleConditions',
@@ -198,7 +207,7 @@ export const useModalAddActivity = () => {
       return;
     }
     clearErrors('realActivity');
-    if (!motorcycleDateValid) {
+    if (!motorcycleDateValid || !trafficAgentDateValid) {
       setError('realActivity', {
         type: 'validate',
         message: 'Complete uma data de referência válida.',
@@ -227,6 +236,7 @@ export const useModalAddActivity = () => {
       periculosidadeInterpretation: (initialDataRef.current as any)
         .periculosidadeInterpretation,
       electricityConditions,
+      trafficAgentConditions: dataFrom.trafficAgentConditions,
       motorcycleConditions: dataFrom.motorcycleConditions,
       robberyConditions: dataFrom.robberyConditions,
       flammablesConditions: dataFrom.flammablesConditions,
@@ -243,6 +253,8 @@ export const useModalAddActivity = () => {
   };
 
   return {
+    trafficAgentDateValid,
+    setTrafficAgentDateValid,
     motorcycleDateValid,
     setMotorcycleDateValid,
     registerModal,

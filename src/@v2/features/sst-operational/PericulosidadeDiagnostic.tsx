@@ -1,3 +1,4 @@
+import { selectedTrafficAgentActivity } from 'core/utils/traffic-agent-conditions';
 import { Link } from '@mui/material';
 import { selectedMotorcycleActivity } from 'core/utils/motorcycle-conditions';
 import { periculosidadeConclusionEmphasis } from 'core/utils/periculosidade-conclusion-emphasis';
@@ -138,6 +139,9 @@ export function PericulosidadeDiagnostic({
   const electrical =
     isElectricalPericulosidadeRisk(risk) ||
     selectedElectricalHypotheses(row.activities?.activities || []).length > 0;
+  const trafficAgent =
+    selectedTrafficAgentActivity(row.activities?.activities) ||
+    risk.otherAppendix === 'NR 16 Anexo VI';
   const motorcycle =
     risk.otherAppendix === 'NR 16 Anexo 5' ||
     selectedMotorcycleActivity(row.activities?.activities);
@@ -152,6 +156,7 @@ export function PericulosidadeDiagnostic({
     risk.otherAppendix === 'NR 16 Anexo 3' ||
     selectedRobberyOperations(row.activities?.activities).length > 0;
   const supportsLiteral =
+    trafficAgent ||
     motorcycle ||
     robbery ||
     flammables ||
@@ -799,6 +804,29 @@ export function PericulosidadeDiagnostic({
                       necessária para essa equiparação.
                     </Typography>
                   </Box>
+                )}
+                {trafficAgent && (
+                  <Alert severity="info">
+                    Anexo VI: analisar exposição a acidentes ou violências
+                    independentemente do local (item 3.2.1), inclusive em
+                    atividades internas. A condição profissional segue o CTB;
+                    outras relações jurídicas dependem dos termos previstos em
+                    lei (item 2.2).{' '}
+                    <Link
+                      href="/biblioteca/nr16-texto-oficial-2025.pdf#page=17"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      NR-16, página física 17
+                    </Link>{' '}
+                    <Link
+                      href="/biblioteca/nr16-texto-oficial-2025.pdf#page=18"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Página física 18
+                    </Link>
+                  </Alert>
                 )}
                 {motorcycle && (
                   <Stack spacing={3} sx={{ mt: 6 }}>

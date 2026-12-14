@@ -1,3 +1,4 @@
+import type { TrafficAgentConditions } from 'core/utils/traffic-agent-conditions';
 import type { MotorcycleConditions } from 'core/utils/motorcycle-conditions';
 import type { RobberyConditions } from 'core/utils/robbery-conditions';
 import type { FlammablesConditions } from 'core/utils/flammables-conditions';
@@ -64,6 +65,7 @@ export type PericulosidadeInterpretation = {
 
 export type IRiskDataActivities = {
   periculosidadeInterpretation?: PericulosidadeInterpretation;
+  trafficAgentConditions?: TrafficAgentConditions;
   motorcycleConditions?: MotorcycleConditions;
   robberyConditions?: RobberyConditions;
   flammablesConditions?: FlammablesConditions;
