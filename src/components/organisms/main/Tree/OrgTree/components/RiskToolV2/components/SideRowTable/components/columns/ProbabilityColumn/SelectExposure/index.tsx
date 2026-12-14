@@ -5,7 +5,11 @@ import SText from 'components/atoms/SText';
 
 import { STagButton } from 'components/atoms/STagButton';
 import { SPopperArrow } from 'components/molecules/SPopperArrow';
-import { ExposureTypeArray, ExposureTypeMap } from 'core/enums/exposure.enum';
+import {
+  ElectricalExposureDefinition,
+  ExposureTypeArray,
+  ExposureTypeMap,
+} from 'core/enums/exposure.enum';
 import { useDisclosure } from 'core/hooks/useDisclosure';
 import { StackStyled } from './styles';
 import { ISelectExposureProps } from './types';
@@ -13,6 +17,7 @@ import { ISelectExposureProps } from './types';
 export const SelectExposure: FC<ISelectExposureProps> = ({
   exposure,
   onSelect,
+  electrical,
 }) => {
   const anchorEl = useRef<null | HTMLDivElement>(null);
   const { isOpen, toggle, close } = useDisclosure();
@@ -46,14 +51,21 @@ export const SelectExposure: FC<ISelectExposureProps> = ({
               key={label}
               px={5}
               py={2}
-              direction="row"
+              direction="column"
               spacing={3}
               onClick={() => {
                 onSelect(value);
                 close();
               }}
             >
-              <SText fontSize={14}>{label}</SText>
+              <SText fontSize={14}>
+                {electrical && value === 'O' ? 'Ocasional / Eventual' : label}
+              </SText>
+              {electrical && (
+                <SText fontSize={11} color="text.secondary">
+                  {ElectricalExposureDefinition[value]}
+                </SText>
+              )}
             </StackStyled>
           );
         })}

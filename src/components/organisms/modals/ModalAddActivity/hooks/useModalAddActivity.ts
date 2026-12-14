@@ -1,3 +1,7 @@
+import {
+  ElectricityConditions,
+  normalizeElectricityConditionsDraft,
+} from 'core/utils/electricity-conditions';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -25,11 +29,14 @@ export const initialActivityState = {
   } as IRiskFactors,
   activities: [],
   realActivity: '',
+  electricityConditions: undefined as ElectricityConditions | undefined,
+  exposure: undefined as string | undefined,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onCreate: (value: any) => {},
 };
 
 interface ISubmit {
+  electricityConditions?: ElectricityConditions;
   activities: {
     description?: string;
     subActivity?: string;
@@ -85,6 +92,11 @@ export const useModalAddActivity = () => {
         initialDataRef.current = newData;
 
         setValue('activities', initialDataRef.current.activities);
+        setValue('realActivity', initialDataRef.current.realActivity);
+        setValue(
+          'electricityConditions',
+          initialDataRef.current.electricityConditions,
+        );
 
         return newData;
       });
@@ -123,11 +135,26 @@ export const useModalAddActivity = () => {
       return;
     }
     clearErrors('realActivity');
+    let electricityConditions: ElectricityConditions | undefined;
+    try {
+      electricityConditions = normalizeElectricityConditionsDraft(
+        dataFrom.electricityConditions,
+        dataFrom.activities || [],
+        data.exposure,
+      );
+    } catch (error) {
+      setError('realActivity', {
+        type: 'validate',
+        message: (error as Error).message,
+      });
+      return;
+    }
     const submit = {
       activities: (dataFrom.activities || []).map((activity) => ({
         ...activity,
       })),
       realActivity: dataFrom.realActivity,
+      electricityConditions,
     };
 
     data.onCreate && data.onCreate(submit);

@@ -151,7 +151,7 @@ export const AdmColumn: FC<{ children?: any } & AdmColumnProps> = ({
             items={batchItems}
           />
         </Box>
-        <RiskCatalogueCardList label="controles">
+        <RiskCatalogueCardList separated label="controles">
           {data &&
             filterImplementedControls({
               controls: data.adms ?? [],
@@ -189,6 +189,8 @@ export const AdmColumn: FC<{ children?: any } & AdmColumnProps> = ({
                   >
                     <SelectedTableItem
                       card
+                      frameless
+                      typePresentation="hidden"
                       catalogueOrigin={{ item: adm, kind: 'control', readOnly }}
                       name={measureName}
                       recType={

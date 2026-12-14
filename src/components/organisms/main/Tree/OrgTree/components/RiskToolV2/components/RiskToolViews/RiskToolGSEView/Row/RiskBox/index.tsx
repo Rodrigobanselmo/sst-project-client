@@ -1,3 +1,4 @@
+import { RiskLegalTags } from 'components/organisms/main/Tree/OrgTree/components/RiskLegalTags';
 import { resolveRiskChip } from 'core/utils/risk-chip.util';
 import { OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH } from 'components/organisms/main/Tree/OrgTree/components/OccupationalRiskResultPill';
 import { isActiveRecommendation } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/utils/calculateSuggestedResidualProbability.util';
@@ -398,8 +399,8 @@ export const RiskToolGSEViewRowRiskBox: FC<
                 <Box
                   sx={{
                     display: 'flex',
-                    flexWrap: { xs: 'wrap', md: 'nowrap' },
-                    alignItems: 'flex-start',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
                     gap: 0.5,
                     minWidth: 0,
                   }}
@@ -436,6 +437,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
                         : 'Informações gerais'}
                     </SText>
                   </STooltip>
+                  {!isRepresentAll && <RiskLegalTags risk={data} />}
                 </Box>
               </>
             )}

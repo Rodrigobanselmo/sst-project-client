@@ -142,7 +142,7 @@ export const EngColumn: FC<{ children?: any } & EngColumnProps> = ({
             items={batchItems}
           />
         </Box>
-        <RiskCatalogueCardList label="controles">
+        <RiskCatalogueCardList separated label="controles">
           {data &&
             filterImplementedControls({
               controls: data.engs ?? [],
@@ -180,6 +180,8 @@ export const EngColumn: FC<{ children?: any } & EngColumnProps> = ({
                   >
                     <SelectedTableItem
                       card
+                      frameless
+                      typePresentation="hidden"
                       catalogueOrigin={{ item: eng, kind: 'control', readOnly }}
                       name={measureName}
                       recType={

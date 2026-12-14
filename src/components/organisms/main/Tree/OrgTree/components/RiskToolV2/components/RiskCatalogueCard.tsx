@@ -15,6 +15,7 @@ export function RiskCatalogueCard({
   actions,
   compactActions = false,
   pending = false,
+  frameless = false,
   collapsedLines = 3,
 }: {
   text: string;
@@ -22,6 +23,7 @@ export function RiskCatalogueCard({
   actions?: ReactNode;
   compactActions?: boolean;
   pending?: boolean;
+  frameless?: boolean;
   collapsedLines?: number;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -52,14 +54,39 @@ export function RiskCatalogueCard({
         bgcolor: 'background.paper',
         color: 'text.main',
         overflow: 'hidden',
-        ...(pending ? {
-          bgcolor: (theme) => alpha(theme.palette.info.main, theme.palette.mode === 'dark' ? 0.10 : 0.05),
-          borderColor: (theme) => alpha(theme.palette.mode === 'dark' ? '#90caf9' : theme.palette.info.main, 0.55),
-          borderStyle: 'dashed',
-        } : {}),
+        ...(frameless
+          ? {
+              border: 0,
+              borderRadius: 0,
+              bgcolor: 'transparent',
+              overflow: 'visible',
+            }
+          : {}),
+        ...(pending
+          ? {
+              bgcolor: (theme) =>
+                alpha(
+                  theme.palette.info.main,
+                  theme.palette.mode === 'dark' ? 0.1 : 0.05,
+                ),
+              borderColor: (theme) =>
+                alpha(
+                  theme.palette.mode === 'dark'
+                    ? '#90caf9'
+                    : theme.palette.info.main,
+                  0.55,
+                ),
+              borderStyle: 'dashed',
+            }
+          : {}),
       }}
     >
-      <Box sx={{ p: 5, ...(compactActions && actions ? { pb: 1 } : {}) }}>
+      <Box
+        sx={{
+          p: frameless ? 0 : 5,
+          ...(compactActions && actions && !frameless ? { pb: 1 } : {}),
+        }}
+      >
         {header && <Box sx={{ mb: 3 }}>{header}</Box>}
         <Typography
           ref={ref}
@@ -134,6 +161,7 @@ export function RiskCatalogueCard({
                   },
                 }
               : {}),
+            ...(frameless ? { px: 0, pt: 2, pb: 0 } : {}),
           }}
         >
           {actions}
@@ -146,9 +174,11 @@ export function RiskCatalogueCard({
 export function RiskCatalogueCardList({
   children,
   label,
+  separated = false,
 }: {
   children: ReactNode;
   label: string;
+  separated?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const items = Children.toArray(children);
@@ -161,7 +191,30 @@ export function RiskCatalogueCardList({
   };
   return (
     <Box sx={{ minWidth: 0 }}>
-      {expanded ? items : items.slice(0, 1)}
+      {(expanded ? items : items.slice(0, 1)).map((item, index) =>
+        separated ? (
+          <Box
+            key={React.isValidElement(item) ? (item.key ?? index) : index}
+            sx={
+              index > 0
+                ? {
+                    mt: 4,
+                    borderTop: '1px solid',
+                    borderColor: (theme) =>
+                      alpha(
+                        theme.palette.text.primary,
+                        theme.palette.mode === 'dark' ? 0.1 : 0.12,
+                      ),
+                  }
+                : undefined
+            }
+          >
+            {item}
+          </Box>
+        ) : (
+          item
+        ),
+      )}
       {remaining > 0 && (
         <Button
           size="small"

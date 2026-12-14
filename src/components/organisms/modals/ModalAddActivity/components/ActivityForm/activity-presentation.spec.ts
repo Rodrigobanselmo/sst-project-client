@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { activityPresentation, sameActivityChoice } from './activity-presentation';
+const legacy = { activityType: 'PERICULOSIDADE', description: 'NR 16 Anexo 4 — Item: 1. Têm direito ao adicional de periculosidade os trabalhadores:', subActivity: 'a) que executam atividades ou operações em instalações, ou equipamentos elétricos energizados em alta tensão;' };
+const current = { activityType: 'PERICULOSIDADE', description: 'Atividades em instalações ou equipamentos elétricos energizados em alta tensão', normativeCode: 'NR16_IV_1a', normativeReference: 'MTE · NR-16 · Anexo IV · item 1a · p. 13' };
+assert.equal(activityPresentation(current).label, legacy.subActivity.replace('instalações, ou', 'instalações ou'));
+assert.match(activityPresentation(current).reference, /item 1 · alínea a/);
+assert.equal(sameActivityChoice(legacy, current), true);
+assert.equal(sameActivityChoice({ ...legacy, subActivity: 'a) Trabalho em outra condição' }, current), false);
+assert.equal(sameActivityChoice(legacy, { ...current, activityType: 'INSALUBRIDADE' }), false);
+assert.match(activityPresentation({ ...current, normativeCode: 'NR16_IV_4.2_c', description: 'serviços de limpeza, pintura e sinalização', subActivity: 'Aplicação condicionada à área do Quadro I.' }).label, /^c\) serviços de limpeza/);
+assert.equal(activityPresentation({ description: 'Atividade sem número' }).label, 'Atividade sem número');
+console.log('7 verificações de identificação normativa aprovadas.');

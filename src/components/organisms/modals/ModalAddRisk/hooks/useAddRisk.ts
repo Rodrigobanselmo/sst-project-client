@@ -534,6 +534,7 @@ export const useAddRisk = (options?: IUseAddRiskOptions) => {
       risk,
       (name) => getFieldState(name).isDirty,
       modalData,
+      getValues(),
     );
     if (!hydrated.changed) return;
 

@@ -52,6 +52,8 @@ const DETAIL_FIELDS = [
 ] as const;
 
 const FORM_FIELDS = new Set<string>([
+  'activities',
+  'grauInsalubridade',
   'risk',
   'symptoms',
   'affectedRegion',
@@ -141,6 +143,7 @@ export function hydrateRiskFactorFromDetail<T extends Record<string, any>>(
   loaded: Record<string, any> | null | undefined,
   isFieldDirty: (name: string) => boolean,
   modalData?: { id?: unknown; isDuplicateDraft?: boolean; asLocalCompanyCopy?: boolean } | null,
+  currentForm?: Record<string, unknown>,
 ): { editor: T; formValues: Record<string, unknown>; changed: boolean } {
   if (!canHydrateRiskFactorFromDetail(editor, loaded, modalData) || !loaded) {
     return { editor, formValues: {}, changed: false };
@@ -152,10 +155,13 @@ export function hydrateRiskFactorFromDetail<T extends Record<string, any>>(
 
   const assign = (field: string, value: unknown) => {
     if (isFieldDirty(field) || isBlankRiskFactorField(value, field)) return;
-    if (sameRiskFactorValue(next[field], value)) return;
-    next[field] = value;
-    if (FORM_FIELDS.has(field)) formValues[field] = formValueFor(field, value);
-    changed = true;
+    const editorChanged = !sameRiskFactorValue(next[field], value);
+    if (editorChanged) { next[field] = value; changed = true; }
+    const formValue = formValueFor(field, value);
+    if (FORM_FIELDS.has(field) && (editorChanged || (currentForm && !sameRiskFactorValue(currentForm[field], formValue)))) {
+      formValues[field] = formValue;
+      changed = true;
+    }
   };
 
   for (const field of DETAIL_FIELDS) {

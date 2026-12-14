@@ -31,6 +31,8 @@ export const SelectedTableItem: FC<
 > = ({
   name,
   card,
+  frameless,
+  typePresentation = 'header',
   collapsedLines,
   catalogueOrigin,
   tooltip,
@@ -201,50 +203,61 @@ export const SelectedTableItem: FC<
   if (card)
     return (
       <RiskCatalogueCard
+        frameless={frameless}
         compactActions
         collapsedLines={collapsedLines}
         text={name}
         header={
-          <>
-            {recTypeVisual?.kind === 'classified' && (
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 2,
-                  color: 'text.secondary',
-                  fontSize: 10,
-                }}
-              >
-                <RecTypeCategoryIcon
-                  recType={recTypeVisual.recType}
-                  fontSize={14}
-                />
-                {recTypeVisual.tooltip}
-              </Box>
-            )}
-            {(planTooltipStatus ?? planStatus) && (
-              <STooltip title={tooltipTitle}>
-                <Typography sx={{ fontSize: 10, color: 'text.secondary' }}>
-                  Plano:{' '}
-                  {
-                    getPlanStatusTooltipDetails(planTooltipStatus ?? planStatus)
-                      ?.statusLabel
-                  }
+          (typePresentation === 'header' &&
+            recTypeVisual?.kind === 'classified') ||
+          (typePresentation !== 'footer-icon' &&
+            (planTooltipStatus ?? planStatus)) ||
+          showMissingTypeWarning ||
+          planDeleteBlockedHint ? (
+            <>
+              {typePresentation === 'header' &&
+                recTypeVisual?.kind === 'classified' && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 2,
+                      color: 'text.secondary',
+                      fontSize: 10,
+                    }}
+                  >
+                    <RecTypeCategoryIcon
+                      recType={recTypeVisual.recType}
+                      fontSize={14}
+                    />
+                    {recTypeVisual.tooltip}
+                  </Box>
+                )}
+              {typePresentation !== 'footer-icon' &&
+                (planTooltipStatus ?? planStatus) && (
+                  <STooltip title={tooltipTitle}>
+                    <Typography sx={{ fontSize: 10, color: 'text.secondary' }}>
+                      Plano:{' '}
+                      {
+                        getPlanStatusTooltipDetails(
+                          planTooltipStatus ?? planStatus,
+                        )?.statusLabel
+                      }
+                    </Typography>
+                  </STooltip>
+                )}
+              {showMissingTypeWarning && (
+                <Typography sx={{ fontSize: 10, color: 'warning.main' }}>
+                  Classificação pendente
                 </Typography>
-              </STooltip>
-            )}
-            {showMissingTypeWarning && (
-              <Typography sx={{ fontSize: 10, color: 'warning.main' }}>
-                Classificação pendente
-              </Typography>
-            )}
-            {planDeleteBlockedHint && (
-              <Typography sx={{ fontSize: 10, color: 'text.secondary' }}>
-                {planDeleteBlockedHint}
-              </Typography>
-            )}
-          </>
+              )}
+              {planDeleteBlockedHint && (
+                <Typography sx={{ fontSize: 10, color: 'text.secondary' }}>
+                  {planDeleteBlockedHint}
+                </Typography>
+              )}
+            </>
+          ) : undefined
         }
         actions={
           <>
@@ -273,8 +286,52 @@ export const SelectedTableItem: FC<
                 </SIconButton>
               </STooltip>
             )}
-            {(trailingAction || catalogueOrigin) && (
-              <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center' }}>
+            {(trailingAction ||
+              catalogueOrigin ||
+              (typePresentation === 'footer-icon' &&
+                (planTooltipStatus ?? planStatus)) ||
+              (typePresentation === 'footer-icon' &&
+                recTypeVisual?.kind === 'classified')) && (
+              <Box
+                sx={{
+                  ml: 'auto',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 2,
+                }}
+              >
+                {typePresentation === 'footer-icon' &&
+                  (planTooltipStatus ?? planStatus) && (
+                    <STooltip title={tooltipTitle}>
+                      <Typography
+                        component="span"
+                        sx={{ fontSize: 10, color: 'text.secondary' }}
+                      >
+                        {
+                          getPlanStatusTooltipDetails(
+                            planTooltipStatus ?? planStatus,
+                          )?.statusLabel
+                        }
+                      </Typography>
+                    </STooltip>
+                  )}
+                {typePresentation === 'footer-icon' &&
+                  recTypeVisual?.kind === 'classified' && (
+                    <STooltip title={recTypeVisual.tooltip}>
+                      <Box
+                        component="span"
+                        role="img"
+                        aria-label={recTypeVisual.tooltip}
+                        tabIndex={0}
+                        sx={{ display: 'inline-flex', alignItems: 'center' }}
+                      >
+                        <RecTypeCategoryIcon
+                          recType={recTypeVisual.recType}
+                          fontSize={14}
+                        />
+                      </Box>
+                    </STooltip>
+                  )}
                 {trailingAction}
                 {catalogueOrigin && (
                   <CatalogueOriginAction {...catalogueOrigin} />

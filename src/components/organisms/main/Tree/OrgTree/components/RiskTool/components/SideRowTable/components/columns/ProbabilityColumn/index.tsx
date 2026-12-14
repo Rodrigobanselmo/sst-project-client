@@ -1,3 +1,6 @@
+import { isElectricalPericulosidadeRisk } from 'core/utils/electricity-conditions';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { initialActivityState } from 'components/organisms/modals/ModalAddActivity/hooks/useModalAddActivity';
 import { FC } from 'react';
 
 import SFlex from 'components/atoms/SFlex';
@@ -21,7 +24,10 @@ import { workspaceProbabilityCaption } from 'core/utils/workspace-probability-ev
 const CURRENT_PROBABILITY_LOCKED_REASON =
   'Como todas as recomendações aplicáveis a este risco foram concluídas com sucesso, o risco real deve ser igual ao risco residual. Para alterar essa probabilidade, adicione novas medidas de controle.';
 
-const scopedRows = (data: ProbabilityColumnProps['data'], workspaceId?: string) => {
+const scopedRows = (
+  data: ProbabilityColumnProps['data'],
+  workspaceId?: string,
+) => {
   const rows = data?.dataRecs || [];
   if (!workspaceId) return rows;
   const scoped = rows.filter((r) => r.workspaceId === workspaceId);
@@ -59,7 +65,14 @@ const isCurrentProbabilityLocked = (
 
 export const ProbabilityColumn: FC<
   { children?: any } & ProbabilityColumnProps
-> = ({ handleSelect, data, handleHelp, risk, planWorkspaceId, probabilityCountSource }) => {
+> = ({
+  handleSelect,
+  data,
+  handleHelp,
+  risk,
+  planWorkspaceId,
+  probabilityCountSource,
+}) => {
   const dataSelect = {} as Partial<IUpsertRiskData>;
   const { onStackOpenModal } = useModal();
   const probabilityLockByPlan = isCurrentProbabilityLocked(
@@ -105,9 +118,10 @@ export const ProbabilityColumn: FC<
   const onAddActivity = () => {
     onStackOpenModal(ModalEnum.ACTIVITY_ADD, {
       ...(data?.activities ? data?.activities : {}),
+      exposure: data?.exposure,
       risk,
       onCreate: (value) => handleSelect({ activities: value }),
-    } as typeof initialQuantityState);
+    } as Partial<typeof initialActivityState>);
   };
 
   const onChangeExposure = (exposure: ExposureTypeEnum) => {
@@ -147,7 +161,11 @@ export const ProbabilityColumn: FC<
         handleHelp={() => handleHelp && handleHelp(dataSelect)}
       />
       {probabilityCaption ? (
-        <SText fontSize={10} color="text.secondary" sx={{ lineHeight: 1.3, maxWidth: 150, mt: 0.5 }}>
+        <SText
+          fontSize={10}
+          color="text.secondary"
+          sx={{ lineHeight: 1.3, maxWidth: 150, mt: 0.5 }}
+        >
           {probabilityCaption}
         </SText>
       ) : null}
@@ -156,7 +174,11 @@ export const ProbabilityColumn: FC<
         countSource={probabilityCountSource}
         handleSelect={handleSelect}
       />
-      <SelectExposure exposure={exposure} onSelect={onChangeExposure} />
+      <SelectExposure
+        exposure={exposure}
+        onSelect={onChangeExposure}
+        electrical={isElectricalPericulosidadeRisk(risk ?? {})}
+      />
       {hasQuality && (
         <STagButton
           active={data?.isQuantity}
@@ -167,13 +189,31 @@ export const ProbabilityColumn: FC<
         />
       )}
       {hasActivity && (
-        <STagButton
-          active={selectedActivity}
+        <SActionButton
+          appearance="glass"
+          size="small"
           onClick={onAddActivity}
-          text={'Atividade'}
-          mt={4}
-          bg={selectedActivity ? 'gray.500' : undefined}
-        />
+          aria-label="Enquadramento"
+          title={
+            selectedActivity
+              ? 'Consultar ou editar o enquadramento'
+              : 'Selecionar enquadramento'
+          }
+          sx={{
+            mt: 4,
+            width: '100%',
+            minWidth: 0,
+            minHeight: '22px',
+            height: '22px',
+            px: '8px',
+            py: 0,
+            fontSize: '12px',
+            lineHeight: 1.3,
+            fontWeight: 400,
+          }}
+        >
+          Enquadramento
+        </SActionButton>
       )}
     </SFlex>
   );

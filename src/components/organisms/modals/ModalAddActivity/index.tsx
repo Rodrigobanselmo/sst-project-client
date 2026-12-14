@@ -44,12 +44,15 @@ export const ModalAddActivity = () => {
         center
         component="form"
         sx={{
-          maxWidth: ['95%', '95%', 1300],
+          width: 'min(960px, calc(100vw - 24px))',
+          maxWidth: 'calc(100vw - 24px)',
+          borderRadius: '24px',
         }}
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
         <SModalHeader
           tag={'add'}
+          tagSx={{ borderRadius: '999px' }}
           onClose={onCloseUnsaved}
           title={'Adicionar atividade'}
         />

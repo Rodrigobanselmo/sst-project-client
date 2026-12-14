@@ -129,3 +129,23 @@ assert.equal(formSource.includes('name="risk"'), true);
 assert.equal(formSource.includes('name="symptoms"'), true);
 
 console.log('hydrate-risk-factor-detail tests passed');
+
+// List-row modal opens before the detailed catalog arrives: array must hydrate RHF,
+// not only the editor metadata. Preserve manual removals/edits as dirty form state.
+const catalogActivities = [{ activityType: 'PERICULOSIDADE', description: 'Alta tensão energizada', normativeCode: 'NR16_IV_1a', subActivities: [] }];
+const detailWithActivities = { ...persisted, activities: catalogActivities, grauInsalubridade: 'MAX' };
+const hydratedActivities = hydrateRiskFactorFromDetail({ ...listRow, activities: [] }, detailWithActivities, clean, modalData);
+assert.deepEqual(hydratedActivities.formValues.activities, catalogActivities);
+assert.deepEqual(hydratedActivities.editor.activities, catalogActivities);
+assert.equal(hydratedActivities.formValues.grauInsalubridade, 'MAX');
+const dirtyActivities = hydrateRiskFactorFromDetail({ ...listRow, activities: [] }, detailWithActivities, (field) => field === 'activities', modalData);
+assert.equal(dirtyActivities.formValues.activities, undefined);
+assert.deepEqual(dirtyActivities.editor.activities, []);
+assert.equal(hydrateRiskFactorFromDetail(listRow, { ...detailWithActivities, id: 'other-risk' }, clean, modalData).changed, false);
+console.log('Hidratação das atividades: detalhe completo, preservação de edição e isolamento aprovados.');
+
+const matchingMetadataEmptyForm = hydrateRiskFactorFromDetail(detailWithActivities, detailWithActivities, clean, modalData, { activities: [] });
+assert.deepEqual(matchingMetadataEmptyForm.formValues.activities, catalogActivities);
+const matchingForm = hydrateRiskFactorFromDetail(detailWithActivities, detailWithActivities, clean, modalData, { ...detailWithActivities, severity: '3' });
+assert.equal(matchingForm.formValues.activities, undefined);
+assert.equal(hydrateRiskFactorFromDetail(detailWithActivities, detailWithActivities, (field) => field === 'activities', modalData, { activities: [] }).formValues.activities, undefined);

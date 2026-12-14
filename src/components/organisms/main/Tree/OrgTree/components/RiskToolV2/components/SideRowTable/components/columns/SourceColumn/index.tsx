@@ -123,7 +123,7 @@ export const SourceColumn: FC<{ children?: any } & SourceColumnProps> = ({
             items={batchItems}
           />
         </Box>
-        <RiskCatalogueCardList label="fontes">
+        <RiskCatalogueCardList separated label="fontes">
           {data &&
             (data.generateSources ?? [])
               .filter((gs) => !!gs && typeof gs.id === 'string' && !!gs.id)
@@ -140,6 +140,7 @@ export const SourceColumn: FC<{ children?: any } & SourceColumnProps> = ({
                 >
                   <SelectedTableItem
                     card
+                    frameless
                     collapsedLines={6}
                     catalogueOrigin={{ item: gs, kind: 'source', readOnly }}
                     name={gs.name || 'Fonte geradora'}

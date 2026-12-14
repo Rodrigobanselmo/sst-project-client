@@ -1,3 +1,4 @@
+import type { ElectricityConditions } from 'core/utils/electricity-conditions';
 import { StatusEnum } from 'project/enum/status.enum';
 
 import { DocumentGenerationSnapshot } from './document-generation-snapshot.types';
@@ -44,6 +45,7 @@ export type NoiseQuantityEvidence = {
 };
 
 export type IRiskDataActivities = {
+  electricityConditions?: ElectricityConditions;
   activities: {
     description?: string;
     subActivity?: string;

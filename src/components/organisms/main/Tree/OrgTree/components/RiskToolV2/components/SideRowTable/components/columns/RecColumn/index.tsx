@@ -251,7 +251,7 @@ export const RecColumn: FC<{ children?: any } & RecColumnProps> = ({
           level={occupationalRiskLevel}
           recommendations={data?.recs}
         />
-        <RiskCatalogueCardList label="recomendações">
+        <RiskCatalogueCardList separated label="recomendações">
           {displayedRecs.map((rec) => {
             const planStatus = getRecommendationPlanStatus(
               data as IRiskData,
@@ -294,6 +294,8 @@ export const RecColumn: FC<{ children?: any } & RecColumnProps> = ({
               >
                 <SelectedTableItem
                   card
+                  frameless
+                  typePresentation="footer-icon"
                   catalogueOrigin={{
                     item: rec,
                     kind: 'recommendation',

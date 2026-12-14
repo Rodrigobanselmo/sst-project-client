@@ -1,0 +1,32 @@
+import type { IRiskFactors } from 'core/interfaces/api/IRiskFactors';
+
+type LegalTagSource = Partial<
+  Pick<
+    IRiskFactors,
+    | 'otherAppendix'
+    | 'activities'
+    | 'grauInsalubridade'
+    | 'esocialCode'
+    | 'esocial'
+  >
+>;
+/** Catalogue links only: neither exposure nor the assessment conclusion defines these tags. */
+export function riskLegalTags(risk: LegalTagSource): string[] {
+  const activities = risk.activities || [];
+  const has = (type: string) =>
+    activities.some((activity) => activity.activityType === type);
+  const code = risk.esocial?.id || risk.esocialCode || '';
+  return [
+    /NR\s*[-–]?\s*16\b/i.test(risk.otherAppendix || '') || has('PERICULOSIDADE')
+      ? 'Periculosidade'
+      : null,
+    ['MIN', 'MED', 'MAX'].includes(risk.grauInsalubridade || '') ||
+    has('INSALUBRIDADE')
+      ? 'Insalubridade'
+      : null,
+    /^(01|02|03|04)\.\d{2}\.\d{3}$/.test(code) ||
+    has('NOCIVIDADE_PREVIDENCIARIA')
+      ? 'Nocividade previdenciária'
+      : null,
+  ].filter((label): label is string => !!label);
+}

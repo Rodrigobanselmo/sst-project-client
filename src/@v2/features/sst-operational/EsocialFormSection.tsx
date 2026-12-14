@@ -27,15 +27,46 @@ export const esocialFormFieldsSx = {
 
 export function EsocialFormSection({
   title,
+  headerAction,
   children,
   expanded,
   onChange,
 }: {
   title: string;
+  headerAction?: ReactNode;
   children: ReactNode;
   expanded?: boolean;
   onChange?: (expanded: boolean) => void;
 }) {
+  const summary = (
+    <AccordionSummary
+      expandIcon={<ChevronRightRounded />}
+      sx={{
+        px: 8,
+        minHeight: '44px',
+        justifyContent: 'flex-start',
+        '& .MuiAccordionSummary-content': {
+          flexGrow: 0,
+          flexShrink: 1,
+          minWidth: 0,
+          my: 4,
+          order: 1,
+        },
+        '& .MuiAccordionSummary-expandIconWrapper': {
+          mr: 3,
+          color: 'text.primary',
+          transform: 'rotate(0deg)',
+        },
+        '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
+          transform: 'rotate(90deg)',
+        },
+      }}
+    >
+      <Typography variant="body2" color="text.primary" fontWeight={700}>
+        {title}
+      </Typography>
+    </AccordionSummary>
+  );
   return (
     <Accordion
       disableGutters
@@ -54,33 +85,14 @@ export function EsocialFormSection({
         '&::before': { display: 'none' },
       }}
     >
-      <AccordionSummary
-        expandIcon={<ChevronRightRounded />}
-        sx={{
-          px: 8,
-          minHeight: '44px',
-          justifyContent: 'flex-start',
-          '& .MuiAccordionSummary-content': {
-            flexGrow: 0,
-            flexShrink: 1,
-            minWidth: 0,
-            my: 4,
-            order: 1,
-          },
-          '& .MuiAccordionSummary-expandIconWrapper': {
-            mr: 3,
-            color: 'text.primary',
-            transform: 'rotate(0deg)',
-          },
-          '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
-            transform: 'rotate(90deg)',
-          },
-        }}
-      >
-        <Typography variant="body2" color="text.primary" fontWeight={700}>
-          {title}
-        </Typography>
-      </AccordionSummary>
+      {headerAction ? (
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          {summary}
+          <Box sx={{ ml: 2 }}>{headerAction}</Box>
+        </Box>
+      ) : (
+        summary
+      )}
       <AccordionDetails sx={{ p: 8 }}>
         <Box sx={esocialFormFieldsSx}>{children}</Box>
       </AccordionDetails>

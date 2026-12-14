@@ -34,6 +34,8 @@ import { RecColumn } from '../columns/RecColumn';
 import { SourceColumn } from '../columns/SourceColumn';
 import { RowColumnsProps } from './types';
 import { EsocialCodeEnum } from 'core/enums/esocial-code.enum';
+import { useRiskDataOperationWorkspaceId } from 'core/services/hooks/queries/useQueryRiskData';
+import { PericulosidadeDiagnostic } from '@v2/features/sst-operational/PericulosidadeDiagnostic';
 import { RiskDeclarationPanel } from '@v2/features/sst-operational/RiskDeclarationPanel';
 
 export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
@@ -61,6 +63,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
 }) => {
   const { columns } = useRowColumns();
   const { getCompanyId } = useGetCompanyId();
+  const operationWorkspaceId = useRiskDataOperationWorkspaceId();
   const upsertMutation = useMutUpsertRiskData();
   const { selectStartEndDate } = useStartEndDate();
 
@@ -333,18 +336,31 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
         )}
       </STGridItem>
       {!hide && !isRepresentAll && riskData?.id && risk?.id && (
-        <RiskDeclarationPanel
-          key={riskData.id}
-          companyId={getCompanyId(riskData)}
-          riskId={risk.id}
-          assessmentId={riskData.id}
-          code={risk.esocial?.id || risk.esocialCode}
-          json={riskData.json}
-          disabled={readOnly || riskData.canEditOnThisEntity === false}
-          epiCount={riskData.epis?.length || 0}
-          epcCount={riskData.engs?.length || 0}
-          onSave={(json) => handleSelect({ json, keepEmpty: true })}
-        />
+        <>
+          <RiskDeclarationPanel
+            key={riskData.id}
+            companyId={getCompanyId(riskData)}
+            riskId={risk.id}
+            assessmentId={riskData.id}
+            code={risk.esocial?.id || risk.esocialCode}
+            json={riskData.json}
+            disabled={readOnly || riskData.canEditOnThisEntity === false}
+            epiCount={riskData.epis?.length || 0}
+            epcCount={riskData.engs?.length || 0}
+            onSave={(json) => handleSelect({ json, keepEmpty: true })}
+          />
+          {(risk.otherAppendix?.includes('NR 16') ||
+            risk.activities?.some(
+              (activity) => activity.activityType === 'PERICULOSIDADE',
+            )) && (
+            <PericulosidadeDiagnostic
+              row={riskData}
+              risk={risk}
+              companyId={getCompanyId(riskData)}
+              workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined}
+            />
+          )}
+        </>
       )}
 
       {!recordHeading && dateActions}
