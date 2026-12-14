@@ -1,3 +1,4 @@
+import type { MotorcycleConditions } from 'core/utils/motorcycle-conditions';
 import type { RobberyConditions } from 'core/utils/robbery-conditions';
 import type { FlammablesConditions } from 'core/utils/flammables-conditions';
 import type { ExplosivesOperationConditions } from 'core/utils/explosives-operations';
@@ -9,7 +10,6 @@ import {
   ElectricityConditions,
   normalizeElectricityConditionsDraft,
 } from 'core/utils/electricity-conditions';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 
@@ -36,6 +36,7 @@ export const initialActivityState = {
   } as IRiskFactors,
   activities: [],
   realActivity: '',
+  motorcycleConditions: undefined as MotorcycleConditions | undefined,
   robberyConditions: undefined as RobberyConditions | undefined,
   flammablesConditions: undefined as FlammablesConditions | undefined,
   explosivesStorageConditions: undefined as
@@ -55,11 +56,11 @@ export const initialActivityState = {
     | undefined,
   electricityConditions: undefined as ElectricityConditions | undefined,
   exposure: undefined as string | undefined,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onCreate: (value: any) => {},
 };
 
 interface ISubmit {
+  motorcycleConditions?: MotorcycleConditions;
   robberyConditions?: RobberyConditions;
   flammablesConditions?: FlammablesConditions;
   explosivesStorageConditions?: ExplosivesStorageConditions;
@@ -88,6 +89,7 @@ export const useModalAddActivity = () => {
   const updateMutation = useMutUpdateCompany();
   const cepMutation = useMutationCEP();
 
+  const [motorcycleDateValid, setMotorcycleDateValid] = useState(true);
   const { preventUnwantedChanges } = usePreventAction();
 
   const [data, setData] = useState({
@@ -110,7 +112,6 @@ export const useModalAddActivity = () => {
     const initialData =
       getModalData<Partial<typeof initialActivityState>>(modalName);
 
-    // eslint-disable-next-line prettier/prettier
     if (
       initialData &&
       Object.keys(initialData)?.length &&
@@ -124,6 +125,11 @@ export const useModalAddActivity = () => {
         initialDataRef.current = newData;
 
         setValue('activities', initialDataRef.current.activities);
+        setMotorcycleDateValid(true);
+        setValue(
+          'motorcycleConditions',
+          initialDataRef.current.motorcycleConditions,
+        );
         setValue('robberyConditions', initialDataRef.current.robberyConditions);
         setValue(
           'flammablesConditions',
@@ -192,6 +198,13 @@ export const useModalAddActivity = () => {
       return;
     }
     clearErrors('realActivity');
+    if (!motorcycleDateValid) {
+      setError('realActivity', {
+        type: 'validate',
+        message: 'Complete uma data de referência válida.',
+      });
+      return;
+    }
     let electricityConditions: ElectricityConditions | undefined;
     try {
       electricityConditions = normalizeElectricityConditionsDraft(
@@ -214,6 +227,7 @@ export const useModalAddActivity = () => {
       periculosidadeInterpretation: (initialDataRef.current as any)
         .periculosidadeInterpretation,
       electricityConditions,
+      motorcycleConditions: dataFrom.motorcycleConditions,
       robberyConditions: dataFrom.robberyConditions,
       flammablesConditions: dataFrom.flammablesConditions,
       explosivesOperationConditions: dataFrom.explosivesOperationConditions,
@@ -229,6 +243,8 @@ export const useModalAddActivity = () => {
   };
 
   return {
+    motorcycleDateValid,
+    setMotorcycleDateValid,
     registerModal,
     onCloseUnsaved,
     onClose,

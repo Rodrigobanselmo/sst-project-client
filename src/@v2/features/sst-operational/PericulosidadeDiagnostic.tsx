@@ -1,3 +1,5 @@
+import { Link } from '@mui/material';
+import { selectedMotorcycleActivity } from 'core/utils/motorcycle-conditions';
 import { periculosidadeConclusionEmphasis } from 'core/utils/periculosidade-conclusion-emphasis';
 import {
   selectedRobberyOperations,
@@ -136,8 +138,13 @@ export function PericulosidadeDiagnostic({
   const electrical =
     isElectricalPericulosidadeRisk(risk) ||
     selectedElectricalHypotheses(row.activities?.activities || []).length > 0;
-  const sumulaTooltip =
-    'Nesta avaliação de eletricidade, o item 3 do Anexo 4 da NR-16 já equipara a exposição intermitente à permanente e exclui a eventual, fortuita ou fora da rotina. A Súmula 364 é dispensável para esse critério; esta opção não altera o enquadramento previsto na norma.';
+  const motorcycle =
+    risk.otherAppendix === 'NR 16 Anexo 5' ||
+    selectedMotorcycleActivity(row.activities?.activities);
+  const normativeFrequency = electrical;
+  const sumulaTooltip = motorcycle
+    ? 'No Anexo V, o item 3.2(d) exclui o uso eventual/fortuito e o habitual por tempo extremamente reduzido. A conclusão usa a regra do próprio anexo; a Súmula 364 não substitui suas condições.'
+    : 'Nesta avaliação de eletricidade, o item 3 do Anexo 4 da NR-16 já equipara a exposição intermitente à permanente e exclui a eventual, fortuita ou fora da rotina. A Súmula 364 é dispensável para esse critério; esta opção não altera o enquadramento previsto na norma.';
   const flammables =
     risk.otherAppendix === 'NR 16 Anexo 2' ||
     selectedFlammablesOperations(row.activities?.activities).length > 0;
@@ -145,6 +152,7 @@ export function PericulosidadeDiagnostic({
     risk.otherAppendix === 'NR 16 Anexo 3' ||
     selectedRobberyOperations(row.activities?.activities).length > 0;
   const supportsLiteral =
+    motorcycle ||
     robbery ||
     flammables ||
     !!selectedExplosivesOperations(row.activities?.activities).length ||
@@ -380,7 +388,7 @@ export function PericulosidadeDiagnostic({
                       }
                     >
                       {[
-                        ...(electrical
+                        ...(normativeFrequency
                           ? [
                               {
                                 value: 'TST_364',
@@ -389,9 +397,11 @@ export function PericulosidadeDiagnostic({
                             ]
                           : []),
                         {
-                          value: electrical ? 'SUMULA_NOT_REQUIRED' : 'TST_364',
+                          value: normativeFrequency
+                            ? 'SUMULA_NOT_REQUIRED'
+                            : 'TST_364',
                           label: 'Considerar Súmula 364, I, do TST',
-                          unavailable: electrical,
+                          unavailable: normativeFrequency,
                         },
                         ...(supportsLiteral
                           ? [
@@ -789,6 +799,34 @@ export function PericulosidadeDiagnostic({
                       necessária para essa equiparação.
                     </Typography>
                   </Box>
+                )}
+                {motorcycle && (
+                  <Stack spacing={3} sx={{ mt: 6 }}>
+                    <Typography variant="subtitle2" color="text.primary">
+                      Base técnica e legal — NR-16, Anexo V
+                    </Typography>
+                    <Link
+                      href="/biblioteca/nr16-texto-oficial-2025.pdf#page=16"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      NR-16 — campo de aplicação e exclusões, página física 16
+                    </Link>
+                    <Link
+                      href="/biblioteca/nr16-texto-oficial-2025.pdf#page=17"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      NR-16 — exclusões e laudo, página física 17
+                    </Link>
+                    <Typography variant="caption">
+                      Redação da Portaria MTE 2.021/2025, vigente desde
+                      03/04/2026. A versão de 2014, anulada, não é aplicada. As
+                      exclusões decorrem dos itens 2.3 e 3.2; controles e
+                      probabilidade residual não as substituem. O item 4.1 exige
+                      laudo do profissional habilitado.
+                    </Typography>
+                  </Stack>
                 )}
                 {robbery && (
                   <Box>
