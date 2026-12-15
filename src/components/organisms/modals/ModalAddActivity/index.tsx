@@ -31,6 +31,7 @@ export const ModalAddActivity = () => {
       type: 'submit',
       disabled:
         !props.isDirty ||
+        !props.radiationDateValid ||
         !props.motorcycleDateValid ||
         !props.trafficAgentDateValid,
       onClick: () => {},

@@ -1,3 +1,8 @@
+import {
+  isRadiationRisk,
+  radiationSelections,
+  RADIATION_BASIS_TEMPLATE,
+} from 'core/utils/radiation-conditions';
 import { selectedTrafficAgentActivity } from 'core/utils/traffic-agent-conditions';
 import { Link } from '@mui/material';
 import { selectedMotorcycleActivity } from 'core/utils/motorcycle-conditions';
@@ -155,7 +160,11 @@ export function PericulosidadeDiagnostic({
   const robbery =
     risk.otherAppendix === 'NR 16 Anexo 3' ||
     selectedRobberyOperations(row.activities?.activities).length > 0;
+  const radiation =
+    isRadiationRisk(risk) ||
+    radiationSelections(row.activities?.activities).length > 0;
   const supportsLiteral =
+    radiation ||
     trafficAgent ||
     motorcycle ||
     robbery ||
@@ -169,6 +178,7 @@ export function PericulosidadeDiagnostic({
         isExplosivesLoadingActivity(a),
     );
   const supportsInterpretation =
+    radiation ||
     !!risk.otherAppendix?.includes('NR 16') ||
     !!risk.activities?.some((a) => a.activityType === 'PERICULOSIDADE') ||
     !!row.activities?.activities?.some(
@@ -180,8 +190,9 @@ export function PericulosidadeDiagnostic({
     (choice?.considerSumula364 === false ? 'CLT_193_LITERAL' : 'TST_364');
   const [conclusionDraft, setConclusionDraft] = useState<string | null>(null);
   const [basisDraft, setBasisDraft] = useState<string | null>(null);
-  const basisTemplate =
-    'A menor frequência ou duração da exposição pode reduzir a probabilidade de ocorrência, mas não elimina, por si só, o potencial de consequências graves ou fatais de um evento perigoso. Um único evento pode produzir danos relevantes, sem exigir exposição habitual, permanente ou crônica. Adoto esse critério técnico próprio para o cenário caracterizado, considerando a atividade, a fonte geradora, o mecanismo do evento e os controles existentes, reconhecendo que esse posicionamento pode divergir dos critérios legais e jurisprudenciais de concessão do adicional.';
+  const basisTemplate = radiation
+    ? RADIATION_BASIS_TEMPLATE
+    : 'A menor frequência ou duração da exposição pode reduzir a probabilidade de ocorrência, mas não elimina, por si só, o potencial de consequências graves ou fatais de um evento perigoso. Um único evento pode produzir danos relevantes, sem exigir exposição habitual, permanente ou crônica. Adoto esse critério técnico próprio para o cenário caracterizado, considerando a atividade, a fonte geradora, o mecanismo do evento e os controles existentes, reconhecendo que esse posicionamento pode divergir dos critérios legais e jurisprudenciais de concessão do adicional.';
   const updateMode = async (
     next: 'TST_364' | 'CLT_193_LITERAL' | 'PROFESSIONAL',
   ) => {
@@ -804,6 +815,46 @@ export function PericulosidadeDiagnostic({
                       necessária para essa equiparação.
                     </Typography>
                   </Box>
+                )}
+                {radiation && (
+                  <Stack spacing={3} sx={{ mt: 6 }}>
+                    <Typography variant="subtitle2" color="text.primary">
+                      Base técnica e legal — NR-16, Anexo (*)
+                    </Typography>
+                    <Typography variant="body2">
+                      O enquadramento depende da atividade, da fonte e da área
+                      de risco confirmadas. Para raios X móveis de diagnóstico
+                      médico, distinguir o operador de quem apenas permanece na
+                      área (Nota Explicativa e Tema 10). Períodos anteriores a
+                      07/04/2003 exigem análise específica (OJ 345 e Tema 248).
+                    </Typography>
+                    {[18, 19, 20, 21, 22].map((page) => (
+                      <Link
+                        key={page}
+                        href={
+                          '/biblioteca/nr16-texto-oficial-2025.pdf#page=' + page
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        NR-16, Anexo (*) — página física {page}
+                      </Link>
+                    ))}
+                    <Link
+                      href="/biblioteca/tst-tema-10-raios-x-moveis.pdf#page=1"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      TST, Tema 10 — página física 1
+                    </Link>
+                    <Link
+                      href="/biblioteca/tst-tema-248-radiacoes.pdf#page=1"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      TST, Tema 248 — página física 1
+                    </Link>
+                  </Stack>
                 )}
                 {trafficAgent && (
                   <Alert severity="info">

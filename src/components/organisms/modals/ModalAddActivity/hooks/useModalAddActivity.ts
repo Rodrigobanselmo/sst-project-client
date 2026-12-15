@@ -1,3 +1,4 @@
+import type { RadiationConditions } from 'core/utils/radiation-conditions';
 import type { TrafficAgentConditions } from 'core/utils/traffic-agent-conditions';
 import type { MotorcycleConditions } from 'core/utils/motorcycle-conditions';
 import type { RobberyConditions } from 'core/utils/robbery-conditions';
@@ -37,6 +38,7 @@ export const initialActivityState = {
   } as IRiskFactors,
   activities: [],
   realActivity: '',
+  radiationConditions: undefined as RadiationConditions | undefined,
   trafficAgentConditions: undefined as TrafficAgentConditions | undefined,
   motorcycleConditions: undefined as MotorcycleConditions | undefined,
   robberyConditions: undefined as RobberyConditions | undefined,
@@ -62,6 +64,7 @@ export const initialActivityState = {
 };
 
 interface ISubmit {
+  radiationConditions?: RadiationConditions;
   trafficAgentConditions?: TrafficAgentConditions;
   motorcycleConditions?: MotorcycleConditions;
   robberyConditions?: RobberyConditions;
@@ -92,6 +95,7 @@ export const useModalAddActivity = () => {
   const updateMutation = useMutUpdateCompany();
   const cepMutation = useMutationCEP();
 
+  const [radiationDateValid, setRadiationDateValid] = useState(true);
   const [trafficAgentDateValid, setTrafficAgentDateValid] = useState(true);
   const [motorcycleDateValid, setMotorcycleDateValid] = useState(true);
   const { preventUnwantedChanges } = usePreventAction();
@@ -129,6 +133,11 @@ export const useModalAddActivity = () => {
         initialDataRef.current = newData;
 
         setValue('activities', initialDataRef.current.activities);
+        setRadiationDateValid(true);
+        setValue(
+          'radiationConditions',
+          initialDataRef.current.radiationConditions,
+        );
         setTrafficAgentDateValid(true);
         setValue(
           'trafficAgentConditions',
@@ -207,7 +216,7 @@ export const useModalAddActivity = () => {
       return;
     }
     clearErrors('realActivity');
-    if (!motorcycleDateValid || !trafficAgentDateValid) {
+    if (!radiationDateValid || !motorcycleDateValid || !trafficAgentDateValid) {
       setError('realActivity', {
         type: 'validate',
         message: 'Complete uma data de referência válida.',
@@ -236,6 +245,14 @@ export const useModalAddActivity = () => {
       periculosidadeInterpretation: (initialDataRef.current as any)
         .periculosidadeInterpretation,
       electricityConditions,
+      radiationConditions: dataFrom.radiationConditions
+        ? {
+            ...dataFrom.radiationConditions,
+            operations: dataFrom.radiationConditions.operations.filter((o) =>
+              dataFrom.activities?.some((a) => a.normativeCode === o.code),
+            ),
+          }
+        : undefined,
       trafficAgentConditions: dataFrom.trafficAgentConditions,
       motorcycleConditions: dataFrom.motorcycleConditions,
       robberyConditions: dataFrom.robberyConditions,
@@ -253,6 +270,8 @@ export const useModalAddActivity = () => {
   };
 
   return {
+    radiationDateValid,
+    setRadiationDateValid,
     trafficAgentDateValid,
     setTrafficAgentDateValid,
     motorcycleDateValid,

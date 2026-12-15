@@ -1,3 +1,4 @@
+import type { RadiationConditions } from 'core/utils/radiation-conditions';
 import type { TrafficAgentConditions } from 'core/utils/traffic-agent-conditions';
 import type { MotorcycleConditions } from 'core/utils/motorcycle-conditions';
 import type { RobberyConditions } from 'core/utils/robbery-conditions';
@@ -65,6 +66,7 @@ export type PericulosidadeInterpretation = {
 
 export type IRiskDataActivities = {
   periculosidadeInterpretation?: PericulosidadeInterpretation;
+  radiationConditions?: RadiationConditions;
   trafficAgentConditions?: TrafficAgentConditions;
   motorcycleConditions?: MotorcycleConditions;
   robberyConditions?: RobberyConditions;
