@@ -11,5 +11,6 @@ export interface IDocumentModelSelectProps
   name: string;
   label: string;
   query?: IQueryDocumentModels;
+  getDisabledReason?: (model: IDocumentModel) => string | undefined;
   onChange?: (value: IDocumentModel) => void;
 }

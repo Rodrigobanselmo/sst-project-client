@@ -1,3 +1,11 @@
+import { useFetch } from '@v2/hooks/api/useFetch';
+import { browseAllDocumentApplications } from '@v2/components/organisms/forms/FormApplicationBrowseAutocomplete/form-application-options.service';
+import { useQueryDocumentModels } from 'core/services/hooks/queries/useQueryDocumentModels/useQueryDocumentModels';
+import {
+  documentApplicationRequirement,
+  documentModelEstablishmentDisabledReason,
+  documentModelApplicationDisabledReason,
+} from '../../../helpers/document-application-policy';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 
@@ -98,13 +106,12 @@ const buildFiltersFromSnapshot = (
     );
   }
 
-  const selecteds =
-    snapshot?.selectedFilters?.length
-      ? snapshot.selectedFilters.map((item) => ({
-          id: item.id,
-          name: item.name || item.id,
-        }))
-      : (snapshot?.ghoIds || []).map((id) => ({ id, name: id }));
+  const selecteds = snapshot?.selectedFilters?.length
+    ? snapshot.selectedFilters.map((item) => ({
+        id: item.id,
+        name: item.name || item.id,
+      }))
+    : (snapshot?.ghoIds || []).map((id) => ({ id, name: id }));
 
   return {
     viewDataType: resolveFilterViewType(snapshot?.filterViewType),
@@ -125,15 +132,73 @@ export const useMainStep = ({
     useFormContext();
   const { enqueueSnackbar } = useSnackbar();
   const { showConfirmation } = useConfirmationModal();
-  const [documentFilters, setDocumentFilters] = useState<DocumentFilterSelection>(
-    () => emptyDocumentFilterSelection(),
-  );
-  const [riskFilter, setRiskFilter] = useState<DocumentGenerationRiskFilter | undefined>(
-    undefined,
-  );
-  const [formApplicationId, setFormApplicationId] = useState<string | null>(null);
+  const [documentFilters, setDocumentFilters] =
+    useState<DocumentFilterSelection>(() => emptyDocumentFilterSelection());
+  const [riskFilter, setRiskFilter] = useState<
+    DocumentGenerationRiskFilter | undefined
+  >(undefined);
+  const [selectedFormApplicationId, setFormApplicationId] = useState<
+    string | null
+  >(null);
   const [formApplicationPickerStatus, setFormApplicationPickerStatus] =
     useState<FormApplicationPickerStatus>('idle');
+  const applicationsQuery = useFetch({
+    queryKey: ['document-available-applications', data.companyId],
+    queryFn: () => browseAllDocumentApplications(data.companyId),
+    enabled:
+      Boolean(data.companyId) && documentTypeBindsFormApplication(data.type),
+    refetchOnMount: true,
+  });
+  const applications = applicationsQuery.data ?? [];
+  const applicationsStatus = applicationsQuery.isError
+    ? ('error' as const)
+    : applicationsQuery.isPending || applicationsQuery.isFetching
+      ? ('loading' as const)
+      : ('ready' as const);
+  const modelQuery = useQueryDocumentModels(
+    1,
+    {
+      id: data.modelId ? [data.modelId] : [],
+      type: data.type,
+      search: data.modelId ? undefined : (null as unknown as string),
+    },
+    1,
+    data.companyId,
+  );
+  const activeModel =
+    modelQuery.data.find((model) => model.id === data.modelId) ?? data.model;
+  const workspaceIsOwner = company?.workspace?.find(
+    (workspace) => workspace.id === data.workspaceId,
+  )?.isOwner;
+  const applicationRequirement = documentApplicationRequirement(activeModel);
+  const formApplicationId = applicationRequirement.excludes
+    ? null
+    : selectedFormApplicationId;
+  const applicationValidationMessage =
+    (activeModel &&
+      documentModelEstablishmentDisabledReason(
+        activeModel,
+        workspaceIsOwner,
+      )) ||
+    (activeModel &&
+      documentModelApplicationDisabledReason(
+        activeModel,
+        applications,
+        applicationsStatus,
+        formApplicationId,
+      )) ||
+    (applicationRequirement.required && !formApplicationId
+      ? 'Selecione o formulário psicossocial utilizado neste documento.'
+      : undefined) ||
+    (formApplicationId &&
+    applicationRequirement.method &&
+    applications.find((a) => a.id === formApplicationId)?.method !==
+      applicationRequirement.method
+      ? 'O método da aplicação é incompatível com o modelo.'
+      : undefined);
+  const [applicationSubmitAttempted, setApplicationSubmitAttempted] =
+    useState(false);
+
   const documentFiltersRef = useRef(documentFilters);
   const riskFilterRef = useRef(riskFilter);
   const formApplicationIdRef = useRef(formApplicationId);
@@ -187,13 +252,16 @@ export const useMainStep = ({
     (data as { regenerateVersionId?: string }).regenerateVersionId,
   );
   const lockedVersion = (data as { lockedVersion?: string }).lockedVersion;
-  const generationSnapshot = (data as {
-    generationSnapshot?: DocumentGenerationSnapshot | null;
-  }).generationSnapshot;
+  const generationSnapshot = (
+    data as {
+      generationSnapshot?: DocumentGenerationSnapshot | null;
+    }
+  ).generationSnapshot;
 
   useEffect(() => {
     if (!isRegenerateMode) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Hydrate the external saved revision when it loads.
     setDocumentFilters(buildFiltersFromSnapshot(generationSnapshot));
     setRiskFilter(generationSnapshot?.riskFilter);
     setFormApplicationId(generationSnapshot?.formApplicationId ?? null);
@@ -214,12 +282,7 @@ export const useMainStep = ({
       isSyncingEmissionRef.current = true;
       setValue('documentDate', watchedCreationDate);
     }
-  }, [
-    watchedCreationDate,
-    watchedEmissionDate,
-    creationDateLocked,
-    setValue,
-  ]);
+  }, [watchedCreationDate, watchedEmissionDate, creationDateLocked, setValue]);
 
   // Revisões seguintes: emissão editável (padrão = hoje).
   useEffect(() => {
@@ -310,12 +373,47 @@ export const useMainStep = ({
     if (!data.modelId)
       return setError('model', { message: 'Campo obrigatório' });
 
-    // A lista é opcional; somente um vínculo selecionado/herdado exige hidratação.
+    setApplicationSubmitAttempted(true);
+    if (documentTypeBindsFormApplication(data.type)) {
+      if (modelQuery.isLoading || modelQuery.isError || !activeModel) {
+        return enqueueSnackbar(
+          'Aguarde a validação do modelo de documento ou tente novamente.',
+          { variant: 'error' },
+        );
+      }
+      if (applicationRequirement.excludes && formApplicationIdRef.current) {
+        return enqueueSnackbar(
+          'Remova a aplicação psicossocial para utilizar o modelo Sem FRPS.',
+          { variant: 'error' },
+        );
+      }
+      if (applicationValidationMessage)
+        return enqueueSnackbar(applicationValidationMessage, {
+          variant: 'error',
+        });
+      if (applicationRequirement.required && !formApplicationIdRef.current) {
+        return enqueueSnackbar(
+          'Selecione uma aplicação psicossocial antes de gerar.',
+          { variant: 'error' },
+        );
+      }
+      if (
+        formApplicationIdRef.current &&
+        !applications.some((a) => a.id === formApplicationIdRef.current)
+      ) {
+        return enqueueSnackbar(
+          'A aplicação não está disponível para esta empresa. Selecione novamente.',
+          { variant: 'error' },
+        );
+      }
+    }
+
+    // Um vínculo selecionado/herdado exige hidratação bem-sucedida.
+
     if (
       documentTypeBindsFormApplication(data.type) &&
       Boolean(formApplicationIdRef.current) &&
-      (formApplicationPickerStatusRef.current === 'loading' ||
-        formApplicationPickerStatusRef.current === 'error')
+      formApplicationPickerStatusRef.current !== 'ready'
     ) {
       return enqueueSnackbar(
         formApplicationPickerStatusRef.current === 'loading'
@@ -644,7 +742,9 @@ export const useMainStep = ({
   };
 
   const clearDocumentFilters = useCallback(() => {
-    setDocumentFilters(emptyDocumentFilterSelection(documentFilters.viewDataType));
+    setDocumentFilters(
+      emptyDocumentFilterSelection(documentFilters.viewDataType),
+    );
   }, [documentFilters.viewDataType]);
 
   const clearRiskFilter = useCallback(() => {
@@ -655,7 +755,9 @@ export const useMainStep = ({
     (item: DocumentFilterSelection['selecteds'][number]) => {
       setDocumentFilters((current) => ({
         ...current,
-        selecteds: current.selecteds.filter((selected) => selected.id !== item.id),
+        selecteds: current.selecteds.filter(
+          (selected) => selected.id !== item.id,
+        ),
       }));
     },
     [],
@@ -696,6 +798,14 @@ export const useMainStep = ({
     clearRiskFilter,
     formApplicationId,
     setFormApplicationId,
+    activeModel,
+    workspaceIsOwner,
+    applications,
+    applicationsStatus,
+    retryApplications: applicationsQuery.refetch,
+    applicationRequirement,
+    applicationValidationMessage,
+    applicationSubmitAttempted,
     formApplicationPickerStatus,
     setFormApplicationPickerStatus,
     isRegenerateMode,

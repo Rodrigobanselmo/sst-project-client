@@ -70,6 +70,10 @@ export const getModelSectionsBySelectedItem = (
           });
         }
 
+        // A heading window can end at the first child of the next section.
+        // That boundary section is not part of the selection (nor its deletion).
+        if (isElement && stopToAdd && !children?.length) return false;
+
         if (startToAdd && !isBreak) {
           hasAdded = true;
           return {

@@ -16,6 +16,9 @@ import {
 type Props = {
   documentType: DocumentTypeEnum;
   active: DocumentModelClassificationEnum[];
+  getDisabledReason?: (
+    value: DocumentModelClassificationEnum,
+  ) => string | undefined;
   onChange: (value: DocumentModelClassificationEnum[]) => void;
 };
 
@@ -23,6 +26,7 @@ export const DocumentModelPgrClassificationFilters: FC<Props> = ({
   documentType,
   active,
   onChange,
+  getDisabledReason,
 }) => {
   const options = getDocumentModelClassificationsForType(documentType);
 
@@ -37,6 +41,7 @@ export const DocumentModelPgrClassificationFilters: FC<Props> = ({
         <FilterPill
           key={value}
           label={shortLabel}
+          disabledReason={getDisabledReason?.(value)}
           isActive={active.includes(value)}
           onClick={() =>
             onChange(toggleDocumentModelClassificationFilter(active, value))
@@ -51,14 +56,18 @@ const FilterPill: FC<{
   label: string;
   isActive: boolean;
   onClick: () => void;
-}> = ({ label, isActive, onClick }) => (
+  disabledReason?: string;
+}> = ({ label, isActive, onClick, disabledReason }) => (
   <Box
     component="button"
     type="button"
     onClick={onClick}
+    disabled={Boolean(disabledReason)}
+    title={disabledReason}
     sx={{
       ...documentModelFilterPillBaseSx,
       ...getDocumentModelFilterPillSx(isActive),
+      '&:disabled': { opacity: 0.45, cursor: 'not-allowed' },
     }}
   >
     {label}

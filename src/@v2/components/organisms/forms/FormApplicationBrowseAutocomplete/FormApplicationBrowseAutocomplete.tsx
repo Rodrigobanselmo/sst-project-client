@@ -3,7 +3,10 @@ import { SAutocompleteSelect } from '@v2/components/forms/fields/SAutocompleteSe
 import { FormTypeEnum } from '@v2/models/form/enums/form-type.enum';
 import { useFetch } from '@v2/hooks/api/useFetch';
 import { QueryKeyFormEnum } from '@v2/constants/enums/form-query-key.enum';
-import { browseFormApplicationOptions } from './form-application-options.service';
+import {
+  FormApplicationOptions,
+  browseFormApplicationOptions,
+} from './form-application-options.service';
 import { useEffect, useMemo, useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -21,6 +24,11 @@ export type FormApplicationBrowseAutocompleteProps = {
   /** Quando false, o fetch não dispara (ex.: modal de PCMSO/LTCAT). */
   enabled?: boolean;
   mb?: number;
+  required?: boolean;
+  method?: 'COPSOQ_III' | 'OTHER' | null;
+  validationMessage?: string;
+  applications?: FormApplicationOptions['results'];
+  applicationsStatus?: 'loading' | 'error' | 'ready';
   /** Notifica loading / ready / error para bloquear submit com vínculo invisível. */
   onStatusChange?: (status: FormApplicationPickerStatus) => void;
 };
@@ -35,6 +43,11 @@ export function FormApplicationBrowseAutocomplete({
   onChange,
   enabled = true,
   mb,
+  required = false,
+  method,
+  validationMessage,
+  applications,
+  applicationsStatus,
   onStatusChange,
 }: FormApplicationBrowseAutocompleteProps) {
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -51,14 +64,24 @@ export function FormApplicationBrowseAutocomplete({
     isError: isBrowseError,
     isFetching: isBrowseFetching,
   } = useFetch({
-    queryKey: [QueryKeyFormEnum.FORM_APPLICATION, companyId, 'document-options', debouncedSearch],
-    queryFn: () => browseFormApplicationOptions({ companyId, search: debouncedSearch || undefined }),
-    enabled: browseEnabled,
+    queryKey: [
+      QueryKeyFormEnum.FORM_APPLICATION,
+      companyId,
+      'document-options',
+      debouncedSearch,
+    ],
+    queryFn: () =>
+      browseFormApplicationOptions({
+        companyId,
+        search: debouncedSearch || undefined,
+      }),
+    enabled: browseEnabled && !applications,
   });
 
   const browseOptions = useMemo<FormApplicationOption[]>(() => {
-    const results = formApplication?.results ?? [];
+    const results = applications ?? formApplication?.results ?? [];
     return results
+      .filter((item) => !method || item.method === method)
       .map((item) => ({
         label: item.name,
         value: item.id,
@@ -67,16 +90,13 @@ export function FormApplicationBrowseAutocomplete({
       .sort((a, b) =>
         a.label.localeCompare(b.label, 'pt-BR', { sensitivity: 'base' }),
       );
-  }, [formApplication?.results]);
+  }, [applications, formApplication?.results, method]);
 
   const valueInBrowse = Boolean(
     value && browseOptions.some((option) => option.value === value),
   );
 
-  const shouldHydrate =
-    browseEnabled &&
-    Boolean(value) &&
-    !valueInBrowse;
+  const shouldHydrate = browseEnabled && Boolean(value) && !valueInBrowse;
 
   const {
     data: hydratedApplication,
@@ -85,30 +105,35 @@ export function FormApplicationBrowseAutocomplete({
     isFetching: isHydrateFetching,
   } = useFetch({
     queryFn: async () =>
-      browseFormApplicationOptions({ companyId, applicationId: value as string })
-        .then((result) => result.results.find((item) => item.id === value)),
+      browseFormApplicationOptions({
+        companyId,
+        applicationId: value as string,
+      }).then((result) => result.results.find((item) => item.id === value)),
     queryKey: [
       QueryKeyFormEnum.FORM_APPLICATION,
       companyId,
       value,
       'hydrate-frps-binding',
     ],
-    enabled: shouldHydrate,
+    enabled: shouldHydrate && !applications,
   });
 
   const hydratedOption = useMemo<FormApplicationOption | null>(() => {
-    if (!hydratedApplication || hydratedApplication.id !== value) {
+    const available =
+      applications?.find((application) => application.id === value) ??
+      hydratedApplication;
+    if (!available || available.id !== value) {
       return null;
     }
-    if (hydratedApplication.form?.type !== FormTypeEnum.PSYCHOSOCIAL) {
+    if (available.form?.type !== FormTypeEnum.PSYCHOSOCIAL) {
       return null;
     }
     return {
-      label: hydratedApplication.name,
-      value: hydratedApplication.id,
-      secondary: hydratedApplication.form?.name,
+      label: available.name,
+      value: available.id,
+      secondary: available.form?.name,
     };
-  }, [hydratedApplication, value]);
+  }, [applications, hydratedApplication, value]);
 
   const options = useMemo(
     () => mergeHydratedFormApplicationOption(browseOptions, hydratedOption),
@@ -119,6 +144,11 @@ export function FormApplicationBrowseAutocomplete({
 
   const status: FormApplicationPickerStatus = useMemo(() => {
     if (!browseEnabled) return 'idle';
+    if (applications) {
+      if (applicationsStatus === 'loading') return 'loading';
+      if (applicationsStatus === 'error') return 'error';
+      return value && !selected ? 'error' : 'ready';
+    }
     if (!value) {
       if (isBrowseLoading || isBrowseFetching) return 'loading';
       if (isBrowseError) return 'error';
@@ -130,7 +160,8 @@ export function FormApplicationBrowseAutocomplete({
     }
     if (
       shouldHydrate &&
-      (isHydrateError || (!isHydrateLoading && !isHydrateFetching && !hydratedOption))
+      (isHydrateError ||
+        (!isHydrateLoading && !isHydrateFetching && !hydratedOption))
     ) {
       return 'error';
     }
@@ -138,6 +169,8 @@ export function FormApplicationBrowseAutocomplete({
     return 'ready';
   }, [
     browseEnabled,
+    applications,
+    applicationsStatus,
     value,
     isBrowseLoading,
     isBrowseFetching,
@@ -165,7 +198,8 @@ export function FormApplicationBrowseAutocomplete({
     <Box mb={mb}>
       <SAutocompleteSelect
         isOptionEqualToValue={(a, b) => a.value === b.value}
-        label="Aplicação do formulário (FRPS / COPSOQ III)"
+        label={`Aplicação do formulário psicossocial${required ? ' *' : ''}`}
+        noOptionsText="Nenhuma aplicação compatível encontrada"
         placeholder="digite para pesquisar a aplicação psicossocial..."
         options={options}
         value={selected}
@@ -179,7 +213,7 @@ export function FormApplicationBrowseAutocomplete({
           }
         }}
         loading={status === 'loading'}
-        errorMessage={errorMessage}
+        errorMessage={errorMessage || validationMessage}
       />
     </Box>
   );

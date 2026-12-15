@@ -13,7 +13,7 @@ import SText from 'components/atoms/SText';
 
 export const DocumentModelSelect: FC<
   { children?: any } & IDocumentModelSelectProps
-> = ({ onChange, inputProps, query, ...props }) => {
+> = ({ onChange, inputProps, query, getDisabledReason, ...props }) => {
   const [search, setSearch] = useState('');
 
   const handleSearchChange = useDebouncedCallback((value: string) => {
@@ -47,6 +47,7 @@ export const DocumentModelSelect: FC<
       }
       options={options}
       loading={loadTables}
+      getOptionDisabled={(option) => Boolean(getDisabledReason?.(option))}
       onInputChange={(e, v) => handleSearchChange(v)}
       filterOptions={(e) => e}
       inputProps={{
@@ -55,6 +56,7 @@ export const DocumentModelSelect: FC<
         ...inputProps,
       }}
       onChange={(value) => {
+        if (value && getDisabledReason?.(value)) return;
         onChange?.(value);
         setSearch('');
       }}
@@ -62,11 +64,25 @@ export const DocumentModelSelect: FC<
       {...props}
       noOptionsText={<SFlex gap={8}>Nenhuma opção</SFlex>}
       renderOption={(props, option) => (
-        <Box component="li" {...props}>
+        <Box
+          component="li"
+          {...props}
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start !important',
+            '&[aria-disabled="true"]': { opacity: 0.55 },
+          }}
+        >
           {/* {((cids[0] && option.id == cids[0].id) || !cids[0]) && (
             <AddButton onAdd={onAddCid} />
           )} */}
-          {`${option.name} - ${option.type}`}
+          <span>{`${option.name} - ${option.type}`}</span>
+          {getDisabledReason?.(option) && (
+            <SText fontSize={12} color="text.secondary">
+              {getDisabledReason(option)}
+            </SText>
+          )}
         </Box>
       )}
     />

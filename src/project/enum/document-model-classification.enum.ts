@@ -65,8 +65,8 @@ export const documentModelClassificationMap: Record<
   },
   [DocumentModelClassificationEnum.NAO_COPSOQ_III]: {
     value: DocumentModelClassificationEnum.NAO_COPSOQ_III,
-    label: 'Não COPSOQ III',
-    shortLabel: 'Não COPSOQ',
+    label: 'Outro método psicossocial',
+    shortLabel: 'Outros métodos',
     documentTypes: [DocumentTypeEnum.PGR, DocumentTypeEnum.FRPS],
   },
   [DocumentModelClassificationEnum.NR18]: {
@@ -189,14 +189,22 @@ export function filterClassificationsForDocumentType(
 const MUTUALLY_EXCLUSIVE: Partial<
   Record<DocumentModelClassificationEnum, DocumentModelClassificationEnum>
 > = {
-  [DocumentModelClassificationEnum.GRO_PGR]: DocumentModelClassificationEnum.SOMENTE_PGR,
-  [DocumentModelClassificationEnum.SOMENTE_PGR]: DocumentModelClassificationEnum.GRO_PGR,
-  [DocumentModelClassificationEnum.COM_FRPS]: DocumentModelClassificationEnum.SEM_FRPS,
-  [DocumentModelClassificationEnum.SEM_FRPS]: DocumentModelClassificationEnum.COM_FRPS,
-  [DocumentModelClassificationEnum.COPSOQ_III]: DocumentModelClassificationEnum.NAO_COPSOQ_III,
-  [DocumentModelClassificationEnum.NAO_COPSOQ_III]: DocumentModelClassificationEnum.COPSOQ_III,
-  [DocumentModelClassificationEnum.COMPLETO]: DocumentModelClassificationEnum.SIMPLIFICADO,
-  [DocumentModelClassificationEnum.SIMPLIFICADO]: DocumentModelClassificationEnum.COMPLETO,
+  [DocumentModelClassificationEnum.GRO_PGR]:
+    DocumentModelClassificationEnum.SOMENTE_PGR,
+  [DocumentModelClassificationEnum.SOMENTE_PGR]:
+    DocumentModelClassificationEnum.GRO_PGR,
+  [DocumentModelClassificationEnum.COM_FRPS]:
+    DocumentModelClassificationEnum.SEM_FRPS,
+  [DocumentModelClassificationEnum.SEM_FRPS]:
+    DocumentModelClassificationEnum.COM_FRPS,
+  [DocumentModelClassificationEnum.COPSOQ_III]:
+    DocumentModelClassificationEnum.NAO_COPSOQ_III,
+  [DocumentModelClassificationEnum.NAO_COPSOQ_III]:
+    DocumentModelClassificationEnum.COPSOQ_III,
+  [DocumentModelClassificationEnum.COMPLETO]:
+    DocumentModelClassificationEnum.SIMPLIFICADO,
+  [DocumentModelClassificationEnum.SIMPLIFICADO]:
+    DocumentModelClassificationEnum.COMPLETO,
   [DocumentModelClassificationEnum.ESTABELECIMENTO_PROPRIO]:
     DocumentModelClassificationEnum.TERCEIROS,
   [DocumentModelClassificationEnum.TERCEIROS]:
@@ -282,7 +290,9 @@ export function getDocumentModelClassificationConflict(
 
   if (documentType) {
     for (const classification of normalized) {
-      if (!isClassificationApplicableToDocumentType(classification, documentType)) {
+      if (
+        !isClassificationApplicableToDocumentType(classification, documentType)
+      ) {
         return `A classificação ${documentModelClassificationMap[classification].shortLabel} não é válida para o tipo ${documentType}.`;
       }
     }
@@ -321,7 +331,9 @@ export function getExclusivePairsHintForDocumentType(
   documentType?: DocumentTypeEnum,
 ): string {
   const applicable = new Set(
-    getDocumentModelClassificationsForType(documentType).map((item) => item.value),
+    getDocumentModelClassificationsForType(documentType).map(
+      (item) => item.value,
+    ),
   );
 
   const hints = MUTUALLY_EXCLUSIVE_PAIRS.filter(
@@ -345,6 +357,8 @@ export function sortClassificationsForDisplay(
   );
 
   return normalizeDocumentModelClassifications(classifications).sort(
-    (a, b) => (order.get(a) ?? Number.MAX_SAFE_INTEGER) - (order.get(b) ?? Number.MAX_SAFE_INTEGER),
+    (a, b) =>
+      (order.get(a) ?? Number.MAX_SAFE_INTEGER) -
+      (order.get(b) ?? Number.MAX_SAFE_INTEGER),
   );
 }

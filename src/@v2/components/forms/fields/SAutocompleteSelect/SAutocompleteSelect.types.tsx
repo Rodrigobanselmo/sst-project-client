@@ -18,6 +18,7 @@ export interface SAutocompleteSelectProps<
     | 'componentsProps'
     | 'filterOptions'
     | 'openOnFocus'
+    | 'noOptionsText'
     | 'sx'
   > {
   options: Value[];

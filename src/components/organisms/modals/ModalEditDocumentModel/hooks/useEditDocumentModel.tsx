@@ -165,6 +165,7 @@ export const initialEditDocumentModelState = {
   sync: false,
   status: StatusEnum.ACTIVE as StatusEnum | undefined,
   classifications: [] as DocumentModelClassificationEnum[],
+  contentMetadata: undefined as IDocumentModel['contentMetadata'],
 };
 
 /** Metadados do modelo enviados em todo PATCH (status + classificações). */
@@ -442,7 +443,10 @@ export const useEditDocumentModel = () => {
         meta,
       );
       queryClient.setQueryData(
-        [QueryEnum.DOCUMENT_MODEL_DATA, { id: data.id, companyId: data.companyId }],
+        [
+          QueryEnum.DOCUMENT_MODEL_DATA,
+          { id: data.id, companyId: data.companyId },
+        ],
         full,
       );
       dispatch(setDocumentModel(hydrateOfficialDocument(full)));
@@ -603,6 +607,14 @@ export const useEditDocumentModel = () => {
         return false;
       }
 
+      const confirmedClassifications =
+        resp?.classifications ?? data.classifications;
+      if (resp?.classifications)
+        setData((current) => ({
+          ...current,
+          classifications: confirmedClassifications,
+          contentMetadata: resp.contentMetadata,
+        }));
       officialUpdatedAtRef.current = confirmation.updatedAt;
       dispatch(setDocumentModelUpdatedAt(confirmation.updatedAt));
       dispatch(setDocumentModel(snapshot));
@@ -621,7 +633,12 @@ export const useEditDocumentModel = () => {
         [QueryEnum.DOCUMENT_MODEL, data.id, { companyId: data.companyId }],
         (oldData: any) =>
           oldData
-            ? { ...oldData, updated_at: confirmation.updatedAt }
+            ? {
+                ...oldData,
+                updated_at: confirmation.updatedAt,
+                classifications: confirmedClassifications,
+                contentMetadata: resp?.contentMetadata,
+              }
             : oldData,
       );
       if (persistBuilt?.type === 'patch' || persistBuilt?.type === 'no-op') {
@@ -629,7 +646,7 @@ export const useEditDocumentModel = () => {
       }
       markPersisted({
         status: data.status,
-        classifications: data.classifications,
+        classifications: confirmedClassifications,
         type: data.type,
       });
       enqueueSnackbar(DOCUMENT_MODEL_SAVE_SUCCESS_MESSAGE, {

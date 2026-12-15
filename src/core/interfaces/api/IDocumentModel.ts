@@ -20,6 +20,16 @@ export enum DocModelAlignmentType {
 }
 
 interface IBase {
+  documentSemantics?: {
+    psychosocial?: 'INCLUDED' | 'EXCLUDED';
+    method?: 'COPSOQ_III' | 'OTHER';
+    establishment?: 'OWN' | 'THIRD_PARTY' | 'BOTH';
+    matrix?: 'STANDARD' | 'CUSTOM';
+    program?: 'GRO_PGR' | 'PGR';
+    edition?: 'ESSENTIAL' | 'COMPLETE';
+    nr18?: true;
+    backup?: true;
+  };
   removeWithSomeEmptyVars?: string[];
   removeWithAllEmptyVars?: string[];
   removeWithAllValidVars?: string[];
@@ -47,6 +57,7 @@ export interface IEntityRange {
 }
 
 export type IDocumentModelElement = {
+  documentSemantics?: IBase['documentSemantics'];
   id: string;
   type: string;
   text: string;
@@ -152,6 +163,33 @@ export interface IDocumentModel {
   system: boolean;
   status: StatusEnum;
   classifications?: DocumentModelClassificationEnum[];
+  contentMetadata?: {
+    requiresPsychosocialApplication: boolean;
+    method: 'COPSOQ_III' | 'OTHER' | null;
+    evidence: string[];
+    structureProfile?: 'GRO_PGR' | 'ESSENTIAL' | null;
+    structureEvidence?: string[];
+    visitProfile?: 'FIELD_VISIT' | 'SUPPLIED_DATA' | 'CONFLICT' | null;
+    establishmentProfile?: 'THIRD_PARTY' | 'BOTH' | null;
+    matrixProfile?: 'STANDARD' | null;
+    classificationSources?: Partial<
+      Record<
+        DocumentModelClassificationEnum,
+        {
+          blockId?: string;
+          sectionId?: string;
+          blockType: string;
+          label: string;
+          reason: string;
+          excerpt?: string;
+          basis: 'CONTENT' | 'BLOCK_CONFIGURATION';
+        }[]
+      >
+    >;
+    pendingClassifications?: DocumentModelClassificationEnum[];
+    derivedClassifications: DocumentModelClassificationEnum[];
+    issues: string[];
+  };
   created_at: Date;
   updated_at: Date;
   type: DocumentTypeEnum;

@@ -1,3 +1,9 @@
+import {
+  documentModelApplicationDisabledReason,
+  documentModelEstablishmentDisabledReason,
+  documentApplicationRequirement,
+  normalizeDocumentApplicationClassifications,
+} from '../../helpers/document-application-policy';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useMemo, useState } from 'react';
 
@@ -65,6 +71,14 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
     formApplicationId,
     setFormApplicationId,
     setFormApplicationPickerStatus,
+    activeModel,
+    workspaceIsOwner,
+    applications,
+    applicationsStatus,
+    retryApplications,
+    applicationRequirement,
+    applicationValidationMessage,
+    applicationSubmitAttempted,
     isRegenerateMode,
     lockedVersion,
     missingGenerationSnapshot,
@@ -94,32 +108,102 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
     );
   }, [contextualPgrRisks, isPgrDocument, riskFilter]);
 
+  const creationDateValue = data.documentCreatedAt ?? data.validityStart;
+  const emissionDateValue = data.documentDate;
   const creationDefaultDate = useMemo(() => {
-    const raw =
-      (data as { documentCreatedAt?: string | Date | null })
-        ?.documentCreatedAt ?? data?.validityStart;
+    const raw = creationDateValue;
     if (!raw) return undefined;
 
     const parsed = raw instanceof Date ? raw : new Date(raw);
     return Number.isNaN(parsed.getTime()) ? undefined : parsed;
-  }, [
-    (data as { documentCreatedAt?: string | Date | null })?.documentCreatedAt,
-    data?.validityStart,
-  ]);
+  }, [creationDateValue]);
 
   const emissionDefaultDate = useMemo(() => {
-    const raw = (data as { documentDate?: string | Date | null })?.documentDate;
+    const raw = emissionDateValue;
     if (!raw) return creationDefaultDate;
 
     const parsed = raw instanceof Date ? raw : new Date(raw);
     return Number.isNaN(parsed.getTime()) ? creationDefaultDate : parsed;
-  }, [
-    (data as { documentDate?: string | Date | null })?.documentDate,
-    creationDefaultDate,
-  ]);
-  const [classificationFilters, setClassificationFilters] = useState<
+  }, [emissionDateValue, creationDefaultDate]);
+  const [classificationSelections, setClassificationFilters] = useState<
     DocumentModelClassificationEnum[]
   >([]);
+
+  const selectedApplication = applications.find(
+    (application) => application.id === formApplicationId,
+  );
+  const wantsFrps =
+    isFrpsDocument ||
+    applicationRequirement.required ||
+    classificationSelections.some((tag) =>
+      [
+        DocumentModelClassificationEnum.COM_FRPS,
+        DocumentModelClassificationEnum.COPSOQ_III,
+        DocumentModelClassificationEnum.NAO_COPSOQ_III,
+      ].includes(tag),
+    );
+  const excludesFrps =
+    applicationRequirement.excludes ||
+    classificationSelections.includes(DocumentModelClassificationEnum.SEM_FRPS);
+  const getModelDisabledReason = (
+    model: Parameters<typeof documentModelApplicationDisabledReason>[0],
+  ) =>
+    documentModelEstablishmentDisabledReason(model, workspaceIsOwner) ||
+    documentModelApplicationDisabledReason(
+      model,
+      applications,
+      applicationsStatus,
+      formApplicationId,
+    );
+  const getClassificationDisabledReason = (
+    tag: DocumentModelClassificationEnum,
+  ) => {
+    if (
+      [
+        DocumentModelClassificationEnum.TERCEIROS,
+        DocumentModelClassificationEnum.ESTABELECIMENTO_PROPRIO,
+      ].includes(tag)
+    )
+      return documentModelEstablishmentDisabledReason(
+        { type: type!, classifications: [tag] },
+        workspaceIsOwner,
+      );
+    if (
+      ![
+        DocumentModelClassificationEnum.COM_FRPS,
+        DocumentModelClassificationEnum.COPSOQ_III,
+        DocumentModelClassificationEnum.NAO_COPSOQ_III,
+      ].includes(tag)
+    )
+      return undefined;
+    return getModelDisabledReason({
+      type: type!,
+      classifications: [
+        tag === DocumentModelClassificationEnum.NAO_COPSOQ_III
+          ? DocumentModelClassificationEnum.COM_FRPS
+          : tag,
+        tag,
+      ],
+    });
+  };
+  const selectedApplicationMethod = selectedApplication?.method;
+  // The selected instrument determines its method filter without another state copy.
+  const classificationFilters = useMemo(() => {
+    if (!selectedApplicationMethod || !wantsFrps)
+      return classificationSelections;
+    return [
+      ...classificationSelections.filter(
+        (tag) =>
+          ![
+            DocumentModelClassificationEnum.COPSOQ_III,
+            DocumentModelClassificationEnum.NAO_COPSOQ_III,
+          ].includes(tag),
+      ),
+      selectedApplicationMethod === 'COPSOQ_III'
+        ? DocumentModelClassificationEnum.COPSOQ_III
+        : DocumentModelClassificationEnum.NAO_COPSOQ_III,
+    ];
+  }, [classificationSelections, selectedApplicationMethod, wantsFrps]);
 
   const modelQuery = useMemo(
     () => ({
@@ -134,10 +218,14 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
   const handleClassificationFiltersChange = (
     next: DocumentModelClassificationEnum[],
   ) => {
-    const filtered = type
-      ? filterClassificationsForDocumentType(next, type)
-      : next;
+    const filtered = normalizeDocumentApplicationClassifications(
+      type ? filterClassificationsForDocumentType(next, type) : next,
+      classificationFilters,
+      type,
+    );
     setClassificationFilters(filtered);
+    if (filtered.includes(DocumentModelClassificationEnum.SEM_FRPS))
+      setFormApplicationId(null);
 
     setData((current) => {
       if (
@@ -251,6 +339,7 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
                 documentType={type}
                 active={classificationFilters}
                 onChange={handleClassificationFiltersChange}
+                getDisabledReason={getClassificationDisabledReason}
               />
             </Box>
           )}
@@ -260,6 +349,8 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
               key={classificationFilters.join(',') || 'all'}
               fullWidth
               onChange={(data) => {
+                if (data && documentApplicationRequirement(data).excludes)
+                  setFormApplicationId(null);
                 setData((d) => ({
                   ...d,
                   modelId: data ? data.id : undefined,
@@ -267,6 +358,7 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
                 }));
               }}
               query={modelQuery}
+              getDisabledReason={getModelDisabledReason}
               inputProps={{
                 labelPosition: 'top',
                 placeholder: 'selecione...',
@@ -279,23 +371,67 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
             />
           </Box>
 
-          {(isFrpsDocument || isPgrDocument) && (
-            <Box mb={5} maxWidth={['520px']}>
-              <FormApplicationBrowseAutocomplete
-                companyId={data.companyId}
-                value={formApplicationId}
-                onChange={setFormApplicationId}
-                enabled={Boolean(data.companyId)}
-                onStatusChange={setFormApplicationPickerStatus}
-              />
-              <SText color="text.secondary" fontSize={12} mt={2}>
-                Opcional. Selecione a aplicação psicossocial utilizada para
-                preencher as tabelas de participação, distribuição dos
-                indicadores e escalas COPSOQ III. Sem aplicação vinculada, esses
-                elementos não geram conteúdo no DOCX.
+          {(isFrpsDocument || isPgrDocument) &&
+            !excludesFrps &&
+            (wantsFrps || Boolean(formApplicationId)) && (
+              <Box mb={5} sx={{ width: '100%', maxWidth: '640px' }}>
+                <SText fontSize={16} fontWeight={400} mb={6}>
+                  Formulário psicossocial utilizado
+                </SText>
+                <FormApplicationBrowseAutocomplete
+                  companyId={data.companyId}
+                  value={formApplicationId}
+                  onChange={setFormApplicationId}
+                  enabled={Boolean(data.companyId)}
+                  onStatusChange={setFormApplicationPickerStatus}
+                  applications={applications}
+                  applicationsStatus={applicationsStatus}
+                  required={wantsFrps}
+                  method={applicationRequirement.method}
+                  validationMessage={
+                    applicationSubmitAttempted
+                      ? applicationValidationMessage
+                      : undefined
+                  }
+                />
+                <SText
+                  color={formApplicationId ? 'text.secondary' : 'warning.main'}
+                  fontSize={13}
+                  mt={3}
+                >
+                  {formApplicationId
+                    ? `Aplicação selecionada${selectedApplication?.method ? ` · Método: ${selectedApplication.method === 'COPSOQ_III' ? 'COPSOQ III' : 'Outro método'}` : ''}.`
+                    : 'Nenhuma aplicação selecionada. Selecione o formulário psicossocial utilizado neste documento.'}
+                </SText>
+                {activeModel?.contentMetadata?.issues.map((issue) => (
+                  <SText key={issue} color="warning.main" fontSize={12} mt={3}>
+                    {issue}
+                  </SText>
+                ))}
+              </Box>
+            )}
+          {(isFrpsDocument || isPgrDocument) &&
+            applicationsStatus === 'error' && (
+              <Box>
+                <SText color="error.main" fontSize={13}>
+                  Não foi possível verificar as aplicações psicossociais. Os
+                  modelos que dependem de formulário ficam indisponíveis até a
+                  consulta ser concluída.
+                </SText>
+                <SActionButton onClick={() => retryApplications()}>
+                  Tentar novamente
+                </SActionButton>
+              </Box>
+            )}
+          {(isFrpsDocument || isPgrDocument) &&
+            applicationsStatus === 'ready' &&
+            applications.length === 0 && (
+              <SText color="text.secondary" fontSize={13}>
+                Esta empresa não possui formulário psicossocial aplicado. Os
+                modelos Com FRPS e seus métodos estão desabilitados. Você pode
+                gerar um modelo Sem FRPS.
               </SText>
-            </Box>
-          )}
+            )}
 
           <Box
             mt={5}

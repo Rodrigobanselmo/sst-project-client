@@ -4,7 +4,10 @@ import { useSnackbar } from 'notistack';
 
 import { ApiRoutesEnum } from 'core/enums/api-routes.enums';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
-import { IDocumentModelData } from 'core/interfaces/api/IDocumentModel';
+import {
+  IDocumentModel,
+  IDocumentModelData,
+} from 'core/interfaces/api/IDocumentModel';
 import { api } from 'core/services/apiClient';
 
 import { isDocumentModelConflict } from 'components/organisms/modals/ModalEditDocumentModel/helpers/document-model-optimistic-lock';
@@ -26,6 +29,8 @@ export interface ISaveDocumentModelResponse {
   id: number;
   updated_at: string;
   dataHash: string;
+  classifications?: IDocumentModel['classifications'];
+  contentMetadata?: IDocumentModel['contentMetadata'];
 }
 
 export async function saveDocumentModelContent(

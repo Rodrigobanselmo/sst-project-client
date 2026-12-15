@@ -236,6 +236,9 @@ export const DataContent = (props: IUseData) => {
           <DocumentModelClassificationEditor
             documentType={data.type}
             value={data.classifications}
+            derived={data.contentMetadata?.derivedClassifications}
+            sources={data.contentMetadata?.classificationSources}
+            issues={data.contentMetadata?.issues}
             onChange={(classifications) => {
               const normalized = filterClassificationsForDocumentType(
                 normalizeDocumentModelClassifications(classifications),
@@ -360,6 +363,7 @@ export const DataContent = (props: IUseData) => {
       {isEdit && (
         <SFlex gap={8} mt={4} align="flex-start" direction="column">
           <StatusSelect
+            sx={{ borderRadius: '999px', px: 6 }}
             selected={data.status}
             statusOptions={[StatusEnum.ACTIVE, StatusEnum.INACTIVE]}
             handleSelectMenu={(option: any) => {

@@ -407,3 +407,23 @@ run(
 );
 
 console.log('\nAll document-editor-tiptap roundtrip tests passed.');
+
+run(
+  'preserves document classification bindings through both editor adapters',
+  () => {
+    const model = buildPocCanonicalModel();
+    const group = model.sections.find((item) =>
+      Object.values(item.children || {}).some((nodes) => nodes.length > 0),
+    );
+    assert.ok(group);
+    const node = Object.values(group.children!).find(
+      (nodes) => nodes.length > 0,
+    )![0];
+    node.documentSemantics = {
+      establishment: 'THIRD_PARTY',
+      psychosocial: 'INCLUDED',
+      method: 'COPSOQ_III',
+    };
+    assertLossless(model);
+  },
+);
