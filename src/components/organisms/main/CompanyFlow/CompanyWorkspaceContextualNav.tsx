@@ -1,3 +1,4 @@
+import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { navigationBracketPreviewSx } from './navigation-bracket-preview.styles';
 import { useState } from 'react';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -536,7 +537,9 @@ export function CompanyWorkspaceContextualNav(props: {
         data-navigation-prototype={brackets ? 'compact-brackets' : 'original'}
         sx={brackets ? navigationBracketPreviewSx : undefined}
       >
-        <LegacyCompanyWorkspaceContextualNav {...props} />
+        <CompactNavigationPreviewContext.Provider value={brackets}>
+          <LegacyCompanyWorkspaceContextualNav {...props} />
+        </CompactNavigationPreviewContext.Provider>
       </Box>
     </Box>
   );

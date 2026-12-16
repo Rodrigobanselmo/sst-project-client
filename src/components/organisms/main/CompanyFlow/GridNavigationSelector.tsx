@@ -10,7 +10,9 @@ import {
 import { SModalButtons } from 'components/molecules/SModal';
 import { getCompanyNavigationColor } from './navigation-colors';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
+import { CompactNavigationBranch } from './CompactNavigationBranch';
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import { useNavigationHref } from 'core/hooks/useNavigationHref';
@@ -85,6 +87,7 @@ export function GridNavigationSelector({
   favoriteUserId?: number;
   favoriteCatalog?: GridNavigationItem[];
 }) {
+  const compactTreePreview = useContext(CompactNavigationPreviewContext);
   const router = useRouter();
   const theme = useTheme();
   const wideColumns = useMediaQuery(theme.breakpoints.up('lg'));
@@ -1074,241 +1077,255 @@ export function GridNavigationSelector({
           {triggerLabel ?? active?.label ?? title}
         </SActionButton>
       )}
-      <Popover
-        open={open}
-        anchorEl={anchor}
-        onClose={close}
-        BackdropProps={
-          grouped
-            ? {
-                invisible: false,
-                sx: { bgcolor: 'rgba(0, 0, 0, 0.5)' },
-              }
-            : undefined
-        }
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-        marginThreshold={12}
-        PaperProps={{
-          id: `${id}-panel`,
-          role: 'dialog',
-          'aria-labelledby': `${id}-title`,
-          sx: {
-            mt: 4,
-            width: navigationCenter
-              ? 'min(1800px, 96vw)'
-              : grouped
-                ? 'min(1600px, 90vw)'
-                : canFavorite
-                  ? 720
-                  : 640,
-            maxWidth: 'calc(100vw - 24px)',
-            maxHeight: 'calc(100dvh - 32px)',
-            ...(grouped && {
-              position: 'absolute',
-              isolation: 'isolate',
-              '&::before': {
-                content: '""',
+      {compactTreePreview && !navigationCenter ? (
+        <CompactNavigationBranch
+          id={id}
+          title={title}
+          items={items}
+          activeId={activeId}
+          anchor={anchor}
+          onClose={close}
+        />
+      ) : (
+        <Popover
+          open={open}
+          anchorEl={anchor}
+          onClose={close}
+          BackdropProps={
+            grouped
+              ? {
+                  invisible: false,
+                  sx: { bgcolor: 'rgba(0, 0, 0, 0.5)' },
+                }
+              : undefined
+          }
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+          marginThreshold={12}
+          PaperProps={{
+            id: `${id}-panel`,
+            role: 'dialog',
+            'aria-labelledby': `${id}-title`,
+            sx: {
+              mt: 4,
+              width: navigationCenter
+                ? 'min(1800px, 96vw)'
+                : grouped
+                  ? 'min(1600px, 90vw)'
+                  : canFavorite
+                    ? 720
+                    : 640,
+              maxWidth: 'calc(100vw - 24px)',
+              maxHeight: 'calc(100dvh - 32px)',
+              ...(grouped && {
                 position: 'absolute',
-                inset: 0,
-                zIndex: 1,
-                bgcolor: 'rgba(0, 0, 0, 0.5)',
-                pointerEvents: 'none',
-                borderRadius: 'inherit',
-              },
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden',
-            }),
-            p: { xs: 8, sm: 12 },
-            borderRadius: '28px',
-            border: '1px solid',
-            borderColor: 'divider',
-            backgroundImage: 'none',
-            boxShadow: '0 20px 64px rgba(0,0,0,0.24)',
-          },
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: 8,
-            mb: grouped ? 5 : 10,
-            flexShrink: 0,
-            ...(grouped && {
-              '&:focus-within': {
-                position: 'relative',
-                zIndex: 2,
-                bgcolor: 'background.paper',
-                borderRadius: '16px',
-              },
-            }),
-          }}
-        >
-          <Typography
-            id={`${id}-title`}
-            component="h2"
-            sx={{
-              fontSize: 20,
-              fontWeight: 600,
-              flexGrow: 1,
-              color: 'text.primary',
-            }}
-          >
-            {navigationCenter ? 'Central de navegação' : title}
-          </Typography>
-          <TextField
-            autoFocus
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Encontrar recurso…"
-            size="small"
-            inputProps={{ 'aria-label': 'Encontrar recurso' }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchRounded fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-            sx={{
-              order: navigationCenter ? -1 : undefined,
-              width: { xs: '100%', sm: 240 },
-              '& .MuiOutlinedInput-root': { borderRadius: '999px' },
-            }}
-          />
-        </Box>
-        {navigationCenter && (
-          <Box
-            component="section"
-            aria-label="Favoritos"
-            sx={{
-              flexShrink: 0,
-              position: 'relative',
-              zIndex: 2,
-              bgcolor: 'background.paper',
+                isolation: 'isolate',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  inset: 0,
+                  zIndex: 1,
+                  bgcolor: 'rgba(0, 0, 0, 0.5)',
+                  pointerEvents: 'none',
+                  borderRadius: 'inherit',
+                },
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+              }),
+              p: { xs: 8, sm: 12 },
+              borderRadius: '28px',
               border: '1px solid',
               borderColor: 'divider',
-              borderRadius: '20px',
-              p: { xs: 5, sm: 7 },
-              mb: 5,
-              maxHeight: '30vh',
-              overflowY: 'auto',
+              backgroundImage: 'none',
+              boxShadow: '0 20px 64px rgba(0,0,0,0.24)',
+            },
+          }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: 8,
+              mb: grouped ? 5 : 10,
+              flexShrink: 0,
+              ...(grouped && {
+                '&:focus-within': {
+                  position: 'relative',
+                  zIndex: 2,
+                  bgcolor: 'background.paper',
+                  borderRadius: '16px',
+                },
+              }),
             }}
           >
             <Typography
-              component="h3"
+              id={`${id}-title`}
+              component="h2"
               sx={{
-                fontSize: 15,
+                fontSize: 20,
                 fontWeight: 600,
+                flexGrow: 1,
                 color: 'text.primary',
-                mb: 4,
               }}
             >
-              Favoritos
+              {navigationCenter ? 'Central de navegação' : title}
             </Typography>
-            {favoriteItems.length ? (
-              renderCards(favoriteItems, true)
-            ) : (
-              <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
-                {search.trim()
-                  ? 'Nenhum favorito corresponde à pesquisa.'
-                  : 'Marque a estrela de um acesso para adicioná-lo aqui.'}
-              </Typography>
-            )}
+            <TextField
+              autoFocus
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Encontrar recurso…"
+              size="small"
+              inputProps={{ 'aria-label': 'Encontrar recurso' }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchRounded fontSize="small" />
+                  </InputAdornment>
+                ),
+              }}
+              sx={{
+                order: navigationCenter ? -1 : undefined,
+                width: { xs: '100%', sm: 240 },
+                '& .MuiOutlinedInput-root': { borderRadius: '999px' },
+              }}
+            />
           </Box>
-        )}
-        <Box
-          data-navigation-scroll="true"
-          sx={
-            grouped
-              ? { overflowY: 'auto', minHeight: 0, px: '3px', py: '3px' }
-              : undefined
-          }
-        >
           {navigationCenter && (
             <Box
+              component="section"
+              aria-label="Favoritos"
               sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-                mb: 6,
-                flexWrap: 'wrap',
-              }}
-            >
-              <SActionButton
-                size="small"
-                onClick={() => {
-                  setOrganizing((value) => !value);
-                  setDragging(null);
-                }}
-                disabled={!personal.layout || personal.error}
-                aria-pressed={organizing}
-              >
-                {organizing ? 'Concluir organização' : 'Organizar navegação'}
-              </SActionButton>
-              <Typography
-                role="status"
-                aria-live="polite"
-                sx={{ fontSize: 12, color: 'text.secondary' }}
-              >
-                {personal.loading
-                  ? 'Carregando sua organização…'
-                  : personal.error
-                    ? 'Não foi possível carregar sua organização.'
-                    : personal.saving
-                      ? 'Salvando no perfil…'
-                      : organizing
-                        ? 'Arraste o bloco para a coluna desejada e solte na indicação. Os itens continuam organizados dentro de cada bloco. Tudo é salvo no seu perfil.'
-                        : ''}
-              </Typography>
-              {(personal.error || (personal.loading && !personal.layout)) && (
-                <SActionButton
-                  size="small"
-                  loading={personal.loading}
-                  onClick={() => void personal.retry()}
-                >
-                  Tentar novamente
-                </SActionButton>
-              )}
-            </Box>
-          )}
-          {cards}
-          {!visible.length && (
-            <Typography role="status" sx={{ py: 12, color: 'text.secondary' }}>
-              Nenhuma opção encontrada.
-            </Typography>
-          )}
-        </Box>
-        <Box
-          sx={{
-            flexShrink: 0,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 4,
-            mt: grouped ? 5 : 9,
-            ...(grouped && {
-              '&:focus-within': {
+                flexShrink: 0,
                 position: 'relative',
                 zIndex: 2,
                 bgcolor: 'background.paper',
-                borderRadius: '16px',
-              },
-            }),
-          }}
-        >
-          <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-            Selecione uma opção para continuar
-          </Typography>
-          <SModalButtons
-            buttons={[{ text: 'Fechar', onClick: close }]}
-            sx={{ mt: 0, width: 'auto' }}
-          />
-        </Box>
-      </Popover>
+                border: '1px solid',
+                borderColor: 'divider',
+                borderRadius: '20px',
+                p: { xs: 5, sm: 7 },
+                mb: 5,
+                maxHeight: '30vh',
+                overflowY: 'auto',
+              }}
+            >
+              <Typography
+                component="h3"
+                sx={{
+                  fontSize: 15,
+                  fontWeight: 600,
+                  color: 'text.primary',
+                  mb: 4,
+                }}
+              >
+                Favoritos
+              </Typography>
+              {favoriteItems.length ? (
+                renderCards(favoriteItems, true)
+              ) : (
+                <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+                  {search.trim()
+                    ? 'Nenhum favorito corresponde à pesquisa.'
+                    : 'Marque a estrela de um acesso para adicioná-lo aqui.'}
+                </Typography>
+              )}
+            </Box>
+          )}
+          <Box
+            data-navigation-scroll="true"
+            sx={
+              grouped
+                ? { overflowY: 'auto', minHeight: 0, px: '3px', py: '3px' }
+                : undefined
+            }
+          >
+            {navigationCenter && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  mb: 6,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <SActionButton
+                  size="small"
+                  onClick={() => {
+                    setOrganizing((value) => !value);
+                    setDragging(null);
+                  }}
+                  disabled={!personal.layout || personal.error}
+                  aria-pressed={organizing}
+                >
+                  {organizing ? 'Concluir organização' : 'Organizar navegação'}
+                </SActionButton>
+                <Typography
+                  role="status"
+                  aria-live="polite"
+                  sx={{ fontSize: 12, color: 'text.secondary' }}
+                >
+                  {personal.loading
+                    ? 'Carregando sua organização…'
+                    : personal.error
+                      ? 'Não foi possível carregar sua organização.'
+                      : personal.saving
+                        ? 'Salvando no perfil…'
+                        : organizing
+                          ? 'Arraste o bloco para a coluna desejada e solte na indicação. Os itens continuam organizados dentro de cada bloco. Tudo é salvo no seu perfil.'
+                          : ''}
+                </Typography>
+                {(personal.error || (personal.loading && !personal.layout)) && (
+                  <SActionButton
+                    size="small"
+                    loading={personal.loading}
+                    onClick={() => void personal.retry()}
+                  >
+                    Tentar novamente
+                  </SActionButton>
+                )}
+              </Box>
+            )}
+            {cards}
+            {!visible.length && (
+              <Typography
+                role="status"
+                sx={{ py: 12, color: 'text.secondary' }}
+              >
+                Nenhuma opção encontrada.
+              </Typography>
+            )}
+          </Box>
+          <Box
+            sx={{
+              flexShrink: 0,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 4,
+              mt: grouped ? 5 : 9,
+              ...(grouped && {
+                '&:focus-within': {
+                  position: 'relative',
+                  zIndex: 2,
+                  bgcolor: 'background.paper',
+                  borderRadius: '16px',
+                },
+              }),
+            }}
+          >
+            <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+              Selecione uma opção para continuar
+            </Typography>
+            <SModalButtons
+              buttons={[{ text: 'Fechar', onClick: close }]}
+              sx={{ mt: 0, width: 'auto' }}
+            />
+          </Box>
+        </Popover>
+      )}
     </Box>
   );
 }
