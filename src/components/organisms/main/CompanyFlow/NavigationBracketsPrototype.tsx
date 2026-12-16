@@ -1,230 +1,174 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import { Box, ButtonBase } from '@mui/material';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import { alpha } from '@mui/material/styles';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { useAccess } from 'core/hooks/useAccess';
+import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
 import { useMainMenuNavigation } from './hooks/useMainMenuNavigation';
 import { getCompanyNavigationColor } from './navigation-colors';
+import {
+  buildPrototypeTree,
+  findPrototypePath,
+  findPrototypeRecordPath,
+  resolvePrototypePath,
+  PrototypeNode,
+} from './navigation-prototype-tree';
+import {
+  useCharacterizationRecord,
+  CharacterizationRecordOutlet,
+  CharacterizationRecordPagesOutlet,
+  CharacterizationHistoryOutlet,
+} from './CharacterizationRecordContext';
 
-/** Uses only the existing permission-filtered catalogue; exploration never changes access. */
 export function NavigationBracketsPrototype() {
   const menu = useMainMenuNavigation();
   const router = useRouter();
-  const activeId = menu.menuActive?.id;
-  const initialPath = () => {
-    const path: string[] = [];
-    let parent = menu.items.find((item) => item.id === activeId)?.group;
-    while (parent) {
-      path.unshift(parent);
-      parent = menu.groups.find((group) => group.id === parent)?.parentId;
-    }
-    if (activeId && menu.groups.some((group) => group.id === activeId))
-      path.push(activeId);
-    return path;
-  };
-  const [expanded, setExpanded] = useState<string[]>(initialPath);
-  const [collapsed, setCollapsed] = useState(false);
-  useEffect(() => {
-    setExpanded(initialPath());
-    // Expansion follows location changes, not catalogue object identity.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId, router.asPath]);
-  const activePath = initialPath();
-  const renderLevel = (parent: string | undefined, depth: number) => {
-    const groups = menu.groups
-      .filter((group) => group.parentId === parent && group.id !== 'profile')
-      .sort((a, b) =>
-        depth === 0
-          ? Number(a.id === 'general') - Number(b.id === 'general')
-          : 0,
-      );
-    const items = parent
-      ? menu.items.filter((item) => item.group === parent)
+  const { isMaster } = useAccess();
+  const { workspaceId } = useTabWorkspaceId();
+  const record = useCharacterizationRecord();
+  const roots = buildPrototypeTree({
+    groups: menu.groups,
+    items: menu.items,
+    companyId: menu.companyId,
+    tabWorkspaceId: workspaceId || undefined,
+    showAiProfiles: isMaster,
+  });
+  const location = resolvePrototypePath(roots, router.asPath);
+  const liveRecordPath =
+    record?.kind && location.some((id) => id.startsWith('characterization:'))
+      ? findPrototypeRecordPath(roots, record.kind)
       : [];
-    const nodes = [
-      ...groups.map((group) => ({
-        id: group.id,
-        label: group.label,
-        group,
-        item: items.find((item) => item.id === group.id),
-      })),
-      ...items
-        .filter((item) => !groups.some((group) => group.id === item.id))
-        .map((item) => ({
-          id: item.id,
-          label: item.label,
-          item,
-          group: undefined,
-        })),
-    ];
-    return (
-      <Box
-        component="ul"
-        sx={{
-          listStyle: 'none',
-          width: 'max-content',
-          m: 0,
-          p: 0,
-          pl: depth ? '24px' : 0,
-          borderLeft: depth ? '1px solid' : 'none',
-          borderColor: 'divider',
-          display: 'flex',
-          flexDirection: depth <= 1 ? 'row' : 'column',
-          gap: depth <= 1 ? '16px' : '8px',
-        }}
+  const resolved = liveRecordPath.length ? liveRecordPath : location;
+  const resolvedNodes = findPrototypePath(roots, resolved);
+  // Keep a terminal destination visible among its siblings after a page change.
+  const initialExpanded =
+    resolvedNodes.length > 2 &&
+    !resolvedNodes[resolvedNodes.length - 1].children?.length
+      ? resolved.slice(0, -1)
+      : resolved;
+  const locationKey = router.asPath + '|' + resolved.join('|');
+  const [exploration, setExploration] = useState<{
+    key: string;
+    ids: string[];
+  } | null>(null);
+  const expanded =
+    exploration?.key === locationKey ? exploration.ids : initialExpanded;
+  const setExpanded = (ids: string[]) =>
+    setExploration({ key: locationKey, ids });
+  const [collapsed, setCollapsed] = useState(false);
+  const explorerRef = useRef<HTMLDivElement>(null);
+  const path = findPrototypePath(roots, expanded);
+  const base = path[1];
+  const current = path[path.length - 1];
+  const options =
+    path.length > 2 ? (current?.children ?? []) : (base?.children ?? []);
+  const explore = (node: PrototypeNode, depth: number) => {
+    setExpanded([...expanded.slice(0, depth), node.id]);
+    if (depth >= 2) requestAnimationFrame(() => explorerRef.current?.focus());
+  };
+  const nodeButton = (node: PrototypeNode, depth: number) => {
+    const branch = Boolean(node.children?.length);
+    const selected = expanded[depth] === node.id;
+    const sx = {
+      flexShrink: 0,
+      position: 'relative',
+      minHeight: 28,
+      px: '8px',
+      py: '3px',
+      gap: '6px',
+      whiteSpace: 'nowrap',
+      fontSize: 12,
+      lineHeight: 1.4,
+      borderRadius: 0,
+      color:
+        selected || location.includes(node.id)
+          ? getCompanyNavigationColor
+          : 'text.primary',
+      '&::after': {
+        content: '""',
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: 4,
+        border: '1px solid',
+        borderTop: 0,
+        borderColor:
+          selected || location.includes(node.id)
+            ? getCompanyNavigationColor
+            : 'divider',
+      },
+      '&:hover': {
+        backgroundColor: (theme: import('@mui/material/styles').Theme) =>
+          alpha(theme.palette.text.primary, 0.06),
+      },
+      '&.Mui-focusVisible': {
+        outline: '2px solid',
+        outlineColor: getCompanyNavigationColor,
+        outlineOffset: -2,
+      },
+    } as const;
+    const contents = (
+      <>
+        {node.label}
+        {branch && (
+          <ChevronRightRounded
+            sx={{
+              fontSize: 16,
+              transform: selected && depth < 2 ? 'rotate(90deg)' : 'none',
+            }}
+          />
+        )}
+      </>
+    );
+    return branch || node.note ? (
+      <ButtonBase
+        key={node.id}
+        sx={sx}
+        onClick={() => explore(node, depth)}
+        aria-expanded={branch && depth < 2 ? selected : undefined}
+        aria-controls={
+          branch
+            ? depth === 0
+              ? 'prototype-level-two'
+              : 'prototype-explorer'
+            : undefined
+        }
       >
-        {nodes.map((node) => {
-          const open = expanded[depth] === node.id;
-          const current = node.id === activeId;
-          const selected = current || activePath.includes(node.id);
-          const control = (
-            <>
-              <Box component="span">{node.label}</Box>
-              {node.group && (
-                <ChevronRightRounded
-                  sx={{
-                    fontSize: 16,
-                    transform: open ? 'rotate(90deg)' : 'none',
-                  }}
-                />
-              )}
-              {current && (
-                <Box
-                  component="span"
-                  sx={{ fontSize: 10, color: 'text.secondary', ml: 2 }}
-                >
-                  Você está aqui
-                </Box>
-              )}
-            </>
-          );
-          const sx = {
-            position: 'relative',
-            justifyContent: 'space-between',
-            gap: '8px',
-            px: '8px',
-            py: '6px',
-            minHeight: 36,
-            width: 'fit-content',
-            minWidth: 140,
-            maxWidth: { xs: 230, md: 290 },
-            textAlign: 'left',
-            fontSize: 12,
-            lineHeight: 1.4,
-            borderRadius: 0,
-            color: selected ? getCompanyNavigationColor : 'text.primary',
-            '&::after': {
-              content: '\"\"',
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 4,
-              border: '1px solid',
-              borderTop: 0,
-              borderColor: selected ? getCompanyNavigationColor : 'divider',
-            },
-            '&:hover': {
-              backgroundColor: (theme: import('@mui/material/styles').Theme) =>
-                alpha(theme.palette.text.primary, 0.06),
-            },
-            '&.Mui-focusVisible': {
-              outline: '2px solid',
-              outlineColor: getCompanyNavigationColor,
-              outlineOffset: 3,
-            },
-            '&::before': depth
-              ? {
-                  content: '\"\"',
-                  position: 'absolute',
-                  width: 24,
-                  height: '1px',
-                  right: '100%',
-                  top: '50%',
-                  bgcolor: 'divider',
-                }
-              : {},
-          } as const;
-          return (
-            <Box
-              component="li"
-              key={node.id}
-              sx={{
-                position: 'relative',
-                display: 'flex',
-                alignItems: 'flex-start',
-              }}
-            >
-              {node.group ? (
-                <ButtonBase
-                  sx={sx}
-                  aria-expanded={open}
-                  aria-controls={`bracket-${node.id}`}
-                  onClick={() =>
-                    setExpanded(
-                      open
-                        ? expanded.slice(0, depth)
-                        : [...expanded.slice(0, depth), node.id],
-                    )
-                  }
-                >
-                  {control}
-                </ButtonBase>
-              ) : node.item?.onClick ? (
-                <ButtonBase sx={sx} onClick={node.item.onClick}>
-                  {control}
-                </ButtonBase>
-              ) : (
-                <ButtonBase
-                  component={NextLink}
-                  href={node.item?.href || '#'}
-                  sx={sx}
-                  aria-current={current ? 'page' : undefined}
-                >
-                  {control}
-                </ButtonBase>
-              )}
-              {node.group && open && (
-                <Box
-                  id={`bracket-${node.id}`}
-                  sx={{
-                    // Both horizontal levels open below without affecting earlier rows.
-                    position: 'absolute',
-                    left: depth <= 1 ? 0 : 'calc(100% + 24px)',
-                    top: depth <= 1 ? 'calc(100% + 12px)' : 0,
-                    width: 'max-content',
-                    minWidth: 0,
-                  }}
-                >
-                  {node.item && node.item.href !== '#' && (
-                    <ButtonBase
-                      component={NextLink}
-                      href={node.item.href}
-                      sx={{
-                        fontSize: 11,
-                        color: 'text.secondary',
-                        mb: 3,
-                        p: 2,
-                        '&.Mui-focusVisible': {
-                          outline: '2px solid',
-                          outlineColor: getCompanyNavigationColor,
-                        },
-                      }}
-                    >
-                      Abrir página de {node.label}
-                    </ButtonBase>
-                  )}
-                  {renderLevel(node.id, depth + 1)}
-                </Box>
-              )}
-            </Box>
-          );
-        })}
-      </Box>
+        {contents}
+      </ButtonBase>
+    ) : node.onClick ? (
+      <ButtonBase key={node.id} sx={sx} onClick={node.onClick}>
+        {contents}
+      </ButtonBase>
+    ) : (
+      <ButtonBase
+        key={node.id}
+        component={NextLink}
+        href={node.href || '#'}
+        sx={sx}
+        aria-current={
+          location[location.length - 1] === node.id ? 'page' : undefined
+        }
+      >
+        {contents}
+      </ButtonBase>
     );
   };
+  const rowSx = {
+    display: 'flex',
+    gap: '12px',
+    overflowX: 'auto',
+    overflowY: 'hidden',
+    minWidth: 0,
+    scrollbarWidth: 'thin',
+    alignItems: 'flex-start',
+  } as const;
+  const activeRecord =
+    current?.recordKind && record?.kind === current.recordKind;
   return (
     <Box
       component="nav"
@@ -234,8 +178,8 @@ export function NavigationBracketsPrototype() {
       <Box
         sx={{
           display: 'flex',
-          justifyContent: 'space-between',
           alignItems: 'center',
+          justifyContent: 'space-between',
           mb: 2,
           gap: 4,
         }}
@@ -246,19 +190,19 @@ export function NavigationBracketsPrototype() {
         <Box sx={{ display: 'flex', gap: 3 }}>
           <SActionButton
             size="small"
+            sx={{ fontSize: 11, minHeight: 28 }}
             onClick={() => {
-              setExpanded(initialPath());
+              setExpanded(initialExpanded);
               setCollapsed(false);
             }}
-            sx={{ fontSize: 11, minHeight: 28 }}
           >
             Caminho atual
           </SActionButton>
           <SActionButton
             size="small"
+            sx={{ fontSize: 11, minHeight: 28 }}
             aria-expanded={!collapsed}
             onClick={() => setCollapsed(!collapsed)}
-            sx={{ fontSize: 11, minHeight: 28 }}
           >
             {collapsed ? 'Expandir' : 'Recolher'}
           </SActionButton>
@@ -266,16 +210,109 @@ export function NavigationBracketsPrototype() {
       </Box>
       {!collapsed && (
         <Box
+          data-testid="prototype-navigation-viewport"
           sx={{
-            overflow: 'auto',
             height: 128,
             maxHeight: 128,
-            overscrollBehavior: 'contain',
+            boxSizing: 'border-box',
             p: '4px',
-            scrollbarWidth: 'thin',
+            display: 'grid',
+            gridTemplateRows: '28px 28px minmax(0,1fr)',
+            gap: '4px',
+            overflow: 'hidden',
           }}
         >
-          {renderLevel(undefined, 0)}
+          <Box aria-label="Primeiro nível" sx={rowSx}>
+            {roots.map((node) => nodeButton(node, 0))}
+          </Box>
+          <Box id="prototype-level-two" aria-label="Segundo nível" sx={rowSx}>
+            {path[0]?.children?.map((node) => nodeButton(node, 1))}
+          </Box>
+          <Box
+            id="prototype-explorer"
+            ref={explorerRef}
+            tabIndex={-1}
+            aria-label="Explorar próximos níveis"
+            sx={{
+              minWidth: 0,
+              minHeight: 0,
+              overflow: 'auto',
+              scrollbarWidth: 'thin',
+              '&:focus': { outline: 'none' },
+            }}
+          >
+            {base && (
+              <>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    height: 24,
+                    overflowX: 'auto',
+                    whiteSpace: 'nowrap',
+                    scrollbarWidth: 'thin',
+                  }}
+                >
+                  <SActionButton
+                    size="small"
+                    appearance="brand-light"
+                    disabled={path.length <= 2}
+                    sx={{ minHeight: 22, fontSize: 10, px: 3, py: 0 }}
+                    onClick={() => {
+                      setExpanded(expanded.slice(0, -1));
+                    }}
+                  >
+                    Voltar
+                  </SActionButton>
+                  <Box
+                    component="span"
+                    sx={{ fontSize: 10, color: 'text.secondary' }}
+                  >
+                    {path
+                      .slice(1)
+                      .map((node) => node.label)
+                      .join(' › ')}
+                  </Box>
+                  {current?.href && current.href !== '#' && (
+                    <ButtonBase
+                      component={NextLink}
+                      href={current.href}
+                      sx={{
+                        fontSize: 10,
+                        color: getCompanyNavigationColor,
+                        px: 2,
+                        flexShrink: 0,
+                      }}
+                    >
+                      Abrir página
+                    </ButtonBase>
+                  )}
+                </Box>
+                {!activeRecord && (
+                  <Box sx={rowSx}>
+                    {options.map((node) =>
+                      nodeButton(node, path.length > 2 ? path.length : 2),
+                    )}
+                  </Box>
+                )}
+                {current?.note && !activeRecord && (
+                  <Box
+                    role="status"
+                    sx={{ fontSize: 10, color: 'text.secondary', pt: 1 }}
+                  >
+                    {current?.note}
+                  </Box>
+                )}
+              </>
+            )}
+            {/* Keep actual editor controls mounted. Their existing guards and wizard own edits. */}
+            <Box sx={{ display: activeRecord ? 'block' : 'none' }}>
+              <CharacterizationRecordOutlet />
+              <CharacterizationRecordPagesOutlet />
+              <CharacterizationHistoryOutlet />
+            </Box>
+          </Box>
         </Box>
       )}
     </Box>
