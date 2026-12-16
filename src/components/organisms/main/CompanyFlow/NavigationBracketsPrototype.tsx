@@ -33,7 +33,13 @@ export function NavigationBracketsPrototype() {
   }, [activeId, router.asPath]);
   const activePath = initialPath();
   const renderLevel = (parent: string | undefined, depth: number) => {
-    const groups = menu.groups.filter((group) => group.parentId === parent);
+    const groups = menu.groups
+      .filter((group) => group.parentId === parent)
+      .sort((a, b) =>
+        depth === 0
+          ? Number(a.id === 'general') - Number(b.id === 'general')
+          : 0,
+      );
     const items = parent
       ? menu.items.filter((item) => item.group === parent)
       : [];
