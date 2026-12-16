@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import { Box, ButtonBase } from '@mui/material';
@@ -59,15 +59,12 @@ export function NavigationBracketsPrototype() {
   const setExpanded = (ids: string[]) =>
     setExploration({ key: locationKey, ids });
   const [collapsed, setCollapsed] = useState(false);
-  const explorerRef = useRef<HTMLDivElement>(null);
-  const path = findPrototypePath(roots, expanded);
-  const base = path[1];
-  const current = path[path.length - 1];
-  const options =
-    path.length > 2 ? (current?.children ?? []) : (base?.children ?? []);
   const explore = (node: PrototypeNode, depth: number) => {
-    setExpanded([...expanded.slice(0, depth), node.id]);
-    if (depth >= 2) requestAnimationFrame(() => explorerRef.current?.focus());
+    setExpanded(
+      expanded[depth] === node.id
+        ? expanded.slice(0, depth)
+        : [...expanded.slice(0, depth), node.id],
+    );
   };
   const nodeButton = (node: PrototypeNode, depth: number) => {
     const branch = Boolean(node.children?.length);
@@ -129,14 +126,8 @@ export function NavigationBracketsPrototype() {
         key={node.id}
         sx={sx}
         onClick={() => explore(node, depth)}
-        aria-expanded={branch && depth < 2 ? selected : undefined}
-        aria-controls={
-          branch
-            ? depth === 0
-              ? 'prototype-level-two'
-              : 'prototype-explorer'
-            : undefined
-        }
+        aria-expanded={branch ? selected : undefined}
+        aria-controls={branch ? `prototype-branch-${node.id}` : undefined}
       >
         {contents}
       </ButtonBase>
@@ -158,17 +149,142 @@ export function NavigationBracketsPrototype() {
       </ButtonBase>
     );
   };
-  const rowSx = {
-    display: 'flex',
-    gap: '12px',
-    overflowX: 'auto',
-    overflowY: 'hidden',
-    minWidth: 0,
-    scrollbarWidth: 'thin',
-    alignItems: 'flex-start',
-  } as const;
-  const activeRecord =
-    current?.recordKind && record?.kind === current.recordKind;
+  const renderLevel = (
+    nodes: PrototypeNode[],
+    depth: number,
+  ): React.ReactNode => (
+    <Box
+      component="ul"
+      aria-label={
+        depth === 0
+          ? 'Primeiro nível'
+          : depth === 1
+            ? 'Segundo nível'
+            : `Nível ${depth + 1}`
+      }
+      sx={{
+        listStyle: 'none',
+        m: 0,
+        p: 0,
+        pl: depth >= 2 ? '20px' : 0,
+        width: 'max-content',
+        display: 'flex',
+        flexDirection: depth < 2 ? 'row' : 'column',
+        gap: depth < 2 ? '12px' : '8px',
+        borderLeft: depth >= 2 ? '1px solid' : 'none',
+        borderColor: 'divider',
+      }}
+    >
+      {nodes.map((node) => {
+        const open = expanded[depth] === node.id;
+        const liveRecord = node.recordKind && record?.kind === node.recordKind;
+        return (
+          <Box
+            component="li"
+            key={node.id}
+            sx={{
+              position: 'relative',
+              display: 'flex',
+              alignItems: 'flex-start',
+              '&::before':
+                depth >= 2
+                  ? {
+                      content: '""',
+                      position: 'absolute',
+                      left: '-20px',
+                      top: '14px',
+                      width: '20px',
+                      height: '1px',
+                      bgcolor: 'divider',
+                    }
+                  : {},
+            }}
+          >
+            {nodeButton(node, depth)}
+            {node.children?.length && node.href && node.href !== '#' ? (
+              <ButtonBase
+                component={NextLink}
+                href={node.href}
+                aria-label={`Abrir página de ${node.label}`}
+                title={`Abrir página de ${node.label}`}
+                sx={{
+                  minHeight: 28,
+                  minWidth: 22,
+                  fontSize: 12,
+                  color: 'text.secondary',
+                  '&.Mui-focusVisible': {
+                    outline: '2px solid',
+                    outlineColor: getCompanyNavigationColor,
+                  },
+                }}
+              >
+                ↗
+              </ButtonBase>
+            ) : null}
+            {open && (node.children?.length || node.note) && (
+              <Box
+                id={`prototype-branch-${node.id}`}
+                sx={{
+                  position: 'absolute',
+                  left: depth < 2 ? 0 : 'calc(100% + 24px)',
+                  top: depth < 2 ? 'calc(100% + 12px)' : 0,
+                  width: 'max-content',
+                  '&::before':
+                    depth < 2
+                      ? {
+                          content: '""',
+                          position: 'absolute',
+                          left: 0,
+                          top: '-12px',
+                          width: '1px',
+                          height: '12px',
+                          bgcolor: 'divider',
+                        }
+                      : {
+                          content: '""',
+                          position: 'absolute',
+                          left: '-24px',
+                          top: '14px',
+                          width: '24px',
+                          height: '1px',
+                          bgcolor: 'divider',
+                        },
+                }}
+              >
+                {liveRecord ? (
+                  <Box sx={{ maxWidth: 600 }}>
+                    <CharacterizationRecordOutlet />
+                    <CharacterizationRecordPagesOutlet />
+                    <CharacterizationHistoryOutlet />
+                  </Box>
+                ) : (
+                  <>
+                    {node.children?.length
+                      ? renderLevel(node.children, depth + 1)
+                      : null}
+                    {node.note && (
+                      <Box
+                        role="status"
+                        sx={{
+                          fontSize: 10,
+                          color: 'text.secondary',
+                          maxWidth: 300,
+                          pt: 2,
+                          whiteSpace: 'normal',
+                        }}
+                      >
+                        {node.note}
+                      </Box>
+                    )}
+                  </>
+                )}
+              </Box>
+            )}
+          </Box>
+        );
+      })}
+    </Box>
+  );
   return (
     <Box
       component="nav"
@@ -216,103 +332,12 @@ export function NavigationBracketsPrototype() {
             maxHeight: 128,
             boxSizing: 'border-box',
             p: '4px',
-            display: 'grid',
-            gridTemplateRows: '28px 28px minmax(0,1fr)',
-            gap: '4px',
-            overflow: 'hidden',
+            overflow: 'auto',
+            overscrollBehavior: 'contain',
+            scrollbarWidth: 'thin',
           }}
         >
-          <Box aria-label="Primeiro nível" sx={rowSx}>
-            {roots.map((node) => nodeButton(node, 0))}
-          </Box>
-          <Box id="prototype-level-two" aria-label="Segundo nível" sx={rowSx}>
-            {path[0]?.children?.map((node) => nodeButton(node, 1))}
-          </Box>
-          <Box
-            id="prototype-explorer"
-            ref={explorerRef}
-            tabIndex={-1}
-            aria-label="Explorar próximos níveis"
-            sx={{
-              minWidth: 0,
-              minHeight: 0,
-              overflow: 'auto',
-              scrollbarWidth: 'thin',
-              '&:focus': { outline: 'none' },
-            }}
-          >
-            {base && (
-              <>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    height: 24,
-                    overflowX: 'auto',
-                    whiteSpace: 'nowrap',
-                    scrollbarWidth: 'thin',
-                  }}
-                >
-                  <SActionButton
-                    size="small"
-                    appearance="brand-light"
-                    disabled={path.length <= 2}
-                    sx={{ minHeight: 22, fontSize: 10, px: 3, py: 0 }}
-                    onClick={() => {
-                      setExpanded(expanded.slice(0, -1));
-                    }}
-                  >
-                    Voltar
-                  </SActionButton>
-                  <Box
-                    component="span"
-                    sx={{ fontSize: 10, color: 'text.secondary' }}
-                  >
-                    {path
-                      .slice(1)
-                      .map((node) => node.label)
-                      .join(' › ')}
-                  </Box>
-                  {current?.href && current.href !== '#' && (
-                    <ButtonBase
-                      component={NextLink}
-                      href={current.href}
-                      sx={{
-                        fontSize: 10,
-                        color: getCompanyNavigationColor,
-                        px: 2,
-                        flexShrink: 0,
-                      }}
-                    >
-                      Abrir página
-                    </ButtonBase>
-                  )}
-                </Box>
-                {!activeRecord && (
-                  <Box sx={rowSx}>
-                    {options.map((node) =>
-                      nodeButton(node, path.length > 2 ? path.length : 2),
-                    )}
-                  </Box>
-                )}
-                {current?.note && !activeRecord && (
-                  <Box
-                    role="status"
-                    sx={{ fontSize: 10, color: 'text.secondary', pt: 1 }}
-                  >
-                    {current?.note}
-                  </Box>
-                )}
-              </>
-            )}
-            {/* Keep actual editor controls mounted. Their existing guards and wizard own edits. */}
-            <Box sx={{ display: activeRecord ? 'block' : 'none' }}>
-              <CharacterizationRecordOutlet />
-              <CharacterizationRecordPagesOutlet />
-              <CharacterizationHistoryOutlet />
-            </Box>
-          </Box>
+          {renderLevel(roots, 0)}
         </Box>
       )}
     </Box>
