@@ -65,8 +65,8 @@ export function NavigationBracketsPrototype() {
           borderLeft: depth ? '1px solid' : 'none',
           borderColor: 'divider',
           display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
+          flexDirection: depth === 0 ? 'row' : 'column',
+          gap: depth === 0 ? '16px' : '8px',
         }}
       >
         {nodes.map((node) => {
@@ -184,10 +184,10 @@ export function NavigationBracketsPrototype() {
                 <Box
                   id={`bracket-${node.id}`}
                   sx={{
-                    // Descendants occupy their own column, never the parent's row.
+                    // The horizontal root opens below; deeper branches open to the right.
                     position: 'absolute',
-                    left: 'calc(100% + 24px)',
-                    top: 0,
+                    left: depth === 0 ? 0 : 'calc(100% + 24px)',
+                    top: depth === 0 ? 'calc(100% + 12px)' : 0,
                     width: 'max-content',
                     minWidth: 0,
                   }}
