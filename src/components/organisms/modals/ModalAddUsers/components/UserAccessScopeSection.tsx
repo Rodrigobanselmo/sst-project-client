@@ -1,9 +1,12 @@
 import { Box } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
-import { STagButton } from 'components/atoms/STagButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import SText from 'components/atoms/SText';
 
-import { UserAccessScopeEnum, userAccessScopeLabels } from 'core/enums/user-access-scope.enum';
+import {
+  UserAccessScopeEnum,
+  userAccessScopeLabels,
+} from 'core/enums/user-access-scope.enum';
 import { ICompany } from 'core/interfaces/api/ICompany';
 
 import { CompanyTag } from './CompanyTag';
@@ -35,22 +38,24 @@ export function UserAccessScopeSection({
 }: UserAccessScopeSectionProps) {
   return (
     <>
-      <SText fontSize={14} color={'text.label'}>
+      <SText fontSize={14} fontWeight={400} color={'text.primary'}>
         Escopo de acesso
       </SText>
       <SFlex mt={5} gap={5} flexWrap="wrap">
         {scopeOptions.map((option) => (
-          <STagButton
+          <SActionButton
             key={option}
-            maxWidth="260px"
-            minWidth={180}
-            text={userAccessScopeLabels[option]}
-            active={scope === option}
+            appearance={scope === option ? 'brand-light' : 'glass'}
+            aria-pressed={scope === option}
+            size="small"
+            sx={{ minWidth: 180, maxWidth: '100%', whiteSpace: 'normal' }}
             disabled={disabled}
             onClick={() => {
               if (!disabled) onScopeChange(option);
             }}
-          />
+          >
+            {userAccessScopeLabels[option]}
+          </SActionButton>
         ))}
       </SFlex>
 
@@ -65,16 +70,17 @@ export function UserAccessScopeSection({
       {scope === UserAccessScopeEnum.SELECTED && (
         <SFlex mt={5} gap={5} direction="column">
           <Box>
-            <STagButton
-              maxWidth="260px"
-              minWidth={180}
-              text={'Selecionar empresas'}
-              error={missingSelection}
+            <SActionButton
+              size="small"
+              aria-invalid={missingSelection || undefined}
+              sx={{ minWidth: 180, maxWidth: '100%' }}
               disabled={disabled}
               onClick={() => {
                 if (!disabled) onOpenCompanySelect();
               }}
-            />
+            >
+              Selecionar empresas
+            </SActionButton>
           </Box>
           <SFlex gap={5} flexWrap="wrap">
             {(selectedCompanies ?? []).map((company) => (
