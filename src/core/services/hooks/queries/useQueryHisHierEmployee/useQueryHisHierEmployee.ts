@@ -1,3 +1,4 @@
+import { employeeHistoryCalendarFields } from 'core/utils/date/employee-civil-date';
 import { useQuery } from 'react-query';
 
 import queryString from 'query-string';
@@ -33,7 +34,7 @@ export const queryHisHierEmployee = async (
     `${ApiRoutesEnum.EMPLOYEE_HISTORY_HIER}?take=${take}&skip=${skip}&${queries}`,
   );
 
-  return response.data;
+  return { ...response.data, data: response.data.data.map(employeeHistoryCalendarFields) };
 };
 
 export function useQueryHisHierEmployee(

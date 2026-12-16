@@ -1,3 +1,4 @@
+import { employeeCalendarPayload } from 'core/utils/date/employee-civil-date';
 import { useMutation } from 'react-query';
 
 import { useSnackbar } from 'notistack';
@@ -38,7 +39,7 @@ export async function updateEmployee(
 
   const response = await api.patch<IEmployee>(ApiRoutesEnum.EMPLOYEES, {
     companyId,
-    ...data,
+    ...employeeCalendarPayload(data),
   });
 
   return response.data;

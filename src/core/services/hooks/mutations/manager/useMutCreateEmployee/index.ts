@@ -1,3 +1,4 @@
+import { employeeCalendarPayload } from 'core/utils/date/employee-civil-date';
 import { useMutation } from 'react-query';
 
 import { useSnackbar } from 'notistack';
@@ -32,7 +33,7 @@ export async function upsertRiskDocs(
 ) {
   if (!companyId) return null;
   const response = await api.post<IEmployee>(ApiRoutesEnum.EMPLOYEES, {
-    ...data,
+    ...employeeCalendarPayload(data),
     companyId,
   });
 

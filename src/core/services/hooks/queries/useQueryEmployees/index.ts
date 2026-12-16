@@ -1,3 +1,4 @@
+import { employeeCalendarFields } from 'core/utils/date/employee-civil-date';
 import { useQuery } from 'react-query';
 
 import { onlyNumbers } from '@brazilian-utils/brazilian-utils';
@@ -65,7 +66,7 @@ export const queryEmployees = async (
     `${ApiRoutesEnum.EMPLOYEES}/${companyId}?take=${take}&skip=${skip}&${queries}`,
   );
 
-  return response.data;
+  return { ...response.data, data: response.data.data.map(employeeCalendarFields) };
 };
 
 export function useQueryEmployees(

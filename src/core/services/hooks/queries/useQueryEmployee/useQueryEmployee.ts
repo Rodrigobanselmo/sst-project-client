@@ -1,3 +1,4 @@
+import { employeeCalendarFields } from 'core/utils/date/employee-civil-date';
 import { useQuery } from 'react-query';
 
 import queryString from 'query-string';
@@ -28,7 +29,7 @@ export const queryEmployee = async (query: IQueryEmployee) => {
     `${ApiRoutesEnum.EMPLOYEES}/id/${id}/${companyId}?${queries}`,
   );
 
-  return response.data;
+  return employeeCalendarFields(response.data);
 };
 
 export function useQueryEmployee(
