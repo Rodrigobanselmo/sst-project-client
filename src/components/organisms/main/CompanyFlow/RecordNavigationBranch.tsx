@@ -9,12 +9,14 @@ export function RecordNavigationBranch({
   columns = 4,
   compact = false,
   minContentWidth,
+  horizontalOffset,
 }: {
   children: ReactNode;
   activeIndex?: number;
   columns?: number;
   compact?: boolean;
   minContentWidth?: number;
+  horizontalOffset?: number;
 }) {
   return (
     <Box
@@ -23,7 +25,10 @@ export function RecordNavigationBranch({
         alignItems: 'center',
         ml: {
           xs: '12px',
-          md: `calc(${(activeIndex * 100) / columns}% + ${12 + (activeIndex * 6) / columns}px)`,
+          md:
+            horizontalOffset !== undefined
+              ? `${horizontalOffset + 12}px`
+              : `calc(${(activeIndex * 100) / columns}% + ${12 + (activeIndex * 6) / columns}px)`,
         },
         minWidth: minContentWidth ? { xs: 0, md: minContentWidth + 40 } : 0,
       }}

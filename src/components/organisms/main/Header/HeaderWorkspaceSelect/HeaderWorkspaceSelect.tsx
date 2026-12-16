@@ -1,3 +1,4 @@
+import { isCompanyModelsPathname } from 'core/constants/company-models-navigation.constants';
 import {
   buildHeaderScopeRoute,
   selectHeaderWorkspace,
@@ -50,6 +51,7 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
 
   const isHoMonitoringPage = pathname === HO_MONITORING_PATHNAME;
   const isDocumentsListPage = pathname === DOCUMENTS_LIST_PATHNAME;
+  const isPgrModelBuilderPage = isCompanyModelsPathname(pathname);
   const isActionPlanPage =
     pathname === '/dashboard/empresas/[companyId]/plano-de-acao';
   const isCharacterizationRootPage =
@@ -109,7 +111,8 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
   // because the global header is mounted on the eSocial page.
   const needsWorkspaceSelector =
     !(isHomePage && isGroupConsolidated) &&
-    (isHoMonitoringPage ||
+    (isPgrModelBuilderPage ||
+      isHoMonitoringPage ||
       isDocumentsListPage ||
       isActionPlanPage ||
       isCharacterizationRootPage ||
@@ -178,6 +181,7 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
   }
 
   if (
+    isPgrModelBuilderPage ||
     isHoMonitoringPage ||
     isDocumentsListPage ||
     isActionPlanPage ||

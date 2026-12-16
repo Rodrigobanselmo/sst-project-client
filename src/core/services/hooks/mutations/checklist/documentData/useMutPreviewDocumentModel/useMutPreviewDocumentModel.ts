@@ -18,6 +18,7 @@ import { handleBlobError } from 'core/utils/helpers/handleBlobError';
 import { IErrorResp } from '../../../../../errors/types';
 
 export interface IDownloadPreviewData {
+  workspaceId?: string;
   companyId?: string;
   type: DocumentTypeEnum;
   data: IDocumentModelData;

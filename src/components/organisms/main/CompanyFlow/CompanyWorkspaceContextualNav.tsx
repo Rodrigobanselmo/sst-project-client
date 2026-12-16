@@ -1,3 +1,5 @@
+import { DocumentModelsNavigation } from 'components/organisms/pgrModelBuilder/DocumentModelsNavigation';
+import { isCompanyModelsPathname } from 'core/constants/company-models-navigation.constants';
 import { NavigationLevelLabel } from './NavigationLevelLabel';
 import {
   getAlertsNavItems,
@@ -184,6 +186,26 @@ export function CompanyWorkspaceContextualNav({
   ) : (
     legacyAreaSelector
   );
+  if (isCompanyModelsPathname(router.pathname) || activeId === 'programs') {
+    return (
+      <Box
+        component="nav"
+        aria-label="Níveis de navegação da empresa"
+        sx={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'flex-start',
+          flexWrap: 'wrap',
+          gap: 4,
+          py: 6,
+        }}
+      >
+        {areaSelector}
+        <DocumentModelsNavigation companyId={effectiveCompanyId} />
+      </Box>
+    );
+  }
+
   if (
     activeId === 'company-data' ||
     router.pathname === '/dashboard/empresas/[companyId]/hierarquia'
@@ -437,66 +459,6 @@ export function CompanyWorkspaceContextualNav({
                 shallow: true,
               },
             ]}
-          />
-        </Box>
-      </Box>
-    );
-  }
-  if (activeId === 'programs') {
-    const pages = getDocumentsSubareaNavItems();
-    const requested = Number(router.query.active ?? 0);
-    const active = pages.some((page) => page.active === requested)
-      ? requested
-      : 0;
-    return (
-      <Box
-        component="nav"
-        aria-label="Níveis de navegação da empresa"
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          flexWrap: { xs: 'wrap', lg: 'nowrap' },
-          gap: 6,
-          width: '100%',
-          minWidth: 0,
-          py: 3,
-        }}
-      >
-        {areaSelector}
-        <Box
-          sx={{
-            flex: { xs: '1 1 100%', lg: '1 1 0' },
-            minWidth: 0,
-            ...navigationContinuationSx,
-            '& nav[aria-label="Páginas de Programas e Laudos"] > div': {
-              minWidth: 0,
-              gridTemplateColumns: {
-                xs: 'repeat(2, minmax(0, 1fr))',
-                sm: 'repeat(3, minmax(0, 1fr))',
-                xl: 'repeat(6, minmax(0, 1fr))',
-              },
-            },
-          }}
-        >
-          <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
-            Páginas de Programas e Laudos
-          </Box>
-          <GridNavigationSelector
-            id="programs-page"
-            title="Páginas de Programas e Laudos"
-            presentation="cards"
-            activeId={String(active)}
-            items={pages.map((page) => ({
-              id: String(page.active),
-              label: page.label,
-              icon: DescriptionOutlined,
-              href: getDocumentsStagePath(
-                effectiveCompanyId,
-                page.active,
-                tabWorkspaceId || undefined,
-              ),
-              shallow: true,
-            }))}
           />
         </Box>
       </Box>

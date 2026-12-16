@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'react-redux';
 
+import { useRouter } from 'next/router';
 import { getModelSectionsBySelectedItem } from 'components/organisms/documentModel/DocumentModelContent/utils/getModelBySelectedItem';
 import { useDocumentEditorV2Session } from 'components/organisms/documentModel/editor-v2/integration/DocumentEditorV2Session';
 import {
@@ -25,11 +26,11 @@ export const useViewDocumentModel = (props: IUseDocumentModel) => {
   const { onClose, data, saveDocumentModel, closeEditor, model } = props;
   const v2Session = useDocumentEditorV2Session();
   const store = useStore<any>();
+  const { query } = useRouter();
   const downloadPreview = useMutPreviewDocumentModel();
   const [saveIntent, setSaveIntent] = useState<'stay' | 'exit' | null>(null);
-  const [linkedSaveEvent, setLinkedSaveEvent] = useState<LinkedSaveEvent | null>(
-    null,
-  );
+  const [linkedSaveEvent, setLinkedSaveEvent] =
+    useState<LinkedSaveEvent | null>(null);
   const baselineRef = useRef<ChangedLinkedSection[] | null>(null);
   const pendingExitRef = useRef(false);
 
@@ -45,30 +46,34 @@ export const useViewDocumentModel = (props: IUseDocumentModel) => {
   };
 
   const onDownloadPreview = async () => {
-    const selectedItem = (store.getState().document as IDocumentSlice)
-      .selectItem;
-
     const modelDocument = (store.getState().document as IDocumentSlice).model;
-    if (data.type && modelDocument && model && selectedItem) {
-      const modelSections = getModelSectionsBySelectedItem(
+    if (!data.type || !modelDocument) return;
+    let previewData = modelDocument;
+    if (data.type !== 'PGR') {
+      const selectedItem = (store.getState().document as IDocumentSlice)
+        .selectItem;
+      if (!model || !selectedItem) return;
+      const sections = getModelSectionsBySelectedItem(
         modelDocument,
         model.sections,
         selectedItem,
       );
-
-      if (modelSections) {
-        downloadPreview
-          .mutateAsync({
-            type: data.type,
-            companyId: data.companyId,
-            data: {
-              ...model?.document,
-              sections: [{ data: modelSections as any }],
-            },
-          })
-          .catch(() => null);
-      }
+      if (!sections) return;
+      previewData = {
+        ...model.document,
+        sections: [{ data: sections as any }],
+      };
     }
+    await downloadPreview
+      .mutateAsync({
+        type: data.type,
+        companyId: data.companyId,
+        ...(typeof query.tabWorkspaceId === 'string'
+          ? { workspaceId: query.tabWorkspaceId }
+          : {}),
+        data: previewData,
+      })
+      .catch(() => null);
   };
 
   const onLinkedSaveSettled = () => {

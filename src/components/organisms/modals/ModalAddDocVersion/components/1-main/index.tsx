@@ -4,7 +4,6 @@ import {
   documentApplicationRequirement,
   normalizeDocumentApplicationClassifications,
 } from '../../helpers/document-application-policy';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useMemo, useState } from 'react';
 
 import { Box } from '@mui/material';
@@ -72,6 +71,9 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
     setFormApplicationId,
     setFormApplicationPickerStatus,
     activeModel,
+    modelValidationError,
+    validatingModel,
+    retryModelValidation,
     workspaceIsOwner,
     applications,
     applicationsStatus,
@@ -208,11 +210,12 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
   const modelQuery = useMemo(
     () => ({
       type,
+      ...(data.workspaceId ? { workspaceId: data.workspaceId } : {}),
       ...(classificationFilters.length > 0 && {
         classifications: classificationFilters,
       }),
     }),
-    [type, classificationFilters],
+    [type, classificationFilters, data.workspaceId],
   );
 
   const handleClassificationFiltersChange = (
@@ -369,6 +372,19 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
               label={'Selecionar modelo de documento'}
               control={control}
             />
+            {modelValidationError && (
+              <Box role="alert" sx={{ mt: 4 }}>
+                <SText color="error.main" fontSize={13} mb={4}>
+                  Não foi possível validar o modelo selecionado.
+                </SText>
+                <SActionButton
+                  loading={validatingModel}
+                  onClick={() => retryModelValidation()}
+                >
+                  Tentar novamente
+                </SActionButton>
+              </Box>
+            )}
           </Box>
 
           {(isFrpsDocument || isPgrDocument) &&

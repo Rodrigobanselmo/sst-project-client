@@ -55,6 +55,7 @@ export function useMainMenuNavigation() {
     exact?: boolean;
     companiesPage?: string;
     riskPage?: string;
+    documentPage?: string;
     hoTab?: string;
   }> = [];
   const resolveHref = (href: string) =>
@@ -103,6 +104,12 @@ export function useMainMenuNavigation() {
               hoTab: node.href?.startsWith(`${RoutesEnum.HO_METHODS}?`)
                 ? new URLSearchParams(node.href.split('?')[1]).get('tab') ||
                   'methods'
+                : undefined,
+              documentPage: node.href?.startsWith(
+                `${RoutesEnum.COMPANY_DOCUMENTS}?active=`,
+              )
+                ? new URLSearchParams(node.href.split('?')[1]).get('active') ||
+                  '0'
                 : undefined,
               riskPage:
                 node.href?.startsWith(`${RoutesEnum.RISKS}?`) ||
@@ -156,6 +163,8 @@ export function useMainMenuNavigation() {
         (item.riskPage === undefined ||
           item.riskPage ===
             (String(router.query.active) === '1' ? '1' : '0')) &&
+        (item.documentPage === undefined ||
+          item.documentPage === String(router.query.active || '0')) &&
         (item.companiesPage === undefined ||
           item.companiesPage ===
             (resolveCompaniesPage(router.query.active).id === 'groups'

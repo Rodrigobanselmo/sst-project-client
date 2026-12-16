@@ -1,3 +1,4 @@
+import { queryClient } from 'core/services/queryClient';
 import { useMutation } from 'react-query';
 
 import { useSnackbar } from 'notistack';
@@ -63,6 +64,10 @@ export function useMutSaveDocumentModel() {
     async (data: ISaveDocumentModel) =>
       saveDocumentModelContent(data, getCompanyId(data)),
     {
+      onSuccess: () => {
+        void queryClient.invalidateQueries('pgr-model-builder-preview');
+        void queryClient.invalidateQueries('company-document-models');
+      },
       onError: (error: IErrorResp) => {
         if (isDocumentModelConflict(error)) return;
         if (error.response?.data)

@@ -1,4 +1,9 @@
 import {
+  COMPANY_MODELS_PATHNAME,
+  COMPANY_MODEL_DETAIL_PATHNAME,
+  COMPANY_PGR_BUILDER_PATHNAME,
+} from './company-models-navigation.constants';
+import {
   ESOCIAL_LABEL,
   ESOCIAL_COMPANY_PATHNAME,
   ESOCIAL_PORTFOLIO_PATHNAME,
@@ -195,7 +200,15 @@ export const COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS: CompanyWorkspaceContextualN
       id: 'programs',
       label: 'Programas e Laudos',
       group: 'management',
-      matchPathnames: ['/dashboard/empresas/[companyId]/novo/documentos'],
+      matchPathnames: [
+        '/dashboard/empresas/[companyId]/novo/documentos',
+        COMPANY_MODELS_PATHNAME,
+        COMPANY_MODEL_DETAIL_PATHNAME,
+        COMPANY_PGR_BUILDER_PATHNAME,
+        '/dashboard/empresas/[companyId]/os',
+        '/dashboard/empresas/[companyId]/documentos',
+        '/dashboard/empresas/[companyId]/documentos/[id]',
+      ],
       getHref: ({ companyId, tabWorkspaceId }) =>
         withOptionalWorkspace(
           companyPrimaryStagePath(
@@ -214,18 +227,6 @@ export const COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS: CompanyWorkspaceContextualN
       getHref: ({ companyId, tabWorkspaceId }) =>
         withOptionalWorkspace(
           RoutesEnum.HO_MONITORING.replace(':companyId', companyId),
-          tabWorkspaceId,
-          true,
-        ),
-    },
-    {
-      id: 'document-archive',
-      label: 'Acervo Técnico',
-      group: 'management',
-      matchPathnames: ['/dashboard/empresas/[companyId]/documentos'],
-      getHref: ({ companyId, tabWorkspaceId }) =>
-        withOptionalWorkspace(
-          getDocumentsArchivePath(companyId),
           tabWorkspaceId,
           true,
         ),

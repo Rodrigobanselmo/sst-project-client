@@ -1346,10 +1346,9 @@ export const useCompanyStep = ({
   }, [onFilterBase, actionsMapStepMemo]);
 
   const documentsModelsStepMemo = useMemo(() => {
-    return [
-      actionsMapStepMemo[CompanyActionEnum.DOCUMENT_MODEL],
-      actionsMapStepMemo[CompanyActionEnum.OS],
-    ].filter((action) => onFilterBase(action));
+    return [actionsMapStepMemo[CompanyActionEnum.DOCUMENT_MODEL]].filter(
+      (action) => onFilterBase(action),
+    );
   }, [onFilterBase, actionsMapStepMemo]);
 
   const characterizationStepMemo = useMemo(() => {

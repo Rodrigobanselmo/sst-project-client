@@ -15,6 +15,7 @@ import { api } from 'core/services/apiClient';
 import { QueryEnum } from '../../../../enums/query.enums';
 
 export interface IQueryDocumentModels {
+  workspaceId?: string;
   id?: number[];
   companyId?: string;
   search?: string;

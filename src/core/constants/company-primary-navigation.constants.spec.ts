@@ -43,7 +43,7 @@ assert.deepEqual(
 );
 
 const contextual = getCompanyWorkspaceContextualNavItems({ companyId });
-assert.equal(contextual.length, 13);
+assert.equal(contextual.length, 12);
 assert.deepEqual(
   contextual.map((i) => i.label),
   [
@@ -53,7 +53,6 @@ assert.deepEqual(
     'Caracterização',
     'Programas e Laudos',
     'Monitoramento de HO',
-    'Acervo Técnico',
     'Plano de Ação',
     'Absenteísmo',
     'Formulários',
@@ -62,7 +61,7 @@ assert.deepEqual(
     'eSocial',
   ],
 );
-assert.equal(contextual.filter((i) => i.group === 'management').length, 7);
+assert.equal(contextual.filter((i) => i.group === 'management').length, 6);
 assert.equal(contextual.filter((i) => i.group === 'operations').length, 6);
 assert.deepEqual(
   contextual.filter((i) => i.group === 'management').map((i) => i.id),
@@ -73,7 +72,6 @@ assert.deepEqual(
     'characterization',
     'programs',
     'ho-monitoring',
-    'document-archive',
   ],
 );
 assert.deepEqual(
@@ -171,7 +169,7 @@ assert.equal(
     pathname: '/dashboard/empresas/[companyId]/documentos',
     companyId,
   }),
-  'document-archive',
+  'programs',
 );
 assert.equal(
   resolveCompanyWorkspaceContextualActiveId({
@@ -204,7 +202,7 @@ assert.equal(
   'forms',
 );
 
-assert.equal(COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.length, 13);
+assert.equal(COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.length, 12);
 assert.equal(isCompanyPrimaryStage('empresa'), true);
 assert.ok(
   companyPrimaryStagePath(

@@ -59,6 +59,7 @@ export function GridNavigationSelector({
   title,
   triggerLabel,
   captionTrigger = false,
+  compactList = false,
   groups,
   id,
   presentation = 'popover',
@@ -71,6 +72,7 @@ export function GridNavigationSelector({
   title: string;
   triggerLabel?: string;
   captionTrigger?: boolean;
+  compactList?: boolean;
   groups?: Array<{
     id: string;
     label: string;
@@ -1043,11 +1045,12 @@ export function GridNavigationSelector({
           }
           sx={{
             borderRadius: '999px',
-            minHeight: 44,
-            px: { xs: 4, sm: 9 },
+            minHeight: compactList ? { xs: 44, md: 34 } : 44,
+            px: compactList ? '10px' : { xs: 4, sm: 9 },
+            ...(compactList && { py: '6px', lineHeight: 1.4 }),
             gap: 3,
             textTransform: 'none',
-            fontSize: { xs: 13, sm: 16 },
+            fontSize: compactList ? 12 : { xs: 13, sm: 16 },
             fontWeight: 600,
             color: 'text.primary',
             border: '1px solid',

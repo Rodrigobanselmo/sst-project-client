@@ -1,4 +1,22 @@
 import {
+  resolveModelScope,
+  withModelScope,
+} from 'core/constants/company-models-navigation.constants';
+import {
+  resolveDocumentModelType,
+  getCompanyModelsTypePath,
+} from 'core/constants/company-models-navigation.constants';
+import { useCompanyDocumentModels } from 'core/hooks/useCompanyDocumentModels';
+import { getCompanyModelPath } from 'core/constants/company-models-navigation.constants';
+import {
+  isCompanyModelsPathname,
+  COMPANY_MODELS_LABEL,
+  COMPANY_PGR_BUILDER_LABEL,
+  COMPANY_MODELS_PATHNAME,
+  getCompanyModelsPath,
+  getCompanyPgrBuilderPath,
+} from 'core/constants/company-models-navigation.constants';
+import {
   getAlertsNavItems,
   resolveAlertsGroup,
 } from 'core/constants/alerts-navigation.constants';
@@ -353,6 +371,19 @@ export const useLocation = (navigation: {
     };
   }, [company, companyId, onDropSelect, query.characterization, query.docId]);
 
+  const modelScope = resolveModelScope(query.modelScope);
+  const documentModels = useCompanyDocumentModels(
+    companyId,
+    isCompanyModelsPathname(pathname),
+    modelScope,
+  );
+  const documentModelType = resolveDocumentModelType(
+    documentModels.data?.find((item) => String(item.id) === query.modelId)
+      ?.type || query.modelType,
+  );
+  const documentModelName = documentModels.data?.find(
+    (item) => String(item.id) === query.modelId,
+  )?.name;
   const rawRoutes = useMemo(() => {
     const notIncluded = [
       {
@@ -362,6 +393,66 @@ export const useLocation = (navigation: {
     ]
       .map((v) => v.pathname == pathname && v.value)
       .filter((v) => v);
+
+    if (isCompanyModelsPathname(pathname)) {
+      const home = routeMap[RoutesParamsEnum.COMPANY];
+      return [
+        { ...home, name: home?.name || 'Início da empresa', value: companyId },
+        {
+          name: 'Programas e Laudos',
+          value: 'programs',
+          action: () =>
+            RoutesEnum.COMPANY_DOCUMENTS.replace(':companyId', companyId),
+        },
+        {
+          name: COMPANY_MODELS_LABEL,
+          value: 'modelos',
+          action: () => getCompanyModelsPath(companyId),
+        },
+        {
+          name:
+            modelScope === 'system'
+              ? 'Modelos do sistema'
+              : 'Modelos da empresa',
+          value: 'model-scope',
+          action: () =>
+            withModelScope(getCompanyModelsPath(companyId), modelScope),
+        },
+        {
+          name: pathname.endsWith('/os')
+            ? 'OS — Ordem de Serviço'
+            : documentModelType.label,
+          value: 'document-model-type',
+          action: () =>
+            withModelScope(
+              getCompanyModelsTypePath(
+                companyId,
+                pathname.endsWith('/os') ? 'OS' : documentModelType.id,
+              ),
+              modelScope,
+            ),
+        },
+        ...(pathname === COMPANY_MODELS_PATHNAME || pathname.endsWith('/os')
+          ? []
+          : [
+              {
+                name: query.modelId
+                  ? documentModelName || 'Carregando modelo…'
+                  : COMPANY_PGR_BUILDER_LABEL,
+                value: query.modelId
+                  ? String(query.modelId)
+                  : 'criar-modelo-pgr',
+                action: () =>
+                  query.modelId
+                    ? withModelScope(
+                        getCompanyModelPath(companyId, String(query.modelId)),
+                        modelScope,
+                      )
+                    : getCompanyPgrBuilderPath(companyId),
+              },
+            ]),
+      ];
+    }
 
     const routesPath = pathname
       .split('/')
@@ -897,6 +988,11 @@ export const useLocation = (navigation: {
       const filtered = routesPath.filter((r) => r.value !== 'documentos');
       return insertAfterCompany(filtered, [
         {
+          name: 'Programas e Laudos',
+          value: 'programas-laudos',
+          action: () => `/dashboard/empresas/${companyId}/novo/documentos`,
+        },
+        {
           name: 'Acervo Técnico',
           value: DOCUMENTS_LIST_MODULE_ROUTE_VALUE,
           action: () => getDocumentsListPath(companyId),
@@ -913,6 +1009,11 @@ export const useLocation = (navigation: {
         (r) => r.value !== 'documentos' && r.value !== (query.id as string),
       );
       return insertAfterCompany(filtered, [
+        {
+          name: 'Programas e Laudos',
+          value: 'programas-laudos',
+          action: () => `/dashboard/empresas/${companyId}/novo/documentos`,
+        },
         {
           name: 'Acervo Técnico',
           value: DOCUMENTS_LIST_MODULE_ROUTE_VALUE,
@@ -1092,6 +1193,11 @@ export const useLocation = (navigation: {
     query.alertGroup,
     query.event,
     query.absenteeismsTab,
+    documentModelType.id,
+    documentModelType.label,
+    documentModelName,
+    modelScope,
+    query.modelId,
     query.active,
     query.formTab,
     query.id,

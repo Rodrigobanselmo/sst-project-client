@@ -52,7 +52,6 @@ const EXPECTED_GESTAO_HOME_CHILDREN = [
   'Funcionários',
   'Caracterização',
   'Programas e Laudos',
-  'Acervo Técnico',
 ];
 const EXPECTED_GESTAO = ['Home', ...EXPECTED_GESTAO_HOME_CHILDREN];
 const EXPECTED_OPERACOES = [
@@ -97,9 +96,8 @@ assert.deepEqual(EXPECTED_GESTAO_HOME_CHILDREN, [
   'Funcionários',
   'Caracterização',
   'Programas e Laudos',
-  'Acervo Técnico',
 ]);
-assert.equal(EXPECTED_GESTAO_HOME_CHILDREN.length, 5);
+assert.equal(EXPECTED_GESTAO_HOME_CHILDREN.length, 4);
 assert.ok(!EXPECTED_GERAL.includes('Home'));
 assert.ok(!EXPECTED_GERAL.includes('Empresas|Home'));
 assert.equal(EXPECTED_OPERACOES[1], 'Plano de Ação');
@@ -247,7 +245,6 @@ assert.deepEqual(
       roles: [RoleEnum.DOCUMENTS],
       showIf: { isDocuments: true },
     },
-    { text: 'Acervo Técnico', roles: [RoleEnum.DOCUMENTS] },
   ].map((item) => item.text),
   EXPECTED_GESTAO_HOME_CHILDREN,
 );

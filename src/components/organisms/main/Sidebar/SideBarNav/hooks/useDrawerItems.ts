@@ -1,3 +1,7 @@
+import {
+  COMPANY_MODELS_LABEL,
+  getCompanyModelsPath,
+} from 'core/constants/company-models-navigation.constants';
 import { GiSkullCrossedBones } from 'react-icons/gi';
 import HistoryIcon from '@mui/icons-material/History';
 import { COMPANIES_PAGE_NAV_ITEMS } from 'core/constants/companies-navigation.constants';
@@ -200,9 +204,7 @@ export const useDrawerItems = () => {
       href: RoutesEnum.DOCUMENTS,
       shouldMatchExactHref: false,
       roles: [RoleEnum.DOCUMENTS],
-      showIf: {
-        isDocuments: true,
-      },
+      showIf: { isDocuments: true },
     },
     [DrawerItemsEnum.profile]: {
       text: 'Perfil',
@@ -534,6 +536,58 @@ export const useDrawerItems = () => {
       activePrefix: RoutesEnum.COMPANY_DOCUMENTS,
       roles: [RoleEnum.DOCUMENTS],
       shouldMatchExactHref: false,
+      items: [
+        {
+          text: 'Criação de documentos',
+          description: 'Emitir programas e laudos da empresa',
+          href: RoutesEnum.COMPANY_DOCUMENTS,
+          Icon: SDocumentIcon,
+          shouldMatchExactHref: true,
+          items: [
+            'PGR',
+            'PCMSO',
+            'Periculosidade',
+            'Insalubridade',
+            'LTCAT',
+            'FRPS',
+            'OS — Ordem de Serviço',
+          ].map((text, active) => ({
+            text,
+            description: `Criar documento ${text}`,
+            href: `${RoutesEnum.COMPANY_DOCUMENTS}?active=${active}`,
+            Icon: SDocumentIcon,
+            shouldMatchExactHref: true,
+          })),
+        },
+        {
+          text: COMPANY_MODELS_LABEL,
+          description: 'Criação e organização dos modelos da empresa',
+          href: getCompanyModelsPath(':companyId'),
+          Icon: SDocumentIcon,
+          permissions: [PermissionEnum.DOCUMENT_MODEL],
+          shouldMatchExactHref: false,
+          items: [
+            {
+              text: 'OS — Ordem de Serviço',
+              description:
+                'Modelo e orientações da Ordem de Serviço da empresa',
+              href: RoutesEnum.OS,
+              Icon: SDocumentIcon,
+              shouldMatchExactHref: true,
+            },
+          ],
+        },
+        {
+          text: 'Acervo Técnico',
+          description:
+            'Documentos arquivados, versionados e controle de vencimento',
+          href: RoutesEnum.DOCUMENTS,
+          Icon: SDocumentIcon,
+          roles: [RoleEnum.DOCUMENTS],
+          showIf: { isDocuments: true },
+          shouldMatchExactHref: false,
+        },
+      ],
       showIf: {
         isDocuments: true,
       },
@@ -963,7 +1017,6 @@ export const useDrawerItems = () => {
             items[DrawerItemsEnum.companyManagementCharacterization],
             items[DrawerItemsEnum.companyManagementDocuments],
             items[DrawerItemsEnum.hoMonitoring],
-            items[DrawerItemsEnum.documents],
           ],
   };
 

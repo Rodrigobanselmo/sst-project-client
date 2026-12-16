@@ -159,6 +159,7 @@ export const useMainStep = ({
     1,
     {
       id: data.modelId ? [data.modelId] : [],
+      ...(data.workspaceId ? { workspaceId: data.workspaceId } : {}),
       type: data.type,
       search: data.modelId ? undefined : (null as unknown as string),
     },
@@ -377,7 +378,9 @@ export const useMainStep = ({
     if (documentTypeBindsFormApplication(data.type)) {
       if (modelQuery.isLoading || modelQuery.isError || !activeModel) {
         return enqueueSnackbar(
-          'Aguarde a validação do modelo de documento ou tente novamente.',
+          modelQuery.isError
+            ? 'Não foi possível validar o modelo. Use Tentar novamente abaixo do modelo selecionado.'
+            : 'Aguarde a validação do modelo de documento.',
           { variant: 'error' },
         );
       }
@@ -799,6 +802,9 @@ export const useMainStep = ({
     formApplicationId,
     setFormApplicationId,
     activeModel,
+    modelValidationError: !!data.modelId && modelQuery.isError,
+    validatingModel: modelQuery.isFetching,
+    retryModelValidation: modelQuery.refetch,
     workspaceIsOwner,
     applications,
     applicationsStatus,

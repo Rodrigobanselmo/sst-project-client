@@ -168,7 +168,9 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
   useFetchFeedback(isLoading && !company?.id);
 
   useLayoutEffect(() => {
-    const routeStage = Array.isArray(query.stage) ? query.stage[0] : query.stage;
+    const routeStage = Array.isArray(query.stage)
+      ? query.stage[0]
+      : query.stage;
     if (!routeStage || routeStage === CompanyActionEnum.SST_GROUP_PAGE) return;
     const modal = store.getState().modal;
     const current = modal?.currentModal || [];
@@ -176,9 +178,7 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
     // A sessão do editor de GSE pertence à Caracterização. Fora dela, o
     // estado global reabria o formulário vazio de criação por cima da página.
     dispatch(
-      setModalName(
-        current.filter((item) => item?.name !== ModalEnum.GHO_ADD),
-      ),
+      setModalName(current.filter((item) => item?.name !== ModalEnum.GHO_ADD)),
     );
     dispatch(
       setPileModalName(
@@ -218,6 +218,7 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
               minWidth: 0,
               maxWidth: '100%',
               ...((isCharacterizationStage ||
+                stage === CompanyActionEnum.DOCUMENTS_GROUP_PAGE ||
                 stage === CompanyActionEnum.COMPANY_GROUP_PAGE) && {
                 width: '100%',
               }),
