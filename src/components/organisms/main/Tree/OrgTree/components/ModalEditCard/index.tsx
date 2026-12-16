@@ -4,9 +4,20 @@ import { Wizard } from 'react-use-wizard';
 
 import CircleIcon from '@mui/icons-material/Circle';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import { Box, FormControl, FormControlLabel, FormLabel, Radio, RadioGroup } from '@mui/material';
+import {
+  Box,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  Radio,
+  RadioGroup,
+} from '@mui/material';
 import { useQueryCompany } from 'core/services/hooks/queries/useQueryCompany';
-import { companyDisplayNameKey, getCompanyDisplayNamePreference, type CompanyDisplayName } from '../../utils/company-display-name';
+import {
+  companyDisplayNameKey,
+  getCompanyDisplayNamePreference,
+  type CompanyDisplayName,
+} from '../../utils/company-display-name';
 import { SDeleteButton } from 'components/molecules/SDeleteButton/SDeleteButton';
 import WizardTabs from 'components/organisms/main/Wizard/components/WizardTabs/WizardTabs';
 import { EmployeeSelect } from 'components/organisms/tagSelects/EmployeeSelect';
@@ -34,7 +45,6 @@ import { useAppSelector } from '../../../../../../../core/hooks/useAppSelector';
 import { useHierarchyTreeActions } from '../../../../../../../core/hooks/useHierarchyTreeActions';
 import { useRegisterModal } from '../../../../../../../core/hooks/useRegisterModal';
 import { SButton as V2SButton } from '@v2/components/atoms/SButton/SButton';
-import { SButton } from '../../../../../../atoms/SButton';
 import { useMutateEditHierarchy } from '@v2/services/enterprise/hierarchy/edit-hierarchy/hooks/useMutateEditHierarchy';
 import {
   SEditor,
@@ -50,6 +60,7 @@ import SText from '../../../../../../atoms/SText';
 import SModal, {
   SModalHeader,
   SModalPaper,
+  SModalButtons,
 } from '../../../../../../molecules/SModal';
 import { nodeTypesConstant } from '../../constants/node-type.constant';
 import { TreeTypeEnum } from '../../enums/tree-type.enums';
@@ -106,15 +117,23 @@ export const ModalEditCard = () => {
   } = useQueryEmployees(1, query, 1000);
 
   const { registerModal, getModalData, isOpen } = useRegisterModal();
-  const formalDescriptionRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+  const formalDescriptionRef = useRef<HTMLInputElement | HTMLTextAreaElement>(
+    null,
+  );
   const interviewRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
-  const focusField = getModalData<{ gseFocusField?: string }>(ModalEnum.HIERARCHY_TREE_CARD)?.gseFocusField;
+  const focusField = getModalData<{ gseFocusField?: string }>(
+    ModalEnum.HIERARCHY_TREE_CARD,
+  )?.gseFocusField;
   const editorOpen = isOpen(ModalEnum.HIERARCHY_TREE_CARD);
   useEffect(() => {
     if (!editorOpen || !focusField) return;
     const timer = setTimeout(() => {
-      const field = focusField === 'realDescription' ? interviewRef.current : formalDescriptionRef.current;
-      field?.focus(); field?.scrollIntoView?.({ block: 'nearest' });
+      const field =
+        focusField === 'realDescription'
+          ? interviewRef.current
+          : formalDescriptionRef.current;
+      field?.focus();
+      field?.scrollIntoView?.({ block: 'nearest' });
     }, 200);
     return () => clearTimeout(timer);
   }, [editorOpen, focusField, selectedNode?.id]);
@@ -124,9 +143,11 @@ export const ModalEditCard = () => {
   const editHierarchyMutation = useMutateEditHierarchy();
   const { getCompanyId, companyId } = useGetCompanyId();
   const { data: displayCompany } = useQueryCompany();
-  const [companyNamePreference, setCompanyNamePreference] = useState<CompanyDisplayName>('legal');
+  const [companyNamePreference, setCompanyNamePreference] =
+    useState<CompanyDisplayName>('legal');
   useEffect(() => {
-    if (editorOpen && companyId) setCompanyNamePreference(getCompanyDisplayNamePreference(companyId));
+    if (editorOpen && companyId)
+      setCompanyNamePreference(getCompanyDisplayNamePreference(companyId));
   }, [editorOpen, companyId]);
 
   const { preventDelete } = usePreventNode();
@@ -144,8 +165,10 @@ export const ModalEditCard = () => {
   //   if (isOpen(ModalEnum.HIERARCHY_TREE_CARD)) onSave();
   // });
 
-  const structuralNameReadOnly = [TreeTypeEnum.COMPANY, TreeTypeEnum.WORKSPACE]
-    .includes(selectedNode?.type || ('' as any));
+  const structuralNameReadOnly = [
+    TreeTypeEnum.COMPANY,
+    TreeTypeEnum.WORKSPACE,
+  ].includes(selectedNode?.type || ('' as any));
 
   const onSave = () => {
     if (structuralNameReadOnly) return;
@@ -297,7 +320,16 @@ export const ModalEditCard = () => {
       keepMounted={false}
       onClose={onCloseUnsaved}
     >
-      <SModalPaper width={['100%', 600, 800, 1000]} center p={8}>
+      <SModalPaper
+        width={['100%', 600, 800, 1000]}
+        center
+        p={8}
+        sx={{
+          borderRadius: '24px',
+          '& .MuiTextField-root .MuiInputBase-root': { borderRadius: '20px' },
+          '& .MuiTextField-root fieldset': { borderRadius: 'inherit' },
+        }}
+      >
         <SModalHeader
           onClose={onCloseUnsaved}
           // secondIcon={type === TreeTypeEnum.COMPANY ? undefined : SDeleteIcon}
@@ -306,7 +338,16 @@ export const ModalEditCard = () => {
           title={
             <Box width="100%">
               <SFlex mb={2} align="center">
-                {structuralNameReadOnly ? <SText fontSize={12} color="text.secondary">Consulta</SText> : <STagAction action={selectedNode?.action} />}
+                {structuralNameReadOnly ? (
+                  <SText fontSize={12} color="text.secondary">
+                    Consulta
+                  </SText>
+                ) : (
+                  <STagAction
+                    action={selectedNode?.action}
+                    sx={{ borderRadius: '999px', py: 1, px: 5 }}
+                  />
+                )}
                 <SText>
                   {selectedNode?.action === 'add'
                     ? nodeTypesConstant[type]?.title
@@ -364,42 +405,81 @@ export const ModalEditCard = () => {
               <Box sx={{ mb: 10 }}>
                 {type === TreeTypeEnum.COMPANY ? (
                   <FormControl fullWidth>
-                    <FormLabel sx={{ color: 'text.secondary', fontSize: 12 }}>Nome exibido no organograma</FormLabel>
+                    <FormLabel sx={{ color: 'text.secondary', fontSize: 12 }}>
+                      Nome exibido no organograma
+                    </FormLabel>
                     <RadioGroup
                       value={companyNamePreference}
                       onChange={(_, value) => {
                         const preference = value as CompanyDisplayName;
-                        const label = preference === 'fantasy' ? displayCompany.fantasy : displayCompany.name;
+                        const label =
+                          preference === 'fantasy'
+                            ? displayCompany.fantasy
+                            : displayCompany.name;
                         if (!label || !companyId) return;
                         try {
-                          window.localStorage.setItem(companyDisplayNameKey(companyId), preference);
+                          window.localStorage.setItem(
+                            companyDisplayNameKey(companyId),
+                            preference,
+                          );
                         } catch {
-                          enqueueSnackbar('A preferência será aplicada apenas nesta sessão.', { variant: 'warning' });
+                          enqueueSnackbar(
+                            'A preferência será aplicada apenas nesta sessão.',
+                            { variant: 'warning' },
+                          );
                         }
                         setCompanyNamePreference(preference);
                         setEditNodeSelectedItem({ label });
                         editNodes([{ id: selectedNode.id, label }], true);
                       }}
                     >
-                      <FormControlLabel value="legal" control={<Radio size="small" />} label={
-                        <Box sx={{ py: 2 }}>
-                          <SText fontSize={12} color="text.secondary">Razão social</SText>
-                          <SText color="text.primary">{displayCompany.name || selectedNode.label}</SText>
-                        </Box>
-                      } />
-                      <FormControlLabel value="fantasy" disabled={!displayCompany.fantasy?.trim()} control={<Radio size="small" />} label={
-                        <Box sx={{ py: 2 }}>
-                          <SText fontSize={12} color="text.secondary">Nome fantasia</SText>
-                          <SText color="text.primary">{displayCompany.fantasy?.trim() || 'Não informado no cadastro'}</SText>
-                        </Box>
-                      } />
+                      <FormControlLabel
+                        value="legal"
+                        control={<Radio size="small" />}
+                        label={
+                          <Box sx={{ py: 2 }}>
+                            <SText fontSize={12} color="text.secondary">
+                              Razão social
+                            </SText>
+                            <SText color="text.primary">
+                              {displayCompany.name || selectedNode.label}
+                            </SText>
+                          </Box>
+                        }
+                      />
+                      <FormControlLabel
+                        value="fantasy"
+                        disabled={!displayCompany.fantasy?.trim()}
+                        control={<Radio size="small" />}
+                        label={
+                          <Box sx={{ py: 2 }}>
+                            <SText fontSize={12} color="text.secondary">
+                              Nome fantasia
+                            </SText>
+                            <SText color="text.primary">
+                              {displayCompany.fantasy?.trim() ||
+                                'Não informado no cadastro'}
+                            </SText>
+                          </Box>
+                        }
+                      />
                     </RadioGroup>
-                    <SText fontSize={12} color="text.secondary">Preferência de exibição salva neste navegador para esta empresa.</SText>
+                    <SText fontSize={12} color="text.secondary">
+                      Preferência de exibição salva neste navegador para esta
+                      empresa.
+                    </SText>
                   </FormControl>
                 ) : (
                   <>
-                    <SText fontSize={12} color="text.secondary">Nome</SText>
-                    <SText sx={{ mt: 2, overflowWrap: 'anywhere' }} color="text.primary">{selectedNode.label}</SText>
+                    <SText fontSize={12} color="text.secondary">
+                      Nome
+                    </SText>
+                    <SText
+                      sx={{ mt: 2, overflowWrap: 'anywhere' }}
+                      color="text.primary"
+                    >
+                      {selectedNode.label}
+                    </SText>
                   </>
                 )}
                 <SText fontSize={12} color="text.secondary" sx={{ mt: 4 }}>
@@ -409,20 +489,20 @@ export const ModalEditCard = () => {
                 </SText>
               </Box>
             ) : (
-            <SInput
-              size="small"
-              labelPosition="center"
-              label={'Nome'}
-              inputRef={inputRef}
-              autoFocus
-              fullWidth
-              value={selectedNode?.label}
-              onChange={(e) =>
-                setEditNodeSelectedItem({ label: e.target.value })
-              }
-              sx={{ mb: 10 }}
-              placeholder={nodeTypesConstant[type]?.placeholder}
-            />
+              <SInput
+                size="small"
+                labelPosition="center"
+                label={'Nome'}
+                inputRef={inputRef}
+                autoFocus
+                fullWidth
+                value={selectedNode?.label}
+                onChange={(e) =>
+                  setEditNodeSelectedItem({ label: e.target.value })
+                }
+                sx={{ mb: 10 }}
+                placeholder={nodeTypesConstant[type]?.placeholder}
+              />
             )}
             {nodeTypesConstant[type]?.placeholderDesc && (
               <>
@@ -562,8 +642,9 @@ export const ModalEditCard = () => {
           <ModalViewRiskData selectedNode={selectedNode} />
           <ModalViewExamsData selectedNode={selectedNode} />
         </Wizard>
-        <SFlex gap={8} mt={10} align="center">
+        <SFlex gap={8} mt={10} align="center" flexWrap="wrap">
           <TypeSelect
+            sx={{ borderRadius: '999px', px: 6 }}
             large
             node={selectedNode as ITreeSelectedItem}
             parentId={selectedNode?.parentId || 'no-node'}
@@ -576,6 +657,7 @@ export const ModalEditCard = () => {
           />
           {isOffice && (
             <EmployeeSelect
+              sx={{ borderRadius: '999px', px: 6 }}
               multiple={false}
               editOnSelection
               large
@@ -592,6 +674,7 @@ export const ModalEditCard = () => {
           )}
           {isNotHierarchy && (
             <WorkspacesSelect
+              sx={{ borderRadius: '999px', px: 6 }}
               large
               handleSelect={(item) =>
                 Array.isArray(item) && setWorkspaces(item)
@@ -600,44 +683,36 @@ export const ModalEditCard = () => {
             />
           )}
         </SFlex>
-        <Box
+        <SModalButtons
           pt={6}
           mt={6}
-          sx={{ borderTop: '1px solid', borderColor: 'background.divider' }}
-          display="flex"
-          width="100%"
-          justifyContent="flex-end"
-          gap={5}
+          sx={{
+            borderTop: '1px solid',
+            borderColor: 'divider',
+            alignItems: 'center',
+          }}
+          buttons={
+            structuralNameReadOnly
+              ? [{ text: 'Fechar', onClick: onCloseUnsaved }]
+              : [
+                  { text: 'Cancelar', onClick: onCloseUnsaved },
+                  {
+                    text: 'Salvar',
+                    onClick: onSave,
+                    appearance: 'brand-heavy',
+                  },
+                ]
+          }
         >
-          {structuralNameReadOnly ? (
-            <SButton variant="contained" size="small" onClick={onCloseUnsaved}>
-              Fechar
-            </SButton>
-          ) : selectedNode?.action === 'add' ? (
+          {!structuralNameReadOnly && selectedNode?.action === 'add' && (
             <SSwitch
               inputRef={switchRef}
               label="Criar mais"
-              sx={{ mr: 4 }}
-              color="text.light"
+              sx={{ mr: 'auto' }}
+              color="text.secondary"
             />
-          ) : (
-            <>
-              {/* <SDeleteButton>Deletar</SDeleteButton> */}
-              <SButton
-                variant={'outlined'}
-                size="small"
-                onClick={onCloseUnsaved}
-              >
-                Cancelar
-              </SButton>
-            </>
           )}
-          {!structuralNameReadOnly && (
-            <SButton variant={'contained'} size="small" onClick={onSave}>
-              Salvar
-            </SButton>
-          )}
-        </Box>
+        </SModalButtons>
       </SModalPaper>
     </SModal>
   );

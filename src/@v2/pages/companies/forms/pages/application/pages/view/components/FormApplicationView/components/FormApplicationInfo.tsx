@@ -1,3 +1,4 @@
+import { useParticipationReportsPlacement } from './ParticipationReportsPlacement';
 import { useAppRouter } from '@v2/hooks/useAppRouter';
 import { useCampaignCycles } from '@v2/pages/companies/forms/pages/application/components/CampaignCycles/campaign-cycles.api';
 import { CampaignCyclesPanel } from '@v2/pages/companies/forms/pages/application/components/CampaignCycles/CampaignCyclesPanel';
@@ -27,6 +28,7 @@ export const FormApplicationInfo = ({
   formApplication: FormApplicationReadModel | null | undefined;
   onEdit: () => void;
 }) => {
+  const placement = useParticipationReportsPlacement();
   const router = useAppRouter();
   const companyId = router.params.companyId || formApplication?.companyId || '';
   const cycles = useCampaignCycles(companyId, formApplication?.id);
@@ -56,7 +58,7 @@ export const FormApplicationInfo = ({
         defaultExpanded={false}
         icon={<SIconDocument sx={{ fontSize: 22 }} />}
         title={formApplication.name}
-        subtitle={`${formApplication.form.name}${cycles.data ? ` · Ciclo ${cycles.data.current.number} · ${cycles.data.current.referencePeriod}` : ''}`}
+        subtitle={`Formulário: ${formApplication.form.name}${cycles.data ? ` · Ciclo ${cycles.data.current.number} · ${cycles.data.current.referencePeriod}` : ''}`}
         fontWeight="600"
         accordionProps={{
           className: 'form-summary-section',
@@ -144,94 +146,103 @@ export const FormApplicationInfo = ({
         }
       >
         <SAccordionBody>
-          <InfoCardSection numColumns={2}>
-            <InfoCardText label="Formulário" text={formApplication.form.name} />
+          <InfoCardSection
+            gridColumns={[
+              'minmax(0, 1fr)',
+              'repeat(2, minmax(0, 1fr))',
+              'repeat(auto-fit, minmax(180px, 1fr))',
+            ]}
+          >
             <InfoCardText
-              label="Data de Criação"
+              label="Data de criação"
               text={formApplication.formatCreatedAt}
             />
-          </InfoCardSection>
-          {(formApplication.formatStartedAt ||
-            formApplication.formatEndedAt) && (
-            <>
-              <SDivider />
-              <InfoCardSection numColumns={2}>
-                {formApplication.formatStartedAt && (
-                  <InfoCardText
-                    label="Data de Início"
-                    text={formApplication.formatStartedAt}
-                  />
-                )}
-                {formApplication.formatEndedAt && (
-                  <InfoCardText
-                    label="Data de Término"
-                    text={formApplication.formatEndedAt}
-                  />
-                )}
-              </InfoCardSection>
-            </>
-          )}
-          {hasParticipantScope && (
-            <>
-              <SDivider />
-              <InfoCardSection>
-                {formApplication.participants.hierarchies.length > 0 && (
-                  <InfoCardText
-                    label="Hierarquias Participantes"
-                    text={formApplication.participants.hierarchies
-                      .map((h) => h.name)
-                      .join(', ')}
-                  />
-                )}
-                {formApplication.scopeType ===
-                  FormApplicationScopeTypeEnum.BUSINESS_GROUP_COMPANIES &&
-                  formApplication.participants.companies.length > 0 && (
-                    <InfoCardText
-                      label="Empresas participantes"
-                      text={formApplication.participants.companies
-                        .map((company) => company.name)
-                        .join(', ')}
-                    />
-                  )}
-                {formApplication.scopeType ===
-                  FormApplicationScopeTypeEnum.COMPANY_WORKSPACES &&
-                  formApplication.participants.companies.length > 0 && (
-                    <InfoCardText
-                      label="Empresas participantes (convertidas)"
-                      text={formApplication.participants.companies
-                        .map((company) => company.name)
-                        .join(', ')}
-                    />
-                  )}
-                {formApplication.scopeType ===
-                  FormApplicationScopeTypeEnum.COMPANY_WORKSPACES &&
-                  formApplication.participants.workspaces.length > 0 && (
-                    <InfoCardExpandableText
-                      label="Estabelecimentos participantes"
-                      text={formApplication.participants.workspaces
-                        .map((w) => w.name)
-                        .join(', ')}
-                    />
-                  )}
-              </InfoCardSection>
-            </>
-          )}
-          {formApplication.description && (
-            <>
-              <SDivider />
-              <InfoCardSection>
-                <InfoCardText
-                  label="Descrição"
-                  text={formApplication.description}
+            <InfoCardText
+              label="Data de início"
+              text={formApplication.formatStartedAt || 'Não iniciada'}
+            />
+            {formApplication.formatEndedAt && (
+              <InfoCardText
+                label="Data de término"
+                text={formApplication.formatEndedAt}
+              />
+            )}
+            {formApplication.scopeType ===
+              FormApplicationScopeTypeEnum.COMPANY_WORKSPACES &&
+              formApplication.participants.workspaces.length > 0 && (
+                <InfoCardExpandableText
+                  label="Estabelecimento"
+                  text={formApplication.participants.workspaces
+                    .map((w) => w.name)
+                    .join(', ')}
                 />
-              </InfoCardSection>
-            </>
-          )}
-          <CampaignCyclesPanel
-            companyId={companyId}
-            applicationId={formApplication.id}
-            data={cycles.data}
-          />
+              )}
+          </InfoCardSection>
+          {hasParticipantScope &&
+            (formApplication.participants.hierarchies.length > 0 ||
+              formApplication.participants.companies.length > 0) && (
+              <>
+                <SDivider />
+                <InfoCardSection>
+                  {formApplication.participants.hierarchies.length > 0 && (
+                    <InfoCardText
+                      label="Hierarquias Participantes"
+                      text={formApplication.participants.hierarchies
+                        .map((h) => h.name)
+                        .join(', ')}
+                    />
+                  )}
+                  {formApplication.scopeType ===
+                    FormApplicationScopeTypeEnum.BUSINESS_GROUP_COMPANIES &&
+                    formApplication.participants.companies.length > 0 && (
+                      <InfoCardText
+                        label="Empresas participantes"
+                        text={formApplication.participants.companies
+                          .map((company) => company.name)
+                          .join(', ')}
+                      />
+                    )}
+                  {formApplication.scopeType ===
+                    FormApplicationScopeTypeEnum.COMPANY_WORKSPACES &&
+                    formApplication.participants.companies.length > 0 && (
+                      <InfoCardText
+                        label="Empresas participantes (convertidas)"
+                        text={formApplication.participants.companies
+                          .map((company) => company.name)
+                          .join(', ')}
+                      />
+                    )}
+                </InfoCardSection>
+              </>
+            )}
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                md: 'minmax(0, 1fr) minmax(0, 1fr)',
+              },
+              gap: 8,
+              borderTop: '1px solid',
+              borderColor: 'divider',
+              pt: 6,
+              mt: 4,
+            }}
+          >
+            {formApplication.description && (
+              <InfoCardText
+                label="Descrição"
+                text={formApplication.description}
+              />
+            )}
+            <CampaignCyclesPanel
+              compact
+              companyId={companyId}
+              applicationId={formApplication.id}
+              data={cycles.data}
+            />
+          </Box>
+          <Box ref={placement?.setContainer} />
         </SAccordionBody>
       </SAccordion>
     </SPaper>

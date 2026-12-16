@@ -1,3 +1,13 @@
+import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import PauseCircleOutlineIcon from '@mui/icons-material/PauseCircleOutline';
+import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import { InfoCardText } from '@v2/components/organisms/SInfoCard/components/InfoCardText/InfoCardText';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { createPortal } from 'react-dom';
+import { useParticipationReportsPlacement } from '../../ParticipationReportsPlacement';
 import { useState } from 'react';
 import { useQuery } from 'react-query';
 import {
@@ -8,7 +18,6 @@ import {
   Checkbox,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -17,7 +26,6 @@ import {
   TextField,
   Typography,
   useTheme,
-  styled,
 } from '@mui/material';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -25,13 +33,7 @@ import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import { api } from 'core/services/apiClient';
 import { stripHtmlForDisplay } from '../../FormQuestionsDashboard/components/FormRisksAnalysis/frps-explainability/strip-html-for-display.util';
 
-const Button = styled(MuiButton)({
-  borderRadius: '999px',
-  textTransform: 'none',
-  fontWeight: 600,
-  minHeight: 36,
-  padding: '6px 16px',
-});
+const Button = SActionButton;
 
 type Contact = { id: number; name: string; email: string };
 type Schedule = {
@@ -73,6 +75,7 @@ export function ParticipationStatusReports({
   applicationId: string;
   questionId?: string;
 }) {
+  const placement = useParticipationReportsPlacement();
   const { palette } = useTheme();
   const foreground = palette.mode === 'dark' ? '#e5e7eb' : '#1f2937';
   const secondary = palette.mode === 'dark' ? '#aeb8c7' : '#526174';
@@ -186,28 +189,23 @@ export function ParticipationStatusReports({
         )}
     </TextField>
   );
-  return (
+  const content = (
     <Box
       sx={{
         color: foreground,
-        '& .MuiTypography-root': { color: foreground },
-        '& .MuiTypography-colorTextSecondary': { color: secondary },
         my: 8,
-        p: { xs: 6, md: 10 },
-        border: '1px solid',
+        pt: 6,
+        borderTop: '1px solid',
         borderColor: 'divider',
-        borderRadius: '20px',
       }}
     >
-      <Typography variant="h6" sx={{ mb: 4 }}>
-        PDF e envio automático de acompanhamento
-      </Typography>
-      <Typography color="text.secondary" sx={{ mb: 8 }}>
-        Gere o relatório atualizado ou programe o envio para gestores. Os
-        destinatários são independentes dos participantes da pesquisa. O PDF
-        contém resumo, evolução e agrupamento, sem dados individuais dos
-        respondentes.
-      </Typography>
+      <Box sx={{ mb: 8 }}>
+        <InfoCardText
+          label="PDF e envio automático de acompanhamento"
+          text="Gere o relatório atualizado ou programe o envio para gestores. Os destinatários são independentes dos participantes da pesquisa. O PDF contém resumo, evolução e agrupamento, sem dados individuais dos respondentes."
+          minWidth={0}
+        />
+      </Box>
       {notice && (
         <Alert severity="info" sx={{ mb: 6 }}>
           {notice}
@@ -226,7 +224,7 @@ export function ParticipationStatusReports({
       >
         <Box sx={{ flex: 1 }}>{groupField(selectedGroup, setGroup)}</Box>
         <Button
-          variant="outlined"
+          appearance="brand-light"
           startIcon={<PictureAsPdfOutlinedIcon />}
           disabled={busy || report.isLoading || report.isError}
           onClick={() => void download()}
@@ -235,7 +233,7 @@ export function ParticipationStatusReports({
           Gerar PDF / imprimir
         </Button>
         <Button
-          variant="contained"
+          appearance="brand-heavy"
           onClick={() => {
             setError('');
             setEditId(null);
@@ -257,7 +255,7 @@ export function ParticipationStatusReports({
       {query.isError && (
         <Alert severity="error">
           Não foi possível carregar os agendamentos.{' '}
-          <Button variant="outlined" onClick={() => void query.refetch()}>
+          <Button appearance="brand-light" onClick={() => void query.refetch()}>
             Tentar novamente
           </Button>
         </Alert>
@@ -290,14 +288,14 @@ export function ParticipationStatusReports({
           >
             <Stack direction="row" spacing={5} justifyContent="space-between">
               <Box sx={{ minWidth: 0, flex: 1, overflowWrap: 'anywhere' }}>
-                <Typography fontWeight={700}>
+                <Typography fontWeight={700} color="text.primary">
                   {item.name}{' '}
                   <Chip
                     size="small"
                     label={item.enabled ? 'Ativo' : 'Pausado'}
                   />
                 </Typography>
-                <Typography>{item.email}</Typography>
+                <Typography color="text.primary">{item.email}</Typography>
                 <Typography color="text.secondary">
                   {item.weekdays.map((d) => days[d]).join(', ')} às {item.time}{' '}
                   · Horário da Bahia
@@ -330,19 +328,9 @@ export function ParticipationStatusReports({
                 sx={{ alignSelf: 'center', flexShrink: 0 }}
               >
                 <Button
-                  variant="text"
-                  sx={{
-                    minWidth: 0,
-                    minHeight: 32,
-                    height: 'auto',
-                    px: 3,
-                    py: 2,
-                    backgroundColor: 'transparent',
-                    '&:hover': {
-                      backgroundColor: 'transparent',
-                      textDecoration: 'underline',
-                    },
-                  }}
+                  appearance="command"
+                  startIcon={<SendOutlinedIcon fontSize="small" />}
+                  size="small"
                   disabled={busy}
                   onClick={() => {
                     setError('');
@@ -354,19 +342,9 @@ export function ParticipationStatusReports({
                   Enviar agora
                 </Button>
                 <Button
-                  variant="text"
-                  sx={{
-                    minWidth: 0,
-                    minHeight: 32,
-                    height: 'auto',
-                    px: 3,
-                    py: 2,
-                    backgroundColor: 'transparent',
-                    '&:hover': {
-                      backgroundColor: 'transparent',
-                      textDecoration: 'underline',
-                    },
-                  }}
+                  appearance="command"
+                  startIcon={<EditOutlinedIcon fontSize="small" />}
+                  size="small"
                   disabled={busy}
                   onClick={() => {
                     setEditId(item.id);
@@ -386,19 +364,15 @@ export function ParticipationStatusReports({
                   Editar
                 </Button>
                 <Button
-                  variant="text"
-                  sx={{
-                    minWidth: 0,
-                    minHeight: 32,
-                    height: 'auto',
-                    px: 3,
-                    py: 2,
-                    backgroundColor: 'transparent',
-                    '&:hover': {
-                      backgroundColor: 'transparent',
-                      textDecoration: 'underline',
-                    },
-                  }}
+                  appearance="command"
+                  startIcon={
+                    item.enabled ? (
+                      <PauseCircleOutlineIcon fontSize="small" />
+                    ) : (
+                      <PlayCircleOutlineIcon fontSize="small" />
+                    )
+                  }
+                  size="small"
                   disabled={busy}
                   onClick={async () => {
                     setBusy(true);
@@ -424,8 +398,9 @@ export function ParticipationStatusReports({
                 >
                   {item.enabled ? 'Pausar' : 'Retomar'}
                 </Button>
-                <Button
+                <MuiButton
                   variant="text"
+                  startIcon={<DeleteOutlineIcon fontSize="small" />}
                   sx={{
                     minWidth: 0,
                     minHeight: 32,
@@ -443,7 +418,7 @@ export function ParticipationStatusReports({
                   onClick={() => setRemoveId(item.id)}
                 >
                   Remover
-                </Button>
+                </MuiButton>
               </Stack>
             </Stack>
           </Box>
@@ -462,14 +437,14 @@ export function ParticipationStatusReports({
             {pageCount}
           </Typography>
           <Button
-            variant="text"
+            appearance="glass"
             disabled={currentPage === 1}
             onClick={() => setPage(currentPage - 1)}
           >
             Anterior
           </Button>
           <Button
-            variant="text"
+            appearance="glass"
             disabled={currentPage === pageCount}
             onClick={() => setPage(currentPage + 1)}
           >
@@ -628,28 +603,22 @@ export function ParticipationStatusReports({
             </Alert>
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ p: 6, gap: 4, flexWrap: 'wrap' }}>
-          <Button
-            variant="outlined"
-            disabled={busy}
-            onClick={() => setDraft(null)}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            disabled={
-              busy ||
-              !draft?.name.trim() ||
-              !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft?.email || '') ||
-              !draft?.weekdays.length ||
-              !draft.time
-            }
-            onClick={() => void save()}
-          >
-            Salvar agendamento
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          sx={{ p: 6, mt: 0 }}
+          buttons={[
+            { text: 'Cancelar', disabled: busy, onClick: () => setDraft(null) },
+            {
+              text: 'Salvar agendamento',
+              disabled:
+                busy ||
+                !draft?.name.trim() ||
+                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft?.email || '') ||
+                !draft?.weekdays.length ||
+                !draft.time,
+              onClick: () => void save(),
+            },
+          ]}
+        />
       </Dialog>
       <Dialog
         open={!!sendTarget}
@@ -682,45 +651,44 @@ export function ParticipationStatusReports({
             </Alert>
           )}
         </DialogContent>
-        <DialogActions sx={{ p: 6, gap: 4, flexWrap: 'wrap' }}>
-          <Button
-            variant="outlined"
-            disabled={busy}
-            onClick={() => setSendTarget(null)}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            disabled={busy}
-            onClick={async () => {
-              if (!sendTarget) return;
-              setBusy(true);
-              setError('');
-              try {
-                const result = await api.post(
-                  `${path}/${sendTarget.id}/send-now`,
-                  { requestId: sendRequestId },
-                );
-                setNotice(
-                  result.data.status === 'SENT'
-                    ? 'PDF aceito pelo serviço de e-mail para envio ao gestor.'
-                    : result.data.status === 'PROCESSING'
-                      ? 'O envio já está em processamento. Consulte o último resultado antes de tentar novamente.'
-                      : 'Não foi possível confirmar o envio. Consulte o último resultado antes de fazer uma nova tentativa.',
-                );
-                setSendTarget(null);
-                await query.refetch();
-              } catch (e) {
-                fail(e);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            {busy ? 'Enviando…' : 'Enviar agora'}
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          sx={{ p: 6, mt: 0 }}
+          buttons={[
+            {
+              text: 'Cancelar',
+              disabled: busy,
+              onClick: () => setSendTarget(null),
+            },
+            {
+              text: busy ? 'Enviando…' : 'Enviar agora',
+              disabled: busy,
+              onClick: async () => {
+                if (!sendTarget) return;
+                setBusy(true);
+                setError('');
+                try {
+                  const result = await api.post(
+                    `${path}/${sendTarget.id}/send-now`,
+                    { requestId: sendRequestId },
+                  );
+                  setNotice(
+                    result.data.status === 'SENT'
+                      ? 'PDF aceito pelo serviço de e-mail para envio ao gestor.'
+                      : result.data.status === 'PROCESSING'
+                        ? 'O envio já está em processamento. Consulte o último resultado antes de tentar novamente.'
+                        : 'Não foi possível confirmar o envio. Consulte o último resultado antes de fazer uma nova tentativa.',
+                  );
+                  setSendTarget(null);
+                  await query.refetch();
+                } catch (e) {
+                  fail(e);
+                } finally {
+                  setBusy(false);
+                }
+              },
+            },
+          ]}
+        />
       </Dialog>
       <Dialog
         open={!!removeId}
@@ -732,35 +700,39 @@ export function ParticipationStatusReports({
         <DialogContent>
           Este gestor deixará de receber o acompanhamento desta campanha.
         </DialogContent>
-        <DialogActions sx={{ p: 6, gap: 4, flexWrap: 'wrap' }}>
-          <Button
-            variant="outlined"
-            disabled={busy}
-            onClick={() => setRemoveId(null)}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="outlined"
-            disabled={busy}
-            color="error"
-            onClick={async () => {
-              setBusy(true);
-              try {
-                await api.delete(`${path}/${removeId}`);
-                setRemoveId(null);
-                await query.refetch();
-              } catch (e) {
-                fail(e);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            Remover
-          </Button>
-        </DialogActions>
+        <SModalButtons
+          sx={{ p: 6, mt: 0 }}
+          buttons={[
+            {
+              text: 'Cancelar',
+              disabled: busy,
+              onClick: () => setRemoveId(null),
+            },
+            {
+              text: 'Remover',
+              disabled: busy,
+              color: 'error',
+              onClick: async () => {
+                setBusy(true);
+                try {
+                  await api.delete(`${path}/${removeId}`);
+                  setRemoveId(null);
+                  await query.refetch();
+                } catch (e) {
+                  fail(e);
+                } finally {
+                  setBusy(false);
+                }
+              },
+            },
+          ]}
+        />
       </Dialog>
     </Box>
   );
+  return placement
+    ? placement.container
+      ? createPortal(content, placement.container)
+      : null
+    : content;
 }

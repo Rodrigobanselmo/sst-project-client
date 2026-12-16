@@ -1,11 +1,10 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { useState } from 'react';
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -248,29 +247,27 @@ export function CreateCycleDialog({
           )}
         </Box>
       </DialogContent>
-      <DialogActions sx={{ p: '20px', gap: '8px' }}>
-        <Button onClick={onClose} disabled={mutation.isPending}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          disabled={
-            mutation.isPending ||
-            !name.trim() ||
-            !period.trim() ||
-            !series.trim() ||
-            !sourcePeriod.trim() ||
-            !selected.length ||
-            !datesValid ||
-            (automaticStart && !start) ||
-            (automaticEnd && !end) ||
-            !!(start && end && end < start)
-          }
-          onClick={() => mutation.mutate()}
-        >
-          {mutation.isPending ? 'Criando…' : 'Criar ciclo pendente'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        sx={{ p: 6, mt: 0 }}
+        buttons={[
+          { text: 'Cancelar', onClick: onClose, disabled: mutation.isPending },
+          {
+            text: mutation.isPending ? 'Criando…' : 'Criar ciclo pendente',
+            disabled:
+              mutation.isPending ||
+              !name.trim() ||
+              !period.trim() ||
+              !series.trim() ||
+              !sourcePeriod.trim() ||
+              !selected.length ||
+              !datesValid ||
+              (automaticStart && !start) ||
+              (automaticEnd && !end) ||
+              !!(start && end && end < start),
+            onClick: () => mutation.mutate(),
+          },
+        ]}
+      />
     </Dialog>
   );
 }

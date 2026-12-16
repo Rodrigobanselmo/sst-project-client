@@ -1,8 +1,7 @@
 import { CampaignScheduleDialog } from './CampaignScheduleDialog';
-import { SButton } from '@v2/components/atoms/SButton/SButton';
-import { formApplicationActionButtonSx } from '../form-application-action-button.styles';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useState } from 'react';
-import { Alert, Box, Button, Chip, Typography, useTheme } from '@mui/material';
+import { Alert, Box, Button, Chip, Typography } from '@mui/material';
 import AddRounded from '@mui/icons-material/AddRounded';
 import { useAppRouter } from '@v2/hooks/useAppRouter';
 import { PageRoutes } from '@v2/constants/pages/routes';
@@ -12,12 +11,13 @@ export function CampaignCyclesPanel({
   companyId,
   applicationId,
   data: supplied,
+  compact = false,
 }: {
   companyId: string;
   applicationId: string;
   data?: CampaignCycles;
+  compact?: boolean;
 }) {
-  const theme = useTheme();
   const query = useCampaignCycles(companyId, applicationId);
   const data = supplied || query.data;
   const [open, setOpen] = useState(false);
@@ -35,11 +35,11 @@ export function CampaignCyclesPanel({
   return (
     <Box
       sx={{
-        borderTop: '1px solid',
+        borderTop: compact ? 0 : '1px solid',
         borderColor: 'divider',
-        mt: '16px',
-        pt: '20px',
-        pb: '12px',
+        mt: compact ? 0 : '16px',
+        pt: compact ? 0 : '20px',
+        pb: compact ? 0 : '12px',
       }}
     >
       <Box
@@ -52,25 +52,25 @@ export function CampaignCyclesPanel({
         }}
       >
         <Box>
-          <Typography color="text.primary" fontWeight={600}>
+          <Typography color="text.primary" fontWeight={400}>
             Ciclos da pesquisa
           </Typography>
-          <Typography color="text.secondary" variant="body2">
-            {data.seriesName} · {data.cycles.length}{' '}
-            {data.cycles.length === 1 ? 'ciclo' : 'ciclos'}
-          </Typography>
+          {!compact && (
+            <Typography color="text.secondary" variant="body2">
+              {data.seriesName} · {data.cycles.length}{' '}
+              {data.cycles.length === 1 ? 'ciclo' : 'ciclos'}
+            </Typography>
+          )}
         </Box>
-        <Box
-          sx={{ '&& .MuiButton-root': formApplicationActionButtonSx(theme) }}
-        >
-          <SButton
-            text="Criar próximo ciclo"
-            variant="outlined"
-            color="info"
-            icon={<AddRounded sx={{ fontSize: 18 }} />}
+        <Box>
+          <SActionButton
+            appearance="glass"
+            startIcon={<AddRounded sx={{ fontSize: 18 }} />}
             disabled={!data.canCreate}
             onClick={() => setOpen(true)}
-          />
+          >
+            Criar próximo ciclo
+          </SActionButton>
         </Box>
       </Box>
       <Box sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap', my: '16px' }}>
@@ -113,15 +113,14 @@ export function CampaignCyclesPanel({
         <Box
           sx={{
             mt: '12px',
-            '&& .MuiButton-root': formApplicationActionButtonSx(theme),
           }}
         >
-          <SButton
-            text="Editar agendamento"
-            variant="outlined"
-            color="info"
+          <SActionButton
+            appearance="glass"
             onClick={() => setScheduleOpen(true)}
-          />
+          >
+            Editar agendamento
+          </SActionButton>
         </Box>
       )}
       {(data.current.automaticStart || data.current.automaticEnd) && (

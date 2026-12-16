@@ -1,11 +1,10 @@
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { useState } from 'react';
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -121,30 +120,27 @@ export function CampaignScheduleDialog({
           )}
         </Box>
       </DialogContent>
-      <DialogActions sx={{ p: '20px', gap: '8px', flexWrap: 'wrap' }}>
-        <Button
-          disabled={mutation.isPending}
-          onClick={() => mutation.mutate(true)}
-        >
-          Remover agendamento
-        </Button>
-        <Button disabled={mutation.isPending} onClick={onClose}>
-          Cancelar
-        </Button>
-        <Button
-          variant="outlined"
-          disabled={
-            mutation.isPending ||
-            !datesValid ||
-            !!(start && end && end < start) ||
-            (automaticStart && !start) ||
-            (automaticEnd && !end)
-          }
-          onClick={() => mutation.mutate(false)}
-        >
-          {mutation.isPending ? 'Salvando…' : 'Salvar'}
-        </Button>
-      </DialogActions>
+      <SModalButtons
+        sx={{ p: 6, mt: 0 }}
+        buttons={[
+          {
+            text: 'Remover agendamento',
+            disabled: mutation.isPending,
+            onClick: () => mutation.mutate(true),
+          },
+          { text: 'Cancelar', disabled: mutation.isPending, onClick: onClose },
+          {
+            text: mutation.isPending ? 'Salvando…' : 'Salvar',
+            disabled:
+              mutation.isPending ||
+              !datesValid ||
+              !!(start && end && end < start) ||
+              (automaticStart && !start) ||
+              (automaticEnd && !end),
+            onClick: () => mutation.mutate(false),
+          },
+        ]}
+      />
     </Dialog>
   );
 }

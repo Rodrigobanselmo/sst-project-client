@@ -144,7 +144,7 @@ export function HierarchyDescriptionAssistant({
       )}
       <SActionButton
         size="small"
-        appearance={inline ? 'command' : 'glass'}
+        appearance="brand-icon"
         startIcon={<AutoAwesomeOutlinedIcon />}
         disabled={!companyId || !input || busy}
         onClick={() => setOpen(true)}
@@ -162,6 +162,7 @@ export function HierarchyDescriptionAssistant({
         sx={(theme) =>
           theme.palette.mode === 'dark'
             ? {
+                '& .MuiInputBase-root': { borderRadius: '20px' },
                 '& .MuiDialogTitle-root': { color: theme.palette.text.primary },
                 '& .MuiFormHelperText-root:not(.Mui-error)': {
                   color: theme.palette.text.secondary,
