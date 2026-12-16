@@ -8,9 +8,9 @@ Somente `NODE_ENV=development` com `NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE=1`
 
 ## Comportamento vigente
 
-A prévia usa a mesma instância de LegacyCompanyWorkspaceContextualNav nas duas apresentações. O botão de comparação altera somente o escopo dos estilos. Hierarquia, catálogo, permissões, links, parâmetros de estabelecimento, favoritos, menus ancorados, modal da central, ações dos editores e decisões de exibição na página são os originais.
+A prévia usa a mesma instância de LegacyCompanyWorkspaceContextualNav nas duas apresentações. O botão de comparação ativa estilos e uma apresentação local dos seletores. Hierarquia, catálogo, permissões, links, parâmetros de estabelecimento, modal da central, ações dos editores e decisões de exibição na página são os originais.
 
-Os nós visíveis recebem colchetes abertos para cima, fundo transparente, tipografia de 12 px e altura mínima de 32 px. Os acionadores originais tinham 44 px. As conexões usam medidas CSS locais, com fallback exatamente igual ao original fora da prévia. A seleção usa a cor dinâmica da empresa e preserva foco de teclado. Os menus e seus rodapés continuam com a apresentação original.
+Os nós visíveis recebem colchetes abertos para cima, fundo transparente, tipografia de 12 px e altura mínima de 32 px. Os acionadores originais tinham 44 px. As conexões usam medidas CSS locais, com fallback exatamente igual ao original fora da prévia. A seleção usa a cor dinâmica da empresa e preserva foco de teclado. Na prévia, os seletores de módulos/seções abrem como um ramo vertical ligado ao acionador: opções empilhadas com colchetes e conectores em L, sem cabeçalho, cartões grandes ou rodapé. A lista usa os mesmos destinos e callbacks, preservando shallow, fechamento ao selecionar, Escape e clique externo. O modal da central e seus favoritos permanecem originais. Na comparação sem prévia, os seletores continuam abrindo suas caixas de cartões originais.
 
 A árvore experimental, setas diagonais, rolagem artificial de 128 px e exploração com Voltar foram removidas. Os commits anteriores guardam essas experiências, mas seus componentes não fazem parte da versão atual.
 
@@ -25,3 +25,7 @@ Para abandonar a experiência, encerrar o servidor da porta 3001 e continuar no 
 TypeScript e lint passaram. Os sete testes existentes de navigation-hierarchy.spec.ts passaram. No navegador desktop, conferidos menu original de Caracterização, escolha de GSE, seleção atual, abertura/fechamento e comparação de estilos. Nos dois modos de comparação, os rótulos e controles permaneceram idênticos; os acionadores mediram 32 px com colchetes e 44 px no original.
 
 CompanyWorkspaceContextualNav.spec.ts falha na primeira asserção porque espera 8 itens e o catálogo retorna 12. A mesma falha foi reproduzida no checkout operacional original, sem esta adaptação; o teste não foi alterado nesta demanda. Modo escuro e telas pequenas ainda precisam de avaliação visual antes de homologação.
+
+## Abertura em organograma vertical
+
+A aparência de ramo é ativada pelo contexto CompactNavigationPreviewContext exclusivamente dentro do wrapper de desenvolvimento. CompactNavigationBranch usa a âncora e os callbacks do seletor original. Verificados no navegador interno em tema escuro: abertura ligada a Caracterização, lista vertical com sete opções, seleção de GSE, reabertura e fechamento por Escape. TypeScript e lint passaram.
