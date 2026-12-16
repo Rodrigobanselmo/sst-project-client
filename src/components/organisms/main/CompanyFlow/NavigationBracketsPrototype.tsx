@@ -34,7 +34,7 @@ export function NavigationBracketsPrototype() {
   const activePath = initialPath();
   const renderLevel = (parent: string | undefined, depth: number) => {
     const groups = menu.groups
-      .filter((group) => group.parentId === parent)
+      .filter((group) => group.parentId === parent && group.id !== 'profile')
       .sort((a, b) =>
         depth === 0
           ? Number(a.id === 'general') - Number(b.id === 'general')
