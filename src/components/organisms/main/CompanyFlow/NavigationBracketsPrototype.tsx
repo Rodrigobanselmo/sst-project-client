@@ -223,14 +223,14 @@ export function NavigationBracketsPrototype() {
     <Box
       component="nav"
       aria-label="Navegação por nós"
-      sx={{ minWidth: 0, width: '100%', pb: 4 }}
+      sx={{ minWidth: 0, width: '100%', pb: 2 }}
     >
       <Box
         sx={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          mb: 4,
+          mb: 2,
           gap: 4,
         }}
       >
@@ -262,7 +262,9 @@ export function NavigationBracketsPrototype() {
         <Box
           sx={{
             overflow: 'auto',
-            maxHeight: 300,
+            height: 128,
+            maxHeight: 128,
+            overscrollBehavior: 'contain',
             p: '4px',
             scrollbarWidth: 'thin',
           }}
