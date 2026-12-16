@@ -10,8 +10,8 @@ const withFrps = { type: T.PGR, classifications: [C.COM_FRPS] };
 const copsoq = { type: T.PGR, classifications: [C.COM_FRPS, C.COPSOQ_III] };
 const withoutFrps = { type: T.PGR, classifications: [C.SEM_FRPS] };
 const applications = [
-  { id: 'other', method: 'OTHER' as const },
-  { id: 'copsoq', method: 'COPSOQ_III' as const },
+  { id: 'other', method: 'OTHER' as const, documentEligible: true },
+  { id: 'copsoq', method: 'COPSOQ_III' as const, documentEligible: true },
 ];
 assert.ok(reason(withFrps, [], 'ready'));
 assert.ok(reason(copsoq, [], 'ready'));
@@ -90,3 +90,11 @@ assert.equal(
   ),
   undefined,
 );
+
+// Presence of a matching instrument does not authorize its unfinished results.
+const openCopsoq = { id: 'open', method: 'COPSOQ_III' as const, documentEligible: false };
+assert.match(reason(copsoq, [openCopsoq], 'ready')!, /encerrada/);
+assert.equal(reason(copsoq, [openCopsoq, applications[1]], 'ready'), undefined);
+assert.match(reason(copsoq, [openCopsoq, applications[1]], 'ready', 'open')!, /não foi encerrada/);
+assert.equal(reason(withoutFrps, [openCopsoq], 'ready'), undefined);
+assert.equal(reason(copsoq, [{ ...openCopsoq, documentEligible: true }], 'ready'), undefined);

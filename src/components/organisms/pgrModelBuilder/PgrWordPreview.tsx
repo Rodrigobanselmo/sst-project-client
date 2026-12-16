@@ -80,7 +80,7 @@ function PrintedPage({
   );
 }
 
-export function PgrWordPreview({ preview }: { preview: PgrModelPreview }) {
+export function PgrWordPreview({ preview, label = 'modelo PGR' }: { preview: PgrModelPreview; label?: string }) {
   return (
     <>
       {preview.previewNotices?.map((notice) => (
@@ -92,7 +92,7 @@ export function PgrWordPreview({ preview }: { preview: PgrModelPreview }) {
           {notice}
         </Typography>
       ))}
-      <PrintedPdfPreview preview={preview} label="modelo PGR" adaptiveSpread />
+      <PrintedPdfPreview preview={preview} label={label} adaptiveSpread />
     </>
   );
 }

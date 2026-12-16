@@ -245,7 +245,7 @@ export function DocumentModelsNavigation({ companyId }: { companyId: string }) {
                         .filter(
                           (item) =>
                             item.type === modelType.id &&
-                            item.status === 'ACTIVE',
+                            item.status === 'ACTIVE' && !item.disabledReason,
                         )
                         .map((item) => ({
                           id: String(item.id),

@@ -5,6 +5,7 @@ import { DocumentTypeEnum } from 'project/enum/document.enums';
 import {
   DocumentModelClassificationEnum,
   getDocumentModelClassificationsForType,
+  getDocumentModelFilterDisabledReason,
   toggleDocumentModelClassificationFilter,
 } from 'project/enum/document-model-classification.enum';
 
@@ -41,10 +42,10 @@ export const DocumentModelPgrClassificationFilters: FC<Props> = ({
         <FilterPill
           key={value}
           label={shortLabel}
-          disabledReason={getDisabledReason?.(value)}
+          disabledReason={getDocumentModelFilterDisabledReason(active, value, documentType) || getDisabledReason?.(value)}
           isActive={active.includes(value)}
           onClick={() =>
-            onChange(toggleDocumentModelClassificationFilter(active, value))
+            onChange(toggleDocumentModelClassificationFilter(active, value, documentType))
           }
         />
       ))}
@@ -63,6 +64,7 @@ const FilterPill: FC<{
     type="button"
     onClick={onClick}
     disabled={Boolean(disabledReason)}
+    aria-pressed={isActive}
     title={disabledReason}
     sx={{
       ...documentModelFilterPillBaseSx,

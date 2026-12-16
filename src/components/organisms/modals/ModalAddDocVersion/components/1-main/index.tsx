@@ -330,6 +330,11 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
             multiline
           />
 
+          {(isPgrDocument || isFrpsDocument) && applicationsStatus === 'ready' && !applications.some((application) => application.documentEligible === true) && (
+            <SText role="status" sx={{ my: 4 }}>
+              Modelos com FRPS estão indisponíveis: é necessário encerrar uma aplicação psicossocial do método correspondente. Aplicações em andamento só podem ser usadas quando os resultados parciais estiverem permitidos nas configurações. Para continuar sem esses resultados, escolha um modelo Sem FRPS.
+            </SText>
+          )}
           {type && (
             <Box
               sx={{

@@ -14,6 +14,7 @@ import {
   documentModelClassificationMap,
   documentModelMatchesClassificationFilters,
   getDocumentModelClassificationConflict,
+  getDocumentModelFilterDisabledReason,
   getDocumentModelClassificationsForType,
   normalizeDocumentModelClassifications,
   sortClassificationsForDisplay,
@@ -327,3 +328,31 @@ run('display order covers every classification exactly once', () => {
 });
 
 console.log('\nAll document-model classification tests passed.');
+
+run('PGR filter pairs select and clear together in both directions', () => {
+  const C = DocumentModelClassificationEnum;
+  const type = DocumentTypeEnum.PGR;
+  for (const pair of [[C.GRO_PGR, C.COMPLETO], [C.SOMENTE_PGR, C.SIMPLIFICADO]]) {
+    for (const tag of pair) {
+      const selected = toggleDocumentModelClassificationFilter([C.SEM_FRPS], tag, type);
+      assert.ok(pair.every((item) => selected.includes(item)));
+      assert.deepStrictEqual(toggleDocumentModelClassificationFilter(selected, tag, type), [C.SEM_FRPS]);
+    }
+  }
+  const complete = toggleDocumentModelClassificationFilter([], C.GRO_PGR, type);
+  for (const tag of [C.SOMENTE_PGR, C.SIMPLIFICADO]) {
+    assert.ok(getDocumentModelFilterDisabledReason(complete, tag, type));
+    assert.deepStrictEqual(toggleDocumentModelClassificationFilter(complete, tag, type), complete);
+  }
+  const simplified = toggleDocumentModelClassificationFilter([], C.SIMPLIFICADO, type);
+  for (const tag of [C.GRO_PGR, C.COMPLETO, C.NR18]) {
+    assert.ok(getDocumentModelFilterDisabledReason(simplified, tag, type));
+    assert.deepStrictEqual(toggleDocumentModelClassificationFilter(simplified, tag, type), simplified);
+  }
+  const nr18 = toggleDocumentModelClassificationFilter([], C.NR18, type);
+  assert.ok([C.NR18, C.GRO_PGR, C.COMPLETO].every((tag) => nr18.includes(tag)));
+  assert.ok(getDocumentModelFilterDisabledReason(nr18, C.SIMPLIFICADO, type));
+  assert.deepStrictEqual(toggleDocumentModelClassificationFilter(nr18, C.COMPLETO, type), []);
+  assert.deepStrictEqual(toggleDocumentModelClassificationFilter(nr18, C.NR18, type), [C.GRO_PGR, C.COMPLETO]);
+  assert.deepStrictEqual(toggleDocumentModelClassificationFilter([], C.SIMPLIFICADO, DocumentTypeEnum.PCSMO), [C.SIMPLIFICADO]);
+});

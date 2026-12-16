@@ -39,7 +39,8 @@ export default function CompanyModelsPage() {
   const { onStackOpenModal } = useModal();
   const type = resolveDocumentModelType(router.query.modelType).id;
   function open(item: CompanyDocumentModel) {
-    if (item.type === 'PGR' && item.status === 'ACTIVE') {
+    if (item.disabledReason) return;
+    if (item.status === 'ACTIVE') {
       void router.push(
         item.workspaceId
           ? withModelScope(
@@ -77,6 +78,7 @@ export default function CompanyModelsPage() {
         <DocumentModelsTable
           key={type}
           models={models.data || []}
+          getClassificationDisabledReason={models.getClassificationDisabledReason}
           type={type}
           isLoading={models.isLoading}
           onOpen={open}

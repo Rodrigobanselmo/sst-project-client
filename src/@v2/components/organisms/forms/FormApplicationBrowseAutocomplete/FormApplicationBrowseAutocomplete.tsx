@@ -81,7 +81,7 @@ export function FormApplicationBrowseAutocomplete({
   const browseOptions = useMemo<FormApplicationOption[]>(() => {
     const results = applications ?? formApplication?.results ?? [];
     return results
-      .filter((item) => !method || item.method === method)
+      .filter((item) => item.documentEligible === true && (!method || item.method === method))
       .map((item) => ({
         label: item.name,
         value: item.id,
@@ -122,7 +122,7 @@ export function FormApplicationBrowseAutocomplete({
     const available =
       applications?.find((application) => application.id === value) ??
       hydratedApplication;
-    if (!available || available.id !== value) {
+    if (!available || available.id !== value || available.documentEligible !== true || (method && available.method !== method)) {
       return null;
     }
     if (available.form?.type !== FormTypeEnum.PSYCHOSOCIAL) {
@@ -133,7 +133,7 @@ export function FormApplicationBrowseAutocomplete({
       value: available.id,
       secondary: available.form?.name,
     };
-  }, [applications, hydratedApplication, value]);
+  }, [applications, hydratedApplication, value, method]);
 
   const options = useMemo(
     () => mergeHydratedFormApplicationOption(browseOptions, hydratedOption),

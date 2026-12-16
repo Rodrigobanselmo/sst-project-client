@@ -233,8 +233,41 @@ export function documentModelMatchesClassificationFilters(
 export function toggleDocumentModelClassificationFilter(
   active: DocumentModelClassificationEnum[],
   value: DocumentModelClassificationEnum,
+  documentType?: DocumentTypeEnum,
 ): DocumentModelClassificationEnum[] {
+  if (documentType !== DocumentTypeEnum.PGR)
+    return toggleDocumentModelClassification(active, value);
+  if (getDocumentModelFilterDisabledReason(active, value, documentType)) return active;
+  const C = DocumentModelClassificationEnum;
+  const complete = [C.GRO_PGR, C.COMPLETO];
+  const simplified = [C.SOMENTE_PGR, C.SIMPLIFICADO];
+  const pair = complete.includes(value) ? complete : simplified.includes(value) ? simplified : undefined;
+  if (pair) {
+    if (active.includes(value))
+      return active.filter((tag) => !pair.includes(tag) && !(complete.includes(value) && tag === C.NR18));
+    const opposite = pair === complete ? simplified : complete;
+    return [...new Set([...active.filter((tag) => !opposite.includes(tag)), ...pair])];
+  }
+  if (value === C.NR18 && !active.includes(value))
+    return [...new Set([...active, C.NR18, ...complete])];
   return toggleDocumentModelClassification(active, value);
+}
+
+/** Filter dependencies describe the current PGR catalogue; they do not rewrite model tags. */
+export function getDocumentModelFilterDisabledReason(
+  active: DocumentModelClassificationEnum[],
+  value: DocumentModelClassificationEnum,
+  documentType?: DocumentTypeEnum,
+): string | undefined {
+  if (documentType !== DocumentTypeEnum.PGR || active.includes(value)) return undefined;
+  const C = DocumentModelClassificationEnum;
+  const complete = active.includes(C.GRO_PGR) || active.includes(C.COMPLETO) || active.includes(C.NR18);
+  const simplified = active.includes(C.SOMENTE_PGR) || active.includes(C.SIMPLIFICADO);
+  if (complete && [C.SOMENTE_PGR, C.SIMPLIFICADO].includes(value))
+    return 'GRO/PGR e NR18 utilizam modelos completos. Desmarque a seleção atual para escolher Somente PGR / Simplificado.';
+  if (simplified && [C.GRO_PGR, C.COMPLETO, C.NR18].includes(value))
+    return 'Somente PGR utiliza modelos simplificados. Desmarque a seleção atual para escolher GRO/PGR / Completo ou NR18.';
+  return undefined;
 }
 
 const MUTUALLY_EXCLUSIVE_PAIRS: [

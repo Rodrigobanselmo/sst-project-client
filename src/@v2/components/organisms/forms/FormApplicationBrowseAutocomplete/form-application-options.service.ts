@@ -8,6 +8,8 @@ export type FormApplicationOptions = {
     id: string;
     name: string;
     method?: 'COPSOQ_III' | 'OTHER';
+    status?: string;
+    documentEligible?: boolean;
     form: { id: string; name: string; type: FormTypeEnum };
   }>;
   pagination: { page: number; limit: number; total: number };

@@ -6,6 +6,7 @@ export type ApplicationMethod = 'COPSOQ_III' | 'OTHER';
 export type AvailableDocumentApplication = {
   id: string;
   method?: ApplicationMethod;
+  documentEligible?: boolean;
 };
 
 export function documentApplicationRequirement(
@@ -57,11 +58,16 @@ export function documentModelApplicationDisabledReason(
     return requirement.method === 'COPSOQ_III'
       ? 'Esta empresa não possui uma aplicação COPSOQ III compatível.'
       : 'Esta empresa não possui uma aplicação de outro método compatível.';
+  const eligible = compatible.filter((application) => application.documentEligible === true);
+  if (!eligible.length)
+    return 'Este modelo exige uma aplicação psicossocial compatível encerrada. Encerre uma aplicação do método exigido ou utilize um modelo Sem FRPS. Aplicações em andamento só podem ser usadas quando a configuração de resultados parciais estiver habilitada.';
   const selected = applications.find(
     (application) => application.id === selectedApplicationId,
   );
   if (selected && requirement.method && selected.method !== requirement.method)
     return 'O método da aplicação selecionada é incompatível com este modelo.';
+  if (selected && selected.documentEligible !== true)
+    return 'A aplicação selecionada ainda não foi encerrada e não permite resultados parciais. Selecione uma aplicação encerrada ou outro modelo.';
   return undefined;
 }
 

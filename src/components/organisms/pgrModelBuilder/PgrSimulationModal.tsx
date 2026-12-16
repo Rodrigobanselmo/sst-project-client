@@ -57,6 +57,7 @@ type Props = {
     method: 'COPSOQ_III' | 'OTHER' | null;
   };
   companyId: string;
+  documentType?: DocumentTypeEnum;
   workspaceId?: string;
   modelName: string;
   companyName?: string;
@@ -67,12 +68,12 @@ type Props = {
 };
 export function PgrSimulationModal(props: Props) {
   const saved = useQuery(
-    ['pgr-simulation-defaults', props.companyId, props.workspaceId],
+    ['model-simulation-defaults', props.companyId, props.workspaceId, props.documentType],
     () =>
       queryGroupDocumentData({
         companyId: props.companyId,
         workspaceId: props.workspaceId!,
-        type: DocumentTypeEnum.PGR,
+        type: props.documentType || DocumentTypeEnum.PGR,
       }),
     { enabled: !!props.workspaceId && !props.initial, retry: false },
   );
@@ -84,7 +85,7 @@ export function PgrSimulationModal(props: Props) {
         p={12}
         sx={{
           borderRadius: '24px',
-          '& .MuiFormControlLabel-label': { color: 'text.main' },
+          '& .MuiFormControlLabel-label': { color: 'text.primary' },
           maxWidth: 'calc(100vw - 24px)',
           maxHeight: 'calc(100dvh - 32px)',
           overflowY: 'auto',
@@ -112,7 +113,7 @@ function SimulationForm({
   const [data, setData] = useState<PgrSimulationData>(
     () =>
       props.initial || {
-        name: saved?.name || `PGR ${props.companyName || ''}`.trim(),
+        name: saved?.name || `${props.documentType || 'PGR'} ${props.companyName || ''}`.trim(),
         description: '',
         elaboratedBy: saved?.elaboratedBy || '',
         revisionBy: saved?.revisionBy || '',

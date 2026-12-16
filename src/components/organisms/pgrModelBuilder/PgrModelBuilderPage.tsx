@@ -1,3 +1,4 @@
+import { useDocumentModelAvailability } from 'core/hooks/useDocumentModelAvailability';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import {
@@ -171,8 +172,11 @@ export function PgrModelBuilderPage() {
         await api.get<
           {
             id: number;
+            type: DocumentTypeEnum;
             name: string;
             updatedAt: string;
+            classifications?: IDocumentModel['classifications'];
+            contentMetadata?: IDocumentModel['contentMetadata'];
             companyId?: string;
             simulationRequirements?: {
               requiresApplication: boolean;
@@ -193,6 +197,14 @@ export function PgrModelBuilderPage() {
   const selectedModel = savedModels.data?.find(
     (item) => String(item.id) === selectedModelId,
   );
+  const selectedType = selectedModel?.type || DocumentTypeEnum.PGR;
+  const isPgrModel = selectedType === DocumentTypeEnum.PGR;
+  const availability = useDocumentModelAvailability(companyId, workspaceId);
+  const blockedReason = selectedModelId
+    ? selectedModel
+      ? availability.getDisabledReason({ ...selectedModel, type: selectedType })
+      : savedModels.isError ? 'Não foi possível verificar este modelo. Tente novamente.' : savedModels.isLoading ? 'Consultando a disponibilidade do modelo…' : 'Modelo indisponível neste estabelecimento.'
+    : undefined;
   const [simulationOpen, setSimulationOpen] = useState(false);
   const [simulation, setSimulation] = useState<{
     key: string;
@@ -208,11 +220,7 @@ export function PgrModelBuilderPage() {
   ]);
   const currentSimulation =
     simulation?.key === simulationKey ? simulation : undefined;
-  const recommendedParts: PgrCompositionPart[] = [
-    'mainDocument',
-    'inventoryByGse',
-    'actionPlanDetailed',
-  ];
+  const recommendedParts: PgrCompositionPart[] = isPgrModel ? ['mainDocument', 'inventoryByGse', 'actionPlanDetailed'] : ['mainDocument'];
   const [composition, setComposition] = useState<{
     key: string;
     parts: PgrCompositionPart[];
@@ -256,6 +264,7 @@ export function PgrModelBuilderPage() {
           ).data,
     {
       enabled:
+        !blockedReason &&
         !currentSimulation &&
         !!companyId &&
         !!supported &&
@@ -269,6 +278,7 @@ export function PgrModelBuilderPage() {
   );
   const displayedPreview = currentSimulation?.preview || preview.data;
   const ready =
+    !blockedReason &&
     defaultsReady &&
     supported &&
     settled &&
@@ -379,7 +389,7 @@ export function PgrModelBuilderPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'modelo-pgr.docx';
+    link.download = `modelo-${selectedType.toLowerCase()}.docx`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -516,7 +526,11 @@ export function PgrModelBuilderPage() {
             </Popover>
           </Box>
           <Box sx={{ minWidth: 0, gridArea: 'preview' }}>
-            {catalog.isError ? (
+            {blockedReason ? (
+              <Box role="alert" sx={{ p: 10, minHeight: 160 }}>
+                <SText>{blockedReason}</SText>
+              </Box>
+            ) : catalog.isError ? (
               <>
                 <SText color="error.main">
                   Não foi possível carregar os conteúdos.
@@ -540,10 +554,12 @@ export function PgrModelBuilderPage() {
                   gap: 5,
                 }}
               >
-                <CircularProgress size={24} />
+                {!preview.isError && <CircularProgress size={24} />}
                 <SText>
                   {preview.isError
-                    ? 'Não foi possível preparar o Word.'
+                    ? ((preview.error as { response?: { data?: { code?: string; message?: string } } })?.response?.data?.code === 'DOCUMENT_APPLICATION_NOT_READY'
+                        ? (preview.error as { response: { data: { message: string } } }).response.data.message
+                        : 'Não foi possível preparar a prévia do documento. Tente novamente.')
                     : 'Montando as páginas do modelo…'}
                 </SText>
                 {preview.isError && (
@@ -555,7 +571,7 @@ export function PgrModelBuilderPage() {
             ) : (
               displayedPreview && (
                 <>
-                  <PgrWordPreview preview={displayedPreview} />
+                  <PgrWordPreview preview={displayedPreview} label={selectedModel?.name || "modelo PGR"} />
                 </>
               )
             )}
@@ -575,10 +591,9 @@ export function PgrModelBuilderPage() {
               <SActionButton
                 appearance="command"
                 startIcon={<AddOutlined />}
-                onClick={() =>
-                  router.push(
-                    `${getCompanyPgrBuilderPath(companyId)}${workspaceId ? `?tabWorkspaceId=${encodeURIComponent(workspaceId)}` : ''}`,
-                  )
+                onClick={() => isPgrModel
+                  ? router.push(`${getCompanyPgrBuilderPath(companyId)}${workspaceId ? `?tabWorkspaceId=${encodeURIComponent(workspaceId)}` : ''}`)
+                  : onStackOpenModal(ModalEnum.DOCUMENT_MODEL_EDIT_DATA, { companyId, type: selectedType })
                 }
               >
                 Criar modelo
@@ -600,7 +615,7 @@ export function PgrModelBuilderPage() {
                 onClose={() => setToolsAnchor(null)}
               >
                 <MenuItem
-                  disabled={!selectedModelId || !ready}
+                  disabled={!selectedModelId || !ready || !isPgrModel}
                   onClick={() => {
                     setToolsAnchor(null);
                     setPartsDraft([...parts]);
@@ -633,7 +648,7 @@ export function PgrModelBuilderPage() {
                     onStackOpenModal(ModalEnum.DOCUMENT_MODEL_EDIT_DATA, {
                       id: Number(selectedModelId),
                       companyId: selectedModel.companyId || companyId,
-                      type: 'PGR',
+                      type: selectedType,
                     })
                   }
                 >
@@ -644,6 +659,7 @@ export function PgrModelBuilderPage() {
                 <SActionButton
                   appearance="command"
                   startIcon={<PreviewOutlined />}
+                  disabled={!!blockedReason}
                   onClick={() => setSimulationOpen(true)}
                 >
                   Simular criação
@@ -706,8 +722,8 @@ export function PgrModelBuilderPage() {
                   label={part.label}
                   sx={{
                     m: 0,
-                    color: 'text.main',
-                    '& .MuiFormControlLabel-label': { color: 'text.main' },
+                    color: 'text.primary',
+                    '& .MuiFormControlLabel-label': { color: 'text.primary' },
                   }}
                   control={
                     <Checkbox
@@ -784,6 +800,7 @@ export function PgrModelBuilderPage() {
             companyId={companyId}
             workspaceId={workspaceId}
             modelName={selectedModel.name}
+            documentType={selectedType}
             requirements={selectedModel.simulationRequirements}
             companyName={company?.name}
             legalResponsible={company?.responsibleName}

@@ -1,13 +1,14 @@
+import { ModelCheckbox } from './ModelCheckbox';
 import {
   DocumentModelClassificationEnum,
   getDocumentModelClassificationsForType,
+  getDocumentModelFilterDisabledReason,
   toggleDocumentModelClassificationFilter,
   documentModelMatchesClassificationFilters,
 } from 'project/enum/document-model-classification.enum';
 import { DocumentTypeEnum } from 'project/enum/document.enums';
 import {
   Box,
-  Checkbox,
   FormControlLabel,
   Typography,
   MenuItem,
@@ -53,17 +54,23 @@ export function DocumentModelsTable({
   isLoading,
   onOpen,
   onCreate,
+  getClassificationDisabledReason,
 }: {
   models: CompanyDocumentModel[];
   type: string;
   isLoading: boolean;
   onOpen: (row: CompanyDocumentModel) => void;
   onCreate?: () => void;
+  getClassificationDisabledReason?: (tag: DocumentModelClassificationEnum, type: DocumentTypeEnum) => string | undefined;
 }) {
   const [search, setSearch] = useState('');
+  const [compatibleOnly, setCompatibleOnly] = useState(true);
   const [status, setStatus] = useState('all');
   const [tags, setTags] = useState<DocumentModelClassificationEnum[]>([]);
   const [page, setPage] = useState(1);
+  const classificationDisabledReason = (tag: DocumentModelClassificationEnum) =>
+    getDocumentModelFilterDisabledReason(tags, tag, type as DocumentTypeEnum) ||
+    getClassificationDisabledReason?.(tag, type as DocumentTypeEnum);
   const [order, setOrder] = useState<{
     field: Column;
     direction: 'asc' | 'desc';
@@ -92,6 +99,7 @@ export function DocumentModelsTable({
     .filter(
       (row) =>
         row.type === type &&
+        (!compatibleOnly || !row.disabledReason) &&
         documentModelMatchesClassificationFilters(
           row.establishmentProfile === 'BOTH'
             ? [
@@ -158,6 +166,7 @@ export function DocumentModelsTable({
   return (
     <Box
       sx={{
+        '& .MuiFormControlLabel-label': { color: 'text.primary' },
         '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root': {
           borderRadius: '50%',
           width: 32,
@@ -169,6 +178,13 @@ export function DocumentModelsTable({
         },
       }}
     >
+      <FormControlLabel
+        label="Mostrar somente modelos compatíveis com a empresa e o estabelecimento"
+        control={<ModelCheckbox checked={compatibleOnly} onChange={(event) => { setCompatibleOnly(event.target.checked); setPage(1); }} />}
+      />
+      <Typography sx={{ color: 'text.secondary', mb: 4 }}>
+        Modelos com FRPS exigem uma aplicação do método correspondente encerrada ou com resultados parciais permitidos.
+      </Typography>
       <Box
         sx={{
           '& > .MuiBox-root': {
@@ -273,6 +289,8 @@ export function DocumentModelsTable({
                       ).map(({ value, label }) => (
                         <FormControlLabel
                           key={value}
+                          disabled={!!classificationDisabledReason(value)}
+                          title={classificationDisabledReason(value)}
                           sx={{
                             m: 0,
                             '& .MuiFormControlLabel-label': {
@@ -281,7 +299,7 @@ export function DocumentModelsTable({
                           }}
                           label={label}
                           control={
-                            <Checkbox
+                            <ModelCheckbox
                               size="small"
                               checked={tags.includes(value)}
                               onChange={() => {
@@ -289,6 +307,7 @@ export function DocumentModelsTable({
                                   toggleDocumentModelClassificationFilter(
                                     tags,
                                     value,
+                                    type as DocumentTypeEnum,
                                   ),
                                 );
                                 setPage(1);
@@ -339,13 +358,15 @@ export function DocumentModelsTable({
             renderRow={(row) => (
               <STableRow
                 key={row.id}
-                clickable
+                clickable={!row.disabledReason}
+                aria-disabled={!!row.disabledReason}
+                title={row.disabledReason}
                 role="button"
-                tabIndex={0}
+                tabIndex={row.disabledReason ? -1 : 0}
                 aria-label={`Abrir modelo ${row.name}`}
-                onClick={() => onOpen(row)}
+                onClick={() => { if (!row.disabledReason) onOpen(row); }}
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
+                  if (!row.disabledReason && (event.key === 'Enter' || event.key === ' ')) {
                     event.preventDefault();
                     onOpen(row);
                   }
@@ -353,6 +374,7 @@ export function DocumentModelsTable({
                 minHeight={48}
                 sx={{
                   ...outlinedTableRowSx,
+                  opacity: row.disabledReason ? 0.6 : 1,
                   borderRadius: '24px',
                   px: '20px',
                   py: '16px',
@@ -360,6 +382,7 @@ export function DocumentModelsTable({
                 }}
               >
                 {renderers.map((render) => render(row))}
+                {row.disabledReason && <Typography sx={{ gridColumn: '1 / -1', color: 'text.secondary', fontSize: 12 }}>{row.disabledReason}</Typography>}
               </STableRow>
             )}
           />
