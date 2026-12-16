@@ -1,3 +1,6 @@
+import { NavigationBracketsPrototype } from './NavigationBracketsPrototype';
+import { useState } from 'react';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { DocumentModelsNavigation } from 'components/organisms/pgrModelBuilder/DocumentModelsNavigation';
 import { isCompanyModelsPathname } from 'core/constants/company-models-navigation.constants';
 import { NavigationLevelLabel } from './NavigationLevelLabel';
@@ -46,7 +49,7 @@ import { useCommercialModuleAccess } from 'core/constants/useCommercialModuleAcc
 import { useAuth } from 'core/contexts/AuthContext';
 import { NavigationCatalogueLevels } from './NavigationCatalogueLevels';
 
-export function CompanyWorkspaceContextualNav({
+function LegacyCompanyWorkspaceContextualNav({
   companyId,
   revealNavigationCenter = false,
 }: {
@@ -478,6 +481,52 @@ export function CompanyWorkspaceContextualNav({
       {areaSelector}
       {mainMenu.menuActive?.section === 'technicalRegistrations' && (
         <NavigationCatalogueLevels levels={mainMenu.levels} />
+      )}
+    </Box>
+  );
+}
+
+/** Opt-in development preview. Production always renders the existing navigation. */
+export function CompanyWorkspaceContextualNav(props: {
+  companyId?: string;
+  revealNavigationCenter?: boolean;
+}) {
+  const [brackets, setBrackets] = useState(true);
+  if (
+    process.env.NODE_ENV !== 'development' ||
+    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE !== '1'
+  ) {
+    return <LegacyCompanyWorkspaceContextualNav {...props} />;
+  }
+  return (
+    <Box sx={{ width: '100%', minWidth: 0 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 4,
+          mb: 4,
+          flexWrap: 'wrap',
+        }}
+      >
+        <Box sx={{ fontSize: 11, color: 'text.secondary' }}>
+          Prévia local da navegação
+        </Box>
+        <SActionButton
+          size="small"
+          onClick={() => setBrackets(!brackets)}
+          aria-pressed={brackets}
+          sx={{ minHeight: 28, fontSize: 11 }}
+        >
+          {brackets
+            ? 'Comparar com navegação atual'
+            : 'Experimentar nós com colchetes'}
+        </SActionButton>
+      </Box>
+      {brackets ? (
+        <NavigationBracketsPrototype />
+      ) : (
+        <LegacyCompanyWorkspaceContextualNav {...props} />
       )}
     </Box>
   );
