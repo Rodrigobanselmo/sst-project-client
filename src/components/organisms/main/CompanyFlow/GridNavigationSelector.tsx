@@ -491,6 +491,9 @@ export function GridNavigationSelector({
                 }
               }}
               title={item.description}
+              data-compact-navigation-node={
+                presentation === 'cards' ? 'true' : undefined
+              }
               data-nav-id={item.id}
               data-nav-active={selected ? 'true' : 'false'}
               aria-current={selected ? 'page' : undefined}
@@ -1029,6 +1032,7 @@ export function GridNavigationSelector({
         </Box>
       ) : (
         <SActionButton
+          data-compact-navigation-node="true"
           id={`${id}-switcher`}
           aria-haspopup="dialog"
           aria-expanded={open}

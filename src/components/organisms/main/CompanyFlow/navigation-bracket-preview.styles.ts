@@ -1,0 +1,48 @@
+import { alpha, Theme } from '@mui/material/styles';
+import { getCompanyNavigationColor } from './navigation-colors';
+
+/** Geometry-only local preview: keep original selectors, links, popovers and connectors. */
+export const navigationBracketPreviewSx = (theme: Theme) => ({
+  '--company-navigation-node-center': '24px',
+  '--company-navigation-settings-center': '44px',
+  '&& [data-compact-navigation-node="true"]': {
+    position: 'relative',
+    minHeight: '32px',
+    px: '6px',
+    py: '4px',
+    border: 0,
+    borderRadius: 0,
+    boxShadow: 'none',
+    background: 'transparent',
+    fontSize: '12px',
+    fontWeight: 500,
+    lineHeight: 1.4,
+    gap: '6px',
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      pointerEvents: 'none',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: '4px',
+      border: '1px solid',
+      borderTop: 0,
+      borderColor: theme.palette.divider,
+    },
+    '&[data-nav-active="true"]': {
+      color: getCompanyNavigationColor(theme),
+      '&::after': { borderColor: getCompanyNavigationColor(theme) },
+    },
+    '&:hover': {
+      background: alpha(theme.palette.text.primary, 0.05),
+      '&::after': { borderColor: getCompanyNavigationColor(theme) },
+    },
+    '&:focus-visible, &.Mui-focusVisible': {
+      outline: '2px solid',
+      outlineColor: getCompanyNavigationColor(theme),
+      outlineOffset: '2px',
+    },
+    '& svg': { fontSize: '16px' },
+  },
+});

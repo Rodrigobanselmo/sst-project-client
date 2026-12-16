@@ -1,4 +1,4 @@
-import { NavigationBracketsPrototype } from './NavigationBracketsPrototype';
+import { navigationBracketPreviewSx } from './navigation-bracket-preview.styles';
 import { useState } from 'react';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { DocumentModelsNavigation } from 'components/organisms/pgrModelBuilder/DocumentModelsNavigation';
@@ -177,7 +177,13 @@ function LegacyCompanyWorkspaceContextualNav({
       }}
     >
       {companyModuleRoot}
-      <Box aria-hidden sx={{ ...navigationLineSx, mt: '30px' }} />
+      <Box
+        aria-hidden
+        sx={{
+          ...navigationLineSx,
+          mt: 'var(--company-navigation-node-center, 30px)',
+        }}
+      />
       <NavigationLevelLabel
         label={
           mainMenu.rootLabel ??
@@ -235,7 +241,10 @@ function LegacyCompanyWorkspaceContextualNav({
             ...navigationContinuationSx,
             '&::before': {
               ...navigationContinuationSx['&::before'],
-              top: { xs: '20px', md: '50px' },
+              top: {
+                xs: '20px',
+                md: 'var(--company-navigation-settings-center, 50px)',
+              },
             },
             '&&&& nav[aria-label="Ações e Estabelecimentos"] > div': {
               gridTemplateColumns: 'minmax(0, 1fr)',
@@ -520,14 +529,15 @@ export function CompanyWorkspaceContextualNav(props: {
         >
           {brackets
             ? 'Comparar com navegação atual'
-            : 'Experimentar nós com colchetes'}
+            : 'Experimentar versão compacta com colchetes'}
         </SActionButton>
       </Box>
-      {brackets ? (
-        <NavigationBracketsPrototype />
-      ) : (
+      <Box
+        data-navigation-prototype={brackets ? 'compact-brackets' : 'original'}
+        sx={brackets ? navigationBracketPreviewSx : undefined}
+      >
         <LegacyCompanyWorkspaceContextualNav {...props} />
-      )}
+      </Box>
     </Box>
   );
 }

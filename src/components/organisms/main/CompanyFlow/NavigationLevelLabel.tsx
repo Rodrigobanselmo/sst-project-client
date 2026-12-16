@@ -6,6 +6,7 @@ export function NavigationLevelLabel({ label }: { label: string }) {
     <Box sx={{ py: 4 }}>
       <Box
         component="span"
+        data-compact-navigation-node="true"
         sx={{
           display: 'inline-flex',
           alignItems: 'center',

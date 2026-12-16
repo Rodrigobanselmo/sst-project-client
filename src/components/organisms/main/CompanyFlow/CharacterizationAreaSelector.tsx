@@ -132,7 +132,7 @@ export function CharacterizationAreaSelector({
       sx={{
         ...navigationLineSx,
         // Match the selector's 8px top padding and 44px button center.
-        mt: '30px',
+        mt: 'var(--company-navigation-node-center, 30px)',
       }}
     />
   );
@@ -281,14 +281,14 @@ export function CharacterizationAreaSelector({
               // Anchor to the selector row, never to the height of its descendants.
               '&::before': {
                 ...navigationContinuationSx['&::before'],
-                top: '30px',
+                top: 'var(--company-navigation-node-center, 30px)',
               },
               '&::after': {
                 content: '""',
                 position: 'absolute',
                 pointerEvents: 'none',
                 left: '26px',
-                top: '30px',
+                top: 'var(--company-navigation-node-center, 30px)',
                 width: '12px',
                 height: { xs: '14px', md: '9px' },
                 borderLeft: '1px solid',
