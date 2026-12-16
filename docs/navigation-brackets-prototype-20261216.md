@@ -1,36 +1,27 @@
-# Protótipo local de navegação por colchetes
+# Prévia local — navegação original com colchetes
 
 Branch: `prototype/navigation-brackets-20261216`. Base: `db54d8a04`.
 Iniciar neste checkout: `npm run dev:navigation-prototype` (porta 3001).
-A porta 3000 permanece com o sistema anterior.
+A porta 3000 e o checkout operacional permanecem intactos.
 
-Somente `NODE_ENV=development` com `NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE=1` ativa a prévia. Builds de produção usam a navegação anterior.
+Somente `NODE_ENV=development` com `NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE=1` ativa a prévia. Produção continua com a apresentação original.
 
-## Testar
+## Comportamento vigente
 
-Os dois primeiros níveis permanecem horizontais. Do terceiro em diante, cada nível é uma lista vertical conectada ao nó de origem: a linha desce do segundo nível; os ramos mais profundos abrem à direita. Descendentes são posicionados fora do fluxo dos irmãos, sem empurrá-los. Clicar novamente recolhe o ramo. Caminho atual restaura a localização; a seta ↗ ao lado do grupo abre sua página e destinos terminais têm links reais. A área tem 128 px fixos, com rolagem interna. A exploração com Voltar e substituição de opções foi retirada após avaliação do usuário. Perfil permanece no menu do usuário e Geral está no fim da faixa.
+A prévia usa a mesma instância de LegacyCompanyWorkspaceContextualNav nas duas apresentações. O botão de comparação altera somente o escopo dos estilos. Hierarquia, catálogo, permissões, links, parâmetros de estabelecimento, favoritos, menus ancorados, modal da central, ações dos editores e decisões de exibição na página são os originais.
 
-O catálogo principal vem do menu filtrado por acesso. Caracterização só é ampliada se estiver disponível nesse catálogo. Especialistas de IA respeita a condição MASTER existente. URLs são reconstruídas com empresa e estabelecimento atuais; não há IDs de registros fictícios.
+Os nós visíveis recebem colchetes abertos para cima, fundo transparente, tipografia de 12 px e altura mínima de 32 px. Os acionadores originais tinham 44 px. As conexões usam medidas CSS locais, com fallback exatamente igual ao original fora da prévia. A seleção usa a cor dinâmica da empresa e preserva foco de teclado. Os menus e seus rodapés continuam com a apresentação original.
 
-## Ramificações de Caracterização
+A árvore experimental, setas diagonais, rolagem artificial de 128 px e exploração com Voltar foram removidas. Os commits anteriores guardam essas experiências, mas seus componentes não fazem parte da versão atual.
 
-- Riscos: Visão geral (Lista, Mapa de Presença, Dados Técnicos → Físicos e Químicos / Demais Fatores), Vínculo de riscos (Por entidade, Por risco, Avançada), Priorização (Risco real / residual), Inventário de riscos, Importação (Riscos gerais / FRPS).
-- GSE: Gestão de GSEs, Assistente de GSE; registro de GSE e páginas Fatores de Riscos, Dados e Cargos.
-- Elementos Caracterizados: registro e páginas Fatores de Riscos, Dados, Cargos, Rastreabilidade Técnica e Áudios e Vídeos.
-- Exames, Protocolos, Produtos Químicos (Produtos, Cenários de uso, Priorização) e Especialistas de IA quando permitido.
+## Testar e desfazer
 
-Os ramos de registro permitem conhecer as opções sem selecionar dados fictícios. Ao abrir um GSE/elemento real na página, os controles originais de seleção, páginas e histórico são montados na área de exploração. As proteções, os estados desabilitados e a navegação do editor permanecem sob responsabilidade dos componentes existentes. Abas IA ocultas não são reintroduzidas. Nenhuma análise IA é disparada pela exploração.
+Abrir Caracterização, clicar na seta ao lado do nome e escolher GSE, Riscos ou outra seção. As páginas e suas linhas aparecem conforme a estrutura original. Comparar com navegação atual alterna a apresentação dos mesmos controles. Nenhum dado é salvo pela comparação.
 
-## Desfazer
+Para abandonar a experiência, encerrar o servidor da porta 3001 e continuar no localhost:3000. Sem migrations, mudança de API ou publicação. Código e documentação ficam em commits separados.
 
-Comparar com navegação atual alterna a apresentação imediatamente. Para abandonar a experiência, encerrar o servidor da porta 3001 e continuar no localhost:3000. Nenhuma alteração foi aplicada no checkout operacional; sem migrations, alteração de API ou publicação. Código funcional e documentação têm commits separados.
+## Verificação
 
-## Validação
+TypeScript e lint passaram. Os sete testes existentes de navigation-hierarchy.spec.ts passaram. No navegador desktop, conferidos menu original de Caracterização, escolha de GSE, seleção atual, abertura/fechamento e comparação de estilos. Nos dois modos de comparação, os rótulos e controles permaneceram idênticos; os acionadores mediram 32 px com colchetes e 44 px no original.
 
-TypeScript, lint e teste de árvore (escopo, destinos, ramificações, resolução de query e ausência de registros fictícios). No navegador, conferidos avanço/retorno até Dados Técnicos, abertura real de Demais Fatores, ramo de vínculos, estrutura de Produtos Químicos e Elementos, abertura de GSE existente e troca para Dados sem salvar. Medição de 128 px e posições idênticas das duas primeiras faixas em diferentes profundidades. A lista de elementos da empresa usada estava vazia; edição de elemento real continua pendente de verificação. Aparência inspecionada em desktop no modo claro; modo escuro e telas pequenas ainda precisam de avaliação visual antes de homologação.
-
-Teste do catálogo: `node_modules/.bin/esbuild src/components/organisms/main/CompanyFlow/navigation-prototype-tree.spec.ts --bundle --platform=node --packages=external --outfile=/tmp/navigation-prototype-tree-spec.cjs` e `node /tmp/navigation-prototype-tree-spec.cjs`.
-
-## Revisão visual posterior
-
-Restaurada a árvore de listas verticais a partir do terceiro nível. TypeScript e lint passaram; no navegador, conferidos o empilhamento dos filhos de Caracterização, a expansão de Riscos e a estabilidade dos níveis anteriores com o nó visível, preservando 128 px.
+CompanyWorkspaceContextualNav.spec.ts falha na primeira asserção porque espera 8 itens e o catálogo retorna 12. A mesma falha foi reproduzida no checkout operacional original, sem esta adaptação; o teste não foi alterado nesta demanda. Modo escuro e telas pequenas ainda precisam de avaliação visual antes de homologação.
