@@ -58,6 +58,7 @@ export function NavigationBracketsPrototype() {
         component="ul"
         sx={{
           listStyle: 'none',
+          width: 'max-content',
           m: 0,
           p: 0,
           pl: depth ? '24px' : 0,
@@ -145,10 +146,9 @@ export function NavigationBracketsPrototype() {
               component="li"
               key={node.id}
               sx={{
+                position: 'relative',
                 display: 'flex',
                 alignItems: 'flex-start',
-                gap: '24px',
-                flexWrap: { xs: 'wrap', md: 'nowrap' },
               }}
             >
               {node.group ? (
@@ -184,9 +184,12 @@ export function NavigationBracketsPrototype() {
                 <Box
                   id={`bracket-${node.id}`}
                   sx={{
+                    // Descendants occupy their own column, never the parent's row.
+                    position: 'absolute',
+                    left: 'calc(100% + 24px)',
+                    top: 0,
+                    width: 'max-content',
                     minWidth: 0,
-                    pt: { xs: 0, md: '1px' },
-                    ml: { xs: '12px', md: 0 },
                   }}
                 >
                   {node.item && node.item.href !== '#' && (
