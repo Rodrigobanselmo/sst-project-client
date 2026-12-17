@@ -1,6 +1,5 @@
 import { useContext, useRef } from 'react';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
-import { NavigationCircuit } from './NavigationCircuit';
 import { NavigationLevelLabel } from './NavigationLevelLabel';
 import {
   navigationContinuationSx,
@@ -174,7 +173,6 @@ export function CharacterizationAreaSelector({
         py: 3,
       }}
     >
-      {compactPreview && <NavigationCircuit root={circuitRoot} />}
       {root}
       {connector}
       {correctedHierarchy && (

@@ -21,6 +21,7 @@ export function useHoverNavigationWheel({
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suppressUntilLeave = useRef(false);
+  const keyboardNavigation = useRef(false);
   const pointer = useRef({ x: -1, y: -1 });
   const [focusOnOpen, setFocusOnOpen] = useState(false);
   const cancelPending = useCallback(() => {
@@ -32,6 +33,8 @@ export function useHoverNavigationWheel({
   useEffect(() => cancelPending, [enabled, disabled, anchor, cancelPending]);
   const rememberPointer = (event: PointerEvent<HTMLElement>) => {
     pointer.current = { x: event.clientX, y: event.clientY };
+    if (event.type === 'pointermove' && (event.movementX || event.movementY))
+      keyboardNavigation.current = false;
   };
   const close = useCallback(() => {
     cancelPending();
@@ -57,6 +60,7 @@ export function useHoverNavigationWheel({
     openTimer.current = setTimeout(() => {
       openTimer.current = null;
       if (!target.isConnected) return;
+      keyboardNavigation.current = false;
       setFocusOnOpen(false);
       setAnchor(target);
     }, OPEN_DELAY);
@@ -64,6 +68,7 @@ export function useHoverNavigationWheel({
   const leave = (event: PointerEvent<HTMLElement>) => {
     if (!enabled || event.pointerType !== 'mouse') return;
     rememberPointer(event);
+    if (keyboardNavigation.current) return;
     cancelPending();
     if (!anchor) {
       suppressUntilLeave.current = false;
@@ -71,6 +76,7 @@ export function useHoverNavigationWheel({
     }
     closeTimer.current = setTimeout(() => {
       closeTimer.current = null;
+      if (keyboardNavigation.current) return;
       const underPointer = document.elementFromPoint(
         pointer.current.x,
         pointer.current.y,
@@ -86,9 +92,13 @@ export function useHoverNavigationWheel({
       close();
     }, CLOSE_DELAY);
   };
-  const openByClick = (event: { currentTarget: HTMLElement }) => {
+  const openByClick = (event: {
+    currentTarget: HTMLElement;
+    type?: string;
+  }) => {
     cancelPending();
     if (disabled) return;
+    keyboardNavigation.current = event.type === 'keydown';
     setFocusOnOpen(true);
     setAnchor(event.currentTarget);
   };
@@ -108,6 +118,9 @@ export function useHoverNavigationWheel({
       },
     },
     panelProps: {
+      onKeyDownCapture: () => {
+        keyboardNavigation.current = true;
+      },
       onPointerEnter: (event: PointerEvent<HTMLElement>) => {
         if (event.pointerType !== 'mouse') return;
         rememberPointer(event);

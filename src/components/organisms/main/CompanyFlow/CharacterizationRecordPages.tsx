@@ -37,12 +37,16 @@ export function CharacterizationRecordPages({
           ? options.length
           : pageOrder.indexOf(b.index)),
     );
-  if (record.compactPreview && kind === 'element') {
+  if (record.compactPreview) {
     return createPortal(
       <CompactNavigationPreviewContext.Provider value={true}>
         <GridNavigationSelector
-          id="element-record-pages"
-          title="Páginas do elemento caracterizado"
+          id={`${kind}-record-pages`}
+          title={
+            kind === 'gse'
+              ? 'Páginas do GSE'
+              : 'Páginas do elemento caracterizado'
+          }
           presentation="node"
           activeId={String(activeStep)}
           items={getRecordPageNavigationItems({

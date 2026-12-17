@@ -66,7 +66,7 @@ export function GridNavigationSelector({
   compactList = false,
   groups,
   id,
-  presentation = 'popover',
+  presentation: requestedPresentation = 'popover',
   navigationCenter = false,
   favoriteUserId,
   favoriteCatalog = items,
@@ -90,6 +90,8 @@ export function GridNavigationSelector({
   favoriteCatalog?: GridNavigationItem[];
 }) {
   const compactTreePreview = useContext(CompactNavigationPreviewContext);
+  const presentation =
+    compactTreePreview && !navigationCenter ? 'node' : requestedPresentation;
   const router = useRouter();
   const theme = useTheme();
   const wideColumns = useMediaQuery(theme.breakpoints.up('lg'));
@@ -1020,6 +1022,12 @@ export function GridNavigationSelector({
       component="nav"
       aria-label={title}
       data-navigation-level-wrapper="true"
+      data-navigation-horizontal-level={
+        compactTreePreview && !navigationCenter ? 'true' : undefined
+      }
+      data-navigation-horizontal-first={
+        id === 'navigation-category' ? 'true' : undefined
+      }
       sx={{ py: 4, minWidth: 0, maxWidth: '100%' }}
     >
       {captionTrigger ? (

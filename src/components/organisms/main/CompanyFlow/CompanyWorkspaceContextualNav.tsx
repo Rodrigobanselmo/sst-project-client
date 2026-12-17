@@ -1,3 +1,4 @@
+import { HorizontalNavigationRow } from './HorizontalNavigationRow';
 import { getNavigationCategoryOptions } from './navigation-category-options';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { navigationBracketPreviewSx } from './navigation-bracket-preview.styles';
@@ -169,7 +170,10 @@ function LegacyCompanyWorkspaceContextualNav({
     />
   );
   const companyModuleRoot = (
-    <Box sx={{ position: 'relative', flexShrink: 0, maxWidth: '100%' }}>
+    <Box
+      data-navigation-horizontal-root-container="true"
+      sx={{ position: 'relative', flexShrink: 0, maxWidth: '100%' }}
+    >
       <Box sx={{ position: 'absolute', bottom: '100%', left: 0 }}>
         <GridNavigationSelector
           id="company-navigation-center"
@@ -591,10 +595,12 @@ export function CompanyWorkspaceContextualNav(props: {
       </Box>
       <Box
         data-navigation-prototype={brackets ? 'compact-brackets' : 'original'}
-        sx={brackets ? [navigationBracketPreviewSx, { pt: '60px' }] : undefined}
+        sx={brackets ? [navigationBracketPreviewSx, { pt: '36px' }] : undefined}
       >
         <CompactNavigationPreviewContext.Provider value={brackets}>
-          <LegacyCompanyWorkspaceContextualNav {...props} />
+          <HorizontalNavigationRow enabled={brackets}>
+            <LegacyCompanyWorkspaceContextualNav {...props} />
+          </HorizontalNavigationRow>
         </CompactNavigationPreviewContext.Provider>
       </Box>
     </Box>

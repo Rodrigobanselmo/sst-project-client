@@ -125,12 +125,24 @@ export function CharacterizationRecordOutlet() {
     },
     [setTarget, setCompactPreview, compact],
   );
-  return <div key={context?.recordKey} ref={registerTarget} />;
+  return (
+    <div
+      data-navigation-horizontal-level={compact ? 'true' : undefined}
+      key={context?.recordKey}
+      ref={registerTarget}
+    />
+  );
 }
 
 export function CharacterizationRecordPagesOutlet() {
   const context = useCharacterizationRecord();
-  return <div key={context?.recordKey} ref={context?.setPagesTarget} />;
+  return (
+    <div
+      data-navigation-horizontal-pass-through="true"
+      key={context?.recordKey}
+      ref={context?.setPagesTarget}
+    />
+  );
 }
 
 /** Only record pages opt into this outlet; modal editors keep their own header. */
@@ -148,11 +160,19 @@ export function CharacterizationHistoryPortal({
 }
 export function CharacterizationHistoryOutlet() {
   const context = useCharacterizationRecord();
+  const compact = useContext(CompactNavigationPreviewContext);
   return (
     <div
       data-navigation-history-outlet="true"
       ref={context?.setHistoryTarget}
-      style={{ marginLeft: 'auto', maxWidth: '100%', paddingTop: '8px' }}
+      style={{
+        marginLeft: 'auto',
+        maxWidth: '100%',
+        paddingTop: compact ? 0 : '8px',
+        height: compact ? '32px' : undefined,
+        display: compact ? 'flex' : undefined,
+        alignItems: compact ? 'center' : undefined,
+      }}
     />
   );
 }
