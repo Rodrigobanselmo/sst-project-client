@@ -1,3 +1,5 @@
+> Histórico do protótipo local. A autorização de publicação de 17/12/2026 promoveu os dois modos para produção; as restrições de ambiente descritas abaixo documentam etapas anteriores. Consulte `navigation-release-20261217.md` para o estado de liberação.
+
 # Prévia local — navegação original com colchetes
 
 Branch: `prototype/navigation-brackets-20261216`. Base: `db54d8a04`.
