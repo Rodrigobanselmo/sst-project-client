@@ -612,6 +612,7 @@ export function CompanyWorkspaceContextualNav({
   children?: ReactNode;
   companyId?: string;
   revealNavigationCenter?: boolean;
+  catalogueOnly?: boolean;
 }) {
   const [brackets, setBrackets] = useState(true);
   if (
@@ -716,7 +717,9 @@ export function CompanyWorkspaceContextualNav({
         <CompactNavigationPreviewContext.Provider value={brackets}>
           <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
             <HorizontalNavigationRow enabled={brackets}>
-              <LegacyCompanyWorkspaceContextualNav {...props} />
+              {!props.catalogueOnly && (
+                <LegacyCompanyWorkspaceContextualNav {...props} />
+              )}
               {children}
             </HorizontalNavigationRow>
           </Box>
