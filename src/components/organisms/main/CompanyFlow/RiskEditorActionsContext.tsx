@@ -1,3 +1,7 @@
+import {
+  CharacterizationHistoryOutlet,
+  useCharacterizationRecord,
+} from './CharacterizationRecordContext';
 import SaveOutlined from '@mui/icons-material/SaveOutlined';
 import ExitToAppOutlined from '@mui/icons-material/ExitToAppOutlined';
 import CloseRounded from '@mui/icons-material/CloseRounded';
@@ -56,7 +60,8 @@ export function RiskEditorActionsProvider({
 
 export function RiskEditorPageActions({ children }: { children: ReactNode }) {
   const context = useContext(RiskEditorActionsContext);
-  return context?.target ? (
+  const horizontalPreview = useCharacterizationRecord()?.compactPreview;
+  return context?.target && !horizontalPreview ? (
     createPortal(children, context.target)
   ) : (
     <Box
@@ -69,6 +74,7 @@ export function RiskEditorPageActions({ children }: { children: ReactNode }) {
         mb: 4,
       }}
     >
+      {horizontalPreview && <CharacterizationHistoryOutlet actions />}
       <Box
         ref={context?.setAuxiliaryTarget}
         sx={{ flex: '1 1 auto', minWidth: 0 }}

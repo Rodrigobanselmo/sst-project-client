@@ -3,7 +3,10 @@ import { Box, Menu, MenuItem, Tooltip } from '@mui/material';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { CharacterizationHistoryPortal } from 'components/organisms/main/CompanyFlow/CharacterizationRecordContext';
+import {
+  CharacterizationHistoryPortal,
+  useCharacterizationRecord,
+} from 'components/organisms/main/CompanyFlow/CharacterizationRecordContext';
 import { useSstAccess } from './access';
 import { HistoryView } from './HistoryView';
 import { StructuralArchivedButton } from './StructuralArchivedButton';
@@ -26,6 +29,9 @@ export function StructuralSourceActions({
   disabled?: boolean;
   onChanged?: () => void;
 }) {
+  const textOnly = Boolean(
+    useCharacterizationRecord()?.compactPreview && navigation,
+  );
   const access = useSstAccess();
   const id = useId();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -66,7 +72,7 @@ export function StructuralSourceActions({
             size={compact ? 'small' : 'medium'}
             disabled={disabled}
             startIcon={<HistoryOutlinedIcon />}
-            endIcon={<KeyboardArrowDownRoundedIcon />}
+            endIcon={textOnly ? undefined : <KeyboardArrowDownRoundedIcon />}
             aria-haspopup="menu"
             aria-controls={anchor ? id : undefined}
             aria-expanded={!!anchor}
@@ -80,6 +86,16 @@ export function StructuralSourceActions({
               fontSize: 11,
               minHeight: 34,
               textAlign: 'left',
+              ...(textOnly && {
+                '&&, &&:hover, &&:active': {
+                  border: 0,
+                  background: 'transparent',
+                  boxShadow: 'none',
+                  backdropFilter: 'none',
+                  color: 'text.primary',
+                },
+                px: 0,
+              }),
             }}
           >
             Histórico e revisão do cadastro — eSocial

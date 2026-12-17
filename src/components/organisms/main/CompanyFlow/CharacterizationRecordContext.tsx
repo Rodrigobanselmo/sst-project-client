@@ -158,15 +158,22 @@ export function CharacterizationHistoryPortal({
     <>{children}</>
   );
 }
-export function CharacterizationHistoryOutlet() {
+export function CharacterizationHistoryOutlet({
+  actions = false,
+}: {
+  actions?: boolean;
+}) {
   const context = useCharacterizationRecord();
-  const compact = useContext(CompactNavigationPreviewContext);
+  const compact =
+    useContext(CompactNavigationPreviewContext) ||
+    (actions && !!context?.compactPreview);
+  if (compact !== actions) return null;
   return (
     <div
       data-navigation-history-outlet="true"
       ref={context?.setHistoryTarget}
       style={{
-        marginLeft: 'auto',
+        marginLeft: compact ? undefined : 'auto',
         maxWidth: '100%',
         paddingTop: compact ? 0 : '8px',
         height: compact ? '32px' : undefined,
