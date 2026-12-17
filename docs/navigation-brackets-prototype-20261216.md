@@ -38,3 +38,12 @@ O padrão compacto inclui o seletor de registro e as páginas internas dos GSEs 
 Os itens de páginas deixam de preencher colunas iguais: cada colchete acompanha o nome, ícone e área do favorito. As páginas internas também usam largura pelo conteúdo.
 
 Validação desta etapa: TypeScript, ESLint dos seis componentes e sete testes de hierarquia passaram. No navegador local, foram conferidos os colchetes dos níveis internos de GSE, a busca de registro e a troca para a página Dados. Elementos Caracterizados compartilham os componentes; sua interação específica não foi repetida nesta etapa. Sem publicação.
+
+
+## Seletores circulares
+
+As expansões verticais do protótipo usam uma roleta com até quatro linhas de 30 px. Listas com mais de uma opção repetem a sequência nos dois sentidos; a posição é recentralizada por ciclos completos sem mudar as opções visíveis. A rolagem não navega: clique ou Enter confirma o destino e carrega sua derivação. As opções mantêm ícones e colchetes; as linhas do organograma permanecem na derivação da página, não dentro da roleta. O fundo transparente foi preservado.
+
+Os seletores de registros compartilham a roleta, mantendo busca, carregamento adicional e retorno. Os gatilhos compactos também mostram o ícone da opção atual. A comparação com a navegação original continua disponível.
+
+Validação: TypeScript, lint dos componentes e diff check passaram. Conferidos no navegador: altura de 120 px com quatro opções, rolagem sem mudança de URL, passagem do último para o primeiro por teclado e confirmação de GSE por clique, exibindo suas páginas. Sem publicação.
