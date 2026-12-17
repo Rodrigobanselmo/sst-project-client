@@ -3,8 +3,12 @@ import { getCompanyNavigationColor } from './navigation-colors';
 
 /** Geometry-only local preview: keep original selectors, links, popovers and connectors. */
 export const navigationBracketPreviewSx = (theme: Theme) => ({
-  '--company-navigation-node-center': '24px',
-  '--company-navigation-settings-center': '44px',
+  '--company-navigation-node-center': '16px',
+  '--company-navigation-settings-center': '36px',
+  '&& [data-navigation-level-wrapper="true"]': { py: '2px' },
+  '&& [data-navigation-branch-content="true"]': { mt: '2px' },
+  '&& [data-navigation-branch-line="true"]': { height: '14px' },
+  '&& [data-navigation-cards-wrapper="true"]': { pb: 0 },
   '&& [data-compact-navigation-layout="true"]': {
     display: 'flex', flexWrap: 'wrap', minWidth: 0, gap: '8px',
   },
@@ -16,9 +20,9 @@ export const navigationBracketPreviewSx = (theme: Theme) => ({
     width: 'fit-content',
     maxWidth: '100%',
     flex: '0 0 auto',
-    minHeight: '32px',
+    minHeight: '28px',
     px: '6px',
-    py: '4px',
+    py: '2px',
     border: 0,
     borderRadius: 0,
     boxShadow: 'none',

@@ -995,6 +995,7 @@ export function GridNavigationSelector({
       <Box
         component="nav"
         aria-label={title}
+        data-navigation-cards-wrapper="true"
         sx={{ minWidth: 0, overflowX: 'auto', pb: 2 }}
       >
         {cards}
@@ -1005,6 +1006,7 @@ export function GridNavigationSelector({
     <Box
       component="nav"
       aria-label={title}
+      data-navigation-level-wrapper="true"
       sx={{ py: 4, minWidth: 0, maxWidth: '100%' }}
     >
       {captionTrigger ? (

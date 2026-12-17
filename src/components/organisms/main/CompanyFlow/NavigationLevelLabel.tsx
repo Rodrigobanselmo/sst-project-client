@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 /** A level whose children are already visible has no duplicate popup. */
 export function NavigationLevelLabel({ label }: { label: string }) {
   return (
-    <Box sx={{ py: 4 }}>
+    <Box data-navigation-level-wrapper="true" sx={{ py: 4 }}>
       <Box
         component="span"
         data-compact-navigation-node="true"

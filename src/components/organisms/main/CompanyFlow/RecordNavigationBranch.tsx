@@ -34,6 +34,7 @@ export function RecordNavigationBranch({
       }}
     >
       <Box
+        data-navigation-branch-line="true"
         aria-hidden
         sx={{
           ...navigationBranchLineSx,
@@ -41,6 +42,7 @@ export function RecordNavigationBranch({
         }}
       />
       <Box
+        data-navigation-branch-content="true"
         sx={{
           flex: 1,
           minWidth: 0,
