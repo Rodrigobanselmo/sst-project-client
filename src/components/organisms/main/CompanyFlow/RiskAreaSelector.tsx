@@ -83,12 +83,14 @@ export function RiskAreaSelector({
           }}
         >
           <Box
+            data-navigation-branch-line="true"
             aria-hidden
             sx={{
               ...navigationBranchLineSx,
             }}
           />
           <Box
+            data-navigation-branch-content="true"
             sx={{
               flex: 1,
               minWidth: 0,
@@ -145,6 +147,7 @@ export function RiskAreaSelector({
           }}
         >
           <Box
+            data-navigation-branch-line="true"
             aria-hidden
             sx={{
               width: 20,
@@ -156,6 +159,7 @@ export function RiskAreaSelector({
             }}
           />
           <Box
+            data-navigation-branch-content="true"
             sx={{
               flex: 1,
               minWidth: 0,
@@ -224,6 +228,7 @@ export function RiskAreaSelector({
           }}
         >
           <Box
+            data-navigation-branch-line="true"
             aria-hidden
             sx={{
               width: 20,
@@ -235,6 +240,7 @@ export function RiskAreaSelector({
             }}
           />
           <Box
+            data-navigation-branch-content="true"
             sx={{
               flex: 1,
               minWidth: 0,
@@ -301,12 +307,14 @@ export function RiskAreaSelector({
           }}
         >
           <Box
+            data-navigation-branch-line="true"
             aria-hidden
             sx={{
               ...navigationBranchLineSx,
             }}
           />
           <Box
+            data-navigation-branch-content="true"
             sx={{
               flex: 1,
               minWidth: 0,
@@ -365,12 +373,14 @@ export function RiskAreaSelector({
                 }}
               >
                 <Box
+                  data-navigation-branch-line="true"
                   aria-hidden
                   sx={{
                     ...navigationBranchLineSx,
                   }}
                 />
                 <Box
+                  data-navigation-branch-content="true"
                   sx={{
                     flex: 1,
                     minWidth: 0,

@@ -118,6 +118,7 @@ export function CharacterizationRecordNavigation({
           <SActionButton
             style={{ visibility: anchor ? 'hidden' : undefined }}
             data-compact-navigation-node="true"
+            data-navigation-circuit-group="current-record"
             data-nav-active="true"
             appearance="brand-light"
             disabled={disabled || !!pendingSelection}

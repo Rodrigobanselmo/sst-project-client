@@ -7,6 +7,7 @@ export function NavigationLevelLabel({ label }: { label: string }) {
       <Box
         component="span"
         data-compact-navigation-node="true"
+        data-navigation-circuit-group="current-section"
         sx={{
           display: 'inline-flex',
           alignItems: 'center',

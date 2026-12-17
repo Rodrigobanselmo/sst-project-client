@@ -1,3 +1,6 @@
+import { useContext, useRef } from 'react';
+import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
+import { NavigationCircuit } from './NavigationCircuit';
 import { NavigationLevelLabel } from './NavigationLevelLabel';
 import {
   navigationContinuationSx,
@@ -60,6 +63,8 @@ export function CharacterizationAreaSelector({
   favoriteUserId?: number;
   correctedHierarchy?: boolean;
 }) {
+  const circuitRoot = useRef<HTMLDivElement>(null);
+  const compactPreview = useContext(CompactNavigationPreviewContext);
   const router = useRouter();
   const record = useCharacterizationRecord();
   const { isMaster } = useAccess();
@@ -129,6 +134,7 @@ export function CharacterizationAreaSelector({
   const connector = (
     <Box
       aria-hidden
+      data-navigation-legacy-connector="true"
       sx={{
         ...navigationLineSx,
         // Match the selector's 8px top padding and 44px button center.
@@ -149,9 +155,12 @@ export function CharacterizationAreaSelector({
   );
   return (
     <Box
+      ref={circuitRoot}
       component="nav"
+      data-navigation-circuit-root={compactPreview ? 'true' : undefined}
       aria-label="Níveis de navegação da empresa"
       sx={{
+        position: 'relative',
         display: 'flex',
         alignItems: 'flex-start',
         flexWrap: { xs: 'wrap', lg: 'nowrap' },
@@ -161,6 +170,7 @@ export function CharacterizationAreaSelector({
         py: 3,
       }}
     >
+      {compactPreview && <NavigationCircuit root={circuitRoot} />}
       {root}
       {connector}
       {correctedHierarchy && (
@@ -238,6 +248,7 @@ export function CharacterizationAreaSelector({
       </Box>
       {external === 'chemical-products' && (
         <Box
+          data-navigation-legacy-continuation="true"
           sx={{
             flex: { xs: '1 1 100%', lg: '1 1 0' },
             minWidth: 0,
@@ -282,6 +293,7 @@ export function CharacterizationAreaSelector({
       {isRisk && (
         <>
           <Box
+            data-navigation-legacy-continuation="true"
             sx={{
               minWidth: 0,
               flex: { xs: '1 1 100%', lg: '1 1 0' },

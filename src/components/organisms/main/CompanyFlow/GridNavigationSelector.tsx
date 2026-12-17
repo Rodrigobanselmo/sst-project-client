@@ -505,6 +505,9 @@ export function GridNavigationSelector({
                 presentation === 'cards' ? 'true' : undefined
               }
               data-nav-has-favorite={canFavorite ? 'true' : undefined}
+              data-navigation-circuit-group={
+                presentation === 'cards' ? id : undefined
+              }
               data-nav-id={item.id}
               data-nav-active={selected ? 'true' : 'false'}
               aria-current={selected ? 'page' : undefined}
@@ -1046,6 +1049,7 @@ export function GridNavigationSelector({
       ) : (
         <SActionButton
           data-compact-navigation-node="true"
+          data-navigation-circuit-group={!navigationCenter ? id : undefined}
           style={{
             visibility:
               compactTreePreview && !navigationCenter && open

@@ -3,6 +3,11 @@ import { getCompanyNavigationColor } from './navigation-colors';
 
 /** Geometry-only local preview: keep original selectors, links, popovers and connectors. */
 export const navigationBracketPreviewSx = (theme: Theme) => ({
+  '&& [data-navigation-circuit-root="true"]': {
+    '& [data-navigation-branch-content="true"]': { borderLeft: 0 },
+    '& [data-navigation-branch-line="true"], & [data-navigation-legacy-connector="true"]': { visibility: 'hidden' },
+    '& [data-navigation-raised-connector="true"]::before, & [data-navigation-raised-connector="true"]::after, & [data-navigation-legacy-continuation="true"]::before, & [data-navigation-legacy-continuation="true"]::after': { display: 'none' },
+  },
   '&& [data-navigation-redundant-title="true"]': { display: 'none' },
   '--company-navigation-node-center': '16px',
   '--company-navigation-settings-center': '36px',
