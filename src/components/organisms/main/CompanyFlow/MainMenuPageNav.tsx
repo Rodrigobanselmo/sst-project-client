@@ -64,7 +64,6 @@ function MainMenuPageNavContent() {
           active.section === 'librariesAndCuration' && {
             '& [data-navigation-catalogue-level="true"]': { maxWidth: 'none' },
             '& [data-navigation-record-branch="true"]': {
-              ml: '12px',
               minWidth: 0,
             },
             '& [data-compact-navigation-layout="true"]': {
