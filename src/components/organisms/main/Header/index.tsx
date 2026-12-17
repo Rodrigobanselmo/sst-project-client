@@ -92,8 +92,17 @@ export function Header(): JSX.Element {
           sx={{
             alignItems: 'center',
             ...(pathname === RoutesEnum.PROFILE && {
-              borderRight: '1px solid',
-              borderColor: 'divider',
+              position: 'relative',
+              '&::after': {
+                content: '""',
+                position: 'absolute',
+                right: 0,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                width: '1px',
+                height: '32px',
+                bgcolor: 'gray.500',
+              },
               pr: '12px',
               mr: '12px',
               minHeight: '32px',
