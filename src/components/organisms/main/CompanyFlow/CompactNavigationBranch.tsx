@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { Box, ButtonBase, Popover } from '@mui/material';
 import AppsRounded from '@mui/icons-material/AppsRounded';
@@ -42,15 +42,45 @@ export function CompactNavigationBranch({
   const visibleRows = Math.min(VISIBLE_ROWS, Math.max(1, items.length));
   const centerOffset = ((visibleRows - 1) * ROW_HEIGHT) / 2;
   const [centerRow, setCenterRow] = useState(0);
+  const snapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelSnap = useCallback(() => {
+    if (snapTimer.current !== null) {
+      clearTimeout(snapTimer.current);
+      snapTimer.current = null;
+    }
+  }, []);
+  useEffect(() => cancelSnap, [anchor, cycleHeight, centerOffset, cancelSnap]);
+  const settleAtCenter = useCallback(
+    (list: HTMLUListElement) => {
+      cancelSnap();
+      snapTimer.current = setTimeout(() => {
+        snapTimer.current = null;
+        if (!list.isConnected) return;
+        const offset = (list.clientHeight - ROW_HEIGHT) / 2;
+        const row = Math.round((list.scrollTop + offset) / ROW_HEIGHT);
+        const top = Math.max(0, row * ROW_HEIGHT - offset);
+        if (Math.abs(list.scrollTop - top) < 0.5) return;
+        list.scrollTo({
+          top,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+            .matches
+            ? 'auto'
+            : 'smooth',
+        });
+      }, 160);
+    },
+    [cancelSnap],
+  );
   const initializeList = useCallback(
     (list: HTMLUListElement | null) => {
+      cancelSnap();
       if (list) {
         const row = circular ? items.length * 2 + selectedIndex : 0;
         list.scrollTop = Math.max(0, row * ROW_HEIGHT - centerOffset);
         setCenterRow(row);
       }
     },
-    [circular, items.length, selectedIndex, centerOffset],
+    [circular, items.length, selectedIndex, centerOffset, cancelSnap],
   );
   // Repeated cycles allow native wheel/trackpad scrolling across either boundary.
   // Recentring by whole cycles keeps the displayed options in exactly the same position.
@@ -96,6 +126,8 @@ export function CompactNavigationBranch({
           component="ul"
           aria-label={title}
           data-navigation-wheel="true"
+          onWheel={cancelSnap}
+          onTouchStart={cancelSnap}
           onScroll={(event) => {
             const list = event.currentTarget;
             if (!circular) return;
@@ -109,6 +141,7 @@ export function CompactNavigationBranch({
               (list.scrollTop + centerOffset) / ROW_HEIGHT,
             );
             setCenterRow(row);
+            settleAtCenter(list);
             const index = row % items.length;
             if (index >= items.length - VISIBLE_ROWS) onScrollEnd?.();
           }}
@@ -116,6 +149,7 @@ export function CompactNavigationBranch({
             if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
               return;
             event.preventDefault();
+            cancelSnap();
             const list = event.currentTarget;
             const controls = Array.from(
               list.querySelectorAll<HTMLElement>('[data-wheel-index]'),
@@ -147,7 +181,7 @@ export function CompactNavigationBranch({
             overscrollBehavior: 'contain',
             scrollbarWidth: 'none',
             '&::-webkit-scrollbar': { display: 'none' },
-            scrollSnapType: 'y proximity',
+
             width: 'max-content',
             maxWidth: 'min(420px, calc(100vw - 24px))',
             bgcolor: 'transparent',
@@ -166,7 +200,7 @@ export function CompactNavigationBranch({
                   height: `${ROW_HEIGHT}px`,
                   opacity: centered ? 1 : distance === 1 ? 0.55 : 0.3,
                   transition: 'opacity 120ms ease',
-                  scrollSnapAlign: 'center',
+
                   display: 'flex',
                   alignItems: 'center',
                 }}
