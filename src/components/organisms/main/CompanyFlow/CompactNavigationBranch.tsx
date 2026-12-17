@@ -78,7 +78,7 @@ export function CompactNavigationBranch({
             scrollbarWidth: 'thin',
             width: 'max-content',
             maxWidth: 'min(340px, calc(100vw - 24px))',
-            bgcolor: 'background.default',
+            bgcolor: 'transparent',
           }}
         >
           {items.map((item, index) => {
