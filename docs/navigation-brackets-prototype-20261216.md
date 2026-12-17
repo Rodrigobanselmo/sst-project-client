@@ -82,3 +82,12 @@ Em desktop, GSE, Gestão de GSEs e Assistente de GSE ficam alinhados. O ramo sai
 No fluxo de Caracterização do protótipo, Módulos da empresa é um rótulo fixo. A roleta de módulos ocupa a posição de Caracterização; a roleta de seções ocupa a posição de GSE/Riscos/Elementos Caracterizados. A abertura centraliza o destino atual na posição definitiva da navegação, sem repetir rótulos de pais nos gatilhos. Preservada a confirmação explícita e o comportamento original no modo de comparação.
 
 Conferidos no navegador o rótulo fixo, a roleta de módulos em Caracterização e a roleta de seções em GSE, com suas opções corretas. TypeScript, lint e diff check passaram. Apenas local.
+
+
+## Categorias e demais ramificações
+
+A primeira posição agora seleciona Módulos da empresa, Cadastros Técnicos, Bibliotecas e Curadoria, Administração ou Geral, nessa ordem, omitindo categorias sem destinos permitidos. Perfil permanece fora dessa roleta. Ao escolher outra categoria, abre seu primeiro destino permitido; confirmar a categoria atual preserva a página e o registro. As opções vêm do catálogo já filtrado por permissões.
+
+Em Riscos, cada página/visualização/família ocupa o lugar do item selecionado, com sua própria roleta. Os percentuais de alinhamento da antiga grade de opções foram retirados dessa apresentação. Em Elementos Caracterizados, a seção, o registro e as páginas internas usam o mesmo princípio; índices originais do Wizard, páginas bloqueadas e estado de carregamento são preservados. O grupo explícito de páginas do GSE permanece como na revisão anterior.
+
+Conferidos no navegador: categorias, troca para Cadastros Técnicos e seus níveis, Riscos → Visão geral → Dados Técnicos → Físicos e Químicos, além da seção Elementos Caracterizados. Não há elementos cadastrados na Matriz usada na conferência; a abertura de um registro real e suas páginas não pôde ser repetida nela. Dois testes cobrem os índices e bloqueios do seletor interno; três testes cobrem categorias, permissões e preservação do registro atual. TypeScript, lint e diff check passaram. Apenas local, sem publicação.
