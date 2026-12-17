@@ -54,3 +54,10 @@ Validação: TypeScript, lint dos componentes e diff check passaram. Conferidos 
 A janela agora tem cinco posições de 30 px: duas acima, uma central e duas abaixo. O centro coincide com o centro do gatilho original; enquanto aberta, a roleta substitui visualmente o gatilho, mantendo seu espaço na linha. A primeira linha recebeu 60 px de espaço superior no modo compacto para acomodar as opções acima. Seletores com poucas opções continuam circulares; o caso de opção única fica centralizado. Busca de registros fica acima da janela.
 
 Preservados destaque central, encaixe suave e confirmação somente por ativação explícita. Verificado no navegador: cinco opções visíveis, diferença de zero pixels entre centro da opção e centro do gatilho, deslocamento para GSE sem mudar URL e carregamento das páginas de GSE após clique. TypeScript e lint passaram. Apenas no protótipo local.
+
+
+## Conexões em circuito
+
+No modo compacto de Caracterização, as hastes verticais delimitadoras são ocultadas e o caminho selecionado é conectado por traços que saem da lateral direita de um item e chegam à esquerda do próximo, com degraus ortogonais quando mudam de altura. O circuito acompanha a posição real dos itens, incluindo mudanças de página, registros com nomes diferentes, redimensionamento e rolagem.
+
+As opções irmãs permanecem disponíveis; o traço segue a opção selecionada de cada nível. Colchetes, roletas e comparação com a versão original foram preservados. Validação: TypeScript, lint e sete testes de hierarquia passaram. Conferidos no navegador os seis níveis do GSE, atualização da ligação para Dados e roleta de cinco posições. Apenas local, sem publicação.
