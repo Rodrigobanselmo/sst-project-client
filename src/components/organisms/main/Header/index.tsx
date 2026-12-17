@@ -89,7 +89,16 @@ export function Header(): JSX.Element {
         <Stack
           id="wheel-navigation-center-header"
           direction="row"
-          sx={{ alignItems: 'center' }}
+          sx={{
+            alignItems: 'center',
+            ...(pathname === RoutesEnum.PROFILE && {
+              borderLeft: '1px solid',
+              borderColor: 'divider',
+              pl: '12px',
+              ml: '12px',
+              minHeight: '32px',
+            }),
+          }}
         >
           {pathname === RoutesEnum.PROFILE && (
             <GridNavigationSelector
