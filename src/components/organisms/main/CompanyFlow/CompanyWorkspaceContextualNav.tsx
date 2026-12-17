@@ -670,6 +670,7 @@ export function CompanyWorkspaceContextualNav({
         data-navigation-prototype={brackets ? 'compact-brackets' : 'original'}
         sx={[
           {
+            '&:has([data-navigation-record-spacing="true"])': { mb: '-40px' },
             display: 'flex',
             alignItems: 'center',
             gap: '12px',

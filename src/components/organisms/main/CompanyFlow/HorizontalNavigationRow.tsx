@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Box } from '@mui/material';
 import { getCompanyNavigationColor } from './navigation-colors';
+import { useCharacterizationRecord } from './CharacterizationRecordContext';
 
 /** Local preview only: keep the route-owned selectors and editor portals in one strip. */
 export function HorizontalNavigationRow({
@@ -10,9 +11,13 @@ export function HorizontalNavigationRow({
   enabled: boolean;
   children: ReactNode;
 }) {
+  const record = useCharacterizationRecord();
   return (
     <Box
       data-navigation-horizontal-row={enabled ? 'true' : undefined}
+      data-navigation-record-spacing={
+        enabled && record?.kind ? 'true' : undefined
+      }
       sx={
         enabled
           ? (theme) => ({
