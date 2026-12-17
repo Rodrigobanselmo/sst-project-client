@@ -1026,7 +1026,9 @@ export function GridNavigationSelector({
         compactTreePreview && !navigationCenter ? 'true' : undefined
       }
       data-navigation-horizontal-first={
-        id === 'navigation-category' ? 'true' : undefined
+        id === 'navigation-category' || id === 'global-navigation-category'
+          ? 'true'
+          : undefined
       }
       sx={{ py: 4, minWidth: 0, maxWidth: '100%' }}
     >
