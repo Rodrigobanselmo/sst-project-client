@@ -61,3 +61,12 @@ Preservados destaque central, encaixe suave e confirmação somente por ativaç�
 No modo compacto de Caracterização, as hastes verticais delimitadoras são ocultadas e o caminho selecionado é conectado por traços que saem da lateral direita de um item e chegam à esquerda do próximo, com degraus ortogonais quando mudam de altura. O circuito acompanha a posição real dos itens, incluindo mudanças de página, registros com nomes diferentes, redimensionamento e rolagem.
 
 As opções irmãs permanecem disponíveis; o traço segue a opção selecionada de cada nível. Colchetes, roletas e comparação com a versão original foram preservados. Validação: TypeScript, lint e sete testes de hierarquia passaram. Conferidos no navegador os seis níveis do GSE, atualização da ligação para Dados e roleta de cinco posições. Apenas local, sem publicação.
+
+
+## Derivações por cima dos filhos
+
+O circuito de pai para grupo agora usa uma linha horizontal acima dos filhos e derivações até o topo de cada item, incluindo opções irmãs. O grupo de páginas do GSE recebe duas derivações; as páginas do registro recebem três. A opção selecionada determina de qual pai sai a próxima ramificação. Isso substitui a regra de contornar o lado direito do nome para chegar à esquerda do filho.
+
+Foi reservado um intervalo de 12 px entre níveis para acomodar a linha sem passar nos textos e nos colchetes. A mesma linha é calculada a partir das posições reais; filhos que quebram em outra linha recebem outra derivação externa. Os dois primeiros seletores e a subida para GSE preservam suas ligações laterais.
+
+Quatro testes de geometria cobrem duas e três derivações, nome longo, subida e quebra de linha. Conferidos no navegador o registro GSE Matriz 02, seus grupos de páginas e a roleta de cinco posições. Apenas no protótipo local, sem publicação.
