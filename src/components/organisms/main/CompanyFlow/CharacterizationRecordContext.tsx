@@ -82,6 +82,14 @@ export function CharacterizationRecordProvider({
 }
 
 export const useCharacterizationRecord = () => useContext(RecordContext);
+export const useLocalRecordActions = () => {
+  const record = useCharacterizationRecord();
+  return (
+    Boolean(record?.kind) &&
+    process.env.NODE_ENV === 'development' &&
+    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
+  );
+};
 
 /** The editor owns its selector and guard; the navigation tree owns its position. */
 export function CharacterizationRecordPortal({
@@ -164,9 +172,8 @@ export function CharacterizationHistoryOutlet({
   actions?: boolean;
 }) {
   const context = useCharacterizationRecord();
-  const compact =
-    useContext(CompactNavigationPreviewContext) ||
-    (actions && !!context?.compactPreview);
+  const localActions = useLocalRecordActions();
+  const compact = useContext(CompactNavigationPreviewContext) || localActions;
   if (compact !== actions) return null;
   return (
     <div

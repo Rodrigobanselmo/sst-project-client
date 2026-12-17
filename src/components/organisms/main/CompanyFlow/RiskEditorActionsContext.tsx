@@ -1,6 +1,7 @@
 import {
   CharacterizationHistoryOutlet,
   useCharacterizationRecord,
+  useLocalRecordActions,
 } from './CharacterizationRecordContext';
 import SaveOutlined from '@mui/icons-material/SaveOutlined';
 import ExitToAppOutlined from '@mui/icons-material/ExitToAppOutlined';
@@ -60,7 +61,7 @@ export function RiskEditorActionsProvider({
 
 export function RiskEditorPageActions({ children }: { children: ReactNode }) {
   const context = useContext(RiskEditorActionsContext);
-  const horizontalPreview = useCharacterizationRecord()?.compactPreview;
+  const horizontalPreview = useLocalRecordActions();
   return context?.target ? (
     createPortal(
       <>
@@ -92,7 +93,7 @@ export function RiskEditorPageActions({ children }: { children: ReactNode }) {
 
 export function RiskEditorActionsOutlet() {
   const context = useContext(RiskEditorActionsContext);
-  const horizontalPreview = useCharacterizationRecord()?.compactPreview;
+  const horizontalPreview = useLocalRecordActions();
   if (!context) return null;
   return (
     <Box
@@ -125,7 +126,8 @@ export function RiskEditorRecordAction({
 }) {
   const context = useContext(RiskEditorActionsContext);
   const record = useCharacterizationRecord();
-  const labeledGsePreview = record?.compactPreview && record.kind === 'gse';
+  const localActions = useLocalRecordActions();
+  const labeledGsePreview = localActions && record?.kind === 'gse';
   if (showLabel || labeledGsePreview) {
     const Icon = {
       save: SaveOutlined,
@@ -161,7 +163,19 @@ export function RiskEditorRecordAction({
         sx={[
           ...(Array.isArray(props.sx) ? props.sx : props.sx ? [props.sx] : []),
           ...(pendingChanges && (command === 'save' || command === 'exit')
-            ? [{ '&&, &&:hover, &&:active': { color: 'error.main' } }]
+            ? [
+                {
+                  '&&, &&:hover, &&:active': {
+                    color: 'error.main',
+                    ...(labeledGsePreview && {
+                      backgroundColor: 'transparent',
+                      backgroundImage: 'none',
+                      borderColor: 'transparent',
+                      boxShadow: 'none',
+                    }),
+                  },
+                },
+              ]
             : []),
         ]}
       >

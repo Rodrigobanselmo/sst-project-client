@@ -1,4 +1,4 @@
-import { useCharacterizationRecord } from './CharacterizationRecordContext';
+import { useLocalRecordActions } from './CharacterizationRecordContext';
 import {
   createContext,
   ReactNode,
@@ -24,7 +24,7 @@ import {
 
 const CompactCommands = createContext(false);
 export function RiskCommandBar({ children }: { children: ReactNode }) {
-  const localRecordPreview = useCharacterizationRecord()?.compactPreview;
+  const localRecordPreview = useLocalRecordActions();
   const ref = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
   useEffect(() => {
