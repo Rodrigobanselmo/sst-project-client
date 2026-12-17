@@ -1,7 +1,7 @@
 import { Box, styled, SxProps, Theme } from '@mui/material';
 
 export const profilePanelSx: SxProps<Theme> = {
-  bgcolor: 'background.paper',
+  bgcolor: 'transparent',
   color: 'text.primary',
   border: '1px solid',
   borderColor: 'divider',
@@ -10,10 +10,12 @@ export const profilePanelSx: SxProps<Theme> = {
 };
 
 export const profileListSx: SxProps<Theme> = {
+  bgcolor: 'transparent',
   borderRadius: '20px',
   borderWidth: '1px',
   borderColor: 'divider',
   '& > div + div > div': {
+    backgroundColor: 'transparent',
     borderRadius: '16px',
     borderColor: 'divider',
     py: 2,
@@ -27,7 +29,11 @@ export const STBox = styled(Box)(({ theme }) => ({
     color: theme.palette.text.primary,
   },
   '& .MuiTypography-root': { color: theme.palette.text.primary },
-  '&& .MuiOutlinedInput-root': { borderRadius: '20px', boxShadow: 'none' },
+  '&&&& .MuiOutlinedInput-root': {
+    backgroundColor: 'transparent',
+    borderRadius: '20px',
+    boxShadow: 'none',
+  },
   '&& .MuiInputBase-input': { color: theme.palette.text.primary },
   '&& .MuiInputBase-input.Mui-disabled': {
     WebkitTextFillColor: theme.palette.text.secondary,
