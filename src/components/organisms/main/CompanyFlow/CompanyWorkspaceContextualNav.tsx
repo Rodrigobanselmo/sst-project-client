@@ -633,16 +633,26 @@ export function CompanyWorkspaceContextualNav({
       <GlobalStyles
         styles={{
           '[data-navigation-preview-host="true"]': { width: '100%' },
-          'body:has([data-navigation-preview-host="true"]) [data-header-search="true"]::before':
+          'body:has([data-navigation-preview-host="true"]) [data-header-tools="true"]':
             {
-              content: '""',
-              width: '1px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '0 12px',
+              margin: '0 12px',
               height: '32px',
-              backgroundColor: 'currentColor',
-              opacity: 0.4,
-              marginLeft: '12px',
-              marginRight: '12px',
-              flexShrink: 0,
+              borderLeft: '1px solid rgba(128,128,128,0.5)',
+              borderRight: '1px solid rgba(128,128,128,0.5)',
+            },
+          'body:has([data-navigation-preview-host="true"]) [data-header-notifications="true"]':
+            { display: 'contents' },
+          'body:has([data-navigation-preview-host="true"]) [data-header-tools="true"] button':
+            {
+              width: '36px',
+              minWidth: '36px',
+              height: '36px',
+              margin: 0,
+              padding: 0,
             },
           'body:has([data-navigation-prototype="original"]) [data-header-company-selectors="true"]':
             { order: -1 },

@@ -7,6 +7,7 @@ export function NotificationNav(): JSX.Element {
   return (
     <Stack
       direction="row"
+      data-header-notifications="true"
       spacing={[3, 10]}
       mx={[3, 12, 16]}
       pr={[3, 12, 16]}

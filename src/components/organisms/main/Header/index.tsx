@@ -75,13 +75,6 @@ export function Header(): JSX.Element {
       >
         <Stack
           direction="row"
-          data-header-search="true"
-          sx={{ alignItems: 'center' }}
-        >
-          <SearchBar />
-        </Stack>
-        <Stack
-          direction="row"
           data-header-company-selectors="true"
           sx={{ alignItems: 'center' }}
         >
@@ -89,21 +82,36 @@ export function Header(): JSX.Element {
           <HeaderCompanySelect />
           <HeaderWorkspaceSelect />
         </Stack>
-        <STooltip withWrapper title={isDark ? 'Modo claro' : 'Modo escuro'}>
-          <IconButton
-            aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
-            onClick={() => setInterfaceThemeOverride(isDark ? 'light' : 'dark')}
-            sx={{ color: 'text.main' }}
+        <Stack
+          direction="row"
+          data-header-tools="true"
+          sx={{ display: 'contents' }}
+        >
+          <Stack
+            direction="row"
+            data-header-search="true"
+            sx={{ alignItems: 'center' }}
           >
-            {isDark ? (
-              <LightModeOutlinedIcon sx={{ fontSize: '1.35rem' }} />
-            ) : (
-              <DarkModeOutlinedIcon sx={{ fontSize: '1.35rem' }} />
-            )}
-          </IconButton>
-        </STooltip>
-        <Stack id="classic-navigation-mode-toggle" direction="row" />
-        <NotificationNav />
+            <SearchBar />
+          </Stack>
+          <STooltip withWrapper title={isDark ? 'Modo claro' : 'Modo escuro'}>
+            <IconButton
+              aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+              onClick={() =>
+                setInterfaceThemeOverride(isDark ? 'light' : 'dark')
+              }
+              sx={{ color: 'text.main' }}
+            >
+              {isDark ? (
+                <LightModeOutlinedIcon sx={{ fontSize: '1.35rem' }} />
+              ) : (
+                <DarkModeOutlinedIcon sx={{ fontSize: '1.35rem' }} />
+              )}
+            </IconButton>
+          </STooltip>
+          <Stack id="classic-navigation-mode-toggle" direction="row" />
+          <NotificationNav />
+        </Stack>
         <Stack data-header-profile="true">
           <Profile showProfileData={!isTablet} compact={isCompanyFlow} />
         </Stack>
