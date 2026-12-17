@@ -3,6 +3,7 @@ import { getCompanyNavigationColor } from './navigation-colors';
 
 /** Geometry-only local preview: keep original selectors, links, popovers and connectors. */
 export const navigationBracketPreviewSx = (theme: Theme) => ({
+  '&& [data-navigation-redundant-title="true"]': { display: 'none' },
   '--company-navigation-node-center': '16px',
   '--company-navigation-settings-center': '36px',
   '&& [data-navigation-raised-levels="true"]': {

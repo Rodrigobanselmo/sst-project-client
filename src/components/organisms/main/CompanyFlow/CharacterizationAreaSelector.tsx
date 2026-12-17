@@ -207,7 +207,10 @@ export function CharacterizationAreaSelector({
         </Box>
         {isGse && (
           <RecordNavigationBranch columns={1} compact>
-            <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 1 }}>
+            <Box
+              data-navigation-redundant-title="true"
+              sx={{ color: 'text.secondary', fontSize: 11, mb: 1 }}
+            >
               Páginas de GSE
             </Box>
             <GseAreaSelector
