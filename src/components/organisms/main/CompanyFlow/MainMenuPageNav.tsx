@@ -115,6 +115,7 @@ function MainMenuPageNavContent() {
       />
       {rootLabel && <NavigationLevelLabel label={rootLabel} />}
       <NavigationCatalogueLevels
+        fitContent
         levels={levels.filter((level) => level.id !== 'profile')}
       />
     </Box>

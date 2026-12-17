@@ -13,11 +13,13 @@ export function NavigationCatalogueLevels({
   parentActiveIndex = 0,
   parentColumns = 1,
   parentOffset = 0,
+  fitContent = false,
   parentAnchorOffset = 0,
 }: {
   parentActiveIndex?: number;
   parentColumns?: number;
   parentOffset?: number;
+  fitContent?: boolean;
   parentAnchorOffset?: number;
   levels: Array<{
     id: string;
@@ -31,6 +33,7 @@ export function NavigationCatalogueLevels({
   const [childOffset, setChildOffset] = useState(0);
   const [childAnchorOffset, setChildAnchorOffset] = useState(0);
   const classicPrototype =
+    fitContent &&
     !compactPreview &&
     process.env.NODE_ENV === 'development' &&
     process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1';
@@ -125,6 +128,7 @@ export function NavigationCatalogueLevels({
         >
           <NavigationCatalogueLevels
             levels={children}
+            fitContent={fitContent}
             parentOffset={childOffset}
             parentAnchorOffset={childAnchorOffset}
             parentActiveIndex={Math.max(
