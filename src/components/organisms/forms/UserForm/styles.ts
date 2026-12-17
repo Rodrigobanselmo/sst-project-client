@@ -58,5 +58,12 @@ export const STBox = styled(Box)(({ theme }) => ({
     color: `${theme.palette.text.primary} !important`,
     WebkitTextFillColor: theme.palette.text.primary,
   },
+  ...(theme.palette.mode === 'dark' && {
+    '&&&& input:disabled, &&&& input[readonly], &&&& input[name="email"]': {
+      color: `${theme.palette.primary.main} !important`,
+      WebkitTextFillColor: `${theme.palette.primary.main} !important`,
+      opacity: '1 !important',
+    },
+  }),
   '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
 }));
