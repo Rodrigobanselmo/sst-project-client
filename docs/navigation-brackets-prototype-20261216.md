@@ -91,3 +91,12 @@ A primeira posição agora seleciona Módulos da empresa, Cadastros Técnicos, B
 Em Riscos, cada página/visualização/família ocupa o lugar do item selecionado, com sua própria roleta. Os percentuais de alinhamento da antiga grade de opções foram retirados dessa apresentação. Em Elementos Caracterizados, a seção, o registro e as páginas internas usam o mesmo princípio; índices originais do Wizard, páginas bloqueadas e estado de carregamento são preservados. O grupo explícito de páginas do GSE permanece como na revisão anterior.
 
 Conferidos no navegador: categorias, troca para Cadastros Técnicos e seus níveis, Riscos → Visão geral → Dados Técnicos → Físicos e Químicos, além da seção Elementos Caracterizados. Não há elementos cadastrados na Matriz usada na conferência; a abertura de um registro real e suas páginas não pôde ser repetida nela. Dois testes cobrem os índices e bloqueios do seletor interno; três testes cobrem categorias, permissões e preservação do registro atual. TypeScript, lint e diff check passaram. Apenas local, sem publicação.
+
+
+## Abertura por hover
+
+As roletas compactas abrem ao manter o mouse sobre o item por 220 ms. Ao sair da área conjunta do gatilho e do painel, fecham após 140 ms, sem confirmar o item central. A passagem do gatilho para o painel não deve fechar a lista. A confirmação continua somente pela ativação explícita da opção. Após confirmar, a roleta não reabre sob o cursor até haver saída e reentrada.
+
+A apresentação flutuante usa Popper sem bloquear os outros menus, a rolagem da página ou roubar foco na abertura por mouse. Clique e teclado continuam disponíveis; setas abrem e focam a opção atual, Escape fecha. O seletor de registros compartilha o comportamento, mantendo os estados desabilitados e os callbacks existentes.
+
+Validação no navegador: abertura sem clique, fechamento ao sair com URL preservada, rolagem provisória sem navegação, confirmação por clique, ausência de reabertura após confirmar, nova abertura após reentrada, teclado e Escape. TypeScript, lint dos componentes e diff check passaram. Somente no protótipo local, sem publicação.
