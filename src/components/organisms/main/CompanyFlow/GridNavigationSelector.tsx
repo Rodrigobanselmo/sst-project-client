@@ -388,6 +388,7 @@ export function GridNavigationSelector({
   const visible = items.filter((item) =>
     normalize(item.label).includes(normalize(search.trim())),
   );
+  const ActiveIcon = active?.icon ?? AppsRounded;
   const open = Boolean(anchor);
   const grouped = Boolean(groups?.length) && presentation !== 'cards';
   let activeRootGroup = groups?.find((group) => group.id === active?.group);
@@ -1050,7 +1051,13 @@ export function GridNavigationSelector({
           aria-expanded={open}
           aria-controls={open ? `${id}-panel` : undefined}
           onClick={(event) => setAnchor(event.currentTarget)}
-          startIcon={presentation === 'node' ? undefined : <AppsRounded />}
+          startIcon={
+            compactTreePreview && !navigationCenter ? (
+              <ActiveIcon />
+            ) : presentation === 'node' ? undefined : (
+              <AppsRounded />
+            )
+          }
           endIcon={
             <KeyboardArrowDownRounded
               sx={{
