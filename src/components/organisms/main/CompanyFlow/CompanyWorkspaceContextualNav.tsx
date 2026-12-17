@@ -103,6 +103,12 @@ function LegacyCompanyWorkspaceContextualNav({
     (process.env.NODE_ENV === 'development' &&
       process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
       activeId !== null);
+  const showNavigationCenter =
+    revealNavigationCenter ||
+    (!compactPreview &&
+      mainMenu.menuActive?.section === 'technicalRegistrations' &&
+      process.env.NODE_ENV === 'development' &&
+      process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1');
   const legacyAreaSelector = (
     <Box
       sx={{
@@ -119,9 +125,9 @@ function LegacyCompanyWorkspaceContextualNav({
         favoriteCatalog={mainMenu.favoriteCatalog}
         title="Central de navegação"
         groups={mainMenu.groups}
-        captionTrigger={revealNavigationCenter}
+        captionTrigger={showNavigationCenter}
         triggerLabel={
-          revealNavigationCenter
+          showNavigationCenter
             ? 'Central de navegação'
             : (mainMenu.rootLabel ??
               currentModuleLabel ??
@@ -141,7 +147,7 @@ function LegacyCompanyWorkspaceContextualNav({
         }
         items={mainMenu.items}
       />
-      {revealNavigationCenter && (
+      {showNavigationCenter && (
         <NavigationLevelLabel
           label={mainMenu.rootLabel ?? 'Cadastros Técnicos'}
         />
