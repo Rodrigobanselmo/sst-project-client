@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   Box,
   IconButton,
@@ -22,6 +23,7 @@ import { FormChartDistributionView } from '../FormChartDistributionView/FormChar
 import { IndicatorPercentScale } from '../IndicatorPercentScale/IndicatorPercentScale';
 
 interface IndicatorComponentProps {
+  chartZoom?: number;
   question: Omit<FormQuestionWithAnswersBrowseModel, 'textWithoutHtml'> & {
     groupName: string;
     groupId: string;
@@ -36,6 +38,7 @@ interface IndicatorComponentProps {
 }
 
 const IndicatorComponent = ({
+  chartZoom = 0,
   question,
   groupName,
   isShareableLink = true,
@@ -67,7 +70,7 @@ const IndicatorComponent = ({
             textAlign={'center'}
             width="100%"
             fontWeight="bold"
-            fontSize={16}
+            fontSize={18}
           >
             {groupName}
           </SText>
@@ -75,7 +78,9 @@ const IndicatorComponent = ({
       </SFlex>
 
       <Box
-        maxWidth={400}
+        maxWidth={400 + 400 * chartZoom / 100}
+        width="100%"
+        sx={{ '& .MuiTypography-root': { fontSize: `${14 + 6 * chartZoom / 100}px` } }}
         mx="auto"
         display="flex"
         flexDirection="column"
@@ -128,7 +133,7 @@ const IndicatorComponent = ({
               variant="determinate"
               value={percentage}
               sx={{
-                height: 20,
+                height: 20 + 20 * chartZoom / 100,
                 borderRadius: 10,
                 backgroundColor: 'action.disabledBackground',
                 '& .MuiLinearProgress-bar': {
@@ -165,6 +170,8 @@ interface FormQuestionPieChartProps {
     groupName: string;
     groupId: string;
   };
+  presentationMode?: boolean;
+  chartZoom?: number;
   groupName?: string;
   colorScheme?: 'identifier' | 'general';
   chartType?: FormChartType;
@@ -179,6 +186,8 @@ interface FormQuestionPieChartProps {
 
 export const FormQuestionPieChart = ({
   question,
+  presentationMode = false,
+  chartZoom = 0,
   groupName,
   colorScheme = 'general',
   chartType = DEFAULT_FORM_CHART_TYPE,
@@ -190,6 +199,35 @@ export const FormQuestionPieChart = ({
   privacyMessage,
   privacyEvaluated,
 }: FormQuestionPieChartProps) => {
+  const chartContainerRef = useRef<HTMLDivElement>(null);
+  const [presentationHeight, setPresentationHeight] = useState(360);
+
+  useEffect(() => {
+    if (!presentationMode && chartZoom === 0) return;
+    const container = chartContainerRef.current;
+    if (!container) return;
+    const questionSection = container.closest('.MuiAccordion-root');
+    const summary = questionSection?.querySelector('.MuiAccordionSummary-root');
+    const resize = () => {
+      const summaryHeight = summary?.getBoundingClientRect().height ?? 80;
+      const sectionTop = questionSection?.getBoundingClientRect().top ?? 64;
+      // Reserve the app header, question, group heading and breathing room.
+      const visibleTop = sectionTop >= 64 && sectionTop < window.innerHeight / 2 ? sectionTop : 64;
+      const availableHeight = window.innerHeight - visibleTop - summaryHeight - 100;
+      const availableWidth = container.clientWidth;
+      setPresentationHeight(Math.round(Math.min(Math.max(160, Math.min(520, availableHeight, availableWidth * 0.52)) * 2.00376, availableWidth * 0.6)));
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    if (summary) observer.observe(summary);
+    observer.observe(container);
+    window.addEventListener('resize', resize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', resize);
+    };
+  }, [presentationMode, chartZoom]);
+
   const uniqueParticipants = new Set(
     question.answers.map((answer) => answer.participantsAnswersId),
   ).size;
@@ -210,6 +248,7 @@ export const FormQuestionPieChart = ({
   if (indicators) {
     return (
       <IndicatorComponent
+        chartZoom={chartZoom}
         question={question}
         groupName={groupName}
         isShareableLink={isShareableLink}
@@ -224,7 +263,7 @@ export const FormQuestionPieChart = ({
     return (
       <Box>
         {groupName && (
-          <SText textAlign="center" fontWeight="bold" fontSize={16} mb={2}>
+          <SText textAlign="center" fontWeight="bold" fontSize={presentationMode ? 24 : 18} mb={2}>
             {groupName}
           </SText>
         )}
@@ -253,7 +292,7 @@ export const FormQuestionPieChart = ({
     return (
       <Box>
         {groupName && (
-          <SText textAlign="center" fontWeight="bold" fontSize={16}>
+          <SText textAlign="center" fontWeight="bold" fontSize={presentationMode ? 24 : 18}>
             {groupName}
           </SText>
         )}
@@ -286,7 +325,7 @@ export const FormQuestionPieChart = ({
             textAlign={'center'}
             width="100%"
             fontWeight="bold"
-            fontSize={16}
+            fontSize={presentationMode ? 24 : 18}
           >
             {groupName}
           </SText>
@@ -320,11 +359,18 @@ export const FormQuestionPieChart = ({
         )}
       </SFlex>
       <Box
+        ref={chartContainerRef}
+        sx={presentationMode ? { paddingBlock: `${(presentationHeight / 1.15) * 0.125}px` } : undefined}
         width="100%"
-        maxWidth={chartType === 'bar' ? '100%' : 760}
+        maxWidth={presentationMode || chartZoom > 0 ? '100%' : chartType === 'bar' ? '100%' : 760}
         mx="auto"
       >
         <FormChartDistributionView
+          presentationMode={presentationMode}
+          height={presentationMode ? presentationHeight : 280 + (Math.max(280, presentationHeight) - 280) * chartZoom / 100}
+          enlargedLayout={presentationMode || chartZoom > 0}
+          chartZoom={chartZoom}
+          barLabelFontSize={presentationMode ? 26 : 15 + 10 * chartZoom / 100}
           rows={rows}
           totalAnswers={totalAnswers}
           chartType={chartType}

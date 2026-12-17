@@ -4,6 +4,7 @@ export const PieLegends = ({
   data,
   total,
   vertical = false,
+  fontSize = 16,
 }: {
   data: {
     label: string;
@@ -12,6 +13,7 @@ export const PieLegends = ({
   }[];
   total: number;
   vertical?: boolean;
+  fontSize?: number;
 }) => {
   const { palette } = useTheme();
   const newData = [...data];
@@ -30,7 +32,7 @@ export const PieLegends = ({
           padding: 0,
           marginTop: vertical ? 0 : 16,
           marginBottom: 0,
-          gap: vertical ? 6 : 0,
+          gap: vertical ? (fontSize > 16 ? 20 : 14) : 12,
         }}
       >
         {newData.map((item) => (
@@ -43,7 +45,8 @@ export const PieLegends = ({
               marginRight: vertical ? 0 : 16,
               overflowWrap: 'anywhere',
               minWidth: 0,
-              fontSize: 12,
+              fontSize,
+              lineHeight: 1.5,
               color: palette.text.primary,
               fontWeight: !item.color ? 600 : 400,
             }}

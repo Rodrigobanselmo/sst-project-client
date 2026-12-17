@@ -117,6 +117,7 @@ export const ExecutiveIndicatorsDistributionSection = ({
           <FormChartDistributionView
             rows={chartRows}
             totalAnswers={totalIndicators}
+            countLabel="indicadores"
             chartType={chartType}
             height={220}
             barLabelFontSize={12}

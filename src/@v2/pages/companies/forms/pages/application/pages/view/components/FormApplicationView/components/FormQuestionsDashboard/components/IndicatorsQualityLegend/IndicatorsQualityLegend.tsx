@@ -1,5 +1,6 @@
+import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
 import { useId, useState } from 'react';
-import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Box, ButtonBase, Collapse, Tooltip, Typography } from '@mui/material';
 
 import { INDICATOR_QUALITY_LEGEND_ITEMS } from '../../helpers/form-indicator-quality.util';
@@ -8,14 +9,15 @@ import { INDICATOR_QUALITY_LEGEND_ITEMS } from '../../helpers/form-indicator-qua
  * Legenda explicativa da aba Indicadores (FRPS): faixas de percentual alinhadas
  * à interpretação visual já usada pelo sistema (score 0–1 → percentual arredondado).
  */
-export const IndicatorsQualityLegend = () => {
+export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indicators' | 'charts' }) => {
+  const isCharts = mode === 'charts';
   const [expanded, setExpanded] = useState(false);
   const explanationId = useId();
 
   return (
     <Box
       sx={{
-        p: { xs: 6, sm: 8 },
+        px: 0,
         py: { xs: 5, sm: 6 },
         backgroundColor: 'transparent',
         border: 0,
@@ -41,36 +43,47 @@ export const IndicatorsQualityLegend = () => {
           },
         }}
       >
-        <ArrowRightIcon
+        <ChevronRightIcon
           fontSize="small"
           sx={{
             color: 'text.primary',
+            mr: 4,
             transform: expanded ? 'rotate(90deg)' : 'none',
           }}
         />
-        <Typography variant="subtitle2" color="text.primary" fontWeight={600}>
-          Interpretação da qualidade
+        <Box sx={{ width: 36, height: 36, flexShrink: 0, display: 'flex', alignItems: 'center', color: 'text.primary' }}>
+          <TuneOutlinedIcon sx={{ fontSize: 30 }} />
+        </Box>
+        <Typography variant="subtitle2" color="text.primary" fontWeight={600} fontSize={22}>
+          {isCharts ? 'Como ler as respostas e as cores' : 'Como ler a pontuação dos indicadores'}
         </Typography>
       </ButtonBase>
-      <Collapse in={expanded} id={explanationId}>
+
+      <Collapse in={!isCharts || expanded}>
         <Typography
           variant="body2"
           color="text.secondary"
-          sx={{ lineHeight: 1.5 }}
+          sx={{ lineHeight: 1.6, fontSize: 16 }}
           mb={2}
         >
-          O percentual exibido representa a qualidade do indicador com base nas
-          respostas. Percentuais menores indicam condição mais crítica;
-          percentuais maiores, condição mais favorável.
+          {isCharts
+            ? 'O percentual mostra a participação de cada alternativa no total de respostas do gráfico. Exemplo: 30% em uma alternativa negativa significa que ela recebeu 30% das respostas; não é uma pontuação de qualidade.'
+            : 'O percentual do indicador expressa uma pontuação normalizada de 0 a 100, calculada a partir dos valores das respostas. Exemplo: 30% equivale a 30 pontos, na faixa negativa; não significa que 30% das pessoas responderam negativamente.'}
         </Typography>
+      </Collapse>
+      <Collapse in={expanded} id={explanationId}>
         <Typography
           variant="caption"
           color="text.secondary"
           display="block"
-          sx={{ lineHeight: 1.45, mb: 4 }}
+          sx={{ lineHeight: 1.6, fontSize: 16, mb: 4 }}
         >
-          Quanto maior o percentual, mais favorável é o resultado do indicador.
+          {isCharts
+            ? 'Nas perguntas avaliativas com valores de 1 a 5, as cores vão de muito negativo a muito positivo. O texto de cada alternativa informa a resposta representada. Nos gráficos de identificação, as cores apenas distinguem categorias, sem avaliar qualidade. Em questões de múltipla seleção, o total considera as alternativas selecionadas, e não o número de pessoas.'
+            : 'Quanto maior a pontuação, mais favorável é o resultado. As faixas abaixo classificam a pontuação de cada pergunta, dimensão ou escala. Na distribuição geral, as quantidades e os percentuais mostram quantos indicadores estão em cada faixa, no nível selecionado; não são percentuais de respondentes.'}
         </Typography>
+      </Collapse>
+      <Collapse in={isCharts || expanded}>
         <Box
           sx={{
             display: 'flex',
@@ -110,6 +123,7 @@ export const IndicatorsQualityLegend = () => {
                 />
                 <Typography
                   variant="caption"
+                  fontSize={16}
                   fontWeight={600}
                   color="text.primary"
                 >
@@ -118,19 +132,20 @@ export const IndicatorsQualityLegend = () => {
               </Box>
               <Typography
                 variant="caption"
+                fontSize={16}
                 color="text.secondary"
                 display="block"
               >
-                {item.rangeLabel}
+                {isCharts ? 'Categoria da resposta' : item.rangeLabel.replace('%', ' pontos')}
               </Typography>
             </Box>
           ))}
         </Box>
       </Collapse>
-      {!expanded && (
+      {!expanded && !isCharts && (
         <Box
           role="group"
-          aria-label="Escala de qualidade: de 0%, condição mais crítica, a 100%, condição mais favorável"
+          aria-label="Pontuação do indicador: de 0 a 100 pontos, da condição mais crítica à mais favorável"
         >
           <Box
             aria-hidden
@@ -153,12 +168,12 @@ export const IndicatorsQualityLegend = () => {
           >
             {[
               {
-                text: '0% · Mais crítico',
+                text: '0 pontos · Mais crítico',
                 emoji: '😟',
                 label: 'Condição mais crítica',
               },
               {
-                text: '100% · Mais favorável',
+                text: '100 pontos · Mais favorável',
                 emoji: '😊',
                 label: 'Condição mais favorável',
               },

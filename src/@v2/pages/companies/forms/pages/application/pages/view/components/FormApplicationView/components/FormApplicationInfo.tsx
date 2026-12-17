@@ -3,7 +3,7 @@ import { useAppRouter } from '@v2/hooks/useAppRouter';
 import { useCampaignCycles } from '@v2/pages/companies/forms/pages/application/components/CampaignCycles/campaign-cycles.api';
 import { CampaignCyclesPanel } from '@v2/pages/companies/forms/pages/application/components/CampaignCycles/CampaignCyclesPanel';
 import { Box } from '@mui/material';
-import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { formAccordionNavigationSx } from './form-accordion-navigation.styles';
 import { SIconEdit } from '@v2/assets/icons/SIconEdit/SIconEdit';
 import { SDivider } from '@v2/components/atoms/SDivider/SDivider';
@@ -54,7 +54,7 @@ export const FormApplicationInfo = ({
       }}
     >
       <SAccordion
-        expandIcon={<ArrowRightIcon fontSize="small" />}
+        expandIcon={<ChevronRightIcon fontSize="small" />}
         defaultExpanded={false}
         icon={<SIconDocument sx={{ fontSize: 22 }} />}
         title={formApplication.name}
@@ -64,6 +64,7 @@ export const FormApplicationInfo = ({
           className: 'form-summary-section',
           sx: (theme) => ({
             ...formAccordionNavigationSx,
+            '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
             boxShadow: 'none',
             border: 0,
             p: 0,

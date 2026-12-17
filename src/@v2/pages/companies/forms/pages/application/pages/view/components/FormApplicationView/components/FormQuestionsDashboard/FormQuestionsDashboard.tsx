@@ -1,6 +1,9 @@
+import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
+import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
 import { OrgCommandGroup } from 'components/organisms/main/Tree/OrgTree/components/OrgCommandGroup';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 import { useRouter } from 'next/router';
 import { FormApplicationPagesNavigation } from '../../../FormApplicationPagesNavigation';
 import {
@@ -23,7 +26,7 @@ import {
 } from './helpers/filterIndicatorAnswers';
 import type { ReactNode } from 'react';
 import BarChartIcon from '@mui/icons-material/BarChart';
-import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { formAccordionNavigationSx } from '../form-accordion-navigation.styles';
 import RadarIcon from '@mui/icons-material/Radar';
 import ClearIcon from '@mui/icons-material/Clear';
@@ -36,11 +39,12 @@ import {
   Button,
   CircularProgress,
   LinearProgress,
+  Slider,
   ToggleButton,
   ToggleButtonGroup,
   Typography,
 } from '@mui/material';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSnackbar } from 'notistack';
 
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
@@ -116,6 +120,11 @@ import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
 // Types for the restructured data
 const graphHierarchyAccordionProps = {
   sx: {
+    '& > .MuiAccordionSummary-root': { gap: 4 },
+    '& > .MuiAccordionSummary-root .MuiAccordionSummary-content': { gap: 4, minWidth: 0 },
+    '& > .MuiAccordionSummary-root .MuiAccordionSummary-content > div:first-of-type': { flexShrink: 0 },
+    '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 20, fontWeight: 600 },
+    '& > .MuiAccordionSummary-root p': { fontSize: 18, lineHeight: 1.55 },
     ...formAccordionNavigationSx,
     border: 0,
     boxShadow: 'none',
@@ -125,50 +134,70 @@ const graphHierarchyAccordionProps = {
 };
 
 const indicatorSectionAccordionProps: Partial<AccordionProps> = {
-  sx: (theme) => ({
+  sx: {
     ...graphHierarchyAccordionProps.sx,
-    WebkitBoxShadow: 'none',
-    '&&:not(.Mui-expanded)': { p: 0, overflow: 'visible' },
+    px: 0,
+    '&& .MuiAccordionSummary-root': { px: 0, gap: 4 },
+    '& > .MuiAccordionSummary-root .MuiAccordionSummary-content': { gap: 4 },
+    '& > .MuiAccordionSummary-root .MuiAccordionSummary-content > div:first-of-type': { width: 36, height: 36, flexShrink: 0, mr: 0, display: 'flex', alignItems: 'center' },
+    '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
     '&& .MuiAccordionSummary-root:not(.Mui-expanded)': {
-      minHeight: 76,
-      px: 6,
-      gap: 4,
-      borderRadius: '24px',
-      border: '1px solid',
-      borderColor: 'divider',
-      backgroundColor:
-        theme.palette.mode === 'dark'
-          ? 'rgba(255, 255, 255, 0.045)'
-          : 'rgba(255, 255, 255, 0.45)',
-      backdropFilter: 'blur(16px) saturate(140%)',
-      WebkitBackdropFilter: 'blur(16px) saturate(140%)',
-      '&:hover': { backgroundColor: 'action.hover' },
-      '& .MuiAccordionSummary-content': {
-        my: 4,
-        alignItems: 'center',
-        minWidth: 0,
-      },
+      px: 0,
+      border: 0,
+      borderRadius: 0,
+      backgroundColor: 'transparent',
     },
-  }),
+  },
 };
 
 const IndicatorDetailsSection = ({
   enabled,
+  charts = false,
+  displayControl,
   children,
 }: {
   enabled: boolean;
+  charts?: boolean;
+  displayControl?: ReactNode;
   children: ReactNode;
-}) =>
-  enabled ? (
+}) => {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const [headerHeight, setHeaderHeight] = useState(44);
+  useEffect(() => {
+    if (!enabled) return;
+    const summary = sectionRef.current?.querySelector('.MuiAccordionSummary-root');
+    if (!summary) return;
+    const observer = new ResizeObserver(() => setHeaderHeight(summary.getBoundingClientRect().height));
+    observer.observe(summary);
+    return () => observer.disconnect();
+  }, [enabled]);
+  return enabled ? (
     <SAccordion
       defaultExpanded
-      accordionProps={indicatorSectionAccordionProps}
-      expandIcon={<ArrowRightIcon fontSize="small" />}
+      accordionProps={enabled ? {
+        ref: sectionRef,
+        sx: {
+          '--responses-header-height': `${headerHeight}px`,
+          '& > .MuiCollapse-root, & > .MuiCollapse-root > .MuiCollapse-wrapper, & > .MuiCollapse-root > .MuiCollapse-wrapper > .MuiCollapse-wrapperInner': { overflow: 'visible' },
+          ...indicatorSectionAccordionProps.sx,
+          '&&&&&&': { overflow: 'visible' },
+          '&&&&&& > .MuiAccordionSummary-root': {
+            position: 'sticky',
+            top: 0,
+            zIndex: 10,
+            backgroundColor: 'background.default',
+            borderRadius: 0,
+          },
+        },
+      } : indicatorSectionAccordionProps}
+      expandIcon={<ChevronRightIcon fontSize="small" />}
       color="text.primary"
-      title="Detalhamento dos indicadores"
+      icon={charts ? <BarChartIcon sx={{ fontSize: 30 }} /> : <ListAltOutlinedIcon sx={{ fontSize: 30 }} />}
+      endComponent={displayControl}
+      title={charts ? 'Apresentação das respostas' : 'Detalhamento dos indicadores'}
     >
       <SAccordionBody>
-        <SFlex direction="column" gap={16} sx={{ pt: 8 }}>
+        <SFlex direction="column" gap={16} sx={{ pt: 8, ...(charts ? { pl: { xs: 4, sm: 8 } } : {}) }}>
           {children}
         </SFlex>
       </SAccordionBody>
@@ -176,6 +205,7 @@ const IndicatorDetailsSection = ({
   ) : (
     <>{children}</>
   );
+};
 
 interface QuestionWithParticipantGroups {
   id: string;
@@ -235,7 +265,7 @@ const CompactGroupIndicator = ({
       gap: 3,
       whiteSpace: 'nowrap',
       fontWeight: 400,
-      fontSize: '0.8125rem',
+      fontSize: 'var(--indicator-value-font-size, 13px)',
     }}
   >
     {label && (
@@ -264,12 +294,12 @@ const CompactGroupIndicator = ({
           sx={{
             flex: '1 1 100px',
             minWidth: 32,
-            height: 8,
-            borderRadius: 4,
+            height: 'var(--indicator-bar-height, 8px)',
+            borderRadius: 20,
             backgroundColor: 'action.disabledBackground',
             '& .MuiLinearProgress-bar': {
               backgroundColor: getIndicatorColorFromScore(score),
-              borderRadius: 4,
+              borderRadius: 20,
             },
           }}
         />
@@ -681,6 +711,7 @@ export const FormQuestionsDashboard = ({
   const { isMaster } = useAccess();
   const typeLabels = useHierarchyTypeLabels();
   const { enqueueSnackbar } = useSnackbar();
+  const [chartZoom, setChartZoom] = useState(0);
   const [isExportingChartsPdf, setIsExportingChartsPdf] = useState(false);
   const [isExportingIndicatorsPdf, setIsExportingIndicatorsPdf] =
     useState(false);
@@ -1341,7 +1372,9 @@ export const FormQuestionsDashboard = ({
 
   // Participant setup uses its own queries and does not need answers.
   if (!formQuestionsAnswers && !showParticipantSetup) {
-    return (
+
+
+  return (
       <Box>
         <SSkeleton height={500} />
       </Box>
@@ -1355,135 +1388,22 @@ export const FormQuestionsDashboard = ({
   const isReportsTab =
     canViewResults && (!isPsychosocialForm || isDone) && tabTableIndex === 7;
 
-  return (
-    <SFlex direction="column" gap={16}>
-      {/* Identifier Section */}
-      {canViewResults &&
-        !isPartialPsychosocialForm &&
-        identifierQuestions.length > 0 && (
-          <Box
-            sx={{
-              p: 3,
-              '&:has(> .MuiAccordion-root:not(.Mui-expanded))': { p: 0 },
-            }}
-          >
-            <SAccordion
-              defaultExpanded={false}
-              icon={<PieChartIcon sx={{ fontSize: 22 }} />}
-              title="Informações de Identificação"
-              expandIcon={<ArrowRightIcon fontSize="small" />}
-              color="text.primary"
-              subtitle={`${identifierQuestions.length} gráfico${identifierQuestions.length === 1 ? '' : 's'}`}
-              fontWeight="600"
-              accordionProps={{
-                className: 'form-summary-section',
-                TransitionProps: { unmountOnExit: false },
-                sx: (theme) => ({
-                  ...formAccordionNavigationSx,
-                  border: 0,
-                  backgroundColor: 'transparent',
-                  WebkitBoxShadow: 'none',
-                  boxShadow: 'none',
-                  '&::before': { display: 'none' },
-                  '&&:not(.Mui-expanded)': { p: 0, overflow: 'visible' },
-                  '&& .MuiAccordionSummary-root:not(.Mui-expanded)': {
-                    minHeight: 76,
-                    px: 6,
-                    gap: 4,
-                    borderRadius: '24px',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    backgroundColor:
-                      theme.palette.mode === 'dark'
-                        ? 'rgba(255, 255, 255, 0.045)'
-                        : 'rgba(255, 255, 255, 0.45)',
-                    backdropFilter: 'blur(16px) saturate(140%)',
-                    WebkitBackdropFilter: 'blur(16px) saturate(140%)',
-                    '&:hover': { backgroundColor: 'action.hover' },
-                    '& .MuiAccordionSummary-content': {
-                      my: 4,
-                      alignItems: 'center',
-                      gap: 4,
-                      minWidth: 0,
-                    },
-                    '& .MuiAccordionSummary-content > div:first-of-type': {
-                      width: 36,
-                      height: 36,
-                      flexShrink: 0,
-                      mr: 0,
-                    },
-                  },
-                }),
-              }}
-            >
-              <SAccordionBody>
-                <Box sx={{ pt: 4 }}>
-                  <SFlex
-                    gap={4}
-                    display="grid"
-                    gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 400px), 1fr))"
-                  >
-                    {identifierQuestions.map((question) => (
-                      <Box
-                        key={question.id}
-                        p={4}
-                        sx={{
-                          minWidth: 0,
-                          border: '1px solid',
-                          borderColor: (theme) =>
-                            theme.palette.mode === 'dark'
-                              ? '#465267'
-                              : '#CBD5E1',
-                          borderRadius: 3,
-                        }}
-                      >
-                        <FormQuestionPieChart
-                          question={question}
-                          colorScheme="identifier"
-                          chartType={chartsChartType}
-                          onCreateGroupAnalysis={handleCreateGroupAnalysis}
-                          isShareableLink={isShareableLink}
-                        />
-                      </Box>
-                    ))}
-                  </SFlex>
-                </Box>
-              </SAccordionBody>
-            </SAccordion>
-          </Box>
-        )}
-
-      {organizationDialogOpen && (
-        <OrganizationalGroupingDialog
-          groups={organizationalGroups}
-          selectedIds={organizationSelection}
-          counts={campaignEmployeesByGroup}
-          onClose={() => setOrganizationDialogOpen(false)}
-          onApply={(ids) => {
-            if (ids.length) {
-              ensureIndicatorLevel();
-              setIdentificationQuestionId(null);
-            }
-            setOrganizationGroupIds(ids);
-            setOrganizationDialogOpen(false);
-          }}
-        />
-      )}
-
-      {/* General Questions Section */}
-      {(hasGeneralQuestionsForAnyParticipantGroup ||
-        canViewParticipants ||
-        isCanceled ||
-        !!formApplication.id) && (
-        <Box sx={{ p: 3 }}>
-          <Box
+    const resultsToolbar = (
+<Box
             sx={{
               display: 'flex',
               alignItems: 'center',
               flexWrap: 'wrap',
               gap: 4,
-              borderBottom: '1px solid',
+              borderBottom: isGraphsTab ? 0 : '1px solid',
               borderColor: 'divider',
+              ...(isGraphsTab ? {
+                position: 'sticky',
+                top: 'var(--responses-header-height, 44px)',
+                zIndex: 9,
+                backgroundColor: 'background.default',
+                py: 4,
+              } : {}),
             }}
           >
             {canViewResults &&
@@ -1980,6 +1900,139 @@ export const FormQuestionsDashboard = ({
               </Box>
             )}
           </Box>
+  );
+
+  return (
+    <SFlex direction="column" gap={16}>
+      {/* Identifier Section */}
+      {canViewResults &&
+        !isPartialPsychosocialForm &&
+        identifierQuestions.length > 0 && (
+          <Box
+            sx={{
+              p: 3,
+              '&:has(> .MuiAccordion-root:not(.Mui-expanded))': { p: 0 },
+            }}
+          >
+            <SAccordion
+              defaultExpanded={false}
+              icon={<PieChartIcon sx={{ fontSize: 22 }} />}
+              title="Informações de Identificação"
+              expandIcon={<ChevronRightIcon fontSize="small" />}
+              color="text.primary"
+              subtitle={`${identifierQuestions.length} gráfico${identifierQuestions.length === 1 ? '' : 's'}`}
+              fontWeight="600"
+              accordionProps={{
+                className: 'form-summary-section',
+                TransitionProps: { unmountOnExit: false },
+                sx: (theme) => ({
+                  ...formAccordionNavigationSx,
+                  '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
+                  border: 0,
+                  backgroundColor: 'transparent',
+                  WebkitBoxShadow: 'none',
+                  boxShadow: 'none',
+                  '&::before': { display: 'none' },
+                  '&&:not(.Mui-expanded)': { p: 0, overflow: 'visible' },
+                  '&& .MuiAccordionSummary-root:not(.Mui-expanded)': {
+                    minHeight: 76,
+                    px: 6,
+                    gap: 4,
+                    borderRadius: '24px',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    backgroundColor:
+                      theme.palette.mode === 'dark'
+                        ? 'rgba(255, 255, 255, 0.045)'
+                        : 'rgba(255, 255, 255, 0.45)',
+                    backdropFilter: 'blur(16px) saturate(140%)',
+                    WebkitBackdropFilter: 'blur(16px) saturate(140%)',
+                    '&:hover': { backgroundColor: 'action.hover' },
+                    '& .MuiAccordionSummary-content': {
+                      my: 4,
+                      alignItems: 'center',
+                      gap: 4,
+                      minWidth: 0,
+                    },
+                    '& .MuiAccordionSummary-content > div:first-of-type': {
+                      width: 36,
+                      height: 36,
+                      flexShrink: 0,
+                      mr: 0,
+                    },
+                  },
+                }),
+              }}
+            >
+              <SAccordionBody>
+                <Box sx={{ pt: 4 }}>
+                  <SFlex
+                    gap={4}
+                    display="grid"
+                    gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 400px), 1fr))"
+                  >
+                    {identifierQuestions.map((question) => (
+                      <Box
+                        key={question.id}
+                        p={4}
+                        sx={{
+                          minWidth: 0,
+                          border: '1px solid',
+                          borderColor: (theme) =>
+                            theme.palette.mode === 'dark'
+                              ? '#465267'
+                              : '#CBD5E1',
+                          borderRadius: 3,
+                        }}
+                      >
+                        <FormQuestionPieChart
+                          question={question}
+                          colorScheme="identifier"
+                          chartType={chartsChartType}
+                          onCreateGroupAnalysis={handleCreateGroupAnalysis}
+                          isShareableLink={isShareableLink}
+                        />
+                      </Box>
+                    ))}
+                  </SFlex>
+                </Box>
+              </SAccordionBody>
+            </SAccordion>
+          </Box>
+        )}
+
+      {isIndicatorTab && canShowNarrative && (
+        <IndicatorsNarrativeDiagnosticSection
+          companyId={accessCompanyId}
+          formApplicationId={formApplication.id}
+          isMaster={isMaster}
+        />
+      )}
+
+      {organizationDialogOpen && (
+        <OrganizationalGroupingDialog
+          groups={organizationalGroups}
+          selectedIds={organizationSelection}
+          counts={campaignEmployeesByGroup}
+          onClose={() => setOrganizationDialogOpen(false)}
+          onApply={(ids) => {
+            if (ids.length) {
+              ensureIndicatorLevel();
+              setIdentificationQuestionId(null);
+            }
+            setOrganizationGroupIds(ids);
+            setOrganizationDialogOpen(false);
+          }}
+        />
+      )}
+
+      {/* General Questions Section */}
+      {(hasGeneralQuestionsForAnyParticipantGroup ||
+        canViewParticipants ||
+        isCanceled ||
+        !!formApplication.id) && (
+        <Box sx={{ p: 3, ...(isIndicatorTab ? { px: 0 } : {}) }}>
+          {!isGraphsTab && !isIndicatorTab && resultsToolbar}
 
           <SPaper
             className={
@@ -2070,12 +2123,14 @@ export const FormQuestionsDashboard = ({
                   </SAccordion>
                 )}
                 {isIndicatorTab && <IndicatorsQualityLegend />}
+                {isGraphsTab && <IndicatorsQualityLegend mode="charts" />}
                 {isIndicatorTab && indicatorsDatasetForView ? (
                   <SAccordion
                     defaultExpanded
                     accordionProps={indicatorSectionAccordionProps}
-                    expandIcon={<ArrowRightIcon fontSize="small" />}
+                    expandIcon={<ChevronRightIcon fontSize="small" />}
                     color="text.primary"
+                    icon={<BarChartIcon sx={{ fontSize: 30 }} />}
                     title="Distribuição geral dos indicadores"
                   >
                     <SAccordionBody>
@@ -2091,15 +2146,23 @@ export const FormQuestionsDashboard = ({
                     </SAccordionBody>
                   </SAccordion>
                 ) : null}
-                {isIndicatorTab && canShowNarrative && (
-                  <IndicatorsNarrativeDiagnosticSection
-                    companyId={accessCompanyId}
-                    formApplicationId={formApplication.id}
-                    isMaster={isMaster}
-                  />
-                )}
-                <IndicatorDetailsSection enabled={isIndicatorTab}>
+                <IndicatorDetailsSection
+                  enabled={isIndicatorTab || isGraphsTab}
+                  charts={isGraphsTab}
+                  displayControl={isGraphsTab || isIndicatorTab ? (
+                    <Box onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} sx={{ ml: 'auto', display: 'flex', gap: 2 }}>
+                      <Typography color="text.primary" sx={{ alignSelf: 'center', fontSize: 14 }}>Zoom</Typography>
+                      <Box sx={{ width: 160, px: 3, display: 'flex', alignItems: 'center', gap: 3 }}>
+                        <Typography aria-hidden="true">−</Typography>
+                        <Slider aria-label="Zoom dos gráficos" min={0} max={100} value={chartZoom} onChange={(_, value) => setChartZoom(value as number)} valueLabelDisplay="auto" valueLabelFormat={(value) => `${value}%`} size="small" />
+                        <Typography aria-hidden="true">+</Typography>
+                      </Box>
+                    </Box>
+                  ) : undefined}
+                >
+                  {isGraphsTab && resultsToolbar}
                   {isIndicatorTab && (
+                    <Box sx={{ position: 'sticky', top: 'var(--responses-header-height, 44px)', zIndex: 9, backgroundColor: 'background.default', py: 4, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <Box
                       sx={{
                         display: 'flex',
@@ -2235,6 +2298,8 @@ export const FormQuestionsDashboard = ({
                         </ToggleButtonGroup>
                       )}
                     </Box>
+                    {resultsToolbar}
+                    </Box>
                   )}
                   {(() => {
                     if (activeIndicatorView !== 'bars') {
@@ -2318,13 +2383,32 @@ export const FormQuestionsDashboard = ({
                         {/* Render each question with all its participant group variations side by side */}
                         {(isGraphsTab || !showOnlyGroupIndicators) &&
                           groupData.questions.map(
-                            (questionData: QuestionWithParticipantGroups) => (
+                            (questionData: QuestionWithParticipantGroups, questionIndex: number) => (
                               <SAccordion
                                 key={questionData.id}
-                                accordionProps={graphHierarchyAccordionProps}
-                                expandIcon={<ArrowRightIcon fontSize="small" />}
+                                accordionProps={{
+                                  sx: {
+                                    ...graphHierarchyAccordionProps.sx,
+                                    ...(isGraphsTab ? {
+                                      '&.Mui-expanded + .MuiAccordion-root, & + .MuiAccordion-root': {
+                                        marginTop: '0px !important',
+                                      },
+                                      '& > .MuiAccordionSummary-root p': { fontSize: 18, lineHeight: 1.55 },
+                                      '&& > .MuiAccordionSummary-root': {
+                                        borderBottom: '0 !important',
+                                        borderTop: questionIndex === 0 ? 0 : '1px solid',
+                                        borderTopColor: 'divider',
+                                      },
+                                      '& > .MuiCollapse-root .MuiAccordionDetails-root > .MuiDivider-root:first-child': {
+                                        display: 'none',
+                                      },
+                                    } : {}),
+                                  },
+                                }}
+                                expandIcon={<ChevronRightIcon fontSize="small" />}
                                 defaultExpanded
                                 color="text.primary"
+                                icon={<HelpOutlineIcon sx={{ fontSize: 26 }} />}
                                 title={
                                   <HtmlContentRenderer
                                     useThemeTextColor
@@ -2365,6 +2449,7 @@ export const FormQuestionsDashboard = ({
                                         >
                                           <FormQuestionPieChart
                                             hideQuestionText
+                                            chartZoom={isGraphsTab || isIndicatorTab ? chartZoom : 0}
                                             privacyMessage={participantData.question.privacyMessage}
                                             privacyEvaluated={participantData.question.privacyEvaluated}
                                             groupName={
@@ -2401,9 +2486,10 @@ export const FormQuestionsDashboard = ({
                       <SAccordion
                         key={id}
                         accordionProps={graphHierarchyAccordionProps}
-                        expandIcon={<ArrowRightIcon fontSize="small" />}
+                        expandIcon={<ChevronRightIcon fontSize="small" />}
                         defaultExpanded
                         color="text.primary"
+                        icon={<LayersOutlinedIcon sx={{ fontSize: 28 }} />}
                         title={groupData.groupName}
                       >
                         <SAccordionBody>
@@ -2451,9 +2537,10 @@ export const FormQuestionsDashboard = ({
                         <SAccordion
                           key={`graphs-scale-${id}`}
                           accordionProps={graphHierarchyAccordionProps}
-                          expandIcon={<ArrowRightIcon fontSize="small" />}
+                          expandIcon={<ChevronRightIcon fontSize="small" />}
                           defaultExpanded
                           color="text.primary"
+                          icon={<LayersOutlinedIcon sx={{ fontSize: 28 }} />}
                           title={scale.groupName}
                         >
                           <SAccordionBody>
@@ -2462,14 +2549,21 @@ export const FormQuestionsDashboard = ({
                                 (dimension) => (
                                   <SAccordion
                                     key={`graphs-dimension-${dimension.id}`}
-                                    accordionProps={
-                                      graphHierarchyAccordionProps
-                                    }
+                                    accordionProps={{
+                                      sx: {
+                                        ...graphHierarchyAccordionProps.sx,
+                                        '& > .MuiAccordionSummary-root .MuiTypography-h5': {
+                                          fontSize: 19,
+                                          fontWeight: 600,
+                                        },
+                                      },
+                                    }}
                                     expandIcon={
-                                      <ArrowRightIcon fontSize="small" />
+                                      <ChevronRightIcon fontSize="small" />
                                     }
                                     defaultExpanded
                                     color="text.primary"
+                                    icon={<AccountTreeOutlinedIcon sx={{ fontSize: 26 }} />}
                                     title={dimension.groupName}
                                   >
                                     <SAccordionBody>
@@ -2503,6 +2597,11 @@ export const FormQuestionsDashboard = ({
                         {...(children ? { open: !alignDimension } : {})}
                         sx={{
                           mb: 6,
+                          '--indicator-bar-height': `${8 + 32 * chartZoom / 100}px`,
+                          '--indicator-value-font-size': `${13 + 5 * chartZoom / 100}px`,
+                          '& > summary': { listStyle: 'none' },
+                          '& > summary::-webkit-details-marker': { display: 'none' },
+                          '&[open] > summary > .indicator-chevron': { transform: 'rotate(90deg)' },
                           border: 0,
                           backgroundColor: 'transparent',
                           minWidth: 0,
@@ -2513,7 +2612,11 @@ export const FormQuestionsDashboard = ({
                           sx={{
                             cursor: children ? 'pointer' : 'default',
                             p: 8,
-                            fontWeight: 700,
+                            fontWeight: 600,
+                            fontSize: alignDimension ? 19 : 20,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 3,
                             color: 'text.primary',
                             backgroundColor: 'transparent',
                             borderBottom: '1px solid',
@@ -2525,6 +2628,7 @@ export const FormQuestionsDashboard = ({
                             }),
                           }}
                         >
+                          {children && <ChevronRightIcon className="indicator-chevron" sx={{ fontSize: 20, flexShrink: 0, transition: 'transform 150ms' }} />}
                           <Box
                             component="span"
                             sx={{

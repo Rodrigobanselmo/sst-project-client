@@ -232,29 +232,19 @@ export const IndicatorsNarrativeDiagnosticSection = ({
         color="text.primary"
         fontWeight="600"
         accordionProps={{
-          sx: (theme) => ({
+          sx: {
             ...formAccordionNavigationSx,
+            '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
             p: 0,
             border: 0,
             backgroundColor: 'transparent',
             boxShadow: 'none',
             '&::before': { display: 'none' },
-            '&& .MuiAccordionSummary-root:not(.Mui-expanded)': {
-              minHeight: '48px !important',
-              padding: '8px 12px !important',
+            '&& .MuiAccordionSummary-root': {
+              minHeight: 76,
+              px: 6,
               gap: 4,
-              borderRadius: '24px',
-              border: '1px solid',
-              borderColor: 'divider',
-              backgroundColor: theme.palette.mode === 'dark'
-                ? 'rgba(255, 255, 255, 0.045)'
-                : 'rgba(255, 255, 255, 0.45)',
-              '&:hover': { backgroundColor: 'action.hover' },
-            },
-            '&& .MuiAccordionSummary-root.Mui-expanded': {
               border: 0,
-              borderBottom: '1px solid',
-              borderColor: 'divider',
               borderRadius: 0,
               backgroundColor: 'transparent',
             },
@@ -262,7 +252,7 @@ export const IndicatorsNarrativeDiagnosticSection = ({
             '& .MuiAccordionSummary-content > :first-child': {
               width: 36, height: 36, flexShrink: 0, mr: 0,
             },
-          }),
+          },
         }}
       >
         <Box sx={{ px: 6, pt: 6, pb: 8 }}>

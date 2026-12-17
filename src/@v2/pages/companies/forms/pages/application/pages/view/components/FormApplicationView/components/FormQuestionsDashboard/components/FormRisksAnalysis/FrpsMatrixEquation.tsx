@@ -75,6 +75,8 @@ export function FrpsMatrixEquation({
       kind,
       value,
       systemAxisLevels: presentation?.axisLevels,
+      // FRPS evaluates psychosocial factors even when the catalog classifies them as ERG.
+      evaluatedCoverageKey: 'PSICOSOCIAL',
       extraordinaryLabel: presentation?.extraordinaryProbability?.label,
       riskType,
       subTypes: riskSubTypes as CoverageSubtypeInput[] | null | undefined,

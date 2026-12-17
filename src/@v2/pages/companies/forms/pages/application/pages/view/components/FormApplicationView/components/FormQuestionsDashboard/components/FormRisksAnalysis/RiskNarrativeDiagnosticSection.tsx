@@ -176,8 +176,8 @@ export const RiskNarrativeDiagnosticSection = ({
         title={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
           <SText
-            fontSize={16}
-            fontWeight="bold"
+            fontSize={22}
+            fontWeight="600"
             component="p"
             sx={{ m: 0, lineHeight: 1.3, color: 'text.primary' }}
           >
@@ -218,63 +218,28 @@ export const RiskNarrativeDiagnosticSection = ({
         accordionProps={{
           disableGutters: true,
           TransitionProps: { unmountOnExit: true },
-          sx: (theme) => ({
+          sx: {
             ...formAccordionNavigationSx,
             p: 0,
             border: 0,
-            bgcolor: 'transparent',
+            backgroundColor: 'transparent',
             color: 'text.primary',
-            borderRadius: 1,
             boxShadow: 'none',
-            '&:before': { display: 'none' },
-            overflow: 'visible',
-            '&& .MuiAccordionSummary-root:not(.Mui-expanded)': {
-              minHeight: '48px !important',
-              padding: '8px 12px !important',
+            '&::before': { display: 'none' },
+            '&& .MuiAccordionSummary-root': {
+              minHeight: 76,
+              px: 6,
               gap: 4,
-              borderRadius: '24px',
-              border: '1px solid',
-              borderColor: 'divider',
-              backgroundColor: theme.palette.mode === 'dark'
-                ? 'rgba(255, 255, 255, 0.045)'
-                : 'rgba(255, 255, 255, 0.45)',
-              backdropFilter: 'blur(16px) saturate(140%)',
-              WebkitBackdropFilter: 'blur(16px) saturate(140%)',
-              '&:hover': { backgroundColor: 'action.hover' },
+              border: 0,
+              borderRadius: 0,
+              backgroundColor: 'transparent',
             },
-            '& .MuiAccordionSummary-root': {
-              px: 3,
-              py: 1,
-              minHeight: 0,
-              alignItems: 'center',
-              gap: 1,
-            },
-            '& .MuiAccordionSummary-content': {
-              my: 0.5,
-              mr: 1,
-              flexGrow: 1,
-              minWidth: 0,
-              alignItems: 'center',
-            },
+            '& .MuiAccordionSummary-content': { alignItems: 'center', gap: 4 },
             '& .MuiAccordionSummary-content > :first-child': {
-              width: 36,
-              height: 36,
-              flexShrink: 0,
-              mr: 4,
+              width: 36, height: 36, flexShrink: 0, mr: 0,
             },
-            '& .MuiAccordionSummary-content > :nth-child(2)': {
-              display: 'flex',
-              flexDirection: 'column',
-              flex: '1 1 auto',
-              minWidth: 0,
-              gap: 0.25,
-            },
-            '& .MuiAccordionDetails-root': {
-              px: 3,
-              pb: 3,
-              pt: 0,
-            },
-          }),
+            '& .MuiAccordionDetails-root': { px: 6, pb: 8, pt: 0 },
+          },
         }}
       >
         {isLoading ? (

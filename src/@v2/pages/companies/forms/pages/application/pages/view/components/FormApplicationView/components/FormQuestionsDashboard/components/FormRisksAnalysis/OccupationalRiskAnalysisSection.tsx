@@ -31,33 +31,33 @@ export function OccupationalRiskAnalysisSection({ children, action }: { children
         color="text.primary"
         fontWeight="600"
         accordionProps={{
-          sx: (theme) => ({
+          sx: {
             ...formAccordionNavigationSx,
             p: 0,
             border: 0,
             backgroundColor: 'transparent',
             boxShadow: 'none',
             '&::before': { display: 'none' },
-            '&& .MuiAccordionSummary-root:not(.Mui-expanded)': {
-              minHeight: '48px !important',
-              padding: '8px 12px !important',
+            '&&&&&&': { overflow: 'visible' },
+            '& > .MuiCollapse-root, & > .MuiCollapse-root > .MuiCollapse-wrapper, & > .MuiCollapse-root > .MuiCollapse-wrapper > .MuiCollapse-wrapperInner': { overflow: 'visible' },
+            '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
+            '&&&&&& > .MuiAccordionSummary-root': {
+              position: 'sticky',
+              top: 0,
+              zIndex: 10,
+              minHeight: 76,
+              px: 6,
               gap: 4,
-              borderRadius: '24px',
-              border: '1px solid',
-              borderColor: 'divider',
-              backgroundColor: theme.palette.mode === 'dark'
-                ? 'rgba(255, 255, 255, 0.045)'
-                : 'rgba(255, 255, 255, 0.45)',
-              backdropFilter: 'blur(16px) saturate(140%)',
-              WebkitBackdropFilter: 'blur(16px) saturate(140%)',
-              '&:hover': { backgroundColor: 'action.hover' },
+              border: 0,
+              borderRadius: 0,
+              backgroundColor: 'background.default',
             },
             '& .MuiAccordionSummary-content': { alignItems: 'center', gap: 4, minWidth: 0, flexWrap: 'wrap' },
             '& .MuiAccordionSummary-content > :nth-child(2)': { flex: '1 1 auto' },
             '& .MuiAccordionSummary-content > :first-child': {
               width: 36, height: 36, flexShrink: 0, mr: 0,
             },
-          }),
+          },
         }}
       >
         <Box sx={{ px: { xs: 2, sm: 6 }, pt: 6, pb: 8 }}>
