@@ -595,6 +595,10 @@ export function CompanyWorkspaceContextualNav(props: {
         styles={
           brackets
             ? {
+                'body:has([data-navigation-prototype="compact-brackets"]) .MuiBox-root:has(> [data-navigation-shell-row="true"])':
+                  { paddingTop: 0 },
+                'body:has([data-navigation-prototype="compact-brackets"]) [data-navigation-shell-row="true"]':
+                  { marginTop: 0, marginBottom: 0 },
                 'body:has([data-navigation-prototype="compact-brackets"]) [data-navigation-page-content="true"]':
                   {
                     marginTop: 0,

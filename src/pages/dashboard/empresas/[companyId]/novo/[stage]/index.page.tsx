@@ -207,6 +207,7 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
     <>
       {showCompanySummaryCardsToggle && (
         <SFlex
+          data-navigation-shell-row="true"
           align="center"
           justify="space-between"
           gap={8}

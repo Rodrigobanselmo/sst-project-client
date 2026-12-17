@@ -25,8 +25,9 @@ export function HorizontalNavigationRow({
               minWidth: 0,
               overflowX: 'auto',
               overflowY: 'hidden',
-              pt: '72px',
-              pb: '72px',
+              // Five 30px rows plus 4px of clearance at each end.
+              pt: '63px',
+              pb: '63px',
               scrollbarWidth: 'thin',
               // Flatten layout containers, not the selectors that own the behavior.
               '& .MuiBox-root:has([data-navigation-horizontal-level="true"]):not([data-navigation-horizontal-level="true"]):not([data-navigation-horizontal-root-container="true"])':
