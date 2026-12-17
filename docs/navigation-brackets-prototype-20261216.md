@@ -47,3 +47,10 @@ As expansões verticais do protótipo usam uma roleta com até quatro linhas de 
 Os seletores de registros compartilham a roleta, mantendo busca, carregamento adicional e retorno. Os gatilhos compactos também mostram o ícone da opção atual. A comparação com a navegação original continua disponível.
 
 Validação: TypeScript, lint dos componentes e diff check passaram. Conferidos no navegador: altura de 120 px com quatro opções, rolagem sem mudança de URL, passagem do último para o primeiro por teclado e confirmação de GSE por clique, exibindo suas páginas. Sem publicação.
+
+
+## Roleta na linha da navegação
+
+A janela agora tem cinco posições de 30 px: duas acima, uma central e duas abaixo. O centro coincide com o centro do gatilho original; enquanto aberta, a roleta substitui visualmente o gatilho, mantendo seu espaço na linha. A primeira linha recebeu 60 px de espaço superior no modo compacto para acomodar as opções acima. Seletores com poucas opções continuam circulares; o caso de opção única fica centralizado. Busca de registros fica acima da janela.
+
+Preservados destaque central, encaixe suave e confirmação somente por ativação explícita. Verificado no navegador: cinco opções visíveis, diferença de zero pixels entre centro da opção e centro do gatilho, deslocamento para GSE sem mudar URL e carregamento das páginas de GSE após clique. TypeScript e lint passaram. Apenas no protótipo local.
