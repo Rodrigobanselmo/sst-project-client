@@ -65,5 +65,9 @@ export const STBox = styled(Box)(({ theme }) => ({
       opacity: '1 !important',
     },
   }),
+  '&& [data-pagination-item][aria-current="page"], && [data-pagination-item][aria-current="page"] .MuiTypography-root':
+    {
+      color: '#000',
+    },
   '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
 }));

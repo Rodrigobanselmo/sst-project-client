@@ -16,11 +16,16 @@ const PaginationItem: FC<{ children?: any } & PaginationItemProps> = ({
   return (
     <STagButton
       data-pagination-item
+      aria-current={isCurrent ? 'page' : undefined}
       onClick={() => {
         if (!isCurrent) onPageChange(pageNumber);
       }}
       text={String(pageNumber)}
-      sx={isCurrent ? brandIdentityPaginationCurrentSx : brandIdentityPaginationIdleSx}
+      sx={
+        isCurrent
+          ? brandIdentityPaginationCurrentSx
+          : brandIdentityPaginationIdleSx
+      }
     />
   );
 };
