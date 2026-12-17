@@ -53,6 +53,7 @@ export type GridNavigationItem = {
   shallow?: boolean;
   onClick?: () => void;
   description?: string;
+  disabled?: boolean;
   group?: string;
 };
 export function GridNavigationSelector({
@@ -500,6 +501,7 @@ export function GridNavigationSelector({
                   item.onClick();
                 }
               }}
+              disabled={item.disabled}
               title={item.description}
               data-compact-navigation-node={
                 presentation === 'cards' ? 'true' : undefined

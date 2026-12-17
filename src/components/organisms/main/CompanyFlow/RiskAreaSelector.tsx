@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { navigationBranchLineSx } from 'components/organisms/main/CompanyFlow/navigation-connectors';
 import {
   RISK_LINKAGE_VIEWS,
@@ -35,6 +37,7 @@ export function RiskAreaSelector({
   inline?: boolean;
   favoriteUserId?: number;
 }) {
+  const compactPreview = useContext(CompactNavigationPreviewContext);
   const router = useRouter();
   const active = parseCharacterizationActiveTab(router.query.active);
   const items = RISK_AREA_NAV_ITEMS.map((item, index) => {
@@ -67,7 +70,7 @@ export function RiskAreaSelector({
     <Box sx={{ width: '100%', minWidth: 0 }}>
       <GridNavigationSelector
         favoriteUserId={favoriteUserId}
-        presentation={inline ? 'cards' : 'popover'}
+        presentation={compactPreview ? 'node' : inline ? 'cards' : 'popover'}
         id="risk-area"
         title="Páginas de Riscos"
         activeId={String(active)}
@@ -78,7 +81,9 @@ export function RiskAreaSelector({
           sx={{
             display: 'flex',
             alignItems: 'center',
-            ml: { xs: '12px', md: 'calc(20% + 12px)' },
+            ml: compactPreview
+              ? '12px'
+              : { xs: '12px', md: 'calc(20% + 12px)' },
             minWidth: 0,
           }}
         >
@@ -108,7 +113,7 @@ export function RiskAreaSelector({
             </Box>
             <GridNavigationSelector
               favoriteUserId={favoriteUserId}
-              presentation="cards"
+              presentation={compactPreview ? 'node' : 'cards'}
               id="risk-linkage-view"
               title="Visualizações de Vínculo de riscos"
               activeId={parseRiskLinkageView(router.query.linkageView)}
@@ -143,7 +148,9 @@ export function RiskAreaSelector({
           sx={{
             display: 'flex',
             minWidth: 0,
-            ml: { xs: '12px', md: 'calc(40% + 12px)' },
+            ml: compactPreview
+              ? '12px'
+              : { xs: '12px', md: 'calc(40% + 12px)' },
           }}
         >
           <Box
@@ -177,7 +184,7 @@ export function RiskAreaSelector({
             </Box>
             <GridNavigationSelector
               favoriteUserId={favoriteUserId}
-              presentation="cards"
+              presentation={compactPreview ? 'node' : 'cards'}
               id="risk-prioritization-view"
               title="Visualizações de Priorização"
               activeId={
@@ -224,7 +231,9 @@ export function RiskAreaSelector({
               whiteSpace: 'nowrap',
               '& span': { whiteSpace: 'nowrap' },
             },
-            ml: { xs: '12px', md: 'calc(80% + 12px)' },
+            ml: compactPreview
+              ? '12px'
+              : { xs: '12px', md: 'calc(80% + 12px)' },
           }}
         >
           <Box
@@ -258,7 +267,7 @@ export function RiskAreaSelector({
             </Box>
             <GridNavigationSelector
               favoriteUserId={favoriteUserId}
-              presentation="cards"
+              presentation={compactPreview ? 'node' : 'cards'}
               id="risk-import-view"
               title="Tipos de importação"
               activeId={router.query.importView === 'frps' ? 'frps' : 'general'}
@@ -332,7 +341,7 @@ export function RiskAreaSelector({
             </Box>
             <GridNavigationSelector
               favoriteUserId={favoriteUserId}
-              presentation="cards"
+              presentation={compactPreview ? 'node' : 'cards'}
               id="risk-overview-view"
               title="Visualizações de Visão geral"
               activeId={activeView}
@@ -359,7 +368,9 @@ export function RiskAreaSelector({
                 sx={{
                   display: 'flex',
                   minWidth: 0,
-                  ml: { xs: '12px', md: 'calc(66.6667% + 12px)' },
+                  ml: compactPreview
+                    ? '12px'
+                    : { xs: '12px', md: 'calc(66.6667% + 12px)' },
                   alignItems: 'center',
                   '& nav > div': {
                     minWidth: 0,
@@ -398,7 +409,7 @@ export function RiskAreaSelector({
                   </Box>
                   <GridNavigationSelector
                     favoriteUserId={favoriteUserId}
-                    presentation="cards"
+                    presentation={compactPreview ? 'node' : 'cards'}
                     id="risk-technical-family"
                     title="Famílias de Dados Técnicos"
                     activeId={

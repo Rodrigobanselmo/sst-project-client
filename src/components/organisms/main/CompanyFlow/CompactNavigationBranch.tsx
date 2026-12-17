@@ -231,6 +231,7 @@ export function CompactNavigationBranch({
                   component={item.onClick ? 'button' : NextLink}
                   href={item.onClick ? undefined : navigationHref(item.href)}
                   shallow={item.shallow}
+                  disabled={item.disabled}
                   data-wheel-index={index}
                   tabIndex={cycle === (circular ? MIDDLE_CYCLE : 0) ? 0 : -1}
                   onClick={(event) => {

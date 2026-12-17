@@ -1,3 +1,6 @@
+import { getRecordPageNavigationItems } from './record-page-navigation-items';
+import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
+import { GridNavigationSelector } from './GridNavigationSelector';
 import { Box } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { ReactNode } from 'react';
@@ -34,6 +37,25 @@ export function CharacterizationRecordPages({
           ? options.length
           : pageOrder.indexOf(b.index)),
     );
+  if (record.compactPreview && kind === 'element') {
+    return createPortal(
+      <CompactNavigationPreviewContext.Provider value={true}>
+        <GridNavigationSelector
+          id="element-record-pages"
+          title="Páginas do elemento caracterizado"
+          presentation="node"
+          activeId={String(activeStep)}
+          items={getRecordPageNavigationItems({
+            pages: orderedOptions,
+            activeStep,
+            loading: isLoading,
+            goToStep,
+          })}
+        />
+      </CompactNavigationPreviewContext.Provider>,
+      record.pagesTarget,
+    );
+  }
   return createPortal(
     <Box
       component="nav"

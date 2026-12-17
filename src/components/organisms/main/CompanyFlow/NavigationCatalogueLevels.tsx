@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { Box } from '@mui/material';
 import {
   GridNavigationSelector,
@@ -19,6 +21,7 @@ export function NavigationCatalogueLevels({
     items: GridNavigationItem[];
   }>;
 }) {
+  const compactPreview = useContext(CompactNavigationPreviewContext);
   if (!levels.length) return null;
   const [level, ...children] = levels;
   return (
@@ -33,7 +36,7 @@ export function NavigationCatalogueLevels({
       >
         <GridNavigationSelector
           id={`catalogue-${level.id}`}
-          presentation="cards"
+          presentation={compactPreview ? 'node' : 'cards'}
           title={level.label}
           activeId={level.activeId}
           items={level.items}

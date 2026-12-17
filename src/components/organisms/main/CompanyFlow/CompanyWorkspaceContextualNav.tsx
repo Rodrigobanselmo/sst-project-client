@@ -1,3 +1,4 @@
+import { getNavigationCategoryOptions } from './navigation-category-options';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { navigationBracketPreviewSx } from './navigation-bracket-preview.styles';
 import { useContext, useState } from 'react';
@@ -136,7 +137,7 @@ function LegacyCompanyWorkspaceContextualNav({
     <GridNavigationSelector
       id="company-modules"
       title="Módulos da empresa"
-      triggerLabel={compactCharacterization ? undefined : 'Módulos da empresa'}
+      triggerLabel={compactPreview ? undefined : 'Módulos da empresa'}
       presentation="node"
       favoriteUserId={user?.id}
       activeId={
@@ -148,6 +149,22 @@ function LegacyCompanyWorkspaceContextualNav({
       }
       items={mainMenu.items.filter(
         (item) => item.group === 'companyManagement',
+      )}
+    />
+  );
+  const categorySelector = (
+    <GridNavigationSelector
+      id="navigation-category"
+      title="Categorias da navegação"
+      presentation="node"
+      activeId={
+        mainMenu.menuActive?.section ??
+        (isCompanyModule ? 'companyManagement' : null)
+      }
+      items={getNavigationCategoryOptions(
+        mainMenu.items,
+        mainMenu.groups,
+        mainMenu.menuActive?.section,
       )}
     />
   );
@@ -168,11 +185,7 @@ function LegacyCompanyWorkspaceContextualNav({
           presentation="node"
         />
       </Box>
-      {compactCharacterization ? (
-        <NavigationLevelLabel label="Módulos da empresa" />
-      ) : (
-        companyModulePicker
-      )}
+      {compactPreview ? categorySelector : companyModulePicker}
     </Box>
   );
   const areaSelector = isCompanyModule ? (
@@ -195,14 +208,20 @@ function LegacyCompanyWorkspaceContextualNav({
           mt: 'var(--company-navigation-node-center, 30px)',
         }}
       />
-      <NavigationLevelLabel
-        label={
-          mainMenu.rootLabel ??
-          items.find((item) => item.id === activeId)?.label ??
-          'Módulos da empresa'
-        }
-      />
+      {compactPreview ? (
+        companyModulePicker
+      ) : (
+        <NavigationLevelLabel
+          label={
+            mainMenu.rootLabel ??
+            items.find((item) => item.id === activeId)?.label ??
+            'Módulos da empresa'
+          }
+        />
+      )}
     </Box>
+  ) : compactPreview ? (
+    categorySelector
   ) : (
     legacyAreaSelector
   );
