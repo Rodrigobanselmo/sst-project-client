@@ -9,7 +9,7 @@ import {
 import { Box, BoxProps, Icon } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import SIconButton from 'components/atoms/SIconButton';
-import { STagButton } from 'components/atoms/STagButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { AutocompleteForm } from 'components/molecules/form/autocomplete';
 import { InputForm } from 'components/molecules/form/input';
 import { initialCouncilModalState } from 'components/organisms/modals/ModalAddCouncil';
@@ -217,15 +217,15 @@ export const CouncilShow = ({
       )}
 
       {councils && councils?.length > 0 && (
-        <STagButton
+        <SActionButton
           sx={{ mt: 3 }}
-          tooltipTitle=""
+          appearance="glass"
           disabled={disabled}
-          icon={SAddIcon}
-          text="+ Adicionar conselho"
-          iconProps={{ sx: { fontSize: 17 } }}
+          startIcon={<SAddIcon />}
           onClick={() => onOpenModal()}
-        />
+        >
+          Adicionar conselho
+        </SActionButton>
       )}
     </Box>
   );

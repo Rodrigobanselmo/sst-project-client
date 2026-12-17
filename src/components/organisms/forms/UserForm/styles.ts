@@ -1,3 +1,46 @@
-import { Box, styled } from '@mui/material';
+import { Box, styled, SxProps, Theme } from '@mui/material';
 
-export const STBox = styled(Box)``;
+export const profilePanelSx: SxProps<Theme> = {
+  bgcolor: 'background.paper',
+  color: 'text.primary',
+  border: '1px solid',
+  borderColor: 'divider',
+  borderRadius: '24px',
+  p: { xs: 5, md: 8 },
+};
+
+export const profileListSx: SxProps<Theme> = {
+  borderRadius: '20px',
+  borderWidth: '1px',
+  borderColor: 'divider',
+  '& > div + div > div': {
+    borderRadius: '16px',
+    borderColor: 'divider',
+    py: 2,
+  },
+  '& .MuiTypography-root': { color: 'text.primary' },
+};
+
+export const STBox = styled(Box)(({ theme }) => ({
+  color: theme.palette.text.primary,
+  '& .MuiFormLabel-root, & .MuiFormControlLabel-label': {
+    color: theme.palette.text.primary,
+  },
+  '& .MuiTypography-root': { color: theme.palette.text.primary },
+  '&& .MuiOutlinedInput-root': { borderRadius: '20px', boxShadow: 'none' },
+  '&& .MuiInputBase-input': { color: theme.palette.text.primary },
+  '&& .MuiInputBase-input.Mui-disabled': {
+    WebkitTextFillColor: theme.palette.text.secondary,
+  },
+  '&& input:disabled, && input[readonly]': {
+    color: theme.palette.text.secondary,
+    WebkitTextFillColor: theme.palette.text.secondary,
+    opacity: 1,
+  },
+  '&& input::placeholder': { color: theme.palette.text.secondary, opacity: 1 },
+  '&& input[name="email"]': {
+    color: `${theme.palette.text.primary} !important`,
+    WebkitTextFillColor: theme.palette.text.primary,
+  },
+  '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
+}));

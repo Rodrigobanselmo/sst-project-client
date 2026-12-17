@@ -2,9 +2,9 @@ import React from 'react';
 
 import { formatCPF, getStates } from '@brazilian-utils/brazilian-utils';
 import { Box, BoxProps, Icon } from '@mui/material';
-import { SButton } from 'components/atoms/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import SGoogleIcon from 'assets/icons/SGoogleIcon';
 import SFlex from 'components/atoms/SFlex';
-import { GoogleButton } from 'components/atoms/SSocialButton/GoogleButton/GoogleButton';
 import { SSwitch } from 'components/atoms/SSwitch';
 import { AutocompleteForm } from 'components/molecules/form/autocomplete';
 import { InputForm } from 'components/molecules/form/input';
@@ -18,7 +18,7 @@ import { cpfMask } from 'core/utils/masks/cpf.mask';
 
 import { CouncilShow } from './CouncilShow/CouncilShow';
 import { useUserForm } from './hooks/useUserForm';
-import { STBox } from './styles';
+import { STBox, profilePanelSx, profileListSx } from './styles';
 import SText from 'components/atoms/SText';
 import SIconButton from 'components/atoms/SIconButton';
 import { SDeleteIcon } from 'assets/icons/SDeleteIcon';
@@ -59,15 +59,7 @@ export const UserForm = (
   return (
     <STBox onSubmit={handleSubmit(onSave as any)} component={'form'} {...props}>
       <SFlex gap={8} direction="column">
-        <SFlex
-          gap={8}
-          direction="column"
-          sx={{
-            backgroundColor: 'white',
-            borderRadius: '8px',
-            padding: ['16px', '16px', '16px'],
-          }}
-        >
+        <SFlex gap={8} direction="column" sx={profilePanelSx}>
           <SFlex flexWrap="wrap" gap={5}>
             <Box minWidth={['100%', '100%', 400]}>
               <InputForm
@@ -107,10 +99,10 @@ export const UserForm = (
           {isGoogleAccount && (
             <Box sx={{ mt: -4 }}>
               <SFlex gap={5} align={'center'}>
-                <SText color="text.main" fontSize={12}>
+                <SText color="text.primary" fontSize={12}>
                   Conta google cadastrada:
                   <SText
-                    color="info.dark"
+                    color="text.primary"
                     component="span"
                     ml={3}
                     fontSize={12}
@@ -143,19 +135,15 @@ export const UserForm = (
               align={'center'}
               {...(props.firstEdit && { mb: 10 })}
             >
-              <GoogleButton
-                sx={{
-                  width: '100%',
-                  maxWidth: '100%',
-                  minWidth: 'fit-content',
-                }}
+              <SActionButton
+                appearance="glass"
+                startIcon={<SGoogleIcon fontSize="1.3rem" />}
                 onClick={linkGoogle}
-                text={
-                  isGoogleAccount
-                    ? 'Trocar conta Gogle'
-                    : 'Vincular conta Google'
-                }
-              />
+              >
+                {isGoogleAccount
+                  ? 'Trocar conta Google'
+                  : 'Vincular conta Google'}
+              </SActionButton>
             </SFlex>
           ) : (
             <SText fontSize={12}>
@@ -165,28 +153,20 @@ export const UserForm = (
 
           {!props.firstEdit && (
             <SFlex gap={5} mt={10} justifyContent="flex-end" width="100%">
-              <SButton
+              <SActionButton
                 size="small"
-                variant={'contained'}
+                appearance="brand-heavy"
                 loading={loading}
                 type="submit"
               >
                 Salvar
-              </SButton>
+              </SActionButton>
             </SFlex>
           )}
         </SFlex>
 
         {props.passChange && !isUserEditAdmin && (
-          <SFlex
-            gap={8}
-            direction="column"
-            sx={{
-              backgroundColor: 'white',
-              borderRadius: '8px',
-              padding: ['16px', '16px', '16px'],
-            }}
-          >
+          <SFlex gap={8} direction="column" sx={profilePanelSx}>
             <PasswordInputs
               resetPass
               oldPassword={!isUserEditAdmin}
@@ -194,28 +174,20 @@ export const UserForm = (
             />
 
             <SFlex gap={5} mt={10} justifyContent="flex-end" width="100%">
-              <SButton
+              <SActionButton
                 size="small"
-                variant={'contained'}
+                appearance="brand-heavy"
                 loading={loading}
                 type="button"
                 onClick={handleChangePass}
               >
                 Salvar
-              </SButton>
+              </SActionButton>
             </SFlex>
           </SFlex>
         )}
 
-        <SFlex
-          gap={8}
-          direction="column"
-          sx={{
-            backgroundColor: 'white',
-            borderRadius: '8px',
-            padding: ['16px', '16px', '16px'],
-          }}
-        >
+        <SFlex gap={8} direction="column" sx={profilePanelSx}>
           <RadioForm
             setValue={setValue}
             label="Profissão"
@@ -262,6 +234,8 @@ export const UserForm = (
           />
 
           <SDisplaySimpleArray
+            addButtonAppearance="glass"
+            sx={profileListSx}
             values={userData.formation || []}
             onAdd={(value) => onAddArray(value, 'formation')}
             onDelete={(value) => onDeleteArray(value, 'formation')}
@@ -272,6 +246,8 @@ export const UserForm = (
           />
 
           <SDisplaySimpleArray
+            addButtonAppearance="glass"
+            sx={profileListSx}
             values={userData.certifications || []}
             onAdd={(value) => onAddArray(value, 'certifications')}
             onDelete={(value) => onDeleteArray(value, 'certifications')}
@@ -282,14 +258,14 @@ export const UserForm = (
           />
 
           <SFlex gap={5} mt={10} justifyContent="flex-end" width="100%">
-            <SButton
+            <SActionButton
               size="small"
-              variant={'contained'}
+              appearance="brand-heavy"
               loading={loading}
               type="submit"
             >
               Salvar
-            </SButton>
+            </SActionButton>
           </SFlex>
         </SFlex>
 
