@@ -11,7 +11,6 @@ import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton'
 import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
 import { HierarchyDescriptionAssistant } from 'components/organisms/main/Tree/OrgTree/components/ModalEditCard/components/HierarchyDescriptionAssistant';
 import { EditorProbabilityAiScope } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/risk-factors-ai/EditorProbabilityAiScope';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useMemo } from 'react';
 import { Wizard } from 'react-use-wizard';
 

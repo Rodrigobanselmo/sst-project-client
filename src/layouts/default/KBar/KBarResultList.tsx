@@ -1,5 +1,4 @@
 import { NAVIGATION_MODES_ENABLED } from 'core/constants/navigation-modes';
-/* eslint-disable react/display-name */
 import { Box } from '@mui/material';
 import { ActionImpl, KBarResults } from 'kbar';
 import { useMatches } from './hooks/useMatches';
