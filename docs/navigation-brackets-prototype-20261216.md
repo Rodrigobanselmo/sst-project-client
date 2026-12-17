@@ -29,3 +29,12 @@ CompanyWorkspaceContextualNav.spec.ts falha na primeira asserção porque espera
 ## Abertura em organograma vertical
 
 A aparência de ramo é ativada pelo contexto CompactNavigationPreviewContext exclusivamente dentro do wrapper de desenvolvimento. CompactNavigationBranch usa a âncora e os callbacks do seletor original. Verificados no navegador interno em tema escuro: abertura ligada a Caracterização, lista vertical com sete opções, seleção de GSE, reabertura e fechamento por Escape. TypeScript e lint passaram.
+
+
+## Níveis internos e largura dos colchetes
+
+O padrão compacto inclui o seletor de registro e as páginas internas dos GSEs e dos Elementos Caracterizados. O seletor de registro abre a mesma ramificação vertical, com busca e paginação reais, mantendo os callbacks existentes de troca e retorno. A comparação com a navegação atual restaura o seletor original.
+
+Os itens de páginas deixam de preencher colunas iguais: cada colchete acompanha o nome, ícone e área do favorito. As páginas internas também usam largura pelo conteúdo.
+
+Validação desta etapa: TypeScript, ESLint dos seis componentes e sete testes de hierarquia passaram. No navegador local, foram conferidos os colchetes dos níveis internos de GSE, a busca de registro e a troca para a página Dados. Elementos Caracterizados compartilham os componentes; sua interação específica não foi repetida nesta etapa. Sem publicação.
