@@ -3,7 +3,7 @@ import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
 import { useCallback, useEffect, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useDebounce } from 'use-debounce';
-import { Box, TextField } from '@mui/material';
+import { Box } from '@mui/material';
 import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
 import DomainOutlined from '@mui/icons-material/DomainOutlined';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
@@ -147,23 +147,6 @@ export function CharacterizationRecordNavigation({
             anchor={anchor}
             onClose={hoverWheel.close}
             hover={hoverWheel}
-            header={
-              <Box
-                sx={{
-                  bgcolor: 'background.default',
-                  p: '8px',
-                  maxWidth: '340px',
-                }}
-              >
-                <TextField
-                  size="small"
-                  fullWidth
-                  label={`Buscar ${label}`}
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-              </Box>
-            }
             items={(
               records.data?.pages.flatMap((page) => page.results) ?? []
             ).map((item) => ({
