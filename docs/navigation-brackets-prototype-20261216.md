@@ -75,3 +75,10 @@ Quatro testes de geometria cobrem duas e três derivações, nome longo, subida 
 ## GSE e páginas na mesma linha
 
 Em desktop, GSE, Gestão de GSEs e Assistente de GSE ficam alinhados. O ramo sai da direita de GSE, sobe para a linha acima dos filhos e desce até cada opção. Os registros e suas páginas continuam abaixo. Em telas menores, o agrupamento vertical é preservado. Mantidos colchetes, roletas e comparação original. Conferidos alinhamento na tela e cinco testes de geometria; lint passou. Apenas local.
+
+
+## Seletores no nível selecionado
+
+No fluxo de Caracterização do protótipo, Módulos da empresa é um rótulo fixo. A roleta de módulos ocupa a posição de Caracterização; a roleta de seções ocupa a posição de GSE/Riscos/Elementos Caracterizados. A abertura centraliza o destino atual na posição definitiva da navegação, sem repetir rótulos de pais nos gatilhos. Preservada a confirmação explícita e o comportamento original no modo de comparação.
+
+Conferidos no navegador o rótulo fixo, a roleta de módulos em Caracterização e a roleta de seções em GSE, com suas opções corretas. TypeScript, lint e diff check passaram. Apenas local.
