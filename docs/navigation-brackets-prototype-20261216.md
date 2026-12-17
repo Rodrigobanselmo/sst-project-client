@@ -134,3 +134,11 @@ Formulários (incluindo Biblioteca) e Absenteísmo passam os seletores internos 
 O breadcrumb usa, apenas no opt-in local, a identificação canônica do módulo como alternativa quando a rota externa não corresponde ao catálogo lateral. Isso inclui Módulos da empresa antes de Caracterização no Assistente de GSE, preservando os segmentos especializados seguintes. Modo clássico e produção preservam sua apresentação; não foram ampliadas permissões.
 
 Validação: lint, TypeScript, diff check e sete testes existentes de hierarquia/alinhamento de breadcrumb passaram. A conferência visual final desta revisão NÃO foi concluída: as tentativas no Assistente, Absenteísmo e Formulários ficaram em carregamento incompleto ou timeout do navegador local. Não há evidência visual suficiente para declarar validadas as quatro telas nesta revisão. Somente local, sem publicação.
+
+## Retomada visual com API local ativa
+
+A API compilada existente foi iniciada na porta 3330, com configuração development e banco localhost, sem migrations, build de API ou publicação. Conferidos visualmente Formulários Aplicados, Biblioteca → Perguntas e Canais de comunicação nos modos clássico e roleta, com seus breadcrumbs completos. Conferido também Módulos da empresa → Caracterização → GSE → Assistente de GSE no breadcrumb e na navegação dos dois modos.
+
+Encontrado e corrigido o rótulo duplicado do módulo atual quando sua opção está ausente do catálogo filtrado: a prévia usa o nome canônico da rota para exibir o módulo, sem adicionar permissões nem destinos. Lint, TypeScript e diff check passaram.
+
+Limitação restante: Absenteísmo retorna 403 nas consultas da lista e do total da timeline; tanto endereço direto quanto link do menu retornaram a /novo/empresa. eSocial apresentou brevemente seus níveis e breadcrumb, mas também redirecionou para /novo/empresa antes de permitir concluir a conferência dos dois modos. Não foram modificados controles de acesso para contornar esses bloqueios. A validação completa dessas duas rotas permanece pendente de acesso válido na sessão local.
