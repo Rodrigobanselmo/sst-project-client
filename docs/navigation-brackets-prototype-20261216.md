@@ -100,3 +100,11 @@ As roletas compactas abrem ao manter o mouse sobre o item por 220 ms. Ao sair da
 A apresentação flutuante usa Popper sem bloquear os outros menus, a rolagem da página ou roubar foco na abertura por mouse. Clique e teclado continuam disponíveis; setas abrem e focam a opção atual, Escape fecha. O seletor de registros compartilha o comportamento, mantendo os estados desabilitados e os callbacks existentes.
 
 Validação no navegador: abertura sem clique, fechamento ao sair com URL preservada, rolagem provisória sem navegação, confirmação por clique, ausência de reabertura após confirmar, nova abertura após reentrada, teclado e Escape. TypeScript, lint dos componentes e diff check passaram. Somente no protótipo local, sem publicação.
+
+## Todos os níveis em uma linha horizontal
+
+A prévia agora apresenta um único item selecionado por nível em uma faixa horizontal sem quebra de linha. Isso substitui os ramos verticais e suas derivações superiores. Colchetes e ligações curtas entre níveis permanecem; quando faltar largura, a faixa permite rolagem horizontal. Os seletores continuam usando as rotas, permissões e callbacks existentes. A comparação com a navegação original continua disponível.
+
+Todos os seletores locais, inclusive páginas internas do GSE, usam a roleta na posição do item atual. Hover com atraso abre, sair fecha sem navegar, e somente ativar uma opção confirma a troca. A escolha atualiza os níveis dependentes à direita. A navegação por teclado preserva a lista aberta até a confirmação ou o fechamento, sem fechamento acidental por reposicionamento do layout.
+
+Conferidos no navegador os seis níveis do GSE com centros alinhados em 191 px, incluindo registro de nome longo e página interna. Rolar de Fatores de Riscos para Dados preservou a página até o clique; o clique confirmou Dados. Conferidas também as derivações de Riscos para Dados Técnicos e Vínculo de riscos, com substituição dos níveis à direita. TypeScript, lint, diff check e os cinco testes focados de categorias e páginas internas passaram. Somente no protótipo local, mesma branch, sem publicação.
