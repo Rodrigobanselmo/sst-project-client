@@ -108,3 +108,9 @@ A prévia agora apresenta um único item selecionado por nível em uma faixa hor
 Todos os seletores locais, inclusive páginas internas do GSE, usam a roleta na posição do item atual. Hover com atraso abre, sair fecha sem navegar, e somente ativar uma opção confirma a troca. A escolha atualiza os níveis dependentes à direita. A navegação por teclado preserva a lista aberta até a confirmação ou o fechamento, sem fechamento acidental por reposicionamento do layout.
 
 Conferidos no navegador os seis níveis do GSE com centros alinhados em 191 px, incluindo registro de nome longo e página interna. Rolar de Fatores de Riscos para Dados preservou a página até o clique; o clique confirmou Dados. Conferidas também as derivações de Riscos para Dados Técnicos e Vínculo de riscos, com substituição dos níveis à direita. TypeScript, lint, diff check e os cinco testes focados de categorias e páginas internas passaram. Somente no protótipo local, mesma branch, sem publicação.
+
+## Alternância de estilo e faixa livre da roleta
+
+O controle de comparação e o aviso superior foram substituídos por um ícone no extremo direito da própria linha. O ícone representa o modo atual (Navegação clássica ou Navegação por roleta); nome acessível e tooltip informam o modo e a troca disponível. A alternância preserva os componentes e as rotas existentes. A alteração continua restrita ao opt-in de desenvolvimento.
+
+A faixa horizontal reserva 72 px acima e abaixo dos gatilhos, mantendo a legenda Central de navegação fora da área das opções superiores. Na tela de Funcionários, a roleta ocupa de 92 a 242 px e o campo de pesquisa começa em 257 px, sem sobreposição. Conferidas a posição do ícone na ponta direita e a troca de ida e volta entre os dois modos. Lint, TypeScript e diff check passaram. Sem publicação.
