@@ -535,7 +535,7 @@ export function CompanyWorkspaceContextualNav(props: {
       </Box>
       <Box
         data-navigation-prototype={brackets ? 'compact-brackets' : 'original'}
-        sx={brackets ? navigationBracketPreviewSx : undefined}
+        sx={brackets ? [navigationBracketPreviewSx, { pt: '60px' }] : undefined}
       >
         <CompactNavigationPreviewContext.Provider value={brackets}>
           <LegacyCompanyWorkspaceContextualNav {...props} />

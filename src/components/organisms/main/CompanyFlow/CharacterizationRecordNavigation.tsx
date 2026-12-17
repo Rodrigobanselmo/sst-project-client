@@ -115,6 +115,7 @@ export function CharacterizationRecordNavigation({
       {compactPreview ? (
         <>
           <SActionButton
+            style={{ visibility: anchor ? 'hidden' : undefined }}
             data-compact-navigation-node="true"
             data-nav-active="true"
             appearance="brand-light"

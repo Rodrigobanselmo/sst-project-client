@@ -1046,6 +1046,12 @@ export function GridNavigationSelector({
       ) : (
         <SActionButton
           data-compact-navigation-node="true"
+          style={{
+            visibility:
+              compactTreePreview && !navigationCenter && open
+                ? 'hidden'
+                : undefined,
+          }}
           id={`${id}-switcher`}
           aria-haspopup="dialog"
           aria-expanded={open}

@@ -8,9 +8,10 @@ import { navigationBracketPreviewSx } from './navigation-bracket-preview.styles'
 import { getCompanyNavigationColor } from './navigation-colors';
 
 const ROW_HEIGHT = 30;
-const VISIBLE_ROWS = 4;
+const VISIBLE_ROWS = 5;
+const MIDDLE_CYCLE = 4;
 
-/** A circular four-row picker. Scrolling previews options; only activation navigates. */
+/** A circular five-row picker. Scrolling previews options; only activation navigates. */
 export function CompactNavigationBranch({
   id,
   title,
@@ -39,7 +40,7 @@ export function CompactNavigationBranch({
     0,
     items.findIndex((item) => item.id === activeId),
   );
-  const visibleRows = Math.min(VISIBLE_ROWS, Math.max(1, items.length));
+  const visibleRows = VISIBLE_ROWS;
   const centerOffset = ((visibleRows - 1) * ROW_HEIGHT) / 2;
   const [centerRow, setCenterRow] = useState(0);
   const snapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -75,7 +76,7 @@ export function CompactNavigationBranch({
     (list: HTMLUListElement | null) => {
       cancelSnap();
       if (list) {
-        const row = circular ? items.length * 2 + selectedIndex : 0;
+        const row = circular ? items.length * MIDDLE_CYCLE + selectedIndex : 0;
         list.scrollTop = Math.max(0, row * ROW_HEIGHT - centerOffset);
         setCenterRow(row);
       }
@@ -84,7 +85,7 @@ export function CompactNavigationBranch({
   );
   // Repeated cycles allow native wheel/trackpad scrolling across either boundary.
   // Recentring by whole cycles keeps the displayed options in exactly the same position.
-  const rows = Array.from({ length: circular ? 5 : 1 }, (_, cycle) =>
+  const rows = Array.from({ length: circular ? 9 : 1 }, (_, cycle) =>
     items.map((item, index) => ({ item, cycle, index })),
   ).flat();
   return (
@@ -92,8 +93,11 @@ export function CompactNavigationBranch({
       open={Boolean(anchor)}
       anchorEl={anchor}
       onClose={onClose}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-      transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+      anchorOrigin={{ vertical: 'center', horizontal: 'left' }}
+      transformOrigin={{
+        vertical: (VISIBLE_ROWS * ROW_HEIGHT) / 2,
+        horizontal: 'left',
+      }}
       marginThreshold={12}
       BackdropProps={{ invisible: true }}
       PaperProps={{
@@ -120,7 +124,18 @@ export function CompactNavigationBranch({
           },
         ]}
       >
-        {header}
+        {header && (
+          <Box
+            sx={{
+              position: 'absolute',
+              bottom: '100%',
+              left: 0,
+              width: '100%',
+            }}
+          >
+            {header}
+          </Box>
+        )}
         <Box
           ref={initializeList}
           component="ul"
@@ -132,9 +147,12 @@ export function CompactNavigationBranch({
             const list = event.currentTarget;
             if (!circular) return;
             const offset = list.scrollTop;
-            if (offset < cycleHeight || offset >= cycleHeight * 3) {
+            if (
+              offset < cycleHeight * (MIDDLE_CYCLE - 1) ||
+              offset >= cycleHeight * (MIDDLE_CYCLE + 1)
+            ) {
               list.scrollTop =
-                cycleHeight * 2 +
+                cycleHeight * MIDDLE_CYCLE +
                 (((offset % cycleHeight) + cycleHeight) % cycleHeight);
             }
             const row = Math.round(
@@ -158,12 +176,14 @@ export function CompactNavigationBranch({
               document.activeElement as HTMLElement,
             );
             const index =
-              current < 0 ? items.length * 2 + selectedIndex : current;
+              current < 0
+                ? items.length * MIDDLE_CYCLE + selectedIndex
+                : current;
             const next =
               event.key === 'Home'
-                ? items.length * 2
+                ? items.length * MIDDLE_CYCLE
                 : event.key === 'End'
-                  ? items.length * 3 - 1
+                  ? items.length * (MIDDLE_CYCLE + 1) - 1
                   : index + (event.key === 'ArrowDown' ? 1 : -1);
             const target = controls[(next + controls.length) % controls.length];
             target?.focus({ preventScroll: true });
@@ -174,6 +194,8 @@ export function CompactNavigationBranch({
             listStyle: 'none',
             m: 0,
             p: 0,
+            boxSizing: 'border-box',
+            ...(!circular ? { py: `${centerOffset}px` } : {}),
             height: `${visibleRows * ROW_HEIGHT}px`,
             maxHeight: '55vh',
             overflowY: 'auto',
@@ -210,7 +232,7 @@ export function CompactNavigationBranch({
                   href={item.onClick ? undefined : navigationHref(item.href)}
                   shallow={item.shallow}
                   data-wheel-index={index}
-                  tabIndex={cycle === (circular ? 2 : 0) ? 0 : -1}
+                  tabIndex={cycle === (circular ? MIDDLE_CYCLE : 0) ? 0 : -1}
                   onClick={(event) => {
                     onClose();
                     if (item.onClick) {
