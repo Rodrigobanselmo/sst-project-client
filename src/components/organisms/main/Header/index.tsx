@@ -129,7 +129,30 @@ export function Header(): JSX.Element {
         <Stack
           direction="row"
           data-header-tools="true"
-          sx={{ display: 'contents' }}
+          sx={
+            pathname === RoutesEnum.PROFILE
+              ? {
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  pr: '12px',
+                  mr: '12px',
+                  borderRight: '1px solid',
+                  borderColor: 'gray.500',
+                  height: '32px',
+                  '& [data-header-notifications="true"]': {
+                    display: 'contents',
+                  },
+                  '& button': {
+                    width: '36px',
+                    minWidth: '36px',
+                    height: '36px',
+                    margin: 0,
+                    padding: 0,
+                  },
+                }
+              : { display: 'contents' }
+          }
         >
           <Stack
             direction="row"
