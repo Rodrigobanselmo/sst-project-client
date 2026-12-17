@@ -644,6 +644,10 @@ export function CompanyWorkspaceContextualNav({
         styles={
           brackets
             ? {
+                'body:has([data-navigation-prototype="compact-brackets"]) nav[aria-label="breadcrumb"]':
+                  {
+                    display: 'none',
+                  },
                 'body:has([data-navigation-prototype="compact-brackets"]) .MuiBox-root:has(> [data-navigation-shell-row="true"])':
                   { paddingTop: 0 },
                 'body:has([data-navigation-prototype="compact-brackets"]) [data-navigation-shell-row="true"]':
