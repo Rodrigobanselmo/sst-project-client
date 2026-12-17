@@ -92,7 +92,7 @@ function LegacyCompanyWorkspaceContextualNav({
     mainMenu.menuActive?.section === 'companyManagement' ||
     (process.env.NODE_ENV === 'development' &&
       process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
-      activeId === 'characterization');
+      activeId !== null);
   const legacyAreaSelector = (
     <Box
       sx={{
@@ -144,7 +144,12 @@ function LegacyCompanyWorkspaceContextualNav({
     <GridNavigationSelector
       id="company-modules"
       title="Módulos da empresa"
-      triggerLabel={compactPreview ? undefined : 'Módulos da empresa'}
+      triggerLabel={
+        compactPreview
+          ? (items.find((item) => item.id === activeId)?.label ??
+            mainMenu.rootLabel)
+          : 'Módulos da empresa'
+      }
       presentation="node"
       favoriteUserId={user?.id}
       activeId={
@@ -152,9 +157,10 @@ function LegacyCompanyWorkspaceContextualNav({
           (item) =>
             item.group === 'companyManagement' &&
             item.label ===
-              (activeId === 'characterization'
-                ? 'Caracterização'
-                : mainMenu.rootLabel),
+              ((process.env.NODE_ENV === 'development' &&
+              process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
+                ? items.find((item) => item.id === activeId)?.label
+                : undefined) ?? mainMenu.rootLabel),
         )?.id ?? null
       }
       items={mainMenu.items.filter(
@@ -232,6 +238,10 @@ function LegacyCompanyWorkspaceContextualNav({
       ) : (
         <NavigationLevelLabel
           label={
+            (process.env.NODE_ENV === 'development' &&
+            process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
+              ? items.find((item) => item.id === activeId)?.label
+              : undefined) ??
             mainMenu.rootLabel ??
             items.find((item) => item.id === activeId)?.label ??
             'Módulos da empresa'
