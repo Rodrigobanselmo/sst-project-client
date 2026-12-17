@@ -1,6 +1,6 @@
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { navigationBracketPreviewSx } from './navigation-bracket-preview.styles';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { DocumentModelsNavigation } from 'components/organisms/pgrModelBuilder/DocumentModelsNavigation';
 import { isCompanyModelsPathname } from 'core/constants/company-models-navigation.constants';
@@ -57,6 +57,7 @@ function LegacyCompanyWorkspaceContextualNav({
   companyId?: string;
   revealNavigationCenter?: boolean;
 }) {
+  const compactPreview = useContext(CompactNavigationPreviewContext);
   const router = useRouter();
   const mainMenu = useMainMenuNavigation();
   const { user } = useAuth();
@@ -129,6 +130,27 @@ function LegacyCompanyWorkspaceContextualNav({
       )}
     </Box>
   );
+  const compactCharacterization =
+    compactPreview && activeId === 'characterization';
+  const companyModulePicker = (
+    <GridNavigationSelector
+      id="company-modules"
+      title="Módulos da empresa"
+      triggerLabel={compactCharacterization ? undefined : 'Módulos da empresa'}
+      presentation="node"
+      favoriteUserId={user?.id}
+      activeId={
+        mainMenu.items.find(
+          (item) =>
+            item.group === 'companyManagement' &&
+            item.label === mainMenu.rootLabel,
+        )?.id ?? null
+      }
+      items={mainMenu.items.filter(
+        (item) => item.group === 'companyManagement',
+      )}
+    />
+  );
   const companyModuleRoot = (
     <Box sx={{ position: 'relative', flexShrink: 0, maxWidth: '100%' }}>
       <Box sx={{ position: 'absolute', bottom: '100%', left: 0 }}>
@@ -146,23 +168,11 @@ function LegacyCompanyWorkspaceContextualNav({
           presentation="node"
         />
       </Box>
-      <GridNavigationSelector
-        id="company-modules"
-        title="Módulos da empresa"
-        triggerLabel="Módulos da empresa"
-        presentation="node"
-        favoriteUserId={user?.id}
-        activeId={
-          mainMenu.items.find(
-            (item) =>
-              item.group === 'companyManagement' &&
-              item.label === mainMenu.rootLabel,
-          )?.id ?? null
-        }
-        items={mainMenu.items.filter(
-          (item) => item.group === 'companyManagement',
-        )}
-      />
+      {compactCharacterization ? (
+        <NavigationLevelLabel label="Módulos da empresa" />
+      ) : (
+        companyModulePicker
+      )}
     </Box>
   );
   const areaSelector = isCompanyModule ? (
@@ -482,6 +492,11 @@ function LegacyCompanyWorkspaceContextualNav({
       favoriteUserId={user?.id}
       companyId={effectiveCompanyId}
       correctedHierarchy={isCompanyModule}
+      moduleSelector={
+        compactCharacterization && isCompanyModule
+          ? companyModulePicker
+          : undefined
+      }
       root={isCompanyModule ? companyModuleRoot : legacyAreaSelector}
     />
   ) : (

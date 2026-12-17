@@ -55,11 +55,13 @@ const ChemicalPriorityIcon = createSvgIcon(
 export function CharacterizationAreaSelector({
   companyId,
   root,
+  moduleSelector,
   favoriteUserId,
   correctedHierarchy = false,
 }: {
   companyId: string;
   root: React.ReactNode;
+  moduleSelector?: React.ReactNode;
   favoriteUserId?: number;
   correctedHierarchy?: boolean;
 }) {
@@ -144,7 +146,9 @@ export function CharacterizationAreaSelector({
   );
   const sectionSelector = (
     <GridNavigationSelector
-      triggerLabel={correctedHierarchy ? 'Caracterização' : undefined}
+      triggerLabel={
+        correctedHierarchy && !moduleSelector ? 'Caracterização' : undefined
+      }
       favoriteUserId={favoriteUserId}
       id="characterization-area"
       title="Seções de Caracterização"
@@ -175,7 +179,7 @@ export function CharacterizationAreaSelector({
       {connector}
       {correctedHierarchy && (
         <>
-          {sectionSelector}
+          {moduleSelector ?? sectionSelector}
           <Box data-navigation-raised-connector="true" sx={{ display: 'flex' }}>
             {connector}
           </Box>
@@ -206,7 +210,8 @@ export function CharacterizationAreaSelector({
         >
           <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
             {!correctedHierarchy && sectionSelector}
-            {correctedHierarchy && (
+            {correctedHierarchy && moduleSelector && sectionSelector}
+            {correctedHierarchy && !moduleSelector && (
               <>
                 <NavigationLevelLabel
                   label={
