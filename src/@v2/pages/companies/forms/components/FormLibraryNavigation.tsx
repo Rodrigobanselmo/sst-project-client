@@ -27,7 +27,10 @@ export function FormLibraryNavigation({
       companyId={companyId}
       activeTab={FORM_TAB_ENUM.PRELIMINARY_LIBRARY}
     >
-      <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+      <Box
+        data-navigation-redundant-title="true"
+        sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+      >
         Páginas da Biblioteca
       </Box>
       <GridNavigationSelector

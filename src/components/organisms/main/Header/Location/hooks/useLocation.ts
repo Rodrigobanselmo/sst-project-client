@@ -1,4 +1,8 @@
 import {
+  COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS,
+  resolveCompanyWorkspaceContextualActiveId,
+} from 'core/constants/company-primary-navigation.constants';
+import {
   resolveModelScope,
   withModelScope,
 } from 'core/constants/company-models-navigation.constants';
@@ -1224,15 +1228,46 @@ export const useLocation = (navigation: {
     routeMap,
   ]);
 
+  const prototypeModuleId =
+    process.env.NODE_ENV === 'development' &&
+    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
+      ? resolveCompanyWorkspaceContextualActiveId({
+          pathname,
+          asPath,
+          companyId,
+          stage: typeof query.stage === 'string' ? query.stage : null,
+        })
+      : null;
+  const prototypeModule = COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.find(
+    (item) => item.id === prototypeModuleId,
+  );
+  const prototypeDestination = useMemo(
+    () =>
+      prototypeModule
+        ? {
+            section: 'companyManagement',
+            trail: ['Módulos da empresa', prototypeModule.label],
+            href: prototypeModule.getHref({ companyId }),
+          }
+        : undefined,
+    [prototypeModule, companyId],
+  );
   const routes = useMemo(
     () =>
       alignCompanyBreadcrumbs(
         normalizeCompanyFlowBreadcrumbs(rawRoutes, pathname, companyId),
         companyId,
-        navigation.menuActive,
+        navigation.menuActive ?? prototypeDestination,
         navigation.levels,
       ),
-    [rawRoutes, pathname, companyId, navigation.menuActive, navigation.levels],
+    [
+      rawRoutes,
+      pathname,
+      companyId,
+      navigation.menuActive,
+      navigation.levels,
+      prototypeDestination,
+    ],
   );
 
   const getRoutePath = (routeValue: IRouteMapValue, index: number) => {

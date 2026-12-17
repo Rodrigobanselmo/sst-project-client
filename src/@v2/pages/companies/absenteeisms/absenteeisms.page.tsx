@@ -44,52 +44,57 @@ export const AbsenteeismsPage = () => {
             mb: 12,
           }}
         >
-          <CompanyWorkspaceContextualNav companyId={companyId} />
-          <Box
-            sx={{
-              flex: { xs: '1 1 100%', md: '1 1 0' },
-              minWidth: 0,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              '&::before': {
-                content: '""',
-                ...navigationLineSx,
-              },
-            }}
-          >
-            <Box sx={{ minWidth: 0 }}>
-              <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
-                Páginas de Absenteísmo
+          <CompanyWorkspaceContextualNav companyId={companyId}>
+            <Box
+              data-navigation-legacy-continuation="true"
+              sx={{
+                flex: { xs: '1 1 100%', md: '1 1 0' },
+                minWidth: 0,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                '&::before': {
+                  content: '""',
+                  ...navigationLineSx,
+                },
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <Box
+                  data-navigation-redundant-title="true"
+                  sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+                >
+                  Páginas de Absenteísmo
+                </Box>
+                <GridNavigationSelector
+                  presentation="cards"
+                  id="absenteeism-pages"
+                  title="Páginas de Absenteísmo"
+                  activeId={metrics && canViewMetrics ? 'metricas' : 'lista'}
+                  items={[
+                    {
+                      id: 'lista',
+                      label: 'Visão geral',
+                      href: pageHref('lista'),
+                      icon: ViewListOutlined,
+                      shallow: false,
+                    },
+                    ...(canViewMetrics
+                      ? [
+                          {
+                            id: 'metricas',
+                            label: 'Métricas',
+                            href: pageHref('metricas'),
+                            icon: BarChartOutlined,
+                            shallow: false,
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
               </Box>
-              <GridNavigationSelector
-                presentation="cards"
-                id="absenteeism-pages"
-                title="Páginas de Absenteísmo"
-                activeId={metrics && canViewMetrics ? 'metricas' : 'lista'}
-                items={[
-                  {
-                    id: 'lista',
-                    label: 'Visão geral',
-                    href: pageHref('lista'),
-                    icon: ViewListOutlined,
-                    shallow: false,
-                  },
-                  ...(canViewMetrics
-                    ? [
-                        {
-                          id: 'metricas',
-                          label: 'Métricas',
-                          href: pageHref('metricas'),
-                          icon: BarChartOutlined,
-                          shallow: false,
-                        },
-                      ]
-                    : []),
-                ]}
-              />
             </Box>
-          </Box>
+          </CompanyWorkspaceContextualNav>
         </Box>
         <Box
           sx={{

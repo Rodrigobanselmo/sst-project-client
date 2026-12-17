@@ -27,6 +27,7 @@ import { PermissionEnum } from 'project/enum/permission.enum';
 import {
   ESOCIAL_PORTFOLIO_PATHNAME,
   getEsocialPageNavItems,
+  getEsocialCompanyPath,
   getEsocialEventNavItems,
 } from 'core/constants/esocial-navigation.constants';
 import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined';
@@ -473,8 +474,12 @@ function LegacyCompanyWorkspaceContextualNav({
               ml: { xs: 0, lg: 8 },
               ...navigationContinuationSx,
             }}
+            data-navigation-legacy-continuation="true"
           >
-            <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+            <Box
+              data-navigation-redundant-title="true"
+              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+            >
               Páginas de Acompanhamento da empresa
             </Box>
             <GridNavigationSelector
@@ -482,9 +487,18 @@ function LegacyCompanyWorkspaceContextualNav({
               title="Páginas de Acompanhamento da empresa"
               presentation="cards"
               activeId={String(router.query.event || '')}
-              items={getEsocialEventNavItems(effectiveCompanyId).map(
-                (item) => ({ ...item, icon: FactCheckOutlined }),
-              )}
+              items={[
+                ...(compactPreview
+                  ? [
+                      {
+                        id: '',
+                        label: 'Visão geral',
+                        href: getEsocialCompanyPath(effectiveCompanyId),
+                      },
+                    ]
+                  : []),
+                ...getEsocialEventNavItems(effectiveCompanyId),
+              ].map((item) => ({ ...item, icon: FactCheckOutlined }))}
             />
           </Box>
         )}

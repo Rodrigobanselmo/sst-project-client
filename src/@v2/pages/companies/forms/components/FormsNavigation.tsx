@@ -46,48 +46,53 @@ export function FormsNavigation({
         mb: 12,
       }}
     >
-      <CompanyWorkspaceContextualNav companyId={companyId} />
-      <Box
-        sx={{
-          flex: { xs: '1 1 100%', md: '1 1 0' },
-          minWidth: 0,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 6,
-          '&::before': {
-            content: '\"\"',
-            ...navigationLineSx,
-          },
-        }}
-      >
-        <Box sx={{ minWidth: 0 }}>
-          <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
-            Páginas de Formulários
+      <CompanyWorkspaceContextualNav companyId={companyId}>
+        <Box
+          data-navigation-legacy-continuation="true"
+          sx={{
+            flex: { xs: '1 1 100%', md: '1 1 0' },
+            minWidth: 0,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            '&::before': {
+              content: '\"\"',
+              ...navigationLineSx,
+            },
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Box
+              data-navigation-redundant-title="true"
+              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+            >
+              Páginas de Formulários
+            </Box>
+            <GridNavigationSelector
+              presentation="cards"
+              id="forms-section"
+              title="Páginas de Formulários"
+              activeId={activeTab}
+              items={getFormsSubareaNavItems().map((item, index) => ({
+                id: item.formTab,
+                label: item.label,
+                href:
+                  getFormsTabListPath(companyId, item.formTab) +
+                  (typeof router.query.tabWorkspaceId === 'string'
+                    ? `?tabWorkspaceId=${encodeURIComponent(router.query.tabWorkspaceId)}`
+                    : ''),
+                icon: icons[index],
+                shallow: true,
+              }))}
+            />
+            {children && (
+              <FormsNavigationBranch activeIndex={activeIndex}>
+                {children}
+              </FormsNavigationBranch>
+            )}
           </Box>
-          <GridNavigationSelector
-            presentation="cards"
-            id="forms-section"
-            title="Páginas de Formulários"
-            activeId={activeTab}
-            items={getFormsSubareaNavItems().map((item, index) => ({
-              id: item.formTab,
-              label: item.label,
-              href:
-                getFormsTabListPath(companyId, item.formTab) +
-                (typeof router.query.tabWorkspaceId === 'string'
-                  ? `?tabWorkspaceId=${encodeURIComponent(router.query.tabWorkspaceId)}`
-                  : ''),
-              icon: icons[index],
-              shallow: true,
-            }))}
-          />
-          {children && (
-            <FormsNavigationBranch activeIndex={activeIndex}>
-              {children}
-            </FormsNavigationBranch>
-          )}
         </Box>
-      </Box>
+      </CompanyWorkspaceContextualNav>
     </Box>
   );
 }
