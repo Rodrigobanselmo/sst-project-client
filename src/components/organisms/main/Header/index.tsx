@@ -96,6 +96,7 @@ export function Header(): JSX.Element {
             )}
           </IconButton>
         </STooltip>
+        <Stack id="classic-navigation-mode-toggle" direction="row" />
         <NotificationNav />
         <Stack data-header-profile="true">
           <Profile showProfileData={!isTablet} compact={isCompanyFlow} />

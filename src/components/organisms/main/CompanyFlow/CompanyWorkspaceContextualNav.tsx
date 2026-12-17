@@ -38,7 +38,7 @@ import {
 import { GridNavigationSelector } from './GridNavigationSelector';
 import { CharacterizationAreaSelector } from './CharacterizationAreaSelector';
 import { useRouter } from 'next/router';
-import { Box, GlobalStyles, Tooltip } from '@mui/material';
+import { Box, GlobalStyles, Tooltip, Portal } from '@mui/material';
 import ViewCarouselOutlined from '@mui/icons-material/ViewCarouselOutlined';
 import GridViewOutlined from '@mui/icons-material/GridViewOutlined';
 import BusinessRounded from '@mui/icons-material/BusinessRounded';
@@ -700,34 +700,56 @@ export function CompanyWorkspaceContextualNav({
             </HorizontalNavigationRow>
           </Box>
           {brackets && <WheelNavigationCenter />}
-          <Tooltip
-            title={
-              brackets
-                ? 'Navegação por roleta — clique para usar a navegação clássica'
-                : 'Navegação clássica — clique para usar a navegação por roleta'
-            }
-          >
-            <SActionButton
-              aria-label={
+          <NavigationModeTogglePlacement classic={!brackets}>
+            <Tooltip
+              title={
                 brackets
-                  ? 'Navegação por roleta. Alternar para navegação clássica'
-                  : 'Navegação clássica. Alternar para navegação por roleta'
+                  ? 'Navegação por roleta — clique para usar a navegação clássica'
+                  : 'Navegação clássica — clique para usar a navegação por roleta'
               }
-              aria-pressed={brackets}
-              onClick={() => setBrackets((current) => !current)}
-              sx={{
-                flex: '0 0 auto',
-                minWidth: '36px',
-                width: '36px',
-                height: '36px',
-                p: 0,
-              }}
             >
-              {brackets ? <ViewCarouselOutlined /> : <GridViewOutlined />}
-            </SActionButton>
-          </Tooltip>
+              <SActionButton
+                aria-label={
+                  brackets
+                    ? 'Navegação por roleta. Alternar para navegação clássica'
+                    : 'Navegação clássica. Alternar para navegação por roleta'
+                }
+                aria-pressed={brackets}
+                onClick={() => setBrackets((current) => !current)}
+                sx={{
+                  flex: '0 0 auto',
+                  minWidth: '36px',
+                  width: '36px',
+                  height: '36px',
+                  p: 0,
+                }}
+              >
+                {brackets ? <ViewCarouselOutlined /> : <GridViewOutlined />}
+              </SActionButton>
+            </Tooltip>
+          </NavigationModeTogglePlacement>
         </CompactNavigationPreviewContext.Provider>
       </Box>
     </Box>
+  );
+}
+
+function NavigationModeTogglePlacement({
+  classic,
+  children,
+}: {
+  classic: boolean;
+  children: ReactNode;
+}) {
+  return classic ? (
+    <Portal
+      container={() =>
+        document.getElementById('classic-navigation-mode-toggle')
+      }
+    >
+      {children}
+    </Portal>
+  ) : (
+    <>{children}</>
   );
 }
