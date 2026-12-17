@@ -49,6 +49,8 @@ export function CharacterizationRecordPages({
       {orderedOptions.map(({ option, index }) => (
         <SActionButton
           key={option.label}
+          data-compact-navigation-node="true"
+          data-nav-active={activeStep === index ? 'true' : 'false'}
           appearance={activeStep === index ? 'brand-light' : 'glass'}
           aria-current={activeStep === index ? 'page' : undefined}
           disabled={isLoading || option.disabled}

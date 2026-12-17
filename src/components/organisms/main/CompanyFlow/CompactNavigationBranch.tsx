@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import NextLink from 'next/link';
 import { Box, ButtonBase, Popover } from '@mui/material';
 import { useNavigationHref } from 'core/hooks/useNavigationHref';
@@ -13,6 +14,9 @@ export function CompactNavigationBranch({
   activeId,
   anchor,
   onClose,
+  header,
+  footer,
+  onScrollEnd,
 }: {
   id: string;
   title: string;
@@ -20,6 +24,9 @@ export function CompactNavigationBranch({
   activeId: string | null;
   anchor: HTMLElement | null;
   onClose: () => void;
+  header?: ReactNode;
+  footer?: ReactNode;
+  onScrollEnd?: () => void;
 }) {
   const navigationHref = useNavigationHref();
   return (
@@ -50,7 +57,13 @@ export function CompactNavigationBranch({
         data-compact-navigation-branch="true"
         sx={navigationBracketPreviewSx}
       >
+        {header}
         <Box
+          onScroll={(event) => {
+            const list = event.currentTarget;
+            if (list.scrollHeight - list.scrollTop - list.clientHeight < 40)
+              onScrollEnd?.();
+          }}
           component="ul"
           aria-label={title}
           sx={{
@@ -63,7 +76,7 @@ export function CompactNavigationBranch({
             overflowY: 'auto',
             overscrollBehavior: 'contain',
             scrollbarWidth: 'thin',
-            minWidth: 210,
+            width: 'max-content',
             maxWidth: 'min(340px, calc(100vw - 24px))',
             bgcolor: 'background.default',
           }}
@@ -135,6 +148,7 @@ export function CompactNavigationBranch({
             );
           })}
         </Box>
+        {footer}
       </Box>
     </Popover>
   );

@@ -10,8 +10,12 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
+import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
+
 type Kind = 'gse' | 'element';
 const RecordContext = createContext<{
+  compactPreview: boolean;
+  setCompactPreview: (value: boolean) => void;
   registerBack: (callback: () => void) => void;
   goBack: () => void;
   kind: Kind | null;
@@ -31,6 +35,7 @@ export function CharacterizationRecordProvider({
 }: {
   children: ReactNode;
 }) {
+  const [compactPreview, setCompactPreview] = useState(false);
   const back = useRef<() => void>(undefined);
   const registerBack = useCallback((callback: () => void) => {
     back.current = callback;
@@ -45,6 +50,8 @@ export function CharacterizationRecordProvider({
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
   const value = useMemo(
     () => ({
+      compactPreview,
+      setCompactPreview,
       historyTarget,
       setHistoryTarget,
       kind,
@@ -58,7 +65,16 @@ export function CharacterizationRecordProvider({
       registerBack,
       goBack,
     }),
-    [kind, target, recordKey, pagesTarget, historyTarget, registerBack, goBack],
+    [
+      compactPreview,
+      kind,
+      target,
+      recordKey,
+      pagesTarget,
+      historyTarget,
+      registerBack,
+      goBack,
+    ],
   );
   return (
     <RecordContext.Provider value={value}>{children}</RecordContext.Provider>
@@ -100,7 +116,16 @@ export function CharacterizationRecordPortal({
 export function CharacterizationRecordOutlet() {
   const context = useCharacterizationRecord();
   const setTarget = context?.setTarget;
-  return <div key={context?.recordKey} ref={setTarget} />;
+  const compact = useContext(CompactNavigationPreviewContext);
+  const setCompactPreview = context?.setCompactPreview;
+  const registerTarget = useCallback(
+    (target: HTMLDivElement | null) => {
+      setTarget?.(target);
+      setCompactPreview?.(Boolean(target) && compact);
+    },
+    [setTarget, setCompactPreview, compact],
+  );
+  return <div key={context?.recordKey} ref={registerTarget} />;
 }
 
 export function CharacterizationRecordPagesOutlet() {

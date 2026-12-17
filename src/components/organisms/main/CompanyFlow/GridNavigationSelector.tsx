@@ -418,6 +418,9 @@ export function GridNavigationSelector({
     favoriteSection = false,
   ) => (
     <Box
+      data-compact-navigation-layout={
+        presentation === 'cards' ? 'true' : undefined
+      }
       sx={{
         display: 'grid',
         gridTemplateColumns: {
@@ -458,6 +461,9 @@ export function GridNavigationSelector({
         return (
           <Box
             key={item.id}
+            data-compact-navigation-cell={
+              presentation === 'cards' ? 'true' : undefined
+            }
             {...(!favoriteSection && item.group
               ? dragTarget(
                   groupKey(item.group),
@@ -497,6 +503,7 @@ export function GridNavigationSelector({
               data-compact-navigation-node={
                 presentation === 'cards' ? 'true' : undefined
               }
+              data-nav-has-favorite={canFavorite ? 'true' : undefined}
               data-nav-id={item.id}
               data-nav-active={selected ? 'true' : 'false'}
               aria-current={selected ? 'page' : undefined}

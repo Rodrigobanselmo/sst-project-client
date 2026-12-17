@@ -5,8 +5,17 @@ import { getCompanyNavigationColor } from './navigation-colors';
 export const navigationBracketPreviewSx = (theme: Theme) => ({
   '--company-navigation-node-center': '24px',
   '--company-navigation-settings-center': '44px',
+  '&& [data-compact-navigation-layout="true"]': {
+    display: 'flex', flexWrap: 'wrap', minWidth: 0, gap: '8px',
+  },
+  '&& [data-compact-navigation-cell="true"]': {
+    width: 'fit-content', maxWidth: '100%', flex: '0 0 auto',
+  },
   '&& [data-compact-navigation-node="true"]': {
     position: 'relative',
+    width: 'fit-content',
+    maxWidth: '100%',
+    flex: '0 0 auto',
     minHeight: '32px',
     px: '6px',
     py: '4px',
@@ -18,6 +27,7 @@ export const navigationBracketPreviewSx = (theme: Theme) => ({
     fontWeight: 500,
     lineHeight: 1.4,
     gap: '6px',
+    '&[data-nav-has-favorite="true"]': { pr: '30px' },
     '&::after': {
       content: '""',
       position: 'absolute',

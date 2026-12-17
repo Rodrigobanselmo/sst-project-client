@@ -2,7 +2,7 @@ import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useDebounce } from 'use-debounce';
-import { Box } from '@mui/material';
+import { Box, TextField } from '@mui/material';
 import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
 import DomainOutlined from '@mui/icons-material/DomainOutlined';
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
@@ -10,6 +10,8 @@ import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton'
 import { SSearchSelect } from '@v2/components/forms/fields/SSearchSelect/SSearchSelect';
 import { browseCharacterization } from '@v2/services/security/characterization/characterization/browse-characterization/service/browse-characterization.service';
 import { queryRisks } from 'core/services/hooks/queries/useQueryGhos/useQueryGhos';
+import { CompactNavigationBranch } from './CompactNavigationBranch';
+import { useCharacterizationRecord } from './CharacterizationRecordContext';
 import { CharacterizationRecordPortal } from './CharacterizationRecordContext';
 
 type RecordOption = { id: string; name: string };
@@ -30,6 +32,8 @@ export function CharacterizationRecordNavigation({
   onSelect: (id: string) => void;
   onBack: () => void;
 }) {
+  const compactPreview = useCharacterizationRecord()?.compactPreview;
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [search, setSearch] = useState('');
   const [pendingSelection, setPendingSelection] = useState<
     { type: 'select'; id: string } | { type: 'back' } | null
@@ -108,7 +112,90 @@ export function CharacterizationRecordNavigation({
       >
         {label}
       </Box>
-      {single ? (
+      {compactPreview ? (
+        <>
+          <SActionButton
+            data-compact-navigation-node="true"
+            data-nav-active="true"
+            appearance="brand-light"
+            disabled={disabled || !!pendingSelection}
+            startIcon={<Icon />}
+            endIcon={<KeyboardArrowDownRounded />}
+            aria-label={`Trocar ${label}: ${value.name}`}
+            aria-expanded={Boolean(anchor)}
+            onClick={(event) => setAnchor(event.currentTarget)}
+          >
+            {value.name || `Carregando ${label}…`}
+          </SActionButton>
+          <CompactNavigationBranch
+            id={`record-${kind}`}
+            title={`Selecionar ${label}`}
+            activeId={value.id}
+            anchor={anchor}
+            onClose={() => setAnchor(null)}
+            header={
+              <Box
+                sx={{
+                  bgcolor: 'background.default',
+                  p: '8px',
+                  maxWidth: '340px',
+                }}
+              >
+                <TextField
+                  size="small"
+                  fullWidth
+                  label={`Buscar ${label}`}
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </Box>
+            }
+            items={(
+              records.data?.pages.flatMap((page) => page.results) ?? []
+            ).map((item) => ({
+              id: item.id,
+              label: item.name,
+              href: '#',
+              icon: Icon,
+              onClick: () => {
+                if (item.id !== value.id)
+                  setPendingSelection({ type: 'select', id: item.id });
+              },
+            }))}
+            onScrollEnd={() => {
+              if (records.hasNextPage && !records.isFetching)
+                void records.fetchNextPage();
+            }}
+            footer={
+              <Box sx={{ bgcolor: 'background.default', p: '8px' }}>
+                {records.isFetching && <Box role="status">Carregando…</Box>}
+                {!records.isFetching && records.data?.pages[0]?.total === 0 && (
+                  <Box role="status">Nenhum registro encontrado.</Box>
+                )}
+                {records.hasNextPage && (
+                  <SActionButton
+                    disabled={records.isFetching}
+                    onClick={() => void records.fetchNextPage()}
+                  >
+                    Carregar mais
+                  </SActionButton>
+                )}
+                <SActionButton
+                  appearance="brand-light"
+                  startIcon={<ArrowBackRounded />}
+                  disabled={disabled || !!pendingSelection}
+                  onClick={() => {
+                    setAnchor(null);
+                    setPendingSelection({ type: 'back' });
+                  }}
+                >
+                  Voltar para a lista
+                </SActionButton>
+              </Box>
+            }
+          />
+        </>
+      ) : single ? (
         <Box
           sx={{
             display: 'flex',
