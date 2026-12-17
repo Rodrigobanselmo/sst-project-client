@@ -73,7 +73,13 @@ export function Header(): JSX.Element {
         }}
         ml="auto"
       >
-        <SearchBar />
+        <Stack
+          direction="row"
+          data-header-search="true"
+          sx={{ alignItems: 'center' }}
+        >
+          <SearchBar />
+        </Stack>
         <Stack
           direction="row"
           data-header-company-selectors="true"

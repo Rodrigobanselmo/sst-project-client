@@ -633,6 +633,17 @@ export function CompanyWorkspaceContextualNav({
       <GlobalStyles
         styles={{
           '[data-navigation-preview-host="true"]': { width: '100%' },
+          'body:has([data-navigation-preview-host="true"]) [data-header-search="true"]::before':
+            {
+              content: '""',
+              width: '1px',
+              height: '32px',
+              backgroundColor: 'currentColor',
+              opacity: 0.4,
+              marginLeft: '12px',
+              marginRight: '12px',
+              flexShrink: 0,
+            },
           'body:has([data-navigation-prototype="original"]) [data-header-company-selectors="true"]':
             { order: -1 },
           '.MuiBox-root:has(> [data-navigation-preview-host="true"])': {
