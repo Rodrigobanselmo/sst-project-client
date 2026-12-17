@@ -644,7 +644,7 @@ export function CompanyWorkspaceContextualNav({
         styles={
           brackets
             ? {
-                'body:has([data-navigation-prototype="compact-brackets"]) nav[aria-label="breadcrumb"]':
+                'body:has([data-navigation-prototype="compact-brackets"]) [data-header-breadcrumb-container="true"], body:has([data-navigation-prototype="compact-brackets"]) nav[aria-label="breadcrumb"]':
                   {
                     display: 'none',
                   },

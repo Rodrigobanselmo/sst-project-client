@@ -76,6 +76,7 @@ export function Location(): JSX.Element {
 
   return (
     <Box
+      data-header-breadcrumb-container="true"
       sx={{
         display: 'flex',
         alignItems: 'center',
