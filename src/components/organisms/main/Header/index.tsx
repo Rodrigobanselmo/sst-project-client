@@ -1,3 +1,4 @@
+import { NavigationModeToggle } from '../CompanyFlow/CompanyWorkspaceContextualNav';
 import { GridNavigationSelector } from '../CompanyFlow/GridNavigationSelector';
 import { useAuth } from 'core/contexts/AuthContext';
 import { RoutesEnum } from 'core/enums/routes.enums';
@@ -152,7 +153,9 @@ export function Header(): JSX.Element {
               )}
             </IconButton>
           </STooltip>
-          <Stack id="classic-navigation-mode-toggle" direction="row" />
+          <Stack id="classic-navigation-mode-toggle" direction="row">
+            {pathname === RoutesEnum.PROFILE && <NavigationModeToggle />}
+          </Stack>
           <NotificationNav />
         </Stack>
         <Stack data-header-profile="true">
