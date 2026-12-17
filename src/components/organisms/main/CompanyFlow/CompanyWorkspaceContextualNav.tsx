@@ -2,7 +2,7 @@ import { HorizontalNavigationRow } from './HorizontalNavigationRow';
 import { getNavigationCategoryOptions } from './navigation-category-options';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { navigationBracketPreviewSx } from './navigation-bracket-preview.styles';
-import { ReactNode, useContext, useState } from 'react';
+import { ReactNode, useContext, useSyncExternalStore } from 'react';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { DocumentModelsNavigation } from 'components/organisms/pgrModelBuilder/DocumentModelsNavigation';
 import { isCompanyModelsPathname } from 'core/constants/company-models-navigation.constants';
@@ -604,6 +604,39 @@ function WheelNavigationCenter() {
   );
 }
 
+// Keep the explicit choice across route-owned navigation remounts and reloads
+// in this tab. The server never reads or mutates a user's preference.
+const navigationModeKey = 'simplesst.navigation-prototype.mode';
+const navigationModeEvent = 'simplesst:navigation-prototype-mode';
+let fallbackNavigationMode = true;
+
+function getNavigationMode() {
+  try {
+    const stored = window.sessionStorage.getItem(navigationModeKey);
+    return stored === null ? fallbackNavigationMode : stored !== 'classic';
+  } catch {
+    return fallbackNavigationMode;
+  }
+}
+
+function subscribeNavigationMode(listener: () => void) {
+  window.addEventListener(navigationModeEvent, listener);
+  return () => window.removeEventListener(navigationModeEvent, listener);
+}
+
+function toggleNavigationMode() {
+  fallbackNavigationMode = !getNavigationMode();
+  try {
+    window.sessionStorage.setItem(
+      navigationModeKey,
+      fallbackNavigationMode ? 'roulette' : 'classic',
+    );
+  } catch {
+    // The in-memory choice still survives route remounts if storage is blocked.
+  }
+  window.dispatchEvent(new Event(navigationModeEvent));
+}
+
 /** Opt-in development preview. Production always renders the existing navigation. */
 export function CompanyWorkspaceContextualNav({
   children,
@@ -614,7 +647,11 @@ export function CompanyWorkspaceContextualNav({
   revealNavigationCenter?: boolean;
   catalogueOnly?: boolean;
 }) {
-  const [brackets, setBrackets] = useState(true);
+  const brackets = useSyncExternalStore(
+    subscribeNavigationMode,
+    getNavigationMode,
+    () => true,
+  );
   if (
     process.env.NODE_ENV !== 'development' ||
     process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE !== '1'
@@ -748,7 +785,7 @@ export function CompanyWorkspaceContextualNav({
                     : 'Navegação clássica. Alternar para navegação por roleta'
                 }
                 aria-pressed={brackets}
-                onClick={() => setBrackets((current) => !current)}
+                onClick={toggleNavigationMode}
                 sx={{
                   flex: '0 0 auto',
                   minWidth: '36px',
