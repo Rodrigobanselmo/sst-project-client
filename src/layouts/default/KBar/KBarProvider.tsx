@@ -12,6 +12,7 @@ import {
 } from 'kbar';
 import { useRouter } from 'next/router';
 import { ReactNode } from 'react';
+import { useTheme } from '@mui/material/styles';
 import SDeleteIcon from 'assets/icons/SDeleteIcon';
 import { CollectionsOutlined } from '@mui/icons-material';
 import { useKBarActions } from './hooks/useKBarActions';
@@ -56,19 +57,35 @@ export const KBarProvider = ({ children }: { children: ReactNode }) => {
 };
 
 export const KBarContent = () => {
+  const { palette } = useTheme();
+  const localPreview =
+    process.env.NODE_ENV === 'development' &&
+    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1';
+  const surface = localPreview
+    ? { background: palette.background.paper, color: palette.text.primary }
+    : {};
+
   const { data: company } = useQueryCompany();
   const companyName = getCompanyName(company);
 
   return (
     <KBarPortal>
       <KBarPositioner style={{ zIndex: 100001 }}>
-        <KBarAnimator style={animatorStyle}>
+        <KBarAnimator style={{ ...animatorStyle, ...surface }}>
           <SFlex px={8} gap={6}>
-            <SText m={searchStyle.padding} whiteSpace="nowrap" fontWeight={500}>
+            <SText
+              m={searchStyle.padding}
+              whiteSpace="nowrap"
+              fontWeight={500}
+              sx={localPreview ? { color: 'text.primary' } : undefined}
+            >
               {addEllipsisIfNeeded(companyName, 20)}
             </SText>
             <SText sx={{ p: searchStyle.padding, color: 'grey.400' }}>/</SText>
-            <KBarSearch style={searchStyle} placeholder="Pesquisar..." />
+            <KBarSearch
+              style={{ ...searchStyle, ...surface }}
+              placeholder="Pesquisar..."
+            />
           </SFlex>
           <KBarResultList />
         </KBarAnimator>

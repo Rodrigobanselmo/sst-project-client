@@ -49,6 +49,9 @@ const ResultItem = React.forwardRef<
   }
 >(({ action, active, currentRootActionId }, ref) => {
   const { palette } = useTheme();
+  const localPreview =
+    process.env.NODE_ENV === 'development' &&
+    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1';
 
   const ancestors = useMemo(() => {
     if (!currentRootActionId) return action.ancestors;
@@ -63,7 +66,15 @@ const ResultItem = React.forwardRef<
       ref={ref}
       sx={{
         padding: '12px 16px',
-        background: active ? palette.grey[200] : 'transparent',
+        background: active
+          ? localPreview
+            ? palette.action.selected
+            : palette.grey[200]
+          : 'transparent',
+        ...(localPreview && {
+          color: palette.text.primary,
+          '& .MuiSvgIcon-root': { color: palette.text.secondary },
+        }),
         borderLeft: `4px solid ${active ? palette.grey[500] : 'transparent'}`,
         cursor: 'pointer',
         display: 'flex',
