@@ -124,16 +124,39 @@ export function RiskEditorRecordAction({
   showLabel?: boolean;
 }) {
   const context = useContext(RiskEditorActionsContext);
-  if (showLabel) {
+  const record = useCharacterizationRecord();
+  const labeledGsePreview = record?.compactPreview && record.kind === 'gse';
+  if (showLabel || labeledGsePreview) {
     const Icon = {
       save: SaveOutlined,
       exit: ExitToAppOutlined,
       cancel: CloseRounded,
       delete: DeleteOutline,
     }[command];
-    return (
+    const explanation = {
+      save: pendingChanges
+        ? 'Salvar as alterações e continuar neste GSE.'
+        : 'Nenhuma alteração pendente para salvar.',
+      exit: pendingChanges
+        ? 'Salvar as alterações e voltar à lista de GSEs.'
+        : 'Nenhuma alteração pendente para salvar e sair.',
+      cancel:
+        'Fechar o GSE. Se houver alterações não salvas, será solicitada confirmação.',
+      delete: 'Excluir este GSE. A exclusão exige confirmação.',
+    }[command];
+    const button = (
       <SActionButton
         {...props}
+        {...(labeledGsePreview && {
+          appearance: 'command' as const,
+          disabled:
+            props.disabled ||
+            ((command === 'save' || command === 'exit') && !pendingChanges),
+          style: {
+            ...props.style,
+            order: { delete: 0, save: 1, exit: 2, cancel: 3 }[command],
+          },
+        })}
         startIcon={<Icon sx={{ fontSize: 20 }} />}
         sx={[
           ...(Array.isArray(props.sx) ? props.sx : props.sx ? [props.sx] : []),
@@ -142,8 +165,22 @@ export function RiskEditorRecordAction({
             : []),
         ]}
       >
-        {children}
+        {labeledGsePreview && command === 'cancel' ? 'Fechar' : children}
       </SActionButton>
+    );
+    return labeledGsePreview ? (
+      <Tooltip title={explanation}>
+        <span
+          style={{
+            display: 'inline-flex',
+            order: { delete: 0, save: 1, exit: 2, cancel: 3 }[command],
+          }}
+        >
+          {button}
+        </span>
+      </Tooltip>
+    ) : (
+      button
     );
   }
   if (!context || (!context.target && !context.compactActive))

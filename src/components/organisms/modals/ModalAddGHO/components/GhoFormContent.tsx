@@ -461,6 +461,7 @@ export const GhoFormContent = ({
       </RiskEditorRecordAction>
       <RiskEditorRecordAction
         command="exit"
+        pendingChanges={saveActionColor === 'error'}
         type="submit"
         sx={
           saveActionColor === 'error'

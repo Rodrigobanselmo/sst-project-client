@@ -1,3 +1,4 @@
+import { useCharacterizationRecord } from './CharacterizationRecordContext';
 import {
   createContext,
   ReactNode,
@@ -23,6 +24,7 @@ import {
 
 const CompactCommands = createContext(false);
 export function RiskCommandBar({ children }: { children: ReactNode }) {
+  const localRecordPreview = useCharacterizationRecord()?.compactPreview;
   const ref = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
   useEffect(() => {
@@ -43,6 +45,12 @@ export function RiskCommandBar({ children }: { children: ReactNode }) {
           flexWrap: 'wrap',
           gap: 4,
           minWidth: 0,
+          ...(localRecordPreview && {
+            flexWrap: 'nowrap',
+            overflowX: 'auto',
+            '& > *': { flexShrink: 0 },
+            '& .MuiButton-root': { whiteSpace: 'nowrap' },
+          }),
         }}
       >
         {children}
