@@ -126,3 +126,11 @@ Conferência visual nos modos clássico e roleta: Monitoramento de HO → Campan
 Os seletores internos do Plano de Ação agora são filhos da navegação contextual, compartilhando o modo selecionado e a faixa horizontal. No modo roleta, Módulos da empresa → Plano de Ação → Visão geral → Vínculos/Ações ficam alinhados, sem títulos e conectores verticais antigos. No modo clássico, os seletores em cards permanecem disponíveis. Fora do opt-in local, os filhos são renderizados ao lado da navegação original, sem aplicar a apresentação experimental.
 
 Conferidos no navegador os quatro centros alinhados, a seleção provisória sem troca até o clique, a troca entre Vínculos e Ações, a substituição por Visualização PGR removendo o nível dependente, e a alternância para o modo clássico. Apenas local, sem publicação.
+
+## Formulários, Absenteísmo, eSocial e breadcrumb externo
+
+Formulários (incluindo Biblioteca) e Absenteísmo passam os seletores internos como filhos da navegação contextual, compartilhando o modo e a faixa horizontal; os títulos e conectores antigos são ocultados somente no modo roleta. eSocial já usa a faixa compartilhada e agora apresenta Visão geral como destino explícito quando nenhum evento está selecionado, sem título redundante na roleta. Canais de comunicação usa a barra compartilhada e não possui outro seletor de níveis fora dela; sua lista de canais é conteúdo operacional.
+
+O breadcrumb usa, apenas no opt-in local, a identificação canônica do módulo como alternativa quando a rota externa não corresponde ao catálogo lateral. Isso inclui Módulos da empresa antes de Caracterização no Assistente de GSE, preservando os segmentos especializados seguintes. Modo clássico e produção preservam sua apresentação; não foram ampliadas permissões.
+
+Validação: lint, TypeScript, diff check e sete testes existentes de hierarquia/alinhamento de breadcrumb passaram. A conferência visual final desta revisão NÃO foi concluída: as tentativas no Assistente, Absenteísmo e Formulários ficaram em carregamento incompleto ou timeout do navegador local. Não há evidência visual suficiente para declarar validadas as quatro telas nesta revisão. Somente local, sem publicação.
