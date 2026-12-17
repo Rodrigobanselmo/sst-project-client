@@ -1,3 +1,6 @@
+import { GridNavigationSelector } from '../CompanyFlow/GridNavigationSelector';
+import { useAuth } from 'core/contexts/AuthContext';
+import { RoutesEnum } from 'core/enums/routes.enums';
 import { useMainMenuNavigation } from '../CompanyFlow/hooks/useMainMenuNavigation';
 import MenuIcon from '@mui/icons-material/Menu';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
@@ -21,6 +24,7 @@ import { SearchBar } from './SearchBar/SearchBar';
 
 export function Header(): JSX.Element {
   const { pathname } = useRouter();
+  const { user } = useAuth();
   const { open, isTablet } = useSidebarDrawer();
   const mainMenu = useMainMenuNavigation();
   const isCompanyFlow =
@@ -86,7 +90,23 @@ export function Header(): JSX.Element {
           id="wheel-navigation-center-header"
           direction="row"
           sx={{ alignItems: 'center' }}
-        />
+        >
+          {pathname === RoutesEnum.PROFILE && (
+            <GridNavigationSelector
+              id="profile-navigation-center"
+              title="Central de navegação"
+              triggerLabel="Central de navegação"
+              captionTrigger
+              navigationCenter
+              presentation="node"
+              favoriteUserId={user?.id}
+              favoriteCatalog={mainMenu.favoriteCatalog}
+              groups={mainMenu.groups}
+              items={mainMenu.items}
+              activeId={null}
+            />
+          )}
+        </Stack>
         <Stack
           direction="row"
           data-header-tools="true"
