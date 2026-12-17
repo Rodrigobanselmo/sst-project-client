@@ -16,7 +16,10 @@ export function MainMenuPageNav() {
   const localPreview =
     process.env.NODE_ENV === 'development' &&
     process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1';
-  if (localPreview && active.section === 'librariesAndCuration')
+  if (
+    localPreview &&
+    ['librariesAndCuration', 'administration'].includes(active.section)
+  )
     return (
       <Box sx={{ px: [10, 10, 15] }}>
         <CompanyWorkspaceContextualNav catalogueOnly>
@@ -56,12 +59,14 @@ function MainMenuPageNavContent() {
         px:
           process.env.NODE_ENV === 'development' &&
           process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
-          active.section === 'librariesAndCuration'
+          ['librariesAndCuration', 'administration'].includes(active.section)
             ? 0
             : [10, 10, 15],
         ...(process.env.NODE_ENV === 'development' &&
           process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
-          active.section === 'librariesAndCuration' && {
+          ['librariesAndCuration', 'administration'].includes(
+            active.section,
+          ) && {
             '& [data-navigation-catalogue-level="true"]': { maxWidth: 'none' },
             '& [data-navigation-record-branch="true"]': {
               minWidth: 0,
