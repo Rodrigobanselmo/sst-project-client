@@ -98,7 +98,10 @@ export function RiskAreaSelector({
               borderColor: getCompanyNavigationColor,
             }}
           >
-            <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+            <Box
+              data-navigation-redundant-title="true"
+              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+            >
               Visualizações de Vínculo de riscos
             </Box>
             <GridNavigationSelector
@@ -162,7 +165,10 @@ export function RiskAreaSelector({
               borderColor: getCompanyNavigationColor,
             }}
           >
-            <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+            <Box
+              data-navigation-redundant-title="true"
+              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+            >
               Visualizações de Priorização
             </Box>
             <GridNavigationSelector
@@ -238,7 +244,10 @@ export function RiskAreaSelector({
               borderColor: getCompanyNavigationColor,
             }}
           >
-            <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+            <Box
+              data-navigation-redundant-title="true"
+              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+            >
               Tipos de importação
             </Box>
             <GridNavigationSelector
@@ -307,7 +316,10 @@ export function RiskAreaSelector({
               borderColor: getCompanyNavigationColor,
             }}
           >
-            <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+            <Box
+              data-navigation-redundant-title="true"
+              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+            >
               Visualizações de Visão geral
             </Box>
             <GridNavigationSelector
@@ -368,7 +380,10 @@ export function RiskAreaSelector({
                     borderColor: getCompanyNavigationColor,
                   }}
                 >
-                  <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+                  <Box
+                    data-navigation-redundant-title="true"
+                    sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+                  >
                     Famílias de Dados Técnicos
                   </Box>
                   <GridNavigationSelector

@@ -104,7 +104,7 @@ export function CharacterizationRecordNavigation({
       onBack={onBack}
     >
       <Box
-        data-navigation-redundant-title={kind === 'gse' ? 'true' : undefined}
+        data-navigation-redundant-title="true"
         sx={{
           color: 'text.secondary',
           fontSize: 11,

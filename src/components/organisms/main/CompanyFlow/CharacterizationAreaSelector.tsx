@@ -245,7 +245,10 @@ export function CharacterizationAreaSelector({
             ...navigationContinuationSx,
           }}
         >
-          <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+          <Box
+            data-navigation-redundant-title="true"
+            sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+          >
             Páginas de Produtos Químicos
           </Box>
           <GridNavigationSelector
@@ -304,6 +307,7 @@ export function CharacterizationAreaSelector({
             }}
           >
             <Box
+              data-navigation-redundant-title="true"
               sx={{
                 color: 'text.secondary',
                 fontSize: 11,
