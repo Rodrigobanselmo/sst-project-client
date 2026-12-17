@@ -2,7 +2,7 @@ import { HorizontalNavigationRow } from './HorizontalNavigationRow';
 import { getNavigationCategoryOptions } from './navigation-category-options';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { navigationBracketPreviewSx } from './navigation-bracket-preview.styles';
-import { useContext, useState } from 'react';
+import { ReactNode, useContext, useState } from 'react';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { DocumentModelsNavigation } from 'components/organisms/pgrModelBuilder/DocumentModelsNavigation';
 import { isCompanyModelsPathname } from 'core/constants/company-models-navigation.constants';
@@ -583,7 +583,11 @@ function WheelNavigationCenter() {
 }
 
 /** Opt-in development preview. Production always renders the existing navigation. */
-export function CompanyWorkspaceContextualNav(props: {
+export function CompanyWorkspaceContextualNav({
+  children,
+  ...props
+}: {
+  children?: ReactNode;
   companyId?: string;
   revealNavigationCenter?: boolean;
 }) {
@@ -592,7 +596,12 @@ export function CompanyWorkspaceContextualNav(props: {
     process.env.NODE_ENV !== 'development' ||
     process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE !== '1'
   ) {
-    return <LegacyCompanyWorkspaceContextualNav {...props} />;
+    return (
+      <>
+        <LegacyCompanyWorkspaceContextualNav {...props} />
+        {children}
+      </>
+    );
   }
   return (
     <Box
@@ -652,6 +661,7 @@ export function CompanyWorkspaceContextualNav(props: {
           <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
             <HorizontalNavigationRow enabled={brackets}>
               <LegacyCompanyWorkspaceContextualNav {...props} />
+              {children}
             </HorizontalNavigationRow>
           </Box>
           {brackets && <WheelNavigationCenter />}

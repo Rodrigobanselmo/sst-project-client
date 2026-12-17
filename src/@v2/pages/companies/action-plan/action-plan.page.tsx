@@ -44,116 +44,127 @@ export const ActionPlanPage = () => {
             mb: 12,
           }}
         >
-          <CompanyWorkspaceContextualNav companyId={companyId} />
-          <Box
-            sx={{
-              flex: { xs: '1 1 100%', md: '1 1 0' },
-              minWidth: 0,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              '&::before': {
-                content: '""',
-                ...navigationLineSx,
-              },
-            }}
-          >
-            <Box sx={{ minWidth: 0 }}>
-              <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
-                Páginas de Plano de Ação
-              </Box>
-              <GridNavigationSelector
-                presentation="cards"
-                id="action-plan-section"
-                title="Páginas de Plano de Ação"
-                activeId={String(activeTab)}
-                items={[
-                  {
-                    id: '1',
-                    label: 'Visão geral',
-                    href: sectionHref(1),
-                    icon: ViewListOutlined,
-                    shallow: true,
-                  },
-                  {
-                    id: '3',
-                    label: 'Visualização PGR',
-                    href: sectionHref(3),
-                    icon: TableChartOutlined,
-                    shallow: true,
-                  },
-                  {
-                    id: '2',
-                    label: 'Revisão e aprovação',
-                    href: sectionHref(2),
-                    icon: FactCheckOutlined,
-                    shallow: true,
-                  },
-                ]}
-              />
-              {activeTab === 1 && (
+          <CompanyWorkspaceContextualNav companyId={companyId}>
+            <Box
+              data-navigation-legacy-continuation="true"
+              sx={{
+                flex: { xs: '1 1 100%', md: '1 1 0' },
+                minWidth: 0,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                '&::before': {
+                  content: '""',
+                  ...navigationLineSx,
+                },
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
                 <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    ml: '12px',
-                    minWidth: 0,
-                  }}
+                  data-navigation-redundant-title="true"
+                  sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
                 >
+                  Páginas de Plano de Ação
+                </Box>
+                <GridNavigationSelector
+                  presentation="cards"
+                  id="action-plan-section"
+                  title="Páginas de Plano de Ação"
+                  activeId={String(activeTab)}
+                  items={[
+                    {
+                      id: '1',
+                      label: 'Visão geral',
+                      href: sectionHref(1),
+                      icon: ViewListOutlined,
+                      shallow: true,
+                    },
+                    {
+                      id: '3',
+                      label: 'Visualização PGR',
+                      href: sectionHref(3),
+                      icon: TableChartOutlined,
+                      shallow: true,
+                    },
+                    {
+                      id: '2',
+                      label: 'Revisão e aprovação',
+                      href: sectionHref(2),
+                      icon: FactCheckOutlined,
+                      shallow: true,
+                    },
+                  ]}
+                />
+                {activeTab === 1 && (
                   <Box
-                    aria-hidden
                     sx={{
-                      ...navigationBranchLineSx,
-                    }}
-                  />
-                  <Box
-                    sx={{
-                      flex: 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      ml: '12px',
                       minWidth: 0,
-                      mt: 6,
-                      pl: 6,
-                      borderLeft: '1px solid',
-                      borderColor: getCompanyNavigationColor,
                     }}
                   >
-                    <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
-                      Páginas de Visão geral
-                    </Box>
-                    <GridNavigationSelector
-                      presentation="cards"
-                      id="action-plan-overview"
-                      title="Páginas de Visão geral"
-                      activeId={
-                        router.query.view === 'grouped' ? 'grouped' : 'links'
-                      }
-                      items={[
-                        {
-                          id: 'links',
-                          label: 'Vínculos',
-                          icon: AccountTreeOutlined,
-                        },
-                        {
-                          id: 'grouped',
-                          label: 'Ações',
-                          icon: ViewListOutlined,
-                        },
-                      ].map((item) => {
-                        const url = new URL(sectionHref(1), 'http://localhost');
-                        url.searchParams.set('view', item.id);
-                        url.searchParams.set('page', '1');
-                        url.searchParams.delete('operationalGrouping');
-                        return {
-                          ...item,
-                          href: url.pathname + url.search,
-                          shallow: true,
-                        };
-                      })}
+                    <Box
+                      aria-hidden
+                      sx={{
+                        ...navigationBranchLineSx,
+                      }}
                     />
+                    <Box
+                      sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        mt: 6,
+                        pl: 6,
+                        borderLeft: '1px solid',
+                        borderColor: getCompanyNavigationColor,
+                      }}
+                    >
+                      <Box
+                        data-navigation-redundant-title="true"
+                        sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+                      >
+                        Páginas de Visão geral
+                      </Box>
+                      <GridNavigationSelector
+                        presentation="cards"
+                        id="action-plan-overview"
+                        title="Páginas de Visão geral"
+                        activeId={
+                          router.query.view === 'grouped' ? 'grouped' : 'links'
+                        }
+                        items={[
+                          {
+                            id: 'links',
+                            label: 'Vínculos',
+                            icon: AccountTreeOutlined,
+                          },
+                          {
+                            id: 'grouped',
+                            label: 'Ações',
+                            icon: ViewListOutlined,
+                          },
+                        ].map((item) => {
+                          const url = new URL(
+                            sectionHref(1),
+                            'http://localhost',
+                          );
+                          url.searchParams.set('view', item.id);
+                          url.searchParams.set('page', '1');
+                          url.searchParams.delete('operationalGrouping');
+                          return {
+                            ...item,
+                            href: url.pathname + url.search,
+                            shallow: true,
+                          };
+                        })}
+                      />
+                    </Box>
                   </Box>
-                </Box>
-              )}
+                )}
+              </Box>
             </Box>
-          </Box>
+          </CompanyWorkspaceContextualNav>
         </Box>
         <ActionPlanContent companyId={companyId} />
       </SContainer>
