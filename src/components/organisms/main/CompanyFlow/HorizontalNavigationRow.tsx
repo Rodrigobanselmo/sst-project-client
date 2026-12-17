@@ -28,9 +28,6 @@ export function HorizontalNavigationRow({
               pt: '72px',
               pb: '72px',
               scrollbarWidth: 'thin',
-              '& [data-navigation-center-caption="true"]': {
-                bottom: 'calc(100% + 64px)',
-              },
               // Flatten layout containers, not the selectors that own the behavior.
               '& .MuiBox-root:has([data-navigation-horizontal-level="true"]):not([data-navigation-horizontal-level="true"]):not([data-navigation-horizontal-root-container="true"])':
                 {

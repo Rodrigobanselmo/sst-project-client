@@ -176,24 +176,26 @@ function LegacyCompanyWorkspaceContextualNav({
       data-navigation-horizontal-root-container="true"
       sx={{ position: 'relative', flexShrink: 0, maxWidth: '100%' }}
     >
-      <Box
-        data-navigation-center-caption="true"
-        sx={{ position: 'absolute', bottom: '100%', left: 0 }}
-      >
-        <GridNavigationSelector
-          id="company-navigation-center"
-          title="Central de navegação"
-          triggerLabel="Central de navegação"
-          captionTrigger
-          navigationCenter
-          favoriteUserId={user?.id}
-          favoriteCatalog={mainMenu.favoriteCatalog}
-          groups={mainMenu.groups}
-          items={mainMenu.items}
-          activeId={mainMenu.menuActive?.id ?? null}
-          presentation="node"
-        />
-      </Box>
+      {!compactPreview && (
+        <Box
+          data-navigation-center-caption="true"
+          sx={{ position: 'absolute', bottom: '100%', left: 0 }}
+        >
+          <GridNavigationSelector
+            id="company-navigation-center"
+            title="Central de navegação"
+            triggerLabel="Central de navegação"
+            captionTrigger
+            navigationCenter
+            favoriteUserId={user?.id}
+            favoriteCatalog={mainMenu.favoriteCatalog}
+            groups={mainMenu.groups}
+            items={mainMenu.items}
+            activeId={mainMenu.menuActive?.id ?? null}
+            presentation="node"
+          />
+        </Box>
+      )}
       {compactPreview ? categorySelector : companyModulePicker}
     </Box>
   );
@@ -539,6 +541,29 @@ function LegacyCompanyWorkspaceContextualNav({
   );
 }
 
+/** Keep the central catalogue outside the scrollable wheel strip. */
+function WheelNavigationCenter() {
+  const mainMenu = useMainMenuNavigation();
+  const { user } = useAuth();
+  return (
+    <Box sx={{ flex: '0 0 auto' }}>
+      <GridNavigationSelector
+        id="wheel-navigation-center"
+        title="Central de navegação"
+        triggerLabel="Central de navegação"
+        captionTrigger
+        navigationCenter
+        favoriteUserId={user?.id}
+        favoriteCatalog={mainMenu.favoriteCatalog}
+        groups={mainMenu.groups}
+        items={mainMenu.items}
+        activeId={mainMenu.menuActive?.id ?? null}
+        presentation="node"
+      />
+    </Box>
+  );
+}
+
 /** Opt-in development preview. Production always renders the existing navigation. */
 export function CompanyWorkspaceContextualNav(props: {
   companyId?: string;
@@ -607,6 +632,7 @@ export function CompanyWorkspaceContextualNav(props: {
               <LegacyCompanyWorkspaceContextualNav {...props} />
             </HorizontalNavigationRow>
           </Box>
+          {brackets && <WheelNavigationCenter />}
           <Tooltip
             title={
               brackets
