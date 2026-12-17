@@ -194,17 +194,6 @@ export function CharacterizationRecordNavigation({
                     Carregar mais
                   </SActionButton>
                 )}
-                <SActionButton
-                  appearance="brand-light"
-                  startIcon={<ArrowBackRounded />}
-                  disabled={disabled || !!pendingSelection}
-                  onClick={() => {
-                    setAnchor(null);
-                    setPendingSelection({ type: 'back' });
-                  }}
-                >
-                  Voltar para a lista
-                </SActionButton>
               </Box>
             }
           />
