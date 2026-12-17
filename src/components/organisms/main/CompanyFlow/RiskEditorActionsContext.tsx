@@ -61,8 +61,14 @@ export function RiskEditorActionsProvider({
 export function RiskEditorPageActions({ children }: { children: ReactNode }) {
   const context = useContext(RiskEditorActionsContext);
   const horizontalPreview = useCharacterizationRecord()?.compactPreview;
-  return context?.target && !horizontalPreview ? (
-    createPortal(children, context.target)
+  return context?.target ? (
+    createPortal(
+      <>
+        {horizontalPreview && <CharacterizationHistoryOutlet actions />}
+        {children}
+      </>,
+      context.target,
+    )
   ) : (
     <Box
       sx={{
@@ -86,11 +92,22 @@ export function RiskEditorPageActions({ children }: { children: ReactNode }) {
 
 export function RiskEditorActionsOutlet() {
   const context = useContext(RiskEditorActionsContext);
+  const horizontalPreview = useCharacterizationRecord()?.compactPreview;
   if (!context) return null;
   return (
     <Box
       ref={context.setTarget}
-      sx={{ ml: 'auto', minWidth: 0, maxWidth: '100%' }}
+      sx={{
+        ml: 'auto',
+        minWidth: 0,
+        maxWidth: '100%',
+        ...(horizontalPreview && {
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          flexWrap: 'nowrap',
+        }),
+      }}
     />
   );
 }
