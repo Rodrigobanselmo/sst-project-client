@@ -183,6 +183,9 @@ export function CharacterizationAreaSelector({
       )}
       <Box
         data-navigation-raised-levels="true"
+        data-navigation-gse-inline={
+          isGse && correctedHierarchy ? 'true' : undefined
+        }
         sx={{
           minWidth: 0,
           ...(isGse || (record?.kind === 'element' && tab === Tab.ENVIRONMENTS)
@@ -191,6 +194,7 @@ export function CharacterizationAreaSelector({
         }}
       >
         <Box
+          data-navigation-section-header="true"
           sx={{
             display: 'flex',
             alignItems: 'flex-start',

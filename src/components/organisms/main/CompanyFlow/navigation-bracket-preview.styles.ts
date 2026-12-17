@@ -11,6 +11,21 @@ export const navigationBracketPreviewSx = (theme: Theme) => ({
   '&& [data-navigation-redundant-title="true"]': { display: 'none' },
   '--company-navigation-node-center': '16px',
   '--company-navigation-settings-center': '36px',
+  '&& [data-navigation-gse-inline="true"]': {
+    [theme.breakpoints.up('lg')]: {
+      display: 'grid',
+      gridTemplateColumns: 'max-content minmax(0, 1fr) max-content',
+      columnGap: '24px',
+      position: 'relative',
+      alignItems: 'start',
+      '& > [data-navigation-section-header="true"]': { display: 'contents' },
+      '& > [data-navigation-section-header="true"] > :first-child': { gridColumn: 1, gridRow: 1 },
+      '& [data-navigation-history-outlet="true"]': { gridColumn: 3, gridRow: 1 },
+      '& > [data-navigation-record-branch="true"]': { gridColumn: 2, gridRow: 1, ml: 0 },
+      '& > [data-navigation-record-branch="true"] > [data-navigation-branch-line="true"]': { width: 0 },
+      '& > [data-navigation-record-branch="true"] > [data-navigation-branch-content="true"]': { mt: '2px', pl: 0 },
+    },
+  },
   '&& [data-navigation-raised-levels="true"]': {
     mt: { lg: '-60px' },
   },

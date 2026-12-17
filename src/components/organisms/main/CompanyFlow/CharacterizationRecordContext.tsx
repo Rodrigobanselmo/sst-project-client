@@ -150,6 +150,7 @@ export function CharacterizationHistoryOutlet() {
   const context = useCharacterizationRecord();
   return (
     <div
+      data-navigation-history-outlet="true"
       ref={context?.setHistoryTarget}
       style={{ marginLeft: 'auto', maxWidth: '100%', paddingTop: '8px' }}
     />

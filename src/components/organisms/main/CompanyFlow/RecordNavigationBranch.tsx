@@ -20,6 +20,7 @@ export function RecordNavigationBranch({
 }) {
   return (
     <Box
+      data-navigation-record-branch="true"
       sx={{
         display: 'flex',
         alignItems: 'center',

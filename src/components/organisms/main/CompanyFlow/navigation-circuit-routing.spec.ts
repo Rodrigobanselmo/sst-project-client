@@ -54,3 +54,13 @@ test('wrapped children receive a separate rail approached from outside the rows'
   assert.ok(paths.includes('M 97 14 H 92 V 74'));
   assert.ok(paths.includes('M 180 74 V 78'));
 });
+
+test('children beside GSE receive a rail above them reached from its right side', () => {
+  assert.deepEqual(
+    circuitGroupTracks(node(100, 140, 0), [
+      node(164, 284, 0),
+      node(292, 442, 0),
+    ]),
+    ['M 143 14 H 148 V -6', 'M 148 -6 H 367', 'M 224 -6 V -2', 'M 367 -6 V -2'],
+  );
+});

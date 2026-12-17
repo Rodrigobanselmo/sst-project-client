@@ -36,9 +36,12 @@ export function circuitGroupTracks(
     const sourceX = (source.left + source.right) / 2;
     const railX =
       Math.min(source.left, ...children.map((child) => child.left)) - 8;
-    const entry = index === 0 ? sourceX : railX;
-    const paths =
-      index === 0
+    const beside = index === 0 && Math.abs(top - source.top) < 3;
+    const sideRail = source.right + 8;
+    const entry = beside ? sideRail : index === 0 ? sourceX : railX;
+    const paths = beside
+      ? [`M ${source.right + 3} ${source.y} H ${sideRail} V ${lane}`]
+      : index === 0
         ? [`M ${sourceX} ${source.bottom + 2} V ${lane}`]
         : [`M ${source.left - 3} ${source.y} H ${railX} V ${lane}`];
     paths.push(
