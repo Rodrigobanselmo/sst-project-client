@@ -120,3 +120,9 @@ A faixa horizontal reserva 72 px acima e abaixo dos gatilhos, mantendo a legenda
 A identificação local de Módulos da empresa passou a usar também o resolvedor de rotas dos módulos, em ambos os modos, em vez de depender exclusivamente da correspondência do catálogo lateral. O nome do módulo atual é preservado no gatilho mesmo quando ele não está entre as opções de troca do catálogo filtrado por permissões. Não foram adicionados destinos nem permissões.
 
 Conferência visual nos modos clássico e roleta: Monitoramento de HO → Campanhas; Gestão da empresa → Alertas → Empresas; Programas e Laudos → Criação de documentos → PGR; Cadastros Técnicos → Matrizes de Risco; Módulos da empresa → Plano de Ação, com Visão geral / Visualização PGR / Revisão e aprovação disponíveis no controle complementar da página. Essa amostra cobre as montagens compartilhadas principais; não representa abertura manual de cada página e de cada registro do sistema. Apenas no protótipo local, sem publicação.
+
+## Plano de Ação com todos os níveis no mesmo estilo
+
+Os seletores internos do Plano de Ação agora são filhos da navegação contextual, compartilhando o modo selecionado e a faixa horizontal. No modo roleta, Módulos da empresa → Plano de Ação → Visão geral → Vínculos/Ações ficam alinhados, sem títulos e conectores verticais antigos. No modo clássico, os seletores em cards permanecem disponíveis. Fora do opt-in local, os filhos são renderizados ao lado da navegação original, sem aplicar a apresentação experimental.
+
+Conferidos no navegador os quatro centros alinhados, a seleção provisória sem troca até o clique, a troca entre Vínculos e Ações, a substituição por Visualização PGR removendo o nível dependente, e a alternância para o modo clássico. Apenas local, sem publicação.
