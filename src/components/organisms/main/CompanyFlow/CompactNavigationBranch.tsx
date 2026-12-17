@@ -1,4 +1,4 @@
-import { ReactNode, useCallback } from 'react';
+import { ReactNode, useCallback, useState } from 'react';
 import NextLink from 'next/link';
 import { Box, ButtonBase, Popover } from '@mui/material';
 import AppsRounded from '@mui/icons-material/AppsRounded';
@@ -39,14 +39,18 @@ export function CompactNavigationBranch({
     0,
     items.findIndex((item) => item.id === activeId),
   );
+  const visibleRows = Math.min(VISIBLE_ROWS, Math.max(1, items.length));
+  const centerOffset = ((visibleRows - 1) * ROW_HEIGHT) / 2;
+  const [centerRow, setCenterRow] = useState(0);
   const initializeList = useCallback(
     (list: HTMLUListElement | null) => {
-      if (list)
-        list.scrollTop = circular
-          ? cycleHeight * 2 + selectedIndex * ROW_HEIGHT
-          : 0;
+      if (list) {
+        const row = circular ? items.length * 2 + selectedIndex : 0;
+        list.scrollTop = Math.max(0, row * ROW_HEIGHT - centerOffset);
+        setCenterRow(row);
+      }
     },
-    [circular, cycleHeight, selectedIndex],
+    [circular, items.length, selectedIndex, centerOffset],
   );
   // Repeated cycles allow native wheel/trackpad scrolling across either boundary.
   // Recentring by whole cycles keeps the displayed options in exactly the same position.
@@ -79,7 +83,12 @@ export function CompactNavigationBranch({
     >
       <Box
         data-compact-navigation-branch="true"
-        sx={navigationBracketPreviewSx}
+        sx={[
+          navigationBracketPreviewSx,
+          {
+            '&& [data-wheel-focused="true"]': { fontWeight: 700 },
+          },
+        ]}
       >
         {header}
         <Box
@@ -96,8 +105,11 @@ export function CompactNavigationBranch({
                 cycleHeight * 2 +
                 (((offset % cycleHeight) + cycleHeight) % cycleHeight);
             }
-            const index =
-              Math.floor(list.scrollTop / ROW_HEIGHT) % items.length;
+            const row = Math.round(
+              (list.scrollTop + centerOffset) / ROW_HEIGHT,
+            );
+            setCenterRow(row);
+            const index = row % items.length;
             if (index >= items.length - VISIBLE_ROWS) onScrollEnd?.();
           }}
           onKeyDown={(event) => {
@@ -121,14 +133,14 @@ export function CompactNavigationBranch({
                   : index + (event.key === 'ArrowDown' ? 1 : -1);
             const target = controls[(next + controls.length) % controls.length];
             target?.focus({ preventScroll: true });
-            if (target) list.scrollTop = target.offsetTop;
+            if (target) list.scrollTop = target.offsetTop - centerOffset;
           }}
           sx={{
             position: 'relative',
             listStyle: 'none',
             m: 0,
             p: 0,
-            height: `${Math.min(VISIBLE_ROWS, Math.max(1, items.length)) * ROW_HEIGHT}px`,
+            height: `${visibleRows * ROW_HEIGHT}px`,
             maxHeight: '55vh',
             overflowY: 'auto',
             overflowX: 'hidden',
@@ -144,13 +156,17 @@ export function CompactNavigationBranch({
           {rows.map(({ item, cycle, index }) => {
             const Icon = item.icon ?? AppsRounded;
             const selected = item.id === activeId;
+            const distance = Math.abs(cycle * items.length + index - centerRow);
+            const centered = distance === 0;
             return (
               <Box
                 component="li"
                 key={`${cycle}-${item.id}`}
                 sx={{
                   height: `${ROW_HEIGHT}px`,
-                  scrollSnapAlign: 'start',
+                  opacity: centered ? 1 : distance === 1 ? 0.55 : 0.3,
+                  transition: 'opacity 120ms ease',
+                  scrollSnapAlign: 'center',
                   display: 'flex',
                   alignItems: 'center',
                 }}
@@ -169,13 +185,14 @@ export function CompactNavigationBranch({
                     }
                   }}
                   data-compact-navigation-node="true"
-                  data-nav-active={selected ? 'true' : 'false'}
+                  data-nav-active={centered ? 'true' : 'false'}
+                  data-wheel-focused={centered ? 'true' : 'false'}
                   aria-current={selected ? 'page' : undefined}
                   title={item.description ?? item.label}
                   sx={{
                     justifyContent: 'flex-start',
                     textAlign: 'left',
-                    color: selected
+                    color: centered
                       ? getCompanyNavigationColor
                       : 'text.primary',
                   }}
