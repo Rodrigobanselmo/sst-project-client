@@ -1,3 +1,4 @@
+import { RoutesEnum } from 'core/enums/routes.enums';
 import { useMainMenuNavigation } from '../../CompanyFlow/hooks/useMainMenuNavigation';
 import { MainMenuBreadcrumb } from './components/MainMenuBreadcrumb';
 import { GroupedBreadcrumbArea } from './components/GroupedBreadcrumbArea';
@@ -47,6 +48,12 @@ export function Location(): JSX.Element {
     showDocumentsSubareaMenu,
     companyId,
   } = useLocation(mainMenu);
+
+  if (pathname === RoutesEnum.PROFILE) {
+    return (
+      <MainMenuBreadcrumb trail={['Perfil']} companyId={mainMenu.companyId} />
+    );
+  }
 
   if (mainMenu.active) {
     return (

@@ -29,7 +29,9 @@ export function Header(): JSX.Element {
   const { open, isTablet } = useSidebarDrawer();
   const mainMenu = useMainMenuNavigation();
   const isCompanyFlow =
-    isCompanyFlowPathname(pathname) || Boolean(mainMenu.active);
+    isCompanyFlowPathname(pathname) ||
+    Boolean(mainMenu.active) ||
+    pathname === RoutesEnum.PROFILE;
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
