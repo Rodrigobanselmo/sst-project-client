@@ -1,7 +1,9 @@
 import { FormApplicationPagesOutlet } from './FormApplicationPagesNavigation';
 import { FormApplicationStatusEnum } from '@v2/models/form/enums/form-status.enum';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, useContext } from 'react';
+import { CompactNavigationPreviewContext } from 'components/organisms/main/CompanyFlow/CompactNavigationPreviewContext';
+import { GridNavigationSelector } from 'components/organisms/main/CompanyFlow/GridNavigationSelector';
 import { useDebounce } from 'use-debounce';
 import { useRouter } from 'next/router';
 import { Box } from '@mui/material';
@@ -21,6 +23,7 @@ export function FormApplicationNavigation({
   companyId: string;
   applicationId: string;
 }) {
+  const compact = useContext(CompactNavigationPreviewContext);
   const router = useRouter();
   const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebounce(search, 250);
@@ -68,6 +71,37 @@ export function FormApplicationNavigation({
   );
   const options = campaigns.data?.pages.flatMap((page) => page.results) ?? [];
   const single = !search && campaigns.data?.pages[0]?.pagination.total === 1;
+  if (compact) {
+    const records = [
+      formApplication,
+      ...options.filter((item) => item.id !== applicationId),
+    ];
+    const query =
+      typeof router.query.tabWorkspaceId === 'string'
+        ? `?tabWorkspaceId=${encodeURIComponent(router.query.tabWorkspaceId)}`
+        : '';
+    return (
+      <>
+        <SHeaderTag title={name} />
+        <Box data-navigation-horizontal-pass-through="true">
+          <GridNavigationSelector
+            id="form-application-record"
+            title="Formulário aplicado"
+            presentation="node"
+            activeId={applicationId}
+            items={records.map((item) => ({
+              id: item.id,
+              label: item.name,
+              icon: AssignmentOutlined,
+              href: `/dashboard/empresas/${companyId}/formularios/aplicados/${item.id}${query}`,
+            }))}
+          />
+        </Box>
+        <FormApplicationPagesOutlet />
+      </>
+    );
+  }
+
   return (
     <>
       <SHeaderTag title={name} />

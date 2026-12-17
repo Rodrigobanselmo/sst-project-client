@@ -1,4 +1,12 @@
-import { createContext, ReactNode, useContext, useState } from 'react';
+import { CompactNavigationPreviewContext } from 'components/organisms/main/CompanyFlow/CompactNavigationPreviewContext';
+import { GridNavigationSelector } from 'components/organisms/main/CompanyFlow/GridNavigationSelector';
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useState,
+  useCallback,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Box } from '@mui/material';
 import BarChartOutlined from '@mui/icons-material/BarChartOutlined';
@@ -13,6 +21,8 @@ import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton'
 import { FormsNavigationBranch } from '../../../../../components/FormsNavigationBranch';
 
 const PagesContext = createContext<{
+  compact: boolean;
+  setCompact: (value: boolean) => void;
   target: HTMLDivElement | null;
   setTarget: (target: HTMLDivElement | null) => void;
 } | null>(null);
@@ -22,9 +32,10 @@ export function FormApplicationPagesProvider({
 }: {
   children: ReactNode;
 }) {
+  const [compact, setCompact] = useState(false);
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
   return (
-    <PagesContext.Provider value={{ target, setTarget }}>
+    <PagesContext.Provider value={{ target, setTarget, compact, setCompact }}>
       {children}
     </PagesContext.Provider>
   );
@@ -32,13 +43,27 @@ export function FormApplicationPagesProvider({
 
 export function FormApplicationPagesOutlet() {
   const context = useContext(PagesContext);
+  const compact = useContext(CompactNavigationPreviewContext);
+  const setTarget = context?.setTarget;
+  const setCompact = context?.setCompact;
+  const register = useCallback(
+    (target: HTMLDivElement | null) => {
+      setTarget?.(target);
+      setCompact?.(compact);
+    },
+    [setTarget, setCompact, compact],
+  );
+  if (compact)
+    return (
+      <div data-navigation-horizontal-pass-through="true" ref={register} />
+    );
   return (
     <Box sx={{ pt: 6 }}>
       <FormsNavigationBranch columns={1} compact>
         <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
           Páginas do formulário aplicado
         </Box>
-        <div ref={context?.setTarget} />
+        <div ref={register} />
       </FormsNavigationBranch>
     </Box>
   );
@@ -70,6 +95,28 @@ export function FormApplicationPagesNavigation({
   const context = useContext(PagesContext);
   if (!context) return <>{fallback}</>;
   if (!context.target) return null;
+  if (context.compact)
+    return createPortal(
+      <CompactNavigationPreviewContext.Provider value={true}>
+        <GridNavigationSelector
+          id="form-application-pages"
+          title="Páginas do formulário aplicado"
+          presentation="node"
+          activeId={String(value)}
+          items={options.map((option) => ({
+            id: String(option.value),
+            label: option.label,
+            icon: icons[option.value - 1],
+            href: '#',
+            onClick: () => {
+              if (value !== option.value) onChange(option.value);
+            },
+          }))}
+        />
+      </CompactNavigationPreviewContext.Provider>,
+      context.target,
+    );
+
   return createPortal(
     <Box
       component="nav"

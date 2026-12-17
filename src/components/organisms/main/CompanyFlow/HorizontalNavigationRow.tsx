@@ -39,6 +39,8 @@ export function HorizontalNavigationRow({
                 {
                   display: 'contents',
                 },
+              '& [data-navigation-record-branch="true"], & [data-navigation-branch-content="true"]':
+                { display: 'contents' },
               '& [data-navigation-horizontal-pass-through="true"]': {
                 display: 'contents',
               },
