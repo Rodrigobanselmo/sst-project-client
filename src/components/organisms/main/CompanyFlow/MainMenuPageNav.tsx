@@ -59,6 +59,26 @@ function MainMenuPageNavContent() {
           active.section === 'librariesAndCuration'
             ? 0
             : [10, 10, 15],
+        ...(process.env.NODE_ENV === 'development' &&
+          process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
+          active.section === 'librariesAndCuration' && {
+            '& [data-compact-navigation-layout="true"]': {
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '8px',
+              minWidth: 0,
+            },
+            '& [data-compact-navigation-node="true"]': {
+              flex: '0 0 auto',
+              width: 'max-content',
+              minWidth: 'max-content',
+              whiteSpace: 'nowrap',
+              px: '16px',
+            },
+            '& [data-compact-navigation-node="true"] *': {
+              whiteSpace: 'nowrap',
+            },
+          }),
         pt: 8,
         pb: 2,
         '& #main-menu-page-switcher': {
