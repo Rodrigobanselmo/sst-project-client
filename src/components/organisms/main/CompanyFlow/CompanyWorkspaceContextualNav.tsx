@@ -720,7 +720,15 @@ export function CompanyWorkspaceContextualNav({
               {children}
             </HorizontalNavigationRow>
           </Box>
-          {brackets && <WheelNavigationCenter />}
+          {brackets && (
+            <Portal
+              container={() =>
+                document.getElementById('wheel-navigation-center-header')
+              }
+            >
+              <WheelNavigationCenter />
+            </Portal>
+          )}
           <NavigationModeTogglePlacement>
             <Tooltip
               title={

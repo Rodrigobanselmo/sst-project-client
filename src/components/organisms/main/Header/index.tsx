@@ -83,6 +83,11 @@ export function Header(): JSX.Element {
           <HeaderWorkspaceSelect />
         </Stack>
         <Stack
+          id="wheel-navigation-center-header"
+          direction="row"
+          sx={{ alignItems: 'center' }}
+        />
+        <Stack
           direction="row"
           data-header-tools="true"
           sx={{ display: 'contents' }}
