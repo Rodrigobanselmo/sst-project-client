@@ -18,7 +18,9 @@ export function MainMenuPageNav() {
     process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1';
   if (
     localPreview &&
-    ['librariesAndCuration', 'administration'].includes(active.section)
+    ['general', 'librariesAndCuration', 'administration'].includes(
+      active.section,
+    )
   )
     return (
       <Box sx={{ px: [10, 10, 15] }}>
@@ -59,12 +61,14 @@ function MainMenuPageNavContent() {
         px:
           process.env.NODE_ENV === 'development' &&
           process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
-          ['librariesAndCuration', 'administration'].includes(active.section)
+          ['general', 'librariesAndCuration', 'administration'].includes(
+            active.section,
+          )
             ? 0
             : [10, 10, 15],
         ...(process.env.NODE_ENV === 'development' &&
           process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
-          ['librariesAndCuration', 'administration'].includes(
+          ['general', 'librariesAndCuration', 'administration'].includes(
             active.section,
           ) && {
             '& [data-navigation-catalogue-level="true"]': { maxWidth: 'none' },
