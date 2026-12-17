@@ -1,3 +1,4 @@
+import { getCompanyNavigationColor } from './navigation-colors';
 import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { Box } from '@mui/material';
@@ -12,10 +13,12 @@ export function NavigationCatalogueLevels({
   parentActiveIndex = 0,
   parentColumns = 1,
   parentOffset = 0,
+  parentAnchorOffset = 0,
 }: {
   parentActiveIndex?: number;
   parentColumns?: number;
   parentOffset?: number;
+  parentAnchorOffset?: number;
   levels: Array<{
     id: string;
     label: string;
@@ -26,6 +29,7 @@ export function NavigationCatalogueLevels({
   const compactPreview = useContext(CompactNavigationPreviewContext);
   const containerRef = useRef<HTMLDivElement>(null);
   const [childOffset, setChildOffset] = useState(0);
+  const [childAnchorOffset, setChildAnchorOffset] = useState(0);
   const classicPrototype =
     !compactPreview &&
     process.env.NODE_ENV === 'development' &&
@@ -42,17 +46,19 @@ export function NavigationCatalogueLevels({
         const childLayout = container.querySelectorAll(
           '[data-compact-navigation-layout="true"]',
         )[1];
-        const widestChild = childLayout
-          ? Math.max(
-              0,
-              ...Array.from(childLayout.children).map(
-                (item) => item.getBoundingClientRect().width,
-              ),
+        const childrenWidth = childLayout
+          ? Array.from(childLayout.children).reduce(
+              (total, item) => total + item.getBoundingClientRect().width,
+              Math.max(0, childLayout.children.length - 1) * 8,
             )
           : 0;
         const availableOffset = Math.max(
           0,
-          layout.getBoundingClientRect().width - widestChild - 44,
+          layout.getBoundingClientRect().width - childrenWidth - 48,
+        );
+        setChildAnchorOffset(
+          selected.getBoundingClientRect().left -
+            layout.getBoundingClientRect().left,
         );
         setChildOffset(
           Math.min(
@@ -74,7 +80,27 @@ export function NavigationCatalogueLevels({
     <Box
       ref={containerRef}
       data-navigation-catalogue-level="true"
-      sx={{ maxWidth: 1200, minWidth: 0, width: '100%' }}
+      sx={{
+        maxWidth: 1200,
+        minWidth: 0,
+        width: '100%',
+        position: 'relative',
+        ...(classicPrototype &&
+          parentAnchorOffset > parentOffset && {
+            '&::before': {
+              content: '\"\"',
+              position: 'absolute',
+              pointerEvents: 'none',
+              left: `${parentOffset + 12}px`,
+              top: '-12px',
+              width: `${parentAnchorOffset - parentOffset}px`,
+              height: '12px',
+              borderTop: '1px solid',
+              borderRight: '1px solid',
+              borderColor: getCompanyNavigationColor,
+            },
+          }),
+      }}
     >
       <RecordNavigationBranch
         horizontalOffset={classicPrototype ? parentOffset : undefined}
@@ -100,6 +126,7 @@ export function NavigationCatalogueLevels({
           <NavigationCatalogueLevels
             levels={children}
             parentOffset={childOffset}
+            parentAnchorOffset={childAnchorOffset}
             parentActiveIndex={Math.max(
               0,
               level.items.findIndex((item) => item.id === level.activeId),
