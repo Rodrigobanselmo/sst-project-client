@@ -644,8 +644,10 @@ export function CompanyWorkspaceContextualNav({
         styles={
           brackets
             ? {
+                'body:has([data-navigation-prototype="compact-brackets"]) [data-header-actions="true"]':
+                  { width: '100%', marginLeft: 0 },
                 'body:has([data-navigation-prototype="compact-brackets"]) [data-header-company-selectors="true"]':
-                  { order: 2, marginLeft: '12px' },
+                  { order: -1, marginLeft: 0, marginRight: 'auto' },
                 'body:has([data-navigation-prototype="compact-brackets"]) [data-header-profile="true"]':
                   { order: 3 },
                 'body:has([data-navigation-prototype="compact-brackets"]) [data-header-breadcrumb-container="true"], body:has([data-navigation-prototype="compact-brackets"]) nav[aria-label="breadcrumb"]':

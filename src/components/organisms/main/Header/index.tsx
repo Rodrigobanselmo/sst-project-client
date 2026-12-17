@@ -64,6 +64,7 @@ export function Header(): JSX.Element {
       <Location />
       <Stack
         direction="row"
+        data-header-actions="true"
         sx={{
           alignItems: 'center',
           flexShrink: 0,
