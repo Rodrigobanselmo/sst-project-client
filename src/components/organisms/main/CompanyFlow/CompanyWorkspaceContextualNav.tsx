@@ -90,7 +90,9 @@ function LegacyCompanyWorkspaceContextualNav({
   });
   const isCompanyModule =
     mainMenu.menuActive?.section === 'companyManagement' ||
-    (compactPreview && activeId === 'characterization');
+    (process.env.NODE_ENV === 'development' &&
+      process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
+      activeId === 'characterization');
   const legacyAreaSelector = (
     <Box
       sx={{
