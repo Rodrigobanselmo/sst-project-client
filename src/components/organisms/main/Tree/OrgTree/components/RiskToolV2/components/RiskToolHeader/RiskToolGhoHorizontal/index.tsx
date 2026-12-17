@@ -465,7 +465,7 @@ export const RiskToolGhoHorizontal: FC<
           )}
         </SFlex>
       </SFlex>
-      <Box sx={{ mt: 8, pt: 8 }}>
+      <Box data-navigation-content-toolbar="true" sx={{ mt: 8, pt: 8 }}>
         <RiskCommandBar>
           {selected && (
             <Box sx={editorCommandSearchBoxSx}>

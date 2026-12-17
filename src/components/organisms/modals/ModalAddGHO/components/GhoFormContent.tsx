@@ -531,6 +531,7 @@ export const GhoFormContent = ({
           )}
 
           <Box
+            data-navigation-editor-content="true"
             sx={{
               flex: '0 0 auto',
               minHeight: 0,

@@ -120,6 +120,7 @@ export const CharacterizationStage = ({
   return (
     <Box
       {...props}
+      data-navigation-page-content="true"
       sx={{
         ...(isInlineCharacterizationEdit && {
           display: 'flex',

@@ -35,7 +35,7 @@ import {
 import { GridNavigationSelector } from './GridNavigationSelector';
 import { CharacterizationAreaSelector } from './CharacterizationAreaSelector';
 import { useRouter } from 'next/router';
-import { Box } from '@mui/material';
+import { Box, GlobalStyles } from '@mui/material';
 import BusinessRounded from '@mui/icons-material/BusinessRounded';
 import MonitorHeartOutlined from '@mui/icons-material/MonitorHeartOutlined';
 import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
@@ -510,6 +510,28 @@ export function CompanyWorkspaceContextualNav(props: {
   }
   return (
     <Box sx={{ width: '100%', minWidth: 0 }}>
+      <GlobalStyles
+        styles={
+          brackets
+            ? {
+                'body:has([data-navigation-prototype="compact-brackets"]) [data-navigation-page-content="true"]':
+                  {
+                    marginTop: 0,
+                    paddingTop: 0,
+                  },
+                'body:has([data-navigation-prototype="compact-brackets"]) [data-navigation-content-toolbar="true"]':
+                  {
+                    marginTop: '4px',
+                    paddingTop: '4px',
+                  },
+                'body:has([data-navigation-prototype="compact-brackets"]) [data-navigation-editor-content="true"] > *':
+                  {
+                    marginTop: 0,
+                  },
+              }
+            : {}
+        }
+      />
       <Box
         sx={{
           display: 'flex',
