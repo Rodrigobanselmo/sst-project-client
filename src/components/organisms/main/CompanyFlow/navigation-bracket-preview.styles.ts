@@ -35,7 +35,7 @@ export const navigationBracketPreviewSx = (theme: Theme) => ({
     },
   },
   '&& [data-navigation-level-wrapper="true"]': { py: '2px' },
-  '&& [data-navigation-branch-content="true"]': { mt: '2px' },
+  '&& [data-navigation-branch-content="true"]': { mt: '12px' },
   '&& [data-navigation-branch-line="true"]': { height: '14px' },
   '&& [data-navigation-cards-wrapper="true"]': { pb: 0 },
   '&& [data-compact-navigation-layout="true"]': {

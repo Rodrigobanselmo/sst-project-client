@@ -2,7 +2,9 @@ import { RefObject, useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import { getCompanyNavigationColor } from './navigation-colors';
 
-type Point = { left: number; right: number; y: number; active: boolean };
+import { CircuitNode, circuitGroupTracks } from './navigation-circuit-routing';
+
+type Point = CircuitNode & { active: boolean };
 
 /** Measured endpoints keep tracks attached to labels as records, pages and widths change. */
 export function NavigationCircuit({
@@ -34,6 +36,8 @@ export function NavigationCircuit({
         points.push({
           left: rect.left - bounds.left,
           right: rect.right - bounds.left,
+          top: rect.top - bounds.top,
+          bottom: rect.bottom - bounds.top,
           y: rect.top + rect.height / 2 - bounds.top,
           active:
             node.getAttribute('data-nav-active') === 'true' ||
@@ -56,26 +60,7 @@ export function NavigationCircuit({
       groups.forEach((points) => {
         const target = points.find((point) => point.active) ?? points[0];
         if (previous && target) {
-          const source = previous;
-          {
-            const start = source.right + 3;
-            const end = target.left - 3;
-            if (Math.abs(source.y - target.y) < 2 && end > start) {
-              next.push(`M ${start} ${source.y} H ${end}`);
-            } else if (end > start + 12) {
-              const turn = (start + end) / 2;
-              next.push(
-                `M ${start} ${source.y} H ${turn} V ${target.y} H ${end}`,
-              );
-            } else {
-              // A longer parent name can extend beyond its child's left edge.
-              // Return through the gap between rows instead of crossing either label.
-              const lane = (source.y + target.y) / 2;
-              next.push(
-                `M ${start} ${source.y} H ${start + 8} V ${lane} H ${end - 8} V ${target.y} H ${end}`,
-              );
-            }
-          }
+          next.push(...circuitGroupTracks(previous, points));
         }
         previous = target;
       });
