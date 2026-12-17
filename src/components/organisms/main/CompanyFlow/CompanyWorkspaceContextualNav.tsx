@@ -47,6 +47,7 @@ import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
 import {
   getCompanySettingsNavItems,
   getCompanyWorkspaceContextualNavItems,
+  COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS,
   resolveCompanyWorkspaceContextualActiveId,
 } from 'core/constants/company-primary-navigation.constants';
 import { useTabWorkspaceId } from 'core/hooks/useTabWorkspaceId';
@@ -89,6 +90,14 @@ function LegacyCompanyWorkspaceContextualNav({
     companyId: effectiveCompanyId,
     stage: typeof router.query.stage === 'string' ? router.query.stage : null,
   });
+  const currentModuleLabel =
+    items.find((item) => item.id === activeId)?.label ??
+    (process.env.NODE_ENV === 'development' &&
+    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
+      ? COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.find(
+          (item) => item.id === activeId,
+        )?.label
+      : undefined);
   const isCompanyModule =
     mainMenu.menuActive?.section === 'companyManagement' ||
     (process.env.NODE_ENV === 'development' &&
@@ -115,7 +124,7 @@ function LegacyCompanyWorkspaceContextualNav({
           revealNavigationCenter
             ? 'Central de navegação'
             : (mainMenu.rootLabel ??
-              items.find((item) => item.id === activeId)?.label ??
+              currentModuleLabel ??
               'Recursos da empresa')
         }
         activeId={mainMenu.menuActive?.id ?? null}
@@ -147,8 +156,7 @@ function LegacyCompanyWorkspaceContextualNav({
       title="Módulos da empresa"
       triggerLabel={
         compactPreview
-          ? (items.find((item) => item.id === activeId)?.label ??
-            mainMenu.rootLabel)
+          ? (currentModuleLabel ?? mainMenu.rootLabel)
           : 'Módulos da empresa'
       }
       presentation="node"
@@ -160,7 +168,7 @@ function LegacyCompanyWorkspaceContextualNav({
             item.label ===
               ((process.env.NODE_ENV === 'development' &&
               process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
-                ? items.find((item) => item.id === activeId)?.label
+                ? currentModuleLabel
                 : undefined) ?? mainMenu.rootLabel),
         )?.id ?? null
       }
@@ -241,10 +249,10 @@ function LegacyCompanyWorkspaceContextualNav({
           label={
             (process.env.NODE_ENV === 'development' &&
             process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
-              ? items.find((item) => item.id === activeId)?.label
+              ? currentModuleLabel
               : undefined) ??
             mainMenu.rootLabel ??
-            items.find((item) => item.id === activeId)?.label ??
+            currentModuleLabel ??
             'Módulos da empresa'
           }
         />
