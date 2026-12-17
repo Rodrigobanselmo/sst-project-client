@@ -74,11 +74,11 @@ export function RiskEditorPageActions({ children }: { children: ReactNode }) {
         mb: 4,
       }}
     >
-      {horizontalPreview && <CharacterizationHistoryOutlet actions />}
       <Box
         ref={context?.setAuxiliaryTarget}
         sx={{ flex: '1 1 auto', minWidth: 0 }}
       />
+      {horizontalPreview && <CharacterizationHistoryOutlet actions />}
       {children}
     </Box>
   );
