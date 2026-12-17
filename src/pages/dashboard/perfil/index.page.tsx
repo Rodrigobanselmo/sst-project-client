@@ -1,3 +1,6 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined';
+import { useRouter } from 'next/router';
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import { UserForm } from 'components/organisms/forms/UserForm';
@@ -33,11 +36,24 @@ export const STSectionBox = styled(Box)`
 `;
 
 const Database: NextPage = () => {
+  const router = useRouter();
   return (
     <>
       <SHeaderTag title={'Perfil'} />
       <STContainer>
         <STSectionBox component="section">
+          <Box sx={{ mb: 6, alignSelf: 'flex-start' }}>
+            <SActionButton
+              appearance="brand-light"
+              startIcon={<ArrowBackOutlined />}
+              onClick={() => {
+                if (window.history.length > 1) router.back();
+                else router.push('/dashboard');
+              }}
+            >
+              Voltar
+            </SActionButton>
+          </Box>
           <UserForm mb={20} passChange />
         </STSectionBox>
         <ModalSingleInput />
