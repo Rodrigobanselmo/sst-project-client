@@ -114,3 +114,9 @@ Conferidos no navegador os seis níveis do GSE com centros alinhados em 191 px, 
 O controle de comparação e o aviso superior foram substituídos por um ícone no extremo direito da própria linha. O ícone representa o modo atual (Navegação clássica ou Navegação por roleta); nome acessível e tooltip informam o modo e a troca disponível. A alternância preserva os componentes e as rotas existentes. A alteração continua restrita ao opt-in de desenvolvimento.
 
 A faixa horizontal reserva 72 px acima e abaixo dos gatilhos, mantendo a legenda Central de navegação fora da área das opções superiores. Na tela de Funcionários, a roleta ocupa de 92 a 242 px e o campo de pesquisa começa em 257 px, sem sobreposição. Conferidas a posição do ícone na ponta direita e a troca de ida e volta entre os dois modos. Lint, TypeScript e diff check passaram. Sem publicação.
+
+## Revisão dos níveis em rotas externas
+
+A identificação local de Módulos da empresa passou a usar também o resolvedor de rotas dos módulos, em ambos os modos, em vez de depender exclusivamente da correspondência do catálogo lateral. O nome do módulo atual é preservado no gatilho mesmo quando ele não está entre as opções de troca do catálogo filtrado por permissões. Não foram adicionados destinos nem permissões.
+
+Conferência visual nos modos clássico e roleta: Monitoramento de HO → Campanhas; Gestão da empresa → Alertas → Empresas; Programas e Laudos → Criação de documentos → PGR; Cadastros Técnicos → Matrizes de Risco; Módulos da empresa → Plano de Ação, com Visão geral / Visualização PGR / Revisão e aprovação disponíveis no controle complementar da página. Essa amostra cobre as montagens compartilhadas principais; não representa abertura manual de cada página e de cada registro do sistema. Apenas no protótipo local, sem publicação.
