@@ -709,6 +709,7 @@ export function CompanyWorkspaceContextualNav({
               }
             >
               <SActionButton
+                appearance="command"
                 aria-label={
                   brackets
                     ? 'Navegação por roleta. Alternar para navegação clássica'
