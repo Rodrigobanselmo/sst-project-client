@@ -700,7 +700,7 @@ export function CompanyWorkspaceContextualNav({
             </HorizontalNavigationRow>
           </Box>
           {brackets && <WheelNavigationCenter />}
-          <NavigationModeTogglePlacement classic={!brackets}>
+          <NavigationModeTogglePlacement>
             <Tooltip
               title={
                 brackets
@@ -735,14 +735,8 @@ export function CompanyWorkspaceContextualNav({
   );
 }
 
-function NavigationModeTogglePlacement({
-  classic,
-  children,
-}: {
-  classic: boolean;
-  children: ReactNode;
-}) {
-  return classic ? (
+function NavigationModeTogglePlacement({ children }: { children: ReactNode }) {
+  return (
     <Portal
       container={() =>
         document.getElementById('classic-navigation-mode-toggle')
@@ -750,7 +744,5 @@ function NavigationModeTogglePlacement({
     >
       {children}
     </Portal>
-  ) : (
-    <>{children}</>
   );
 }
