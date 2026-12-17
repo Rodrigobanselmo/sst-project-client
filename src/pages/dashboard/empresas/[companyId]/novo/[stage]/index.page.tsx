@@ -60,12 +60,11 @@ import { useFetchFeedback } from 'core/hooks/useFetchFeedback';
 import { withSSRAuth } from 'core/utils/auth/withSSRAuth';
 import { getCompanyName } from 'core/utils/helpers/companyName';
 
-import { SActionButton } from '../../../../../../components/atoms/SActionButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { CompanyHomeSummaryCards } from 'components/organisms/main/CompanyFlow/CompanyHomeSummaryCards';
 import { CharacterizationRecordProvider } from 'components/organisms/main/CompanyFlow/CharacterizationRecordContext';
 import { CompanyWorkspaceContextualNav } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNav';
-import { principalBrandButtonSx } from 'components/organisms/main/CompanyFlow/company-flow-compact-shortcuts.styles';
 import {
   CompanyWorkspaceCardsProvider,
   useCompanyWorkspaceCardsCollapsed,
@@ -76,7 +75,6 @@ import { DocumentsStage } from './components/DocumentsStage /DocumentsStage';
 import { EmployeeStage } from './components/EmployeeStage/EmployeeStage';
 import { CharacterizationInlineEditorProvider } from './context/CharacterizationInlineEditorContext';
 import { SCompanyPermissions } from 'components/molecules/SCompanyPermissions/SCompanyPermissions';
-import { SButton } from 'components/atoms/SButton';
 import { useModal } from 'core/hooks/useModal';
 import { useAppDispatch } from 'core/hooks/useAppDispatch';
 import { ModalEnum } from 'core/enums/modal.enums';
@@ -227,30 +225,36 @@ const CompanyPageLayout = (props: ReturnType<typeof useCompanyStep>) => {
           >
             <CompanyWorkspaceContextualNav companyId={company?.id} />
           </Box>
-          {isCompanyHome && (
-            <>
-              <SText
-                sx={{
-                  color: 'text.primary',
-                  fontWeight: 600,
-                  fontSize: 20,
-                  minWidth: 0,
-                  overflowWrap: 'anywhere',
-                }}
-              >
-                {companyName}
-              </SText>
-              <Box sx={{ flexGrow: 1 }} />
-              <SButton
-                variant="outlined"
-                size="small"
-                onClick={() => onStackOpenModal(ModalEnum.REPORT_SELECT)}
-                sx={principalBrandButtonSx}
-              >
-                Baixar Relatórios
-              </SButton>
-            </>
-          )}
+        </SFlex>
+      )}
+
+      {isCompanyHome && (
+        <SFlex
+          align="center"
+          justify="space-between"
+          gap={6}
+          sx={{ width: '100%', mb: 6, flexWrap: 'wrap' }}
+        >
+          <SText
+            sx={{
+              color: 'text.primary',
+              fontWeight: 600,
+              fontSize: 20,
+              flex: '1 1 auto',
+              minWidth: 0,
+              overflowWrap: 'break-word',
+            }}
+          >
+            {companyName}
+          </SText>
+          <SActionButton
+            appearance="brand-light"
+            size="small"
+            onClick={() => onStackOpenModal(ModalEnum.REPORT_SELECT)}
+            sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
+          >
+            Baixar Relatórios
+          </SActionButton>
         </SFlex>
       )}
 
