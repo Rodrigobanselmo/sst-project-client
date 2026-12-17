@@ -1,3 +1,4 @@
+import { NAVIGATION_MODES_ENABLED } from 'core/constants/navigation-modes';
 import {
   createContext,
   useCallback,
@@ -84,11 +85,7 @@ export function CharacterizationRecordProvider({
 export const useCharacterizationRecord = () => useContext(RecordContext);
 export const useLocalRecordActions = () => {
   const record = useCharacterizationRecord();
-  return (
-    Boolean(record?.kind) &&
-    process.env.NODE_ENV === 'development' &&
-    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
-  );
+  return Boolean(record?.kind) && NAVIGATION_MODES_ENABLED;
 };
 
 /** The editor owns its selector and guard; the navigation tree owns its position. */

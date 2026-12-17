@@ -1,3 +1,4 @@
+import { NAVIGATION_MODES_ENABLED } from 'core/constants/navigation-modes';
 import { useContext } from 'react';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { CompanyWorkspaceContextualNav } from './CompanyWorkspaceContextualNav';
@@ -13,9 +14,7 @@ import { NavigationLevelLabel } from './NavigationLevelLabel';
 export function MainMenuPageNav() {
   const { active } = useMainMenuNavigation();
   if (!active) return null;
-  const localPreview =
-    process.env.NODE_ENV === 'development' &&
-    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1';
+  const localPreview = NAVIGATION_MODES_ENABLED;
   if (
     localPreview &&
     ['general', 'librariesAndCuration', 'administration'].includes(
@@ -59,15 +58,13 @@ function MainMenuPageNavContent() {
       aria-label="Central de navegação e localização atual"
       sx={{
         px:
-          process.env.NODE_ENV === 'development' &&
-          process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
+          NAVIGATION_MODES_ENABLED &&
           ['general', 'librariesAndCuration', 'administration'].includes(
             active.section,
           )
             ? 0
             : [10, 10, 15],
-        ...(process.env.NODE_ENV === 'development' &&
-          process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
+        ...(NAVIGATION_MODES_ENABLED &&
           ['general', 'librariesAndCuration', 'administration'].includes(
             active.section,
           ) && {

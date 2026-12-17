@@ -1,3 +1,4 @@
+import { NAVIGATION_MODES_ENABLED } from 'core/constants/navigation-modes';
 import {
   KBarResults,
   KBarAnimator,
@@ -58,9 +59,7 @@ export const KBarProvider = ({ children }: { children: ReactNode }) => {
 
 export const KBarContent = () => {
   const { palette } = useTheme();
-  const localPreview =
-    process.env.NODE_ENV === 'development' &&
-    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1';
+  const localPreview = NAVIGATION_MODES_ENABLED;
   const surface = localPreview
     ? { background: palette.background.paper, color: palette.text.primary }
     : {};

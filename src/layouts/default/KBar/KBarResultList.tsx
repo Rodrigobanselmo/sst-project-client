@@ -1,3 +1,4 @@
+import { NAVIGATION_MODES_ENABLED } from 'core/constants/navigation-modes';
 /* eslint-disable react/display-name */
 import { Box } from '@mui/material';
 import { ActionImpl, KBarResults } from 'kbar';
@@ -49,9 +50,7 @@ const ResultItem = React.forwardRef<
   }
 >(({ action, active, currentRootActionId }, ref) => {
   const { palette } = useTheme();
-  const localPreview =
-    process.env.NODE_ENV === 'development' &&
-    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1';
+  const localPreview = NAVIGATION_MODES_ENABLED;
 
   const ancestors = useMemo(() => {
     if (!currentRootActionId) return action.ancestors;

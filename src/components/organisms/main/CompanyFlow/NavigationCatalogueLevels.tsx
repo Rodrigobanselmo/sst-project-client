@@ -1,3 +1,4 @@
+import { NAVIGATION_MODES_ENABLED } from 'core/constants/navigation-modes';
 import { getCompanyNavigationColor } from './navigation-colors';
 import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
@@ -33,10 +34,7 @@ export function NavigationCatalogueLevels({
   const [childOffset, setChildOffset] = useState(0);
   const [childAnchorOffset, setChildAnchorOffset] = useState(0);
   const classicPrototype =
-    fitContent &&
-    !compactPreview &&
-    process.env.NODE_ENV === 'development' &&
-    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1';
+    fitContent && !compactPreview && NAVIGATION_MODES_ENABLED;
   useLayoutEffect(() => {
     const container = containerRef.current;
     if (!classicPrototype || !container) return;

@@ -1,3 +1,4 @@
+import { NAVIGATION_MODES_ENABLED } from 'core/constants/navigation-modes';
 import { HorizontalNavigationRow } from './HorizontalNavigationRow';
 import { getNavigationCategoryOptions } from './navigation-category-options';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
@@ -92,23 +93,19 @@ function LegacyCompanyWorkspaceContextualNav({
   });
   const currentModuleLabel =
     items.find((item) => item.id === activeId)?.label ??
-    (process.env.NODE_ENV === 'development' &&
-    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
+    (NAVIGATION_MODES_ENABLED
       ? COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.find(
           (item) => item.id === activeId,
         )?.label
       : undefined);
   const isCompanyModule =
     mainMenu.menuActive?.section === 'companyManagement' ||
-    (process.env.NODE_ENV === 'development' &&
-      process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
-      activeId !== null);
+    (NAVIGATION_MODES_ENABLED && activeId !== null);
   const showNavigationCenter =
     revealNavigationCenter ||
     (!compactPreview &&
       mainMenu.menuActive?.section === 'technicalRegistrations' &&
-      process.env.NODE_ENV === 'development' &&
-      process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1');
+      NAVIGATION_MODES_ENABLED);
   const legacyAreaSelector = (
     <Box
       sx={{
@@ -172,10 +169,8 @@ function LegacyCompanyWorkspaceContextualNav({
           (item) =>
             item.group === 'companyManagement' &&
             item.label ===
-              ((process.env.NODE_ENV === 'development' &&
-              process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
-                ? currentModuleLabel
-                : undefined) ?? mainMenu.rootLabel),
+              ((NAVIGATION_MODES_ENABLED ? currentModuleLabel : undefined) ??
+                mainMenu.rootLabel),
         )?.id ?? null
       }
       items={mainMenu.items.filter(
@@ -253,10 +248,7 @@ function LegacyCompanyWorkspaceContextualNav({
       ) : (
         <NavigationLevelLabel
           label={
-            (process.env.NODE_ENV === 'development' &&
-            process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
-              ? currentModuleLabel
-              : undefined) ??
+            (NAVIGATION_MODES_ENABLED ? currentModuleLabel : undefined) ??
             mainMenu.rootLabel ??
             currentModuleLabel ??
             'Módulos da empresa'
@@ -643,7 +635,7 @@ function toggleNavigationMode() {
   window.dispatchEvent(new Event(navigationModeEvent));
 }
 
-/** Opt-in development preview. Production always renders the existing navigation. */
+/** Shared classic/roulette navigation with a tab-scoped explicit preference. */
 export function CompanyWorkspaceContextualNav({
   children,
   ...props
@@ -658,10 +650,7 @@ export function CompanyWorkspaceContextualNav({
     getNavigationMode,
     () => true,
   );
-  if (
-    process.env.NODE_ENV !== 'development' ||
-    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE !== '1'
-  ) {
+  if (!NAVIGATION_MODES_ENABLED) {
     return (
       <>
         <LegacyCompanyWorkspaceContextualNav {...props} />
@@ -791,11 +780,7 @@ export function NavigationModeToggle() {
     getNavigationMode,
     () => true,
   );
-  if (
-    process.env.NODE_ENV !== 'development' ||
-    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE !== '1'
-  )
-    return null;
+  if (!NAVIGATION_MODES_ENABLED) return null;
   return (
     <Tooltip
       title={

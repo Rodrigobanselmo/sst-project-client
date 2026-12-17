@@ -1,3 +1,4 @@
+import { NAVIGATION_MODES_ENABLED } from 'core/constants/navigation-modes';
 import {
   COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS,
   resolveCompanyWorkspaceContextualActiveId,
@@ -1228,16 +1229,14 @@ export const useLocation = (navigation: {
     routeMap,
   ]);
 
-  const prototypeModuleId =
-    process.env.NODE_ENV === 'development' &&
-    process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1'
-      ? resolveCompanyWorkspaceContextualActiveId({
-          pathname,
-          asPath,
-          companyId,
-          stage: typeof query.stage === 'string' ? query.stage : null,
-        })
-      : null;
+  const prototypeModuleId = NAVIGATION_MODES_ENABLED
+    ? resolveCompanyWorkspaceContextualActiveId({
+        pathname,
+        asPath,
+        companyId,
+        stage: typeof query.stage === 'string' ? query.stage : null,
+      })
+    : null;
   const prototypeModule = COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS.find(
     (item) => item.id === prototypeModuleId,
   );
