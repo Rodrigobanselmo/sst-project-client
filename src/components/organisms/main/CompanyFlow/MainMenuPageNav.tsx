@@ -62,6 +62,7 @@ function MainMenuPageNavContent() {
         ...(process.env.NODE_ENV === 'development' &&
           process.env.NEXT_PUBLIC_NAVIGATION_BRACKETS_PROTOTYPE === '1' &&
           active.section === 'librariesAndCuration' && {
+            '& [data-navigation-catalogue-level="true"]': { maxWidth: 'none' },
             '& [data-compact-navigation-layout="true"]': {
               display: 'flex',
               flexWrap: 'wrap',

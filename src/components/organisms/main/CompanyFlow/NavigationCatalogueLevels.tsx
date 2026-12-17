@@ -25,7 +25,10 @@ export function NavigationCatalogueLevels({
   if (!levels.length) return null;
   const [level, ...children] = levels;
   return (
-    <Box sx={{ maxWidth: 1200, minWidth: 0, width: '100%' }}>
+    <Box
+      data-navigation-catalogue-level="true"
+      sx={{ maxWidth: 1200, minWidth: 0, width: '100%' }}
+    >
       <RecordNavigationBranch
         activeIndex={parentActiveIndex}
         columns={parentColumns}
