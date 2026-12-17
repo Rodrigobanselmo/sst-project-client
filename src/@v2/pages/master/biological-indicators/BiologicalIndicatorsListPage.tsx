@@ -274,12 +274,8 @@ export const BiologicalIndicatorsListPage: FC = () => {
           alignItems="flex-end"
           gap={6}
         >
-          <Box>
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              textAlign="right"
-            >
+          <Box sx={{ width: '100%', minWidth: 0 }}>
+            <Typography variant="body2" color="text.secondary" textAlign="left">
               Base normativa brasileira de indicadores biológicos. Serve como
               fonte primária para sincronização e curadoria técnica das regras
               de exame. As regras geradas a partir desta base aparecem na
