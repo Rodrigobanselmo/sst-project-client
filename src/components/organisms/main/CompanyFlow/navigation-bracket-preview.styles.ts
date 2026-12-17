@@ -1,7 +1,7 @@
 import { alpha, Theme } from '@mui/material/styles';
 import { getCompanyNavigationColor } from './navigation-colors';
 
-/** Geometry-only local preview: keep original selectors, links, popovers and connectors. */
+/** Roulette geometry: preserve original selectors, links, popovers and connectors. */
 export const navigationBracketPreviewSx = (theme: Theme) => ({
   '&& [data-navigation-circuit-root="true"]': {
     '& [data-navigation-branch-content="true"]': { borderLeft: 0 },

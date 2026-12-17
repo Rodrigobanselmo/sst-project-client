@@ -92,12 +92,13 @@ export function RiskEditorPageActions({ children }: { children: ReactNode }) {
 }
 
 export function RiskEditorActionsOutlet() {
-  const context = useContext(RiskEditorActionsContext);
+  const { setTarget: registerTarget } =
+    useContext(RiskEditorActionsContext) ?? {};
   const horizontalPreview = useLocalRecordActions();
-  if (!context) return null;
+  if (!registerTarget) return null;
   return (
     <Box
-      ref={context.setTarget}
+      ref={registerTarget}
       sx={{
         ml: 'auto',
         minWidth: 0,

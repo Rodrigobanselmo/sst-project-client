@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { Box, Menu, MenuItem, Tooltip } from '@mui/material';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
@@ -13,7 +13,18 @@ import { StructuralArchivedButton } from './StructuralArchivedButton';
 import { StructuralRevisionDialog } from './StructuralRevisionDialog';
 import type { StructuralTarget } from './structural-review-model';
 
-export function StructuralSourceActions({
+export function StructuralSourceActions(
+  props: Parameters<typeof StructuralSourceActionsContent>[0],
+) {
+  return (
+    <StructuralSourceActionsContent
+      key={`${props.companyId}:${props.target.table}:${props.target.id}`}
+      {...props}
+    />
+  );
+}
+
+function StructuralSourceActionsContent({
   companyId,
   target,
   disabled = false,
@@ -38,10 +49,6 @@ export function StructuralSourceActions({
   const [mode, setMode] = useState<'history' | 'review' | 'archived' | null>(
     null,
   );
-  useEffect(() => {
-    setAnchor(null);
-    setMode(null);
-  }, [companyId, target.id, target.table]);
   if (!access.canReadStructure(target.table) || !companyId || !target.id)
     return null;
   const select = (value: typeof mode) => {

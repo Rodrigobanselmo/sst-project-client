@@ -1,4 +1,4 @@
 import { createContext } from 'react';
 
-/** Only the development comparison wrapper enables this presentation. */
+/** Shared presentation context: true for roulette, false for classic navigation. */
 export const CompactNavigationPreviewContext = createContext(false);
