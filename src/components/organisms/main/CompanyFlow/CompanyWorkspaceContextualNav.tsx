@@ -88,7 +88,9 @@ function LegacyCompanyWorkspaceContextualNav({
     companyId: effectiveCompanyId,
     stage: typeof router.query.stage === 'string' ? router.query.stage : null,
   });
-  const isCompanyModule = mainMenu.menuActive?.section === 'companyManagement';
+  const isCompanyModule =
+    mainMenu.menuActive?.section === 'companyManagement' ||
+    (compactPreview && activeId === 'characterization');
   const legacyAreaSelector = (
     <Box
       sx={{
@@ -147,7 +149,10 @@ function LegacyCompanyWorkspaceContextualNav({
         mainMenu.items.find(
           (item) =>
             item.group === 'companyManagement' &&
-            item.label === mainMenu.rootLabel,
+            item.label ===
+              (activeId === 'characterization'
+                ? 'Caracterização'
+                : mainMenu.rootLabel),
         )?.id ?? null
       }
       items={mainMenu.items.filter(
@@ -167,7 +172,8 @@ function LegacyCompanyWorkspaceContextualNav({
       items={getNavigationCategoryOptions(
         mainMenu.items,
         mainMenu.groups,
-        mainMenu.menuActive?.section,
+        mainMenu.menuActive?.section ??
+          (isCompanyModule ? 'companyManagement' : undefined),
       )}
     />
   );
