@@ -34,6 +34,16 @@ export const STBox = styled(Box)(({ theme }) => ({
     borderRadius: '20px',
     boxShadow: 'none',
   },
+  '&&&& .MuiOutlinedInput-notchedOutline': {
+    border: `1px solid ${theme.palette.divider} !important`,
+  },
+  '&&&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': {
+    borderColor: theme.palette.text.secondary,
+  },
+  '&&&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
+    borderColor: theme.palette.primary.main,
+    borderWidth: '2px',
+  },
   '&& .MuiInputBase-input': { color: theme.palette.text.primary },
   '&& .MuiInputBase-input.Mui-disabled': {
     WebkitTextFillColor: theme.palette.text.secondary,
