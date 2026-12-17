@@ -1103,17 +1103,6 @@ export const useDrawerItems = () => {
     ],
   };
 
-  /** Perfil isolado — sem título de seção expansível. */
-  const profile: IDrawerSection = {
-    data: {
-      search: 'Perfil usuário',
-      text: 'Perfil',
-      standalone: true,
-      roles: [],
-    },
-    items: [items[DrawerItemsEnum.profile]],
-  };
-
   return {
     sections: onFilterSections([
       general,
@@ -1124,7 +1113,6 @@ export const useDrawerItems = () => {
       technicalRegisters,
       librariesAndCuration,
       administration,
-      profile,
     ]),
   };
 };
