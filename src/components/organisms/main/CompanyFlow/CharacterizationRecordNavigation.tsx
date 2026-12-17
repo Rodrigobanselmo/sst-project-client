@@ -1,5 +1,6 @@
+import { useHoverNavigationWheel } from './useHoverNavigationWheel';
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useDebounce } from 'use-debounce';
 import { Box, TextField } from '@mui/material';
@@ -38,6 +39,14 @@ export function CharacterizationRecordNavigation({
   const [pendingSelection, setPendingSelection] = useState<
     { type: 'select'; id: string } | { type: 'back' } | null
   >(null);
+  const closeWheel = useCallback(() => setAnchor(null), []);
+  const hoverWheel = useHoverNavigationWheel({
+    enabled: Boolean(compactPreview),
+    anchor,
+    setAnchor,
+    onClose: closeWheel,
+    disabled: disabled || !!pendingSelection,
+  });
   useEffect(() => {
     if (!pendingSelection) return;
     // Let the selector's 250ms exit transition finish before replacing its editor/portal.
@@ -116,6 +125,7 @@ export function CharacterizationRecordNavigation({
       {compactPreview ? (
         <>
           <SActionButton
+            {...hoverWheel.triggerProps}
             style={{ visibility: anchor ? 'hidden' : undefined }}
             data-compact-navigation-node="true"
             data-navigation-circuit-group="current-record"
@@ -126,7 +136,7 @@ export function CharacterizationRecordNavigation({
             endIcon={<KeyboardArrowDownRounded />}
             aria-label={`Trocar ${label}: ${value.name}`}
             aria-expanded={Boolean(anchor)}
-            onClick={(event) => setAnchor(event.currentTarget)}
+            onClick={hoverWheel.openByClick}
           >
             {value.name || `Carregando ${label}…`}
           </SActionButton>
@@ -135,7 +145,8 @@ export function CharacterizationRecordNavigation({
             title={`Selecionar ${label}`}
             activeId={value.id}
             anchor={anchor}
-            onClose={() => setAnchor(null)}
+            onClose={hoverWheel.close}
+            hover={hoverWheel}
             header={
               <Box
                 sx={{

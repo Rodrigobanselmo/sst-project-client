@@ -1,6 +1,7 @@
+import type { useHoverNavigationWheel } from './useHoverNavigationWheel';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import NextLink from 'next/link';
-import { Box, ButtonBase, Popover } from '@mui/material';
+import { Box, ButtonBase, ClickAwayListener, Popper } from '@mui/material';
 import AppsRounded from '@mui/icons-material/AppsRounded';
 import { useNavigationHref } from 'core/hooks/useNavigationHref';
 import type { GridNavigationItem } from './GridNavigationSelector';
@@ -22,6 +23,7 @@ export function CompactNavigationBranch({
   header,
   footer,
   onScrollEnd,
+  hover,
 }: {
   id: string;
   title: string;
@@ -32,8 +34,34 @@ export function CompactNavigationBranch({
   header?: ReactNode;
   footer?: ReactNode;
   onScrollEnd?: () => void;
+  hover?: ReturnType<typeof useHoverNavigationWheel>;
 }) {
   const navigationHref = useNavigationHref();
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const focusOnOpen = hover?.focusOnOpen ?? true;
+  useEffect(() => {
+    if (!anchor) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      onClose();
+      if (focusOnOpen) requestAnimationFrame(() => anchor.focus());
+    };
+    document.addEventListener('keydown', onKeyDown);
+    const frame = focusOnOpen
+      ? requestAnimationFrame(() => {
+          panelRef.current
+            ?.querySelector<HTMLElement>(
+              '[data-wheel-focused="true"]:not([disabled])',
+            )
+            ?.focus({ preventScroll: true });
+        })
+      : 0;
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      cancelAnimationFrame(frame);
+    };
+  }, [anchor, focusOnOpen, onClose]);
   const circular = items.length > 1;
   const cycleHeight = items.length * ROW_HEIGHT;
   const selectedIndex = Math.max(
@@ -89,203 +117,212 @@ export function CompactNavigationBranch({
     items.map((item, index) => ({ item, cycle, index })),
   ).flat();
   return (
-    <Popover
+    <Popper
       open={Boolean(anchor)}
       anchorEl={anchor}
-      onClose={onClose}
-      anchorOrigin={{ vertical: 'center', horizontal: 'left' }}
-      transformOrigin={{
-        vertical: (VISIBLE_ROWS * ROW_HEIGHT) / 2,
-        horizontal: 'left',
-      }}
-      marginThreshold={12}
-      BackdropProps={{ invisible: true }}
-      PaperProps={{
-        id: `${id}-panel`,
-        role: 'dialog',
-        'aria-label': title,
-        sx: {
-          background: 'transparent',
-          boxShadow: 'none',
-          border: 0,
-          borderRadius: 0,
-          overflow: 'visible',
-          mt: 0,
-          maxWidth: 'calc(100vw - 24px)',
-        },
-      }}
-    >
-      <Box
-        data-compact-navigation-branch="true"
-        sx={[
-          navigationBracketPreviewSx,
-          {
-            '&& [data-wheel-focused="true"]': { fontWeight: 700 },
+      placement="bottom-start"
+      modifiers={[
+        {
+          name: 'offset',
+          options: {
+            offset: [
+              0,
+              -(
+                (anchor?.getBoundingClientRect().height ?? 28) / 2 +
+                (VISIBLE_ROWS * ROW_HEIGHT) / 2
+              ),
+            ],
           },
-        ]}
-      >
-        {header && (
+        },
+        { name: 'flip', enabled: false },
+        { name: 'preventOverflow', options: { padding: 12 } },
+      ]}
+      sx={{ zIndex: (theme) => theme.zIndex.modal }}
+    >
+      <ClickAwayListener onClickAway={onClose}>
+        <Box
+          ref={(node: HTMLDivElement | null) => {
+            panelRef.current = node;
+            hover?.registerPanel(node);
+          }}
+          {...hover?.panelProps}
+          id={`${id}-panel`}
+          role="dialog"
+          aria-label={title}
+          data-compact-navigation-branch="true"
+          sx={[
+            navigationBracketPreviewSx,
+            {
+              '&& [data-wheel-focused="true"]': { fontWeight: 700 },
+            },
+          ]}
+        >
+          {header && (
+            <Box
+              sx={{
+                position: 'absolute',
+                bottom: '100%',
+                left: 0,
+                width: '100%',
+              }}
+            >
+              {header}
+            </Box>
+          )}
           <Box
+            ref={initializeList}
+            component="ul"
+            aria-label={title}
+            data-navigation-wheel="true"
+            onWheel={cancelSnap}
+            onTouchStart={cancelSnap}
+            onScroll={(event) => {
+              const list = event.currentTarget;
+              if (!circular) return;
+              const offset = list.scrollTop;
+              if (
+                offset < cycleHeight * (MIDDLE_CYCLE - 1) ||
+                offset >= cycleHeight * (MIDDLE_CYCLE + 1)
+              ) {
+                list.scrollTop =
+                  cycleHeight * MIDDLE_CYCLE +
+                  (((offset % cycleHeight) + cycleHeight) % cycleHeight);
+              }
+              const row = Math.round(
+                (list.scrollTop + centerOffset) / ROW_HEIGHT,
+              );
+              setCenterRow(row);
+              settleAtCenter(list);
+              const index = row % items.length;
+              if (index >= items.length - VISIBLE_ROWS) onScrollEnd?.();
+            }}
+            onKeyDown={(event) => {
+              if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
+                return;
+              event.preventDefault();
+              cancelSnap();
+              const list = event.currentTarget;
+              const controls = Array.from(
+                list.querySelectorAll<HTMLElement>('[data-wheel-index]'),
+              );
+              const current = controls.indexOf(
+                document.activeElement as HTMLElement,
+              );
+              const index =
+                current < 0
+                  ? items.length * MIDDLE_CYCLE + selectedIndex
+                  : current;
+              const next =
+                event.key === 'Home'
+                  ? items.length * MIDDLE_CYCLE
+                  : event.key === 'End'
+                    ? items.length * (MIDDLE_CYCLE + 1) - 1
+                    : index + (event.key === 'ArrowDown' ? 1 : -1);
+              const target =
+                controls[(next + controls.length) % controls.length];
+              target?.focus({ preventScroll: true });
+              if (target) list.scrollTop = target.offsetTop - centerOffset;
+            }}
             sx={{
-              position: 'absolute',
-              bottom: '100%',
-              left: 0,
-              width: '100%',
+              position: 'relative',
+              listStyle: 'none',
+              m: 0,
+              p: 0,
+              boxSizing: 'border-box',
+              ...(!circular ? { py: `${centerOffset}px` } : {}),
+              height: `${visibleRows * ROW_HEIGHT}px`,
+              maxHeight: '55vh',
+              overflowY: 'auto',
+              overflowX: 'hidden',
+              overscrollBehavior: 'contain',
+              scrollbarWidth: 'none',
+              '&::-webkit-scrollbar': { display: 'none' },
+
+              width: 'max-content',
+              maxWidth: 'min(420px, calc(100vw - 24px))',
+              bgcolor: 'transparent',
             }}
           >
-            {header}
-          </Box>
-        )}
-        <Box
-          ref={initializeList}
-          component="ul"
-          aria-label={title}
-          data-navigation-wheel="true"
-          onWheel={cancelSnap}
-          onTouchStart={cancelSnap}
-          onScroll={(event) => {
-            const list = event.currentTarget;
-            if (!circular) return;
-            const offset = list.scrollTop;
-            if (
-              offset < cycleHeight * (MIDDLE_CYCLE - 1) ||
-              offset >= cycleHeight * (MIDDLE_CYCLE + 1)
-            ) {
-              list.scrollTop =
-                cycleHeight * MIDDLE_CYCLE +
-                (((offset % cycleHeight) + cycleHeight) % cycleHeight);
-            }
-            const row = Math.round(
-              (list.scrollTop + centerOffset) / ROW_HEIGHT,
-            );
-            setCenterRow(row);
-            settleAtCenter(list);
-            const index = row % items.length;
-            if (index >= items.length - VISIBLE_ROWS) onScrollEnd?.();
-          }}
-          onKeyDown={(event) => {
-            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
-              return;
-            event.preventDefault();
-            cancelSnap();
-            const list = event.currentTarget;
-            const controls = Array.from(
-              list.querySelectorAll<HTMLElement>('[data-wheel-index]'),
-            );
-            const current = controls.indexOf(
-              document.activeElement as HTMLElement,
-            );
-            const index =
-              current < 0
-                ? items.length * MIDDLE_CYCLE + selectedIndex
-                : current;
-            const next =
-              event.key === 'Home'
-                ? items.length * MIDDLE_CYCLE
-                : event.key === 'End'
-                  ? items.length * (MIDDLE_CYCLE + 1) - 1
-                  : index + (event.key === 'ArrowDown' ? 1 : -1);
-            const target = controls[(next + controls.length) % controls.length];
-            target?.focus({ preventScroll: true });
-            if (target) list.scrollTop = target.offsetTop - centerOffset;
-          }}
-          sx={{
-            position: 'relative',
-            listStyle: 'none',
-            m: 0,
-            p: 0,
-            boxSizing: 'border-box',
-            ...(!circular ? { py: `${centerOffset}px` } : {}),
-            height: `${visibleRows * ROW_HEIGHT}px`,
-            maxHeight: '55vh',
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            overscrollBehavior: 'contain',
-            scrollbarWidth: 'none',
-            '&::-webkit-scrollbar': { display: 'none' },
-
-            width: 'max-content',
-            maxWidth: 'min(420px, calc(100vw - 24px))',
-            bgcolor: 'transparent',
-          }}
-        >
-          {rows.map(({ item, cycle, index }) => {
-            const Icon = item.icon ?? AppsRounded;
-            const selected = item.id === activeId;
-            const distance = Math.abs(cycle * items.length + index - centerRow);
-            const centered = distance === 0;
-            return (
-              <Box
-                component="li"
-                key={`${cycle}-${item.id}`}
-                sx={{
-                  height: `${ROW_HEIGHT}px`,
-                  opacity: centered ? 1 : distance === 1 ? 0.55 : 0.3,
-                  transition: 'opacity 120ms ease',
-
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <ButtonBase
-                  component={item.onClick ? 'button' : NextLink}
-                  href={item.onClick ? undefined : navigationHref(item.href)}
-                  shallow={item.shallow}
-                  disabled={item.disabled}
-                  data-wheel-index={index}
-                  tabIndex={cycle === (circular ? MIDDLE_CYCLE : 0) ? 0 : -1}
-                  onClick={(event) => {
-                    onClose();
-                    if (item.onClick) {
-                      event.preventDefault();
-                      item.onClick();
-                    }
-                  }}
-                  data-compact-navigation-node="true"
-                  data-nav-active={centered ? 'true' : 'false'}
-                  data-wheel-focused={centered ? 'true' : 'false'}
-                  aria-current={selected ? 'page' : undefined}
-                  title={item.description ?? item.label}
+            {rows.map(({ item, cycle, index }) => {
+              const Icon = item.icon ?? AppsRounded;
+              const selected = item.id === activeId;
+              const distance = Math.abs(
+                cycle * items.length + index - centerRow,
+              );
+              const centered = distance === 0;
+              return (
+                <Box
+                  component="li"
+                  key={`${cycle}-${item.id}`}
                   sx={{
-                    justifyContent: 'flex-start',
-                    textAlign: 'left',
-                    color: centered
-                      ? getCompanyNavigationColor
-                      : 'text.primary',
+                    height: `${ROW_HEIGHT}px`,
+                    opacity: centered ? 1 : distance === 1 ? 0.55 : 0.3,
+                    transition: 'opacity 120ms ease',
+
+                    display: 'flex',
+                    alignItems: 'center',
                   }}
                 >
-                  {item.image ? (
-                    <Box
-                      component="img"
-                      src={item.image}
-                      alt=""
-                      sx={{
-                        width: '16px',
-                        height: '16px',
-                        objectFit: 'contain',
-                        flexShrink: 0,
-                      }}
-                    />
-                  ) : (
-                    <Icon sx={{ flexShrink: 0 }} />
-                  )}
-                  <Box
-                    component="span"
+                  <ButtonBase
+                    component={item.onClick ? 'button' : NextLink}
+                    href={item.onClick ? undefined : navigationHref(item.href)}
+                    shallow={item.shallow}
+                    disabled={item.disabled}
+                    data-wheel-index={index}
+                    tabIndex={cycle === (circular ? MIDDLE_CYCLE : 0) ? 0 : -1}
+                    onClick={(event) => {
+                      onClose();
+                      if (item.onClick) {
+                        event.preventDefault();
+                        item.onClick();
+                      }
+                    }}
+                    data-compact-navigation-node="true"
+                    data-nav-active={centered ? 'true' : 'false'}
+                    data-wheel-focused={centered ? 'true' : 'false'}
+                    aria-current={selected ? 'page' : undefined}
+                    title={item.description ?? item.label}
                     sx={{
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
+                      justifyContent: 'flex-start',
+                      textAlign: 'left',
+                      color: centered
+                        ? getCompanyNavigationColor
+                        : 'text.primary',
                     }}
                   >
-                    {item.label}
-                  </Box>
-                </ButtonBase>
-              </Box>
-            );
-          })}
+                    {item.image ? (
+                      <Box
+                        component="img"
+                        src={item.image}
+                        alt=""
+                        sx={{
+                          width: '16px',
+                          height: '16px',
+                          objectFit: 'contain',
+                          flexShrink: 0,
+                        }}
+                      />
+                    ) : (
+                      <Icon sx={{ flexShrink: 0 }} />
+                    )}
+                    <Box
+                      component="span"
+                      sx={{
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {item.label}
+                    </Box>
+                  </ButtonBase>
+                </Box>
+              );
+            })}
+          </Box>
+          {footer}
         </Box>
-        {footer}
-      </Box>
-    </Popover>
+      </ClickAwayListener>
+    </Popper>
   );
 }

@@ -1,3 +1,4 @@
+import { useHoverNavigationWheel } from './useHoverNavigationWheel';
 import DragIndicatorRounded from '@mui/icons-material/DragIndicatorRounded';
 import { useNavigationLayout } from './useNavigationLayout';
 import {
@@ -10,7 +11,7 @@ import {
 import { SModalButtons } from 'components/molecules/SModal';
 import { getCompanyNavigationColor } from './navigation-colors';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { CompactNavigationBranch } from './CompactNavigationBranch';
 import NextLink from 'next/link';
@@ -367,14 +368,20 @@ export function GridNavigationSelector({
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
   const [focusedGroup, setFocusedGroup] = useState<string | null>(null);
-  const close = () => {
+  const close = useCallback(() => {
     setAnchor(null);
     setDragging(null);
     setBlockDrop(null);
     setSearch('');
     setHoveredGroup(null);
     setFocusedGroup(null);
-  };
+  }, []);
+  const hoverWheel = useHoverNavigationWheel({
+    enabled: compactTreePreview && !navigationCenter,
+    anchor,
+    setAnchor,
+    onClose: close,
+  });
   useEffect(() => {
     const onRoute = () => {
       setAnchor(null);
@@ -1050,6 +1057,9 @@ export function GridNavigationSelector({
         </Box>
       ) : (
         <SActionButton
+          {...(compactTreePreview && !navigationCenter
+            ? hoverWheel.triggerProps
+            : {})}
           data-compact-navigation-node="true"
           data-navigation-circuit-group={!navigationCenter ? id : undefined}
           style={{
@@ -1062,7 +1072,11 @@ export function GridNavigationSelector({
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls={open ? `${id}-panel` : undefined}
-          onClick={(event) => setAnchor(event.currentTarget)}
+          onClick={(event) =>
+            compactTreePreview && !navigationCenter
+              ? hoverWheel.openByClick(event)
+              : setAnchor(event.currentTarget)
+          }
           startIcon={
             compactTreePreview && !navigationCenter ? (
               <ActiveIcon />
@@ -1112,7 +1126,8 @@ export function GridNavigationSelector({
           items={items}
           activeId={activeId}
           anchor={anchor}
-          onClose={close}
+          onClose={hoverWheel.close}
+          hover={hoverWheel}
         />
       ) : (
         <Popover
