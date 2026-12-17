@@ -291,7 +291,6 @@ export const BiologicalIndicatorsListPage: FC = () => {
               Abrir Biblioteca Risco × Exame
             </SActionButton>
           </Box>
-          <NormativeUpdateMenu />
         </Box>
 
         <Paper
@@ -334,6 +333,7 @@ export const BiologicalIndicatorsListPage: FC = () => {
               >
                 Rascunhos com pendência
               </SActionButton>
+              <NormativeUpdateMenu />
               <STableColumnsButton
                 tableButtonProps={{ command: true }}
                 showLabel
