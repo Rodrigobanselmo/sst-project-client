@@ -73,9 +73,15 @@ export function Header(): JSX.Element {
         ml="auto"
       >
         <SearchBar />
-        <HeaderBusinessGroupSelect />
-        <HeaderCompanySelect />
-        <HeaderWorkspaceSelect />
+        <Stack
+          direction="row"
+          data-header-company-selectors="true"
+          sx={{ alignItems: 'center' }}
+        >
+          <HeaderBusinessGroupSelect />
+          <HeaderCompanySelect />
+          <HeaderWorkspaceSelect />
+        </Stack>
         <STooltip withWrapper title={isDark ? 'Modo claro' : 'Modo escuro'}>
           <IconButton
             aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
@@ -90,7 +96,9 @@ export function Header(): JSX.Element {
           </IconButton>
         </STooltip>
         <NotificationNav />
-        <Profile showProfileData={!isTablet} compact={isCompanyFlow} />
+        <Stack data-header-profile="true">
+          <Profile showProfileData={!isTablet} compact={isCompanyFlow} />
+        </Stack>
       </Stack>
     </Stack>
   );
