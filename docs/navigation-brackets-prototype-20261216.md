@@ -70,3 +70,8 @@ O circuito de pai para grupo agora usa uma linha horizontal acima dos filhos e d
 Foi reservado um intervalo de 12 px entre níveis para acomodar a linha sem passar nos textos e nos colchetes. A mesma linha é calculada a partir das posições reais; filhos que quebram em outra linha recebem outra derivação externa. Os dois primeiros seletores e a subida para GSE preservam suas ligações laterais.
 
 Quatro testes de geometria cobrem duas e três derivações, nome longo, subida e quebra de linha. Conferidos no navegador o registro GSE Matriz 02, seus grupos de páginas e a roleta de cinco posições. Apenas no protótipo local, sem publicação.
+
+
+## GSE e páginas na mesma linha
+
+Em desktop, GSE, Gestão de GSEs e Assistente de GSE ficam alinhados. O ramo sai da direita de GSE, sobe para a linha acima dos filhos e desce até cada opção. Os registros e suas páginas continuam abaixo. Em telas menores, o agrupamento vertical é preservado. Mantidos colchetes, roletas e comparação original. Conferidos alinhamento na tela e cinco testes de geometria; lint passou. Apenas local.
