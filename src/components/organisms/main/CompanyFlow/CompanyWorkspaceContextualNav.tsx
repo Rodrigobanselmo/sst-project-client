@@ -37,7 +37,9 @@ import {
 import { GridNavigationSelector } from './GridNavigationSelector';
 import { CharacterizationAreaSelector } from './CharacterizationAreaSelector';
 import { useRouter } from 'next/router';
-import { Box, GlobalStyles } from '@mui/material';
+import { Box, GlobalStyles, Tooltip } from '@mui/material';
+import ViewCarouselOutlined from '@mui/icons-material/ViewCarouselOutlined';
+import GridViewOutlined from '@mui/icons-material/GridViewOutlined';
 import BusinessRounded from '@mui/icons-material/BusinessRounded';
 import MonitorHeartOutlined from '@mui/icons-material/MonitorHeartOutlined';
 import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
@@ -174,7 +176,10 @@ function LegacyCompanyWorkspaceContextualNav({
       data-navigation-horizontal-root-container="true"
       sx={{ position: 'relative', flexShrink: 0, maxWidth: '100%' }}
     >
-      <Box sx={{ position: 'absolute', bottom: '100%', left: 0 }}>
+      <Box
+        data-navigation-center-caption="true"
+        sx={{ position: 'absolute', bottom: '100%', left: 0 }}
+      >
         <GridNavigationSelector
           id="company-navigation-center"
           title="Central de navegação"
@@ -547,7 +552,20 @@ export function CompanyWorkspaceContextualNav(props: {
     return <LegacyCompanyWorkspaceContextualNav {...props} />;
   }
   return (
-    <Box sx={{ width: '100%', minWidth: 0 }}>
+    <Box
+      data-navigation-preview-host="true"
+      sx={{ width: '100%', minWidth: 0 }}
+    >
+      <GlobalStyles
+        styles={{
+          '[data-navigation-preview-host="true"]': { width: '100%' },
+          '.MuiBox-root:has(> [data-navigation-preview-host="true"])': {
+            width: '100%',
+            minWidth: 0,
+            flex: '1 1 auto',
+          },
+        }}
+      />
       <GlobalStyles
         styles={
           brackets
@@ -571,36 +589,50 @@ export function CompanyWorkspaceContextualNav(props: {
         }
       />
       <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 4,
-          mb: 4,
-          flexWrap: 'wrap',
-        }}
-      >
-        <Box sx={{ fontSize: 11, color: 'text.secondary' }}>
-          Prévia local da navegação
-        </Box>
-        <SActionButton
-          size="small"
-          onClick={() => setBrackets(!brackets)}
-          aria-pressed={brackets}
-          sx={{ minHeight: 28, fontSize: 11 }}
-        >
-          {brackets
-            ? 'Comparar com navegação atual'
-            : 'Experimentar versão compacta com colchetes'}
-        </SActionButton>
-      </Box>
-      <Box
         data-navigation-prototype={brackets ? 'compact-brackets' : 'original'}
-        sx={brackets ? [navigationBracketPreviewSx, { pt: '36px' }] : undefined}
+        sx={[
+          {
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            width: '100%',
+            minWidth: 0,
+          },
+          ...(brackets ? [navigationBracketPreviewSx] : []),
+        ]}
       >
         <CompactNavigationPreviewContext.Provider value={brackets}>
-          <HorizontalNavigationRow enabled={brackets}>
-            <LegacyCompanyWorkspaceContextualNav {...props} />
-          </HorizontalNavigationRow>
+          <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+            <HorizontalNavigationRow enabled={brackets}>
+              <LegacyCompanyWorkspaceContextualNav {...props} />
+            </HorizontalNavigationRow>
+          </Box>
+          <Tooltip
+            title={
+              brackets
+                ? 'Navegação por roleta — clique para usar a navegação clássica'
+                : 'Navegação clássica — clique para usar a navegação por roleta'
+            }
+          >
+            <SActionButton
+              aria-label={
+                brackets
+                  ? 'Navegação por roleta. Alternar para navegação clássica'
+                  : 'Navegação clássica. Alternar para navegação por roleta'
+              }
+              aria-pressed={brackets}
+              onClick={() => setBrackets((current) => !current)}
+              sx={{
+                flex: '0 0 auto',
+                minWidth: '36px',
+                width: '36px',
+                height: '36px',
+                p: 0,
+              }}
+            >
+              {brackets ? <ViewCarouselOutlined /> : <GridViewOutlined />}
+            </SActionButton>
+          </Tooltip>
         </CompactNavigationPreviewContext.Provider>
       </Box>
     </Box>
