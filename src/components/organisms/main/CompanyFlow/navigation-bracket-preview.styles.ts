@@ -5,6 +5,29 @@ import { getCompanyNavigationColor } from './navigation-colors';
 export const navigationBracketPreviewSx = (theme: Theme) => ({
   '--company-navigation-node-center': '16px',
   '--company-navigation-settings-center': '36px',
+  '&& [data-navigation-raised-levels="true"]': {
+    mt: { lg: '-60px' },
+  },
+  '&& [data-navigation-raised-connector="true"]': {
+    [theme.breakpoints.up('lg')]: {
+      position: 'relative',
+      width: '26px',
+      height: '60px',
+      flexShrink: 0,
+      mt: 'calc(var(--company-navigation-node-center) - 60px)',
+      '& > *': { visibility: 'hidden' },
+      '&::before': {
+        content: '""', position: 'absolute', left: 0, bottom: 0,
+        width: '13px', borderBottom: '1px solid',
+        borderColor: getCompanyNavigationColor(theme),
+      },
+      '&::after': {
+        content: '""', position: 'absolute', left: '13px', top: 0,
+        width: '13px', height: '60px', borderLeft: '1px solid', borderTop: '1px solid',
+        borderColor: getCompanyNavigationColor(theme),
+      },
+    },
+  },
   '&& [data-navigation-level-wrapper="true"]': { py: '2px' },
   '&& [data-navigation-branch-content="true"]': { mt: '2px' },
   '&& [data-navigation-branch-line="true"]': { height: '14px' },

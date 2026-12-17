@@ -166,10 +166,13 @@ export function CharacterizationAreaSelector({
       {correctedHierarchy && (
         <>
           {sectionSelector}
-          {connector}
+          <Box data-navigation-raised-connector="true" sx={{ display: 'flex' }}>
+            {connector}
+          </Box>
         </>
       )}
       <Box
+        data-navigation-raised-levels="true"
         sx={{
           minWidth: 0,
           ...(isGse || (record?.kind === 'element' && tab === Tab.ENVIRONMENTS)
