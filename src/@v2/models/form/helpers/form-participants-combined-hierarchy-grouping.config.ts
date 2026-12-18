@@ -42,14 +42,14 @@ const COMBINED_LEVEL_PRESETS: Record<
   DIRECTORY: {
     kind: HierarchyTypeEnum.DIRECTORY,
     missingLabel: FORM_PARTICIPANT_MISSING_DIRECTORY_LABEL,
-    columnPart: 'Superintendência',
-    selectPart: 'superintendência',
+    columnPart: 'Diretoria',
+    selectPart: 'diretoria',
   },
   MANAGEMENT: {
     kind: HierarchyTypeEnum.MANAGEMENT,
     missingLabel: FORM_PARTICIPANT_MISSING_MANAGEMENT_LABEL,
-    columnPart: 'Diretoria',
-    selectPart: 'diretoria',
+    columnPart: 'Gerência',
+    selectPart: 'gerência',
   },
   SECTOR: {
     kind: HierarchyTypeEnum.SECTOR,

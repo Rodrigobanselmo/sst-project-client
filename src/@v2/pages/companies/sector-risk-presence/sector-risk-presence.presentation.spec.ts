@@ -68,9 +68,9 @@ const data: SectorRiskPresence = {
     },
     {
       id: 'gho-ancestral',
-      label: 'Operações\n(Superintendência)',
+      label: 'Operações\n(Diretoria)',
       name: 'Operações',
-      typeLabel: 'Superintendência',
+      typeLabel: 'Diretoria',
       kind: 'HIERARCHY',
       ghoType: 'HIERARCHY',
       ghoName: 'Operações',

@@ -16,7 +16,11 @@ import dayjs from 'dayjs';
 
 import SEnvironmentIcon from 'assets/icons/SEnvironmentIcon';
 
-import { originRiskMap } from 'core/constants/maps/origin-risk';
+import {
+  originRiskMap,
+  resolveOriginRiskName,
+} from 'core/constants/maps/origin-risk';
+import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
 import { HomoTypeEnum } from 'core/enums/homo-type.enum';
 import { useTableSearch } from 'core/hooks/useTableSearch';
 import { IGho } from 'core/interfaces/api/IGho';
@@ -47,6 +51,7 @@ export const GhoAllTable: FC<
   technicalGseOnly = false,
 }) => {
   const { data, isLoading } = useQueryGHOAll(companyId, originListQuery);
+  const hierarchyTypeLabels = useHierarchyTypeLabels();
   // const { onOpenModal } = useModal();
   // const [filter, setFilter] = useState<HomoTypeEnum | undefined>(undefined);
   const isSelect = !!onSelectData;
@@ -57,7 +62,7 @@ export const GhoAllTable: FC<
       const char = gho.characterization;
       if (char?.type != null && originRiskMap[char.type]) {
         return {
-          type: originRiskMap[char.type].name,
+          type: resolveOriginRiskName(char.type, hierarchyTypeLabels),
           name: char.name || gho.name,
         };
       }
@@ -65,7 +70,7 @@ export const GhoAllTable: FC<
       const env = gho.environment;
       if (env?.type != null && originRiskMap[env.type]) {
         return {
-          type: originRiskMap[env.type].name,
+          type: resolveOriginRiskName(env.type, hierarchyTypeLabels),
           name: env.name || gho.name,
         };
       }
@@ -73,7 +78,10 @@ export const GhoAllTable: FC<
       if (gho.type === HomoTypeEnum.HIERARCHY) {
         if (gho.hierarchies?.[0])
           return {
-            type: originRiskMap[gho.hierarchies?.[0].type]?.name,
+            type: resolveOriginRiskName(
+              gho.hierarchies?.[0].type,
+              hierarchyTypeLabels,
+            ),
             name: `${gho.hierarchies?.[0].name} (GSE Desenvolvido)`,
           };
 
@@ -82,7 +90,9 @@ export const GhoAllTable: FC<
 
       if (gho.type != null && originRiskMap[String(gho.type)]) {
         return {
-          type: originRiskMap[String(gho.type)]?.name || '--',
+          type:
+            resolveOriginRiskName(String(gho.type), hierarchyTypeLabels) ||
+            '--',
           name: gho.description?.split('(//)')[0] || gho.name,
         };
       }
@@ -90,7 +100,7 @@ export const GhoAllTable: FC<
       if (gho.type === undefined || gho.type === null) {
         return {
           name: gho.name,
-          type: originRiskMap[HomoTypeEnum.GSE]?.name ?? 'GSE',
+          type: resolveOriginRiskName(HomoTypeEnum.GSE, hierarchyTypeLabels) || 'GSE',
         };
       }
 
@@ -126,7 +136,7 @@ export const GhoAllTable: FC<
       //   sortString(a.order ? a : 10000, b.order ? b : 10000, 'order'),
       // ),
     ];
-  }, [data, technicalGseOnly, workspaceIdFilter]);
+  }, [data, hierarchyTypeLabels, technicalGseOnly, workspaceIdFilter]);
 
   const { handleSearchChange, results } = useTableSearch({
     data: dataResult,

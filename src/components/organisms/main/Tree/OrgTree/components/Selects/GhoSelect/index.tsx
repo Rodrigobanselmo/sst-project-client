@@ -2,17 +2,21 @@ import React, { FC } from 'react';
 
 import SGhoIcon from 'assets/icons/SGhoIcon';
 
-import { originRiskMap } from 'core/constants/maps/origin-risk';
+import { resolveOriginRiskName } from 'core/constants/maps/origin-risk';
+import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
 import { HomoTypeEnum } from 'core/enums/homo-type.enum';
 import { IGho } from 'core/interfaces/api/IGho';
 
 import { STagSelect } from '../../../../../../../molecules/STagSelect';
 import { IGhoSelectProps } from './types';
 
-export const getHomoGroupName = (homogeneousGroup: IGho) => {
+export const getHomoGroupName = (
+  homogeneousGroup: IGho,
+  hierarchyTypeLabels?: unknown,
+) => {
   const splitHomo = homogeneousGroup?.description?.split('(//)');
   if (splitHomo.length > 1)
-    return `${splitHomo[0]}\n(${originRiskMap[splitHomo[1]]?.name})`;
+    return `${splitHomo[0]}\n(${resolveOriginRiskName(splitHomo[1], hierarchyTypeLabels)})`;
   if (!homogeneousGroup.type) return `${homogeneousGroup.name}\n(GSE)`;
 };
 
@@ -24,6 +28,7 @@ export const GhoSelect: FC<{ children?: any } & IGhoSelectProps> = ({
   sx,
   ...props
 }) => {
+  const hierarchyTypeLabels = useHierarchyTypeLabels();
   const seenIds = new Set<string>();
   const ghos = (node.ghos || [])
     .filter((gho) => gho?.type !== HomoTypeEnum.HIERARCHY)
@@ -32,7 +37,10 @@ export const GhoSelect: FC<{ children?: any } & IGhoSelectProps> = ({
       seenIds.add(gho.id);
       return true;
     })
-    .map((gho) => ({ ...gho, name: getHomoGroupName(gho) || '' }));
+    .map((gho) => ({
+      ...gho,
+      name: getHomoGroupName(gho, hierarchyTypeLabels) || '',
+    }));
 
   const tooltipTitle =
     ghos.length === 0

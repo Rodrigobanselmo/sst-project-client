@@ -31,7 +31,8 @@ import dayjs from 'dayjs';
 
 import { SDeleteIcon } from 'assets/icons/SDeleteIcon';
 
-import { originRiskMap } from 'core/constants/maps/origin-risk';
+import { resolveOriginRiskName } from 'core/constants/maps/origin-risk';
+import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
 import { usePreventAction } from 'core/hooks/usePreventAction';
 import { useTableSearch } from 'core/hooks/useTableSearch';
 import { IHierarchyOnHomogeneous } from 'core/interfaces/api/IGho';
@@ -197,6 +198,7 @@ export const HierarchyHomoTable: FC<
     py: 3,
   };
   const isSelect = !!onSelectData;
+  const hierarchyTypeLabels = useHierarchyTypeLabels();
   const { selectStartEndDate } = useStartEndDate();
   const updateMutation = useMutUpdateHierarchyGho();
   const deleteMutation = useMutDeleteHierarchyGho();
@@ -394,7 +396,7 @@ export const HierarchyHomoTable: FC<
       row.type == 'OFFICE'
         ? path.reverse().join(' --> ')
         : `${path.length > 1 ? path.reverse().join(' --> ') : row.name} (${
-            originRiskMap[row.type]?.name
+            resolveOriginRiskName(row.type, hierarchyTypeLabels)
           })`;
     return { fullPath, name };
   };
@@ -578,7 +580,7 @@ export const HierarchyHomoTable: FC<
                         disclosure(String(row.id), row.displayName || row.name)}
                       {hierarchyTag(
                         row.typeLabel ||
-                          originRiskMap[row.type]?.name ||
+                          resolveOriginRiskName(row.type, hierarchyTypeLabels) ||
                           'Cargo',
                       )}
                       <TextIconRow
@@ -747,7 +749,7 @@ export const HierarchyHomoTable: FC<
                     }}
                   >
                     {hierarchyTag(
-                      originRiskMap[cargoRow.type]?.name || 'Cargo',
+                      resolveOriginRiskName(cargoRow.type, hierarchyTypeLabels) || 'Cargo',
                     )}
                     <TextIconRow
                       clickable={!isInherited}
@@ -765,7 +767,7 @@ export const HierarchyHomoTable: FC<
                           )}
                           {fullPath.map((p: IHierarchy) => (
                             <SText fontSize={10} color="white" key={p.name}>
-                              {originRiskMap[p.type]?.name || p.type}:{' '}
+                              {resolveOriginRiskName(p.type, hierarchyTypeLabels) || p.type}:{' '}
                               <SText
                                 color="white"
                                 component="span"

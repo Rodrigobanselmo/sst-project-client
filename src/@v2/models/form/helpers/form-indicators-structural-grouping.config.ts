@@ -109,7 +109,7 @@ export const STRUCTURAL_INDICATOR_GROUPING_CONFIGS: StructuralIndicatorGroupingC
     },
     {
       key: '__participant_directory',
-      selectLabel: 'Superintendência',
+      selectLabel: 'Diretoria',
       missingLabel: FORM_PARTICIPANT_MISSING_DIRECTORY_LABEL,
       resolveGroup: (structure) => {
         const { nodeId, groupName } = findHierarchyName(
@@ -129,7 +129,7 @@ export const STRUCTURAL_INDICATOR_GROUPING_CONFIGS: StructuralIndicatorGroupingC
     },
     {
       key: '__participant_management',
-      selectLabel: 'Diretoria',
+      selectLabel: 'Gerência',
       missingLabel: FORM_PARTICIPANT_MISSING_MANAGEMENT_LABEL,
       resolveGroup: (structure) => {
         const { nodeId, groupName } = findHierarchyName(

@@ -7,7 +7,8 @@ import sortArray from 'sort-array';
 
 import SHierarchyIcon from 'assets/icons/SHierarchyIcon';
 
-import { originRiskMap } from 'core/constants/maps/origin-risk';
+import { resolveOriginRiskName } from 'core/constants/maps/origin-risk';
+import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
 import { HomoTypeEnum } from 'core/enums/homo-type.enum';
 import { useListGhoQuery } from 'core/hooks/useListGhoQuery';
 import { IGho } from 'core/interfaces/api/IGho';
@@ -33,6 +34,7 @@ export const GhoSelect: FC<{ children?: any } & IGHOTypeSelectProps> = ({
   ...props
 }) => {
   const { ghoListData, ghoTree } = useListGhoQuery(companyId);
+  const hierarchyTypeLabels = useHierarchyTypeLabels();
 
   const [activeFilters, setActiveFilters] = useState<string[]>([
     defaultFilter as any,
@@ -67,9 +69,12 @@ export const GhoSelect: FC<{ children?: any } & IGHOTypeSelectProps> = ({
       if (ghoData) {
         let name = '';
 
-        const ghoOriginValue = originRiskMap[ghoData?.type || ''];
+        const ghoOriginName = resolveOriginRiskName(
+          ghoData?.type,
+          hierarchyTypeLabels,
+        );
 
-        if (ghoOriginValue) name = `(${ghoOriginValue.name}) `;
+        if (ghoOriginName) name = `(${ghoOriginName}) `;
 
         const isGho = !ghoData.type;
 
@@ -86,7 +91,7 @@ export const GhoSelect: FC<{ children?: any } & IGHOTypeSelectProps> = ({
 
       return '';
     },
-    [ghoTree],
+    [ghoTree, hierarchyTypeLabels],
   );
 
   const handleActiveFilter = useCallback((filterFilter: string) => {

@@ -28,7 +28,8 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { GraphTitle } from '../../graphs/components/GraphTitle/GraphTitle';
 import { SSearchSelect } from '@v2/components/forms/fields/SSearchSelect/SSearchSelect';
-import { AbsenteeismHierarchyTypeTranslation } from '@v2/models/absenteeism/translations/absenteeism-hierarchy-type.translatio';
+import { resolveAbsenteeismHierarchyTypeLabel } from '@v2/models/absenteeism/translations/absenteeism-hierarchy-type.translatio';
+import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
 import { useCompareState } from '../../../store/compare.store';
 import { STableButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/STableButton';
 import AutoGraphIcon from '@mui/icons-material/AutoGraph';
@@ -40,6 +41,7 @@ interface Props extends FilterTypesProps {
 const table = TablesSelectEnum.ABSENTEEISM_DASH_HIERARCHY;
 
 export const TableHierarchyTotal = ({ companyId, ...props }: Props) => {
+  const hierarchyTypeLabels = useHierarchyTypeLabels();
   const [params, setParams] = useState<IAbsenteeismFilterProps>({
     orderBy: [
       {
@@ -199,7 +201,7 @@ export const TableHierarchyTotal = ({ companyId, ...props }: Props) => {
             options={data?.typeList || []}
             label="Status"
             getOptionLabel={(option) =>
-              AbsenteeismHierarchyTypeTranslation[option]
+              resolveAbsenteeismHierarchyTypeLabel(option, hierarchyTypeLabels)
             }
             getOptionValue={(option) => option}
             onChange={(option) => {
@@ -212,7 +214,10 @@ export const TableHierarchyTotal = ({ companyId, ...props }: Props) => {
                 endIcon={<ExpandMoreIcon />}
               >
                 {params.type
-                  ? AbsenteeismHierarchyTypeTranslation[params.type]
+                  ? resolveAbsenteeismHierarchyTypeLabel(
+                      params.type,
+                      hierarchyTypeLabels,
+                    )
                   : 'Setor'}
               </SActionButton>
             )}

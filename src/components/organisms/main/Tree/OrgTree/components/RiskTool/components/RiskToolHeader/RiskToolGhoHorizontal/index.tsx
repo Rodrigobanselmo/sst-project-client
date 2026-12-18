@@ -32,7 +32,7 @@ import {
   isSupportedHierarchyType,
   resolveHierarchyTypeLabel,
 } from 'core/constants/maps/hierarchy-type-labels';
-import { originRiskMap } from 'core/constants/maps/origin-risk';
+import { resolveOriginRiskName } from 'core/constants/maps/origin-risk';
 import { HierarchyEnum } from 'core/enums/hierarchy.enum';
 import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
 import { HomoTypeEnum } from 'core/enums/homo-type.enum';
@@ -105,7 +105,7 @@ export const getSelectedHierarchy = ({
       return {
         name: splitValues[0],
         id: selected?.id,
-        type: originRiskMap[splitValues[1] as any]?.name || '',
+        type: resolveOriginRiskName(splitValues[1], typeLabels),
       };
     }
   }

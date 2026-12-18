@@ -3,7 +3,6 @@ import { useEffect, useImperativeHandle, useState } from 'react';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 
-import { SPageMenu } from 'components/molecules/SPageMenu';
 import {
   getFilter,
   getSelectedHierarchy,
@@ -20,6 +19,7 @@ import { SInput } from 'components/atoms/SInput';
 import STooltip from 'components/atoms/STooltip';
 
 import { IdsEnum } from 'core/enums/ids.enums';
+import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
 import { IGho } from 'core/interfaces/api/IGho';
 import { IHierarchy } from 'core/interfaces/api/IHierarchy';
 import SIconButton from 'components/atoms/SIconButton';
@@ -49,6 +49,7 @@ export const SelectGroup = ({
   viewDataType: viewDataTypeProp,
   onViewDataTypeChange,
 }: SelectGroupProps) => {
+  const typeLabels = useHierarchyTypeLabels();
   const isControlled = onSelectedsChange !== undefined;
 
   const [internalSelecteds, setInternalSelecteds] = useState<DocumentFilterItem[]>(
@@ -97,19 +98,64 @@ export const SelectGroup = ({
         <SText ml={4} fontSize={15} color="text.light" mr={5}>
           Filtrar por:
         </SText>
-        <SPageMenu
-          active={viewDataType}
-          options={[
+        <SFlex
+          component="div"
+          role="group"
+          aria-label="Filtrar por"
+          align="center"
+          gap={8}
+        >
+          {[
             ViewsDataEnum.GSE,
             ViewsDataEnum.HIERARCHY,
             ViewsDataEnum.ENVIRONMENT,
             ViewsDataEnum.CHARACTERIZATION,
-          ].map((key) => ({
-            ...viewsDataOptionsConstant[key],
-            label: viewsDataOptionsConstant[key].short,
-          }))}
-          onChange={(option) => setViewDataType(option as ViewsDataEnum)}
-        />
+          ].map((key) => {
+            const selected = viewDataType === key;
+            return (
+              <Box
+                component="button"
+                type="button"
+                key={key}
+                aria-pressed={selected}
+                onClick={() => setViewDataType(key)}
+                sx={{
+                  border: 0,
+                  background: 'none',
+                  boxShadow: 'none',
+                  p: 0,
+                  m: 0,
+                  cursor: 'pointer',
+                  font: 'inherit',
+                  fontSize: 14,
+                  lineHeight: 1.4,
+                  color: (theme) =>
+                    selected
+                      ? theme.palette.mode === 'dark'
+                        ? theme.palette.primary.main
+                        : theme.palette.primary.identityOn
+                      : theme.palette.text.secondary,
+                  '&:hover': {
+                    background: 'none',
+                    color: (theme) =>
+                      selected
+                        ? theme.palette.mode === 'dark'
+                          ? theme.palette.primary.main
+                          : theme.palette.primary.identityOn
+                        : theme.palette.text.primary,
+                  },
+                  '&:focus-visible': {
+                    outline: '1px solid',
+                    outlineColor: 'primary.main',
+                    outlineOffset: '3px',
+                  },
+                }}
+              >
+                {viewsDataOptionsConstant[key].short}
+              </Box>
+            );
+          })}
+        </SFlex>
       </SFlex>
       <Box mt={10}>
         <GhoOrHierarchySelect
@@ -181,14 +227,16 @@ export const SelectGroup = ({
           const { name, type } = getSelectedHierarchy({
             selected,
             viewDataType,
+            typeLabels,
           });
 
           return (
             <Box
               key={selected.id}
               sx={{
-                border: '1px solid #D9D9D9',
-                backgroundColor: '#fff',
+                border: '1px solid',
+                borderColor: 'divider',
+                backgroundColor: 'background.paper',
                 borderRadius: 2,
                 padding: 8,
                 py: 4,
@@ -217,7 +265,7 @@ export const SelectGroup = ({
               </Box>
               <SText
                 sx={{
-                  color: '#7E7E7E',
+                  color: 'text.secondary',
                   padding: '0px',
                   margin: '0px',
                   fontSize: 12,
@@ -228,7 +276,7 @@ export const SelectGroup = ({
               </SText>
               <SText
                 sx={{
-                  color: '#7E7E7E',
+                  color: 'text.primary',
                   padding: '0px',
                   margin: '0px',
                   fontSize: 14,

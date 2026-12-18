@@ -8,6 +8,8 @@ import SText from 'components/atoms/SText';
 import { getSelectedHierarchy } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/components/RiskToolHeader/RiskToolGhoHorizontal';
 import { viewsDataOptionsConstant } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/utils/view-data-type.constant';
 
+import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
+
 import {
   DocumentFilterItem,
   DocumentFilterSelection,
@@ -22,10 +24,12 @@ type DocumentAppliedFiltersSummaryProps = {
 const resolveFilterLabel = (
   item: DocumentFilterItem,
   selection: DocumentFilterSelection,
+  typeLabels: ReturnType<typeof useHierarchyTypeLabels>,
 ) => {
   const { name, type } = getSelectedHierarchy({
     selected: item,
     viewDataType: selection.viewDataType,
+    typeLabels,
   });
 
   const fallbackType =
@@ -42,6 +46,8 @@ export const DocumentAppliedFiltersSummary = ({
   onRemoveItem,
   onClear,
 }: DocumentAppliedFiltersSummaryProps) => {
+  const typeLabels = useHierarchyTypeLabels();
+
   if (selection.selecteds.length === 0) {
     return null;
   }
@@ -71,7 +77,7 @@ export const DocumentAppliedFiltersSummary = ({
         }}
       >
         {selection.selecteds.map((item) => {
-          const { name, type } = resolveFilterLabel(item, selection);
+          const { name, type } = resolveFilterLabel(item, selection, typeLabels);
 
           return (
             <Box

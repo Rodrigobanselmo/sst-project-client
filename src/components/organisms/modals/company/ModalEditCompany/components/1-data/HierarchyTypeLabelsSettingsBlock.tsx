@@ -99,35 +99,44 @@ export function HierarchyTypeLabelsSettingsBlock({
         cadastrados e vale para toda a empresa, não por estabelecimento.
       </SText>
 
-      <SFlex direction="column" gap={4}>
+      <SFlex direction="column" gap={12}>
         {HIERARCHY_TYPE_LABEL_KEYS.map((type) => {
           const canonical = CANONICAL_HIERARCHY_TYPE_LABELS[type];
           const trimmed = draft[type].trim();
           const customValue = Boolean(trimmed) && trimmed !== canonical;
           const savedCustom = isHierarchyTypeLabelCustom(type, storedLabels);
+          const standardCaption = `${type} — Padrão SimpleSST: ${canonical}`;
 
           return (
-            <SFlex key={type} gap={4} align="center" flexWrap="wrap">
-              <TextField
-                label={type}
-                value={draft[type]}
-                size="small"
-                onChange={(event) => handleChange(type, event.target.value)}
-                helperText={`Padrão SimpleSST: ${canonical}`}
-                sx={{ minWidth: 280, flex: 1 }}
-              />
-              <Chip
-                size="small"
-                label={customValue ? 'Personalizado' : 'Padrão'}
-                color={customValue ? 'warning' : 'default'}
-                variant={customValue ? 'filled' : 'outlined'}
-              />
-              {(customValue || savedCustom) && (
-                <Button size="small" onClick={() => handleRestore(type)}>
-                  Restaurar padrão
-                </Button>
-              )}
-            </SFlex>
+            <Box key={type}>
+              <SText mb={2} color="text.secondary" fontSize={12} lineHeight={1.4}>
+                <Box component="span" sx={{ color: 'text.primary' }}>
+                  {type}
+                </Box>
+                {` — Padrão SimpleSST: ${canonical}`}
+              </SText>
+              <SFlex gap={4} align="center" flexWrap="wrap">
+                <TextField
+                  value={draft[type]}
+                  size="small"
+                  hiddenLabel
+                  onChange={(event) => handleChange(type, event.target.value)}
+                  inputProps={{ 'aria-label': standardCaption }}
+                  sx={{ minWidth: 280, flex: 1 }}
+                />
+                <Chip
+                  size="small"
+                  label={customValue ? 'Personalizado' : 'Padrão'}
+                  color={customValue ? 'warning' : 'default'}
+                  variant={customValue ? 'filled' : 'outlined'}
+                />
+                {(customValue || savedCustom) && (
+                  <Button size="small" onClick={() => handleRestore(type)}>
+                    Restaurar padrão
+                  </Button>
+                )}
+              </SFlex>
+            </Box>
           );
         })}
       </SFlex>

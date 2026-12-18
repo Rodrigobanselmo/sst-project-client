@@ -8,7 +8,8 @@ import {
   setGhoSearch,
 } from 'store/reducers/hierarchy/ghoSlice';
 
-import { originRiskMap } from 'core/constants/maps/origin-risk';
+import { resolveOriginRiskName } from 'core/constants/maps/origin-risk';
+import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
 import { useAppDispatch } from 'core/hooks/useAppDispatch';
 import { useAppSelector } from 'core/hooks/useAppSelector';
 
@@ -27,6 +28,7 @@ export const GhoToolHeader: FC<{ children?: any } & GhoHeaderProps> = ({
   filter,
 }) => {
   const assisted = !!useGseVisualAssistance()?.active;
+  const hierarchyTypeLabels = useHierarchyTypeLabels();
   const dispatch = useAppDispatch();
   const searchSelected = useAppSelector(selectGhoSearch);
 
@@ -41,8 +43,8 @@ export const GhoToolHeader: FC<{ children?: any } & GhoHeaderProps> = ({
 
   const characterizationTooltip =
     characterizationAddTooltip ||
-    (filter != null && originRiskMap[filter]
-      ? `Adicionar ${originRiskMap[filter].name}`
+    (filter != null && resolveOriginRiskName(String(filter), hierarchyTypeLabels)
+      ? `Adicionar ${resolveOriginRiskName(String(filter), hierarchyTypeLabels)}`
       : 'Adicionar');
 
   return (

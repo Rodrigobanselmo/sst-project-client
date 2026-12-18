@@ -7,7 +7,11 @@ import { STagButton } from 'components/atoms/STagButton';
 import { useRouter } from 'next/router';
 import { selectGhoId } from 'store/reducers/hierarchy/ghoSlice';
 
-import { originRiskMap } from 'core/constants/maps/origin-risk';
+import {
+  originRiskMap,
+  resolveOriginRiskName,
+} from 'core/constants/maps/origin-risk';
+import { useHierarchyTypeLabels } from 'core/hooks/useHierarchyTypeLabels';
 import { HomoTypeEnum } from 'core/enums/homo-type.enum';
 import { useAppSelector } from 'core/hooks/useAppSelector';
 import { useQueryGHOAll } from 'core/services/hooks/queries/useQueryGHOAll';
@@ -31,6 +35,7 @@ export const GhoToolView: FC<{ children?: any } & RiskToolRiskViewProps> = ({
   handleFilter,
 }) => {
   const { data: ghoQuery } = useQueryGHOAll();
+  const hierarchyTypeLabels = useHierarchyTypeLabels();
   const assistance = useGseVisualAssistance();
   const manualSelected = useAppSelector(selectGhoId);
   const selectedGhoId = assistance?.active
@@ -83,7 +88,7 @@ export const GhoToolView: FC<{ children?: any } & RiskToolRiskViewProps> = ({
       if (gho.type === HomoTypeEnum.ENVIRONMENT && type && originRiskMap[type])
         return {
           ...gho,
-          name: `${name} (${originRiskMap[type].name})`,
+          name: `${name} (${resolveOriginRiskName(type, hierarchyTypeLabels)})`,
         };
 
       return {
@@ -109,6 +114,7 @@ export const GhoToolView: FC<{ children?: any } & RiskToolRiskViewProps> = ({
     environmentOnly,
     environmentCompanyId,
     environmentWorkspaceId,
+    hierarchyTypeLabels,
   ]);
 
   const ghoFilters = useMemo(() => {
@@ -142,7 +148,7 @@ export const GhoToolView: FC<{ children?: any } & RiskToolRiskViewProps> = ({
                 }}
                 key={String(type)}
                 active={filter === type || (!filter && !type)}
-                text={originRiskMap[type].name}
+                text={resolveOriginRiskName(type, hierarchyTypeLabels)}
                 disabled={tabDisabled}
                 tooltipTitle={
                   tabDisabled

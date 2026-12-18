@@ -32,11 +32,11 @@ export const AbsenteeismColumnMap: Record<
     alwaysVisible: true,
   },
   [AbsenteeismColumnsEnum.DIRECTORY]: {
-    label: 'Superintendência',
+    label: 'Diretoria',
     alwaysVisible: true,
   },
   [AbsenteeismColumnsEnum.MANAGEMENT]: {
-    label: 'Diretoria',
+    label: 'Gerência',
     alwaysVisible: true,
   },
   [AbsenteeismColumnsEnum.SECTOR]: {
@@ -44,7 +44,7 @@ export const AbsenteeismColumnMap: Record<
     alwaysVisible: true,
   },
   [AbsenteeismColumnsEnum.SUB_SECTOR]: {
-    label: 'Sub setor',
+    label: 'Subsetor',
     alwaysVisible: true,
   },
   [AbsenteeismColumnsEnum.OFFICE]: {
@@ -52,7 +52,7 @@ export const AbsenteeismColumnMap: Record<
     alwaysVisible: true,
   },
   [AbsenteeismColumnsEnum.SUB_OFFICE]: {
-    label: 'Subcargo',
+    label: 'Cargo desenvolvido',
     alwaysVisible: true,
   },
 };
