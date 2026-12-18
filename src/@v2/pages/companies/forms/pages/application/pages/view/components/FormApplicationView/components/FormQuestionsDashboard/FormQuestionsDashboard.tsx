@@ -1,3 +1,4 @@
+import { ActionDisplayExceptionControl } from 'components/atoms/ActionDisplayExceptionControl';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
@@ -2189,14 +2190,14 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                         </Box>
                       )}
                       <Box sx={{ ml: 'auto' }}>{isGraphsTab ? chartsPdfExport : indicatorsPdfExport}</Box>
-                      <Box sx={{ ml: 0, display: 'flex', gap: 2 }}>
+                      <ActionDisplayExceptionControl id="chart-zoom">
                       <Typography color="text.primary" sx={{ alignSelf: 'center', fontSize: 14 }}>Zoom</Typography>
                       <Box sx={{ width: 160, px: 3, display: 'flex', alignItems: 'center', gap: 3 }}>
                         <Typography aria-hidden="true">−</Typography>
                         <Slider aria-label="Zoom dos gráficos" min={0} max={100} value={chartZoom} onChange={(_, value) => setChartZoom(value as number)} valueLabelDisplay="auto" valueLabelFormat={(value) => `${value}%`} size="small" />
                         <Typography aria-hidden="true">+</Typography>
                       </Box>
-                      </Box>
+                      </ActionDisplayExceptionControl>
                     </Box>
                   ) : undefined}
                 >
@@ -2216,7 +2217,7 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                             ].map((option) => <SActionButton key={option.value} appearance="command" startIcon={option.icon} aria-pressed={activeIndicatorView === option.value} onClick={() => setIndicatorView(option.value as IndicatorView)} sx={{ '&&': { fontSize: 18, color: activeIndicatorView === option.value ? 'primary.main' : 'text.primary', background: 'transparent', border: 0, boxShadow: 'none' } }}>{option.label}</SActionButton>)}
                           </Box>
                           <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />
-                          <FormControlLabel label="Radar colorido" sx={{ m: 0, '& .MuiFormControlLabel-label': { color: 'text.primary', fontSize: 18 } }} control={<Checkbox checked={coloredRadar} onChange={(_, checked) => setColoredRadar(checked)} icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleOutlineIcon />} sx={{ p: 2, color: 'text.secondary', '&.Mui-checked': { color: 'text.primary' } }} />} />
+                          <ActionDisplayExceptionControl id="chart-radar-colored"><FormControlLabel label="Radar colorido" sx={{ m: 0, '& .MuiFormControlLabel-label': { color: 'text.primary', fontSize: 18 } }} control={<Checkbox checked={coloredRadar} onChange={(_, checked) => setColoredRadar(checked)} icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleOutlineIcon />} sx={{ p: 2, color: 'text.secondary', '&.Mui-checked': { color: 'text.primary' } }} />} /></ActionDisplayExceptionControl>
                           {(selectedGroupingQuestion || identificationFilterIds !== null) && <FormControlLabel label="Incluir total da campanha" title="Acrescenta todos os respondentes da campanha, sem os filtros e comparações deste recorte. Mantém as proteções de dados." sx={{ m: 0, '& .MuiFormControlLabel-label': { color: 'text.primary', fontSize: 18 } }} control={<Checkbox checked={includeCampaignTotal} onChange={(_, checked) => setIncludeCampaignTotal(checked)} icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleOutlineIcon />} sx={{ p: 2, color: 'text.secondary', '&.Mui-checked': { color: 'text.primary' } }} />} />}
 
                         </>}

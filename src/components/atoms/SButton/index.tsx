@@ -28,6 +28,7 @@ export const SButton: FC<{ children?: any } & SButtonProps> = ({
       _shadow={shadow ? 1 : 0}
       loading={loading}
       {...props}
+      {...display.attributes}
       startIcon={display.startIcon}
       endIcon={display.endIcon}
       title={props.title ?? (display.iconsOnly ? display.label : undefined)}

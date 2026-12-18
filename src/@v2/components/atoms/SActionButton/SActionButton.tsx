@@ -38,6 +38,7 @@ export const SActionButton = forwardRef<HTMLButtonElement, SActionButtonProps>(
     return (
       <Button
         {...props}
+        {...display.attributes}
         ref={ref}
         style={
           display.iconsOnly
