@@ -103,9 +103,10 @@ export function buildIndicatorRadarChart(
           angleLines: { color: gridColor },
           grid: { color: gridColor },
           ticks: {
-            stepSize: 25,
+            stepSize: 20,
             color: textColor,
-            backdropColor: paperColor,
+            showLabelBackdrop: false,
+            backdropColor: 'transparent',
             font: ({ chart }) => ({
               size: chart.width < 480 ? 11 : 15,
               weight: '600',
@@ -137,7 +138,7 @@ export function buildIndicatorRadarChart(
         legend: { display: false },
         tooltip: {
           callbacks: {
-            label: ({ raw }) => `${raw}%`,
+            label: ({ raw }) => `${raw} pontos`,
           },
         },
       },

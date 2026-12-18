@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import { createIndicatorQualityBandsPlugin } from '../../helpers/indicatorQualityBandsPlugin';
+import { useEffect, useState, useRef, type MutableRefObject } from 'react';
+import { Chart } from 'chart.js';
+import type { IndicatorRadarPage } from 'components/pdfs/documents/formIndicatorsRadar/formIndicatorsRadar.pdf';
 import {
   alpha,
   Box,
@@ -20,15 +23,21 @@ import {
 
 export const ScaleIndicatorsRadar = ({
   groups,
+  coloredBackground = true,
   byDimension,
   consolidated = false,
   onConsolidationChange,
+  exportSnapshotRef,
 }: {
+  exportSnapshotRef?: MutableRefObject<(() => IndicatorRadarPage) | null>;
   groups: RadarGroup[];
+  coloredBackground?: boolean;
   byDimension: boolean;
   consolidated?: boolean;
   onConsolidationChange?: (consolidated: boolean) => void;
 }) => {
+  const fallbackSnapshotRef = useRef<(() => IndicatorRadarPage) | null>(null);
+  const snapshotRef = exportSnapshotRef ?? fallbackSnapshotRef;
   const theme = useTheme();
   const [selectedGroupIds, setSelectedGroupIds] = useState<string[] | null>(null);
   const groupIdsKey = JSON.stringify(groups.map(({ id }) => id));
@@ -36,7 +45,7 @@ export const ScaleIndicatorsRadar = ({
   const [selectedScaleIds, setSelectedScaleIds] = useState<string[]>(['__all_dimensions__']);
   const selectedIds = selectedGroupIds ?? groups.map(({ id }) => id);
   const allGroups = groups.every(({ id }) => selectedIds.includes(id));
-  const visibleGroups = groups.filter(({ id }) => selectedIds.includes(id));
+  const visibleGroups = groups.filter(({ id }) => id === 'radar-campaign-total' || selectedIds.includes(id));
   const group = visibleGroups[0];
   const availableGroups = visibleGroups.filter((item) => !item.protected);
   const scales = Array.from(
@@ -84,7 +93,7 @@ export const ScaleIndicatorsRadar = ({
         groups.findIndex((item) => item.id === id),
       ) % palette.length
     ];
-  const textColor = theme.palette.text.primary;
+  let textColor = theme.palette.text.primary;
   const chart = buildIndicatorRadarChart(points, {
     color: groupColor(group?.id ?? ''),
     textColor,
@@ -94,11 +103,12 @@ export const ScaleIndicatorsRadar = ({
   const series = availableGroups.flatMap((item) =>
     multipleScales
       ? item.scales.filter((scale) => effectiveScaleIds.includes(scale.id)).map((scale) => ({
+          reference: item.id === 'radar-campaign-total',
           label: availableGroups.length > 1 ? `${item.name} — ${scale.name}` : scale.name,
           points: scale.dimensions,
           color: palette[(groups.findIndex((g) => g.id === item.id) * scales.length + scales.findIndex((s) => s.id === scale.id)) % palette.length],
         }))
-      : [{ label: item.name, points: pointsFor(item), color: groupColor(item.id) }],
+      : [{ reference: item.id === 'radar-campaign-total', label: item.name, points: pointsFor(item), color: groupColor(item.id) }],
   );
   chart.data.datasets = series.map((seriesItem) => {
     const alignedPoints = points.map((axis) => seriesItem.points.find((point) => point.id === axis.id) ?? { ...axis, hasValidAnswers: false });
@@ -109,12 +119,15 @@ export const ScaleIndicatorsRadar = ({
     return {
       ...dataset,
       label: seriesItem.label,
+      borderDash: seriesItem.reference ? [8, 5] : undefined,
+      borderWidth: seriesItem.reference ? 4 : dataset.borderWidth,
       pointBackgroundColor: seriesItem.color,
       spanGaps: multipleScales && complete,
       fill: multipleScales ? complete && seriesItem.points.length >= 3 : dataset.fill,
     };
   });
   const radialNames = byDimension && (allDimensions || multipleScales);
+  const qualityBandsPlugin = createIndicatorQualityBandsPlugin(coloredBackground);
   const radialNamesPlugin: Plugin<'radar'> = {
     id: 'dimensionRadialNames',
     afterDraw(chartInstance) {
@@ -165,8 +178,56 @@ export const ScaleIndicatorsRadar = ({
   chart.options.plugins!.tooltip = {
     callbacks: {
       title: (items) => points[items[0]?.dataIndex]?.name ?? '',
-      label: ({ dataset, raw }) => `${dataset.label}: ${raw}%`,
+      label: ({ dataset, raw }) => `${dataset.label}: ${raw} pontos`,
     },
+  };
+
+
+  // Capture the current selection rather than reconstructing one radar per scale.
+  snapshotRef.current = () => {
+    let chartImage: string | undefined;
+    if (canDrawRadar) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1400;
+      canvas.height = 1000;
+      const previousTextColor = textColor;
+      textColor = '#202A38';
+      const exportChart = new Chart(canvas, {
+        type: 'radar',
+        data: chart.data,
+        plugins: [qualityBandsPlugin, radialNamesPlugin],
+        options: {
+          ...chart.options,
+          responsive: false, animation: false, devicePixelRatio: 2,
+          scales: { r: {
+            ...chart.options.scales!.r,
+            ticks: { ...chart.options.scales!.r!.ticks, color: '#202A38' },
+            pointLabels: { ...chart.options.scales!.r!.pointLabels, color: '#202A38' },
+            grid: { color: '#CDD3DD' }, angleLines: { color: '#CDD3DD' },
+          } },
+          plugins: { ...chart.options.plugins,
+            legend: { ...chart.options.plugins?.legend, labels: {
+              ...chart.options.plugins?.legend?.labels, color: '#202A38',
+            } },
+          },
+        },
+      });
+      try { chartImage = exportChart.toBase64Image(); }
+      finally { exportChart.destroy(); textColor = previousTextColor; }
+    }
+    return {
+      groupName: visibleGroups.map((item) => item.name).join('; '),
+      chartImage,
+      seriesLegend: series.map(({ label, color, reference }) => ({ label, color, reference })),
+      points: series.flatMap((item) => item.points.map((point) => ({
+        ...point,
+        id: `${item.label}:${point.id}`,
+        name: series.length > 1 ? `${item.label} — ${point.name}` : point.name,
+      }))),
+      message: visibleGroups.some((item) => item.protected)
+        ? 'Dados protegidos para os grupos: ' + visibleGroups.filter((item) => item.protected).map((item) => item.name).join('; ')
+        : !hasValues ? 'Sem respostas válidas no recorte atual.' : undefined,
+    };
   };
 
   return (
@@ -185,8 +246,8 @@ export const ScaleIndicatorsRadar = ({
       </Typography>
       <Typography variant="body1" color="text.secondary" sx={{ mb: 6 }}>
         {byDimension
-          ? 'Selecione uma ou mais escalas para sobrepor suas séries, ou exiba todas as dimensões. Quanto mais perto de 100%, mais favorável é a condição na dimensão.'
-          : 'Quanto mais perto de 100%, mais favorável é a condição na escala.'}
+          ? 'Selecione uma ou mais escalas para sobrepor suas séries, ou exiba todas as dimensões. Quanto mais perto de 100 pontos, mais favorável é a condição na dimensão.'
+          : 'Quanto mais perto de 100 pontos, mais favorável é a condição na escala.'}
       </Typography>
       {onConsolidationChange && (
         <TextField
@@ -349,7 +410,7 @@ export const ScaleIndicatorsRadar = ({
               }}
             >
               <Radar
-                key={`${radialNames}:${points.map(({ id }) => id).join(',')}:${textColor}`}
+                key={`${coloredBackground}:${radialNames}:${points.map(({ id }) => id).join(',')}:${textColor}`}
                 aria-label={
                   byDimension
                     ? (allDimensions || multipleScales)
@@ -358,7 +419,7 @@ export const ScaleIndicatorsRadar = ({
                     : 'Gráfico de radar dos indicadores por escala'
                 }
                 role="img"
-                plugins={[radialNamesPlugin]}
+                plugins={[qualityBandsPlugin, radialNamesPlugin]}
                 {...chart}
               />
             </Box>
@@ -447,7 +508,7 @@ export const ScaleIndicatorsRadar = ({
                         {valid && (
                           <Box
                             sx={{
-                              width: `${point.percentage}%`,
+                              width: `${point.percentage} pontos`,
                               height: '100%',
                               borderRadius: 2,
                               bgcolor: groupColor(item.id),
@@ -460,7 +521,7 @@ export const ScaleIndicatorsRadar = ({
                         fontWeight={700}
                       >
                         {valid
-                          ? `${point.percentage}%`
+                          ? `${point.percentage} pontos`
                           : 'Sem respostas válidas'}
                       </Typography>
                     </Box>

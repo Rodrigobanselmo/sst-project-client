@@ -1,4 +1,8 @@
-import { Box, Typography } from '@mui/material';
+import { Box, Typography, Checkbox, FormControlLabel, Slider } from '@mui/material';
+import { useState } from 'react';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import { INDICATOR_QUALITY_BANDS, getIndicatorColorFromScore } from '../FormQuestionsDashboard/helpers/form-indicator-quality.util';
 export const number = (n: number | null | undefined, suffix = '') =>
   n == null
     ? 'Não disponível'
@@ -24,6 +28,7 @@ export const riskColors = [
 export function Bars({
   rows,
   percent = true,
+  points = false,
 }: {
   rows: {
     name: string;
@@ -32,6 +37,7 @@ export function Bars({
     color?: string;
   }[];
   percent?: boolean;
+  points?: boolean;
 }) {
   const max = percent ? 100 : Math.max(1, ...rows.map((r) => r.value ?? 0));
   return (
@@ -53,7 +59,7 @@ export function Bars({
             <Typography color="text.primary" component="span" fontWeight={700}>
               {r.value == null
                 ? 'Dados protegidos / sem base válida'
-                : number(r.value, percent ? '%' : '')}
+                : number(r.value, points ? ' pontos' : percent ? '%' : '')}
               {r.detail ? ` · ${r.detail}` : ''}
             </Typography>
           </Box>
@@ -63,7 +69,7 @@ export function Bars({
             height="20"
             preserveAspectRatio="none"
             role="img"
-            aria-label={`${r.name}: ${number(r.value, percent ? '%' : '')}`}
+            aria-label={`${r.name}: ${number(r.value, points ? ' pontos' : percent ? '%' : '')}`}
             style={{ display: 'block', maxWidth: '100%' }}
           >
             <rect
@@ -100,6 +106,8 @@ export function Radar({
   axisNumbers?: number[];
   series?: { name: string; rows: { name: string; score: number | null }[] }[];
 }) {
+  const [colored, setColored] = useState(true);
+  const [zoom, setZoom] = useState(0);
   if (rows.length < 3) return null;
   const point = (i: number, value: number) => {
     const a = (i * 2 * Math.PI) / rows.length - Math.PI / 2;
@@ -109,11 +117,19 @@ export function Radar({
   return (
     <Box
       component="figure"
-      sx={{ m: 0, width: '100%', maxWidth: numberedAxes ? '1100px' : '780px', mx: 'auto' }}
+      sx={{ m: 0, width: '100%', maxWidth: `${(numberedAxes ? 1100 : 900) * (1 + zoom / 200)}px`, color: 'text.primary', mx: 'auto' }}
       data-report-radar
     >
+      <Box data-report-controls sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, mb: 6, '@media print': { display: 'none' } }}>
+        <FormControlLabel sx={{ color: 'text.primary', '& .MuiFormControlLabel-label': { color: 'text.primary' } }} label="Radar colorido" control={<Checkbox checked={colored} onChange={(_, value) => setColored(value)} icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleOutlineIcon />} />} />
+        <Typography color="text.primary">Zoom</Typography>
+        <Slider aria-label="Zoom do radar" value={zoom} onChange={(_, value) => setZoom(value as number)} sx={{ width: 130 }} />
+      </Box>
       <svg viewBox={numberedAxes ? "-200 -200 1100 970" : "0 0 700 570"} width="100%" role="img" aria-label={title}>
-        {[25, 50, 75, 100].map((n) => (
+        {colored && [...INDICATOR_QUALITY_BANDS].reverse().map((band, index) => (
+          <path key={band.id} d={[100 - index * 20, 80 - index * 20].filter((radius) => radius > 0).map((radius) => 'M' + rows.map((_, i) => point(i, radius).join(',')).join(' L') + ' Z').join(' ')} fillRule="evenodd" fill={band.color} fillOpacity=".18" style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }} />
+        ))}
+        {[20, 40, 60, 80, 100].map((n) => (
           <polygon
             key={n}
             points={rows.map((_, i) => point(i, n).join(',')).join(' ')}
@@ -144,7 +160,7 @@ export function Radar({
                 transform={numberedAxes ? `rotate(${angle + (flipped ? 180 : 0)}, ${lx}, ${ly})` : undefined}
                 dominantBaseline={numberedAxes ? 'middle' : undefined}
                 fill="currentColor"
-                fontSize={numberedAxes ? 14 : 12}
+                fontSize={numberedAxes ? 16 : 16} fontWeight="600"
               >
                 {(numberedAxes
                   ? `${axisNumbers?.[i] ?? i + 1}. ${r.name.replace(/^(Escala|Dimensão) — /, '')}`
@@ -177,11 +193,11 @@ export function Radar({
             return value ? [{ index, score: value.score }] : [];
           });
           return <g key={item.name}>
-            {matched.length >= 3 && matched.every((r) => r.score != null) && <polygon points={matched.map((r) => point(r.index, r.score!).join(',')).join(' ')} fill={color} fillOpacity=".2" stroke={color} strokeWidth="3" />}
-            {matched.map((r) => r.score == null ? null : <circle key={r.index} cx={point(r.index, r.score)[0]} cy={point(r.index, r.score)[1]} r="5" fill={color} />)}
+            {matched.length >= 3 && matched.every((r) => r.score != null) && <polygon points={matched.map((r) => point(r.index, r.score!).join(',')).join(' ')} fill={color} fillOpacity=".08" stroke={color} strokeWidth="3" />}
+            {matched.map((r) => r.score == null ? null : <circle key={r.index} cx={point(r.index, r.score)[0]} cy={point(r.index, r.score)[1]} r="6" fill={series && series.length > 1 ? color : getIndicatorColorFromScore(r.score / 100)} stroke={color} strokeWidth="2"><title>{rows[r.index].name}: {number(r.score, ' pontos')}</title></circle>)}
           </g>;
         })}
-        {[0, 25, 50, 75, 100].map((value) => (
+        {[20, 40, 60, 80, 100].map((value) => (
           <text
             key={`tick-${value}`}
             x={point(0, value)[0] + 8}
@@ -191,12 +207,19 @@ export function Radar({
             fontWeight="700"
             aria-hidden="true"
           >
-            {value}%
+            {value}
           </text>
         ))}
       </svg>
       {series && <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', mb: 8 }}>{series.map((item, index) => <Typography key={item.name} color="text.primary"><Box component="span" sx={{ display: 'inline-block', width: 24, height: 6, mr: 3, bgcolor: ['#3b9ad9', '#ffb74d', '#ab87ff', '#26c6da', '#ef77a7', '#66bb6a'][index % 6] }} />{item.name.replace(/^Escala — /, '')}</Typography>)}</Box>}
-      <Typography color="text.primary" component="figcaption" variant="caption">
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 6, my: 8 }}>
+        {INDICATOR_QUALITY_BANDS.map((band) => <Box key={band.id} sx={{ flex: '1 1 120px' }}>
+          <Box sx={{ height: 14, borderRadius: '4px', bgcolor: band.color, mb: 3, printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }} />
+          <Typography color="text.primary" sx={{ fontSize: 18, fontWeight: 600 }}>{band.name}</Typography>
+          <Typography color="text.primary" sx={{ fontSize: 16 }}>{band.minPercentage}–{band.maxPercentage} pontos</Typography>
+        </Box>)}
+      </Box>
+      <Typography color="text.primary" component="figcaption" sx={{ fontSize: 16 }}>
         Pontuação normalizada do instrumento. As distâncias no radar não
         representam probabilidades de adoecimento.
       </Typography>

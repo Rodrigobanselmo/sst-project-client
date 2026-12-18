@@ -96,30 +96,33 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
     display: 'inline-flex',
     alignItems: 'center',
     gap: 2,
-    fontSize: 12,
-    color: 'text.secondary',
-    whiteSpace: 'nowrap',
+    fontSize: 18,
+    fontWeight: 500,
+    lineHeight: 1.6,
+    color: 'text.primary',
+    minWidth: 0,
   };
-  const iconSx = { fontSize: 17, color: 'text.secondary' };
+  const iconSx = { fontSize: 24, color: 'text.secondary' };
   return (
     <Box
       component="span"
       sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
+        display: 'grid',
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: 'minmax(0, 1.6fr) minmax(0, 1.6fr) minmax(0, 1fr)' },
         alignItems: 'center',
-        columnGap: 6,
-        rowGap: 3,
+        px: '16px',
+        columnGap: 4,
+        rowGap: 6,
       }}
     >
       <Box component="span" sx={itemSx}>
-        <InsertChartIcon sx={iconSx} />
-        {campaignRespondedCount} {countLabel.toLowerCase()}
+        <GroupIcon sx={iconSx} />
+        {isShareableLink && !estimatedParticipants ? '—' : participants.toLocaleString('pt-BR')}{' '}
+        {isShareableLink ? 'participantes previstos' : 'participantes'}
       </Box>
       <Box component="span" sx={itemSx}>
-        <GroupIcon sx={iconSx} />
-        {isShareableLink && !estimatedParticipants ? '—' : participants}{' '}
-        {isShareableLink ? 'participantes previstos' : 'participantes'}
+        <InsertChartIcon sx={iconSx} />
+        {campaignRespondedCount.toLocaleString('pt-BR')} {countLabel.toLowerCase()}
       </Box>
       {!!participationGoal && (!isShareableLink || !!estimatedParticipants) && (
         <Tooltip
@@ -131,18 +134,18 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
             <CircularProgress
               variant="determinate"
               value={progressPercentage}
-              size={16}
+              size={24}
               sx={{ color: 'success.main' }}
             />
             {Math.round(progressPercentage)}% da meta
           </Box>
         </Tooltip>
       )}
-      <Box component="span" sx={itemSx}>
+      <Box component="span" sx={{ ...itemSx, gridColumn: { md: 1 }, gridRow: { md: 2 } }}>
         <AccessTimeIcon sx={iconSx} />
         {formatTime(averageTimeSpent)} · tempo médio
       </Box>
-      <Box component="span" sx={itemSx}>
+      <Box component="span" sx={{ ...itemSx, gridColumn: { md: 2 }, gridRow: { md: 2 } }}>
         <LinkOutlinedIcon sx={iconSx} />
         Acesso: {isShareableLink ? 'Público por link' : 'Identificação exigida'}
       </Box>
@@ -156,7 +159,7 @@ export const FormStatisticsCard: React.FC<StatisticsCardProps> = ({
               : 'O mínimo vigente ainda não está disponível. Nenhum valor padrão foi presumido.'
           }
         >
-          <Box component="span" tabIndex={0} sx={itemSx}>
+          <Box component="span" tabIndex={0} sx={{ ...itemSx, gridColumn: { md: 3 }, gridRow: { md: 2 } }}>
             <PrivacyTipOutlinedIcon sx={iconSx} />
             {riskMinimum
               ? `FRPS: mín. ${riskMinimum} ${riskMinimum === 1 ? 'respondente' : 'respondentes'}`

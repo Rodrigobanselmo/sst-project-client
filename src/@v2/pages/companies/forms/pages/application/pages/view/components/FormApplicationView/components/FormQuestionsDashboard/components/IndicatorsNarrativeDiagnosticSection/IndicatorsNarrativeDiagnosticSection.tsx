@@ -235,6 +235,7 @@ export const IndicatorsNarrativeDiagnosticSection = ({
           sx: {
             ...formAccordionNavigationSx,
             '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
+            '&&&&&& > .MuiAccordionSummary-root.Mui-expanded': { borderTop: '2px solid', borderTopColor: 'text.secondary', borderRadius: 0 },
             p: 0,
             border: 0,
             backgroundColor: 'transparent',

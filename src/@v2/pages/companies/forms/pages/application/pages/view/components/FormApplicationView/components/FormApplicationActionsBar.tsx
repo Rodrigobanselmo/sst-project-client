@@ -1,3 +1,5 @@
+import { Box } from '@mui/material';
+import { CampaignCyclesPanel } from '@v2/pages/companies/forms/pages/application/components/CampaignCycles/CampaignCyclesPanel';
 import { ExternalPrivacyAuthorization } from '@v2/features/frps-authorization/ExternalPrivacyAuthorization';
 import { PsychosocialPrivacyPolicyButton } from '@v2/features/frps-authorization/PsychosocialPrivacyPolicy';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -71,9 +73,10 @@ export const FormApplicationActionsBar = ({
       gap={4}
       flexWrap="wrap"
       alignItems="center"
-      justifyContent={{ xs: 'flex-start', md: 'flex-end' }}
+      justifyContent="flex-start"
       sx={{
-        flex: { xs: '1 1 180px', md: '0 1 auto' },
+        flex: '1 1 auto',
+        width: '100%',
         minWidth: 0,
         maxWidth: '100%',
       }}
@@ -118,10 +121,13 @@ export const FormApplicationActionsBar = ({
           Auditar consistência
         </SActionButton>
       )}
+      <CampaignCyclesPanel actionsOnly companyId={companyId} applicationId={formApplication.id} />
+      <Box sx={{ ml: 'auto', flexShrink: 0 }}>
       <FormApplicationStatusChange
         formApplication={formApplication}
         companyId={companyId}
       />
+      </Box>
       {formApplication.status === FormApplicationStatusEnum.CANCELED && (
         <ConsultationLockedAction locked={formsConsultation}>
           <SButton

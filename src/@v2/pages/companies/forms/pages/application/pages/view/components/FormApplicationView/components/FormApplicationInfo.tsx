@@ -1,12 +1,12 @@
+import { ReactNode } from 'react';
 import { useParticipationReportsPlacement } from './ParticipationReportsPlacement';
 import { useAppRouter } from '@v2/hooks/useAppRouter';
 import { useCampaignCycles } from '@v2/pages/companies/forms/pages/application/components/CampaignCycles/campaign-cycles.api';
 import { CampaignCyclesPanel } from '@v2/pages/companies/forms/pages/application/components/CampaignCycles/CampaignCyclesPanel';
-import { Box } from '@mui/material';
+import { Box, Chip } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { formAccordionNavigationSx } from './form-accordion-navigation.styles';
 import { SIconEdit } from '@v2/assets/icons/SIconEdit/SIconEdit';
-import { SDivider } from '@v2/components/atoms/SDivider/SDivider';
 import { SIconButton } from '@v2/components/atoms/SIconButton/SIconButton';
 import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
@@ -23,10 +23,12 @@ export const FormApplicationInfo = ({
   mb,
   formApplication,
   onEdit,
+  metadata,
 }: {
   mb: number[];
   formApplication: FormApplicationReadModel | null | undefined;
   onEdit: () => void;
+  metadata?: ReactNode;
 }) => {
   const placement = useParticipationReportsPlacement();
   const router = useAppRouter();
@@ -46,7 +48,7 @@ export const FormApplicationInfo = ({
       shadow={false}
       mb={mb}
       sx={{
-        borderRadius: '24px',
+        borderRadius: 0,
         overflow: 'hidden',
         p: 0,
         border: 0,
@@ -58,13 +60,14 @@ export const FormApplicationInfo = ({
         defaultExpanded={false}
         icon={<SIconDocument sx={{ fontSize: 22 }} />}
         title={formApplication.name}
-        subtitle={`Formulário: ${formApplication.form.name}${cycles.data ? ` · Ciclo ${cycles.data.current.number} · ${cycles.data.current.referencePeriod}` : ''}`}
+        subtitle={`Formulário: ${formApplication.form.name}`}
         fontWeight="600"
         accordionProps={{
           className: 'form-summary-section',
           sx: (theme) => ({
             ...formAccordionNavigationSx,
             '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
+            '&&&&&& > .MuiAccordionSummary-root.Mui-expanded': { borderTop: '2px solid', borderTopColor: 'text.secondary', borderRadius: 0 },
             boxShadow: 'none',
             border: 0,
             p: 0,
@@ -79,7 +82,7 @@ export const FormApplicationInfo = ({
               WebkitBackdropFilter: 'blur(16px) saturate(140%)',
               border: '1px solid',
               borderColor: 'divider',
-              borderRadius: '24px',
+              borderRadius: 0,
               minHeight: 76,
               px: 6,
               gap: 4,
@@ -108,9 +111,10 @@ export const FormApplicationInfo = ({
               px: 6,
               pb: 4,
               pt: 0,
-              borderTop: '1px solid',
+              borderTop: 0,
               borderColor: 'divider',
             },
+            '& .MuiAccordionDetails-root .MuiDivider-root': { display: 'none' },
             '&::before': { display: 'none' },
             ...(theme.palette.mode === 'dark' && {
               '& .MuiAccordionSummary-root .MuiTypography-h5': {
@@ -133,6 +137,7 @@ export const FormApplicationInfo = ({
               gap: 3,
             }}
           >
+            {cycles.data && <Chip size="small" label={`Ciclo ${cycles.data.current.number} · ${cycles.data.current.referencePeriod}`} />}
             <SIconButton
               tooltip="Editar metadados da campanha"
               iconButtonProps={{ 'aria-label': 'Editar metadados da campanha' }}
@@ -151,7 +156,7 @@ export const FormApplicationInfo = ({
             gridColumns={[
               'minmax(0, 1fr)',
               'repeat(2, minmax(0, 1fr))',
-              'repeat(auto-fit, minmax(180px, 1fr))',
+              'minmax(0, 1.6fr) minmax(0, 1.6fr) minmax(0, 1fr)',
             ]}
           >
             <InfoCardText
@@ -179,11 +184,11 @@ export const FormApplicationInfo = ({
                 />
               )}
           </InfoCardSection>
+          {metadata && <Box sx={{ py: 8 }}>{metadata}</Box>}
           {hasParticipantScope &&
             (formApplication.participants.hierarchies.length > 0 ||
               formApplication.participants.companies.length > 0) && (
               <>
-                <SDivider />
                 <InfoCardSection>
                   {formApplication.participants.hierarchies.length > 0 && (
                     <InfoCardText
@@ -221,27 +226,33 @@ export const FormApplicationInfo = ({
               display: 'grid',
               gridTemplateColumns: {
                 xs: 'minmax(0, 1fr)',
-                md: 'minmax(0, 1fr) minmax(0, 1fr)',
+                md: 'repeat(3, minmax(0, 1fr))',
               },
-              gap: 8,
-              borderTop: '1px solid',
+              gap: 4,
+              px: '16px',
+              borderTop: 0,
               borderColor: 'divider',
               pt: 6,
               mt: 4,
             }}
           >
             {formApplication.description && (
-              <InfoCardText
-                label="Descrição"
-                text={formApplication.description}
-              />
+              <Box sx={{ gridColumn: '1 / -1', minWidth: 0 }}>
+                <InfoCardText
+                  label="Descrição"
+                  text={formApplication.description}
+                />
+              </Box>
             )}
-            <CampaignCyclesPanel
-              compact
-              companyId={companyId}
-              applicationId={formApplication.id}
-              data={cycles.data}
-            />
+            {cycles.data && (cycles.data.cycles.length > 1 || cycles.data.current.plannedStart || cycles.data.current.plannedEnd || cycles.data.current.canEditSchedule) && <Box sx={{ gridColumn: '1 / -1', minWidth: 0 }}>
+              <CampaignCyclesPanel
+                hideCreate
+                compact
+                companyId={companyId}
+                applicationId={formApplication.id}
+                data={cycles.data}
+              />
+            </Box>}
           </Box>
           <Box ref={placement?.setContainer} />
         </SAccordionBody>

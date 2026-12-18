@@ -132,7 +132,20 @@ export const FormApplicationView = ({
             gap={6}
             mb={6}
           >
-            <SFlex sx={{ flex: '1 1 480px', minWidth: 0 }}>
+            <SFlex sx={{ width: '100%', minWidth: 0, maxWidth: '100%' }}>
+              <FormApplicationActionsBar
+                formApplication={formApplication}
+                companyId={companyId}
+                modelQuestionCount={modelQuestionCount}
+              />
+            </SFlex>
+          </SFlex>
+        )}
+        <FormApplicationInfo
+          mb={[20]}
+          formApplication={formApplication}
+          onEdit={handleEdit}
+          metadata={formApplication ? (
               <FormStatisticsCard
                 companyId={companyId}
                 showRiskMinimum={
@@ -148,20 +161,7 @@ export const FormApplicationView = ({
                 participationGoal={formApplication.participationGoal}
                 isShareableLink={formApplication.isShareableLink}
               />
-            </SFlex>
-            <SFlex sx={{ ml: { md: 'auto' }, minWidth: 0, maxWidth: '100%' }}>
-              <FormApplicationActionsBar
-                formApplication={formApplication}
-                companyId={companyId}
-                modelQuestionCount={modelQuestionCount}
-              />
-            </SFlex>
-          </SFlex>
-        )}
-        <FormApplicationInfo
-          mb={[20]}
-          formApplication={formApplication}
-          onEdit={handleEdit}
+          ) : null}
         />
         {!isLoading && formApplication && (
           <SFlex direction="column" gap={20}>

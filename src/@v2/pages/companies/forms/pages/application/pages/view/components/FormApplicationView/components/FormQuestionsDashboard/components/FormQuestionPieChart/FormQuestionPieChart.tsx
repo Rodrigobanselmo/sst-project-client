@@ -64,7 +64,7 @@ const IndicatorComponent = ({
 
   return (
     <Box>
-      <SFlex justifyContent="space-between" alignItems="center" mb={8}>
+      <SFlex justifyContent="space-between" alignItems="center" mb={groupName ? 8 : 0}>
         {groupName && (
           <SText
             textAlign={'center'}
@@ -121,14 +121,6 @@ const IndicatorComponent = ({
           </Box>
         ) : (
           <Box width="100%" mb={2}>
-            <Typography
-              color="text.primary"
-              variant="h6"
-              textAlign="center"
-              mb={1}
-            >
-              Indicador de Qualidade
-            </Typography>
             <LinearProgress
               variant="determinate"
               value={percentage}

@@ -25,6 +25,7 @@ export function RiskAiAnalysisSection({ children }: { children: ReactNode }) {
             boxShadow: 'none',
             '&::before': { display: 'none' },
             '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
+            '&&&&&& > .MuiAccordionSummary-root.Mui-expanded': { borderTop: '2px solid', borderTopColor: 'text.secondary', borderRadius: 0 },
             '&& .MuiAccordionSummary-root': {
               minHeight: 76,
               px: 6,

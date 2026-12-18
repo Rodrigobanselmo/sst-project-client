@@ -1,50 +1,15 @@
 import React from 'react';
-import { Chart } from 'chart.js';
 import type { DocumentProps } from '@react-pdf/renderer';
 import type { IndicatorRadarPage } from 'components/pdfs/documents/formIndicatorsRadar/formIndicatorsRadar.pdf';
-import {
-  buildIndicatorRadarChart,
-  canDrawIndicatorRadar,
-  getScalesForDimensionRadar,
-  type RadarGroup,
-  type RadarPoint,
-} from './formIndicatorRadar';
-
-function renderRadarImage(points: RadarPoint[]): string {
-  const canvas = document.createElement('canvas');
-  canvas.width = 700;
-  canvas.height = 500;
-  const { data, options } = buildIndicatorRadarChart(points, {
-    color: '#9A7400',
-    textColor: '#202A38',
-    gridColor: '#CDD3DD',
-    paperColor: '#FFFFFF',
-  });
-  const chart = new Chart(canvas, {
-    type: 'radar',
-    data,
-    options: {
-      ...options,
-      responsive: false,
-      animation: false,
-      devicePixelRatio: 2,
-    },
-  });
-  try {
-    return chart.toBase64Image();
-  } finally {
-    chart.destroy();
-  }
-}
 
 export async function exportFormRadarPdfInBrowser(
   {
     byDimension,
-    groups,
+    snapshot,
     ...meta
   }: {
     byDimension: boolean;
-    groups: RadarGroup[];
+    snapshot: IndicatorRadarPage;
     applicationName: string;
     formName: string;
     groupingLabel?: string | null;
@@ -58,48 +23,7 @@ export async function exportFormRadarPdfInBrowser(
       'components/pdfs/documents/formIndicatorsRadar/formIndicatorsRadar.pdf'
     ),
   ]);
-  const pages: IndicatorRadarPage[] = groups.flatMap((group) => {
-    if (group.protected) {
-      return [
-        {
-          groupName: group.name,
-          points: [],
-          message: 'Dados protegidos para este grupo.',
-        },
-      ];
-    }
-
-    const series = byDimension
-      ? getScalesForDimensionRadar(group).map((scale) => ({
-          scaleName: scale.name,
-          points: scale.dimensions,
-        }))
-      : [{ points: group.scales }];
-
-    return series.map((item): IndicatorRadarPage => {
-      const hasValues = item.points.some((point) => point.hasValidAnswers);
-      const showChart =
-        hasValues && canDrawIndicatorRadar(item.points, byDimension);
-      return {
-        ...item,
-        groupName: group.name,
-        chartImage: showChart ? renderRadarImage(item.points) : undefined,
-        message: !hasValues
-          ? 'Sem respostas válidas no recorte atual.'
-          : showChart
-            ? undefined
-            : 'Os indicadores disponíveis estão na lista abaixo.',
-      };
-    });
-  });
-
-  if (!pages.length) {
-    pages.push({
-      groupName: '',
-      points: [],
-      message: 'Sem indicadores disponíveis no recorte atual.',
-    });
-  }
+  const pages: IndicatorRadarPage[] = [snapshot];
 
   onProgress?.('Renderizando PDF dos radares...');
   const title = byDimension

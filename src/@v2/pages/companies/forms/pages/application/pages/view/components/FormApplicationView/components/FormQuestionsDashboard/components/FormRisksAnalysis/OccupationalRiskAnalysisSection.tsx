@@ -41,6 +41,7 @@ export function OccupationalRiskAnalysisSection({ children, action }: { children
             '&&&&&&': { overflow: 'visible' },
             '& > .MuiCollapse-root, & > .MuiCollapse-root > .MuiCollapse-wrapper, & > .MuiCollapse-root > .MuiCollapse-wrapper > .MuiCollapse-wrapperInner': { overflow: 'visible' },
             '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
+            '&&&&&& > .MuiAccordionSummary-root.Mui-expanded': { borderTop: '2px solid', borderTopColor: 'text.secondary', borderRadius: 0 },
             '&&&&&& > .MuiAccordionSummary-root': {
               position: 'sticky',
               top: 0,

@@ -1,8 +1,8 @@
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { IconButton, Tooltip } from '@mui/material';
 import {
   Box,
   Typography,
-  ToggleButton,
-  ToggleButtonGroup,
 } from '@mui/material';
 
 import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
@@ -10,7 +10,6 @@ import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
 import type { ExecutiveIndicatorsDistribution } from '../../helpers/buildExecutiveIndicatorsDistribution.util';
 import type { FormChartType } from '../../helpers/form-chart-type.types';
 import { FormChartDistributionView } from '../FormChartDistributionView/FormChartDistributionView';
-import { FormChartTypeSelector } from '../FormChartTypeSelector/FormChartTypeSelector';
 
 type ExecutiveIndicatorsDistributionProps = {
   level?: 'scales' | 'dimensions' | 'questions';
@@ -22,10 +21,7 @@ type ExecutiveIndicatorsDistributionProps = {
 
 export const ExecutiveIndicatorsDistributionSection = ({
   distribution,
-  level,
-  onLevelChange,
   chartType,
-  onChartTypeChange,
 }: ExecutiveIndicatorsDistributionProps) => {
   const chartRows = distribution.rows.map((row) => ({
     id: row.bandId,
@@ -48,65 +44,6 @@ export const ExecutiveIndicatorsDistributionSection = ({
         backgroundColor: 'transparent',
       }}
     >
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 2,
-          mb: 3,
-        }}
-      >
-        <Typography variant="subtitle1" fontWeight={600} color="text.primary">
-          Distribuição Geral dos Indicadores
-        </Typography>
-        <FormChartTypeSelector
-          value={chartType}
-          onChange={onChartTypeChange}
-          label="Tipo de gráfico da distribuição geral"
-          order={['bar', 'pie', 'donut']}
-        />
-      </Box>
-
-      {level && (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 2,
-            mb: 3,
-          }}
-        >
-          <Typography color="text.primary" variant="body2">
-            Exibir distribuição de:
-          </Typography>
-          <ToggleButtonGroup
-            exclusive
-            size="small"
-            value={level}
-            aria-label="Nível da distribuição geral"
-            onChange={(_, value) => {
-              if (value) onLevelChange?.(value);
-            }}
-            sx={{ '& .MuiToggleButton-root': { textTransform: 'none' } }}
-          >
-            <ToggleButton value="scales">Escalas</ToggleButton>
-            <ToggleButton value="dimensions">Dimensões</ToggleButton>
-            <ToggleButton value="questions">Perguntas</ToggleButton>
-          </ToggleButtonGroup>
-        </Box>
-      )}
-      <Typography
-        variant="body2"
-        color="text.secondary"
-        sx={{ lineHeight: 1.5, mb: 4 }}
-      >
-        Distribuição dos indicadores calculados no recorte atual, classificados
-        conforme as faixas de qualidade. Não representa média geral nem nota
-        única da empresa.
-      </Typography>
 
       {totalIndicators === 0 ? (
         <Typography variant="body2" color="text.secondary" textAlign="center">
@@ -119,8 +56,10 @@ export const ExecutiveIndicatorsDistributionSection = ({
             totalAnswers={totalIndicators}
             countLabel="indicadores"
             chartType={chartType}
-            height={220}
-            barLabelFontSize={12}
+            height={300}
+            showLegend={false}
+            largeTypography
+            barLabelFontSize={22}
           />
           <Box sx={{ mt: 3 }}>
             {distribution.rows.map((row) => (
@@ -128,12 +67,21 @@ export const ExecutiveIndicatorsDistributionSection = ({
                 key={row.bandId}
                 variant="body2"
                 color="text.secondary"
-                sx={{ mb: 0.5 }}
+                sx={{ mb: 2, fontSize: 18, lineHeight: 1.6, display: 'flex', alignItems: 'center', gap: 4 }}
               >
+                <Box component="span" aria-hidden sx={{ width: 12, height: 12, borderRadius: '50%', backgroundColor: row.color, flexShrink: 0 }} />
                 {row.name} — {row.percentage}% ({row.count}{' '}
                 {row.count === 1 ? 'indicador' : 'indicadores'})
               </Typography>
             ))}
+            <Typography color="text.primary" sx={{ fontSize: 18, fontWeight: 600, mt: 3 }}>
+              Total: {totalIndicators} {totalIndicators === 1 ? 'indicador' : 'indicadores'}
+            </Typography>
+            <Tooltip title="Distribuição dos indicadores calculados no recorte atual, classificados conforme as faixas de qualidade. Não representa média geral nem nota única da empresa." arrow>
+              <IconButton size="small" aria-label="Sobre a distribuição dos indicadores" sx={{ color: 'text.secondary', mt: 2 }}>
+                <InfoOutlinedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
           </Box>
         </>
       )}

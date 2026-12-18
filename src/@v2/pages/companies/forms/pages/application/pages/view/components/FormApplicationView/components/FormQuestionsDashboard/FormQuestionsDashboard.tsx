@@ -1,3 +1,5 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
@@ -24,7 +26,7 @@ import {
   questionPrivacyMessage,
   PARTIAL_RESULTS_MINIMUM,
 } from './helpers/filterIndicatorAnswers';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { formAccordionNavigationSx } from '../form-accordion-navigation.styles';
@@ -38,10 +40,14 @@ import {
   Box,
   Button,
   CircularProgress,
+  Checkbox,
+  FormControlLabel,
   LinearProgress,
   Slider,
+  SvgIcon,
   ToggleButton,
   ToggleButtonGroup,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -53,7 +59,6 @@ import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
 import { SText } from '@v2/components/atoms/SText/SText';
 import { SSearchSelect } from '@v2/components/forms/fields/SSearchSelect/SSearchSelect';
 import { SSearchSelectMultiple } from '@v2/components/forms/fields/SSearchSelect/SSearchSelectMultiple';
-import { SSwitch } from '@v2/components/forms/fields/SSwitch/SSwitch';
 import { FormQuestionTypeEnum } from '@v2/models/form/enums/form-question-type.enum';
 import { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
 import { FormQuestionGroupWithAnswersBrowseModel } from '@v2/models/form/models/form-questions-answers/form-question-group-with-answers-browse.model';
@@ -110,7 +115,7 @@ import {
   DEFAULT_FORM_CHART_TYPE,
   type FormChartType,
 } from './helpers/form-chart-type.types';
-import { getIndicatorColorFromScore } from './helpers/form-indicator-quality.util';
+import { classifyIndicatorPercentage, getIndicatorColorFromScore } from './helpers/form-indicator-quality.util';
 import { calculateFormIndicatorFromQuestions } from './helpers/calculate-form-indicator.util';
 import { SPdfLoadingModal } from '@v2/components/organisms/SPdfLoadingModal/SPdfLoadingModal';
 import { IndicatorsNarrativeDiagnosticSection } from './components/IndicatorsNarrativeDiagnosticSection/IndicatorsNarrativeDiagnosticSection';
@@ -137,10 +142,13 @@ const indicatorSectionAccordionProps: Partial<AccordionProps> = {
   sx: {
     ...graphHierarchyAccordionProps.sx,
     px: 0,
+    '&&&&&& > .MuiAccordionSummary-root': { borderBottom: '0 !important' },
+    '& > .MuiCollapse-root > .MuiCollapse-wrapper > .MuiCollapse-wrapperInner > .MuiAccordionDetails-root > .MuiDivider-root:first-child': { display: 'none' },
     '&& .MuiAccordionSummary-root': { px: 0, gap: 4 },
     '& > .MuiAccordionSummary-root .MuiAccordionSummary-content': { gap: 4 },
     '& > .MuiAccordionSummary-root .MuiAccordionSummary-content > div:first-of-type': { width: 36, height: 36, flexShrink: 0, mr: 0, display: 'flex', alignItems: 'center' },
     '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
+    '&&&&&& > .MuiAccordionSummary-root.Mui-expanded': { borderTop: '2px solid', borderTopColor: 'text.secondary', borderRadius: 0 },
     '&& .MuiAccordionSummary-root:not(.Mui-expanded)': {
       px: 0,
       border: 0,
@@ -176,13 +184,21 @@ const IndicatorDetailsSection = ({
       defaultExpanded
       accordionProps={enabled ? {
         ref: sectionRef,
+        ...(charts ? { TransitionProps: { timeout: 0 } } : {}),
         sx: {
           '--responses-header-height': `${headerHeight}px`,
           '& > .MuiCollapse-root, & > .MuiCollapse-root > .MuiCollapse-wrapper, & > .MuiCollapse-root > .MuiCollapse-wrapper > .MuiCollapse-wrapperInner': { overflow: 'visible' },
           ...indicatorSectionAccordionProps.sx,
+          '& > .MuiCollapse-root > .MuiCollapse-wrapper > .MuiCollapse-wrapperInner > .MuiAccordionDetails-root > .MuiDivider-root': { display: 'none' },
           '&&&&&&': { overflow: 'visible' },
+          '&&&&&& > .MuiCollapse-root .MuiAccordionDetails-root': { borderTop: 0 },
+          '&&&&&& > .MuiCollapse-root > .MuiCollapse-wrapper > .MuiCollapse-wrapperInner > .MuiAccordionDetails-root > hr': { display: 'none' },
           '&&&&&& > .MuiAccordionSummary-root': {
             position: 'sticky',
+            borderBottom: '0 !important',
+            borderBottomColor: 'transparent',
+            '&::after': { display: 'none' },
+            '& .MuiAccordionSummary-content': { borderBottom: '0 !important' },
             top: 0,
             zIndex: 10,
             backgroundColor: 'background.default',
@@ -196,11 +212,11 @@ const IndicatorDetailsSection = ({
       endComponent={displayControl}
       title={charts ? 'Apresentação das respostas' : 'Detalhamento dos indicadores'}
     >
-      <SAccordionBody>
+      <>
         <SFlex direction="column" gap={16} sx={{ pt: 8, ...(charts ? { pl: { xs: 4, sm: 8 } } : {}) }}>
           {children}
         </SFlex>
-      </SAccordionBody>
+      </>
     </SAccordion>
   ) : (
     <>{children}</>
@@ -243,93 +259,63 @@ interface GroupDashboardIndicatorProps {
   selectedGroupingQuestion?: string | null;
 }
 
-const CompactGroupIndicator = ({
-  score,
-  percentage,
-  questionCount,
-  label,
-  unavailable,
-}: {
-  score: number;
-  percentage: number;
-  questionCount: number;
-  label?: string;
-  unavailable?: string;
+const PdfExportIcon = () => (
+  <SvgIcon viewBox="0 0 32 32" sx={{ color: '#F44336', fontSize: 28 }}>
+                      <path d="M8.3 25.7C12 20.8 17.2 10.1 16.4 5.2c-.5-3-3.2-2.7-3.2.5 0 5.7 4.8 14.1 10.7 16.3 5.3 2 6.6-1.1 2.8-2.1-5.6-1.5-16.6 1-21.3 4.5-3.7 2.7-.4 5.1 2.9 1.3Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                    </SvgIcon>
+);
+
+const CompactGroupIndicator = ({ score, percentage, label, unavailable, protectedData = false, detailed = false }: {
+  score: number; percentage: number; questionCount: number; label?: string;
+  unavailable?: string; protectedData?: boolean; detailed?: boolean;
 }) => (
-  <Box
-    component="span"
-    sx={{
-      display: 'inline-flex',
-      flex: '1 0 auto',
-      alignItems: 'center',
-      gap: 3,
-      whiteSpace: 'nowrap',
-      fontWeight: 400,
-      fontSize: 'var(--indicator-value-font-size, 13px)',
-    }}
-  >
-    {label && (
-      <Box
-        component="span"
-        sx={{
-          fontWeight: 600,
-          flex: '0 0 var(--indicator-group-width, auto)',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {label}
-      </Box>
-    )}
-    {unavailable ? (
-      <Box component="span" sx={{ color: 'text.secondary' }}>
-        {unavailable}
-      </Box>
-    ) : (
-      <>
-        <LinearProgress
-          aria-label={label ? `Indicador de ${label}` : 'Indicador da escala'}
-          variant="determinate"
-          value={percentage}
-          sx={{
-            flex: '1 1 100px',
-            minWidth: 32,
-            height: 'var(--indicator-bar-height, 8px)',
-            borderRadius: 20,
-            backgroundColor: 'action.disabledBackground',
-            '& .MuiLinearProgress-bar': {
-              backgroundColor: getIndicatorColorFromScore(score),
-              borderRadius: 20,
-            },
-          }}
-        />
-        <Box
-          component="span"
-          sx={{
-            fontWeight: 700,
-            flex: '0 0 var(--indicator-percent-width, auto)',
-            textAlign: 'right',
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          {percentage}%
+  <Box sx={{ display: 'flex', flexDirection: detailed ? 'column' : 'row', alignItems: 'center', gap: 3, flex: 1, minWidth: 100, color: 'text.primary', width: '100%', ...(detailed ? { maxWidth: 'var(--indicator-detail-width, 400px)', mx: 'auto', py: 8 } : {}) }}>
+    {label && <Typography color="text.primary" sx={{ fontSize: 'var(--indicator-value-font-size, 14px)', fontWeight: 600 }}>{label}</Typography>}
+    {unavailable ? (protectedData && !detailed ? (
+      <Tooltip title={unavailable} arrow describeChild>
+        <Box tabIndex={0} sx={{ flex: 1, minWidth: 100, height: 'var(--indicator-bar-height, 20px)', borderRadius: 20, backgroundColor: 'action.disabledBackground', color: 'text.primary', display: 'flex', alignItems: 'center', justifyContent: 'center', px: 3, cursor: 'help', fontSize: 'var(--indicator-value-font-size, 14px)', fontWeight: 600, whiteSpace: 'nowrap' }}>
+          Dado protegido
         </Box>
-        <Box
-          component="span"
-          sx={{
-            color: 'text.secondary',
-            flex: '0 0 var(--indicator-score-width, auto)',
-            textAlign: 'right',
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          Score: {score.toFixed(3)} · {questionCount}{' '}
-          {questionCount === 1 ? 'pergunta' : 'perguntas'}
-        </Box>
-      </>
-    )}
+      </Tooltip>
+    ) : <Typography color="text.secondary">{unavailable}</Typography>) : <>
+      <Box sx={{ flex: detailed ? undefined : 1, width: '100%', minWidth: 80, '& .MuiTypography-root': { fontSize: 'var(--indicator-axis-font-size, 14px)' } }}>
+        <LinearProgress variant="determinate" value={percentage} sx={{ height: 'var(--indicator-bar-height, 20px)', borderRadius: 20, backgroundColor: 'action.disabledBackground', '& .MuiLinearProgress-bar': { backgroundColor: getIndicatorColorFromScore(score), borderRadius: 20 } }} />
+        {detailed && <IndicatorPercentScale />}
+      </Box>
+      <Typography sx={{ fontSize: 'var(--indicator-value-font-size, 14px)', fontWeight: 700, whiteSpace: 'nowrap', color: getIndicatorColorFromScore(score) }}>
+        {percentage}% · {classifyIndicatorPercentage(percentage).name}
+      </Typography>
+    </>}
   </Box>
 );
+
+const QuestionIndicatorAccordion = ({ enabled, questionData, chartZoom, isShareableLink, ...props }: ComponentProps<typeof SAccordion> & {
+  enabled: boolean; questionData: QuestionWithParticipantGroups; chartZoom: number; isShareableLink: boolean;
+}) => {
+  if (!enabled) return <SAccordion {...props} />;
+  const hasComparison = questionData.participantGroupData.length > 1;
+  return <Box component={hasComparison ? "details" : "div"} open={hasComparison ? true : undefined} sx={{ mb: 6, color: 'text.primary', '--indicator-detail-width': `${400 + 400 * chartZoom / 100}px`, '--indicator-axis-font-size': `${14 + 6 * chartZoom / 100}px`, '--indicator-bar-height': `${20 + 20 * chartZoom / 100}px`, '--indicator-value-font-size': `${14 + 6 * chartZoom / 100}px`, '& > .question-indicator-heading': { listStyle: 'none', cursor: hasComparison ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 4, py: 6, px: 8 }, '& > summary::-webkit-details-marker': { display: 'none' }, '&[open] > summary .indicator-chevron': { transform: 'rotate(90deg)' }, '&[open] > summary .collapsed-indicator': { display: questionData.participantGroupData.length > 1 ? 'none' : 'flex' } }}>
+    <Box component={hasComparison ? "summary" : "div"} className="question-indicator-heading">
+      {hasComparison && <ChevronRightIcon className="indicator-chevron" sx={{ fontSize: 20, flexShrink: 0 }} />}
+      <HelpOutlineIcon sx={{ fontSize: 26, flexShrink: 0, ml: hasComparison ? 0 : "28px" }} />
+      <Typography color="text.primary" sx={{ fontSize: 18, flex: '0 0 64%', minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }}>{questionData.details.text.replace(/<[^>]*>/g, '')}</Typography>
+      <Box className="collapsed-indicator" sx={{ display: 'flex', flex: 1, gap: 6 }}>
+        {questionData.participantGroupData.map((data) => {
+          const result = calculateFormIndicatorFromQuestions([{ answers: data.question.indicatorAnswers ?? data.question.answers, options: questionData.options }]);
+          const protectedMessage = data.question.privacyMessage || (!data.question.privacyEvaluated && !isShareableLink && data.participantCount < 3 ? 'Dados protegidos' : undefined);
+          return <CompactGroupIndicator key={data.groupId} score={result.score} percentage={result.percentage} questionCount={1} label={questionData.participantGroupData.length > 1 ? data.groupName : undefined} protectedData={Boolean(protectedMessage)} unavailable={protectedMessage || (!result.hasValidAnswers ? 'Sem respostas válidas' : undefined)} />;
+        })}
+      </Box>
+    </Box>
+    {questionData.participantGroupData.length > 1 && <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, var(--indicator-detail-width, 400px)), 1fr))', gap: 6, py: 4 }}>
+      {questionData.participantGroupData.map((data) => {
+        const result = calculateFormIndicatorFromQuestions([{ answers: data.question.indicatorAnswers ?? data.question.answers, options: questionData.options }]);
+        const protectedMessage = data.question.privacyMessage || (!data.question.privacyEvaluated && !isShareableLink && data.participantCount < 3 ? 'Dados protegidos' : undefined);
+        return <CompactGroupIndicator detailed key={data.groupId} score={result.score} percentage={result.percentage} questionCount={1} label={questionData.participantGroupData.length > 1 ? data.groupName : undefined} protectedData={Boolean(protectedMessage)} unavailable={protectedMessage || (!result.hasValidAnswers ? 'Sem respostas válidas' : undefined)} />;
+      })}
+    </Box>}
+  </Box>;
+};
 
 // Component for individual participant group indicator
 interface ParticipantGroupIndicatorProps {
@@ -339,6 +325,7 @@ interface ParticipantGroupIndicatorProps {
   participantCount: number;
   isShareableLink: boolean;
   compact?: boolean;
+  detailed?: boolean;
 }
 
 const ParticipantGroupIndicator = ({
@@ -348,6 +335,7 @@ const ParticipantGroupIndicator = ({
   participantCount,
   isShareableLink,
   compact,
+  detailed,
 }: ParticipantGroupIndicatorProps) => {
   const questionsForCalculation = groupData.questions.flatMap(
     (questionData) => {
@@ -377,6 +365,8 @@ const ParticipantGroupIndicator = ({
   if (compact) {
     return (
       <CompactGroupIndicator
+        detailed={detailed}
+        protectedData={shouldHideData}
         score={indicatorValue}
         percentage={percentage}
         questionCount={questionsForCalculation.length}
@@ -516,10 +506,12 @@ const GroupDashboardIndicator = ({
   isShareableLink,
   hideTitle,
   compact,
+  detailed,
 }: GroupDashboardIndicatorProps & {
   isShareableLink: boolean;
   compact?: boolean;
   hideTitle?: boolean;
+  detailed?: boolean;
 }) => {
   // Check if demographic grouping is active
   const hasMultipleParticipantGroups =
@@ -533,7 +525,7 @@ const GroupDashboardIndicator = ({
 
     if (compact) {
       return (
-        <>
+        <Box sx={detailed ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, var(--indicator-detail-width, 400px)), 1fr))', gap: 8, alignItems: 'start' } : { display: 'contents' }}>
           {participantGroups.map((group) => (
             <ParticipantGroupIndicator
               key={group.groupId}
@@ -543,9 +535,10 @@ const GroupDashboardIndicator = ({
               participantCount={group.participantCount}
               isShareableLink={isShareableLink}
               compact
+              detailed={detailed}
             />
           ))}
-        </>
+        </Box>
       );
     }
 
@@ -623,7 +616,7 @@ const GroupDashboardIndicator = ({
 
   if (compact) {
     return (
-      <CompactGroupIndicator
+      <CompactGroupIndicator detailed={detailed}
         score={indicatorValue}
         percentage={percentage}
         questionCount={groupData.questions.length}
@@ -857,8 +850,10 @@ export const FormQuestionsDashboard = ({
     indicatorHierarchy ??
     (isGraphsTab && isPsychosocialForm ? dimensionView : null);
   type IndicatorView = 'bars' | 'radar-scales' | 'radar-dimensions';
+  const [coloredRadar, setColoredRadar] = useState(true);
+  const [includeCampaignTotal, setIncludeCampaignTotal] = useState(false);
   const [consolidateRadar, setConsolidateRadar] = useState(false);
-  const [indicatorView, setIndicatorView] = useState<IndicatorView>('bars');
+  const [indicatorView, setIndicatorView] = useState<IndicatorView>('radar-scales');
   const canShowScaleRadar = !!indicatorHierarchy;
   const canShowDimensionRadar = !!indicatorHierarchy;
   const activeIndicatorView =
@@ -1051,6 +1046,8 @@ export const FormQuestionsDashboard = ({
     ? `${selectedGroupingQuestion}|${participantGroupIdsKey}`
     : '';
 
+  const radarExportSnapshotRef = useRef<(() => import('components/pdfs/documents/formIndicatorsRadar/formIndicatorsRadar.pdf').IndicatorRadarPage) | null>(null);
+  const pendingComparisonIds = useRef<string[] | null>(null);
   const [groupingSelectionState, setGroupingSelectionState] = useState<{
     key: string;
     ids: string[];
@@ -1076,8 +1073,9 @@ export const FormQuestionsDashboard = ({
     }
     setGroupingSelectionState({
       key: groupingSelectionKey,
-      ids: defaultParticipantGroupIds,
+      ids: pendingComparisonIds.current ?? defaultParticipantGroupIds,
     });
+    pendingComparisonIds.current = null;
   }, [
     selectedGroupingQuestion,
     groupingSelectionKey,
@@ -1109,6 +1107,21 @@ export const FormQuestionsDashboard = ({
     participantGroups,
     selectedParticipantGroupIdsForView,
   ]);
+
+
+  const activeIdentificationFilterLabels = availableGroupingQuestions.flatMap((question) => {
+    const selected = identificationFilters[question.id] ?? [];
+    if (!selected.length) return [];
+    const options = question.options.filter((option) => selected.includes(option.id));
+    return [`${question.textWithoutHtml}: ${options.map((option) => option.text).join(', ')}`];
+  });
+  const indicatorUniverseLabel = visibleParticipantGroups.length === 1
+    ? (selectedGroupingQuestion
+        ? visibleParticipantGroups[0].name
+        : identificationFilterIds !== null
+          ? 'Participantes do recorte selecionado'
+          : 'Todos os participantes')
+    : `Comparação por ${selectedGroupingLabel ?? 'grupos'}: ${visibleParticipantGroups.map((group) => group.name).join('; ')}`;
 
 
   const participantGroupingOverride = useMemo(
@@ -1301,6 +1314,18 @@ export const FormQuestionsDashboard = ({
       ];
     }
 
+    if (includeCampaignTotal && (selectedGroupingQuestion || identificationFilterIds !== null)) {
+      const displayGroups = indicatorHierarchy.scaleResults?.filter((group) => !group.identifier) ?? generalGroups;
+      const questions = filterQuestionsWithOptions(displayGroups, null, 'all');
+      const participantIds = new Set(questions.flatMap((question) => question.answers.map((answer) => answer.participantsAnswersId)));
+      radarQuestions = [...radarQuestions, {
+        groupId: 'radar-campaign-total',
+        groupName: 'Total da campanha',
+        participantCount: participantIds.size,
+        questions,
+      }];
+    }
+
     return radarQuestions.map(
       ({ groupId, groupName, participantCount, questions }) => {
         const isProtected = questions.some(q => Boolean(q.aggregatePrivacyMessage)) || ((!isShareableLink || isPartialPsychosocialForm) && !formQuestionsAnswers?.privacyContext?.identityProtected && participantCount < 3);
@@ -1349,6 +1374,9 @@ export const FormQuestionsDashboard = ({
     );
   }, [
     activeIndicatorView,
+    includeCampaignTotal,
+    formQuestionsAnswers,
+    identificationFilterIds,
     consolidateRadar,
     filterQuestionsWithOptions,
     generalGroups,
@@ -1388,25 +1416,183 @@ export const FormQuestionsDashboard = ({
   const isReportsTab =
     canViewResults && (!isPsychosocialForm || isDone) && tabTableIndex === 7;
 
-    const resultsToolbar = (
-<Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 4,
-              borderBottom: isGraphsTab ? 0 : '1px solid',
-              borderColor: 'divider',
-              ...(isGraphsTab ? {
-                position: 'sticky',
-                top: 'var(--responses-header-height, 44px)',
-                zIndex: 9,
-                backgroundColor: 'background.default',
-                py: 4,
-              } : {}),
-            }}
-          >
-            {canViewResults &&
+  const pagesNavigation = (
+            <FormApplicationPagesNavigation
+              options={resultPages}
+              value={tabTableIndex}
+              onChange={(value) => {
+                setTabTableIndex(value);
+                setShowQuestionIndicators(true);
+                const page = FORM_RESULT_PAGES.find(
+                  (item) => item.value === value,
+                );
+                if (page)
+                  void router.push(
+                    {
+                      pathname: router.pathname,
+                      query: { ...router.query, formPage: page.id },
+                    },
+                    undefined,
+                    { shallow: true, scroll: false },
+                  );
+              }}
+              fallback={
+                <STabs
+                  containerProps={{
+                    sx: { flex: '1 1 600px', minWidth: 0, borderBottom: 0 },
+                  }}
+                  options={resultPages}
+                  value={tabTableIndex}
+                  onChange={(_, value) => {
+                    setTabTableIndex(value);
+                    setShowQuestionIndicators(true);
+                  }}
+                />
+              }
+            />
+  );
+
+  const indicatorsPdfExport = canViewResults ? (
+                <SActionButton
+                  appearance="command"
+                  sx={{ '&&': { background: 'transparent', border: 0, boxShadow: 'none', color: 'text.primary' } }}
+                  startIcon={
+                    <PdfExportIcon />
+                  }
+                  disabled={isExportingIndicatorsPdf || !formQuestionsAnswers}
+                  onClick={async () => {
+                    if (!formQuestionsAnswers) {
+                      enqueueSnackbar(
+                        'Dados do formulário ainda não carregados.',
+                        {
+                          variant: 'warning',
+                        },
+                      );
+                      return;
+                    }
+                    setIsExportingIndicatorsPdf(true);
+                    setPdfLoadingMessage('Iniciando geração do PDF...');
+                    try {
+                      if (activeIndicatorView === 'bars') {
+                        await exportFormIndicatorsPdfInBrowser(
+                          {
+                            accessCompanyId,
+                            formApplication: reportApplication,
+                            partialResults: isPartialPsychosocialForm,
+                            formQuestionsAnswers,
+                            dimensionView: indicatorHierarchy,
+                            levels: indicatorLevels,
+                            includeNarrative: canShowNarrative,
+                            selectedGroupingQuestionId:
+                              selectedGroupingQuestion,
+                            selectedGroupingLabel,
+                            showOnlyGroupIndicators,
+                            executiveDistributionChartType,
+                            executiveDistribution:
+                              indicatorsDatasetForView?.executiveDistribution,
+                            hierarchyGroups,
+                            participantGroupingOverride,
+                            ...(selectedGroupingQuestion &&
+                            selectedParticipantGroupIdsForView
+                              ? {
+                                  visibleParticipantGroupIds:
+                                    selectedParticipantGroupIdsForView,
+                                }
+                              : {}),
+                          },
+                          (message) => setPdfLoadingMessage(message),
+                        );
+                      } else {
+                        if (!radarExportSnapshotRef.current) throw new Error('Expanda o radar antes de exportar.');
+                        const snapshot = radarExportSnapshotRef.current();
+                        await exportFormRadarPdfInBrowser(
+                          {
+                            formName: formApplication.form.name,
+                            applicationName: reportApplication.name,
+                            groupingLabel: selectedGroupingLabel,
+                            snapshot,
+                            byDimension:
+                              activeIndicatorView === 'radar-dimensions',
+                          },
+                          setPdfLoadingMessage,
+                        );
+                      }
+                      enqueueSnackbar('PDF gerado com sucesso!', {
+                        variant: 'success',
+                      });
+                    } catch (e) {
+                      enqueueSnackbar(
+                        e instanceof Error
+                          ? e.message
+                          : 'Não foi possível gerar o PDF dos indicadores.',
+                        { variant: 'error' },
+                      );
+                    } finally {
+                      setIsExportingIndicatorsPdf(false);
+                      setPdfLoadingMessage('');
+                    }
+                  }}
+                >
+                  Exportar PDF
+                </SActionButton>
+  ) : null;
+
+  const chartsPdfExport = canViewResults ? (
+                <SActionButton
+                  appearance="command"
+                  sx={{ '&&': { background: 'transparent', border: 0, boxShadow: 'none', color: 'text.primary' } }}
+                  disabled={!formQuestionsAnswers || isExportingChartsPdf}
+                  startIcon={
+                    isExportingChartsPdf ? (
+                      <CircularProgress color="inherit" size={16} />
+                    ) : <PdfExportIcon />
+                  }
+                  onClick={async () => {
+                    if (!formQuestionsAnswers) {
+                      enqueueSnackbar(
+                        'Dados do formulário ainda não carregados.',
+                        {
+                          variant: 'warning',
+                        },
+                      );
+                      return;
+                    }
+                    setIsExportingChartsPdf(true);
+                    try {
+                      await exportFormChartsPdfInBrowser({
+                        formApplication: reportApplication,
+                        partialResults: isPartialPsychosocialForm,
+                        formQuestionsAnswers,
+                        selectedGroupingQuestionId: selectedGroupingQuestion,
+                        chartType: chartsChartType,
+                        hierarchyGroups,
+                        participantGroupingOverride,
+                        ...(selectedGroupingQuestion &&
+                        selectedParticipantGroupIdsForView
+                          ? {
+                              visibleParticipantGroupIds:
+                                selectedParticipantGroupIdsForView,
+                            }
+                          : {}),
+                      });
+                    } catch (e) {
+                      enqueueSnackbar(
+                        e instanceof Error
+                          ? e.message
+                          : 'Não foi possível gerar o PDF dos gráficos.',
+                        { variant: 'error' },
+                      );
+                    } finally {
+                      setIsExportingChartsPdf(false);
+                    }
+                  }}
+                >
+                  Exportar PDF
+                </SActionButton>
+  ) : null;
+
+  const comparisonFilterControls = (
+canViewResults &&
               (availableGroupingQuestions.length > 0 ||
                 organizationalGroups.length > 0) &&
               (hasGeneralQuestionsForAnyParticipantGroup ||
@@ -1441,6 +1627,15 @@ export const FormQuestionsDashboard = ({
                           value={identificationFilters}
                           onChange={setIdentificationFilters}
                           grouping={{
+                            getGroups: (questionId) => buildParticipantGroupsForIndicators({ formQuestionsAnswers, selectedGroupingQuestionId: questionId, hierarchyGroups, groupingEnrichment, companyLabels: typeLabels }).map((group) => ({ ...group, participantIds: identificationFilterIds === null ? group.participantIds : new Set([...group.participantIds].filter((id) => identificationFilterIds.has(id))) })),
+                            onApply: (questionId, ids) => {
+                              if (!questionId) { setIdentificationQuestionId(null); return; }
+                              const groups = buildParticipantGroupsForIndicators({ formQuestionsAnswers, selectedGroupingQuestionId: questionId, hierarchyGroups, groupingEnrichment, companyLabels: typeLabels });
+                              const key = `${questionId}|${groups.map((group) => group.id).sort().join('|')}`;
+                              if (questionId !== selectedGroupingQuestion) pendingComparisonIds.current = ids;
+                              handleCreateGroupAnalysis(questionId);
+                              setGroupingSelectionState({ key, ids });
+                            },
                             questionId: identificationQuestionId,
                             groups: participantGroups,
                             selectedIds:
@@ -1457,6 +1652,20 @@ export const FormQuestionsDashboard = ({
                             onClear: () => setIdentificationQuestionId(null),
                           }}
                         />
+                        <SActionButton
+                          appearance="command"
+                          startIcon={<ClearIcon />}
+                          onClick={() => {
+                            pendingComparisonIds.current = null;
+                            setOrganizationGroupIds([]);
+                            setIdentificationQuestionId(null);
+                            setGroupingSelectionState({ key: '', ids: [] });
+                            setIdentificationFilters({});
+                            setConsolidateRadar(false);
+                          }}
+                        >
+                          Limpar comparações
+                        </SActionButton>
                       </SFlex>
                       <Box>
                         <Typography variant="body2" color="text.secondary">
@@ -1475,40 +1684,47 @@ export const FormQuestionsDashboard = ({
                     onChange={setIdentificationFilters}
                   />
                 </>
-              )}
-            <FormApplicationPagesNavigation
-              options={resultPages}
-              value={tabTableIndex}
-              onChange={(value) => {
-                setTabTableIndex(value);
-                setShowQuestionIndicators(true);
-                const page = FORM_RESULT_PAGES.find(
-                  (item) => item.value === value,
-                );
-                if (page)
-                  void router.push(
-                    {
-                      pathname: router.pathname,
-                      query: { ...router.query, formPage: page.id },
-                    },
-                    undefined,
-                    { shallow: true, scroll: false },
-                  );
-              }}
-              fallback={
-                <STabs
-                  containerProps={{
-                    sx: { flex: '1 1 600px', minWidth: 0, borderBottom: 0 },
-                  }}
-                  options={resultPages}
-                  value={tabTableIndex}
-                  onChange={(_, value) => {
-                    setTabTableIndex(value);
-                    setShowQuestionIndicators(true);
-                  }}
-                />
-              }
-            />
+              )
+  );
+
+  const indicatorLevelControls = (
+isIndicatorTab && activeIndicatorView === 'bars' && (
+              <Box role="group" aria-label="Níveis exibidos nos indicadores" sx={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 4, flexShrink: 0, ml: 'auto' }}>
+                {[
+                  ...(dimensionView ? [
+                    { key: 'scales', label: 'Escalas', checked: indicatorLevels.scales, disabled: requireIndicatorLevel && !indicatorLevels.dimensions, change: (checked: boolean) => setIndicatorLevels((levels) => ({ ...levels, scales: checked })) },
+                    { key: 'dimensions', label: 'Dimensões', checked: indicatorLevels.dimensions, disabled: requireIndicatorLevel && !indicatorLevels.scales, change: (checked: boolean) => setIndicatorLevels((levels) => ({ ...levels, dimensions: checked })) },
+                  ] : []),
+                  { key: 'questions', label: 'Perguntas', checked: showQuestionIndicators, disabled: Boolean(dimensionView) && !indicatorLevels.scales && !indicatorLevels.dimensions, change: setShowQuestionIndicators },
+                ].map((option) => (
+                  <FormControlLabel key={option.key} label={option.label} sx={{ m: 0, color: 'text.primary', '& .MuiFormControlLabel-label': { color: 'text.primary' }, '& .MuiFormControlLabel-label.Mui-disabled': { color: 'text.disabled' } }} control={
+                    <Checkbox checked={option.checked} disabled={option.disabled} onChange={(_, checked) => option.change(checked)} icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleOutlineIcon />} sx={{ p: 2, color: 'text.secondary', '&.Mui-checked': { color: 'text.primary' } }} />
+                  } />
+                ))}
+              </Box>
+            )
+  );
+
+    const resultsToolbar = (
+<Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 4,
+              borderBottom: isGraphsTab || isIndicatorTab ? 0 : '1px solid',
+              borderColor: 'divider',
+              ...(isGraphsTab ? {
+                position: 'sticky',
+                top: 'var(--responses-header-height, 44px)',
+                zIndex: 9,
+                backgroundColor: 'background.default',
+                py: 4,
+              } : {}),
+            }}
+          >
+            {!isIndicatorTab && comparisonFilterControls}
+
             {isRisksAnalysisTab && (
               <Box
                 sx={{
@@ -1520,33 +1736,9 @@ export const FormQuestionsDashboard = ({
                   flexWrap: 'wrap',
                 }}
               >
-                <Button
-                  sx={(theme) => ({
-                    color: 'text.primary',
-                    borderColor: 'divider',
-                    background:
-                      theme.palette.mode === 'dark'
-                        ? 'linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.035))'
-                        : 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.4))',
-                    backdropFilter: 'blur(16px) saturate(140%)',
-                    WebkitBackdropFilter: 'blur(16px) saturate(140%)',
-                    transition:
-                      'background-color 160ms ease, border-color 160ms ease, transform 160ms ease',
-                    '&:hover': {
-                      color:
-                        theme.palette.mode === 'dark' ? '#F9D43B' : '#1565C0',
-                      backgroundColor: 'action.hover',
-                      borderColor: 'text.secondary',
-                      transform: 'translateY(-1px)',
-                    },
-                    '&:active': { transform: 'translateY(0)' },
-                    '&:focus-visible': {
-                      outline: '2px solid',
-                      outlineColor: 'text.secondary',
-                      outlineOffset: 2,
-                    },
-                  })}
-                  variant="outlined"
+                <SActionButton
+                  appearance="command"
+                  sx={{ '&&': { background: 'transparent', border: 0, boxShadow: 'none', color: 'text.primary' } }}
                   disabled={
                     !formQuestionsAnswers ||
                     isExportingRisksAnalysisPdf ||
@@ -1555,7 +1747,7 @@ export const FormQuestionsDashboard = ({
                   startIcon={
                     isExportingRisksAnalysisPdf ? (
                       <CircularProgress color="inherit" size={16} />
-                    ) : undefined
+                    ) : <PdfExportIcon />
                   }
                   onClick={async () => {
                     if (!formQuestionsAnswers) {
@@ -1602,8 +1794,8 @@ export const FormQuestionsDashboard = ({
                     }
                   }}
                 >
-                  Exportar PDF (Análise de Riscos)
-                </Button>
+                  Exportar PDF
+                </SActionButton>
                 <Button
                   sx={(theme) => ({
                     color: 'text.primary',
@@ -1691,219 +1883,13 @@ export const FormQuestionsDashboard = ({
                 </Button>
               </Box>
             )}
-            {canViewResults && isIndicatorTab && (
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'flex-end',
-                  gap: 2,
-                  ml: 'auto',
-                  pb: 2,
-                }}
-              >
-                <Button
-                  sx={(theme) => ({
-                    color: 'text.primary',
-                    borderColor: 'divider',
-                    background:
-                      theme.palette.mode === 'dark'
-                        ? 'linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.035))'
-                        : 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.4))',
-                    backdropFilter: 'blur(16px) saturate(140%)',
-                    WebkitBackdropFilter: 'blur(16px) saturate(140%)',
-                    transition:
-                      'background-color 160ms ease, border-color 160ms ease, transform 160ms ease',
-                    '&:hover': {
-                      color:
-                        theme.palette.mode === 'dark' ? '#F9D43B' : '#1565C0',
-                      backgroundColor: 'action.hover',
-                      borderColor: 'text.secondary',
-                      transform: 'translateY(-1px)',
-                    },
-                    '&:active': { transform: 'translateY(0)' },
-                    '&:focus-visible': {
-                      outline: '2px solid',
-                      outlineColor: 'text.secondary',
-                      outlineOffset: 2,
-                    },
-                  })}
-                  variant="outlined"
-                  disabled={isExportingIndicatorsPdf || !formQuestionsAnswers}
-                  onClick={async () => {
-                    if (!formQuestionsAnswers) {
-                      enqueueSnackbar(
-                        'Dados do formulário ainda não carregados.',
-                        {
-                          variant: 'warning',
-                        },
-                      );
-                      return;
-                    }
-                    setIsExportingIndicatorsPdf(true);
-                    setPdfLoadingMessage('Iniciando geração do PDF...');
-                    try {
-                      if (activeIndicatorView === 'bars') {
-                        await exportFormIndicatorsPdfInBrowser(
-                          {
-                            accessCompanyId,
-                            formApplication: reportApplication,
-                            partialResults: isPartialPsychosocialForm,
-                            formQuestionsAnswers,
-                            dimensionView: indicatorHierarchy,
-                            levels: indicatorLevels,
-                            includeNarrative: canShowNarrative,
-                            selectedGroupingQuestionId:
-                              selectedGroupingQuestion,
-                            selectedGroupingLabel,
-                            showOnlyGroupIndicators,
-                            executiveDistributionChartType,
-                            executiveDistribution:
-                              indicatorsDatasetForView?.executiveDistribution,
-                            hierarchyGroups,
-                            participantGroupingOverride,
-                            ...(selectedGroupingQuestion &&
-                            selectedParticipantGroupIdsForView
-                              ? {
-                                  visibleParticipantGroupIds:
-                                    selectedParticipantGroupIdsForView,
-                                }
-                              : {}),
-                          },
-                          (message) => setPdfLoadingMessage(message),
-                        );
-                      } else {
-                        await exportFormRadarPdfInBrowser(
-                          {
-                            formName: formApplication.form.name,
-                            applicationName: reportApplication.name,
-                            groupingLabel: selectedGroupingLabel,
-                            groups: radarGroups,
-                            byDimension:
-                              activeIndicatorView === 'radar-dimensions',
-                          },
-                          setPdfLoadingMessage,
-                        );
-                      }
-                      enqueueSnackbar('PDF gerado com sucesso!', {
-                        variant: 'success',
-                      });
-                    } catch (e) {
-                      enqueueSnackbar(
-                        e instanceof Error
-                          ? e.message
-                          : 'Não foi possível gerar o PDF dos indicadores.',
-                        { variant: 'error' },
-                      );
-                    } finally {
-                      setIsExportingIndicatorsPdf(false);
-                      setPdfLoadingMessage('');
-                    }
-                  }}
-                >
-                  Exportar PDF (Indicadores)
-                </Button>
-              </Box>
-            )}
-            {canViewResults && isGraphsTab && (
-              <Box
-                sx={{
-                  display: 'flex',
-                  ml: 'auto',
-                  pb: 2,
-                  alignItems: 'center',
-                  justifyContent: 'flex-end',
-                  flexWrap: 'wrap',
-                  gap: 4,
-                }}
-              >
-                <FormChartTypeSelector
-                  value={chartsChartType}
-                  onChange={setChartsChartType}
-                />
-                <Button
-                  variant="outlined"
-                  sx={(theme) => ({
-                    color: 'text.primary',
-                    borderColor: 'divider',
-                    background:
-                      theme.palette.mode === 'dark'
-                        ? 'linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.035))'
-                        : 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.4))',
-                    backdropFilter: 'blur(16px) saturate(140%)',
-                    WebkitBackdropFilter: 'blur(16px) saturate(140%)',
-                    transition:
-                      'background-color 160ms ease, border-color 160ms ease, transform 160ms ease',
-                    '&:hover': {
-                      color:
-                        theme.palette.mode === 'dark' ? '#F9D43B' : '#1565C0',
-                      backgroundColor: 'action.hover',
-                      borderColor: 'text.secondary',
-                      transform: 'translateY(-1px)',
-                    },
-                    '&:active': { transform: 'translateY(0)' },
-                    '&:focus-visible': {
-                      outline: '2px solid',
-                      outlineColor: 'text.secondary',
-                      outlineOffset: 2,
-                    },
-                  })}
-                  disabled={!formQuestionsAnswers || isExportingChartsPdf}
-                  startIcon={
-                    isExportingChartsPdf ? (
-                      <CircularProgress color="inherit" size={16} />
-                    ) : undefined
-                  }
-                  onClick={async () => {
-                    if (!formQuestionsAnswers) {
-                      enqueueSnackbar(
-                        'Dados do formulário ainda não carregados.',
-                        {
-                          variant: 'warning',
-                        },
-                      );
-                      return;
-                    }
-                    setIsExportingChartsPdf(true);
-                    try {
-                      await exportFormChartsPdfInBrowser({
-                        formApplication: reportApplication,
-                        partialResults: isPartialPsychosocialForm,
-                        formQuestionsAnswers,
-                        selectedGroupingQuestionId: selectedGroupingQuestion,
-                        chartType: chartsChartType,
-                        hierarchyGroups,
-                        participantGroupingOverride,
-                        ...(selectedGroupingQuestion &&
-                        selectedParticipantGroupIdsForView
-                          ? {
-                              visibleParticipantGroupIds:
-                                selectedParticipantGroupIdsForView,
-                            }
-                          : {}),
-                      });
-                    } catch (e) {
-                      enqueueSnackbar(
-                        e instanceof Error
-                          ? e.message
-                          : 'Não foi possível gerar o PDF dos gráficos.',
-                        { variant: 'error' },
-                      );
-                    } finally {
-                      setIsExportingChartsPdf(false);
-                    }
-                  }}
-                >
-                  Exportar PDF (Gráficos)
-                </Button>
-              </Box>
-            )}
+
           </Box>
   );
 
   return (
     <SFlex direction="column" gap={16}>
+      {pagesNavigation}
       {/* Identifier Section */}
       {canViewResults &&
         !isPartialPsychosocialForm &&
@@ -1928,6 +1914,7 @@ export const FormQuestionsDashboard = ({
                 sx: (theme) => ({
                   ...formAccordionNavigationSx,
                   '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
+                  '&&&&&& > .MuiAccordionSummary-root.Mui-expanded': { borderTop: '2px solid', borderTopColor: 'text.secondary', borderRadius: 0 },
                   border: 0,
                   backgroundColor: 'transparent',
                   WebkitBoxShadow: 'none',
@@ -2132,8 +2119,35 @@ export const FormQuestionsDashboard = ({
                     color="text.primary"
                     icon={<BarChartIcon sx={{ fontSize: 30 }} />}
                     title="Distribuição geral dos indicadores"
+                    endComponent={
+                      <Box onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} sx={{ flex: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 4 }}>
+                        {indicatorHierarchy && <Box role="group" aria-label="Nível da distribuição geral" sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+                          <Typography color="text.primary">— Exibir por:</Typography>
+                          {([
+                            { value: 'scales', label: 'Escalas', icon: <LayersOutlinedIcon fontSize="small" /> },
+                            { value: 'dimensions', label: 'Dimensões', icon: <AccountTreeOutlinedIcon fontSize="small" /> },
+                            { value: 'questions', label: 'Perguntas', icon: <HelpOutlineIcon fontSize="small" /> },
+                          ] as const).map((option) => (
+                            <SActionButton key={option.value} appearance="command" startIcon={option.icon}
+                              aria-pressed={executiveLevel === option.value} onClick={() => setExecutiveLevel(option.value)}
+                              sx={{ '&&&&': { color: executiveLevel === option.value ? 'primary.main' : 'text.primary', backgroundColor: 'transparent', border: 0, boxShadow: 'none' } }}>
+                              {option.label}
+                            </SActionButton>
+                          ))}
+                        </Box>}
+                        <Box sx={{ ml: 'auto' }}>
+                        <FormChartTypeSelector
+                          unfilled
+                          value={executiveDistributionChartType}
+                          onChange={setExecutiveDistributionChartType}
+                          label="Tipo de gráfico da distribuição geral"
+                          order={['bar', 'pie', 'donut']}
+                        />
+                        </Box>
+                      </Box>
+                    }
                   >
-                    <SAccordionBody>
+                    <Box sx={{ '& > .MuiDivider-root': { display: 'none' } }}>
                       <ExecutiveIndicatorsDistributionSection
                         distribution={
                           indicatorsDatasetForView.executiveDistribution
@@ -2143,168 +2157,86 @@ export const FormQuestionsDashboard = ({
                         chartType={executiveDistributionChartType}
                         onChartTypeChange={setExecutiveDistributionChartType}
                       />
-                    </SAccordionBody>
+                    </Box>
                   </SAccordion>
                 ) : null}
                 <IndicatorDetailsSection
                   enabled={isIndicatorTab || isGraphsTab}
                   charts={isGraphsTab}
                   displayControl={isGraphsTab || isIndicatorTab ? (
-                    <Box onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} sx={{ ml: 'auto', display: 'flex', gap: 2 }}>
+                    <Box onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} sx={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
+                      {isGraphsTab && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
+                          <Typography color="text.primary">—</Typography>
+                          <FormChartTypeSelector unfilled value={chartsChartType} onChange={setChartsChartType} />
+                          <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />
+                          {comparisonFilterControls}
+                        </Box>
+                      )}
+                      {isIndicatorTab && (
+                        <Box role="group" aria-label="Visualização dos indicadores" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 3 }}>
+                          {[
+                            ...((canShowScaleRadar || canShowDimensionRadar) ? [{ value: activeIndicatorView === 'radar-dimensions' ? 'radar-dimensions' : canShowScaleRadar ? 'radar-scales' : 'radar-dimensions', label: 'Radar', icon: <RadarIcon /> }] : []),
+                            { value: 'bars', label: 'Barras', icon: <BarChartIcon sx={{ transform: 'rotate(90deg)' }} /> },
+                          ].map((option) => (
+                            <SActionButton key={option.value} appearance="command" startIcon={option.icon} aria-pressed={activeIndicatorView === option.value} onClick={() => setIndicatorView(option.value as IndicatorView)} sx={{ '&&': { color: activeIndicatorView === option.value ? 'primary.main' : 'text.primary', backgroundColor: 'transparent', border: 0, boxShadow: 'none' } }}>
+                              {option.label}
+                            </SActionButton>
+                          ))}
+                          {activeIndicatorView === 'bars' && indicatorLevelControls}
+                          <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />
+                          {comparisonFilterControls}
+                        </Box>
+                      )}
+                      <Box sx={{ ml: 'auto' }}>{isGraphsTab ? chartsPdfExport : indicatorsPdfExport}</Box>
+                      <Box sx={{ ml: 0, display: 'flex', gap: 2 }}>
                       <Typography color="text.primary" sx={{ alignSelf: 'center', fontSize: 14 }}>Zoom</Typography>
                       <Box sx={{ width: 160, px: 3, display: 'flex', alignItems: 'center', gap: 3 }}>
                         <Typography aria-hidden="true">−</Typography>
                         <Slider aria-label="Zoom dos gráficos" min={0} max={100} value={chartZoom} onChange={(_, value) => setChartZoom(value as number)} valueLabelDisplay="auto" valueLabelFormat={(value) => `${value}%`} size="small" />
                         <Typography aria-hidden="true">+</Typography>
                       </Box>
+                      </Box>
                     </Box>
                   ) : undefined}
                 >
-                  {isGraphsTab && resultsToolbar}
                   {isIndicatorTab && (
-                    <Box sx={{ position: 'sticky', top: 'var(--responses-header-height, 44px)', zIndex: 9, backgroundColor: 'background.default', py: 4, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        alignItems: 'center',
-                        columnGap: 8,
-                        rowGap: 4,
-                        '&& .MuiToggleButton-root': {
-                          height: 36,
-                          px: 3,
-                          py: 0,
-                          fontSize: '14px',
-                          lineHeight: 1.5,
-                          textTransform: 'none',
-                          gap: 0.75,
-                          whiteSpace: 'nowrap',
-                          '& .MuiSvgIcon-root': { fontSize: 20 },
-                        },
-                      }}
-                    >
-                      <ToggleButton
-                        size="small"
-                        value="bars"
-                        selected={activeIndicatorView === 'bars'}
-                        onClick={() => setIndicatorView('bars')}
-                        sx={{ textTransform: 'none', gap: 0.75, flexShrink: 0 }}
-                      >
-                        <BarChartIcon
-                          fontSize="small"
-                          sx={{ transform: 'rotate(90deg)' }}
-                        />
-                        Barras horizontais
-                      </ToggleButton>
-                      {activeIndicatorView === 'bars' && (
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            flexWrap: 'wrap',
-                            alignItems: 'center',
-                            columnGap: 6,
-                            rowGap: 4,
-                            '& .MuiFormControlLabel-root': { m: 0 },
-                          }}
-                        >
-                          {dimensionView && (
-                            <>
-                              <SSwitch
-                                label="Mostrar escalas"
-                                color="text.primary"
-                                value={indicatorLevels.scales}
-                                disabled={
-                                  requireIndicatorLevel &&
-                                  !indicatorLevels.dimensions
-                                }
-                                onChange={(_, checked) =>
-                                  setIndicatorLevels((levels) => ({
-                                    ...levels,
-                                    scales: checked,
-                                  }))
-                                }
-                              />
-                              <SSwitch
-                                label="Mostrar dimensões"
-                                color="text.primary"
-                                value={indicatorLevels.dimensions}
-                                disabled={
-                                  requireIndicatorLevel &&
-                                  !indicatorLevels.scales
-                                }
-                                onChange={(_, checked) =>
-                                  setIndicatorLevels((levels) => ({
-                                    ...levels,
-                                    dimensions: checked,
-                                  }))
-                                }
-                              />
-                            </>
-                          )}
-                          <SSwitch
-                            label="Mostrar perguntas"
-                            color="text.primary"
-                            value={showQuestionIndicators}
-                            disabled={
-                              Boolean(dimensionView) &&
-                              !indicatorLevels.scales &&
-                              !indicatorLevels.dimensions
-                            }
-                            onChange={(_, checked) =>
-                              setShowQuestionIndicators(checked)
-                            }
-                            formControlProps={{
-                              sx: {
-                                px: 2,
-                                py: 1,
-                                borderRadius: 1,
-                                border: '1px solid',
-                                borderColor: 'divider',
-                              },
-                            }}
-                          />
-                        </Box>
-                      )}
-                      {(canShowScaleRadar || canShowDimensionRadar) && (
-                        <ToggleButtonGroup
-                          exclusive
-                          size="small"
-                          value={activeIndicatorView}
-                          aria-label="Visualização em radar"
-                          onChange={(_, value: IndicatorView | null) => {
-                            if (value) setIndicatorView(value);
-                          }}
-                          sx={{
-                            ml: 'auto',
-                            flexWrap: 'wrap',
-                            '& .MuiToggleButton-root': {
-                              textTransform: 'none',
-                              gap: 0.75,
-                            },
-                          }}
-                        >
-                          {canShowScaleRadar && (
-                            <ToggleButton value="radar-scales">
-                              <RadarIcon fontSize="small" />
-                              Radar por escalas
-                            </ToggleButton>
-                          )}
-                          {canShowDimensionRadar && (
-                            <ToggleButton value="radar-dimensions">
-                              <RadarIcon fontSize="small" />
-                              Radar por dimensões
-                            </ToggleButton>
-                          )}
-                        </ToggleButtonGroup>
+                    <Box sx={{ position: 'sticky', top: 'var(--responses-header-height, 44px)', zIndex: 9, backgroundColor: 'background.default', py: 6, display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 5 }}>
+                    <Box role="status" aria-live="polite" sx={{ display: 'flex', flexDirection: 'column', gap: 2, flex: '1 1 420px', minWidth: 0 }}>
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
+                      <Typography color="text.primary" sx={{ fontSize: 18, fontWeight: 400 }}>
+                        Universo selecionado: <Box component="span" sx={{ fontWeight: 600 }}>{indicatorUniverseLabel}</Box>
+                      </Typography>
+                        {activeIndicatorView !== 'bars' && <>
+                          <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />
+                          <Box role="group" aria-label="Tipo de radar" sx={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                            {[
+                              ...(canShowScaleRadar ? [{ value: 'radar-scales', label: 'Escalas', icon: <LayersOutlinedIcon /> }] : []),
+                              ...(canShowDimensionRadar ? [{ value: 'radar-dimensions', label: 'Dimensões', icon: <AccountTreeOutlinedIcon /> }] : []),
+                            ].map((option) => <SActionButton key={option.value} appearance="command" startIcon={option.icon} aria-pressed={activeIndicatorView === option.value} onClick={() => setIndicatorView(option.value as IndicatorView)} sx={{ '&&': { fontSize: 18, color: activeIndicatorView === option.value ? 'primary.main' : 'text.primary', background: 'transparent', border: 0, boxShadow: 'none' } }}>{option.label}</SActionButton>)}
+                          </Box>
+                          <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />
+                          <FormControlLabel label="Radar colorido" sx={{ m: 0, '& .MuiFormControlLabel-label': { color: 'text.primary', fontSize: 18 } }} control={<Checkbox checked={coloredRadar} onChange={(_, checked) => setColoredRadar(checked)} icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleOutlineIcon />} sx={{ p: 2, color: 'text.secondary', '&.Mui-checked': { color: 'text.primary' } }} />} />
+                          {(selectedGroupingQuestion || identificationFilterIds !== null) && <FormControlLabel label="Incluir total da campanha" title="Acrescenta todos os respondentes da campanha, sem os filtros e comparações deste recorte. Mantém as proteções de dados." sx={{ m: 0, '& .MuiFormControlLabel-label': { color: 'text.primary', fontSize: 18 } }} control={<Checkbox checked={includeCampaignTotal} onChange={(_, checked) => setIncludeCampaignTotal(checked)} icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleOutlineIcon />} sx={{ p: 2, color: 'text.secondary', '&.Mui-checked': { color: 'text.primary' } }} />} />}
+
+                        </>}
+                      </Box>
+                      {activeIdentificationFilterLabels.length > 0 && (
+                        <Typography color="text.secondary" sx={{ fontSize: 16, lineHeight: 1.5 }}>
+                          Filtros ativos — {activeIdentificationFilterLabels.join(' · ')}
+                        </Typography>
                       )}
                     </Box>
-                    {resultsToolbar}
                     </Box>
                   )}
                   {(() => {
                     if (activeIndicatorView !== 'bars') {
                       return (
+                        <Box>
+
                         <ScaleIndicatorsRadar
+                          exportSnapshotRef={radarExportSnapshotRef}
+                          coloredBackground={coloredRadar}
                           byDimension={
                             activeIndicatorView === 'radar-dimensions'
                           }
@@ -2317,6 +2249,7 @@ export const FormQuestionsDashboard = ({
                           }
                           consolidated={consolidateRadar}
                         />
+                        </Box>
                       );
                     }
 
@@ -2384,11 +2317,19 @@ export const FormQuestionsDashboard = ({
                         {(isGraphsTab || !showOnlyGroupIndicators) &&
                           groupData.questions.map(
                             (questionData: QuestionWithParticipantGroups, questionIndex: number) => (
-                              <SAccordion
+                              <QuestionIndicatorAccordion
+                                enabled={isIndicatorTab}
+                                questionData={questionData}
+                                chartZoom={chartZoom}
+                                isShareableLink={isShareableLink}
                                 key={questionData.id}
                                 accordionProps={{
                                   sx: {
                                     ...graphHierarchyAccordionProps.sx,
+                                    ...(isIndicatorTab ? {
+                                      '&&&& > .MuiAccordionSummary-root': { borderBottom: '0 !important', borderTop: '0 !important' },
+                                      '& > .MuiCollapse-root .MuiAccordionDetails-root > .MuiDivider-root:first-child': { display: 'none' },
+                                    } : {}),
                                     ...(isGraphsTab ? {
                                       '&.Mui-expanded + .MuiAccordion-root, & + .MuiAccordion-root': {
                                         marginTop: '0px !important',
@@ -2453,7 +2394,9 @@ export const FormQuestionsDashboard = ({
                                             privacyMessage={participantData.question.privacyMessage}
                                             privacyEvaluated={participantData.question.privacyEvaluated}
                                             groupName={
-                                              participantData.groupName
+                                              isIndicatorTab && visibleParticipantGroups.length === 1
+                                                ? undefined
+                                                : participantData.groupName
                                             }
                                             question={participantData.question}
                                             colorScheme="general"
@@ -2473,7 +2416,7 @@ export const FormQuestionsDashboard = ({
                                     )}
                                   </SFlex>
                                 </SAccordionBody>
-                              </SAccordion>
+                              </QuestionIndicatorAccordion>
                             ),
                           )}
                       </>
@@ -2592,13 +2535,19 @@ export const FormQuestionsDashboard = ({
                       alignDimension = false,
                     ) => (
                       <Box
-                        component={children ? 'details' : 'div'}
+                        component="details"
                         key={id}
-                        {...(children ? { open: !alignDimension } : {})}
+                        open={!alignDimension}
                         sx={{
-                          mb: 6,
-                          '--indicator-bar-height': `${8 + 32 * chartZoom / 100}px`,
-                          '--indicator-value-font-size': `${13 + 5 * chartZoom / 100}px`,
+                          mb: alignDimension ? 6 : 18,
+                          ...(alignDimension && {
+                            '&[open]': { mb: 30 },
+                          }),
+                          '--indicator-bar-height': `${20 + 20 * chartZoom / 100}px`,
+                          '--indicator-axis-font-size': `${14 + 6 * chartZoom / 100}px`,
+                          '--indicator-detail-width': `${400 + 400 * chartZoom / 100}px`,
+                          '&[open] > summary .collapsed-indicator': { display: visibleParticipantGroups.length > 1 ? 'none' : 'inline-flex' },
+                          '--indicator-value-font-size': `${14 + 6 * chartZoom / 100}px`,
                           '& > summary': { listStyle: 'none' },
                           '& > summary::-webkit-details-marker': { display: 'none' },
                           '&[open] > summary > .indicator-chevron': { transform: 'rotate(90deg)' },
@@ -2608,7 +2557,7 @@ export const FormQuestionsDashboard = ({
                         }}
                       >
                         <Box
-                          component={children ? 'summary' : 'div'}
+                          component="summary"
                           sx={{
                             cursor: children ? 'pointer' : 'default',
                             p: 8,
@@ -2619,8 +2568,7 @@ export const FormQuestionsDashboard = ({
                             gap: 3,
                             color: 'text.primary',
                             backgroundColor: 'transparent',
-                            borderBottom: '1px solid',
-                            borderColor: 'divider',
+                            borderBottom: 0,
                             ...(alignDimension && {
                               '--indicator-group-width': '18ch',
                               '--indicator-percent-width': '5ch',
@@ -2628,7 +2576,10 @@ export const FormQuestionsDashboard = ({
                             }),
                           }}
                         >
-                          {children && <ChevronRightIcon className="indicator-chevron" sx={{ fontSize: 20, flexShrink: 0, transition: 'transform 150ms' }} />}
+                          {<ChevronRightIcon className="indicator-chevron" sx={{ fontSize: 20, flexShrink: 0, transition: 'transform 150ms' }} />}
+                          {alignDimension
+                            ? <AccountTreeOutlinedIcon sx={{ fontSize: 26, flexShrink: 0 }} />
+                            : <LayersOutlinedIcon sx={{ fontSize: 28, flexShrink: 0 }} />}
                           <Box
                             component="span"
                             sx={{
@@ -2644,19 +2595,20 @@ export const FormQuestionsDashboard = ({
                               component="span"
                               title={group.groupName}
                               sx={{
-                                flex: alignDimension ? '0 0 auto' : '0 1 auto',
+                                flex: '0 0 auto',
                                 width: alignDimension
-                                  ? 'clamp(6ch, 32%, 46ch)'
-                                  : undefined,
+                                  ? '44%'
+                                  : 'max(6ch, calc(clamp(6ch, 32%, 46ch) - 16px))',
                                 minWidth: '6ch',
                                 overflow: 'hidden',
-                                whiteSpace: 'nowrap',
-                                textOverflow: 'ellipsis',
+                                whiteSpace: 'normal',
+                                overflowWrap: 'anywhere',
                               }}
                             >
                               {group.groupName}
                             </Box>
                             <Box
+                              className="collapsed-indicator"
                               component="span"
                               sx={{
                                 display: 'inline-flex',
@@ -2678,6 +2630,7 @@ export const FormQuestionsDashboard = ({
                             </Box>
                           </Box>
                         </Box>
+                        {visibleParticipantGroups.length > 1 && <GroupDashboardIndicator groupData={group} selectedGroupingQuestion={selectedGroupingQuestion} isShareableLink={isShareableLink} compact detailed />}
                         {children}
                       </Box>
                     );
@@ -2689,7 +2642,7 @@ export const FormQuestionsDashboard = ({
                               dimension.id,
                               dimension,
                               showOnlyGroupIndicators ? null : (
-                                <Box sx={{ p: 4 }}>
+                                <Box sx={{ p: 4, pl: { xs: 8, sm: 12 } }}>
                                   {renderQuestions(dimension)}
                                 </Box>
                               ),

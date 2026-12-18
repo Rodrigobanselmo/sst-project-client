@@ -7,7 +7,9 @@ import type { FormChartType } from '../../helpers/form-chart-type.types';
 import { PieLegends } from '../FormQuestionPieChart/components/PieLegends/PieLegends';
 
 type FormChartDistributionViewProps = {
+  showLegend?: boolean;
   presentationMode?: boolean;
+  largeTypography?: boolean;
   enlargedLayout?: boolean;
   chartZoom?: number;
   countLabel?: string;
@@ -19,7 +21,9 @@ type FormChartDistributionViewProps = {
 };
 
 export const FormChartDistributionView = ({
+  showLegend = true,
   presentationMode = false,
+  largeTypography = false,
   enlargedLayout = presentationMode,
   chartZoom = 0,
   rows,
@@ -31,8 +35,8 @@ export const FormChartDistributionView = ({
 }: FormChartDistributionViewProps) => {
   const { palette } = useTheme();
   const zoomProgress = Math.min(100, Math.max(0, chartZoom)) / 100;
-  const legendFontSize = presentationMode ? 22 : 16 + 7 * zoomProgress;
-  const percentFontSize = presentationMode ? 26 : 15 + 10 * zoomProgress;
+  const legendFontSize = largeTypography ? 20 : presentationMode ? 22 : 16 + 7 * zoomProgress;
+  const percentFontSize = largeTypography ? 22 : presentationMode ? 26 : 15 + 10 * zoomProgress;
 
   if (rows.length === 0) {
     return (
@@ -51,20 +55,20 @@ export const FormChartDistributionView = ({
 
     return (
       <Box>
-        <Box height={Math.max(height, rows.length * 36)} sx={{ '& svg text[dominant-baseline="central"]': { fontSize: `${barLabelFontSize}px !important`, fontWeight: '700 !important' } }}>
+        <Box height={Math.max(height, rows.length * (largeTypography ? 64 : 36))} sx={{ '& svg text[dominant-baseline="central"]': { fontSize: `${barLabelFontSize}px !important`, fontWeight: '700 !important' } }}>
           <ResponsiveBar
             data={barData}
             keys={['count']}
             indexBy="label"
             layout="horizontal"
-            margin={{ top: 8, right: 48, bottom: 8, left: 120 }}
+            margin={{ top: 8, right: 48, bottom: 8, left: largeTypography ? 170 : 120 }}
             padding={0.3}
             colors={({ data }) => data.color}
             borderRadius={2}
             enableGridY={false}
             theme={{
               labels: { text: { fontWeight: 700, fontSize: barLabelFontSize } },
-              axis: { ticks: { text: { fill: palette.text.primary, fontSize: presentationMode ? 20 : 12 + 4 * zoomProgress } } },
+              axis: { ticks: { text: { fill: palette.text.primary, fontSize: largeTypography ? 18 : presentationMode ? 20 : 12 + 4 * zoomProgress } } },
               grid: { line: { stroke: palette.divider } },
             }}
             axisBottom={null}
@@ -98,7 +102,7 @@ export const FormChartDistributionView = ({
             }}
           />
         </Box>
-        <PieLegends
+        {showLegend && <PieLegends
           data={rows.map((row) => ({
             id: row.id,
             label: row.label,
@@ -107,7 +111,7 @@ export const FormChartDistributionView = ({
           }))}
           fontSize={legendFontSize}
           total={totalAnswers}
-        />
+        />}
       </Box>
     );
   }
@@ -125,7 +129,7 @@ export const FormChartDistributionView = ({
         display: 'grid', alignItems: 'center', gap: 6,
         gridTemplateColumns: 'minmax(0, 1fr)',
         [`@container (min-width: ${enlargedLayout ? 600 : 520}px)`]: {
-          gridTemplateColumns: enlargedLayout ? 'minmax(0, 3fr) minmax(240px, 2fr)' : `${Math.max(height, 240)}px minmax(0, 320px)`,
+          gridTemplateColumns: !showLegend ? 'minmax(0, 1fr)' : enlargedLayout ? 'minmax(0, 3fr) minmax(240px, 2fr)' : `${Math.max(height, 240)}px minmax(0, 320px)`,
           justifyContent: 'center',
         },
       }}>
@@ -173,7 +177,7 @@ export const FormChartDistributionView = ({
           )}
         />
       </Box>
-      <PieLegends data={pieData} total={totalAnswers} vertical fontSize={legendFontSize} />
+      {showLegend && <PieLegends data={pieData} total={totalAnswers} vertical fontSize={legendFontSize} />}
       </Box>
     </Box>
   );

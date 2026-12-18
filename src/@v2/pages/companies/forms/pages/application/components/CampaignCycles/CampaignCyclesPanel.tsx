@@ -12,11 +12,15 @@ export function CampaignCyclesPanel({
   applicationId,
   data: supplied,
   compact = false,
+  actionsOnly = false,
+  hideCreate = false,
 }: {
   companyId: string;
   applicationId: string;
   data?: CampaignCycles;
   compact?: boolean;
+  actionsOnly?: boolean;
+  hideCreate?: boolean;
 }) {
   const query = useCampaignCycles(companyId, applicationId);
   const data = supplied || query.data;
@@ -32,6 +36,16 @@ export function CampaignCyclesPanel({
     );
   if (!data)
     return <Typography sx={{ py: '16px' }}>Carregando ciclos…</Typography>;
+  if (actionsOnly) return (
+    <>
+      <SActionButton appearance="command" startIcon={<AddRounded sx={{ fontSize: 18 }} />}
+        disabled={!data.canCreate} onClick={() => setOpen(true)}>
+        Criar próximo ciclo
+      </SActionButton>
+      {open && <CreateCycleDialog companyId={companyId} applicationId={applicationId}
+        data={data} onClose={() => setOpen(false)} />}
+    </>
+  );
   return (
     <Box
       sx={{
@@ -62,7 +76,7 @@ export function CampaignCyclesPanel({
             </Typography>
           )}
         </Box>
-        <Box>
+        {!hideCreate && <Box>
           <SActionButton
             appearance="glass"
             startIcon={<AddRounded sx={{ fontSize: 18 }} />}
@@ -71,7 +85,7 @@ export function CampaignCyclesPanel({
           >
             Criar próximo ciclo
           </SActionButton>
-        </Box>
+        </Box>}
       </Box>
       <Box sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap', my: '16px' }}>
         {data.cycles.map((c) => (

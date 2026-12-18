@@ -1,3 +1,5 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { Box } from '@mui/material';
 import { ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import DonutLargeIcon from '@mui/icons-material/DonutLarge';
@@ -19,6 +21,7 @@ type FormChartTypeSelectorProps = {
   onChange: (value: FormChartType) => void;
   label?: string;
   order?: readonly FormChartType[];
+  unfilled?: boolean;
 };
 
 export const FormChartTypeSelector = ({
@@ -26,12 +29,24 @@ export const FormChartTypeSelector = ({
   onChange,
   label = 'Tipo de gráfico',
   order,
+  unfilled = false,
 }: FormChartTypeSelectorProps) => {
   const options = order
     ? [...FORM_CHART_TYPE_OPTIONS].sort(
         (a, b) => order.indexOf(a.value) - order.indexOf(b.value),
       )
     : FORM_CHART_TYPE_OPTIONS;
+  if (unfilled) return (
+    <Box role="group" aria-label={label} sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+      {options.map((option) => (
+        <SActionButton key={option.value} appearance="command" startIcon={CHART_TYPE_ICONS[option.value]}
+          aria-pressed={value === option.value} onClick={() => onChange(option.value)}
+          sx={{ '&&&&': { color: value === option.value ? 'primary.main' : 'text.primary', backgroundColor: 'transparent', border: 0, boxShadow: 'none' } }}>
+          {option.label}
+        </SActionButton>
+      ))}
+    </Box>
+  );
   return (
     <ToggleButtonGroup
       exclusive

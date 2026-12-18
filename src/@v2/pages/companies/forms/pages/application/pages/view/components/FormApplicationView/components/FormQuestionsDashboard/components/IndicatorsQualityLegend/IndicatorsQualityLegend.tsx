@@ -35,7 +35,19 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
           gap: 4,
           mb: 4,
           textAlign: 'left',
-          borderRadius: 1,
+          position: 'relative',
+          '&&': { borderRadius: '0 !important', borderTop: '0 !important' },
+          '&::before': {
+            content: expanded ? '""' : 'none',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 2,
+            borderRadius: 0,
+            backgroundColor: 'text.secondary',
+            pointerEvents: 'none',
+          },
           '&.Mui-focusVisible': {
             outline: '2px solid',
             outlineColor: 'primary.main',
@@ -59,7 +71,7 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
         </Typography>
       </ButtonBase>
 
-      <Collapse in={!isCharts || expanded}>
+      <Collapse in={expanded}>
         <Typography
           variant="body2"
           color="text.secondary"
@@ -83,7 +95,7 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
             : 'Quanto maior a pontuação, mais favorável é o resultado. As faixas abaixo classificam a pontuação de cada pergunta, dimensão ou escala. Na distribuição geral, as quantidades e os percentuais mostram quantos indicadores estão em cada faixa, no nível selecionado; não são percentuais de respondentes.'}
         </Typography>
       </Collapse>
-      <Collapse in={isCharts || expanded}>
+      <Collapse in={true}>
         <Box
           sx={{
             display: 'flex',
@@ -91,30 +103,33 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
             alignItems: 'stretch',
             gap: { xs: 2, sm: 3 },
             rowGap: 2,
+            mt: 8,
+            mb: 4,
           }}
         >
           {INDICATOR_QUALITY_LEGEND_ITEMS.map((item) => (
             <Box
               key={item.name}
               sx={{
-                flex: '1 1 100px',
+                flex: '1 1 180px',
                 minWidth: { xs: 'calc(50% - 8px)', sm: 100 },
-                maxWidth: { sm: 160, md: 'none' },
+                maxWidth: 'none',
               }}
             >
               <Box
                 sx={{
                   display: 'flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  mb: 0.5,
+                  flexDirection: 'column',
+                  alignItems: 'stretch',
+                  gap: 5,
+                  mb: 2,
                 }}
               >
                 <Box
                   aria-hidden
                   sx={{
-                    width: 14,
-                    height: 14,
+                    width: '100%',
+                    height: 18,
                     borderRadius: '4px',
                     flexShrink: 0,
                     backgroundColor: item.color,
@@ -123,26 +138,29 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
                 />
                 <Typography
                   variant="caption"
-                  fontSize={16}
+                  fontSize={22}
                   fontWeight={600}
                   color="text.primary"
                 >
                   {item.name}
                 </Typography>
               </Box>
-              <Typography
+              {(isCharts || expanded) && (
+                <Typography
                 variant="caption"
-                fontSize={16}
-                color="text.secondary"
+                fontSize={20}
+                color="text.primary"
                 display="block"
               >
-                {isCharts ? 'Categoria da resposta' : item.rangeLabel.replace('%', ' pontos')}
-              </Typography>
+                  {isCharts ? 'Categoria da resposta' : item.rangeLabel.replace('%', ' pontos')}
+                </Typography>
+              )}
             </Box>
           ))}
         </Box>
       </Collapse>
-      {!expanded && !isCharts && (
+
+      {!isCharts && expanded && (
         <Box
           role="group"
           aria-label="Pontuação do indicador: de 0 a 100 pontos, da condição mais crítica à mais favorável"
@@ -151,8 +169,8 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
             aria-hidden
             sx={{
               width: '100%',
-              height: 14,
-              borderRadius: 999,
+              height: 18,
+              borderRadius: '4px',
               background:
                 'linear-gradient(90deg, #F44336 0%, #E87525 25%, #E3D800 50%, #96BC3D 75%, #229B61 100%)',
               boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08)',
@@ -168,12 +186,12 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
           >
             {[
               {
-                text: '0 pontos · Mais crítico',
+                text: 'Mais crítico',
                 emoji: '😟',
                 label: 'Condição mais crítica',
               },
               {
-                text: '100 pontos · Mais favorável',
+                text: 'Mais favorável',
                 emoji: '😊',
                 label: 'Condição mais favorável',
               },
@@ -193,13 +211,14 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
                     >
                       {endpoint.emoji}
                     </Box>
-                    <Typography variant="body2" sx={{ mt: 2, fontWeight: 600 }}>
+                    <Typography variant="body2" color="text.primary" sx={{ mt: 2, fontWeight: 600 }}>
                       {endpoint.label}
                     </Typography>
                   </Box>
                 }
                 componentsProps={{
-                  tooltip: { sx: { maxWidth: 260, p: 3, borderRadius: 2 } },
+                  tooltip: { sx: { maxWidth: 260, p: 3, borderRadius: 2, backgroundColor: 'background.paper', color: 'text.primary', border: '1px solid', borderColor: 'divider' } },
+                  arrow: { sx: { color: 'background.paper' } },
                 }}
               >
                 <Typography

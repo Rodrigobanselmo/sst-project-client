@@ -1,3 +1,6 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import { getIndicatorColorFromScore } from '../FormQuestionsDashboard/helpers/form-indicator-quality.util';
 import { browseHierarchyGroups } from '@v2/services/forms/hierarchy-group/browse-hierarchy-groups/service/browse-hierarchy-groups.service';
 import { getKeyBrowseHierarchyGroups } from '@v2/services/forms/hierarchy-group/browse-hierarchy-groups/hooks/useFetchBrowseHierarchyGroups';
 import { createTheme, ThemeProvider, useTheme } from '@mui/material/styles';
@@ -1194,7 +1197,8 @@ export function PsychosocialCampaignReports({
                 )}
                 <Radar rows={s.scales} />
                 <Bars
-                  rows={s.scales.map((r) => ({ name: r.name, value: r.score }))}
+                  points
+                  rows={s.scales.map((r) => ({ name: r.name, value: r.score, color: r.score == null ? undefined : getIndicatorColorFromScore(r.score / 100) }))}
                 />
                 <IndicatorTable rows={s.scales} />
               </Section>
@@ -1260,12 +1264,12 @@ export function PsychosocialCampaignReports({
                     }}
                   >
                     <MenuItem value="all">
-                      <Checkbox checked={allDimensionScales} />
+                      <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleOutlineIcon />} checked={allDimensionScales} />
                       <ListItemText primary="Exibir todas as dimensões" />
                     </MenuItem>
                     {s.scales.map((scale) => (
                       <MenuItem key={scale.id} value={scale.id}>
-                        <Checkbox
+                        <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleOutlineIcon />}
                           checked={
                             !allDimensionScales &&
                             dimensionScales.includes(scale.id)
@@ -1306,9 +1310,11 @@ export function PsychosocialCampaignReports({
                   numberedAxes
                 />
                 <Bars
+                  points
                   rows={visibleDimensions.map((r) => ({
                     name: `${dimensionNumbers.get(r.id)}. ${r.name}`,
                     value: r.score,
+                    color: r.score == null ? undefined : getIndicatorColorFromScore(r.score / 100),
                   }))}
                 />
                 <IndicatorTable rows={visibleDimensions} />
