@@ -2866,15 +2866,9 @@ export const FormRisksAnalysis = ({
                                                         color="text.secondary"
                                                         fontSize={13}
                                                       >
-                                                        O grupo não atinge o
-                                                        mínimo atual de
-                                                        participantes da Análise
-                                                        de Riscos. Fontes,
-                                                        recomendações e
-                                                        narrativa da IA ficam
-                                                        ocultas até o recorte
-                                                        voltar a atender o
-                                                        limiar.
+                                                        {typeof sourceAnalysis.metadata?.protectedDataMessage === 'string'
+                                                          ? sourceAnalysis.metadata.protectedDataMessage
+                                                          : 'Fontes, recomendações e narrativa da IA estão protegidas pela regra de privacidade aplicável a este recorte.'}
                                                       </SText>
                                                     </Box>
                                                   )}
