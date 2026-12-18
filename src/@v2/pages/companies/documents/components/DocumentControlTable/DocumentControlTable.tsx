@@ -144,12 +144,6 @@ export const DocumentControlTable = ({
         sx={{
           mt: 12,
           '& > div': { flexWrap: 'wrap', gap: 4 },
-          '& > div > div:last-child': {
-            flexWrap: 'wrap',
-            minWidth: 0,
-            ml: 0,
-            gap: 4,
-          },
         }}
       >
         <STableSearch

@@ -466,28 +466,33 @@ export const RiskToolGhoHorizontal: FC<
         </SFlex>
       </SFlex>
       <Box data-navigation-content-toolbar="true" sx={{ mt: 8, pt: 8 }}>
-        <RiskCommandBar>
-          {selected && (
-            <Box sx={editorCommandSearchBoxSx}>
-              <SideInput
-                commandSearch
-                onSearch={(value) => dispatch(setGhoSearchRisk(value))}
-                handleSelectGHO={handleSelectGHO}
-                handleEditGHO={disableEditGho ? () => undefined : handleEditGHO}
-                placeholder="Pesquisar riscos"
-                {...{
-                  subVariant: 'standard' as const,
-                  startAdornment: (
-                    <SearchRoundedIcon
-                      sx={{ fontSize: 19, color: 'text.secondary' }}
-                    />
-                  ),
-                  inputProps: { 'aria-label': 'Pesquisar por risco' },
-                  sx: editorCommandSearchSx,
-                }}
-              />
-            </Box>
-          )}
+        <RiskCommandBar
+          search={
+            selected && (
+              <Box sx={editorCommandSearchBoxSx}>
+                <SideInput
+                  commandSearch
+                  onSearch={(value) => dispatch(setGhoSearchRisk(value))}
+                  handleSelectGHO={handleSelectGHO}
+                  handleEditGHO={
+                    disableEditGho ? () => undefined : handleEditGHO
+                  }
+                  placeholder="Pesquisar riscos"
+                  {...{
+                    subVariant: 'standard' as const,
+                    startAdornment: (
+                      <SearchRoundedIcon
+                        sx={{ fontSize: 19, color: 'text.secondary' }}
+                      />
+                    ),
+                    inputProps: { 'aria-label': 'Pesquisar por risco' },
+                    sx: editorCommandSearchSx,
+                  }}
+                />
+              </Box>
+            )
+          }
+        >
           {riskActions}
           <RiskCommandMenu label="Ferramentas" icon={<BuildOutlined />}>
             <SFlex direction="column" gap={4}>

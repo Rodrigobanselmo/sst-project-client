@@ -141,12 +141,6 @@ export const CommentsTable = ({
         sx={{
           mt: 12,
           '& > div': { flexWrap: 'wrap', gap: 4 },
-          '& > div > div:last-child': {
-            flexWrap: 'wrap',
-            ml: 'auto',
-            flex: '0 0 auto',
-            '& > div:empty': { display: 'none' },
-          },
         }}
       >
         <STableSearch

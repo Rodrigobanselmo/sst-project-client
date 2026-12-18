@@ -499,12 +499,6 @@ export const ChemicalProductsPageContent = ({
             <Box
               sx={{
                 '& > div': { flexWrap: 'wrap', gap: 4 },
-                '& > div > div:last-child': {
-                  flexWrap: 'wrap',
-                  gap: 4,
-                  minWidth: 0,
-                  ml: 0,
-                },
               }}
             >
               <STableSearch

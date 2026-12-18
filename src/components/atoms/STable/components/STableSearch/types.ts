@@ -22,11 +22,11 @@ export type STableSearchProps = SInputProps & {
   addText?: ReactNode;
   /** Renders after export/import controls and before the filter icon (e.g. Colunas). */
   toolbarBeforeFilter?: ReactNode;
-  /** Inline addon after Adicionar (e.g. switch). Stays on the left. Default: empty. */
+  /** Inline addon after Adicionar (e.g. switch). Grouped with the other actions. Default: empty. */
   toolbarAfterAdd?: ReactNode;
-  /** Inline addon after Atualizar/Upload (e.g. Reset). Stays on the left. Default: empty. */
+  /** Inline addon after Atualizar/Upload (e.g. Reset). Grouped with the other actions. Default: empty. */
   toolbarAfterReload?: ReactNode;
-  /** When true, `toolbarBeforeFilter` is pinned to the right with Filtrar. */
+  /** When true, `toolbarBeforeFilter` is grouped with Filtrar. */
   pinToolbarWithFilter?: boolean;
   controlsAfterSearch?: boolean;
   toolbarSx?: SxProps<Theme>;

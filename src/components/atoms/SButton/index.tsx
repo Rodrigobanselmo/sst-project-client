@@ -1,4 +1,4 @@
-/* eslint-disable react/no-children-prop */
+import { useActionButtonDisplay } from 'core/hooks/useActionDisplay';
 import React, { FC } from 'react';
 
 import { STButton } from './styles';
@@ -14,8 +14,12 @@ export const SButton: FC<{ children?: any } & SButtonProps> = ({
   variant = 'contained',
   shadow,
   xsmall,
+  startIcon,
+  endIcon,
+  sx,
   ...props
 }) => {
+  const display = useActionButtonDisplay({ children, startIcon, endIcon });
   return (
     <STButton
       variant={variant}
@@ -24,8 +28,20 @@ export const SButton: FC<{ children?: any } & SButtonProps> = ({
       _shadow={shadow ? 1 : 0}
       loading={loading}
       {...props}
+      startIcon={display.startIcon}
+      endIcon={display.endIcon}
+      title={props.title ?? (display.iconsOnly ? display.label : undefined)}
+      aria-label={
+        props['aria-label'] ?? (display.iconsOnly ? display.label : undefined)
+      }
+      sx={[
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+        ...(display.iconsOnly
+          ? [{ minWidth: 36, width: 36, height: 36, px: 0 }]
+          : []),
+      ]}
     >
-      {children}
+      {display.children}
     </STButton>
   );
 };

@@ -107,6 +107,7 @@ export function RiskEditorActionsOutlet() {
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
+          '& > *': { gap: '8px' },
           flexWrap: 'nowrap',
         }),
       }}

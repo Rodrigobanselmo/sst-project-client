@@ -1,3 +1,4 @@
+import { ActionDisplayControl } from './ActionDisplayControl';
 import { NavigationModeToggle } from '../CompanyFlow/CompanyWorkspaceContextualNav';
 import { GridNavigationSelector } from '../CompanyFlow/GridNavigationSelector';
 import { useAuth } from 'core/contexts/AuthContext';
@@ -181,6 +182,7 @@ export function Header(): JSX.Element {
           <Stack id="classic-navigation-mode-toggle" direction="row">
             {pathname === RoutesEnum.PROFILE && <NavigationModeToggle />}
           </Stack>
+          <ActionDisplayControl />
           <NotificationNav />
         </Stack>
         <Stack data-header-profile="true">

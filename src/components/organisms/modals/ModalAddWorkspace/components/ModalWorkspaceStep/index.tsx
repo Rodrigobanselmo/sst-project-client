@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
 import { Box, styled } from '@mui/material';
@@ -59,13 +58,18 @@ export const ModalWorkspaceStep = ({
   const [primaryCnae, setPrimaryCnae] = React.useState<ICnae | null>(null);
 
   return (
-    <SFlex gap={8} direction="column" mt={8} minWidth={800}>
-      <SText color="text.label" fontSize={14}>
+    <SFlex
+      gap={8}
+      direction="column"
+      mt={8}
+      sx={{ width: '100%', minWidth: 0 }}
+    >
+      <SText color="text.primary" fontSize={14} fontWeight={400}>
         Dados
       </SText>
       {companyData.id && (
         <>
-          <SText color="text.label" fontSize={14} mb={-2}>
+          <SText color="text.primary" fontSize={14} fontWeight={400} mb={-2}>
             Logo do estabelecimento
           </SText>
           <StyledImage
@@ -84,7 +88,7 @@ export const ModalWorkspaceStep = ({
         labelPosition="center"
         setValue={setValue}
         control={control}
-        sx={{ minWidth: ['100%', 600] }}
+        sx={{ minWidth: 0 }}
         placeholder={'nome do estabelecimento de trabalho...'}
         name="name"
         size="small"
@@ -98,7 +102,7 @@ export const ModalWorkspaceStep = ({
         labelPosition="center"
         setValue={setValue}
         control={control}
-        sx={{ minWidth: ['100%', 600] }}
+        sx={{ minWidth: 0 }}
         placeholder={'descrição...'}
         textActions
         name="description"
@@ -110,7 +114,7 @@ export const ModalWorkspaceStep = ({
           setValue={setValue}
           label="Critério quantitativo de ruído (PGR)"
           control={control}
-          sx={{ minWidth: ['100%', 600] }}
+          sx={{ minWidth: 0 }}
           name="preferredNoiseCriterion"
           size="small"
           options={[...preferredNoiseCriterionOptions]}
@@ -140,10 +144,15 @@ export const ModalWorkspaceStep = ({
           }
         </SText>
       </Box>
-      <SText color="text.label" fontSize={14}>
+      <SText color="text.primary" fontSize={14} fontWeight={400}>
         Endereço
       </SText>
-      <SFlex sx={{ display: 'grid', gridTemplateColumns: '150px 1fr' }}>
+      <SFlex
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '150px minmax(0, 1fr)' },
+        }}
+      >
         <InputForm
           defaultValue={companyData.cep}
           minRows={2}
@@ -178,12 +187,17 @@ export const ModalWorkspaceStep = ({
         label="Bairro"
         labelPosition="center"
         control={control}
-        sx={{ minWidth: ['100%', 600] }}
+        sx={{ minWidth: 0 }}
         setValue={setValue}
         name="neighborhood"
         size="small"
       />
-      <SFlex sx={{ display: 'grid', gridTemplateColumns: '1fr 150px ' }}>
+      <SFlex
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) 150px' },
+        }}
+      >
         <InputForm
           defaultValue={companyData.city}
           minRows={2}
@@ -208,7 +222,12 @@ export const ModalWorkspaceStep = ({
           size="small"
         />
       </SFlex>
-      <SFlex sx={{ display: 'grid', gridTemplateColumns: ' 1fr 150px' }}>
+      <SFlex
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) 150px' },
+        }}
+      >
         <InputForm
           defaultValue={companyData.complement}
           minRows={2}
@@ -265,7 +284,7 @@ export const ModalWorkspaceStep = ({
             defaultValue={companyData.cnpj}
             label="CNPJ"
             control={control}
-            sx={{ minWidth: ['100%', 600] }}
+            sx={{ minWidth: 0 }}
             setValue={setValue}
             placeholder={'cnpj do empresa...'}
             name="cnpj"
@@ -281,7 +300,7 @@ export const ModalWorkspaceStep = ({
                 defaultValue={companyData.companyJson.name}
                 label="Razão Social"
                 control={control}
-                sx={{ minWidth: ['100%', 600] }}
+                sx={{ minWidth: 0 }}
                 setValue={setValue}
                 name="companyName"
                 size="small"

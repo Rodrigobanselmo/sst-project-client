@@ -1,3 +1,5 @@
+import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
+import { SSearchActionBar } from 'components/atoms/SSearchActionBar';
 import SearchIcon from '@mui/icons-material/Search';
 import AddIcon from '@mui/icons-material/Add';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
@@ -18,11 +20,9 @@ import {
   Alert,
   Box,
   Chip,
-  FormControl,
   InputAdornment,
-  InputLabel,
   MenuItem,
-  Select,
+  Menu,
   Stack,
   Table,
   TableBody,
@@ -79,6 +79,7 @@ export function CharacterizationAiProfilesPageContent({
   const canManage = isMaster;
 
   const [search, setSearch] = useState('');
+  const [statusAnchor, setStatusAnchor] = useState<HTMLElement | null>(null);
   const [isActiveFilter, setIsActiveFilter] = useState<
     'all' | 'true' | 'false'
   >('all');
@@ -211,84 +212,105 @@ export function CharacterizationAiProfilesPageContent({
     >
       <CharacterizationSummarySection />
 
-      <SFlex
-        justifyContent="space-between"
-        alignItems="center"
-        mb={2}
-        gap={2}
-        mt={10}
-        flexWrap="wrap"
+      <SSearchActionBar
+        sx={{ mt: 10, mb: 8 }}
+        search={
+          <TextField
+            placeholder="Pesquisar especialistas..."
+            inputProps={{ 'aria-label': 'Pesquisar especialistas de IA' }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ fontSize: 20 }} />
+                </InputAdornment>
+              ),
+            }}
+            size="small"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            sx={{
+              ...editorCommandSearchSx,
+              '&&': { width: { xs: '100%', sm: 280 } },
+            }}
+          />
+        }
       >
-        <Box>
-          <SText fontSize={13} color="text.secondary">
-            Especialistas contextuais homologados para o Assistente IA da
-            Caracterização.
-          </SText>
-        </Box>
-        <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap>
-          <SActionButton
-            appearance="command"
-            startIcon={<TuneOutlinedIcon />}
-            onClick={() => setTypeDefaultsOpen(true)}
-            disabled={!activeProfiles.length}
-          >
-            Defaults por tipo
-          </SActionButton>
-          <SActionButton
-            appearance="command"
-            startIcon={<AutoAwesomeOutlinedIcon />}
-            onClick={() => {
-              setEditingProfile(null);
-              setAssistedOpen(true);
-            }}
-          >
-            Criar com assistência
-          </SActionButton>
-          <SActionButton
-            appearance="brand-icon"
-            startIcon={<AddIcon />}
-            onClick={() => {
-              setEditingProfile(null);
-              setFormOpen(true);
-            }}
-          >
-            Novo especialista
-          </SActionButton>
-        </Stack>
-      </SFlex>
-
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={6} mb={8}>
-        <TextField
-          placeholder="Pesquisar especialistas..."
-          inputProps={{ 'aria-label': 'Pesquisar especialistas de IA' }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ fontSize: 20 }} />
-              </InputAdornment>
-            ),
+        <SActionButton
+          appearance="command"
+          startIcon={<FilterAltOutlinedIcon />}
+          aria-haspopup="menu"
+          aria-expanded={Boolean(statusAnchor)}
+          title={`Status: ${isActiveFilter === 'all' ? 'Todos' : isActiveFilter === 'true' ? 'Ativos' : 'Inativos'}`}
+          onClick={(event) => setStatusAnchor(event.currentTarget)}
+        >
+          Status
+        </SActionButton>
+        <SActionButton
+          appearance="command"
+          startIcon={<TuneOutlinedIcon />}
+          onClick={() => setTypeDefaultsOpen(true)}
+          disabled={!activeProfiles.length}
+        >
+          Defaults por tipo
+        </SActionButton>
+        <SActionButton
+          appearance="command"
+          startIcon={<AutoAwesomeOutlinedIcon />}
+          onClick={() => {
+            setEditingProfile(null);
+            setAssistedOpen(true);
           }}
-          size="small"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          sx={{ ...editorCommandSearchSx, width: { xs: '100%', sm: 280 } }}
-        />
-        <FormControl variant="standard" size="small" sx={{ minWidth: 160 }}>
-          <InputLabel id="active-filter-label">Status</InputLabel>
-          <Select
-            labelId="active-filter-label"
-            label="Status"
-            value={isActiveFilter}
-            onChange={(e) =>
-              setIsActiveFilter(e.target.value as 'all' | 'true' | 'false')
-            }
+        >
+          Criar com assistência
+        </SActionButton>
+        <SActionButton
+          appearance="brand-icon"
+          startIcon={<AddIcon />}
+          onClick={() => {
+            setEditingProfile(null);
+            setFormOpen(true);
+          }}
+        >
+          Novo especialista
+        </SActionButton>
+      </SSearchActionBar>
+      <Menu
+        anchorEl={statusAnchor}
+        open={Boolean(statusAnchor)}
+        onClose={() => setStatusAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: '16px',
+              border: '1px solid',
+              borderColor: 'divider',
+              backgroundImage: 'none',
+            },
+          },
+        }}
+      >
+        {(
+          [
+            ['all', 'Todos'],
+            ['true', 'Ativos'],
+            ['false', 'Inativos'],
+          ] as const
+        ).map(([value, label]) => (
+          <MenuItem
+            key={value}
+            selected={isActiveFilter === value}
+            sx={{ color: 'text.primary', fontSize: 13 }}
+            onClick={() => {
+              setIsActiveFilter(value);
+              setStatusAnchor(null);
+            }}
           >
-            <MenuItem value="all">Todos</MenuItem>
-            <MenuItem value="true">Ativos</MenuItem>
-            <MenuItem value="false">Inativos</MenuItem>
-          </Select>
-        </FormControl>
-      </Stack>
+            {label}
+          </MenuItem>
+        ))}
+      </Menu>
 
       {isLoading || isFetching ? (
         <SFlex gap={1} direction="column">

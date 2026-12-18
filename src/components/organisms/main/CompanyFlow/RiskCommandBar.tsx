@@ -1,3 +1,5 @@
+import { SSearchActionBar } from 'components/atoms/SSearchActionBar';
+import { useActionDisplay } from 'core/hooks/useActionDisplay';
 import { useLocalRecordActions } from './CharacterizationRecordContext';
 import {
   createContext,
@@ -23,7 +25,13 @@ import {
 } from '@v2/components/atoms/SActionButton/SActionButton';
 
 const CompactCommands = createContext(false);
-export function RiskCommandBar({ children }: { children: ReactNode }) {
+export function RiskCommandBar({
+  children,
+  search,
+}: {
+  children: ReactNode;
+  search?: ReactNode;
+}) {
   const localRecordPreview = useLocalRecordActions();
   const ref = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
@@ -37,7 +45,8 @@ export function RiskCommandBar({ children }: { children: ReactNode }) {
   }, []);
   return (
     <CompactCommands.Provider value={compact}>
-      <Box
+      <SSearchActionBar
+        search={search}
         ref={ref}
         sx={{
           display: 'flex',
@@ -49,12 +58,16 @@ export function RiskCommandBar({ children }: { children: ReactNode }) {
             flexWrap: 'nowrap',
             overflowX: 'auto',
             '& > *': { flexShrink: 0 },
+            '& [data-search-toolbar-actions]': {
+              flexWrap: 'nowrap',
+              maxWidth: 'none',
+            },
             '& .MuiButton-root': { whiteSpace: 'nowrap' },
           }),
         }}
       >
         {children}
-      </Box>
+      </SSearchActionBar>
     </CompactCommands.Provider>
   );
 }
@@ -68,7 +81,9 @@ export function RiskCommandButton({
   icon: ReactNode;
   iconOnly?: boolean;
 }) {
-  const compact = useContext(CompactCommands) || iconOnly;
+  const responsiveCompact = useContext(CompactCommands);
+  const display = useActionDisplay();
+  const compact = iconOnly || (!display.explicit && responsiveCompact);
   return (
     <Tooltip title={compact ? label : ''}>
       <span style={{ display: 'inline-flex' }}>

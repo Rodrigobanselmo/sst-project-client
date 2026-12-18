@@ -1,8 +1,22 @@
+import ViewHeadlineOutlinedIcon from '@mui/icons-material/ViewHeadlineOutlined';
+import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
+import ViewColumnOutlinedIcon from '@mui/icons-material/ViewColumnOutlined';
+import PlaylistAddOutlinedIcon from '@mui/icons-material/PlaylistAddOutlined';
+import SwapHorizOutlinedIcon from '@mui/icons-material/SwapHorizOutlined';
 import { RiskInventoryHeaderDialog } from './RiskInventoryHeaderDialog';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { useEffect, useState } from 'react';
+import { useId, useState } from 'react';
 
-import { Alert, Box, CircularProgress, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  CircularProgress,
+  Typography,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+} from '@mui/material';
 
 import { STableEmpty } from '@v2/components/organisms/STable/addons/addons-table/STableEmpty/STableEmpty';
 import { useFetchBrowseRiskInventory } from '@v2/services/security/risk-inventory/useFetchBrowseRiskInventory';
@@ -19,11 +33,22 @@ type RiskInventoryTabContentProps = {
   queryEnabled?: boolean;
 };
 
-export function RiskInventoryTabContent({
+export function RiskInventoryTabContent(props: RiskInventoryTabContentProps) {
+  return (
+    <RiskInventoryContent
+      key={props.workspaceId || 'no-workspace'}
+      {...props}
+    />
+  );
+}
+
+function RiskInventoryContent({
   workspaceId,
   queryEnabled = true,
 }: RiskInventoryTabContentProps) {
   const { companyId } = useGetCompanyId();
+  const columnsMenuId = useId();
+  const [columnsAnchor, setColumnsAnchor] = useState<HTMLElement | null>(null);
   const [headerOpen, setHeaderOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [optionalColumnsOpen, setOptionalColumnsOpen] = useState(false);
@@ -36,14 +61,6 @@ export function RiskInventoryTabContent({
     },
     { enabled: queryEnabled },
   );
-
-  useEffect(() => {
-    setHeaderOpen(false);
-    setColumnsOpen(false);
-    setOptionalColumnsOpen(false);
-    setExtraColumnsOpen(false);
-    setColumnOrderOpen(false);
-  }, [workspaceId]);
 
   if (!workspaceId) {
     return (
@@ -91,38 +108,94 @@ export function RiskInventoryTabContent({
           Visão somente leitura do inventário atual. A composição segue o
           inventário do PGR por GSE.
         </Typography>
-        <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
-          <SActionButton size="small" onClick={() => setHeaderOpen(true)}>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 4,
+            flexWrap: 'wrap',
+            justifyContent: 'flex-end',
+            ml: 'auto',
+          }}
+        >
+          <SActionButton
+            appearance="command"
+            startIcon={<ViewHeadlineOutlinedIcon />}
+            size="small"
+            onClick={() => setHeaderOpen(true)}
+          >
             Configurar cabeçalho
           </SActionButton>
           <SActionButton
-            appearance="glass"
+            appearance="command"
+            startIcon={<ViewColumnOutlinedIcon />}
             size="small"
-            onClick={() => setColumnsOpen(true)}
+            aria-haspopup="menu"
+            aria-expanded={Boolean(columnsAnchor)}
+            aria-controls={columnsAnchor ? columnsMenuId : undefined}
+            onClick={(event) => setColumnsAnchor(event.currentTarget)}
           >
-            Configurar colunas
+            Colunas
           </SActionButton>
-          <SActionButton
-            appearance="glass"
-            size="small"
-            onClick={() => setOptionalColumnsOpen(true)}
+          <Menu
+            id={columnsMenuId}
+            anchorEl={columnsAnchor}
+            open={Boolean(columnsAnchor)}
+            onClose={() => setColumnsAnchor(null)}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            MenuListProps={{ 'aria-label': 'Opções de colunas' }}
+            PaperProps={{
+              sx: {
+                borderRadius: '16px',
+                border: '1px solid',
+                borderColor: 'divider',
+                backgroundImage: 'none',
+                mt: 2,
+              },
+            }}
           >
-            Colunas opcionais
-          </SActionButton>
-          <SActionButton
-            appearance="glass"
-            size="small"
-            onClick={() => setExtraColumnsOpen(true)}
-          >
-            Colunas extras
-          </SActionButton>
-          <SActionButton
-            appearance="glass"
-            size="small"
-            onClick={() => setColumnOrderOpen(true)}
-          >
-            Organizar colunas
-          </SActionButton>
+            {[
+              {
+                label: 'Configurar colunas',
+                icon: <TuneOutlinedIcon />,
+                open: () => setColumnsOpen(true),
+              },
+              {
+                label: 'Colunas opcionais',
+                icon: <ViewColumnOutlinedIcon />,
+                open: () => setOptionalColumnsOpen(true),
+              },
+              {
+                label: 'Colunas extras',
+                icon: <PlaylistAddOutlinedIcon />,
+                open: () => setExtraColumnsOpen(true),
+              },
+              {
+                label: 'Organizar colunas',
+                icon: <SwapHorizOutlinedIcon />,
+                open: () => setColumnOrderOpen(true),
+              },
+            ].map((option) => (
+              <MenuItem
+                key={option.label}
+                onClick={() => {
+                  setColumnsAnchor(null);
+                  option.open();
+                }}
+              >
+                <ListItemIcon sx={{ color: 'text.secondary' }}>
+                  {option.icon}
+                </ListItemIcon>
+                <ListItemText
+                  primaryTypographyProps={{
+                    sx: { color: 'text.primary', fontSize: 13 },
+                  }}
+                >
+                  {option.label}
+                </ListItemText>
+              </MenuItem>
+            ))}
+          </Menu>
         </Box>
       </Box>
       {data?.units.length ? (

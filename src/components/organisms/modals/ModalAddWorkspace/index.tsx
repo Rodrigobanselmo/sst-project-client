@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import { Box } from '@mui/material';
 
@@ -9,7 +7,7 @@ import SModal, {
   SModalHeader,
   SModalPaper,
 } from 'components/molecules/SModal';
-import { SButton } from 'components/atoms/SButton';
+import { workspaceModalSx } from './workspace-modal.styles';
 import SText from 'components/atoms/SText';
 import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
 import { STabs } from 'components/molecules/STabs';
@@ -35,8 +33,11 @@ const WORKSPACE_TABS = [
   { label: 'PCMSO', type: 'button' as const },
 ];
 
-export const ModalAddWorkspace = () => {
-  const props = useEditWorkspace();
+const WorkspaceModalContent = ({
+  props,
+}: {
+  props: ReturnType<typeof useEditWorkspace>;
+}) => {
   const { isMaster } = useAccess();
   const { companyId } = useGetCompanyId();
   const [convertOpen, setConvertOpen] = useState(false);
@@ -53,10 +54,6 @@ export const ModalAddWorkspace = () => {
 
   const isEditing = !!companyData.id;
   const { isDirty } = useFormState({ control: props.control });
-
-  useEffect(() => {
-    setTab(0);
-  }, [companyData.id]);
 
   const buttons = [
     {
@@ -79,19 +76,21 @@ export const ModalAddWorkspace = () => {
           center
           component="form"
           onSubmit={(handleSubmit as any)(onSubmit)}
-          sx={
-            isEditing
-              ? {
-                  minWidth: ['95%', '95%', 1080],
-                  maxWidth: ['95%', '95%', 1280],
-                }
-              : undefined
-          }
+          sx={{
+            ...workspaceModalSx,
+            minWidth: `min(${isEditing ? 1080 : 800}px, calc(100vw - 24px))`,
+            maxWidth: 'calc(100vw - 24px)',
+            width: isEditing ? 1280 : 900,
+          }}
         >
           <SModalHeader
-            tag={companyData.id ? 'edit' : 'add'}
+            tag="none"
             onClose={onCloseUnsaved}
-            title={'Estabelecimento (área de trabalho)'}
+            title={
+              companyData.id
+                ? 'Editar estabelecimento (área de trabalho)'
+                : 'Adicionar estabelecimento (área de trabalho)'
+            }
           />
 
           {isEditing && companyId && tab === 0 && (
@@ -155,42 +154,30 @@ export const ModalAddWorkspace = () => {
           <SModalButtons
             loading={loading}
             onClose={onCloseUnsaved}
-            buttons={buttons}
-            justifyContent="space-between"
-          >
-            <Box display="flex" gap={5}>
-              {companyData.id && isMaster && (
-                <SButton
-                  type="button"
-                  variant="outlined"
-                  color="warning"
-                  onClick={() => setConvertOpen(true)}
-                  style={{ minWidth: 180 }}
-                >
-                  Converter em empresa
-                </SButton>
-              )}
-              {companyData.id && (
-                <SButton
-                  type="button"
-                  variant="outlined"
-                  color="error"
-                  onClick={handleDelete}
-                  style={{ minWidth: 100 }}
-                >
-                  Excluir
-                </SButton>
-              )}
-              <SButton
-                type="button"
-                variant="outlined"
-                onClick={onCloseUnsaved}
-                style={{ minWidth: 100 }}
-              >
-                Cancelar
-              </SButton>
-            </Box>
-          </SModalButtons>
+            buttons={[
+              ...(companyData.id && isMaster
+                ? [
+                    {
+                      text: 'Converter em empresa',
+                      appearance: 'glass' as const,
+                      onClick: () => setConvertOpen(true),
+                    },
+                  ]
+                : []),
+              ...(companyData.id
+                ? [
+                    {
+                      text: 'Excluir',
+                      color: 'error' as const,
+                      variant: 'outlined' as const,
+                      onClick: handleDelete,
+                    },
+                  ]
+                : []),
+              { text: 'Cancelar', onClick: onCloseUnsaved },
+              ...buttons,
+            ]}
+          />
         </SModalPaper>
       </SModal>
       {companyData.id && (
@@ -203,5 +190,15 @@ export const ModalAddWorkspace = () => {
         />
       )}
     </>
+  );
+};
+
+export const ModalAddWorkspace = () => {
+  const props = useEditWorkspace();
+  return (
+    <WorkspaceModalContent
+      key={props.companyData.id || 'new-workspace'}
+      props={props}
+    />
   );
 };

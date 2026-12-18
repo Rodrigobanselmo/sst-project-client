@@ -1,3 +1,4 @@
+import { SSearchActionBar } from 'components/atoms/SSearchActionBar';
 import { SModalButtons } from 'components/molecules/SModal';
 import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
 import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
@@ -316,30 +317,28 @@ export const HoMethodsPageContent: FC = () => {
           boxShadow: 'none',
         }}
       >
-        <Box
-          display="flex"
-          justifyContent="flex-start"
-          alignItems="center"
-          flexWrap="wrap"
-          gap={8}
+        <SSearchActionBar
           mb={6}
+          search={
+            <Box sx={{ minWidth: 200, maxWidth: 420, flex: '1 1 300px' }}>
+              <STableSearch
+                autoFocus={false}
+                mb={0}
+                boxProps={{
+                  sx: { minWidth: 0, width: '100%', maxWidth: '100%', flex: 1 },
+                }}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleApplyFilters();
+                }}
+                placeholder="Pesquisar nome, agente, CAS, amostrador..."
+                sx={editorCommandSearchSx}
+                commandActions
+              />
+            </Box>
+          }
         >
-          <Box sx={{ minWidth: 200, maxWidth: 420, flex: '1 1 300px' }}>
-            <STableSearch
-              autoFocus={false}
-              boxProps={{
-                sx: { minWidth: 0, width: '100%', maxWidth: '100%', flex: 1 },
-              }}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleApplyFilters();
-              }}
-              placeholder="Pesquisar nome, agente, CAS, amostrador..."
-              sx={editorCommandSearchSx}
-              commandActions
-            />
-          </Box>
           <SActionButton
             appearance="command"
             startIcon={<AddOutlinedIcon />}
@@ -355,7 +354,7 @@ export const HoMethodsPageContent: FC = () => {
           >
             Filtrar
           </SActionButton>
-        </Box>
+        </SSearchActionBar>
 
         {filtersOpen && (
           <Grid container spacing={4}>

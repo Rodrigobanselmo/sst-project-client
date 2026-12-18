@@ -431,25 +431,28 @@ export const HierarchyHomoTable: FC<
 
   const inlineToolbar = (
     <Box sx={{ mt: 8, pt: 8, mb: 6 }}>
-      <RiskCommandBar>
-        <Box sx={editorCommandSearchBoxSx}>
-          <SInput
-            autoFocus={false}
-            fullWidth
-            size="small"
-            variant="outlined"
-            subVariant="standard"
-            placeholder="Pesquisar cargos..."
-            inputProps={{ 'aria-label': 'Pesquisar cargos' }}
-            startAdornment={
-              <SearchRoundedIcon
-                sx={{ fontSize: 19, color: 'text.secondary' }}
-              />
-            }
-            sx={editorCommandSearchSx}
-            onChange={(e) => handleSearchChange(e.target.value)}
-          />
-        </Box>
+      <RiskCommandBar
+        search={
+          <Box sx={editorCommandSearchBoxSx}>
+            <SInput
+              autoFocus={false}
+              fullWidth
+              size="small"
+              variant="outlined"
+              subVariant="standard"
+              placeholder="Pesquisar cargos..."
+              inputProps={{ 'aria-label': 'Pesquisar cargos' }}
+              startAdornment={
+                <SearchRoundedIcon
+                  sx={{ fontSize: 19, color: 'text.secondary' }}
+                />
+              }
+              sx={editorCommandSearchSx}
+              onChange={(e) => handleSearchChange(e.target.value)}
+            />
+          </Box>
+        }
+      >
         {onAdd && (
           <RiskCommandButton
             label="Editar cargos"

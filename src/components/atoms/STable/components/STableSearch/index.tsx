@@ -1,3 +1,4 @@
+import { SSearchActionBar } from 'components/atoms/SSearchActionBar';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import AddIcon from '@mui/icons-material/Add';
 import React, { FC } from 'react';
@@ -110,86 +111,111 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
       </SFlex>
     ) : null;
 
+  const hasActions = !!(
+    onAddClick ||
+    onReloadClick ||
+    onExportClick ||
+    onImportClick ||
+    toolbarAfterAdd ||
+    toolbarAfterReload ||
+    toolbarBeforeFilter ||
+    filterControl ||
+    children
+  );
+
   return (
-    <SFlex mb={mb} align="center" sx={toolbarSx}>
-      <Box {...boxProps}>
-        <SInput
-          startAdornment={<SearchIcon sx={{ fontSize: '22px', mt: 0 }} />}
-          size="small"
-          variant="outlined"
-          placeholder={'Pesquisar...'}
-          subVariant="search"
-          autoFocus
-          fullWidth
-          {...props}
-        />
-      </Box>
-      {controlsAfterSearch && (
+    <SSearchActionBar
+      mb={mb}
+      sx={toolbarSx}
+      search={
+        <Box {...boxProps}>
+          <SInput
+            startAdornment={<SearchIcon sx={{ fontSize: '22px', mt: 0 }} />}
+            size="small"
+            variant="outlined"
+            placeholder={'Pesquisar...'}
+            subVariant="search"
+            autoFocus
+            fullWidth
+            {...props}
+          />
+        </Box>
+      }
+    >
+      {hasActions && (
         <>
-          {filterControl}
-          {toolbarBeforeFilter}
+          {controlsAfterSearch && (
+            <>
+              {filterControl}
+              {toolbarBeforeFilter}
+            </>
+          )}
+          {onAddClick && (
+            <Tooltip
+              title={addDisabled ? addDisabledReason || '' : ''}
+              disableHoverListener={!addDisabled}
+            >
+              <span>
+                <STableAddButton
+                  onAddClick={addDisabled ? () => undefined : onAddClick}
+                  addText={addText}
+                  addDisabled={addDisabled}
+                  identitySquareActions={identitySquareActions}
+                  roundedActions={roundedActions}
+                  commandActions={commandActions}
+                />
+              </span>
+            </Tooltip>
+          )}
+          {toolbarAfterAdd}
+          {commandActions && !controlsAfterSearch && rightCluster}
+          {onReloadClick &&
+            (commandActions ? (
+              <SActionButton
+                appearance="command"
+                startIcon={<SReloadIcon />}
+                onClick={onReloadClick}
+                loading={loadingReload}
+              >
+                Atualizar
+              </SActionButton>
+            ) : (
+              <STableButton
+                tooltip="Atualizar"
+                onClick={onReloadClick}
+                loading={loadingReload}
+                icon={SReloadIcon}
+                variant={identitySquareActions ? 'outlined' : undefined}
+                color={identitySquareActions ? 'transparent' : 'grey.500'}
+                iconColor={identitySquareActions ? 'grey.600' : undefined}
+                sx={
+                  identitySquareActions
+                    ? brandIdentityToolbarSquareSx
+                    : undefined
+                }
+              />
+            ))}
+          {(onExportClick || onImportClick) && (
+            <STableExport
+              command={commandActions}
+              onExportClick={onExportClick}
+              onInportClick={onImportClick}
+              variant={identitySquareActions ? 'outlined' : undefined}
+              iconColor={identitySquareActions ? 'grey.600' : undefined}
+              sx={
+                identitySquareActions ? brandIdentityToolbarSquareSx : undefined
+              }
+            />
+          )}
+          {toolbarAfterReload}
+          {!controlsAfterSearch && !pinToolbarWithFilter && toolbarBeforeFilter}
+          {!commandActions && !controlsAfterSearch && rightCluster}
+          {!controlsAfterSearch && !pinToolbarWithFilter && filterControl}
+
+          {children}
         </>
       )}
-      {onAddClick && (
-        <Tooltip
-          title={addDisabled ? addDisabledReason || '' : ''}
-          disableHoverListener={!addDisabled}
-        >
-          <span>
-            <STableAddButton
-              onAddClick={addDisabled ? () => undefined : onAddClick}
-              addText={addText}
-              addDisabled={addDisabled}
-              identitySquareActions={identitySquareActions}
-              roundedActions={roundedActions}
-              commandActions={commandActions}
-            />
-          </span>
-        </Tooltip>
-      )}
-      {toolbarAfterAdd}
-      {commandActions && !controlsAfterSearch && rightCluster}
-      {onReloadClick &&
-        (commandActions ? (
-          <SActionButton
-            appearance="command"
-            startIcon={<SReloadIcon />}
-            onClick={onReloadClick}
-            loading={loadingReload}
-          >
-            Atualizar
-          </SActionButton>
-        ) : (
-          <STableButton
-            tooltip="Atualizar"
-            onClick={onReloadClick}
-            loading={loadingReload}
-            icon={SReloadIcon}
-            variant={identitySquareActions ? 'outlined' : undefined}
-            color={identitySquareActions ? 'transparent' : 'grey.500'}
-            iconColor={identitySquareActions ? 'grey.600' : undefined}
-            sx={
-              identitySquareActions ? brandIdentityToolbarSquareSx : undefined
-            }
-          />
-        ))}
-      {(onExportClick || onImportClick) && (
-        <STableExport
-          command={commandActions}
-          onExportClick={onExportClick}
-          onInportClick={onImportClick}
-          variant={identitySquareActions ? 'outlined' : undefined}
-          iconColor={identitySquareActions ? 'grey.600' : undefined}
-          sx={identitySquareActions ? brandIdentityToolbarSquareSx : undefined}
-        />
-      )}
-      {toolbarAfterReload}
-      {!controlsAfterSearch && !pinToolbarWithFilter && toolbarBeforeFilter}
-      {!commandActions && !controlsAfterSearch && rightCluster}
-      {!controlsAfterSearch && !pinToolbarWithFilter && filterControl}
-
-      {children}
-    </SFlex>
+    </SSearchActionBar>
   );
 };
 

@@ -436,11 +436,6 @@ export const GhosTable: FC<
         mt: 8,
         pt: 8,
         '& > div:first-of-type': { flexWrap: 'wrap', gap: 4 },
-        '& > div:first-of-type > div:last-child': {
-          flexWrap: 'wrap',
-          gap: 4,
-          ml: 0,
-        },
       }}
     >
       {tableControls}

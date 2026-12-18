@@ -657,7 +657,7 @@ function UnitHeader({
         gap: 1,
         px: 1.5,
         py: 1.25,
-        bgcolor: 'var(--risk-screen-band, #fafafa)',
+        bgcolor: 'transparent',
         border: 0,
         borderBottom: expanded ? '1px solid' : 'none',
         borderColor: 'divider',
@@ -804,7 +804,7 @@ export function RiskInventoryTable({
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 2,
+        gap: 6,
         ...riskScreenColors(theme),
         ...(theme.palette.mode === 'dark'
           ? {
@@ -825,7 +825,7 @@ export function RiskInventoryTable({
               borderColor: 'divider',
               borderRadius: 1,
               overflow: 'hidden',
-              bgcolor: 'background.paper',
+              bgcolor: 'transparent',
             }}
           >
             <UnitHeader
@@ -857,8 +857,13 @@ export function RiskInventoryTable({
                       size="small"
                       sx={{
                         tableLayout: 'fixed',
+                        bgcolor: 'transparent',
                         width: '100%',
                         minWidth: tableMinWidth,
+                        '& .MuiTableBody-root, & .MuiTableBody-root .MuiTableRow-root, & .MuiTableBody-root .MuiTableCell-root':
+                          {
+                            bgcolor: 'transparent',
+                          },
                       }}
                     >
                       <colgroup>
@@ -905,7 +910,7 @@ export function RiskInventoryTable({
                                 fontSize: 11,
                                 lineHeight: 1.2,
                                 whiteSpace: 'nowrap',
-                                bgcolor: 'var(--risk-screen-band, #fafafa)',
+                                bgcolor: 'background.default',
                                 ...(group.family === 'residual'
                                   ? residualDividerSx
                                   : {}),
@@ -915,7 +920,14 @@ export function RiskInventoryTable({
                             </TableCell>
                           ))}
                         </TableRow>
-                        <TableRow>
+                        <TableRow
+                          sx={{
+                            '& > .MuiTableCell-root': {
+                              borderBottom: '2px solid',
+                              borderBottomColor: 'text.primary',
+                            },
+                          }}
+                        >
                           {slots.map((slot) => {
                             const screenOnly =
                               slot.kind === 'native'
@@ -965,7 +977,7 @@ export function RiskInventoryTable({
                                       : {}),
                                     fontWeight: 700,
                                     fontSize: 12,
-                                    bgcolor: 'background.paper',
+                                    bgcolor: 'background.default',
                                     ...(column.headerVertical
                                       ? {}
                                       : {
@@ -1017,7 +1029,7 @@ export function RiskInventoryTable({
                                     verticalAlign: 'bottom',
                                     fontWeight: 700,
                                     fontSize: 12,
-                                    bgcolor: 'background.paper',
+                                    bgcolor: 'background.default',
                                     ...(column.headerVertical
                                       ? {}
                                       : {
@@ -1101,7 +1113,7 @@ export function RiskInventoryTable({
                                   ...(isHeaderVertical
                                     ? {}
                                     : { lineHeight: 1.15 }),
-                                  bgcolor: 'background.paper',
+                                  bgcolor: 'background.default',
                                   ...(isHeaderVertical || layout.role === 'text'
                                     ? {}
                                     : { whiteSpace: 'nowrap' }),

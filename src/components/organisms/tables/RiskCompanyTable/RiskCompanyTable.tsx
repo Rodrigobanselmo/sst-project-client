@@ -20,7 +20,8 @@ import {
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import SCheckBox from 'components/atoms/SCheckBox';
 import SFlex from 'components/atoms/SFlex';
-import { SSwitch } from 'components/atoms/SSwitch';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import {
   STable,
   STableBody,
@@ -521,31 +522,42 @@ export const RiskCompanyTable: FC<
             align="center"
             sx={{ flexShrink: 0, ml: 'auto' }}
           >
-            <SSwitch
-              onChange={() => {
+            <SActionButton
+              disableRipple
+              aria-pressed={showOrigins}
+              title={showOrigins ? 'Recolher todos' : 'Expandir todos'}
+              startIcon={
+                showOrigins ? (
+                  <CheckCircleOutlineIcon />
+                ) : (
+                  <RadioButtonUncheckedIcon />
+                )
+              }
+              onClick={() => {
                 setShowRiskExam(!showOrigins);
                 setExpandedRisks({});
               }}
-              label="Expandir Todos"
-              checked={showOrigins}
               sx={{
-                mr: 0,
-                '& .MuiSwitch-track': {
-                  border: '1px solid',
-                  borderColor: (theme) =>
-                    theme.palette.mode === 'dark'
-                      ? 'primary.main'
-                      : 'text.primary',
+                border: 0,
+                bgcolor: 'transparent',
+                backgroundImage: 'none',
+                boxShadow: 'none',
+                color: 'text.primary',
+                '&&, &&:hover, &&:active, &&:focus, &&.Mui-focusVisible': {
+                  bgcolor: 'transparent',
+                  backgroundImage: 'none',
+                  border: 0,
+                  boxShadow: 'none',
                 },
-                '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                  borderColor: (theme) =>
-                    theme.palette.mode === 'dark'
-                      ? 'text.secondary'
-                      : 'primary.main',
+                '&&.Mui-focusVisible': {
+                  outline: '2px solid',
+                  outlineColor: 'text.primary',
+                  outlineOffset: 2,
                 },
               }}
-              color="text.secondary"
-            />
+            >
+              Expandir todos
+            </SActionButton>
           </SFlex>
         </STableSearch>
       </Box>

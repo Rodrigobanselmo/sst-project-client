@@ -324,20 +324,7 @@ export const ActionPlanTable = ({
 
   return (
     <>
-      <Box
-        sx={{
-          '& > div': {
-            flexWrap: { xs: 'wrap', sm: 'nowrap' },
-            gap: { xs: 6, sm: 0 },
-          },
-          '& > div > div:last-child': {
-            flexBasis: { xs: '100%', sm: 'auto' },
-            ml: { xs: 0, sm: 2 },
-            flexWrap: { xs: 'wrap', sm: 'nowrap' },
-            justifyContent: 'flex-start',
-          },
-        }}
-      >
+      <Box>
         <STableSearch
           autoFocus={false}
           inputProps={{

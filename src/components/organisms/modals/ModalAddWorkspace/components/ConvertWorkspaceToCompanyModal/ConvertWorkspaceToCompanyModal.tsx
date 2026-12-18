@@ -7,7 +7,8 @@ import {
   DialogTitle,
   TextField,
 } from '@mui/material';
-import { SButton } from 'components/atoms/SButton';
+import { SModalButtons } from 'components/molecules/SModal';
+import { workspaceModalSx } from '../../workspace-modal.styles';
 import { useAccess } from 'core/hooks/useAccess';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { useSnackbar } from 'notistack';
@@ -182,7 +183,13 @@ export const ConvertWorkspaceToCompanyModal = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+      PaperProps={{ sx: workspaceModalSx }}
+    >
       <DialogTitle>Converter estabelecimento em empresa</DialogTitle>
       <DialogContent>
         <Box display="flex" flexDirection="column" gap={3} mt={1}>
@@ -244,8 +251,8 @@ export const ConvertWorkspaceToCompanyModal = ({
                       {preview.counts.hierarchiesCloned} clonada(s)
                     </li>
                     <li>
-                      {preview.counts.formApplications} formulário(s) aplicado(s)
-                      convertido(s)
+                      {preview.counts.formApplications} formulário(s)
+                      aplicado(s) convertido(s)
                     </li>
                   </ul>
                 </Box>
@@ -288,7 +295,9 @@ export const ConvertWorkspaceToCompanyModal = ({
                 <strong>Resumo:</strong>
                 <ul>
                   <li>{convertResult.migratedEmployeesCount} empregado(s)</li>
-                  <li>{convertResult.migratedHierarchiesCount} hierarquia(s)</li>
+                  <li>
+                    {convertResult.migratedHierarchiesCount} hierarquia(s)
+                  </li>
                   <li>{convertResult.copiedRiskDataCount} dado(s) de risco</li>
                   <li>
                     {convertResult.operational.riskFactorDataRec} medida(s) de
@@ -313,39 +322,43 @@ export const ConvertWorkspaceToCompanyModal = ({
         </Box>
       </DialogContent>
       <DialogActions>
-        <SButton variant="outlined" onClick={handleCloseAfterConvert}>
-          {convertResult ? 'Fechar' : 'Cancelar'}
-        </SButton>
-        {!convertResult && (
-          <SButton
-            variant="contained"
-            color="error"
-            disabled={
-              !preview ||
-              hasBlocks ||
-              loadingConvert ||
-              loadingPreview ||
-              !confirmationText.trim()
-            }
-            onClick={handleConvert}
-          >
-            {loadingConvert ? 'Convertendo...' : 'Converter'}
-          </SButton>
-        )}
-        {convertResult && (
-          <SButton
-            variant="contained"
-            onClick={() => {
-              handleCloseAfterConvert();
-              window.open(
-                `/dashboard/empresas/${convertResult.newCompanyId}/formularios/aplicados`,
-                '_blank',
-              );
-            }}
-          >
-            Abrir nova empresa
-          </SButton>
-        )}
+        <SModalButtons
+          sx={{ mt: 0 }}
+          buttons={[
+            {
+              text: convertResult ? 'Fechar' : 'Cancelar',
+              onClick: handleCloseAfterConvert,
+            },
+            ...(!convertResult
+              ? [
+                  {
+                    text: loadingConvert ? 'Convertendo...' : 'Converter',
+                    color: 'error' as const,
+                    variant: 'contained' as const,
+                    disabled:
+                      !preview ||
+                      hasBlocks ||
+                      loadingConvert ||
+                      loadingPreview ||
+                      !confirmationText.trim(),
+                    onClick: handleConvert,
+                  },
+                ]
+              : [
+                  {
+                    text: 'Abrir nova empresa',
+                    appearance: 'brand-light' as const,
+                    onClick: () => {
+                      handleCloseAfterConvert();
+                      window.open(
+                        `/dashboard/empresas/${convertResult.newCompanyId}/formularios/aplicados`,
+                        '_blank',
+                      );
+                    },
+                  },
+                ]),
+          ]}
+        />
       </DialogActions>
     </Dialog>
   );

@@ -350,18 +350,24 @@ export const WorkspaceTable: FC<
           inputProps={{ 'aria-label': 'Pesquisar estabelecimentos' }}
           sx={editorCommandSearchSx}
           onChange={(e) => handleSearchChange(e.target.value)}
-          toolbarAfterAdd={
-            <>
-              <SActionButton
-                appearance="command"
-                startIcon={<FolderCopyOutlinedIcon />}
-                onClick={() => onOpenModal(ModalEnum.ESTABLISHMENT_GROUPS)}
-              >
-                Grupos de estabelecimentos
-              </SActionButton>
-            </>
-          }
-          toolbarBeforeFilter={
+        >
+          <Box
+            sx={{
+              ml: 'auto',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              flexWrap: 'wrap',
+              gap: 4,
+            }}
+          >
+            <SActionButton
+              appearance="command"
+              startIcon={<FolderCopyOutlinedIcon />}
+              onClick={() => onOpenModal(ModalEnum.ESTABLISHMENT_GROUPS)}
+            >
+              Grupos de estabelecimentos
+            </SActionButton>
             <STableColumnsButton<WorkspaceCompanyColumnId>
               showLabel
               columns={columnPickerItems}
@@ -371,24 +377,22 @@ export const WorkspaceTable: FC<
               setHiddenColumns={setHiddenColumnsFromPicker}
               tableButtonProps={{ command: true }}
             />
-          }
-        >
-          <Box sx={{ flex: 1 }} />
-          {data?.id && (
-            <StructuralArchivedButton
-              companyId={data.id}
-              table="Workspace"
-              label="Consultar estabelecimentos encerrados"
-              command
-            />
-          )}
-          <SActionButton
-            appearance="command"
-            startIcon={<AddIcon />}
-            onClick={handleAddWorkspace}
-          >
-            Adicionar
-          </SActionButton>
+            {data?.id && (
+              <StructuralArchivedButton
+                companyId={data.id}
+                table="Workspace"
+                label="Consultar estabelecimentos encerrados"
+                command
+              />
+            )}
+            <SActionButton
+              appearance="command"
+              startIcon={<AddIcon />}
+              onClick={handleAddWorkspace}
+            >
+              Adicionar
+            </SActionButton>
+          </Box>
         </STableSearch>
       </Box>
       <STable
