@@ -13,7 +13,16 @@ import SText from 'components/atoms/SText';
 
 export const DocumentModelSelect: FC<
   { children?: any } & IDocumentModelSelectProps
-> = ({ onChange, inputProps, query, getDisabledReason, ...props }) => {
+> = ({
+  onChange,
+  inputProps,
+  query,
+  getDisabledReason,
+  resolvedModels,
+  resolvedLoading,
+  emptyText,
+  ...props
+}) => {
   const [search, setSearch] = useState('');
 
   const handleSearchChange = useDebouncedCallback((value: string) => {
@@ -21,14 +30,27 @@ export const DocumentModelSelect: FC<
   }, 300);
 
   const hasTypeFilter = Boolean(query?.type);
+  const usesResolvedCatalog = resolvedModels !== undefined;
 
   const { data: docModels, isLoading: loadTables } = useQueryDocumentModels(
     1,
     { search, ...query },
     20,
+    undefined,
+    { enabled: !usesResolvedCatalog },
   );
 
-  const options = hasTypeFilter ? docModels : [];
+  const resolvedOptions = (resolvedModels ?? []).filter((model) => {
+    const term = search.trim().toLowerCase();
+    if (!term) return true;
+    return `${model.name} ${model.type}`.toLowerCase().includes(term);
+  });
+  const options = usesResolvedCatalog
+    ? resolvedOptions
+    : hasTypeFilter
+      ? docModels
+      : [];
+  const loading = usesResolvedCatalog ? Boolean(resolvedLoading) : loadTables;
 
   if (!options?.length && options?.length != 0)
     return (
@@ -46,7 +68,7 @@ export const DocumentModelSelect: FC<
         typeof option != 'string' && option?.name ? `${option.name}` : ''
       }
       options={options}
-      loading={loadTables}
+      loading={loading}
       getOptionDisabled={(option) => Boolean(getDisabledReason?.(option))}
       onInputChange={(e, v) => handleSearchChange(v)}
       filterOptions={(e) => e}
@@ -62,7 +84,7 @@ export const DocumentModelSelect: FC<
       }}
       onGetValue={(value) => (value ?? null) as any}
       {...props}
-      noOptionsText={<SFlex gap={8}>Nenhuma opção</SFlex>}
+      noOptionsText={<SFlex gap={8}>{emptyText || 'Nenhuma opção'}</SFlex>}
       renderOption={(props, option) => (
         <Box
           component="li"

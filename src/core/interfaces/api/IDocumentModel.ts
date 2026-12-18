@@ -193,6 +193,7 @@ export interface IDocumentModel {
   created_at: Date;
   updated_at: Date;
   type: DocumentTypeEnum;
+  builderWorkspaceId?: string;
   dataJson?: IDocumentModelData;
   errorParse?: any;
 }

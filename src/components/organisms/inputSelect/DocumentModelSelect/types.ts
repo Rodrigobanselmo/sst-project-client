@@ -12,5 +12,9 @@ export interface IDocumentModelSelectProps
   label: string;
   query?: IQueryDocumentModels;
   getDisabledReason?: (model: IDocumentModel) => string | undefined;
+  /** Complete eligible list. When set, the select does not page the catalogue. */
+  resolvedModels?: IDocumentModel[];
+  resolvedLoading?: boolean;
+  emptyText?: string;
   onChange?: (value: IDocumentModel) => void;
 }

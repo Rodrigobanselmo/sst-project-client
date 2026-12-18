@@ -178,7 +178,12 @@ run('exclusive pairs appear side by side in the PGR chip order', () => {
     (item) => item.value,
   );
 
-  assert.deepStrictEqual(options, DOCUMENT_MODEL_CLASSIFICATION_DISPLAY_ORDER);
+  assert.deepStrictEqual(
+    options,
+    DOCUMENT_MODEL_CLASSIFICATION_DISPLAY_ORDER.filter(
+      (value) => value !== DocumentModelClassificationEnum.SEM_NR18,
+    ),
+  );
 
   for (const [a, b] of EXCLUSIVE_PAIRS) {
     assert.strictEqual(options.indexOf(b), options.indexOf(a) + 1, `${a} beside ${b}`);
@@ -355,4 +360,15 @@ run('PGR filter pairs select and clear together in both directions', () => {
   assert.deepStrictEqual(toggleDocumentModelClassificationFilter(nr18, C.COMPLETO, type), []);
   assert.deepStrictEqual(toggleDocumentModelClassificationFilter(nr18, C.NR18, type), [C.GRO_PGR, C.COMPLETO]);
   assert.deepStrictEqual(toggleDocumentModelClassificationFilter([], C.SIMPLIFICADO, DocumentTypeEnum.PCSMO), [C.SIMPLIFICADO]);
+  assert.equal(documentModelClassificationMap[C.NR18].shortLabel, 'NR-18');
+  assert.equal(documentModelClassificationMap[C.SEM_NR18].shortLabel, 'Sem NR-18');
+  assert.equal(C.NR18, 'NR18');
+  assert.ok(!optionsFrom(DocumentTypeEnum.PGR).includes(C.SEM_NR18));
+  const withoutNr = toggleDocumentModelClassificationFilter([C.NR18, C.GRO_PGR, C.COMPLETO], C.SEM_NR18, type);
+  assert.deepStrictEqual(withoutNr, [C.GRO_PGR, C.COMPLETO, C.SEM_NR18]);
+  assert.deepStrictEqual(toggleDocumentModelClassificationFilter(withoutNr, C.NR18, type), [C.GRO_PGR, C.COMPLETO, C.NR18]);
 });
+
+function optionsFrom(type: DocumentTypeEnum) {
+  return getDocumentModelClassificationsForType(type).map((item) => item.value);
+}

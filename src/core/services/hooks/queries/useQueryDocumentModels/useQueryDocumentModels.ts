@@ -24,6 +24,8 @@ export interface IQueryDocumentModels {
   /** Exact status filter (ACTIVE | INACTIVE). Pair with showInactive for inactive system models. */
   status?: StatusEnum;
   all?: boolean;
+  /** Ask the API for every eligible model. A page size must not truncate the selector. */
+  complete?: boolean;
   classifications?: DocumentModelClassificationEnum[];
 }
 
@@ -52,6 +54,7 @@ export function useQueryDocumentModels(
   query = {} as IQueryDocumentModels,
   take = 20,
   companyID?: string,
+  options?: { enabled?: boolean; staleTime?: number },
 ) {
   const { companyId } = useGetCompanyId();
   const pagination: IPagination = {
@@ -62,10 +65,11 @@ export function useQueryDocumentModels(
   const _companyId = companyID || companyId;
 
   const { data, ...result } = useQuery(
-    [QueryEnum.DOCUMENT_MODEL, _companyId, page, { ...query }],
+    [QueryEnum.DOCUMENT_MODEL, _companyId, page, { ...query }, query.complete ? 'complete' : 'page'],
     () => queryDocumentModels(pagination, _companyId || '', { ...query }),
     {
-      staleTime: 1000 * 60 * 60, // 1 hour
+      enabled: options?.enabled !== false && Boolean(_companyId),
+      staleTime: options?.staleTime ?? 1000 * 60 * 60,
     },
   );
 

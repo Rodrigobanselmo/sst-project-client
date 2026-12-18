@@ -4,7 +4,7 @@ import {
   documentApplicationRequirement,
   normalizeDocumentApplicationClassifications,
 } from '../../helpers/document-application-policy';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Box } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
@@ -19,8 +19,8 @@ import { DocumentModelPgrClassificationFilters } from 'components/organisms/tabl
 import AnimatedStep from 'components/organisms/main/Wizard/components/AnimatedStep/AnimatedStep';
 import {
   DocumentModelClassificationEnum,
-  documentModelMatchesClassificationFilters,
   filterClassificationsForDocumentType,
+  getDocumentModelSelectorClassificationsForType,
 } from 'project/enum/document-model-classification.enum';
 
 import { IUseMainActionsModal } from '../../hooks/useMainActions';
@@ -44,6 +44,16 @@ import {
   buildDocumentRiskFilterTree,
 } from './helpers/document-risk-filter.helpers';
 import { FormApplicationBrowseAutocomplete } from '@v2/components/organisms/forms/FormApplicationBrowseAutocomplete/FormApplicationBrowseAutocomplete';
+import { useQueryDocumentModels } from 'core/services/hooks/queries/useQueryDocumentModels/useQueryDocumentModels';
+import {
+  chipAvailability,
+  COMBINATION_EMPTY_MESSAGE,
+  frpsNoticePertinent,
+  openCatalogCount,
+  selectableModels,
+  selectedModelRemainsEligible,
+  selectorNotice,
+} from '../../helpers/document-model-selector-availability';
 
 export const MainModalStep = (props: IUseMainActionsModal) => {
   const propsStep = useMainStep(props);
@@ -130,6 +140,14 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
   const [classificationSelections, setClassificationFilters] = useState<
     DocumentModelClassificationEnum[]
   >([]);
+  const restoredFilters = useRef(false);
+  useEffect(() => {
+    if (restoredFilters.current || !type) return;
+    const source = data.model?.classifications;
+    if (!source?.length) return;
+    restoredFilters.current = true;
+    setClassificationFilters(filterClassificationsForDocumentType(source, type));
+  }, [data.model, type]);
 
   const selectedApplication = applications.find(
     (application) => application.id === formApplicationId,
@@ -157,37 +175,6 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
       applicationsStatus,
       formApplicationId,
     );
-  const getClassificationDisabledReason = (
-    tag: DocumentModelClassificationEnum,
-  ) => {
-    if (
-      [
-        DocumentModelClassificationEnum.TERCEIROS,
-        DocumentModelClassificationEnum.ESTABELECIMENTO_PROPRIO,
-      ].includes(tag)
-    )
-      return documentModelEstablishmentDisabledReason(
-        { type: type!, classifications: [tag] },
-        workspaceIsOwner,
-      );
-    if (
-      ![
-        DocumentModelClassificationEnum.COM_FRPS,
-        DocumentModelClassificationEnum.COPSOQ_III,
-        DocumentModelClassificationEnum.NAO_COPSOQ_III,
-      ].includes(tag)
-    )
-      return undefined;
-    return getModelDisabledReason({
-      type: type!,
-      classifications: [
-        tag === DocumentModelClassificationEnum.NAO_COPSOQ_III
-          ? DocumentModelClassificationEnum.COM_FRPS
-          : tag,
-        tag,
-      ],
-    });
-  };
   const selectedApplicationMethod = selectedApplication?.method;
   // The selected instrument determines its method filter without another state copy.
   const classificationFilters = useMemo(() => {
@@ -207,16 +194,74 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
     ];
   }, [classificationSelections, selectedApplicationMethod, wantsFrps]);
 
+  const catalogQuery = useQueryDocumentModels(
+    1,
+    {
+      type,
+      complete: true,
+      ...(data.workspaceId ? { workspaceId: data.workspaceId } : {}),
+    },
+    1,
+    data.companyId,
+    { enabled: Boolean(type && data.companyId), staleTime: 0 },
+  );
+  const catalogStatus: 'loading' | 'error' | 'ready' = catalogQuery.isError
+    ? 'error'
+    : catalogQuery.isLoading
+      ? 'loading'
+      : 'ready';
+  const selectorContext = useMemo(
+    () => ({
+      documentType: type,
+      workspaceId: data.workspaceId,
+      workspaceIsOwner,
+      applications,
+      applicationsStatus,
+      selectedApplicationId: formApplicationId,
+      catalogStatus,
+    }),
+    [
+      type,
+      data.workspaceId,
+      workspaceIsOwner,
+      applications,
+      applicationsStatus,
+      formApplicationId,
+      catalogStatus,
+    ],
+  );
+  const notice = useMemo(
+    () => selectorNotice(catalogQuery.data, classificationFilters, selectorContext),
+    [catalogQuery.data, classificationFilters, selectorContext],
+  );
+  const availableModels = useMemo(
+    () => selectableModels(catalogQuery.data, classificationFilters, selectorContext),
+    [catalogQuery.data, classificationFilters, selectorContext],
+  );
+  const availability = useMemo(() => {
+    const entries = getDocumentModelSelectorClassificationsForType(type).map(
+      ({ value }) =>
+        [value, chipAvailability(catalogQuery.data, classificationFilters, value, selectorContext)] as const,
+    );
+    return Object.fromEntries(entries);
+  }, [catalogQuery.data, classificationFilters, selectorContext, type]);
   const modelQuery = useMemo(
     () => ({
       type,
       ...(data.workspaceId ? { workspaceId: data.workspaceId } : {}),
-      ...(classificationFilters.length > 0 && {
-        classifications: classificationFilters,
-      }),
     }),
-    [type, classificationFilters, data.workspaceId],
+    [type, data.workspaceId],
   );
+  const frpsPertinent = frpsNoticePertinent(classificationFilters, activeModel);
+  const chosenFrpsReason =
+    frpsPertinent && activeModel
+      ? documentModelApplicationDisabledReason(
+          activeModel,
+          applications,
+          applicationsStatus,
+          formApplicationId,
+        )
+      : undefined;
 
   const handleClassificationFiltersChange = (
     next: DocumentModelClassificationEnum[],
@@ -233,9 +278,11 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
     setData((current) => {
       if (
         !current.model ||
-        documentModelMatchesClassificationFilters(
-          current.model.classifications,
+        selectedModelRemainsEligible(
+          current.model,
+          catalogQuery.data,
           filtered,
+          selectorContext,
         )
       ) {
         return current;
@@ -330,11 +377,69 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
             multiline
           />
 
-          {(isPgrDocument || isFrpsDocument) && applicationsStatus === 'ready' && !applications.some((application) => application.documentEligible === true) && (
-            <SText role="status" sx={{ my: 4 }}>
-              Modelos com FRPS estão indisponíveis: é necessário encerrar uma aplicação psicossocial do método correspondente. Aplicações em andamento só podem ser usadas quando os resultados parciais estiverem permitidos nas configurações. Para continuar sem esses resultados, escolha um modelo Sem FRPS.
-            </SText>
-          )}
+          <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              {notice.kind === 'loading' && (
+                <SText role="status" color="text.secondary" fontSize={13}>
+                  Consultando os modelos disponíveis…
+                </SText>
+              )}
+              {notice.kind === 'error' && (
+                <Box role="alert">
+                  <SText color="error.main" fontSize={13} mb={4}>
+                    Não foi possível consultar os modelos. A lista não está vazia por causa das classificações.
+                  </SText>
+                  <SActionButton onClick={() => catalogQuery.refetch()}>
+                    Tentar novamente
+                  </SActionButton>
+                </Box>
+              )}
+              {notice.kind === 'empty-catalog' && (
+                <SText role="status" color="text.secondary" fontSize={13}>
+                  Nenhum modelo está cadastrado ou elegível para este tipo de documento nesta empresa.
+                </SText>
+              )}
+              {notice.kind === 'combination' && (
+                <SText role="status" color="text.secondary" fontSize={13}>
+                  {COMBINATION_EMPTY_MESSAGE}
+                </SText>
+              )}
+              {notice.kind === 'eligibility' && (
+                <SText role="status" color="text.secondary" fontSize={13}>
+                  {notice.reason}
+                </SText>
+              )}
+              {notice.kind === 'ready' && (
+                <SText color="text.secondary" fontSize={13}>
+                  {notice.count === 1
+                    ? '1 modelo disponível para seleção.'
+                    : `${notice.count} modelos disponíveis para seleção.`}
+                </SText>
+              )}
+            </Box>
+            {classificationSelections.length > 0 && (
+              <Box
+                component="button"
+                type="button"
+                onClick={() => handleClassificationFiltersChange([])}
+                sx={{
+                  border: 0,
+                  background: 'transparent',
+                  color: 'text.secondary',
+                  cursor: 'pointer',
+                  font: 'inherit',
+                  fontSize: 13,
+                  lineHeight: 1.4,
+                  p: 0,
+                  whiteSpace: 'nowrap',
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '2px',
+                }}
+              >
+                Limpar filtros
+              </Box>
+            )}
+          </Box>
           {type && (
             <Box
               sx={{
@@ -347,14 +452,15 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
                 documentType={type}
                 active={classificationFilters}
                 onChange={handleClassificationFiltersChange}
-                getDisabledReason={getClassificationDisabledReason}
+                availability={availability}
+                totalCount={openCatalogCount(catalogQuery.data, selectorContext)}
+                includeDerived
               />
             </Box>
           )}
 
           <Box mb={5} mt={3} maxWidth={['400px']}>
             <DocumentModelSelect
-              key={classificationFilters.join(',') || 'all'}
               fullWidth
               onChange={(data) => {
                 if (data && documentApplicationRequirement(data).excludes)
@@ -366,6 +472,19 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
                 }));
               }}
               query={modelQuery}
+              resolvedModels={availableModels}
+              resolvedLoading={catalogStatus === 'loading'}
+              emptyText={
+                notice.kind === 'error'
+                  ? 'Não foi possível consultar os modelos.'
+                  : notice.kind === 'combination'
+                    ? 'Nenhum modelo para as classificações selecionadas.'
+                    : notice.kind === 'empty-catalog'
+                      ? 'Nenhum modelo disponível para este documento.'
+                      : notice.kind === 'eligibility'
+                        ? notice.reason
+                        : 'Nenhum modelo disponível para seleção.'
+              }
               getDisabledReason={getModelDisabledReason}
               inputProps={{
                 labelPosition: 'top',
@@ -431,26 +550,28 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
                 ))}
               </Box>
             )}
-          {(isFrpsDocument || isPgrDocument) &&
-            applicationsStatus === 'error' && (
-              <Box>
-                <SText color="error.main" fontSize={13}>
-                  Não foi possível verificar as aplicações psicossociais. Os
-                  modelos que dependem de formulário ficam indisponíveis até a
-                  consulta ser concluída.
-                </SText>
-                <SActionButton onClick={() => retryApplications()}>
-                  Tentar novamente
-                </SActionButton>
-              </Box>
-            )}
-          {(isFrpsDocument || isPgrDocument) &&
+          {frpsPertinent && applicationsStatus === 'error' && (
+            <Box role="alert">
+              <SText color="error.main" fontSize={13} mb={4}>
+                Não foi possível verificar as aplicações psicossociais. Os modelos que dependem de formulário ficam indisponíveis até a consulta ser concluída.
+              </SText>
+              <SActionButton onClick={() => retryApplications()}>
+                Tentar novamente
+              </SActionButton>
+            </Box>
+          )}
+          {frpsPertinent && chosenFrpsReason && applicationsStatus === 'ready' && (
+            <SText role="status" color="text.secondary" fontSize={13}>
+              {chosenFrpsReason}
+            </SText>
+          )}
+          {frpsPertinent &&
+            !chosenFrpsReason &&
             applicationsStatus === 'ready' &&
-            applications.length === 0 && (
-              <SText color="text.secondary" fontSize={13}>
-                Esta empresa não possui formulário psicossocial aplicado. Os
-                modelos Com FRPS e seus métodos estão desabilitados. Você pode
-                gerar um modelo Sem FRPS.
+            !formApplicationId &&
+            (isFrpsDocument || applicationRequirement.required) && (
+              <SText role="status" color="text.secondary" fontSize={13}>
+                Este modelo exige o formulário psicossocial utilizado. Selecione uma aplicação encerrada. Aplicações em andamento só entram quando os resultados parciais estão autorizados.
               </SText>
             )}
 

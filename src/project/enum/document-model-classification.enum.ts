@@ -8,6 +8,8 @@ export enum DocumentModelClassificationEnum {
   COPSOQ_III = 'COPSOQ_III',
   NAO_COPSOQ_III = 'NAO_COPSOQ_III',
   NR18 = 'NR18',
+  /** Filtro do seletor. Não é gravado no modelo: deriva da ausência de NR18. */
+  SEM_NR18 = 'SEM_NR18',
   TERCEIROS = 'TERCEIROS',
   SIMPLIFICADO = 'SIMPLIFICADO',
   BACKUP = 'BACKUP',
@@ -71,8 +73,14 @@ export const documentModelClassificationMap: Record<
   },
   [DocumentModelClassificationEnum.NR18]: {
     value: DocumentModelClassificationEnum.NR18,
-    label: 'NR18',
-    shortLabel: 'NR18',
+    label: 'NR-18',
+    shortLabel: 'NR-18',
+    documentTypes: [DocumentTypeEnum.PGR],
+  },
+  [DocumentModelClassificationEnum.SEM_NR18]: {
+    value: DocumentModelClassificationEnum.SEM_NR18,
+    label: 'Sem NR-18',
+    shortLabel: 'Sem NR-18',
     documentTypes: [DocumentTypeEnum.PGR],
   },
   [DocumentModelClassificationEnum.TERCEIROS]: {
@@ -147,6 +155,7 @@ export const DOCUMENT_MODEL_CLASSIFICATION_DISPLAY_ORDER: DocumentModelClassific
     DocumentModelClassificationEnum.COM_VISITA_DE_CAMPO,
     DocumentModelClassificationEnum.DADOS_FORNECIDOS,
     DocumentModelClassificationEnum.NR18,
+    DocumentModelClassificationEnum.SEM_NR18,
     DocumentModelClassificationEnum.BACKUP,
     DocumentModelClassificationEnum.MATRIZ_PADRAO,
     DocumentModelClassificationEnum.MATRIZ_CUSTOM,
@@ -166,7 +175,24 @@ export function isClassificationApplicableToDocumentType(
   );
 }
 
+export function isSelectorOnlyClassification(
+  classification: DocumentModelClassificationEnum,
+): boolean {
+  return classification === DocumentModelClassificationEnum.SEM_NR18;
+}
+
 export function getDocumentModelClassificationsForType(
+  documentType?: DocumentTypeEnum,
+): DocumentModelClassificationMeta[] {
+  const source = documentModelClassificationList.filter(
+    (item) => !isSelectorOnlyClassification(item.value),
+  );
+  if (!documentType) return source;
+  return source.filter((item) => item.documentTypes.includes(documentType));
+}
+
+/** Classificações do seletor de versão, incluindo filtros derivados que não são gravados. */
+export function getDocumentModelSelectorClassificationsForType(
   documentType?: DocumentTypeEnum,
 ): DocumentModelClassificationMeta[] {
   if (!documentType) return documentModelClassificationList;
@@ -217,16 +243,25 @@ const MUTUALLY_EXCLUSIVE: Partial<
     DocumentModelClassificationEnum.MATRIZ_CUSTOM,
   [DocumentModelClassificationEnum.MATRIZ_CUSTOM]:
     DocumentModelClassificationEnum.MATRIZ_PADRAO,
+  [DocumentModelClassificationEnum.NR18]:
+    DocumentModelClassificationEnum.SEM_NR18,
+  [DocumentModelClassificationEnum.SEM_NR18]:
+    DocumentModelClassificationEnum.NR18,
 };
 
-/** Modelo contém todas as classificações ativas (interseção / AND). */
+/** Modelo contém todas as classificações ativas (interseção / AND). Sem NR-18 exige a ausência de NR-18. */
 export function documentModelMatchesClassificationFilters(
   classifications: DocumentModelClassificationEnum[] | undefined,
   active: DocumentModelClassificationEnum[],
 ): boolean {
   if (!active.length) return true;
-  if (!classifications?.length) return false;
-  return active.every((item) => classifications.includes(item));
+  const tags = classifications ?? [];
+  const C = DocumentModelClassificationEnum;
+  if (active.includes(C.SEM_NR18) && tags.includes(C.NR18)) return false;
+  const positive = active.filter((item) => item !== C.SEM_NR18);
+  if (!positive.length) return true;
+  if (!tags.length) return false;
+  return positive.every((item) => tags.includes(item));
 }
 
 /** Alterna um filtro na lista ativa com o mesmo toggle excludente da edição. */
@@ -249,7 +284,9 @@ export function toggleDocumentModelClassificationFilter(
     return [...new Set([...active.filter((tag) => !opposite.includes(tag)), ...pair])];
   }
   if (value === C.NR18 && !active.includes(value))
-    return [...new Set([...active, C.NR18, ...complete])];
+    return [...new Set([...active.filter((tag) => tag !== C.SEM_NR18), C.NR18, ...complete])];
+  if (value === C.SEM_NR18 && !active.includes(value))
+    return [...new Set([...active.filter((tag) => tag !== C.NR18), C.SEM_NR18])];
   return toggleDocumentModelClassification(active, value);
 }
 
@@ -264,9 +301,9 @@ export function getDocumentModelFilterDisabledReason(
   const complete = active.includes(C.GRO_PGR) || active.includes(C.COMPLETO) || active.includes(C.NR18);
   const simplified = active.includes(C.SOMENTE_PGR) || active.includes(C.SIMPLIFICADO);
   if (complete && [C.SOMENTE_PGR, C.SIMPLIFICADO].includes(value))
-    return 'GRO/PGR e NR18 utilizam modelos completos. Desmarque a seleção atual para escolher Somente PGR / Simplificado.';
+    return 'GRO/PGR e NR-18 utilizam modelos completos. Desmarque a seleção atual para escolher Somente PGR / Simplificado.';
   if (simplified && [C.GRO_PGR, C.COMPLETO, C.NR18].includes(value))
-    return 'Somente PGR utiliza modelos simplificados. Desmarque a seleção atual para escolher GRO/PGR / Completo ou NR18.';
+    return 'Somente PGR utiliza modelos simplificados. Desmarque a seleção atual para escolher GRO/PGR / Completo ou NR-18.';
   return undefined;
 }
 
@@ -301,6 +338,10 @@ const MUTUALLY_EXCLUSIVE_PAIRS: [
   [
     DocumentModelClassificationEnum.MATRIZ_PADRAO,
     DocumentModelClassificationEnum.MATRIZ_CUSTOM,
+  ],
+  [
+    DocumentModelClassificationEnum.NR18,
+    DocumentModelClassificationEnum.SEM_NR18,
   ],
 ];
 
