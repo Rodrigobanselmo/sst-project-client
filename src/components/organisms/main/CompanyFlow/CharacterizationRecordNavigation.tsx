@@ -127,6 +127,16 @@ export function CharacterizationRecordNavigation({
           <SActionButton
             {...hoverWheel.triggerProps}
             style={{ visibility: anchor ? 'hidden' : undefined }}
+            data-navigation-expanded-rows={Math.min(
+              9,
+              Math.max(
+                1,
+                records.data?.pages.reduce(
+                  (total, page) => total + page.results.length,
+                  0,
+                ) ?? 0,
+              ),
+            )}
             data-compact-navigation-node="true"
             data-navigation-circuit-group="current-record"
             data-nav-active="true"

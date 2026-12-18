@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import { getCompanyNavigationColor } from './navigation-colors';
 import { useCharacterizationRecord } from './CharacterizationRecordContext';
 
-/** Local preview only: keep the route-owned selectors and editor portals in one strip. */
+/** Shared roulette strip: reserve space below expanded pickers without moving the trigger. */
 export function HorizontalNavigationRow({
   enabled,
   children,
@@ -33,6 +33,24 @@ export function HorizontalNavigationRow({
               // Five 30px rows plus 4px of clearance at each end.
               pt: '63px',
               pb: '63px',
+              ...{
+                transition: 'padding-bottom 180ms ease',
+                '&:has([data-navigation-expanded-rows="4"][aria-expanded="true"])':
+                  { pb: '63px' },
+                '&:has([data-navigation-expanded-rows="5"][aria-expanded="true"])':
+                  { pb: '63px' },
+                '&:has([data-navigation-expanded-rows="6"][aria-expanded="true"])':
+                  { pb: '93px' },
+                '&:has([data-navigation-expanded-rows="7"][aria-expanded="true"])':
+                  { pb: '123px' },
+                '&:has([data-navigation-expanded-rows="8"][aria-expanded="true"])':
+                  { pb: '153px' },
+                '&:has([data-navigation-expanded-rows="9"][aria-expanded="true"])':
+                  { pb: '183px' },
+                '@media (prefers-reduced-motion: reduce)': {
+                  transition: 'none',
+                },
+              },
               scrollbarWidth: 'thin',
               // Flatten layout containers, not the selectors that own the behavior.
               '& .MuiBox-root:has([data-navigation-horizontal-level="true"]):not([data-navigation-horizontal-level="true"]):not([data-navigation-horizontal-root-container="true"])':
@@ -48,7 +66,11 @@ export function HorizontalNavigationRow({
                 { display: 'none' },
               '& [data-navigation-legacy-continuation]::before, & [data-navigation-legacy-continuation]::after':
                 { display: 'none' },
-              '& [data-navigation-horizontal-level="true"]': {
+              '&& [data-navigation-horizontal-level="true"]': {
+                height: '32px',
+                boxSizing: 'border-box',
+                mt: 0,
+                mb: 0,
                 display: 'inline-flex',
                 flex: '0 0 auto',
                 alignItems: 'center',
@@ -71,7 +93,12 @@ export function HorizontalNavigationRow({
                 whiteSpace: 'nowrap',
                 maxWidth: '420px',
               },
-              '& [data-navigation-horizontal-root-container="true"]': {
+              '&& [data-navigation-horizontal-root-container="true"]': {
+                height: '32px',
+                display: 'flex',
+                alignItems: 'center',
+                mt: 0,
+                mb: 0,
                 flex: '0 0 auto',
               },
               '& [data-navigation-history-outlet="true"]': {

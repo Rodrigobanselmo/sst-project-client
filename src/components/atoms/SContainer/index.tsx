@@ -13,7 +13,12 @@ export const SContainer: FC<{ children?: any } & SContainerProps> = ({
   ...props
 }) => {
   return (
-    <Box px={[10, 10, 15]} py={[10, 10, 15]} {...props}>
+    <Box
+      data-page-container="true"
+      px={[10, 10, 15]}
+      py={[10, 10, 15]}
+      {...props}
+    >
       {children}
     </Box>
   );

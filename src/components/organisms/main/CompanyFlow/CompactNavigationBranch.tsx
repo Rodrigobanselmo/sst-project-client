@@ -9,10 +9,9 @@ import { navigationBracketPreviewSx } from './navigation-bracket-preview.styles'
 import { getCompanyNavigationColor } from './navigation-colors';
 
 const ROW_HEIGHT = 30;
-const VISIBLE_ROWS = 5;
 const MIDDLE_CYCLE = 4;
 
-/** A circular five-row picker. Scrolling previews options; only activation navigates. */
+/** Expands the roulette picker to show up to six options below the active row. */
 export function CompactNavigationBranch({
   id,
   title,
@@ -68,8 +67,8 @@ export function CompactNavigationBranch({
     0,
     items.findIndex((item) => item.id === activeId),
   );
-  const visibleRows = VISIBLE_ROWS;
-  const centerOffset = ((visibleRows - 1) * ROW_HEIGHT) / 2;
+  const visibleRows = Math.min(9, Math.max(1, items.length));
+  const centerOffset = Math.min(2, visibleRows - 1) * ROW_HEIGHT;
   const [centerRow, setCenterRow] = useState(0);
   const snapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelSnap = useCallback(() => {
@@ -85,7 +84,7 @@ export function CompactNavigationBranch({
       snapTimer.current = setTimeout(() => {
         snapTimer.current = null;
         if (!list.isConnected) return;
-        const offset = (list.clientHeight - ROW_HEIGHT) / 2;
+        const offset = centerOffset;
         const row = Math.round((list.scrollTop + offset) / ROW_HEIGHT);
         const top = Math.max(0, row * ROW_HEIGHT - offset);
         if (Math.abs(list.scrollTop - top) < 0.5) return;
@@ -98,7 +97,7 @@ export function CompactNavigationBranch({
         });
       }, 160);
     },
-    [cancelSnap],
+    [cancelSnap, centerOffset],
   );
   const initializeList = useCallback(
     (list: HTMLUListElement | null) => {
@@ -129,7 +128,8 @@ export function CompactNavigationBranch({
               0,
               -(
                 (anchor?.getBoundingClientRect().height ?? 28) / 2 +
-                (VISIBLE_ROWS * ROW_HEIGHT) / 2
+                centerOffset +
+                ROW_HEIGHT / 2
               ),
             ],
           },
@@ -194,7 +194,7 @@ export function CompactNavigationBranch({
               setCenterRow(row);
               settleAtCenter(list);
               const index = row % items.length;
-              if (index >= items.length - VISIBLE_ROWS) onScrollEnd?.();
+              if (index >= items.length - visibleRows) onScrollEnd?.();
             }}
             onKeyDown={(event) => {
               if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
@@ -256,7 +256,7 @@ export function CompactNavigationBranch({
                   key={`${cycle}-${item.id}`}
                   sx={{
                     height: `${ROW_HEIGHT}px`,
-                    opacity: centered ? 1 : distance === 1 ? 0.55 : 0.3,
+                    opacity: 1,
                     transition: 'opacity 120ms ease',
 
                     display: 'flex',

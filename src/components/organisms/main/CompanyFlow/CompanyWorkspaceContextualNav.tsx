@@ -300,6 +300,7 @@ function LegacyCompanyWorkspaceContextualNav({
       >
         {areaSelector}
         <Box
+          data-navigation-legacy-continuation="true"
           sx={{
             flex: { xs: '1 1 100%', md: '1 1 0' },
             maxWidth: 900,
@@ -323,7 +324,10 @@ function LegacyCompanyWorkspaceContextualNav({
             },
           }}
         >
-          <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+          <Box
+            data-navigation-redundant-title="true"
+            sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+          >
             Páginas de Gestão da empresa
           </Box>
           <GridNavigationSelector
@@ -365,7 +369,10 @@ function LegacyCompanyWorkspaceContextualNav({
                   borderColor: getCompanyNavigationColor,
                 }}
               >
-                <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+                <Box
+                  data-navigation-redundant-title="true"
+                  sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+                >
                   Alertas
                 </Box>
                 <GridNavigationSelector
@@ -405,7 +412,10 @@ function LegacyCompanyWorkspaceContextualNav({
                   borderColor: getCompanyNavigationColor,
                 }}
               >
-                <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+                <Box
+                  data-navigation-redundant-title="true"
+                  sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+                >
                   Ações e Estabelecimentos
                 </Box>
                 <GridNavigationSelector
@@ -528,12 +538,16 @@ function LegacyCompanyWorkspaceContextualNav({
       >
         {areaSelector}
         <Box
+          data-navigation-legacy-continuation="true"
           sx={{
             minWidth: 0,
             ...navigationContinuationSx,
           }}
         >
-          <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+          <Box
+            data-navigation-redundant-title="true"
+            sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
+          >
             Páginas de Monitoramento de HO
           </Box>
           <GridNavigationSelector
@@ -710,6 +724,8 @@ export function CompanyWorkspaceContextualNav({
                   {
                     display: 'none',
                   },
+                'body:has([data-navigation-prototype="compact-brackets"]) [data-page-container]:has([data-navigation-horizontal-row="true"])':
+                  { paddingTop: 0 },
                 'body:has([data-navigation-prototype="compact-brackets"]) .MuiBox-root:has(> [data-navigation-shell-row="true"])':
                   { paddingTop: 0 },
                 'body:has([data-navigation-prototype="compact-brackets"]) [data-navigation-shell-row="true"]':
