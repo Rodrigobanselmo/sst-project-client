@@ -72,8 +72,10 @@ export function useMutRegenerateDocVersion() {
         );
       },
       onError: (error: IErrorResp) => {
-        if (error.response?.data) {
-          enqueueSnackbar(error.response.data.message, { variant: 'error' });
+        queryClient.invalidateQueries([QueryEnum.DOCUMENT_VERSION]);
+        const message = error.response?.data?.message;
+        if (typeof message === 'string' && message.length > 0) {
+          enqueueSnackbar(message, { variant: 'error' });
         }
       },
     },

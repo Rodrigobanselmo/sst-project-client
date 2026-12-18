@@ -86,6 +86,13 @@ import {
   isTestDownloadExpired,
 } from './docTable.helpers';
 import {
+  INTERRUPTED_PROCESSING_LABEL,
+  INTERRUPTED_PROCESSING_TOOLTIP,
+  isInterruptedProcessing,
+  isProcessingEditBlocked,
+  processingEditTooltip,
+} from './document-regeneration-availability';
+import {
   DEFAULT_DOC_VERSIONS_PAGE_SIZE,
   DOC_VERSIONS_TABLE_PAGE_SIZES,
   isAllowedDocVersionsPageSize,
@@ -309,9 +316,21 @@ export const DocTable: FC<
     [allColumnDefs],
   );
 
+  const hasInterruptedProcessing = useMemo(
+    () => allDocs.some((doc) => isInterruptedProcessing(doc)),
+    [allDocs],
+  );
+
   const gridTemplate = useMemo(
-    () => visibleColumns.map((c) => c.column).join(' '),
-    [visibleColumns],
+    () =>
+      visibleColumns
+        .map((column) =>
+          column.id === 'status' && hasInterruptedProcessing
+            ? 'minmax(200px, 240px)'
+            : column.column,
+        )
+        .join(' '),
+    [hasInterruptedProcessing, visibleColumns],
   );
 
   const defaultSort: StoredDocVersionsSort = {
@@ -466,7 +485,7 @@ export const DocTable: FC<
     async (doc: IRiskDocument) => {
       if (!workspaceId || !companyId) return;
       if (!isUnofficialDocumentVersion(doc.version)) return;
-      if (doc.status === StatusEnum.PROCESSING) return;
+      if (isProcessingEditBlocked(doc)) return;
 
       const professionals = await resolveRegenerateProfessionals({
         companyId,
@@ -688,6 +707,8 @@ export const DocTable: FC<
 
   const renderCell = (col: ColumnDef, row: IRiskDocument) => {
     const processing = row.status === StatusEnum.PROCESSING;
+    const interrupted = isInterruptedProcessing(row);
+    const processingLocked = isProcessingEditBlocked(row);
     const isOfficialVersion = isOfficialDocumentVersion(row.version);
     const downloadExpired = isTestDownloadExpired(row);
     const supportsPromoteToOfficial =
@@ -775,15 +796,21 @@ export const DocTable: FC<
             large
             sx={{
               minWidth: '110px',
-              maxWidth: '130px',
+              maxWidth: interrupted ? '230px' : '130px',
               borderRadius: '999px',
               boxShadow: 'none',
             }}
             selected={row.status}
-            loading={processing}
+            loading={processing && !interrupted}
             statusOptions={[]}
             disabled
             handleSelectMenu={(option) => handleEditStatus(option.value)}
+            {...(interrupted
+              ? {
+                  text: INTERRUPTED_PROCESSING_LABEL,
+                  tooltipTitle: INTERRUPTED_PROCESSING_TOOLTIP,
+                }
+              : {})}
           />
         );
       case 'actions': {
@@ -842,11 +869,9 @@ export const DocTable: FC<
               (showTestVersionActions ? (
                 <IconButtonRow
                   icon={<SReloadIcon />}
-                  tooltipTitle={
-                    processing ? 'Revisão em processamento' : 'Editar revisão'
-                  }
+                  tooltipTitle={processingEditTooltip(row)}
                   sx={actionIconButtonSx}
-                  disabled={processing}
+                  disabled={processingLocked}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleEditVersion(row);

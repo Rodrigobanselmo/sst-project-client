@@ -32,6 +32,7 @@ import { useMutUpsertINSALUBRIDADEDocumentData } from 'core/services/hooks/mutat
 import { useMutUpsertFRPSDocumentData } from 'core/services/hooks/mutations/checklist/documentData/useMutUpsertFRPSDocumentData/useMutUpsertFRPSDocumentData';
 import { useMutAddQueueDocs } from 'core/services/hooks/mutations/checklist/documentData/useMutAddQueueDocs/useMutAddQueueDocs';
 import { useMutRegenerateDocVersion } from 'core/services/hooks/mutations/checklist/documentData/useMutRegenerateDocVersion/useMutRegenerateDocVersion';
+import { regenerationRefusalClosesModal } from 'components/organisms/tables/DocTable/document-regeneration-availability';
 import { queryDocVersions } from 'core/services/hooks/queries/useQueryDocVersions/useQueryDocVersions';
 import { queryGroupDocumentData } from 'core/services/hooks/queries/useQueryDocumentData/useQueryDocumentData';
 import { useQueryCompany } from 'core/services/hooks/queries/useQueryCompany';
@@ -464,39 +465,6 @@ export const useMainStep = ({
       }
 
       try {
-        // Sync DocumentData professionals (council FKs) before regenerating,
-        // otherwise reopen only shows stale DocumentData links and snapshot
-        // would keep person ids if we skip this.
-        const upsertMutation =
-          data.type == DocumentTypeEnum.PCSMO
-            ? updatePcmsoMutation
-            : data.type == DocumentTypeEnum.PERICULOSIDADE
-              ? updatePericulosidadeMutation
-              : data.type == DocumentTypeEnum.LTCAT
-                ? updateLtcatMutation
-                : data.type == DocumentTypeEnum.INSALUBRIDADE
-                  ? updateInsalubridadeMutation
-                  : data.type == DocumentTypeEnum.FRPS
-                    ? updateFrpsMutation
-                    : updateMutation;
-
-        await upsertMutation.mutateAsync({
-          id: data.id,
-          companyId: data.companyId,
-          workspaceId: data.workspaceId,
-          name,
-          modelId: data.modelId,
-          professionals: data.professionals,
-          approvedBy,
-          elaboratedBy,
-          revisionBy,
-          coordinatorBy,
-          json: {
-            ...(data as any)?.json,
-            legalResponsibleBy: legalResponsibleBy?.trim() || undefined,
-          },
-        });
-
         await regenerateDoc.mutateAsync({
           documentVersionId: regenerateVersionId,
           companyId: data.companyId,
@@ -523,8 +491,8 @@ export const useMainStep = ({
           professionalSignatures,
         });
         onClose();
-      } catch {
-        // mutation já exibe snackbar de erro
+      } catch (error) {
+        if (regenerationRefusalClosesModal(error)) onClose();
       }
 
       return;

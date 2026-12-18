@@ -266,6 +266,8 @@ export interface IRiskDocument {
   elaboratedBy?: string | null;
   revisionBy?: string | null;
   generationSnapshot?: DocumentGenerationSnapshot | null;
+  canRegenerate?: boolean;
+  regenerationBlockReason?: string | null;
   attachments?: IPgrDocAttachment[];
 }
 
