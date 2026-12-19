@@ -17,6 +17,7 @@ import {
   getPrimaryInteractiveTokens,
 } from './generatePaletteFromColor';
 import {
+  getPageCanvasBackground,
   getSurfaceTokens,
   parseInterfaceTheme,
   type InterfaceTheme,
@@ -131,11 +132,17 @@ export function createCustomTheme(
             listStyle: 'none',
           },
           html: {
-            backgroundColor: customPalette.background.default,
+            backgroundColor: getPageCanvasBackground(
+              mode,
+              customPalette.background.default,
+            ),
             colorScheme: mode,
           },
           body: {
-            backgroundColor: customPalette.background.default,
+            backgroundColor: getPageCanvasBackground(
+              mode,
+              customPalette.background.default,
+            ),
             color: textMain,
           },
         },

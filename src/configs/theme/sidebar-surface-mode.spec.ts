@@ -31,7 +31,7 @@ assert.notEqual(dark.palette.sidebar.background, dark.palette.background.paper);
 assert.notEqual(dark.palette.sidebar.background, FORCED_COMPANY_RAIL);
 
 assert.equal(light.palette.background.dark, '#1A202C');
-assert.equal(dark.palette.background.dark, '#1A202C');
+assert.equal(dark.palette.background.dark, '#0C0C0C');
 
 const themeIndex = readFileSync(resolve('src/configs/theme/index.ts'), 'utf8');
 assert.equal(themeIndex.includes('sidebarBackgroundColor,'), false);

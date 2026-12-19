@@ -46,7 +46,9 @@ export function SAutocompleteSelect<
     sx: {
       p: 0,
       '& li': {
-        borderBottom: '1px solid #e0e0e0',
+        borderBottom: '1px solid',
+        borderColor: (theme) =>
+          theme.palette.mode === 'dark' ? 'divider' : '#e0e0e0',
       },
       '& li:last-child': {
         borderBottom: 'none',

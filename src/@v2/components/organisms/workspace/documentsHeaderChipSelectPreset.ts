@@ -9,6 +9,29 @@ export const DOCUMENTS_HEADER_CHIP_MAX_WIDTH_PX = 320;
 /** Altura útil do campo Autocomplete (só área do input, sem label). */
 export const DOCUMENTS_HEADER_CHIP_INPUT_HEIGHT_PX = 24;
 
+/** Neutraliza o campo interno para o chip externo ser o único contorno. */
+export const headerChipInnerFieldResetSx = {
+  '& .MuiOutlinedInput-root, & .MuiInputBase-root': {
+    backgroundColor: 'transparent !important',
+    boxShadow: 'none !important',
+    outline: 'none',
+  },
+  '& .MuiOutlinedInput-notchedOutline, & fieldset': {
+    border: 'none !important',
+    borderWidth: '0 !important',
+    borderColor: 'transparent !important',
+  },
+  '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, & .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline, & .MuiOutlinedInput-root.Mui-focused:hover .MuiOutlinedInput-notchedOutline':
+    {
+      border: 'none !important',
+      borderWidth: '0 !important',
+      borderColor: 'transparent !important',
+    },
+  '& .MuiInputBase-input:focus, & .MuiInputBase-input:focus-visible': {
+    outline: 'none',
+  },
+} as const;
+
 export const documentsHeaderChipShellSx = {
   flexShrink: 0,
   minWidth: DOCUMENTS_HEADER_CHIP_MIN_WIDTH_PX,
@@ -17,6 +40,7 @@ export const documentsHeaderChipShellSx = {
   /** Reduz o padding padrão do STBox (3px 7px) para o chip ficar mais baixo. */
   py: '2px',
   px: '6px',
+  ...headerChipInnerFieldResetSx,
 } as const;
 
 /** Row height estimate for dynamic list max-height (compact header selects). */
@@ -56,7 +80,9 @@ export function headerChipCompactListSx(
       wordBreak: 'break-word',
       py: 0.75,
       fontSize: 11,
-      borderBottom: '1px solid #e0e0e0',
+      borderBottom: '1px solid',
+      borderColor: (theme: Theme) =>
+        theme.palette.mode === 'dark' ? 'divider' : '#e0e0e0',
     },
     '& li:last-of-type': { borderBottom: 'none' },
   };
@@ -68,7 +94,11 @@ export const headerChipDefaultListSx = (
   maxHeight: listMaxHeightPx,
   overflowY: 'auto',
   p: 0,
-  '& li': { borderBottom: '1px solid #e0e0e0' },
+  '& li': {
+    borderBottom: '1px solid',
+    borderColor: (theme: Theme) =>
+      theme.palette.mode === 'dark' ? 'divider' : '#e0e0e0',
+  },
   '& li:last-child': { borderBottom: 'none' },
 });
 
@@ -85,8 +115,20 @@ export const headerChipCompactInputProps = {
       pr: '22px !important',
       pl: '6px !important',
       bgcolor: 'transparent',
+      boxShadow: 'none',
+      outline: 'none',
     },
-    '& fieldset': { border: 'none' },
+    '& fieldset, & .MuiOutlinedInput-notchedOutline': {
+      border: 'none !important',
+      borderWidth: '0 !important',
+      borderColor: 'transparent !important',
+    },
+    '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, & .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+      {
+        border: 'none !important',
+        borderWidth: '0 !important',
+        borderColor: 'transparent !important',
+      },
     '& .MuiInputBase-input': {
       py: 0,
       px: 0,
@@ -113,6 +155,7 @@ export const headerChipCompactAutocompleteSx: SxProps<Theme> = {
     textOverflow: 'ellipsis',
     overflow: 'hidden',
   },
+  ...headerChipInnerFieldResetSx,
 };
 
 export function headerChipCompactPaperComponentsProps(listMaxHeightPx: number) {

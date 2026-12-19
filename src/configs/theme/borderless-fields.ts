@@ -24,6 +24,17 @@ export function borderlessFieldRules(
         borderWidth: '2px !important',
         borderStyle: 'solid !important',
       },
+    'body [data-header-chip-shell="true"] .MuiOutlinedInput-notchedOutline, body [data-header-chip-shell="true"] .MuiOutlinedInput-root:not(.Mui-disabled):not(.Mui-error):hover .MuiOutlinedInput-notchedOutline, body [data-header-chip-shell="true"] .MuiOutlinedInput-root.Mui-focused:not(.Mui-error) .MuiOutlinedInput-notchedOutline, body [data-header-chip-shell="true"] .MuiOutlinedInput-root.Mui-focused:not(.Mui-error):hover .MuiOutlinedInput-notchedOutline':
+      {
+        borderColor: 'transparent !important',
+        borderWidth: '0 !important',
+        borderStyle: 'none !important',
+      },
+    'body [data-header-chip-shell="true"] .MuiOutlinedInput-root, body [data-header-chip-shell="true"] .MuiInputBase-root':
+      {
+        backgroundColor: 'transparent !important',
+        boxShadow: 'none !important',
+      },
     'body .MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline': {
       borderColor: `${error} !important`,
       borderWidth: '2px !important',

@@ -6,6 +6,13 @@ export const STBoxChildren = styled(Box)`
   position: relative;
   overflow: auto;
 
+  /* The navigation frame owns its offset from the header. Page containers
+     must not add a second, route-dependent top inset above that frame. */
+  & :has([data-company-navigation-frame]) {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+  }
+
   &::-webkit-scrollbar {
     width: 10px;
     height: 10px;

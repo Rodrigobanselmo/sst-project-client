@@ -24,7 +24,7 @@ export function Sidebar(): JSX.Element {
               borderColor: (theme) =>
                 theme.palette.mode === 'light'
                   ? alpha(theme.palette.text.primary, 0.08)
-                  : theme.palette.background.divider,
+                  : alpha(theme.palette.common.white, 0.08),
               boxShadow: (theme) =>
                 theme.palette.mode === 'light'
                   ? '2px 0 4px rgba(20,25,32,0.025)'

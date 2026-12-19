@@ -45,11 +45,11 @@ export function Header(): JSX.Element {
       sx={{
         flexShrink: 0,
         borderBottom: '1px solid',
-        borderColor: 'background.border',
+        borderColor: isDark ? 'divider' : 'background.border',
         alignItems: 'center',
         height: isCompanyFlow ? '3rem' : ['3rem', '4rem', '5rem'],
         minHeight: isCompanyFlow ? '3rem' : undefined,
-        backgroundColor: 'background.default',
+        backgroundColor: isDark ? 'transparent' : 'background.default',
         ...(isCompanyFlow && {
           flexWrap: 'wrap',
           height: 'auto',

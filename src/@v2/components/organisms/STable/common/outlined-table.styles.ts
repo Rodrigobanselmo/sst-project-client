@@ -4,7 +4,8 @@ import type { SxProps, Theme } from '@mui/material';
 export const outlinedTableHeaderSx = {
   pb: 2,
   borderBottom: '2px solid',
-  borderColor: 'text.primary',
+  borderColor: (theme: Theme) =>
+    theme.palette.mode === 'dark' ? 'divider' : 'text.primary',
   '&& > div, && .MuiTypography-root, && button, && .table-row-text': {
     color: 'text.primary',
     fontWeight: 700,
@@ -44,7 +45,8 @@ export const outlinedMaterialTableSx = {
     color: 'text.primary',
     fontWeight: 700,
     borderBottom: '2px solid',
-    borderColor: 'text.primary',
+    borderColor: (theme: Theme) =>
+      theme.palette.mode === 'dark' ? 'divider' : 'text.primary',
   },
   '& .MuiTableBody-root .MuiTableCell-root': {
     backgroundColor: 'transparent',

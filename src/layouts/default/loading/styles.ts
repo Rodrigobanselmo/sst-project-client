@@ -1,6 +1,8 @@
 import { Box, keyframes } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
+import { getPageCanvasBackground } from 'configs/theme/semantic-surfaces';
+
 import LogoSimpleIcon from '../../../assets/logo/logo-simple/logo-simple';
 
 export const STBoxChildren = styled(Box)`
@@ -49,6 +51,10 @@ export const STBoxLoading = styled(Box)`
   width: 100%;
   position: absolute;
   top: 0;
-  background-color: ${({ theme }) => theme.palette.background.default};
+  background-color: ${({ theme }) =>
+    getPageCanvasBackground(
+      theme.palette.mode,
+      theme.palette.background.default,
+    )};
   z-index: ${({ theme }) => theme.mixins.loadingFeedback};
 `;

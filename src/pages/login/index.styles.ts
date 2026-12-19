@@ -1,6 +1,8 @@
 import { Box } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
+import { getPageCanvasBackground } from 'configs/theme/semantic-surfaces';
+
 const LOGIN_LIGHT_SURFACE = '#F7F8FA';
 
 export const STPage = styled(Box)`
@@ -13,7 +15,10 @@ export const STPage = styled(Box)`
   background-color: ${({ theme }) =>
     theme.palette.mode === 'light'
       ? LOGIN_LIGHT_SURFACE
-      : theme.palette.background.default};
+      : getPageCanvasBackground(
+          theme.palette.mode,
+          theme.palette.background.default,
+        )};
   color: ${({ theme }) => theme.palette.text.main};
 
   @supports (min-height: 100dvh) {
