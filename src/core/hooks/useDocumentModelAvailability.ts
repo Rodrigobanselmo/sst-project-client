@@ -9,8 +9,8 @@ import { documentModelApplicationDisabledReason, documentModelEstablishmentDisab
 type Model = Pick<IDocumentModel, 'type' | 'classifications' | 'contentMetadata'>;
 export function useDocumentModelAvailability(companyId: string, workspaceId?: string, enabled = true) {
   const company = useQueryCompany(enabled ? companyId : null);
-  const applications = useQuery(['document-model-available-applications', companyId], () => browseAllDocumentApplications(companyId), {
-    enabled: enabled && !!companyId, staleTime: 0, refetchOnMount: true, retry: false,
+  const applications = useQuery(['document-model-available-applications', companyId, workspaceId], () => browseAllDocumentApplications(companyId, workspaceId), {
+    enabled: enabled && !!companyId && !!workspaceId, staleTime: 0, refetchOnMount: true, retry: false,
   });
   const status = applications.isError ? 'error' : applications.isLoading || applications.isFetching ? 'loading' : 'ready';
   const getDisabledReason = (model: Model) => {

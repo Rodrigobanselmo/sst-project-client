@@ -144,10 +144,10 @@ export const useMainStep = ({
   const [formApplicationPickerStatus, setFormApplicationPickerStatus] =
     useState<FormApplicationPickerStatus>('idle');
   const applicationsQuery = useFetch({
-    queryKey: ['document-available-applications', data.companyId],
-    queryFn: () => browseAllDocumentApplications(data.companyId),
+    queryKey: ['document-available-applications', data.companyId, data.workspaceId],
+    queryFn: () => browseAllDocumentApplications(data.companyId, data.workspaceId),
     enabled:
-      Boolean(data.companyId) && documentTypeBindsFormApplication(data.type),
+      Boolean(data.companyId && data.workspaceId) && documentTypeBindsFormApplication(data.type),
     refetchOnMount: true,
   });
   const applications = applicationsQuery.data ?? [];

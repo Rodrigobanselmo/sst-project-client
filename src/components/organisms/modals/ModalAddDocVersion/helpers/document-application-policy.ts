@@ -45,19 +45,19 @@ export function documentModelApplicationDisabledReason(
   const requirement = documentApplicationRequirement(model);
   if (!requirement.required) return undefined;
   if (status === 'loading')
-    return 'Consultando as aplicações psicossociais da empresa…';
+    return 'Consultando as aplicações psicossociais do estabelecimento…';
   if (status === 'error')
     return 'Não foi possível verificar as aplicações. Tente novamente.';
   if (!applications.length)
-    return 'Aplique um formulário psicossocial nesta empresa para utilizar este modelo.';
+    return 'Aplique um formulário psicossocial neste estabelecimento para utilizar este modelo.';
   const compatible = applications.filter(
     (application) =>
       !requirement.method || application.method === requirement.method,
   );
   if (!compatible.length)
     return requirement.method === 'COPSOQ_III'
-      ? 'Esta empresa não possui uma aplicação COPSOQ III compatível.'
-      : 'Esta empresa não possui uma aplicação de outro método compatível.';
+      ? 'Este estabelecimento não possui uma aplicação COPSOQ III compatível.'
+      : 'Este estabelecimento não possui uma aplicação de outro método compatível.';
   const eligible = compatible.filter((application) => application.documentEligible === true);
   if (!eligible.length)
     return 'Este modelo exige uma aplicação psicossocial compatível encerrada. Encerre uma aplicação do método exigido ou utilize um modelo Sem FRPS. Aplicações em andamento só podem ser usadas quando a configuração de resultados parciais estiver habilitada.';
@@ -69,6 +69,19 @@ export function documentModelApplicationDisabledReason(
   if (selected && selected.documentEligible !== true)
     return 'A aplicação selecionada ainda não foi encerrada e não permite resultados parciais. Selecione uma aplicação encerrada ou outro modelo.';
   return undefined;
+}
+
+const FRPS_SELECTION_TAGS = [C.COM_FRPS, C.COPSOQ_III, C.NAO_COPSOQ_III];
+
+/** Sem aplicação elegível no estabelecimento, Com FRPS sai da seleção. Não acrescenta Com FRPS quando existe aplicação. */
+export function dropUnavailableFrpsFilters(
+  selections: C[],
+  eligibleApplicationCount: number,
+  status: 'loading' | 'error' | 'ready',
+  type?: DocumentTypeEnum,
+): C[] {
+  if (status !== 'ready' || type !== DocumentTypeEnum.PGR || eligibleApplicationCount > 0) return selections;
+  return selections.filter((tag) => !FRPS_SELECTION_TAGS.includes(tag));
 }
 
 export function normalizeDocumentApplicationClassifications(

@@ -228,6 +228,7 @@ function SimulationForm({
         <Box sx={{ mt: 10 }}>
           <FormApplicationBrowseAutocomplete
             companyId={props.companyId}
+            workspaceId={props.workspaceId}
             value={data.formApplicationId}
             onChange={(value) => set('formApplicationId', value || undefined)}
             required

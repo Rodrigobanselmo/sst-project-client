@@ -2,6 +2,7 @@ import {
   documentModelApplicationDisabledReason,
   documentModelEstablishmentDisabledReason,
   documentApplicationRequirement,
+  dropUnavailableFrpsFilters,
   normalizeDocumentApplicationClassifications,
 } from '../../helpers/document-application-policy';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -293,6 +294,36 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
     });
   };
 
+  useEffect(() => {
+    if (applicationsStatus !== 'ready' || type !== DocumentTypeEnum.PGR) return;
+    const eligible = applications.filter((application) => application.documentEligible === true);
+    const next = dropUnavailableFrpsFilters(
+      classificationSelections,
+      eligible.length,
+      applicationsStatus,
+      type,
+    );
+    const selectedIsEligible =
+      !formApplicationId || eligible.some((application) => application.id === formApplicationId);
+    if (!selectedIsEligible) setFormApplicationId(null);
+    const filtersChanged = next.length !== classificationSelections.length;
+    const modelStale =
+      catalogStatus === 'ready' &&
+      Boolean(data.model) &&
+      !selectedModelRemainsEligible(data.model, catalogQuery.data, next, selectorContext);
+    if (filtersChanged || modelStale) handleClassificationFiltersChange(next);
+  }, [
+    applications,
+    applicationsStatus,
+    catalogQuery.data,
+    catalogStatus,
+    classificationSelections,
+    data.model,
+    formApplicationId,
+    selectorContext,
+    type,
+  ]);
+
   const buttons = [
     {},
     {
@@ -520,6 +551,7 @@ export const MainModalStep = (props: IUseMainActionsModal) => {
                 </SText>
                 <FormApplicationBrowseAutocomplete
                   companyId={data.companyId}
+                  workspaceId={data.workspaceId}
                   value={formApplicationId}
                   onChange={setFormApplicationId}
                   enabled={Boolean(data.companyId)}

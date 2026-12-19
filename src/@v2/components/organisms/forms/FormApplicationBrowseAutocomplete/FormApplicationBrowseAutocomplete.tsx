@@ -19,6 +19,7 @@ import {
 
 export type FormApplicationBrowseAutocompleteProps = {
   companyId: string;
+  workspaceId?: string;
   value?: string | null;
   onChange: (formApplicationId: string | null) => void;
   /** Quando false, o fetch não dispara (ex.: modal de PCMSO/LTCAT). */
@@ -39,6 +40,7 @@ export type FormApplicationBrowseAutocompleteProps = {
  */
 export function FormApplicationBrowseAutocomplete({
   companyId,
+  workspaceId,
   value,
   onChange,
   enabled = true,
@@ -67,12 +69,14 @@ export function FormApplicationBrowseAutocomplete({
     queryKey: [
       QueryKeyFormEnum.FORM_APPLICATION,
       companyId,
+      workspaceId,
       'document-options',
       debouncedSearch,
     ],
     queryFn: () =>
       browseFormApplicationOptions({
         companyId,
+        workspaceId,
         search: debouncedSearch || undefined,
       }),
     enabled: browseEnabled && !applications,
@@ -107,11 +111,13 @@ export function FormApplicationBrowseAutocomplete({
     queryFn: async () =>
       browseFormApplicationOptions({
         companyId,
+        workspaceId,
         applicationId: value as string,
       }).then((result) => result.results.find((item) => item.id === value)),
     queryKey: [
       QueryKeyFormEnum.FORM_APPLICATION,
       companyId,
+      workspaceId,
       value,
       'hydrate-frps-binding',
     ],

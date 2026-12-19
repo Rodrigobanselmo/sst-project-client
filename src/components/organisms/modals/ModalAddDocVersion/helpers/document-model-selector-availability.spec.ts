@@ -142,4 +142,16 @@ assert.equal(kept.model?.id, withoutNr.id);
 assert.equal(kept.name, revision.name);
 assert.equal(canClearClassificationFilters([]), false);
 
+const comFrps = chipAvailability(catalog, [], C.COM_FRPS, ready);
+assert.equal(comFrps.disabled, true);
+assert.equal(comFrps.count, 0);
+assert.equal(chipAvailability(catalog, [], C.SEM_FRPS, ready).disabled, false);
+const eligible = [{ id: 'aplicacao', method: 'COPSOQ_III' as const, documentEligible: true }];
+const withApplication = { ...ready, applications: eligible };
+assert.equal(chipAvailability(catalog, [], C.COM_FRPS, withApplication).disabled, false);
+assert.equal(chipAvailability(catalog, [], C.SEM_FRPS, withApplication).disabled, false);
+assert.ok(selectableModels(catalog, [C.SEM_FRPS], withApplication).some((item) => item.id === 1));
+assert.equal(selectedModelRemainsEligible(catalog[2], catalog, [C.COM_FRPS, C.COPSOQ_III], ready), false);
+assert.equal(selectedModelRemainsEligible(catalog[0], catalog, [C.SEM_FRPS], withApplication), true);
+
 console.log('document-model-selector-availability.spec.ts ok');

@@ -17,6 +17,7 @@ export type FormApplicationOptions = {
 
 export async function browseFormApplicationOptions(params: {
   companyId: string;
+  workspaceId?: string;
   search?: string;
   applicationId?: string;
   page?: number;
@@ -41,11 +42,12 @@ export async function browseFormApplicationOptions(params: {
 /** Availability must not depend on the search text or the first 50 applications. */
 export async function browseAllDocumentApplications(
   companyId: string,
+  workspaceId?: string,
 ): Promise<FormApplicationOptions['results']> {
   const applications: FormApplicationOptions['results'] = [];
   let page = 1;
   while (true) {
-    const result = await browseFormApplicationOptions({ companyId, page });
+    const result = await browseFormApplicationOptions({ companyId, workspaceId, page });
     applications.push(...result.results);
     if (applications.length >= result.pagination.total) return applications;
     if (!result.results.length)

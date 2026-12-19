@@ -4,6 +4,7 @@ import { DocumentModelClassificationEnum as C } from 'project/enum/document-mode
 import {
   documentModelApplicationDisabledReason as reason,
   documentApplicationRequirement,
+  dropUnavailableFrpsFilters,
   normalizeDocumentApplicationClassifications,
 } from './document-application-policy';
 const withFrps = { type: T.PGR, classifications: [C.COM_FRPS] };
@@ -98,3 +99,11 @@ assert.equal(reason(copsoq, [openCopsoq, applications[1]], 'ready'), undefined);
 assert.match(reason(copsoq, [openCopsoq, applications[1]], 'ready', 'open')!, /não foi encerrada/);
 assert.equal(reason(withoutFrps, [openCopsoq], 'ready'), undefined);
 assert.equal(reason(copsoq, [{ ...openCopsoq, documentEligible: true }], 'ready'), undefined);
+assert.match(reason(withFrps, [], 'ready')!, /estabelecimento/);
+
+const kept = [C.SEM_FRPS, C.COMPLETO];
+assert.deepEqual(dropUnavailableFrpsFilters([C.COM_FRPS, C.COPSOQ_III, ...kept], 0, 'ready', T.PGR), kept);
+assert.deepEqual(dropUnavailableFrpsFilters([C.SEM_FRPS], 1, 'ready', T.PGR), [C.SEM_FRPS]);
+assert.deepEqual(dropUnavailableFrpsFilters([C.COM_FRPS], 1, 'ready', T.PGR), [C.COM_FRPS]);
+assert.deepEqual(dropUnavailableFrpsFilters([C.COM_FRPS], 0, 'loading', T.PGR), [C.COM_FRPS]);
+assert.deepEqual(dropUnavailableFrpsFilters([C.COM_FRPS], 0, 'ready', T.FRPS), [C.COM_FRPS]);
