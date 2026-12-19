@@ -1,0 +1,941 @@
+{
+  "base": "6fa968f28c9710642fa7c5293315420933960b35",
+  "groups": {
+    "explicitOptInOnly": [
+      "src/@v2/components/organisms/STable/implementation/STaskTable/implementation/TaskTable/TaskTable.tsx",
+      "src/@v2/pages/companies/absenteeisms/components/AbsenteeismDashboard/components/tables/table-employee-total/TableEmployeeTotal.tsx",
+      "src/@v2/pages/companies/absenteeisms/components/AbsenteeismDashboard/components/tables/table-hierarchy-total/TableHierarchyTotal.tsx",
+      "src/@v2/pages/companies/action-plan/components/ActionPlanTable/ActionPlanTable.tsx",
+      "src/@v2/pages/companies/action-plan/components/CommentsTable/CommentsTable.tsx",
+      "src/@v2/pages/companies/characterizations/components/CharacterizationTable/CharacterizationTable.tsx",
+      "src/@v2/pages/companies/chemical-products/components/ChemicalProductsPageContent.tsx",
+      "src/@v2/pages/companies/chemical-products/components/ChemicalUseScenariosPanel.tsx",
+      "src/@v2/pages/companies/documents/components/DocumentControlTable/DocumentControlTable.tsx",
+      "src/@v2/pages/companies/documents/pages/document-view/components/DocumentControlView/components/DocumentControlFileTable/DocumentControlFileTable.tsx",
+      "src/@v2/pages/companies/forms/components/FormContent/components/FormApplicationTable/FormApplicationTable.tsx",
+      "src/@v2/pages/companies/forms/components/FormContent/components/FormModelTable/FormModelTable.tsx",
+      "src/@v2/pages/master/esocial-table-27/ESocialTable27ListPage.tsx",
+      "src/components/organisms/documentModel/DocumentModelContent/TypeSectionItem/ItemWrapper.tsx",
+      "src/components/organisms/forms/OsForm/index.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/ModalEditCard/index.tsx",
+      "src/components/organisms/modals/ModalAddClinicExam/components/ModalClinicExamStep/index.tsx",
+      "src/components/organisms/modals/ModalAddWorkspace/components/ModalWorkspaceStep/index.tsx",
+      "src/components/organisms/modals/company/ModalEditClinic/components/1-data/index.tsx",
+      "src/components/organisms/modals/company/ModalEditClinic/components/3-logo/index.tsx",
+      "src/components/organisms/modals/company/ModalEditClinic/components/4-bank/index.tsx",
+      "src/components/organisms/pgrModelBuilder/DocumentModelsTable.tsx",
+      "src/components/organisms/tables/AbsenteeismTable/index.tsx",
+      "src/components/organisms/tables/AccessGroupsTable/index.tsx",
+      "src/components/organisms/tables/CatTable/index.tsx",
+      "src/components/organisms/tables/CharacterizationTable/index.tsx",
+      "src/components/organisms/tables/ChecklistTable/index.tsx",
+      "src/components/organisms/tables/ClinicExamsTable/ClinicExamsTable.tsx",
+      "src/components/organisms/tables/ClinicsTable/ClinicsTable.tsx",
+      "src/components/organisms/tables/CompaniesTable/index.tsx",
+      "src/components/organisms/tables/CompanyESocialTable/CompanyESocialTable.tsx",
+      "src/components/organisms/tables/CompanyGroupsTable /index.tsx",
+      "src/components/organisms/tables/ContactsTable/index.tsx",
+      "src/components/organisms/tables/DatabaseTable/index.tsx",
+      "src/components/organisms/tables/DocumentModelTable/DocumentModelTable.tsx",
+      "src/components/organisms/tables/DocumentsHistoryTable/DocumentsHistoryTable.tsx",
+      "src/components/organisms/tables/DocumentsTable/index.tsx",
+      "src/components/organisms/tables/ESocialBatchTable/ESocialBatchTable.tsx",
+      "src/components/organisms/tables/ESocialEventTable/ESocialEventTable.tsx",
+      "src/components/organisms/tables/EmployeeScheduleMedicalVisitTable/EmployeeScheduleMedicalVisitTable.tsx",
+      "src/components/organisms/tables/ExamsTable/ExamsTable.tsx",
+      "src/components/organisms/tables/GhoAllTable/index.tsx",
+      "src/components/organisms/tables/HistoryExpiredExamCompanyTable/HistoryExpiredExamCompanyTable.tsx",
+      "src/components/organisms/tables/HistoryScheduleExamClinicTable/HistoryScheduleExamClinicTable.tsx",
+      "src/components/organisms/tables/HistoryScheduleExamCompanyTable/HistoryScheduleExamCompanyTable.tsx",
+      "src/components/organisms/tables/HistoryScheduleExamTable/HistoryScheduleExamTable.tsx",
+      "src/components/organisms/tables/ImageGalleryTable/ImageGalleryTable.tsx",
+      "src/components/organisms/tables/PcmsoAttendanceServicesTable/PcmsoAttendanceServicesTable.tsx",
+      "src/components/organisms/tables/PcmsoExaminingPhysiciansTable/PcmsoExaminingPhysiciansTable.tsx",
+      "src/components/organisms/tables/ProfessionalResponsibleTable/ProfessionalResponsibleTable.tsx",
+      "src/components/organisms/tables/ProfessonalsTable/ProfessonalsTable.tsx",
+      "src/components/organisms/tables/ProtocolsRiskTable/ProtocolsRiskTable.tsx",
+      "src/components/organisms/tables/RiskGroupDataTable /index.tsx",
+      "src/components/organisms/tables/ScheduleAskExamTable/ScheduleAskExamTable.tsx",
+      "src/components/organisms/tables/ScheduleBlockTable/ScheduleBlockTable.tsx",
+      "src/components/organisms/tables/ScheduleMedicalVisitTable/ScheduleMedicalVisitTable.tsx",
+      "src/components/organisms/tables/UsersHistoryTable/index.tsx",
+      "src/components/organisms/tables/UsersTable/index.tsx",
+      "src/components/organisms/tables/VariablesDocTable/VariablesDocTable.tsx",
+      "src/components/organisms/tables/WorkspaceTable/index.tsx"
+    ],
+    "tests": [
+      "src/@v2/pages/companies/risk-technical-data/risk-technical-data.presentation.spec.ts",
+      "src/@v2/pages/master/acgih-bei-comparison/acgih-bei-comparison-filters.spec.ts",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolViews/RiskToolByRiskView/risk-tool-by-risk-v2-entry.spec.ts",
+      "src/configs/theme/light-canvas-surface.spec.ts",
+      "src/configs/theme/toolbar-onda1-opt-in.spec.ts",
+      "src/configs/theme/toolbar-onda2-opt-in.spec.ts",
+      "src/configs/theme/ui-02-toolbar-reposition.spec.ts",
+      "src/configs/theme/ui-03-toolbar-reposition.spec.ts",
+      "src/configs/theme/ui-04-toolbar-glass.spec.ts",
+      "src/core/utils/ui04-toolbar-scope.spec.ts"
+    ],
+    "shared": [
+      "src/@v2/components/forms/fields/SEditor/SEditor.tsx",
+      "src/@v2/components/organisms/SModal/components/SModalWrapper/SModalWrapper.tsx",
+      "src/@v2/components/organisms/SModal/components/SModalWrapper/SModalWrapper.types.ts",
+      "src/@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch.tsx",
+      "src/@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch.types.ts",
+      "src/@v2/components/organisms/STable/addons/addons-table/STableSelectionUpdate/STableSelectionUpdate.tsx",
+      "src/components/atoms/STable/components/STableEmpty/index.tsx",
+      "src/components/atoms/STable/components/STableSearch/index.tsx",
+      "src/components/atoms/STable/components/STableSearch/types.ts",
+      "src/components/atoms/STable/index.tsx",
+      "src/components/atoms/STable/types.ts",
+      "src/components/molecules/form/draft-editor/DraftEditor.tsx",
+      "src/components/molecules/form/draft-editor/types.ts",
+      "src/components/organisms/main/CompanyFlow/RiskCommandBar.tsx",
+      "src/components/organisms/main/CompanyFlow/RiskEditorActionsContext.tsx",
+      "src/components/organisms/tagSelects/RiskSelect/index.tsx",
+      "src/components/organisms/tagSelects/RiskSelect/types.ts"
+    ],
+    "presentationOnly": [
+      "src/@v2/components/medicine/exam-risk-ai-assistant/ExamRiskAiAssistantPresetSection.tsx",
+      "src/@v2/features/sst-operational/BulkDispatchPanel.tsx",
+      "src/@v2/features/sst-operational/DeclarationPanel.tsx",
+      "src/@v2/features/sst-operational/SecondaryBulkDispatchPanel.tsx",
+      "src/@v2/features/sst-operational/SecondaryDeclarationPanel.tsx",
+      "src/@v2/features/sst-operational/StructuralSourceActions.tsx",
+      "src/@v2/pages/companies/absenteeisms/components/AbsenteeismDashboard/AbsenteeismDashboard.tsx",
+      "src/@v2/pages/companies/absenteeisms/components/AbsenteeismDashboard/MetricOptions.tsx",
+      "src/@v2/pages/companies/action-plan/components/ActionPlanPgrPreview/ActionPlanPgrPreview.tsx",
+      "src/@v2/pages/companies/characterization-ai-profiles/components/CharacterizationAiProfilesPageContent.tsx",
+      "src/@v2/pages/companies/characterization-edit/CharacterizationEditView.tsx",
+      "src/@v2/pages/companies/documents/components/DocumentControlForms/implementations/AddDocumentControlFileForms/AddDocumentControlFileForms.tsx",
+      "src/@v2/pages/companies/documents/components/DocumentControlForms/implementations/AddDocumentControlForms/AddDocumentControlForms.tsx",
+      "src/@v2/pages/companies/documents/components/DocumentControlForms/implementations/EditDocumentControlFileForms/EditDocumentControlFileForms.tsx",
+      "src/@v2/pages/companies/documents/components/DocumentControlForms/implementations/EditDocumentControlForms/EditDocumentControlForms.tsx",
+      "src/@v2/pages/companies/exposure-group-assistant/components/ExposureGroupAssistantPageContent.tsx",
+      "src/@v2/pages/companies/exposure-group-assistant/components/SimilarityProposalsPanel.tsx",
+      "src/@v2/pages/companies/forms/components/FormContent/components/PreliminaryLibraryContent/PreliminaryLibraryContent.tsx",
+      "src/@v2/pages/companies/ho-methods/components/HoLaboratoryTable.tsx",
+      "src/@v2/pages/companies/ho-methods/components/HoMethodsPageContent.tsx",
+      "src/@v2/pages/companies/ho-monitoring/ho-monitoring.page.tsx",
+      "src/@v2/pages/companies/risk-import/RiskImportTabContent.tsx",
+      "src/@v2/pages/companies/risk-inventory/RiskInventoryTabContent.tsx",
+      "src/@v2/pages/companies/risk-matrices/components/RiskMatrixEditorPageContent.tsx",
+      "src/@v2/pages/companies/risk-prioritization/RiskPrioritizationTabContent.tsx",
+      "src/@v2/pages/companies/risk-technical-data/RiskTechnicalDataView.tsx",
+      "src/@v2/pages/companies/sector-risk-presence/SectorRiskPresenceView.tsx",
+      "src/@v2/pages/master/acgih-bei-indicators/AcgihBeiIndicatorListPage.tsx",
+      "src/@v2/pages/master/acgih-bei-indicators/components/AcgihBeiIndicatorImportExportMenu.tsx",
+      "src/@v2/pages/master/acgih-promotion-preview/AcgihPromotionPreviewPage.tsx",
+      "src/@v2/pages/master/acgih-risk-correlation/AcgihRiskCorrelationPage.tsx",
+      "src/@v2/pages/master/biological-indicators/BiologicalIndicatorDetailPage.tsx",
+      "src/@v2/pages/master/biological-indicators/BiologicalIndicatorsListPage.tsx",
+      "src/@v2/pages/master/esocial-procedures/EsocialProcedureListPage.tsx",
+      "src/@v2/pages/master/exam-risk-rules/ExamRiskRuleListPage.tsx",
+      "src/@v2/pages/master/exam-risk-rules/components/ExamRiskRuleAiAssistantDialog.tsx",
+      "src/@v2/pages/master/exam-risk-rules/components/ExamRiskRuleCoverageGapsPanel.tsx",
+      "src/@v2/pages/master/exam-risk-rules/components/ExamRiskRuleRiskToExamAiAssistantDialog.tsx",
+      "src/@v2/pages/master/risk-sub-type-curation/RiskSubTypeCurationPage.tsx",
+      "src/@v2/pages/master/risk-sub-type-curation/components/RiskSubTypeAiSuggestReviewModal.tsx",
+      "src/@v2/pages/master/system-risk-matrix/SystemRiskMatrixPage.tsx",
+      "src/components/organisms/accordions/ReportAccordion/ReportAccordion.tsx",
+      "src/components/organisms/characterization-content-editor/CharacterizationContentEditor.tsx",
+      "src/components/organisms/documentModel/editor-v2/integration/DocumentEditorV2Toolbar.tsx",
+      "src/components/organisms/main/Header/ActionDisplayControl.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/GhoTool/components/HierarchyFilter/index.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskTool/components/RiskToolHeader/RiskToolGhoHorizontal/index.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskTool/components/RiskToolTopButtons/index.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/RiskTool.tsx",
+      "src/components/organisms/modals/ModalAddDocVersion/components/last-version/SelectGroup.tsx",
+      "src/components/organisms/modals/ModalAddGHO/components/GhoFormContent.tsx",
+      "src/components/organisms/modals/ModalEditDocumentModel/components/2-viewDocumentModelStep/components/SearchIndex/SearchIndex.tsx",
+      "src/components/organisms/modals/ModalEditDocumentModel/components/2-viewDocumentModelStep/components/TopButtons/TopButtons.tsx",
+      "src/components/organisms/modals/ModalSelectHierarchy/HierarchyLinkTree.tsx",
+      "src/components/organisms/modals/ModalSelectHierarchy/SelectData/ModalInputHierarchy/index.tsx",
+      "src/components/organisms/pgrModelBuilder/PgrModelBuilderPage.tsx",
+      "src/components/organisms/tables/EmployeesTable/EmployeesTable.tsx",
+      "src/components/organisms/tables/EpisAndCaTable/EpisAndCaTable.tsx",
+      "src/components/organisms/tables/ExamsRiskTable/ExamsRiskTable.tsx",
+      "src/components/organisms/tables/HierarchyHomoTable/HierarchyHomoTable.tsx",
+      "src/components/organisms/tables/RiskCompanyTable/AddRiskFlowModal.tsx",
+      "src/components/organisms/tables/RisksTable/RisksTable.tsx",
+      "src/pages/dashboard/empresas/[companyId]/fatores-riscos/[riskId]/edit/index.page.tsx",
+      "src/pages/dashboard/empresas/[companyId]/seus_documentos/pcmso/[docId].page.tsx",
+      "src/pages/dashboard/empresas/[companyId]/seus_documentos/pgr/[docId].page.tsx"
+    ],
+    "localPresentationState": [
+      "src/@v2/features/sst-operational/EsocialPortfolio.tsx",
+      "src/@v2/pages/companies/ho-monitoring/ho-consolidation.tsx",
+      "src/@v2/pages/master/acgih-bei-comparison/AcgihBeiComparisonListPage.tsx",
+      "src/@v2/pages/master/frps-explainability-library/components/FrpsExplainabilityLibraryFiltersBar.tsx",
+      "src/@v2/pages/master/risk-catalog-equivalences/RiskCatalogEquivalencesPage.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/GhoTool/components/HierarchyFilter/styles.ts",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolHeader/RiskToolGhoHorizontal/index.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolHeader/RiskToolGhoHorizontal/types.ts",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolHeader/index.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolHeader/types.ts",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolTopButtons/EntityCategoryPicker.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolTopButtons/SelectRisk/index.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolTopButtons/index.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolTopButtons/types.ts",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolViews/RiskToolByRiskView/index.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/SideSelectViewContent/SaveButton/index.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/SideSelectViewContent/index.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/SideSelectViewContent/types.ts",
+      "src/components/organisms/tables/DocTable/index.tsx",
+      "src/components/organisms/tables/RiskCompanyTable/RiskCompanyTable.tsx"
+    ],
+    "newPresentationDependencies": [
+      "src/@v2/components/atoms/SToolbarBar/SToolbarBar.tsx",
+      "src/@v2/components/atoms/SToolbarBar/SToolbarFilterSelect.tsx",
+      "src/@v2/pages/master/acgih-bei-comparison/acgih-bei-comparison-filters.ts",
+      "src/@v2/pages/master/acgih-bei-comparison/components/AcgihBeiFiltersDialog.tsx",
+      "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskLinkageToolbar.tsx",
+      "src/configs/theme/toolbar-glass.ts",
+      "src/core/hooks/useUi04Toolbar.ts",
+      "src/core/utils/ui04-toolbar-scope.ts"
+    ]
+  },
+  "detail": [
+    {
+      "file": "src/@v2/components/atoms/SToolbarBar/SToolbarBar.tsx",
+      "group": "newPresentationDependencies"
+    },
+    {
+      "file": "src/@v2/components/atoms/SToolbarBar/SToolbarFilterSelect.tsx",
+      "group": "newPresentationDependencies"
+    },
+    {
+      "file": "src/@v2/components/forms/fields/SEditor/SEditor.tsx",
+      "group": "shared"
+    },
+    {
+      "file": "src/@v2/components/medicine/exam-risk-ai-assistant/ExamRiskAiAssistantPresetSection.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/components/organisms/SModal/components/SModalWrapper/SModalWrapper.tsx",
+      "group": "shared"
+    },
+    {
+      "file": "src/@v2/components/organisms/SModal/components/SModalWrapper/SModalWrapper.types.ts",
+      "group": "shared"
+    },
+    {
+      "file": "src/@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch.tsx",
+      "group": "shared"
+    },
+    {
+      "file": "src/@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch.types.ts",
+      "group": "shared"
+    },
+    {
+      "file": "src/@v2/components/organisms/STable/addons/addons-table/STableSelectionUpdate/STableSelectionUpdate.tsx",
+      "group": "shared"
+    },
+    {
+      "file": "src/@v2/components/organisms/STable/implementation/STaskTable/implementation/TaskTable/TaskTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/features/sst-operational/BulkDispatchPanel.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/features/sst-operational/DeclarationPanel.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/features/sst-operational/EsocialPortfolio.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/@v2/features/sst-operational/SecondaryBulkDispatchPanel.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/features/sst-operational/SecondaryDeclarationPanel.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/features/sst-operational/StructuralSourceActions.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/absenteeisms/components/AbsenteeismDashboard/AbsenteeismDashboard.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/absenteeisms/components/AbsenteeismDashboard/MetricOptions.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/absenteeisms/components/AbsenteeismDashboard/components/tables/table-employee-total/TableEmployeeTotal.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/absenteeisms/components/AbsenteeismDashboard/components/tables/table-hierarchy-total/TableHierarchyTotal.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/action-plan/components/ActionPlanPgrPreview/ActionPlanPgrPreview.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/action-plan/components/ActionPlanTable/ActionPlanTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/action-plan/components/CommentsTable/CommentsTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/characterization-ai-profiles/components/CharacterizationAiProfilesPageContent.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/characterization-edit/CharacterizationEditView.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/characterizations/components/CharacterizationTable/CharacterizationTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/chemical-products/components/ChemicalProductsPageContent.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/chemical-products/components/ChemicalUseScenariosPanel.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/documents/components/DocumentControlForms/implementations/AddDocumentControlFileForms/AddDocumentControlFileForms.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/documents/components/DocumentControlForms/implementations/AddDocumentControlForms/AddDocumentControlForms.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/documents/components/DocumentControlForms/implementations/EditDocumentControlFileForms/EditDocumentControlFileForms.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/documents/components/DocumentControlForms/implementations/EditDocumentControlForms/EditDocumentControlForms.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/documents/components/DocumentControlTable/DocumentControlTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/documents/pages/document-view/components/DocumentControlView/components/DocumentControlFileTable/DocumentControlFileTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/exposure-group-assistant/components/ExposureGroupAssistantPageContent.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/exposure-group-assistant/components/SimilarityProposalsPanel.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/forms/components/FormContent/components/FormApplicationTable/FormApplicationTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/forms/components/FormContent/components/FormModelTable/FormModelTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/forms/components/FormContent/components/PreliminaryLibraryContent/PreliminaryLibraryContent.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/ho-methods/components/HoLaboratoryTable.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/ho-methods/components/HoMethodsPageContent.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/ho-monitoring/ho-consolidation.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/@v2/pages/companies/ho-monitoring/ho-monitoring.page.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/risk-import/RiskImportTabContent.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/risk-inventory/RiskInventoryTabContent.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/risk-matrices/components/RiskMatrixEditorPageContent.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/risk-prioritization/RiskPrioritizationTabContent.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/risk-technical-data/RiskTechnicalDataView.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/companies/risk-technical-data/risk-technical-data.presentation.spec.ts",
+      "group": "tests"
+    },
+    {
+      "file": "src/@v2/pages/companies/sector-risk-presence/SectorRiskPresenceView.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/acgih-bei-comparison/AcgihBeiComparisonListPage.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/@v2/pages/master/acgih-bei-comparison/acgih-bei-comparison-filters.spec.ts",
+      "group": "tests"
+    },
+    {
+      "file": "src/@v2/pages/master/acgih-bei-comparison/acgih-bei-comparison-filters.ts",
+      "group": "newPresentationDependencies"
+    },
+    {
+      "file": "src/@v2/pages/master/acgih-bei-comparison/components/AcgihBeiFiltersDialog.tsx",
+      "group": "newPresentationDependencies"
+    },
+    {
+      "file": "src/@v2/pages/master/acgih-bei-indicators/AcgihBeiIndicatorListPage.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/acgih-bei-indicators/components/AcgihBeiIndicatorImportExportMenu.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/acgih-promotion-preview/AcgihPromotionPreviewPage.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/acgih-risk-correlation/AcgihRiskCorrelationPage.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/biological-indicators/BiologicalIndicatorDetailPage.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/biological-indicators/BiologicalIndicatorsListPage.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/esocial-procedures/EsocialProcedureListPage.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/esocial-table-27/ESocialTable27ListPage.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/exam-risk-rules/ExamRiskRuleListPage.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/exam-risk-rules/components/ExamRiskRuleAiAssistantDialog.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/exam-risk-rules/components/ExamRiskRuleCoverageGapsPanel.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/exam-risk-rules/components/ExamRiskRuleRiskToExamAiAssistantDialog.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/frps-explainability-library/components/FrpsExplainabilityLibraryFiltersBar.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/@v2/pages/master/risk-catalog-equivalences/RiskCatalogEquivalencesPage.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/@v2/pages/master/risk-sub-type-curation/RiskSubTypeCurationPage.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/risk-sub-type-curation/components/RiskSubTypeAiSuggestReviewModal.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/@v2/pages/master/system-risk-matrix/SystemRiskMatrixPage.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/atoms/STable/components/STableEmpty/index.tsx",
+      "group": "shared"
+    },
+    {
+      "file": "src/components/atoms/STable/components/STableSearch/index.tsx",
+      "group": "shared"
+    },
+    {
+      "file": "src/components/atoms/STable/components/STableSearch/types.ts",
+      "group": "shared"
+    },
+    {
+      "file": "src/components/atoms/STable/index.tsx",
+      "group": "shared"
+    },
+    {
+      "file": "src/components/atoms/STable/types.ts",
+      "group": "shared"
+    },
+    {
+      "file": "src/components/molecules/form/draft-editor/DraftEditor.tsx",
+      "group": "shared"
+    },
+    {
+      "file": "src/components/molecules/form/draft-editor/types.ts",
+      "group": "shared"
+    },
+    {
+      "file": "src/components/organisms/accordions/ReportAccordion/ReportAccordion.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/characterization-content-editor/CharacterizationContentEditor.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/documentModel/DocumentModelContent/TypeSectionItem/ItemWrapper.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/documentModel/editor-v2/integration/DocumentEditorV2Toolbar.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/forms/OsForm/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/main/CompanyFlow/RiskCommandBar.tsx",
+      "group": "shared"
+    },
+    {
+      "file": "src/components/organisms/main/CompanyFlow/RiskEditorActionsContext.tsx",
+      "group": "shared"
+    },
+    {
+      "file": "src/components/organisms/main/Header/ActionDisplayControl.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/GhoTool/components/HierarchyFilter/index.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/GhoTool/components/HierarchyFilter/styles.ts",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/ModalEditCard/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskTool/components/RiskToolHeader/RiskToolGhoHorizontal/index.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskTool/components/RiskToolTopButtons/index.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/RiskTool.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskLinkageToolbar.tsx",
+      "group": "newPresentationDependencies"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolHeader/RiskToolGhoHorizontal/index.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolHeader/RiskToolGhoHorizontal/types.ts",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolHeader/index.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolHeader/types.ts",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolTopButtons/EntityCategoryPicker.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolTopButtons/SelectRisk/index.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolTopButtons/index.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolTopButtons/types.ts",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolViews/RiskToolByRiskView/index.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/RiskToolViews/RiskToolByRiskView/risk-tool-by-risk-v2-entry.spec.ts",
+      "group": "tests"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/SideSelectViewContent/SaveButton/index.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/SideSelectViewContent/index.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/main/Tree/OrgTree/components/RiskToolV2/components/SideSelectViewContent/types.ts",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/modals/ModalAddClinicExam/components/ModalClinicExamStep/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/modals/ModalAddDocVersion/components/last-version/SelectGroup.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/modals/ModalAddGHO/components/GhoFormContent.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/modals/ModalAddWorkspace/components/ModalWorkspaceStep/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/modals/ModalEditDocumentModel/components/2-viewDocumentModelStep/components/SearchIndex/SearchIndex.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/modals/ModalEditDocumentModel/components/2-viewDocumentModelStep/components/TopButtons/TopButtons.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/modals/ModalSelectHierarchy/HierarchyLinkTree.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/modals/ModalSelectHierarchy/SelectData/ModalInputHierarchy/index.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/modals/company/ModalEditClinic/components/1-data/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/modals/company/ModalEditClinic/components/3-logo/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/modals/company/ModalEditClinic/components/4-bank/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/pgrModelBuilder/DocumentModelsTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/pgrModelBuilder/PgrModelBuilderPage.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/AbsenteeismTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/AccessGroupsTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/CatTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/CharacterizationTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ChecklistTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ClinicExamsTable/ClinicExamsTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ClinicsTable/ClinicsTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/CompaniesTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/CompanyESocialTable/CompanyESocialTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/CompanyGroupsTable /index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ContactsTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/DatabaseTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/DocTable/index.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/tables/DocumentModelTable/DocumentModelTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/DocumentsHistoryTable/DocumentsHistoryTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/DocumentsTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ESocialBatchTable/ESocialBatchTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ESocialEventTable/ESocialEventTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/EmployeeScheduleMedicalVisitTable/EmployeeScheduleMedicalVisitTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/EmployeesTable/EmployeesTable.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/EpisAndCaTable/EpisAndCaTable.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ExamsRiskTable/ExamsRiskTable.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ExamsTable/ExamsTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/GhoAllTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/HierarchyHomoTable/HierarchyHomoTable.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/HistoryExpiredExamCompanyTable/HistoryExpiredExamCompanyTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/HistoryScheduleExamClinicTable/HistoryScheduleExamClinicTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/HistoryScheduleExamCompanyTable/HistoryScheduleExamCompanyTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/HistoryScheduleExamTable/HistoryScheduleExamTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ImageGalleryTable/ImageGalleryTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/PcmsoAttendanceServicesTable/PcmsoAttendanceServicesTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/PcmsoExaminingPhysiciansTable/PcmsoExaminingPhysiciansTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ProfessionalResponsibleTable/ProfessionalResponsibleTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ProfessonalsTable/ProfessonalsTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ProtocolsRiskTable/ProtocolsRiskTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/RiskCompanyTable/AddRiskFlowModal.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/RiskCompanyTable/RiskCompanyTable.tsx",
+      "group": "localPresentationState"
+    },
+    {
+      "file": "src/components/organisms/tables/RiskGroupDataTable /index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/RisksTable/RisksTable.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ScheduleAskExamTable/ScheduleAskExamTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ScheduleBlockTable/ScheduleBlockTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/ScheduleMedicalVisitTable/ScheduleMedicalVisitTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/UsersHistoryTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/UsersTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/VariablesDocTable/VariablesDocTable.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tables/WorkspaceTable/index.tsx",
+      "group": "explicitOptInOnly"
+    },
+    {
+      "file": "src/components/organisms/tagSelects/RiskSelect/index.tsx",
+      "group": "shared"
+    },
+    {
+      "file": "src/components/organisms/tagSelects/RiskSelect/types.ts",
+      "group": "shared"
+    },
+    {
+      "file": "src/configs/theme/light-canvas-surface.spec.ts",
+      "group": "tests"
+    },
+    {
+      "file": "src/configs/theme/toolbar-glass.ts",
+      "group": "newPresentationDependencies"
+    },
+    {
+      "file": "src/configs/theme/toolbar-onda1-opt-in.spec.ts",
+      "group": "tests"
+    },
+    {
+      "file": "src/configs/theme/toolbar-onda2-opt-in.spec.ts",
+      "group": "tests"
+    },
+    {
+      "file": "src/configs/theme/ui-02-toolbar-reposition.spec.ts",
+      "group": "tests"
+    },
+    {
+      "file": "src/configs/theme/ui-03-toolbar-reposition.spec.ts",
+      "group": "tests"
+    },
+    {
+      "file": "src/configs/theme/ui-04-toolbar-glass.spec.ts",
+      "group": "tests"
+    },
+    {
+      "file": "src/core/hooks/useUi04Toolbar.ts",
+      "group": "newPresentationDependencies"
+    },
+    {
+      "file": "src/core/utils/ui04-toolbar-scope.spec.ts",
+      "group": "tests"
+    },
+    {
+      "file": "src/core/utils/ui04-toolbar-scope.ts",
+      "group": "newPresentationDependencies"
+    },
+    {
+      "file": "src/pages/dashboard/empresas/[companyId]/fatores-riscos/[riskId]/edit/index.page.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/pages/dashboard/empresas/[companyId]/seus_documentos/pcmso/[docId].page.tsx",
+      "group": "presentationOnly"
+    },
+    {
+      "file": "src/pages/dashboard/empresas/[companyId]/seus_documentos/pgr/[docId].page.tsx",
+      "group": "presentationOnly"
+    }
+  ],
+  "categoryRationale": {
+    "explicitOptInOnly": "Somente glass/toolbarGlass: preserva o acabamento já homologado após desativar o padrão global; conteúdo funcional idêntico à base, descontada a propriedade e espaços.",
+    "tests": "Regressões da apresentação, filtros, temas e proteção do escopo; expectativa headerTitle corrigida para o contrato existente.",
+    "shared": "Contêineres, seleção, buscas e editores compartilhados da UI-04; defaults preservados por opt-in e bloqueio das rotas protegidas.",
+    "presentationOnly": "Importações e JSX de barras/comandos. Árvore sintática fora de imports e JSX idêntica à base; lógica de negócio e handlers externos preservados.",
+    "localPresentationState": "Adaptação de propriedades visuais, contagem/abertura dos filtros e composição das barras homologadas. Conferência manual das diferenças não JSX registrada no relatório.",
+    "newPresentationDependencies": "Componentes/tokens UI-04, estado local dos filtros e proteção de rota. Sem novas dependências npm ou contratos de API."
+  },
+  "checks": {
+    "protectedFormFilesChanged": false,
+    "apiFilesChanged": false,
+    "packageLockConfigWorkflowChanges": false,
+    "sourceRuntimeUntouched": true,
+    "tests": 16,
+    "testsFailed": 0,
+    "typescript": "passed",
+    "productionBuild": "passed",
+    "sstTests": 188,
+    "characterizationTests": 2,
+    "matrixSuites": 3,
+    "gseAiSuites": 11
+  }
+}
