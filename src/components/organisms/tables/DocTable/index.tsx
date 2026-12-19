@@ -1,15 +1,22 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
 import AddIcon from '@mui/icons-material/Add';
 import {
   editorCommandSearchSx,
   editorCommandSearchBoxSx,
 } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 import ReplayOutlined from '@mui/icons-material/ReplayOutlined';
 import VerifiedIcon from '@mui/icons-material/Verified';
-import { Box, BoxProps, FormControl, MenuItem, Select } from '@mui/material';
-import type { SelectChangeEvent } from '@mui/material/Select';
+import { Box, BoxProps } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 
@@ -164,6 +171,8 @@ export const DocTable: FC<
       workspaceName?: string;
       companyFlowSticky?: boolean;
       companyFlowBelowTabs?: boolean;
+      /** Optional command placed after Adicionar and before Atualizar. */
+      toolbarBeforeReload?: ReactNode;
     }
 > = ({
   rowsPerPage: rowsPerPageProp,
@@ -174,6 +183,7 @@ export const DocTable: FC<
   workspaceName,
   companyFlowSticky = false,
   companyFlowBelowTabs = false,
+  toolbarBeforeReload,
 }) => {
   const { handleSearchChange, search, setSearch, page, setPage } =
     useTableSearchAsync();
@@ -696,8 +706,7 @@ export const DocTable: FC<
   );
 
   const onFamilyFilterChange = useCallback(
-    (event: SelectChangeEvent<DocTableFamilyFilter>) => {
-      const value = event.target.value as DocTableFamilyFilter;
+    (value: DocTableFamilyFilter) => {
       setFamilyFilter(value);
       saveDocVersionsFamilyFilter(value);
       setPage(1);
@@ -939,6 +948,7 @@ export const DocTable: FC<
     <Box component="section">
       <Box sx={{ width: '100%' }}>
         <STableSearch
+          glass
           mb={0}
           autoFocus={false}
           commandActions
@@ -958,44 +968,17 @@ export const DocTable: FC<
           loadingReload={isLoading || isFetching || isRefetching}
           toolbarAfterAdd={
             <>
-              <FormControl
-                variant="standard"
-                size="small"
-                sx={{ minWidth: 130, ml: 2 }}
-              >
-                <Select
-                  value={familyFilter}
-                  onChange={onFamilyFilterChange}
-                  displayEmpty
-                  sx={{
-                    height: 38,
-                    fontSize: 13,
-                    '&&': {
-                      backgroundColor: 'transparent',
-                      backgroundImage: 'none',
-                      boxShadow: 'none',
-                      borderRadius: 0,
-                    },
-                    '&& .MuiSelect-select': {
-                      backgroundColor: 'transparent',
-                      boxShadow: 'none',
-                    },
-                    '&& .MuiSelect-select:focus': {
-                      backgroundColor: 'transparent',
-                    },
-                  }}
-                >
-                  <MenuItem value="all">
-                    Tipo: {FAMILY_FILTER_LABELS.all}
-                  </MenuItem>
-                  <MenuItem value="test">
-                    Tipo: {FAMILY_FILTER_LABELS.test}
-                  </MenuItem>
-                  <MenuItem value="official">
-                    Tipo: {FAMILY_FILTER_LABELS.official}
-                  </MenuItem>
-                </Select>
-              </FormControl>
+              <SToolbarFilterSelect
+                label="Tipo"
+                value={familyFilter}
+                allValue="all"
+                allLabel={FAMILY_FILTER_LABELS.all}
+                options={[
+                  { value: 'test', label: FAMILY_FILTER_LABELS.test },
+                  { value: 'official', label: FAMILY_FILTER_LABELS.official },
+                ]}
+                onChange={onFamilyFilterChange}
+              />
               <STableColumnsButton<DocTableColumnId>
                 showLabel
                 columns={columnPickerItems}
@@ -1008,15 +991,18 @@ export const DocTable: FC<
             </>
           }
           toolbarBeforeFilter={
-            <SActionButton
-              data-doc-add
-              appearance="brand-icon"
-              startIcon={<AddIcon />}
-              size="small"
-              onClick={() => onGenerateVersion()}
-            >
-              Adicionar
-            </SActionButton>
+            <>
+              <SActionButton
+                data-doc-add
+                appearance="brand-icon"
+                startIcon={<AddIcon />}
+                size="small"
+                onClick={() => onGenerateVersion()}
+              >
+                Adicionar
+              </SActionButton>
+              {toolbarBeforeReload}
+            </>
           }
           toolbarAfterReload={
             workspaceId && documentData?.id ? (

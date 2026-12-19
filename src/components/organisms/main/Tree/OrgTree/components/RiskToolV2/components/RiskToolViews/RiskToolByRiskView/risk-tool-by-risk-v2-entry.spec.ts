@@ -123,7 +123,7 @@ const TREE = 'src/components/organisms/main/Tree/OrgTree/components';
   assert.match(view, /riskToolByRiskRowIds\(rows\)/);
 
   const row = read(`${TREE}/RiskToolV2/components/RiskToolViews/RiskToolByRiskView/Row.tsx`);
-  assert.match(row, /headerTitle=\{row\.ghoName\}/);
+  assert.equal(row.includes('headerTitle={`${riskLinkOrigin(row)} · ${row.ghoName}`}'), true);
   assert.match(row, /targetGho=\{row\.gho\}/);
   assert.match(row, /<RiskCatalogRecordScope value=\{scope\}>/);
   assert.match(row, /readOnly \?\s*\(?\s*<RiskCatalogDropLock>\{columns\}<\/RiskCatalogDropLock>\s*\)?\s*:\s*\(?\s*columns/);
@@ -136,7 +136,7 @@ const TREE = 'src/components/organisms/main/Tree/OrgTree/components';
   assert.match(box, /headerTitle \? \(/);
 
   const expand = read(`${TREE}/RiskToolV2/components/RiskToolViews/RiskToolGSEView/RiskRowsExpandContext.tsx`);
-  assert.match(expand, /useState<Set<string>>\(\s*\(\) => new Set\(\),\s*\)/, 'começa recolhido');
+  assert.match(expand, /useState<Set<string>>\(\s*\(\) => new Set\(\),?\s*\)/, 'começa recolhido');
 
   const gseRow = read(`${TREE}/RiskToolV2/components/RiskToolViews/RiskToolGSEView/Row/index.tsx`);
   assert.equal(gseRow.includes('RiskCatalogRecordScope'), false);

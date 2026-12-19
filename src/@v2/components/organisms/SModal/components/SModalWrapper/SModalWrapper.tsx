@@ -102,17 +102,26 @@ export const SModalWrapper = ({
             text={closeButtonOptions?.text || 'Cancelar'}
           />
         )}
-        {onSubmit && (
-          <SButton
-            onClick={onSubmit}
-            minWidth={100}
-            color="primary"
-            loading={loading}
-            variant="contained"
-            size="l"
-            text={submitButtonOptions?.text || 'Salvar'}
-          />
-        )}
+        {onSubmit &&
+          (submitButtonOptions?.appearance ? (
+            <SActionButton
+              appearance={submitButtonOptions.appearance}
+              onClick={onSubmit}
+              loading={loading}
+            >
+              {submitButtonOptions.text || 'Salvar'}
+            </SActionButton>
+          ) : (
+            <SButton
+              onClick={onSubmit}
+              minWidth={100}
+              color="primary"
+              loading={loading}
+              variant="contained"
+              size="l"
+              text={submitButtonOptions?.text || 'Salvar'}
+            />
+          ))}
       </SModalButtons>
     </SModalPaper>
   );

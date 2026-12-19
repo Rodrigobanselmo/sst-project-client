@@ -1,4 +1,5 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RemoveCircleIcon from '@mui/icons-material/RemoveCircle';
@@ -6,10 +7,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import { Box, Button, Checkbox, TextField } from '@mui/material';
-import SFlex from 'components/atoms/SFlex';
 import { STagButton } from 'components/atoms/STagButton';
 import SText from 'components/atoms/SText';
 import STooltip from 'components/atoms/STooltip';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 
 import {
   buildHierarchyLinkTreeModel,
@@ -169,23 +170,22 @@ export function HierarchyLinkTree({
 
   return (
     <Box mt={2}>
-      <TextField
-        size="small"
-        fullWidth
-        value={search}
-        label={modern ? 'Pesquisar cargos e setores' : undefined}
-        placeholder="Pesquisar por nome..."
-        onChange={(event) => setSearch(event.target.value)}
-        inputProps={{ 'aria-label': 'Pesquisar por nome na hierarquia' }}
-        sx={{
-          mb: 1,
-          '& .MuiInputBase-root': {
-            minHeight: 36,
-            ...(modern ? { borderRadius: '16px' } : {}),
-          },
-        }}
-      />
-      <SFlex align="center" gap={1} mb={1} flexWrap="wrap">
+      <SToolbarBar
+        mb={1}
+        sx={{ width: '100%' }}
+        search={
+          <TextField
+            size="small"
+            fullWidth
+            value={search}
+            label={modern ? 'Pesquisar cargos e setores' : undefined}
+            placeholder="Pesquisar por nome..."
+            onChange={(event) => setSearch(event.target.value)}
+            inputProps={{ 'aria-label': 'Pesquisar por nome na hierarquia' }}
+            sx={toolbarSearchFieldSx}
+          />
+        }
+      >
         <RoutineButton
           size="small"
           onClick={() => setCollapsedIds([])}
@@ -239,7 +239,7 @@ export function HierarchyLinkTree({
         <SText fontSize={13} color="text.secondary" sx={{ ml: 'auto' }}>
           {model.summary}
         </SText>
-      </SFlex>
+      </SToolbarBar>
       <Box
         role="tree"
         aria-label="Hierarquia da empresa"

@@ -1,9 +1,9 @@
 import {
   RiskCommandBar,
   RiskCommandButton,
-  editorCommandSearchSx,
   editorCommandSearchBoxSx,
 } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { RiskEditorActionsOutlet } from 'components/organisms/main/CompanyFlow/RiskEditorActionsContext';
 import { SInput } from 'components/atoms/SInput';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
@@ -449,7 +449,7 @@ export const HierarchyHomoTable: FC<
                   sx={{ fontSize: 19, color: 'text.secondary' }}
                 />
               }
-              sx={editorCommandSearchSx}
+              sx={toolbarSearchFieldSx}
               onChange={(e) => handleSearchChange(e.target.value)}
             />
           </Box>
@@ -480,6 +480,7 @@ export const HierarchyHomoTable: FC<
         <Box sx={{ mb: 8 }}>
           <RiskEditorSection title="Cargos e hierarquia" variant="line">
             <STableSearch
+              glass
               autoFocus={false}
               mb={0}
               sx={riskEditorSearchSx}

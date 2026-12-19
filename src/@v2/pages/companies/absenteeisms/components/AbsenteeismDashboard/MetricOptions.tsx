@@ -18,7 +18,7 @@ export function MetricOptions<T>({
     <Box
       role="group"
       aria-label="Opções da métrica"
-      sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, minWidth: 0 }}
+      sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}
     >
       {options.map((option) => (
         <SActionButton

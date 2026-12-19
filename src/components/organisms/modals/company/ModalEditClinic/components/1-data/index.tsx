@@ -163,6 +163,7 @@ export const DataModalCompanyStep = (props: IUseAddCompany) => {
           )}
         </SFlex>
         <DraftEditor
+          toolbarGlass
           mt={10}
           size="xs"
           label="Observações"

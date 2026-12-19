@@ -303,17 +303,7 @@ export const BiologicalIndicatorsListPage: FC = () => {
           }}
         >
           <STableSearch
-            inputProps={{
-              variant: 'standard',
-              noEffect: true,
-              backgroundColor: 'transparent',
-              sx: {
-                '& .MuiInputBase-root': {
-                  bgcolor: 'transparent',
-                  borderRadius: 0,
-                },
-              },
-            }}
+            glass
             search={filters.search}
             onSearch={(search) => patchFilters({ search })}
           >

@@ -21,6 +21,7 @@ export interface SModalWrapperProps {
     onClick: () => void;
   };
   submitButtonOptions?: {
+    appearance?: 'glass' | 'brand-light' | 'brand-heavy';
     text?: string;
   };
 }

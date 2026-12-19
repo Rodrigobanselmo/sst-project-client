@@ -1,6 +1,7 @@
 import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { Box } from '@mui/material';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { SDatePicker } from '@v2/components/forms/fields/SDatePicker/SDatePicker';
 import { SSearchSelect } from '@v2/components/forms/fields/SSearchSelect/SSearchSelect';
 import { SSearchSelectMultiple } from '@v2/components/forms/fields/SSearchSelect/SSearchSelectMultiple';
@@ -61,7 +62,7 @@ export const AbsenteeismDashboard = ({ companyId }: { companyId: string }) => {
       }}
     >
       <GraphBarTimeCompare companyId={companyId} />
-      <SFlex gap={6} pb={8} flexWrap="wrap">
+      <SToolbarBar sx={{ width: '100%', mb: 8 }}>
         <SSearchSelect
           label="Ano"
           boxProps={{ width: '100px' }}
@@ -128,7 +129,7 @@ export const AbsenteeismDashboard = ({ companyId }: { companyId: string }) => {
           }
           onChange={(date) => setQueryParams({ endDate: date })}
         />
-      </SFlex>
+      </SToolbarBar>
       <SFlex gap={6} flexDirection="column">
         <SFlex gap={6} display="grid" gridTemplateColumns="minmax(0, 1fr)">
           <TableHierarchyTotal

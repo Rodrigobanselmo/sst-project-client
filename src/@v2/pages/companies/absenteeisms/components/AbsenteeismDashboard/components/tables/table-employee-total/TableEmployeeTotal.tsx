@@ -156,6 +156,7 @@ export const TableEmployeeTotal = ({ companyId, ...props }: Props) => {
         />
       </SFlex>
       <STableSearch
+        glass
         inputProps={{
           inputProps: {
             style: { height: '13px', fontSize: '14px', minWidth: 0 },

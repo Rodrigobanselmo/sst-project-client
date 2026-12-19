@@ -1,3 +1,4 @@
+import type { EntityCategoryPickerProps } from '../RiskToolTopButtons/EntityCategoryPicker';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { IGhoState } from 'store/reducers/hierarchy/ghoSlice';
 
@@ -9,6 +10,8 @@ import { ViewTypeEnum } from '../../utils/view-risk-type.constant';
 import { IHierarchyTreeMapObject } from '../RiskToolViews/RiskToolRiskView/types';
 
 export interface SideHeaderProps {
+  toolbarCommands?: boolean;
+  entityPickerProps?: Omit<EntityCategoryPickerProps, 'renderToolbar'>;
   scrollWithTable?: boolean;
   isAddLoading?: boolean;
   riskInit?: boolean;

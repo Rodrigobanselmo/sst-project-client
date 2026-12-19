@@ -1,4 +1,6 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
 import { riskSubTypeDialogSx } from '../risk-sub-type-presentation.styles';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
@@ -342,20 +344,19 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
               acumulados ({cumulativeAnalyzed} analisados no total).
             </Typography>
 
-            <Box
-              display="flex"
-              flexWrap="wrap"
-              gap={2}
+            <SToolbarBar
               mb={2}
-              alignItems="center"
+              sx={{ width: '100%' }}
+              search={
+                <TextField
+                  size="small"
+                  placeholder="Buscar nesta revisão (nome, CAS, eSocial)..."
+                  value={filterSearch}
+                  onChange={(e) => setFilterSearch(e.target.value)}
+                  sx={toolbarSearchFieldSx}
+                />
+              }
             >
-              <TextField
-                size="small"
-                placeholder="Buscar nesta revisão (nome, CAS, eSocial)..."
-                value={filterSearch}
-                onChange={(e) => setFilterSearch(e.target.value)}
-                sx={{ minWidth: 260 }}
-              />
               <FormControlLabel
                 control={
                   <Switch
@@ -409,7 +410,7 @@ export const RiskSubTypeAiSuggestReviewModal: FC<Props> = ({
                     : 'Analisar próximo lote'}
                 </SActionButton>
               )}
-            </Box>
+            </SToolbarBar>
 
             {loadingNextBatch && renderProcessingState(true)}
 

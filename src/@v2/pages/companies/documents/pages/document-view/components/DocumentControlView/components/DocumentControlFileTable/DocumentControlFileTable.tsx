@@ -44,6 +44,7 @@ export const DocumentControlFileTable = ({ files, onEdit, onAdd }: Props) => {
   return (
     <Box>
       <STableSearch
+        glass
         search={queryParams.search}
         onSearch={(search) => onFilterData({ search })}
       >

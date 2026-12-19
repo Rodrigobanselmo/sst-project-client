@@ -8,6 +8,7 @@ import { editorCommandSearchBoxSx } from 'components/organisms/main/CompanyFlow/
 import React, { FC, useCallback, useEffect, useRef } from 'react';
 
 import { Box } from '@mui/material';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import SFlex from 'components/atoms/SFlex';
 import { STagButton } from 'components/atoms/STagButton';
 import SText from 'components/atoms/SText';
@@ -246,7 +247,7 @@ export const HierarchyFilter: FC<
   const selectedCount = selectedNodeIds.length;
 
   return (
-    <SFlex align="center" gap={4} ml={13} mt={4} flexWrap="wrap">
+    <SToolbarBar sx={{ width: '100%', mt: 4 }}>
       {/* Preserve the action positions while the editing controls are unavailable. */}
       <Box
         inert={actionsOnly}
@@ -383,6 +384,6 @@ export const HierarchyFilter: FC<
       </Box>
 
       {children}
-    </SFlex>
+    </SToolbarBar>
   );
 };

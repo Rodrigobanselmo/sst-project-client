@@ -22,6 +22,7 @@ import {
 import { useWizard } from 'react-use-wizard';
 import { createPortal } from 'react-dom';
 import { Box } from '@mui/material';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 
 const RiskEditorActionsContext = createContext<{
   auxiliaryTarget: HTMLDivElement | null;
@@ -71,12 +72,9 @@ export function RiskEditorPageActions({ children }: { children: ReactNode }) {
       context.target,
     )
   ) : (
-    <Box
+    <SToolbarBar
       sx={{
-        display: 'flex',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: 4,
+        width: '100%',
         mt: 4,
         mb: 4,
       }}
@@ -87,7 +85,7 @@ export function RiskEditorPageActions({ children }: { children: ReactNode }) {
       />
       {horizontalPreview && <CharacterizationHistoryOutlet actions />}
       {children}
-    </Box>
+    </SToolbarBar>
   );
 }
 

@@ -245,6 +245,7 @@ export const VariablesDocTable: FC<
   return (
     <>
       <STableSearch
+        glass
         roundedActions={documentModelPresentation}
         onAddClick={onAddVariables}
         onChange={(e) => handleSearchChange(e.target.value)}

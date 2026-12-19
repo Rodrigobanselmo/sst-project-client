@@ -171,6 +171,7 @@ export const ExamsTable: FC<
   return (
     <Box display="flex" flexDirection="column" gap={2}>
       <STableSearch
+        glass
         autoFocus={false}
         inputProps={polished ? { sx: editorCommandSearchSx } : undefined}
         search={filters.search}

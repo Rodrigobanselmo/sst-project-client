@@ -2,10 +2,11 @@ import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import { hoDialogSx } from './ho-presentation.styles';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { HoCampaignPlanning, HoPlanning } from './ho-campaign-planning';
 import { HoDeleteConfirmation } from './ho-delete-confirmation';
 import { downloadHoJustification } from './ho-justification-pdf';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from 'react-query';
 import {
   Alert,
@@ -99,6 +100,7 @@ export function HoConsolidation({
   onOpenCampaign,
   onConsolidated,
   onBack,
+  listHeaderAction,
 }: {
   companyId: string;
   workspaceId: string;
@@ -107,6 +109,7 @@ export function HoConsolidation({
   onOpenCampaign: (id: string) => void;
   onConsolidated: (id: string) => void;
   onBack: () => void;
+  listHeaderAction?: ReactNode;
 }) {
   const queryClient = useQueryClient();
   const base = `/v2/companies/${companyId}/workspaces/${workspaceId}/ho-campaigns`;
@@ -252,7 +255,7 @@ export function HoConsolidation({
                 Planejamento de monitoramento químico
               </Typography>
             </Box>
-            <Stack direction="row" gap={4} flexWrap="wrap">
+            <SToolbarBar>
               <Button onClick={onBack}>Voltar para campanhas</Button>
               {activeCampaign && (
                 <Button
@@ -266,7 +269,7 @@ export function HoConsolidation({
                   Excluir campanha
                 </Button>
               )}
-            </Stack>
+            </SToolbarBar>
           </Stack>
           {records.isLoading && (
             <Typography color="text.primary" role="status">Carregando a campanha salva…</Typography>
@@ -495,9 +498,18 @@ export function HoConsolidation({
       )}
       {!draft && !activeCampaignId && (
         <Stack spacing={6}>
-          <Typography color="text.primary" component="h2" variant="h6">
-            Campanhas salvas no sistema
-          </Typography>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            flexWrap="wrap"
+            gap={6}
+          >
+            <Typography color="text.primary" component="h2" variant="h6">
+              Campanhas salvas no sistema
+            </Typography>
+            {listHeaderAction}
+          </Stack>
           {records.isLoading && (
             <Typography color="text.primary" role="status">Carregando campanhas…</Typography>
           )}

@@ -1,3 +1,6 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import DeleteOutline from '@mui/icons-material/DeleteOutline';
+import AddOutlined from '@mui/icons-material/AddOutlined';
 /* eslint-disable quotes */
 import {
   riskEditorActionSx,
@@ -11,7 +14,9 @@ import { selectRiskDataSave } from 'store/reducers/hierarchy/riskAddSlice';
 import { useAppSelector } from 'core/hooks/useAppSelector';
 import { usePreventAction } from 'core/hooks/usePreventAction';
 
-export const SaveButton: FC = () => {
+export const SaveButton: FC<{ toolbarCommand?: boolean }> = ({
+  toolbarCommand = false,
+}) => {
   const saveState = useAppSelector(selectRiskDataSave);
   const { preventDelete } = usePreventAction();
   const save = () => {
@@ -25,6 +30,29 @@ export const SaveButton: FC = () => {
       { inputConfirm: true },
     );
   };
+
+  if (toolbarCommand) {
+    return (
+      <>
+        <SActionButton
+          appearance="command"
+          startIcon={<DeleteOutline />}
+          onClick={onDelete}
+          loading={saveState.isSaving}
+        >
+          Limpar dados
+        </SActionButton>
+        <SActionButton
+          appearance="command"
+          startIcon={<AddOutlined />}
+          onClick={save}
+          loading={saveState.isSaving}
+        >
+          Adicionar
+        </SActionButton>
+      </>
+    );
+  }
 
   return (
     <>

@@ -174,6 +174,7 @@ export const HistoryScheduleExamClinicTable: FC<
         <>
           <STableTitle>Exames Agendados</STableTitle>
           <STableSearch
+            glass
             boxProps={{ sx: { flex: 1, maxWidth: 300 } }}
             addText="Agendar Exame"
             placeholder="Pesquisar por nome, cpf"

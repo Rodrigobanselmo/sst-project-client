@@ -326,6 +326,7 @@ export const ActionPlanTable = ({
     <>
       <Box>
         <STableSearch
+          glass
           autoFocus={false}
           inputProps={{
             inputProps: {

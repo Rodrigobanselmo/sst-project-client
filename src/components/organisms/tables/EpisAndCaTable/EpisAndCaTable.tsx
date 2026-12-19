@@ -4,8 +4,6 @@ import {
   Alert,
   Box,
   BoxProps,
-  Button,
-  CircularProgress,
   Divider,
   FormControl,
   InputLabel,
@@ -22,7 +20,15 @@ import { STableFilterChipList } from '@v2/components/organisms/STable/addons/add
 import { STableInfoSection } from '@v2/components/organisms/STable/addons/addons-table/STableInfoSection/STableInfoSection';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import { STableFilterButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableFilterButton/STableFilterButton';
-import { tableUtilityPillButtonProps } from 'configs/theme/brand-identity-fill';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import {
+  outlinedTableHeaderSx,
+  outlinedTableRowSx,
+} from '@v2/components/organisms/STable/common/outlined-table.styles';
+import {
+  editorCommandSearchBoxSx,
+  editorCommandSearchSx,
+} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { TABLE_PAGE_SIZE_OPTIONS } from '@v2/constants/table-pagination.constants';
 import dayjs from 'dayjs';
 import {
@@ -33,7 +39,7 @@ import {
   STableRow,
 } from 'components/atoms/STable';
 import TextIconRow from 'components/atoms/STable/components/Rows/TextIconRow';
-import STablePagination from 'components/atoms/STable/components/STablePagination';
+import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
 import { SAuthShow } from 'components/molecules/SAuthShow';
 import {
@@ -220,12 +226,11 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
     () => buildApiQuery(search, filters, sort),
     [search, filters, sort],
   );
-  const {
-    data,
-    count,
-    isLoading,
-    isError,
-  } = useQueryEpis(Math.max(0, page - 1), query, pageSize);
+  const { data, count, isLoading, isError } = useQueryEpis(
+    Math.max(0, page - 1),
+    query,
+    pageSize,
+  );
 
   const patchFilters = (patch: Partial<LocalFilters>) => {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -450,7 +455,11 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
 
   return (
     <>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: 720 }}>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ mb: 3, maxWidth: 720 }}
+      >
         Consulta da base de Equipamentos de Proteção Individual e Certificados
         de Aprovação (CA) importada do sistema CAEPI/MTE.
       </Typography>
@@ -461,8 +470,8 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
           p: 3,
           border: '1px solid',
           borderColor: 'divider',
-          borderRadius: 1,
-          bgcolor: 'background.paper',
+          borderRadius: '12px',
+          bgcolor: 'transparent',
         }}
       >
         <Typography variant="subtitle1" fontWeight={700} gutterBottom>
@@ -484,10 +493,9 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
 
         <SAuthShow roles={[RoleEnum.MASTER]}>
           <Divider sx={{ my: 2 }} />
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Importe o arquivo oficial CAEPI/MTE (RelatorioCA_*.xlsx). A
-            operação pode levar alguns minutos em bases com mais de 100 mil
-            registros.
+          <Typography variant="body2" color="text.secondary">
+            Importe o arquivo oficial CAEPI/MTE (RelatorioCA_*.xlsx). A operação
+            pode levar alguns minutos em bases com mais de 100 mil registros.
           </Typography>
           <input
             ref={fileInputRef}
@@ -501,21 +509,6 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
               uploadCaepi.mutate(file);
             }}
           />
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={
-              isUploading ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : (
-                <SUploadIcon sx={{ fontSize: 18 }} />
-              )
-            }
-            disabled={isUploading}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            {isUploading ? 'Importando base CAEPI…' : 'Importar base CAEPI'}
-          </Button>
           {isUploading && (
             <Alert severity="info" sx={{ mt: 2 }}>
               Importação em andamento. Não feche esta página — bases oficiais
@@ -526,23 +519,39 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
       </Box>
 
       <STableSearch
+        glass
         onChange={(e) => handleSearchChange(e.target.value)}
         placeholder="Pesquisar por CA ou equipamento"
+        autoFocus={false}
+        commandActions
+        boxProps={{ sx: editorCommandSearchBoxSx }}
+        sx={editorCommandSearchSx}
+        toolbarSx={{ flexWrap: 'wrap', width: '100%' }}
+        mb={4}
         pinToolbarWithFilter
         toolbarBeforeFilter={
-          <Box display="flex" alignItems="center" gap={1}>
+          <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
+            <SAuthShow roles={[RoleEnum.MASTER]}>
+              <SActionButton
+                appearance="command"
+                startIcon={<SUploadIcon sx={{ fontSize: 18 }} />}
+                loading={isUploading}
+                disabled={isUploading}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {isUploading ? 'Importando base CAEPI…' : 'Importar base CAEPI'}
+              </SActionButton>
+            </SAuthShow>
             <STableColumnsButton<EpiCaColumnId>
               showLabel
               columns={epiCaColumnPickerItems}
-              hiddenColumns={
-                hiddenColumns as Record<EpiCaColumnId, boolean>
-              }
+              hiddenColumns={hiddenColumns as Record<EpiCaColumnId, boolean>}
               setHiddenColumns={setHiddenColumnsFromPicker}
-              tableButtonProps={tableUtilityPillButtonProps}
+              tableButtonProps={{ command: true }}
             />
             <STableFilterButton
               text="Filtrar"
-              tableButtonProps={tableUtilityPillButtonProps}
+              tableButtonProps={{ command: true }}
             >
               <Box
                 display="flex"
@@ -553,7 +562,11 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
                 overflow="auto"
                 pr={1}
               >
-                <Typography variant="caption" fontWeight={700} color="text.secondary">
+                <Typography
+                  variant="caption"
+                  fontWeight={700}
+                  color="text.secondary"
+                >
                   Certificado
                 </Typography>
                 <FormControl size="small" fullWidth>
@@ -620,7 +633,11 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
                 </FormControl>
 
                 <Divider />
-                <Typography variant="caption" fontWeight={700} color="text.secondary">
+                <Typography
+                  variant="caption"
+                  fontWeight={700}
+                  color="text.secondary"
+                >
                   Fabricante
                 </Typography>
                 <TextField
@@ -642,7 +659,11 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
                 />
 
                 <Divider />
-                <Typography variant="caption" fontWeight={700} color="text.secondary">
+                <Typography
+                  variant="caption"
+                  fontWeight={700}
+                  color="text.secondary"
+                >
                   Equipamento
                 </Typography>
                 <TextField
@@ -671,7 +692,11 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
                 />
 
                 <Divider />
-                <Typography variant="caption" fontWeight={700} color="text.secondary">
+                <Typography
+                  variant="caption"
+                  fontWeight={700}
+                  color="text.secondary"
+                >
                   Laudo / norma
                 </Typography>
                 <TextField
@@ -762,52 +787,107 @@ export const EpisAndCaTable: FC<{ children?: any } & BoxProps> = () => {
         </Alert>
       )}
 
-      <STable
-        loading={isLoading}
-        columns={visibleColumns.map((h) => h.column).join(' ')}
-        rowsNumber={pageSize}
+      <Box
+        sx={{
+          mt: 12,
+          '& .MuiSkeleton-root': { borderRadius: '999px' },
+        }}
       >
-        <STableHeader>
-          {visibleColumns.map((h) =>
-            h.field ? (
-              <SortableHeader
-                key={h.id}
-                label={h.text}
-                field={h.field}
-                sort={sort}
-                onSort={onSort}
-              />
-            ) : (
-              <STableHRow key={h.id}>{h.text}</STableHRow>
-            ),
-          )}
-        </STableHeader>
-        <STableBody<IEpi>
-          rowsData={data}
-          hideLoadMore
-          rowsInitialNumber={pageSize}
-          contentEmpty="Nenhum EPI encontrado para a busca informada."
-          renderRow={(row) => (
-            <STableRow
-              key={row.id}
-              onClick={() => setSelected(row)}
-              clickable
-            >
-              {visibleColumns.map((col) => renderCell(col.id, row))}
-            </STableRow>
-          )}
-        />
-      </STable>
+        <STable
+          loading={isLoading}
+          columns={visibleColumns.map((h) => h.column).join(' ')}
+          rowsNumber={pageSize}
+        >
+          <STableHeader
+            sx={{
+              ...outlinedTableHeaderSx,
+              mt: 0,
+              mb: 10,
+            }}
+          >
+            {visibleColumns.map((h) =>
+              h.field ? (
+                <SortableHeader
+                  key={h.id}
+                  label={h.text}
+                  field={h.field}
+                  sort={sort}
+                  onSort={onSort}
+                />
+              ) : (
+                <STableHRow key={h.id}>{h.text}</STableHRow>
+              ),
+            )}
+          </STableHeader>
+          <STableBody<IEpi>
+            rowsData={data}
+            hideLoadMore
+            rowsInitialNumber={pageSize}
+            contentEmpty="Nenhum EPI encontrado para a busca informada."
+            emptySx={{ backgroundColor: 'transparent' }}
+            renderRow={(row) => (
+              <STableRow
+                key={row.id}
+                onClick={() => setSelected(row)}
+                clickable
+                tabIndex={0}
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setSelected(row);
+                  }
+                }}
+                sx={{
+                  ...outlinedTableRowSx,
+                  WebkitBoxShadow: 'none',
+                  '&:focus-visible': {
+                    outline: '2px solid',
+                    outlineColor: 'primary.main',
+                    outlineOffset: 2,
+                  },
+                }}
+              >
+                {visibleColumns.map((col) => renderCell(col.id, row))}
+              </STableRow>
+            )}
+          />
+        </STable>
+      </Box>
 
-      <STablePagination
-        mt={2}
-        registersPerPage={pageSize}
-        totalCountOfRegisters={isLoading ? undefined : count}
-        currentPage={page}
-        onPageChange={setPage}
-        pageSizeOptions={[...PAGE_SIZES]}
-        onRegistersPerPageChange={onRegistersPerPageChange}
-      />
+      <Box
+        sx={{
+          '&&&& .MuiPagination-root .MuiPaginationItem-root.MuiButtonBase-root':
+            {
+              borderRadius: '999px',
+              width: 'auto',
+              minWidth: '32px',
+              maxWidth: 'none',
+              height: 32,
+              minHeight: '32px',
+              px: '6px',
+              boxShadow: 'none',
+            },
+          '&&&& .MuiPagination-root .MuiPaginationItem-ellipsis': {
+            width: 'auto',
+            minWidth: 22,
+            maxWidth: 'none',
+            borderRadius: 0,
+            boxShadow: 'none',
+          },
+        }}
+      >
+        <STablePagination
+          mt={2}
+          limit={pageSize}
+          total={count}
+          isLoading={isLoading}
+          page={page}
+          setPage={setPage}
+          pageSizeOptions={[...PAGE_SIZES]}
+          onPageSizeChange={onRegistersPerPageChange}
+        />
+      </Box>
 
       <EpiCaDetailModal
         epi={selected}

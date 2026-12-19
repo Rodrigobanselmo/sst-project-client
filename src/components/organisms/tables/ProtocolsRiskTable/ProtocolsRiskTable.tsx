@@ -145,6 +145,7 @@ export const ProtocolsRiskTable: FC<
       )}
       <Box>
         <STableSearch
+          glass
           autoFocus={false}
           commandActions
           boxProps={{ sx: editorCommandSearchBoxSx }}

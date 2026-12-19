@@ -1,5 +1,5 @@
 /**
- * Canvas Light autenticado alinha com o off-white homologado no login.
+ * Canvas claro autenticado preserva seu token; login mantém sua superfície própria.
  * Dark permanece no token próprio.
  * npx tsx src/configs/theme/light-canvas-surface.spec.ts
  */
@@ -12,16 +12,19 @@ import { createCustomTheme } from 'configs/theme';
 const light = createCustomTheme({ interfaceTheme: 'light' });
 const dark = createCustomTheme({ interfaceTheme: 'dark' });
 
-assert.equal(light.palette.background.default, '#F7F8FA');
+assert.equal(light.palette.background.default, '#F5F5F7');
 assert.equal(light.palette.background.paper, '#FFFFFF');
-assert.equal(light.palette.sidebar.background, light.palette.background.paper);
+assert.equal(
+  light.palette.sidebar.background,
+  light.palette.background.default,
+);
 
-assert.equal(dark.palette.background.default, '#12151C');
-assert.equal(dark.palette.background.paper, '#1A202C');
-assert.equal(dark.palette.sidebar.background, dark.palette.background.paper);
+assert.equal(dark.palette.background.default, '#000000');
+assert.equal(dark.palette.background.paper, '#0C0C0C');
+assert.equal(dark.palette.sidebar.background, dark.palette.background.default);
 
 assert.equal(light.palette.background.border, '#e2e2e2');
-assert.equal(dark.palette.background.border, '#4A5568');
+assert.equal(dark.palette.background.border, '#333333');
 
 const hoverBorderFiles = [
   'src/components/atoms/SInput/styles.ts',
@@ -30,7 +33,6 @@ const hoverBorderFiles = [
   'src/components/atoms/SAuto/styles.ts',
   'src/components/atoms/SInputEdit/styles.ts',
   'src/components/atoms/STextarea/styles.ts',
-  'src/components/organisms/main/Tree/OrgTree/components/GhoTool/components/HierarchyFilter/styles.ts',
 ];
 
 for (const file of hoverBorderFiles) {
@@ -47,8 +49,24 @@ for (const file of hoverBorderFiles) {
   );
 }
 
+const hierarchyFilter = readFileSync(
+  resolve(
+    'src/components/organisms/main/Tree/OrgTree/components/GhoTool/components/HierarchyFilter/styles.ts',
+  ),
+  'utf8',
+);
+assert.match(hierarchyFilter, /\.\.\.toolbarSearchFieldSx/);
+const toolbarStyles = readFileSync(
+  resolve('src/configs/theme/toolbar-glass.ts'),
+  'utf8',
+);
+assert.match(
+  toolbarStyles,
+  /MuiOutlinedInput-root:hover.*borderColor: 'text.secondary'/,
+);
+
 const palette = readFileSync(resolve('src/configs/theme/palette.ts'), 'utf8');
-assert.match(palette, /default: '#F7F8FA'/);
+assert.match(palette, /default: '#F5F5F7'/);
 assert.equal(palette.includes('#dddee2'), false);
 
 const loginStyles = readFileSync(

@@ -322,6 +322,7 @@ export const CompaniesTable: FC<
       )}
       <Box>
         <STableSearch
+          glass
           key={searchInputKey}
           autoFocus={false}
           commandActions={userManagementPresentation || !isSelect}

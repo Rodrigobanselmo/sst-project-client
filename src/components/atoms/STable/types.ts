@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 
-import { BoxProps } from '@mui/material';
+import { BoxProps, SxProps, Theme } from '@mui/material';
 
 export interface STableProps extends BoxProps {
   columns: string;
@@ -17,4 +17,5 @@ export interface STableBodyProps<T> extends BoxProps {
   hideLoadMore?: boolean;
   hideEmpty?: boolean;
   contentEmpty?: ReactNode;
+  emptySx?: SxProps<Theme>;
 }

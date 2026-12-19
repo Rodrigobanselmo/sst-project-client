@@ -41,6 +41,7 @@ import SSaveIcon from 'assets/icons/SSaveIcon';
 import STooltip from 'components/atoms/STooltip';
 import { SiMicrosoftword } from 'react-icons/si';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import SText from 'components/atoms/SText';
 import { SContainer } from 'components/atoms/SContainer';
 import SModal, {
@@ -580,14 +581,7 @@ export function PgrModelBuilderPage() {
             aria-label="Ações da prévia"
             sx={{ gridArea: 'actions', minWidth: 0 }}
           >
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: 4,
-              }}
-            >
+            <SToolbarBar sx={{ width: '100%' }}>
               <SActionButton
                 appearance="command"
                 startIcon={<AddOutlined />}
@@ -680,7 +674,7 @@ export function PgrModelBuilderPage() {
               </STooltip>
               <SActionButton
                 appearance="command"
-                startIcon={<SiMicrosoftword size={24} aria-hidden="true" />}
+                startIcon={<SiMicrosoftword size={18} aria-hidden="true" />}
                 disabled={!ready}
                 onClick={download}
               >
@@ -694,7 +688,7 @@ export function PgrModelBuilderPage() {
               >
                 Salvar
               </SActionButton>
-            </Box>
+            </SToolbarBar>
           </Box>
         </Box>
         <SModal

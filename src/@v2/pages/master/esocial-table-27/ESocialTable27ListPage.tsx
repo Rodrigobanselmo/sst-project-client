@@ -88,7 +88,7 @@ export const ESocialTable27ListPage: FC = () => {
         </Box>
 
         <Paper sx={{ p: 2 }}>
-          <STableSearch search={search} onSearch={handleSearch}>
+          <STableSearch glass search={search} onSearch={handleSearch}>
             <STableSearchContent>
               <STableColumnsButton
                 showLabel

@@ -1,5 +1,5 @@
 import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
-import { SSearchActionBar } from 'components/atoms/SSearchActionBar';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import SearchIcon from '@mui/icons-material/Search';
 import AddIcon from '@mui/icons-material/Add';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
@@ -8,7 +8,7 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
 import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
 import StarOutlineIcon from '@mui/icons-material/StarOutline';
-import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
@@ -212,8 +212,9 @@ export function CharacterizationAiProfilesPageContent({
     >
       <CharacterizationSummarySection />
 
-      <SSearchActionBar
-        sx={{ mt: 10, mb: 8 }}
+      <SToolbarBar
+        mt={10}
+        mb={8}
         search={
           <TextField
             placeholder="Pesquisar especialistas..."
@@ -229,7 +230,7 @@ export function CharacterizationAiProfilesPageContent({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             sx={{
-              ...editorCommandSearchSx,
+              ...toolbarSearchFieldSx,
               '&&': { width: { xs: '100%', sm: 280 } },
             }}
           />
@@ -273,7 +274,7 @@ export function CharacterizationAiProfilesPageContent({
         >
           Novo especialista
         </SActionButton>
-      </SSearchActionBar>
+      </SToolbarBar>
       <Menu
         anchorEl={statusAnchor}
         open={Boolean(statusAnchor)}

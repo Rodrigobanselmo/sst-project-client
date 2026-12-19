@@ -862,6 +862,7 @@ export const ItemWrapper: React.FC<{ children?: any } & Props> = ({
                     </SText>
                   )}
                   <DraftEditor
+                    toolbarGlass
                     size="model"
                     handlePastedText={handlePastedText}
                     mt={5}

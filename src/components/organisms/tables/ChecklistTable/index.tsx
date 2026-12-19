@@ -51,6 +51,7 @@ export const ChecklistTable: FC<{ children?: any } & BoxProps> = () => {
     <>
       <STableTitle icon={LibraryAddCheckIcon}>Checklist</STableTitle>
       <STableSearch
+        glass
         onAddClick={() => onOpenModal(ModalEnum.CHECKLIST_ADD)}
         onChange={(e) => handleSearchChange(e.target.value)}
       />

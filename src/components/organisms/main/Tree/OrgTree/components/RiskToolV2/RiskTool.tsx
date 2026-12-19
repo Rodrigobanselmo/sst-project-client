@@ -1,4 +1,3 @@
-import { EntityCategoryPicker } from './components/RiskToolTopButtons/EntityCategoryPicker';
 import { parseRiskLinkageView } from 'core/constants/risk-linkage-navigation.constants';
 import { HierarchyRiskLevelProvider } from './components/HierarchyRiskLevel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -42,6 +41,7 @@ import {
 } from './components/RiskToolTopButtons';
 import { SideSelectViewContent } from './components/SideSelectViewContent';
 import { RiskToolByRiskView } from './components/RiskToolViews/RiskToolByRiskView';
+import { RiskLinkageToolbar } from './components/RiskLinkageToolbar';
 import { RiskToolTopButtonsSelectRisk } from './components/RiskToolTopButtons/SelectRisk';
 import { RiskToolRiskView } from './components/RiskToolViews/RiskToolRiskView';
 import { RiskToolGSEView } from './components/RiskToolViews/RiskToolGSEView';
@@ -550,49 +550,32 @@ export const RiskToolV2 = ({
               selectExpanded={!!selectExpanded}
               fillParent={embedded}
             >
-              <RiskToolTopButtons
-                entityPicker={
-                  directEntityPicker && companyId ? (
-                    <EntityCategoryPicker
-                      companyId={companyId}
-                      active={effectiveViewDataType}
-                      onChoose={chooseEntity}
-                      onAdd={addEntity}
-                    />
-                  ) : embedded &&
-                    enableViewModes &&
-                    viewType === ViewTypeEnum.SIMPLE_BY_RISK ? (
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <span>Fator de risco:</span>
-                      <RiskToolTopButtonsSelectRisk
-                        companyId={companyId}
-                        riskGroupId={riskGroupIdMemo}
-                        viewType={viewType}
-                        enableViewModes={enableViewModes}
-                      />
-                    </Box>
-                  ) : undefined
-                }
-                enableViewModes={enableViewModes}
-                hideViewModeNavigation={embedded && enableViewModes}
-                onChangeView={handleChangeView}
-                onChangeViewData={handleChangeViewData}
-                viewType={viewType}
-                viewDataType={effectiveViewDataType}
-                handleSelectGHO={handleSelectGHO}
-                riskInit={true}
-                riskGroupId={riskGroupIdMemo}
-                companyId={companyId}
-                hideViewSwitcher={hideViewSwitcher}
-                hideCloseButton={embedded}
-              />
+              {!directEntityPicker &&
+                !(
+                  embedded &&
+                  enableViewModes &&
+                  viewType === ViewTypeEnum.SIMPLE_BY_RISK
+                ) && (
+                  <RiskToolTopButtons
+                    toolbarCommands={
+                      embedded &&
+                      enableViewModes &&
+                      viewType === ViewTypeEnum.MULTIPLE
+                    }
+                    enableViewModes={enableViewModes}
+                    hideViewModeNavigation={embedded && enableViewModes}
+                    onChangeView={handleChangeView}
+                    onChangeViewData={handleChangeViewData}
+                    viewType={viewType}
+                    viewDataType={effectiveViewDataType}
+                    handleSelectGHO={handleSelectGHO}
+                    riskInit={true}
+                    riskGroupId={riskGroupIdMemo}
+                    companyId={companyId}
+                    hideViewSwitcher={hideViewSwitcher}
+                    hideCloseButton={embedded}
+                  />
+                )}
               <STTableContainer
                 sx={{
                   flex: 1,
@@ -615,6 +598,21 @@ export const RiskToolV2 = ({
                     viewType === ViewTypeEnum.SIMPLE_BY_RISK
                   ) && (
                     <RiskToolHeader
+                      toolbarCommands={
+                        embedded &&
+                        enableViewModes &&
+                        viewType === ViewTypeEnum.MULTIPLE
+                      }
+                      entityPickerProps={
+                        directEntityPicker && companyId
+                          ? {
+                              companyId,
+                              active: effectiveViewDataType,
+                              onChoose: chooseEntity,
+                              onAdd: addEntity,
+                            }
+                          : undefined
+                      }
                       scrollWithTable={embedded}
                       actions={
                         <RiskToolActions
@@ -676,11 +674,31 @@ export const RiskToolV2 = ({
                           risk={risk}
                           riskGroupId={riskGroupIdMemo}
                           viewData="ALL"
+                          toolbarActions={
+                            <RiskToolTopButtonsSelectRisk
+                              toolbarCommand
+                              companyId={companyId}
+                              riskGroupId={riskGroupIdMemo}
+                              viewType={viewType}
+                              enableViewModes={enableViewModes}
+                            />
+                          }
                         />
                       ) : (
-                        <Box sx={{ py: 8, color: 'text.secondary' }}>
-                          Selecione um fator de risco para visualizar todos os
-                          seus vínculos.
+                        <Box sx={{ color: 'text.secondary' }}>
+                          <RiskLinkageToolbar>
+                            <RiskToolTopButtonsSelectRisk
+                              toolbarCommand
+                              companyId={companyId}
+                              riskGroupId={riskGroupIdMemo}
+                              viewType={viewType}
+                              enableViewModes={enableViewModes}
+                            />
+                          </RiskLinkageToolbar>
+                          <Box sx={{ py: 8 }}>
+                            Selecione um fator de risco para visualizar todos os
+                            seus vínculos.
+                          </Box>
                         </Box>
                       ))}
                     {viewType === ViewTypeEnum.SIMPLE_BY_RISK &&
@@ -698,6 +716,7 @@ export const RiskToolV2 = ({
                       )}
                     {viewType === ViewTypeEnum.MULTIPLE && (
                       <SideSelectViewContent
+                        toolbarCommands={embedded && enableViewModes}
                         viewDataType={effectiveViewDataType}
                         handleSelectGHO={handleSelectGHO}
                         handleEditGHO={handleEditGHO}

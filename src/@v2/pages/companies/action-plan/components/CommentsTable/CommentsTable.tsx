@@ -144,6 +144,7 @@ export const CommentsTable = ({
         }}
       >
         <STableSearch
+          glass
           autoFocus={false}
           inputProps={{
             inputProps: {

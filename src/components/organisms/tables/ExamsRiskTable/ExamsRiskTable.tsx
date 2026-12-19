@@ -18,7 +18,7 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import PlaylistAddIcon from '@mui/icons-material/PlaylistAdd';
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
-import { Alert, Box, BoxProps, FormControlLabel, Switch } from '@mui/material';
+import { Alert, Box, BoxProps } from '@mui/material';
 import SCheckBox from 'components/atoms/SCheckBox';
 import STooltip from 'components/atoms/STooltip';
 import {
@@ -930,6 +930,7 @@ export const ExamsRiskTable: FC<
         </SText>
       )}
       <STableSearch
+        glass
         autoFocus={false}
         commandActions={polished}
         sx={
@@ -1004,48 +1005,30 @@ export const ExamsRiskTable: FC<
                 flexWrap="wrap"
                 alignItems="center"
               >
-                <FormControlLabel
-                  control={
-                    <Switch
-                      size="small"
-                      checked={showPendingOnly}
-                      onChange={(event) =>
-                        setShowPendingOnly(event.target.checked)
-                      }
-                    />
+                <SActionButton
+                  appearance="command"
+                  aria-pressed={showPendingOnly}
+                  sx={{
+                    color: showPendingOnly ? 'primary.main' : 'text.primary',
+                  }}
+                  onClick={() => setShowPendingOnly((current) => !current)}
+                >
+                  Mostrar só pendências do vínculo
+                </SActionButton>
+                <SActionButton
+                  appearance="command"
+                  aria-pressed={showCoveragePendingOnly}
+                  sx={{
+                    color: showCoveragePendingOnly
+                      ? 'primary.main'
+                      : 'text.primary',
+                  }}
+                  onClick={() =>
+                    setShowCoveragePendingOnly((current) => !current)
                   }
-                  label={
-                    <SText
-                      color="text.primary"
-                      fontSize={12}
-                      whiteSpace="nowrap"
-                    >
-                      Mostrar só pendências do vínculo
-                    </SText>
-                  }
-                  sx={{ mr: 0 }}
-                />
-                <FormControlLabel
-                  control={
-                    <Switch
-                      size="small"
-                      checked={showCoveragePendingOnly}
-                      onChange={(event) =>
-                        setShowCoveragePendingOnly(event.target.checked)
-                      }
-                    />
-                  }
-                  label={
-                    <SText
-                      color="text.primary"
-                      fontSize={12}
-                      whiteSpace="nowrap"
-                    >
-                      Mostrar somente pendências de cobertura
-                    </SText>
-                  }
-                  sx={{ mr: 0 }}
-                />
+                >
+                  Mostrar somente pendências de cobertura
+                </SActionButton>
               </Box>
             )}
           </>

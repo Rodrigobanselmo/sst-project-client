@@ -8,6 +8,9 @@ import {
   hasCurrentNioshNotFoundSearch,
   NIOSH_METHOD_NOT_FOUND_REFERENCE,
 } from 'core/utils/niosh-method-search.util';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useQuery } from 'react-query';
@@ -215,21 +218,11 @@ function Campaigns({
       onOpenCampaign={openSavedCampaign}
       onConsolidated={linkDraftToCampaign}
       onBack={backToCampaigns}
-    />
-  );
-  if (activeCampaignId) return consolidation;
-
-  return (
-    <Stack spacing={8}>
-      {storageError && (
-        <Alert severity="error">
-          Não foi possível acessar os rascunhos deste navegador.
-        </Alert>
-      )}
-      {!draft && (
-        <Box>
-          <Button
-            variant="contained"
+      listHeaderAction={
+        !draft ? (
+          <SActionButton
+            appearance="brand-icon"
+            startIcon={<AddOutlinedIcon />}
             onClick={() =>
               setDraft({
                 id: crypto.randomUUID(),
@@ -240,8 +233,19 @@ function Campaigns({
             }
           >
             Nova campanha
-          </Button>
-        </Box>
+          </SActionButton>
+        ) : null
+      }
+    />
+  );
+  if (activeCampaignId) return consolidation;
+
+  return (
+    <Stack spacing={8}>
+      {storageError && (
+        <Alert severity="error">
+          Não foi possível acessar os rascunhos deste navegador.
+        </Alert>
       )}
       {consolidation}
       {!draft ? (
@@ -525,7 +529,7 @@ function Campaigns({
               </Table>
             </TableContainer>
           )}
-          <Stack direction="row" flexWrap="wrap" alignItems="center" gap={8}>
+          <SToolbarBar sx={{ width: '100%' }}>
             <Button onClick={() => setDraft(null)}>
               Voltar para campanhas
             </Button>
@@ -541,7 +545,7 @@ function Campaigns({
             >
               Salvar rascunho local ({selected.length})
             </Button>
-          </Stack>
+          </SToolbarBar>
         </>
       )}
       <HoDeleteConfirmation

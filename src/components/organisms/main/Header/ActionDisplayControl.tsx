@@ -20,7 +20,7 @@ import {
   ListItemText,
   Tooltip,
 } from '@mui/material';
-import ViewCompactOutlined from '@mui/icons-material/ViewCompactOutlined';
+import FormatListBulletedOutlined from '@mui/icons-material/FormatListBulletedOutlined';
 import CheckRounded from '@mui/icons-material/CheckRounded';
 import {
   ActionDisplay,
@@ -269,16 +269,16 @@ export function ActionDisplayControl() {
         </Alert>
       </Snackbar>
 
-      <Tooltip title="Exibição dos botões">
+      <Tooltip title="Apresentação dos comandos">
         <IconButton
-          aria-label="Exibição dos botões"
+          aria-label="Apresentação dos comandos"
           aria-haspopup="menu"
           aria-expanded={Boolean(anchor)}
           aria-controls={anchor ? 'action-display-menu' : undefined}
           onClick={(event) => setAnchor(event.currentTarget)}
           sx={{ width: 36, height: 36, color: 'text.primary' }}
         >
-          <ViewCompactOutlined />
+          <FormatListBulletedOutlined />
         </IconButton>
       </Tooltip>
       <Menu
@@ -294,7 +294,7 @@ export function ActionDisplayControl() {
             backgroundImage: 'none',
           },
         }}
-        MenuListProps={{ 'aria-label': 'Exibição dos botões' }}
+        MenuListProps={{ 'aria-label': 'Apresentação dos comandos' }}
       >
         {options.map((option) => (
           <MenuItem

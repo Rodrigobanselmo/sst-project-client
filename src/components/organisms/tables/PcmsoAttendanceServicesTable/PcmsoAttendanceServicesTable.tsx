@@ -96,6 +96,7 @@ export const PcmsoAttendanceServicesTable: FC<
         <>
           <STableTitle>Serviços de atendimento de referência</STableTitle>
           <STableSearch
+            glass
             onAddClick={onAddService}
             onChange={(e) => handleSearchChange(e.target.value)}
           />

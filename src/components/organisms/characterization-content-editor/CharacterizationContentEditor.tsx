@@ -9,6 +9,7 @@ import FormatIndentIncreaseIcon from '@mui/icons-material/FormatIndentIncrease';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import SubjectIcon from '@mui/icons-material/Subject';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { markInputRule, markPasteRule } from '@tiptap/core';
 import Bold from '@tiptap/extension-bold';
 import Paragraph from '@tiptap/extension-paragraph';
@@ -345,19 +346,7 @@ export function CharacterizationContentEditor({
           overflow: 'hidden',
         }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 0.25,
-            px: 6,
-            py: 0.25,
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            backgroundColor: (theme) =>
-              theme.palette.mode === 'dark' ? 'background.default' : 'grey.50',
-          }}
-        >
+        <SToolbarBar sx={{ width: '100%' }}>
           <ToolbarButton
             label="Negrito"
             active={boldActive}
@@ -488,7 +477,7 @@ export function CharacterizationContentEditor({
           >
             <FormatIndentIncreaseIcon fontSize="small" />
           </ToolbarButton>
-        </Box>
+        </SToolbarBar>
         <Box
           sx={{
             px: 1.25,

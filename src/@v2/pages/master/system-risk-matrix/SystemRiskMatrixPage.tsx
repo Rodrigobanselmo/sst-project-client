@@ -15,6 +15,7 @@ import { useRouter } from 'next/router';
 import { SAuthShow } from 'components/molecules/SAuthShow';
 import { RoutesEnum } from 'core/enums/routes.enums';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { RoleEnum } from 'project/enum/roles.enums';
 
 import { SAccordion } from '@v2/components/organisms/SAccordion/SAccordion';
@@ -291,7 +292,7 @@ export const SystemRiskMatrixPage: FC = () => {
               </Box>
             </SAccordion>
           </Box>
-          <Box display="flex" gap="16px" flexWrap="wrap">
+          <SToolbarBar sx={{ width: '100%' }}>
             <SActionButton
               appearance="brand-light"
               disabled={busy}
@@ -306,7 +307,7 @@ export const SystemRiskMatrixPage: FC = () => {
             >
               Salvar
             </SActionButton>
-          </Box>
+          </SToolbarBar>
         </Box>
 
         {isLoading && (

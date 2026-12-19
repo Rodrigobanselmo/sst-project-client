@@ -1,4 +1,7 @@
+import TableRowsOutlinedIcon from '@mui/icons-material/TableRowsOutlined';
+import ViewColumnOutlinedIcon from '@mui/icons-material/ViewColumnOutlined';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { useState } from 'react';
 
 import { Alert, Box, CircularProgress, Typography } from '@mui/material';
@@ -73,46 +76,44 @@ export function SectorRiskPresenceView({
 
   return (
     <Box>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-          mb: '16px',
-          flexWrap: 'wrap',
-        }}
+      <SToolbarBar sx={{ width: '100%', mb: '16px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 2,
+            ml: 'auto',
+          }}
+        >
+          <SActionButton
+            appearance={
+              orientation === 'RISKS_IN_ROWS' ? 'brand-icon' : 'command'
+            }
+            startIcon={<TableRowsOutlinedIcon />}
+            aria-pressed={orientation === 'RISKS_IN_ROWS'}
+            onClick={() => setOrientation('RISKS_IN_ROWS')}
+          >
+            Riscos nas linhas
+          </SActionButton>
+          <SActionButton
+            appearance={
+              orientation === 'SECTORS_IN_ROWS' ? 'brand-icon' : 'command'
+            }
+            startIcon={<ViewColumnOutlinedIcon />}
+            aria-pressed={orientation === 'SECTORS_IN_ROWS'}
+            onClick={() => setOrientation('SECTORS_IN_ROWS')}
+          >
+            Setores nas linhas
+          </SActionButton>
+        </Box>
+      </SToolbarBar>
+      <Typography
+        variant="caption"
+        sx={{ color: 'text.secondary', display: 'block', mb: '16px' }}
       >
-        <Typography
-          variant="body2"
-          sx={{ color: 'text.primary', fontWeight: 600, mr: 3 }}
-        >
-          Organizar por:
-        </Typography>
-        <SActionButton
-          size="small"
-          appearance={orientation === 'RISKS_IN_ROWS' ? 'brand-light' : 'glass'}
-          aria-pressed={orientation === 'RISKS_IN_ROWS'}
-          onClick={() => setOrientation('RISKS_IN_ROWS')}
-        >
-          Riscos nas linhas
-        </SActionButton>
-        <SActionButton
-          size="small"
-          appearance={
-            orientation === 'SECTORS_IN_ROWS' ? 'brand-light' : 'glass'
-          }
-          aria-pressed={orientation === 'SECTORS_IN_ROWS'}
-          onClick={() => setOrientation('SECTORS_IN_ROWS')}
-        >
-          Setores nas linhas
-        </SActionButton>
-        <Typography
-          variant="caption"
-          sx={{ color: 'text.secondary', flexBasis: '100%', mt: '8px' }}
-        >
-          {SECTOR_RISK_PRESENCE_LEGEND}
-        </Typography>
-      </Box>
+        {SECTOR_RISK_PRESENCE_LEGEND}
+      </Typography>
       {isLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
           <CircularProgress size={28} />

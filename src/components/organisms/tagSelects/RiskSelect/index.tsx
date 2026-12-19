@@ -53,6 +53,7 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
   riskTypeAppearance = 'solid',
   actionAppearance,
   actionIcon,
+  actionLabel,
   hideRiskIcon = false,
   handleSelect,
   selectedRiskIds,
@@ -222,9 +223,22 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
                 <SActionButton
                   {...commonProps}
                   appearance={actionAppearance}
-                  sx={{ ...geometry, height: 32, minHeight: 32, py: 0 }}
+                  title={
+                    actionLabel
+                      ? `${actionLabel}${text && text !== actionLabel ? `: ${text}` : ''}`
+                      : undefined
+                  }
+                  aria-label={actionLabel}
+                  aria-haspopup="menu"
+                  sx={{
+                    ...geometry,
+                    ...(actionLabel && { mr: 0, maxWidth: '100%' }),
+                    height: 32,
+                    minHeight: 32,
+                    py: 0,
+                  }}
                 >
-                  {content}
+                  {actionLabel || content}
                 </SActionButton>
               ) : (
                 <Button

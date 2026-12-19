@@ -1,8 +1,14 @@
 import { RiskCommandMenu } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import React, { FC } from 'react';
+import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
+import DomainOutlined from '@mui/icons-material/DomainOutlined';
+import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { RiskLinkageToolbar } from '../RiskLinkageToolbar';
 
 import { Divider, Icon } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import SIconButton from 'components/atoms/SIconButton';
 import { STag } from 'components/atoms/STag';
 import { STagButton } from 'components/atoms/STagButton';
@@ -52,6 +58,7 @@ import { RiskGeneralAnalysisButton } from './RiskGeneralAnalysisButton';
 
 export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
   entityPicker,
+  toolbarCommands = false,
   riskInit,
   handleSelectGHO,
   onChangeView,
@@ -98,6 +105,46 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
   if (hideViewSwitcher && hideCloseButton && !entityPicker && !enableViewModes)
     return null;
 
+  if (toolbarCommands) {
+    return (
+      <>
+        <RiskLinkageToolbar>
+          {[
+            { value: ViewsDataEnum.GSE, icon: <GroupsOutlined /> },
+            { value: ViewsDataEnum.CHARACTERIZATION, icon: <DomainOutlined /> },
+            { value: ViewsDataEnum.HIERARCHY, icon: <AccountTreeOutlined /> },
+          ].map(({ value, icon }) => (
+            <SActionButton
+              key={value}
+              appearance="command"
+              startIcon={icon}
+              title={viewsDataOptionsConstant[value].short}
+              aria-pressed={viewDataType === value}
+              sx={{ fontWeight: viewDataType === value ? 600 : 400 }}
+              onClick={() =>
+                onChangeViewData?.(viewsDataOptionsConstant[value])
+              }
+            >
+              {viewsDataOptionsConstant[value].short}
+            </SActionButton>
+          ))}
+          <RiskToolTopButtonsSelectRisk
+            toolbarCommand
+            companyId={companyId}
+            riskGroupId={riskGroupId}
+            viewType={viewType}
+            enableViewModes={enableViewModes}
+          />
+        </RiskLinkageToolbar>
+        {!!selectedRisks.length && (
+          <SText sx={{ py: 4, overflowWrap: 'anywhere' }}>
+            {selectedRisks.map((risk) => risk.name).join(' · ')}
+          </SText>
+        )}
+      </>
+    );
+  }
+
   return (
     <SFlex direction="column">
       {enableViewModes && !hideViewModeNavigation && (
@@ -114,11 +161,7 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
           }
         />
       )}
-      <SFlex
-        align="center"
-        justify="space-between"
-        sx={{ flexWrap: 'wrap', gap: 4 }}
-      >
+      <SToolbarBar sx={{ width: '100%', justifyContent: 'space-between' }}>
         <SFlex align="center" sx={{ flexWrap: 'wrap', gap: 3 }}>
           {entityPicker ? (
             entityPicker
@@ -180,7 +223,7 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
             )}
           </SFlex>
         </SFlex>
-      </SFlex>
+      </SToolbarBar>
       <Divider sx={{ mb: 0, mt: 5 }} />
     </SFlex>
   );

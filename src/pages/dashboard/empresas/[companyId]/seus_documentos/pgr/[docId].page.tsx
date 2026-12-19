@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { SActionButton } from 'components/atoms/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { SContainer } from 'components/atoms/SContainer';
-import SFlex from 'components/atoms/SFlex';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import SPageTitle from 'components/atoms/SPageTitle';
 import SPageTitleSection from 'components/atoms/SPageTitleSection';
@@ -83,7 +83,7 @@ const Companies: NextPage = () => {
           Documento PGR
         </SPageTitle>
         <SPageTitleSection mb={5} mt={15} title="Ações" />
-        <SFlex gap={10}>
+        <SToolbarBar sx={{ width: '100%' }}>
           <SActionButton
             active
             icon={SPhotoIcon}
@@ -104,7 +104,7 @@ const Companies: NextPage = () => {
             onClick={handleEditDocumentModel}
             text={'Modelo PGR'}
           />
-        </SFlex>
+        </SToolbarBar>
         <SPageTitleSection title="Gestão" icon={SPhotoIcon} />
         <SActionButton
           mb={15}

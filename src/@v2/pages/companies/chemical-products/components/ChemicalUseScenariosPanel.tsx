@@ -360,6 +360,7 @@ export const ChemicalUseScenariosPanel = ({
         }}
       >
         <STableSearch
+          glass
           key={searchFieldKey}
           search={filters.search}
           autoFocus={false}

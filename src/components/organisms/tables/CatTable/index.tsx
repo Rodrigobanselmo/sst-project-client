@@ -100,6 +100,7 @@ export const CatsTable: FC<
       <>
         {!hideTitle && <STableTitle>CAT</STableTitle>}
         <STableSearch
+          glass
           autoFocus={false}
           boxProps={{ sx: editorCommandSearchBoxSx }}
           inputProps={{ 'aria-label': 'Pesquisar CAT' }}

@@ -1,3 +1,4 @@
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { FC, useMemo, useState } from 'react';
 
 import {
@@ -121,7 +122,9 @@ export const ExamRiskAiAssistantPresetSection: FC<Props> = ({
       {
         onSuccess: (preset) => {
           setSelectedPreset(preset);
-          setPresetMessage('Modelo atualizado sem alterar riscos selecionados.');
+          setPresetMessage(
+            'Modelo atualizado sem alterar riscos selecionados.',
+          );
         },
       },
     );
@@ -148,7 +151,7 @@ export const ExamRiskAiAssistantPresetSection: FC<Props> = ({
         O modelo salva apenas filtros e instruções. Ele não salva riscos
         selecionados nem resultados.
       </Alert>
-      <Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
+      <SToolbarBar sx={{ width: '100%' }}>
         <Autocomplete
           sx={{ minWidth: 360, flex: 1 }}
           options={presetOptions}
@@ -193,7 +196,7 @@ export const ExamRiskAiAssistantPresetSection: FC<Props> = ({
         >
           Limpar modelo
         </Button>
-      </Box>
+      </SToolbarBar>
 
       <Box display="flex" gap={2} flexWrap="wrap">
         <TextField
@@ -210,7 +213,7 @@ export const ExamRiskAiAssistantPresetSection: FC<Props> = ({
         />
       </Box>
 
-      <Box display="flex" gap={1} flexWrap="wrap" alignItems="center">
+      <SToolbarBar sx={{ width: '100%' }}>
         <Button
           variant="outlined"
           onClick={handleSaveNewPreset}
@@ -234,9 +237,12 @@ export const ExamRiskAiAssistantPresetSection: FC<Props> = ({
           Excluir
         </Button>
         {selectedPreset && (
-          <Chip variant="outlined" label={`Carregado: ${selectedPreset.name}`} />
+          <Chip
+            variant="outlined"
+            label={`Carregado: ${selectedPreset.name}`}
+          />
         )}
-      </Box>
+      </SToolbarBar>
 
       {presetMessage && <Alert severity="info">{presetMessage}</Alert>}
     </Stack>

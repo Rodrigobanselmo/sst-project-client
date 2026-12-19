@@ -1,5 +1,8 @@
 import { useRouter } from 'next/router';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import AddIcon from '@mui/icons-material/Add';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import SyncOutlinedIcon from '@mui/icons-material/SyncOutlined';
@@ -17,7 +20,6 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  MenuItem,
   Paper,
   TextField,
   Typography,
@@ -260,42 +262,40 @@ export const ExamRiskRuleListPage: FC = () => {
               uso técnico do sistema.
             </Typography>
           </Box>
-          <Box display="flex" gap={6} flexWrap="wrap" justifyContent="flex-end">
-            {activeTab === 'rules' && (
-              <>
-                <ExamRiskRuleImportExportMenu />
-                <SActionButton
-                  appearance="command"
-                  startIcon={<AutoAwesomeOutlinedIcon />}
-                  onClick={() => setAiAssistantOpen(true)}
-                >
-                  Assistente de padrões
-                </SActionButton>
-                <SActionButton
-                  appearance="command"
-                  startIcon={<SyncOutlinedIcon />}
-                  onClick={() => setSyncConfirmOpen(true)}
-                  disabled={syncMutation.isPending}
-                >
-                  Sincronizar NR-07
-                </SActionButton>
-                <SActionButton
-                  appearance="command"
-                  startIcon={<SyncOutlinedIcon />}
-                  onClick={() => setAcgihSyncOpen(true)}
-                >
-                  Sincronizar ACGIH/BEI
-                </SActionButton>
-                <SActionButton
-                  appearance="command"
-                  startIcon={<AddIcon />}
-                  onClick={handleOpenCreate}
-                >
-                  Nova regra
-                </SActionButton>
-              </>
-            )}
-          </Box>
+          {activeTab === 'rules' && (
+            <SToolbarBar sx={{ justifyContent: 'flex-end' }}>
+              <ExamRiskRuleImportExportMenu />
+              <SActionButton
+                appearance="command"
+                startIcon={<AutoAwesomeOutlinedIcon />}
+                onClick={() => setAiAssistantOpen(true)}
+              >
+                Assistente de padrões
+              </SActionButton>
+              <SActionButton
+                appearance="command"
+                startIcon={<SyncOutlinedIcon />}
+                onClick={() => setSyncConfirmOpen(true)}
+                disabled={syncMutation.isPending}
+              >
+                Sincronizar NR-07
+              </SActionButton>
+              <SActionButton
+                appearance="command"
+                startIcon={<SyncOutlinedIcon />}
+                onClick={() => setAcgihSyncOpen(true)}
+              >
+                Sincronizar ACGIH/BEI
+              </SActionButton>
+              <SActionButton
+                appearance="command"
+                startIcon={<AddIcon />}
+                onClick={handleOpenCreate}
+              >
+                Nova regra
+              </SActionButton>
+            </SToolbarBar>
+          )}
         </Box>
 
         {activeTab === 'coverage' ? (
@@ -310,86 +310,66 @@ export const ExamRiskRuleListPage: FC = () => {
               boxShadow: 'none',
             }}
           >
-            <Box display="flex" gap={6} flexWrap="wrap" mb={6}>
-              <TextField
-                label="Buscar"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                size="small"
-                sx={{ minWidth: 220, flex: '1 1 220px' }}
-              />
-              <TextField
-                select
+            <SToolbarBar
+              mb={6}
+              search={
+                <TextField
+                  placeholder="Buscar"
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setPage(1);
+                  }}
+                  size="small"
+                  inputProps={{ 'aria-label': 'Buscar' }}
+                  sx={toolbarSearchFieldSx}
+                />
+              }
+            >
+              <SToolbarFilterSelect
                 label="Escopo"
                 value={scope}
-                onChange={(event) => {
-                  setScope(
-                    event.target.value as ExamRiskRuleScopeEnum | typeof ALL,
-                  );
+                allValue={ALL}
+                allLabel="Todos"
+                options={Object.values(ExamRiskRuleScopeEnum).map((value) => ({
+                  value,
+                  label: examRiskRuleScopeLabels[value],
+                }))}
+                onChange={(value) => {
+                  setScope(value);
                   setPage(1);
                 }}
-                size="small"
-                sx={{ minWidth: 170, flex: '1 1 170px' }}
-              >
-                <MenuItem value={ALL}>Todos</MenuItem>
-                {Object.values(ExamRiskRuleScopeEnum).map((value) => (
-                  <MenuItem key={value} value={value}>
-                    {examRiskRuleScopeLabels[value]}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
+              />
+              <SToolbarFilterSelect
                 label="Status"
                 value={status}
-                onChange={(event) => {
-                  setStatus(
-                    event.target.value as ExamRiskRuleStatusEnum | typeof ALL,
-                  );
+                allValue={ALL}
+                allLabel="Todos"
+                options={Object.values(ExamRiskRuleStatusEnum).map((value) => ({
+                  value,
+                  label: examRiskRuleStatusLabels[value],
+                }))}
+                onChange={(value) => {
+                  setStatus(value);
                   setPage(1);
                 }}
-                size="small"
-                sx={{ minWidth: 150, flex: '1 1 150px' }}
-              >
-                <MenuItem value={ALL}>Todos</MenuItem>
-                {Object.values(ExamRiskRuleStatusEnum).map((value) => (
-                  <MenuItem key={value} value={value}>
-                    {examRiskRuleStatusLabels[value]}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
+              />
+              <SToolbarFilterSelect
                 label="Fonte"
                 value={source}
-                onChange={(event) => {
-                  setSource(
-                    event.target.value as ExamRiskRuleSourceEnum | typeof ALL,
-                  );
+                allValue={ALL}
+                options={Object.values(ExamRiskRuleSourceEnum).map((value) => ({
+                  value,
+                  label: examRiskRuleSourceLabels[value],
+                }))}
+                onChange={(value) => {
+                  setSource(value);
                   setPage(1);
                 }}
-                size="small"
-                sx={{ minWidth: 150, flex: '1 1 150px' }}
-              >
-                <MenuItem value={ALL}>Todas</MenuItem>
-                {Object.values(ExamRiskRuleSourceEnum).map((value) => (
-                  <MenuItem key={value} value={value}>
-                    {examRiskRuleSourceLabels[value]}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Box>
+              />
+            </SToolbarBar>
 
-            <Box
-              display="flex"
-              alignItems="center"
-              gap={2}
-              mb={2}
-              flexWrap="wrap"
-            >
+            <SToolbarBar sx={{ width: '100%', mb: 2 }}>
               <Typography variant="body2" color="text.secondary">
                 {selectedRuleIds.length} regra(s) selecionada(s)
               </Typography>
@@ -401,7 +381,7 @@ export const ExamRiskRuleListPage: FC = () => {
               >
                 Padrões globais de PCMSO
               </SActionButton>
-            </Box>
+            </SToolbarBar>
 
             <ExamRiskRuleTable
               data={data?.data ?? []}

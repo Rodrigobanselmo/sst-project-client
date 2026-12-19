@@ -66,7 +66,10 @@ export const DatabaseTable: FC<{ children?: any } & BoxProps> = () => {
           Tabela 27 eSocial
         </MuiLink>
       </Box>
-      <STableSearch onChange={(e) => handleSearchChange(e.target.value)} />
+      <STableSearch
+        glass
+        onChange={(e) => handleSearchChange(e.target.value)}
+      />
       <STable
         loading={isLoading}
         columns="minmax(200px, 1fr) minmax(100px, 150px) minmax(100px, 150px)"

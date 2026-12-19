@@ -8,20 +8,24 @@ import { STableEmptyProps } from './types';
 
 const STableEmpty: FC<{ children?: any } & STableEmptyProps> = ({
   content = <>Nenhum dado encontrado</>,
+  sx,
   ...props
 }) => (
   <SFlex
-    sx={{
-      borderRadius: '999px',
-      minHeight: 48,
-      p: 5,
-      py: 3,
-      opacity: 0.8,
-      border: '1px solid',
-      borderColor: 'divider',
-      backgroundColor: 'background.paper',
-      boxShadow: 'none',
-    }}
+    sx={[
+      {
+        borderRadius: '999px',
+        minHeight: 48,
+        p: 5,
+        py: 3,
+        opacity: 0.8,
+        border: '1px solid',
+        borderColor: 'divider',
+        backgroundColor: 'background.paper',
+        boxShadow: 'none',
+      },
+      ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+    ]}
     align="center"
     {...props}
   >

@@ -104,6 +104,7 @@ export const OsForm = (props: BoxProps) => {
       {osList.map((v, i) => (
         <Box key={v.field}>
           <DraftEditor
+            toolbarGlass
             size="m"
             mt={5}
             isJson

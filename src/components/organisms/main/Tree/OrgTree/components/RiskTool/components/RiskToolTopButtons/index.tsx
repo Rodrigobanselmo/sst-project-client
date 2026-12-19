@@ -3,6 +3,7 @@ import React, { FC } from 'react';
 
 import { Divider, Icon } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import SIconButton from 'components/atoms/SIconButton';
 import { STag } from 'components/atoms/STag';
 import { STagButton } from 'components/atoms/STagButton';
@@ -104,7 +105,7 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
 
   return (
     <SFlex direction="column">
-      <SFlex align="center" gap="1" mb={2} flexWrap="wrap">
+      <SToolbarBar sx={{ width: '100%', mb: 2 }}>
         {companyId && documentId && isOnHierarchyPage && (
           <STooltip withWrapper title="Voltar para documento PGR">
             <SIconButton onClick={handleGoBackDocument} size="small">
@@ -204,9 +205,9 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
             </SIconButton>
           </SFlex>
         )}
-      </SFlex>
+      </SToolbarBar>
       {/* <Divider sx={{ mb: 5, mt: 3 }} /> */}
-      <SFlex align="center" flexWrap="wrap">
+      <SToolbarBar sx={{ width: '100%' }}>
         <SText ml={4} fontSize={15} color="text.light" mr={5}>
           Adicionar Risco por:
         </SText>
@@ -234,7 +235,7 @@ export const RiskToolTopButtons: FC<{ children?: any } & SideTopProps> = ({
             )
           }
         />
-      </SFlex>
+      </SToolbarBar>
       <Divider sx={{ mb: 0, mt: 5 }} />
     </SFlex>
   );

@@ -10,6 +10,7 @@ import { STableSelectionItems } from './components/STableSelectionItems';
 import { SText } from '@v2/components/atoms/SText/SText';
 import { Box } from '@mui/material';
 import { STableButtonDivider } from '../STableSearch/components/STableButtonDivider/STableButtonDivider';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 
 export interface STableSelectionProps {
   children: ReactNode;
@@ -36,39 +37,27 @@ export const STableSelection = ({
   if (!selectedIds || !selectedIds.length) return null;
 
   return (
-    <SFlex
-      gap={4}
-      mb={2}
-      flexWrap={'wrap'}
-      bgcolor={'background.paper'}
-      borderRadius={rounded ? '24px' : 1}
-      sx={
-        rounded
+    <SToolbarBar
+      sx={{
+        width: '100%',
+        mb: 2,
+        ...(!modernActions
           ? {
-              border: '1px solid',
-              borderColor: 'divider',
-              ...(!modernActions
-                ? {
-                    '& .MuiButton-root': {
-                      borderRadius: '999px',
-                      borderColor: 'divider',
-                      backgroundColor: 'transparent',
-                      color: 'text.primary',
-                    },
-                    '& .MuiButton-root:hover': {
-                      backgroundColor: 'action.hover',
-                      borderColor: 'text.secondary',
-                    },
-                    '& .MuiButton-root .MuiTypography-root, & .MuiButton-root svg, & .MuiButton-root .MuiBox-root':
-                      { color: 'inherit' },
-                  }
-                : {}),
+              '& .MuiButton-root': {
+                borderRadius: '999px',
+                borderColor: 'divider',
+                backgroundColor: 'transparent',
+                color: 'text.primary',
+              },
+              '& .MuiButton-root:hover': {
+                backgroundColor: 'action.hover',
+                borderColor: 'text.secondary',
+              },
+              '& .MuiButton-root .MuiTypography-root, & .MuiButton-root svg, & .MuiButton-root .MuiBox-root':
+                { color: 'inherit' },
             }
-          : undefined
-      }
-      align="center"
-      px={6}
-      py={6}
+          : {}),
+      }}
     >
       <STableSelectionItems
         modern={modernActions}
@@ -78,6 +67,6 @@ export const STableSelection = ({
       <STableButtonDivider />
 
       {children}
-    </SFlex>
+    </SToolbarBar>
   );
 };

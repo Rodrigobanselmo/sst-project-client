@@ -1,4 +1,3 @@
-import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { FormLibraryNavigation } from '../../../FormLibraryNavigation';
 import { useRouter } from 'next/router';
 import { FormCatalogPicker } from '../../../FormCatalogPicker';
@@ -8,6 +7,9 @@ import { outlinedMaterialTableSx } from '@v2/components/organisms/STable/common/
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import Add from '@mui/icons-material/Add';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import { useFetchBrowseFormPreliminaryLibraryBlocks } from '@v2/services/forms/form-preliminary-library/browse-form-preliminary-library-blocks/hooks/useFetchBrowseFormPreliminaryLibraryBlocks';
 import { useFetchBrowseFormPreliminaryLibraryQuestions } from '@v2/services/forms/form-preliminary-library/browse-form-preliminary-library-questions/hooks/useFetchBrowseFormPreliminaryLibraryQuestions';
@@ -26,12 +28,9 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
-  FormControl,
   IconButton,
   InputAdornment,
-  MenuItem,
   Paper,
-  Select,
   Stack,
   Table,
   TableBody,
@@ -279,48 +278,48 @@ export const PreliminaryLibraryContent = ({
 
         {innerTab === 'questions' && (
           <Box>
-            <SFlex gap={2} flexWrap="wrap" alignItems="center" mb={2}>
-              <TextField
-                size="small"
-                placeholder="Buscar perguntas"
-                value={questionSearch}
-                onChange={(e) => {
-                  setQuestionSearch(e.target.value);
-                  setQuestionPage(0);
-                }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon fontSize="small" color="action" />
-                    </InputAdornment>
-                  ),
-                }}
-                sx={{
-                  ...editorCommandSearchSx,
-                  width: { xs: '100%', sm: 280 },
-                }}
-              />
-              <FormControl
-                variant="standard"
-                size="small"
-                sx={{ minWidth: 200 }}
-              >
-                <Select
-                  displayEmpty
-                  value={categoryFilter}
+            <SToolbarBar
+              mb={2}
+              search={
+                <TextField
+                  size="small"
+                  placeholder="Buscar perguntas"
+                  value={questionSearch}
                   onChange={(e) => {
-                    setCategoryFilter(e.target.value as typeof categoryFilter);
+                    setQuestionSearch(e.target.value);
                     setQuestionPage(0);
                   }}
-                >
-                  <MenuItem value="">Todas as categorias</MenuItem>
-                  <MenuItem value="DEMOGRAPHIC">Demográfica</MenuItem>
-                  <MenuItem value="ORGANIZATIONAL">Organizacional</MenuItem>
-                  <MenuItem value="SEGMENTATION">Segmentação</MenuItem>
-                  <MenuItem value="OTHER">Outra</MenuItem>
-                </Select>
-              </FormControl>
-              <Box flex={1} sx={{ minWidth: 8 }} />
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon fontSize="small" color="action" />
+                      </InputAdornment>
+                    ),
+                  }}
+                  sx={{
+                    ...toolbarSearchFieldSx,
+                    width: { xs: '100%', sm: 280 },
+                    '&&': { width: { xs: '100%', sm: 280 } },
+                  }}
+                />
+              }
+            >
+              <SToolbarFilterSelect
+                label="Categoria"
+                value={categoryFilter}
+                allValue=""
+                allLabel="Todas as categorias"
+                options={[
+                  { value: 'DEMOGRAPHIC', label: 'Demográfica' },
+                  { value: 'ORGANIZATIONAL', label: 'Organizacional' },
+                  { value: 'SEGMENTATION', label: 'Segmentação' },
+                  { value: 'OTHER', label: 'Outra' },
+                ]}
+                onChange={(value) => {
+                  setCategoryFilter(value as typeof categoryFilter);
+                  setQuestionPage(0);
+                }}
+              />
               <SActionButton
                 appearance="brand-icon"
                 startIcon={<Add />}
@@ -329,7 +328,7 @@ export const PreliminaryLibraryContent = ({
               >
                 Adicionar
               </SActionButton>
-            </SFlex>
+            </SToolbarBar>
 
             <Table size="small">
               <TableHead>
@@ -431,28 +430,31 @@ export const PreliminaryLibraryContent = ({
 
         {innerTab === 'blocks' && (
           <Box>
-            <SFlex gap={2} flexWrap="wrap" alignItems="center" mb={2}>
-              <TextField
-                size="small"
-                placeholder="Buscar blocos"
-                value={blockSearch}
-                onChange={(e) => {
-                  setBlockSearch(e.target.value);
-                  setBlockPage(0);
-                }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon fontSize="small" color="action" />
-                    </InputAdornment>
-                  ),
-                }}
-                sx={{
-                  ...editorCommandSearchSx,
-                  width: { xs: '100%', sm: 280 },
-                }}
-              />
-              <Box flex={1} sx={{ minWidth: 8 }} />
+            <SToolbarBar
+              mb={2}
+              search={
+                <TextField
+                  size="small"
+                  placeholder="Buscar blocos"
+                  value={blockSearch}
+                  onChange={(e) => {
+                    setBlockSearch(e.target.value);
+                    setBlockPage(0);
+                  }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon fontSize="small" color="action" />
+                      </InputAdornment>
+                    ),
+                  }}
+                  sx={{
+                    ...toolbarSearchFieldSx,
+                    width: { xs: '100%', sm: 280 },
+                  }}
+                />
+              }
+            >
               <SActionButton
                 appearance="brand-icon"
                 startIcon={<Add />}
@@ -461,7 +463,7 @@ export const PreliminaryLibraryContent = ({
               >
                 Adicionar
               </SActionButton>
-            </SFlex>
+            </SToolbarBar>
 
             <Table size="small">
               <TableHead>

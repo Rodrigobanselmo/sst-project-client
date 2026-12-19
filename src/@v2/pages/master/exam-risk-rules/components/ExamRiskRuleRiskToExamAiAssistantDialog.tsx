@@ -1,4 +1,5 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { examRiskRuleDialogSx } from '../exam-risk-rule-presentation.styles';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useMemo, useState } from 'react';
@@ -412,7 +413,7 @@ export const ExamRiskRuleRiskToExamAiAssistantDialog: FC<Props> = ({
             />
           )}
 
-          <Box display="flex" gap={1} flexWrap="wrap" alignItems="center">
+          <SToolbarBar sx={{ width: '100%' }}>
             <SActionButton
               appearance="command"
               onClick={handleDryRun}
@@ -445,7 +446,7 @@ export const ExamRiskRuleRiskToExamAiAssistantDialog: FC<Props> = ({
               {selectedRows.length} item(ns) no dry-run atual ·{' '}
               {accumulated.count} na lista acumulada
             </Typography>
-          </Box>
+          </SToolbarBar>
 
           {draftCreationResult && (
             <Alert severity="success">

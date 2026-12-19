@@ -45,6 +45,8 @@ import {
   documentModelV2ToolbarSelectSx,
 } from 'components/organisms/tables/DocumentModelTable/document-model-presentation-theme';
 
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+
 import { DocumentEditorV2TextFormatControls } from './DocumentEditorV2TextFormatControls';
 
 function promptExternalLink(editor: Editor) {
@@ -146,7 +148,7 @@ export function DocumentEditorV2Toolbar({ editor }: { editor: Editor | null }) {
   const bulletLevel = active.kind === 'convertible' ? active.level ?? 0 : 0;
 
   return (
-    <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap">
+    <SToolbarBar sx={{ width: '100%' }}>
       <FormControl size="small" sx={{ minWidth: 148 }}>
         <Select
           size="small"
@@ -260,6 +262,6 @@ export function DocumentEditorV2Toolbar({ editor }: { editor: Editor | null }) {
       >
         Link
       </Button>
-    </Stack>
+    </SToolbarBar>
   );
 }

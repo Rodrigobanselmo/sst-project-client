@@ -1,3 +1,4 @@
+import { useUi04Toolbar } from 'core/hooks/useUi04Toolbar';
 import { FC, PropsWithChildren, useEffect, useRef } from 'react';
 
 import SearchIcon from '@mui/icons-material/Search';
@@ -7,6 +8,8 @@ import { STableSearchProps } from './STableSearch.types';
 import { useDebounce } from '@v2/hooks/useDebounce';
 import { Box } from '@mui/material';
 import { SSearchActionBar } from 'components/atoms/SSearchActionBar';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 
 export const STableSearch: FC<PropsWithChildren<STableSearchProps>> = ({
   children,
@@ -15,7 +18,9 @@ export const STableSearch: FC<PropsWithChildren<STableSearchProps>> = ({
   search,
   autoFocus = true,
   mb = 8,
+  glass = false,
 }) => {
+  const opticalGlass = useUi04Toolbar(glass);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleDebounceChange = useDebounce((value: string) => {
@@ -28,9 +33,10 @@ export const STableSearch: FC<PropsWithChildren<STableSearchProps>> = ({
     }
   }, [search]);
 
-  return (
+  const bar = (
     <SSearchActionBar
-      mb={mb}
+      mb={opticalGlass ? 0 : mb}
+      sx={opticalGlass ? { width: '100%' } : undefined}
       search={
         <Box
           sx={{
@@ -57,6 +63,18 @@ export const STableSearch: FC<PropsWithChildren<STableSearchProps>> = ({
             inputRef={inputRef}
             onChange={(e) => handleDebounceChange(e.target.value)}
             {...inputProps}
+            sx={
+              opticalGlass
+                ? {
+                    ...(inputProps?.sx &&
+                    typeof inputProps.sx === 'object' &&
+                    !Array.isArray(inputProps.sx)
+                      ? inputProps.sx
+                      : {}),
+                    ...toolbarSearchFieldSx,
+                  }
+                : inputProps?.sx
+            }
           />
         </Box>
       }
@@ -64,4 +82,8 @@ export const STableSearch: FC<PropsWithChildren<STableSearchProps>> = ({
       {children}
     </SSearchActionBar>
   );
+
+  if (!opticalGlass) return bar;
+
+  return <SToolbarBar mb={mb}>{bar}</SToolbarBar>;
 };

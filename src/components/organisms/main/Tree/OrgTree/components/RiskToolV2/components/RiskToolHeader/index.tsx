@@ -6,6 +6,7 @@ import React, { FC, useRef } from 'react';
 
 import { useRiskTableStickyTop } from '@v2/pages/companies/risks/useRiskTableStickyTop';
 import { Box } from '@mui/material';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import SFlex from 'components/atoms/SFlex';
 import { setGhoSearch } from 'store/reducers/hierarchy/ghoSlice';
 
@@ -22,6 +23,8 @@ import { RiskToolGhoHorizontal } from './RiskToolGhoHorizontal';
 import { SideHeaderProps as RiskToolProps } from './types';
 
 export const RiskToolHeader: FC<{ children?: any } & RiskToolProps> = ({
+  entityPickerProps,
+  toolbarCommands = false,
   scrollWithTable = false,
   actions,
   handleSelectGHO,
@@ -53,7 +56,7 @@ export const RiskToolHeader: FC<{ children?: any } & RiskToolProps> = ({
       sx={scrollWithTable ? { display: 'contents' } : undefined}
     >
       {viewType === ViewTypeEnum.SIMPLE_BY_RISK && !hideGhoPicker && (
-        <SFlex align="center" sx={{ flexWrap: 'wrap', gap: 5 }}>
+        <SToolbarBar sx={{ width: '100%' }}>
           <SideInput
             id={IdsEnum.RISK_TOOL_GHO_INPUT_SEARCH}
             ref={inputRef}
@@ -67,7 +70,7 @@ export const RiskToolHeader: FC<{ children?: any } & RiskToolProps> = ({
           {viewDataType === ViewsDataEnum.HIERARCHY && (
             <HierarchyRiskLevelFilter />
           )}
-        </SFlex>
+        </SToolbarBar>
       )}
       {viewType !== ViewTypeEnum.SIMPLE_BY_GROUP && (
         <RiskEditorSection
@@ -76,7 +79,7 @@ export const RiskToolHeader: FC<{ children?: any } & RiskToolProps> = ({
           description="Inclusão de riscos e análise com IA"
           toolbarInline
           toolbar={
-            viewType === ViewTypeEnum.MULTIPLE ? (
+            viewType === ViewTypeEnum.MULTIPLE && !toolbarCommands ? (
               <SFlex justify="flex-end" sx={{ width: '100%' }}>
                 <RiskToolTopButtonsSelectRisk
                   companyId={companyId}
@@ -120,6 +123,7 @@ export const RiskToolHeader: FC<{ children?: any } & RiskToolProps> = ({
         )}
         {viewType === ViewTypeEnum.SIMPLE_BY_GROUP && (
           <RiskToolGhoHorizontal
+            entityPickerProps={entityPickerProps}
             scrollWithTable={scrollWithTable}
             actions={actions}
             handleSelectGHO={handleSelectGHO}

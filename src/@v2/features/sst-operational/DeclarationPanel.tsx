@@ -1,5 +1,6 @@
 import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { esocialDialogSx } from './esocial-presentation.styles';
 import { sstRefetchInterval, hasSstQueryError } from './sst-query-state';
@@ -373,11 +374,7 @@ export function DeclarationPanel({
             </TextField>
           )}
           {access.canSendDeclaration && (
-            <Stack
-              direction={{ xs: 'column', md: 'row' }}
-              spacing={4}
-              useFlexGap
-            >
+            <SToolbarBar sx={{ width: '100%' }}>
               <SActionButton
                 disabled={busy || !employerRegistration || selectionInvalid}
                 onClick={() => prepare('INITIAL')}
@@ -390,7 +387,7 @@ export function DeclarationPanel({
               >
                 Conferir alterações desde os envios aceitos
               </SActionButton>
-            </Stack>
+            </SToolbarBar>
           )}
           {!hasAcceptedDeclaration(overview.data.runs) && (
             <Typography color="text.primary" variant="body2">
@@ -585,11 +582,7 @@ export function DeclarationPanel({
               </Stack>
             )}
             {access.canSendInEnvironment(run.environment) && (
-              <Stack
-                direction={{ xs: 'column', md: 'row' }}
-                spacing={4}
-                useFlexGap
-              >
+              <SToolbarBar sx={{ width: '100%' }}>
                 {canConfirmRun(
                   run,
                   run.environment === 2
@@ -631,7 +624,7 @@ export function DeclarationPanel({
                 <SActionButton disabled={busy} onClick={refresh}>
                   Atualizar resultado
                 </SActionButton>
-              </Stack>
+              </SToolbarBar>
             )}
           </Stack>
         </Box>

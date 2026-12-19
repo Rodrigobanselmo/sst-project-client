@@ -611,6 +611,7 @@ export const ModalEditCard = () => {
                       </STooltip>
                     </Box>
                     <SEditor
+                      toolbarGlass
                       value={projectsTextRef.current}
                       toolbarOptions={[
                         SEditorToolbarOption.HEADING,

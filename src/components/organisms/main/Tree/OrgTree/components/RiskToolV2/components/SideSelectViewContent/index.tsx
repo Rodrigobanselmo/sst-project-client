@@ -1,3 +1,10 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { RiskLinkageToolbar } from '../RiskLinkageToolbar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
+import SwapHorizOutlined from '@mui/icons-material/SwapHorizOutlined';
+import RemoveDoneOutlined from '@mui/icons-material/RemoveDoneOutlined';
+import DoneAllOutlined from '@mui/icons-material/DoneAllOutlined';
+import AddOutlined from '@mui/icons-material/AddOutlined';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   riskEditorActionSx,
@@ -60,6 +67,7 @@ import { SideSelectViewContentProps } from './types';
 export const SideSelectViewContent: FC<
   { children?: any } & SideSelectViewContentProps
 > = ({
+  toolbarCommands = false,
   handleAddGHO,
   handleSelectGHO,
   handleEditGHO,
@@ -267,105 +275,223 @@ export const SideSelectViewContent: FC<
 
   return (
     <>
-      <SFlex mt={5} align="center" sx={{ flexWrap: 'wrap', gap: 4 }}>
-        <Box sx={{ width: 640, maxWidth: '100%', flexShrink: 0 }}>
-          <SideInput
-            ref={inputSelectedRef}
-            onSearch={(value) => dispatch(setGhoSearchSelect(value))}
-            handleSelectGHO={handleSelectGHO}
-            handleEditGHO={handleEditGHO}
-            placeholder="Pesquisar nos itens já selecionados..."
-            inputProps={{ 'aria-label': 'Pesquisar nos itens já selecionados' }}
-            sx={{
-              ...riskEditorSearchSx,
-              '&&': { width: '100%' },
-              maxWidth: '100%',
-              flexShrink: 0,
-            }}
-          />
-        </Box>
-        <SFlex
-          align="center"
-          sx={{ ml: 'auto', mr: 5, flexWrap: 'wrap', gap: 3 }}
+      {toolbarCommands ? (
+        <RiskLinkageToolbar
+          search={
+            <Box
+              sx={{ minWidth: 160, flex: { xs: '1 1 100%', md: '0 1 320px' } }}
+            >
+              <SideInput
+                ref={inputSelectedRef}
+                onSearch={(value) => dispatch(setGhoSearchSelect(value))}
+                handleSelectGHO={handleSelectGHO}
+                handleEditGHO={handleEditGHO}
+                placeholder="Pesquisar nos itens já selecionados..."
+                inputProps={{
+                  'aria-label': 'Pesquisar nos itens já selecionados',
+                }}
+                sx={toolbarSearchFieldSx}
+              />
+            </Box>
+          }
         >
           <TotalTag />
-          <STagButton
-            sx={riskEditorActionSx}
-            icon={SSwapIcon}
-            text="Inverter desabilitados"
-            large
-            mr={5}
-            tooltipTitle="Todos os itens desabilitados serão ativados e vice-versa"
+          <SActionButton
+            appearance="command"
+            startIcon={<SwapHorizOutlined />}
+            title="Todos os itens desabilitados serão ativados e vice-versa"
             onClick={handleInvertDisabled}
-          />
-          <STagButton
-            sx={riskEditorActionSx}
-            icon={SUncheckBoxIcon}
-            tooltipTitle="Remover todos os GHOs ativos"
-            mr={5}
-            large
-            text="Remover ativos"
+          >
+            Inverter desabilitados
+          </SActionButton>
+          <SActionButton
+            appearance="command"
+            startIcon={<RemoveDoneOutlined />}
+            title="Remover todos os GHOs ativos"
             onClick={handleUnselectAll}
-          />
-          <SaveButton />
-        </SFlex>
-      </SFlex>
-      {renderEntities(true)}
-      <SFlex align="center" sx={{ flexWrap: 'wrap', gap: 3 }}>
-        <Box sx={{ width: 640, maxWidth: '100%', flexShrink: 0 }}>
-          <SideInput
-            ref={inputRef}
-            onSearch={(value) => dispatch(setGhoSearch(value))}
-            handleSelectGHO={handleSelectGHO}
-            handleEditGHO={handleEditGHO}
-            handleAddGHO={handleAddGHO}
-            placeholder="Pesquisar itens disponíveis para selecionar..."
-            inputProps={{
-              'aria-label': 'Pesquisar itens disponíveis para selecionar',
-            }}
-            sx={{
-              ...riskEditorSearchSx,
-              '&&': { width: '100%' },
-              maxWidth: '100%',
-              flexShrink: 0,
-            }}
-          />
-        </Box>
-        {viewDataType === ViewsDataEnum.HIERARCHY &&
-          hierarchyList.map((hierarchy) => (
-            <STagButton
-              sx={
-                filter === hierarchy.value
-                  ? riskEditorPrimaryActionSx
-                  : riskEditorActionSx
-              }
-              textProps={{
-                sx: {
-                  color:
-                    filter === hierarchy.value
-                      ? 'primary.identityOn'
-                      : 'text.primary',
-                },
+          >
+            Remover ativos
+          </SActionButton>
+          <SaveButton toolbarCommand />
+        </RiskLinkageToolbar>
+      ) : (
+        <SFlex mt={5} align="center" sx={{ flexWrap: 'wrap', gap: 4 }}>
+          <Box sx={{ width: 640, maxWidth: '100%', flexShrink: 0 }}>
+            <SideInput
+              ref={inputSelectedRef}
+              onSearch={(value) => dispatch(setGhoSearchSelect(value))}
+              handleSelectGHO={handleSelectGHO}
+              handleEditGHO={handleEditGHO}
+              placeholder="Pesquisar nos itens já selecionados..."
+              inputProps={{
+                'aria-label': 'Pesquisar nos itens já selecionados',
               }}
-              active={filter === hierarchy.value}
-              key={hierarchy.value}
-              tooltipTitle={`filtar por ${typeLabels[hierarchy.value]}`}
-              text={typeLabels[hierarchy.value]}
-              large
-              onClick={() => {
-                setFilter(hierarchy.value);
+              sx={{
+                ...riskEditorSearchSx,
+                '&&': { width: '100%' },
+                maxWidth: '100%',
+                flexShrink: 0,
               }}
             />
-          ))}
-        <STagButton
-          icon={SCheckboxIcon}
-          tooltipTitle="Selecione todos os GHOs abaixo"
-          sx={{ ...riskEditorActionSx, ml: 'auto', mr: 5 }}
-          large
-          text="Selecione todos"
-          onClick={handleSelectAll}
-        />
-      </SFlex>
+          </Box>
+          <SFlex
+            align="center"
+            sx={{ ml: 'auto', mr: 5, flexWrap: 'wrap', gap: 3 }}
+          >
+            <TotalTag />
+            <STagButton
+              sx={riskEditorActionSx}
+              icon={SSwapIcon}
+              text="Inverter desabilitados"
+              large
+              mr={5}
+              tooltipTitle="Todos os itens desabilitados serão ativados e vice-versa"
+              onClick={handleInvertDisabled}
+            />
+            <STagButton
+              sx={riskEditorActionSx}
+              icon={SUncheckBoxIcon}
+              tooltipTitle="Remover todos os GHOs ativos"
+              mr={5}
+              large
+              text="Remover ativos"
+              onClick={handleUnselectAll}
+            />
+            <SaveButton />
+          </SFlex>
+        </SFlex>
+      )}
+      {renderEntities(true)}
+      {toolbarCommands ? (
+        <>
+          <RiskLinkageToolbar
+            search={
+              <Box
+                sx={{
+                  minWidth: 160,
+                  flex: { xs: '1 1 100%', md: '0 1 320px' },
+                }}
+              >
+                <SideInput
+                  ref={inputRef}
+                  onSearch={(value) => dispatch(setGhoSearch(value))}
+                  handleSelectGHO={handleSelectGHO}
+                  handleEditGHO={handleEditGHO}
+                  placeholder="Pesquisar itens disponíveis para selecionar..."
+                  inputProps={{
+                    'aria-label': 'Pesquisar itens disponíveis para selecionar',
+                  }}
+                  sx={toolbarSearchFieldSx}
+                />
+              </Box>
+            }
+          >
+            {handleAddGHO && (
+              <SActionButton
+                appearance="command"
+                startIcon={<AddOutlined />}
+                aria-label="Adicionar entidade"
+                title="Adicionar entidade"
+                onClick={handleAddGHO}
+              >
+                Adicionar
+              </SActionButton>
+            )}
+            <SActionButton
+              appearance="command"
+              startIcon={<DoneAllOutlined />}
+              title="Selecionar todos os itens disponíveis na pesquisa"
+              onClick={handleSelectAll}
+            >
+              Selecionar todos
+            </SActionButton>
+          </RiskLinkageToolbar>
+          <SFlex align="center" sx={{ flexWrap: 'wrap', gap: 3 }}>
+            {viewDataType === ViewsDataEnum.HIERARCHY &&
+              hierarchyList.map((hierarchy) => (
+                <STagButton
+                  sx={
+                    filter === hierarchy.value
+                      ? riskEditorPrimaryActionSx
+                      : riskEditorActionSx
+                  }
+                  textProps={{
+                    sx: {
+                      color:
+                        filter === hierarchy.value
+                          ? 'primary.identityOn'
+                          : 'text.primary',
+                    },
+                  }}
+                  active={filter === hierarchy.value}
+                  key={hierarchy.value}
+                  tooltipTitle={`filtar por ${typeLabels[hierarchy.value]}`}
+                  text={typeLabels[hierarchy.value]}
+                  large
+                  onClick={() => {
+                    setFilter(hierarchy.value);
+                  }}
+                />
+              ))}
+          </SFlex>
+        </>
+      ) : (
+        <SFlex align="center" sx={{ flexWrap: 'wrap', gap: 3 }}>
+          <Box sx={{ width: 640, maxWidth: '100%', flexShrink: 0 }}>
+            <SideInput
+              ref={inputRef}
+              onSearch={(value) => dispatch(setGhoSearch(value))}
+              handleSelectGHO={handleSelectGHO}
+              handleEditGHO={handleEditGHO}
+              handleAddGHO={handleAddGHO}
+              placeholder="Pesquisar itens disponíveis para selecionar..."
+              inputProps={{
+                'aria-label': 'Pesquisar itens disponíveis para selecionar',
+              }}
+              sx={{
+                ...riskEditorSearchSx,
+                '&&': { width: '100%' },
+                maxWidth: '100%',
+                flexShrink: 0,
+              }}
+            />
+          </Box>
+          {viewDataType === ViewsDataEnum.HIERARCHY &&
+            hierarchyList.map((hierarchy) => (
+              <STagButton
+                sx={
+                  filter === hierarchy.value
+                    ? riskEditorPrimaryActionSx
+                    : riskEditorActionSx
+                }
+                textProps={{
+                  sx: {
+                    color:
+                      filter === hierarchy.value
+                        ? 'primary.identityOn'
+                        : 'text.primary',
+                  },
+                }}
+                active={filter === hierarchy.value}
+                key={hierarchy.value}
+                tooltipTitle={`filtar por ${typeLabels[hierarchy.value]}`}
+                text={typeLabels[hierarchy.value]}
+                large
+                onClick={() => {
+                  setFilter(hierarchy.value);
+                }}
+              />
+            ))}
+          <STagButton
+            icon={SCheckboxIcon}
+            tooltipTitle="Selecione todos os GHOs abaixo"
+            sx={{ ...riskEditorActionSx, ml: 'auto', mr: 5 }}
+            large
+            text="Selecione todos"
+            onClick={handleSelectAll}
+          />
+        </SFlex>
+      )}
       {renderEntities(false)}
     </>
   );

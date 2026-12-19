@@ -79,6 +79,7 @@ export const AccessGroupsTable: FC<
         <STableTitle icon={BadgeIcon}>Grupo de Permissões</STableTitle>
       )}
       <STableSearch
+        glass
         sx={editorCommandSearchSx}
         autoFocus={false}
         commandActions

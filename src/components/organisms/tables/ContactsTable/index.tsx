@@ -81,6 +81,7 @@ export const ContactsTable: FC<
         <>
           <STableTitle>Contatos</STableTitle>
           <STableSearch
+            glass
             onAddClick={onAddContact}
             onChange={(e) => handleSearchChange(e.target.value)}
           />

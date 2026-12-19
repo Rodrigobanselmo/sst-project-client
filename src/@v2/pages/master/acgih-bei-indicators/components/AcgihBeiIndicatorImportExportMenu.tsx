@@ -91,7 +91,7 @@ export const AcgihBeiIndicatorImportExportMenu: FC = () => {
         onClick={(e) => setAnchorEl(e.currentTarget)}
         endIcon={<KeyboardArrowDownIcon />}
       >
-        Excel (curadoria)
+        Excel
       </SActionButton>
 
       <Menu

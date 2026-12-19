@@ -1,5 +1,7 @@
+import ViewColumnOutlinedIcon from '@mui/icons-material/ViewColumnOutlined';
 import { useRouter } from 'next/router';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { useState } from 'react';
 
 import { Alert, Box, CircularProgress } from '@mui/material';
@@ -63,20 +65,25 @@ export function RiskTechnicalDataView({
 
   return (
     <Box>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'flex-start',
-          gap: 1,
-          mb: '12px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <SActionButton size="small" onClick={() => setColumnsOpen(true)}>
-          Configurar colunas
-        </SActionButton>
-      </Box>
+      <SToolbarBar sx={{ width: '100%', mb: '16px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 2,
+            ml: 'auto',
+          }}
+        >
+          <SActionButton
+            appearance="command"
+            startIcon={<ViewColumnOutlinedIcon />}
+            onClick={() => setColumnsOpen(true)}
+          >
+            Configurar colunas
+          </SActionButton>
+        </Box>
+      </SToolbarBar>
       {isLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
           <CircularProgress size={28} />

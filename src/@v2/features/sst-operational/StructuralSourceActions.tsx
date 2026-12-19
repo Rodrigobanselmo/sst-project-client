@@ -62,7 +62,7 @@ function StructuralSourceActionsContent({
         justifyContent: 'flex-end',
         minWidth: 0,
         maxWidth: '100%',
-        py: 1,
+        py: navigation ? 0 : 1,
       }}
     >
       <Tooltip
@@ -91,7 +91,7 @@ function StructuralSourceActionsContent({
               maxWidth: '100%',
               borderRadius: '999px',
               fontSize: 11,
-              minHeight: 34,
+              minHeight: 32,
               textAlign: 'left',
               ...(textOnly && {
                 '&&, &&:hover, &&:active': {

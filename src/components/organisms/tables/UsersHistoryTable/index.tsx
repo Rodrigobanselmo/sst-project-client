@@ -95,6 +95,7 @@ export const UsersHistorysTable: FC<
       {!hideTitle && <STableTitle>Histórico de login</STableTitle>}
       {!hideSearch && (
         <STableSearch
+          glass
           sx={editorCommandSearchSx}
           autoFocus={false}
           commandActions

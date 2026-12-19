@@ -84,6 +84,7 @@ export const RiskGroupDataTable: FC<{ children?: any } & BoxProps> = () => {
         Gestão SST
       </STableTitle>
       <STableSearch
+        glass
         onAddClick={() => onOpenModal(ModalEnum.RISK_GROUP_ADD)}
         onChange={(e) => handleSearchChange(e.target.value)}
       />

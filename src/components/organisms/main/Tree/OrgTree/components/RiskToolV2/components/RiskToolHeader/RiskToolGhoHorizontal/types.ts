@@ -1,3 +1,4 @@
+import type { EntityCategoryPickerProps } from '../../RiskToolTopButtons/EntityCategoryPicker';
 import { IGhoState } from 'store/reducers/hierarchy/ghoSlice';
 
 import { IGho } from 'core/interfaces/api/IGho';
@@ -8,6 +9,7 @@ import { ViewTypeEnum } from '../../../utils/view-risk-type.constant';
 import { IHierarchyTreeMapObject } from '../../RiskToolViews/RiskToolRiskView/types';
 
 export interface SideSelectViewContentProps {
+  entityPickerProps?: Omit<EntityCategoryPickerProps, 'renderToolbar'>;
   scrollWithTable?: boolean;
   actions?: React.ReactNode;
   ghoQuery: IGho[];

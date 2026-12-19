@@ -11,10 +11,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  FormControlLabel,
-  MenuItem,
   Paper,
-  Switch,
   TextField,
   Typography,
 } from '@mui/material';
@@ -27,6 +24,10 @@ import {
   EsocialProcedureTypeEnum,
   IEsocialProcedureItem,
 } from '@v2/services/medicine/esocial-procedure/service/esocial-procedure.types';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { SAuthShow } from 'components/molecules/SAuthShow';
 import { RoleEnum } from 'project/enum/roles.enums';
 
@@ -98,21 +99,12 @@ export const EsocialProcedureListPage: FC = () => {
         gap={6}
         sx={esocialProcedureSurfaceSx}
       >
-        <Box
-          display="flex"
-          justifyContent="flex-end"
-          alignItems="flex-end"
-          gap={2}
-          flexWrap="wrap"
-        >
-          <Box sx={{ width: '100%', textAlign: 'right' }}>
-            <Typography variant="body2" color="text.secondary">
-              Curadoria da Tabela 27 do eSocial para identificar procedimentos
-              ocupacionais relevantes e sua classificação técnica. Esta base não
-              altera XML, S-2220/S-2240 ou empresas automaticamente.
-            </Typography>
-          </Box>
-          <EsocialProcedureImportExportMenu />
+        <Box sx={{ width: '100%', textAlign: 'right' }}>
+          <Typography variant="body2" color="text.secondary">
+            Curadoria da Tabela 27 do eSocial para identificar procedimentos
+            ocupacionais relevantes e sua classificação técnica. Esta base não
+            altera XML, S-2220/S-2240 ou empresas automaticamente.
+          </Typography>
         </Box>
 
         <Typography variant="caption" color="text.secondary">
@@ -129,88 +121,84 @@ export const EsocialProcedureListPage: FC = () => {
             boxShadow: 'none',
           }}
         >
-          <Box
-            display="flex"
-            gap={6}
-            flexWrap="wrap"
+          <SToolbarBar
             mb={6}
-            alignItems="center"
+            search={
+              <TextField
+                placeholder="Buscar (código ou nome)"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+                size="small"
+                inputProps={{ 'aria-label': 'Buscar (código ou nome)' }}
+                sx={toolbarSearchFieldSx}
+              />
+            }
           >
-            <TextField
-              label="Buscar (código ou nome)"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: { xs: '100%', sm: 240 }, flex: '1 1 240px' }}
-            />
-            <TextField
-              select
+            <SToolbarFilterSelect
               label="Status"
               value={status}
-              onChange={(event) => {
-                setStatus(
-                  event.target.value as EsocialProcedureStatusEnum | typeof ALL,
-                );
+              allValue={ALL}
+              allLabel="Todos"
+              options={Object.values(EsocialProcedureStatusEnum).map(
+                (value) => ({
+                  value,
+                  label: esocialProcedureStatusLabels[value],
+                }),
+              )}
+              onChange={(value) => {
+                setStatus(value);
                 setPage(1);
               }}
-              size="small"
-              sx={{ minWidth: 150 }}
-            >
-              <MenuItem value={ALL}>Todos</MenuItem>
-              {Object.values(EsocialProcedureStatusEnum).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {esocialProcedureStatusLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
+            />
+            <SToolbarFilterSelect
               label="Tipo técnico"
               value={technicalType}
-              onChange={(event) => {
-                setTechnicalType(
-                  event.target.value as EsocialProcedureTypeEnum | typeof ALL,
-                );
+              allValue={ALL}
+              allLabel="Todos"
+              options={Object.values(EsocialProcedureTypeEnum).map((value) => ({
+                value,
+                label: esocialProcedureTypeLabels[value],
+              }))}
+              onChange={(value) => {
+                setTechnicalType(value);
                 setPage(1);
               }}
-              size="small"
-              sx={{ minWidth: 170 }}
+            />
+            <SActionButton
+              appearance="command"
+              aria-pressed={onlyRelevant}
+              sx={{ color: onlyRelevant ? 'primary.main' : 'text.primary' }}
+              onClick={() => {
+                setOnlyRelevant((current) => !current);
+                setPage(1);
+              }}
             >
-              <MenuItem value={ALL}>Todos</MenuItem>
-              {Object.values(EsocialProcedureTypeEnum).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {esocialProcedureTypeLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={onlyRelevant}
-                  onChange={(event) => {
-                    setOnlyRelevant(event.target.checked);
-                    setPage(1);
-                  }}
-                />
-              }
-              label="Somente relevantes"
-            />
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={onlyCurated}
-                  onChange={(event) => {
-                    setOnlyCurated(event.target.checked);
-                    setPage(1);
-                  }}
-                />
-              }
-              label="Somente curados"
-            />
-          </Box>
+              Somente relevantes
+            </SActionButton>
+            <SActionButton
+              appearance="command"
+              aria-pressed={onlyCurated}
+              sx={{ color: onlyCurated ? 'primary.main' : 'text.primary' }}
+              onClick={() => {
+                setOnlyCurated((current) => !current);
+                setPage(1);
+              }}
+            >
+              Somente curados
+            </SActionButton>
+            <Box
+              sx={{
+                ml: { xs: 0, md: 'auto' },
+                display: 'flex',
+                justifyContent: 'flex-end',
+              }}
+            >
+              <EsocialProcedureImportExportMenu />
+            </Box>
+          </SToolbarBar>
 
           <EsocialProcedureTable
             data={data?.data ?? []}

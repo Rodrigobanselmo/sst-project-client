@@ -131,6 +131,7 @@ export const DocumentModelTable: FC<
           <STableTitle>{title || 'Modelos de Documentos'}</STableTitle>
         )}
         <STableSearch
+          glass
           roundedActions
           onAddClick={onAddModel}
           onChange={(e) => handleSearchChange(e.target.value)}

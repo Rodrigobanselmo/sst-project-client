@@ -56,6 +56,8 @@ export const EditDocumentControlFileForms = ({
 
   return (
     <SModalWrapper
+      closeButtonOptions={{ appearance: 'brand-light' }}
+      submitButtonOptions={{ appearance: 'brand-heavy' }}
       modalKey={ModalKeyEnum.DOCUMENT_CONTROL_FILE_EDIT}
       title="Documento"
       minWidthDesk={600}

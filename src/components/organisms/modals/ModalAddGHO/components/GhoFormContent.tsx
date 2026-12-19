@@ -8,6 +8,7 @@ import { resolveGseEntryStep } from '../gse-wizard-steps';
 import { CharacterizationRecordPages } from 'components/organisms/main/CompanyFlow/CharacterizationRecordPages';
 import { riskEditorSaveActionSx } from 'configs/theme/risk-editor-action';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
 import { HierarchyDescriptionAssistant } from 'components/organisms/main/Tree/OrgTree/components/ModalEditCard/components/HierarchyDescriptionAssistant';
 import { EditorProbabilityAiScope } from 'components/organisms/main/Tree/OrgTree/components/RiskToolV2/risk-factors-ai/EditorProbabilityAiScope';
@@ -512,7 +513,7 @@ export const GhoFormContent = ({
                 />
               )}
 
-              {pageActions}
+              <SToolbarBar sx={{ ml: 'auto' }}>{pageActions}</SToolbarBar>
             </SFlex>
           )}
 

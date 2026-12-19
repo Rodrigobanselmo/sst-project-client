@@ -1,15 +1,20 @@
+import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
 import { SActionButton as Button } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import SearchIcon from '@mui/icons-material/Search';
-import { InputAdornment } from '@mui/material';
 import {
-  Box,
-  FormControl,
-  InputLabel,
+  Badge,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  InputAdornment,
   MenuItem,
-  Select,
   TextField,
 } from '@mui/material';
 import type { FrpsCatalogAdminFilterOptions } from '@v2/services/forms/frps-explainability-library';
+import { useState } from 'react';
 
 import type { FrpsLibraryUrlFilters } from '../frps-explainability-library-filters.util';
 
@@ -63,6 +68,20 @@ function filterToTriState(value: boolean | null): string {
   return '';
 }
 
+function countActiveFilters(filters: FrpsLibraryUrlFilters): number {
+  return (
+    Number(Boolean(filters.riskType)) +
+    Number(Boolean(filters.riskSubTypeEnum || filters.riskSubTypeId)) +
+    Number(Boolean(filters.riskId)) +
+    Number(filters.origin !== 'ALL') +
+    Number(Boolean(filters.companyId)) +
+    Number(Boolean(filters.catalogType)) +
+    Number(Boolean(filters.status)) +
+    Number(filters.hasExplanation !== null) +
+    Number(filters.hasEquivalence !== null)
+  );
+}
+
 export function FrpsExplainabilityLibraryFiltersBar({
   filters,
   filterOptions,
@@ -73,6 +92,7 @@ export function FrpsExplainabilityLibraryFiltersBar({
   onGeneralCatalog,
   onRestoreDefaultScope,
 }: Props) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const subtypes = (filterOptions?.subtypes ?? []).filter((subtype) =>
     filters.riskType ? subtype.riskType === filters.riskType : true,
   );
@@ -93,285 +113,294 @@ export function FrpsExplainabilityLibraryFiltersBar({
     return true;
   });
   const companies = filterOptions?.companies ?? [];
+  const activeFilterCount = countActiveFilters(filters);
 
   return (
-    <Box
-      display="flex"
-      flexWrap="wrap"
-      gap={6}
-      alignItems="center"
-      sx={{
-        '& .MuiFormControl-root:not(.frps-library-search)': {
-          flex: '1 1 180px',
-          minWidth: '0 !important',
-          maxWidth: '100%',
-        },
-      }}
-      mb={2}
-    >
-      <FormControl size="small" sx={{ minWidth: 150 }}>
-        <InputLabel>Categoria</InputLabel>
-        <Select
-          inputProps={{ 'aria-label': 'Categoria' }}
-          label="Categoria"
-          value={filters.riskType || ''}
-          onChange={(event) =>
-            onFiltersChange({
-              ...filters,
-              riskType: event.target.value || null,
-              riskSubTypeEnum: null,
-              riskSubTypeId: null,
-              riskId: null,
-              generalCatalog: false,
-              page: 1,
-            })
-          }
-        >
-          <MenuItem value="">Todas</MenuItem>
-          {(filterOptions?.categories ?? []).map((category) => (
-            <MenuItem key={category.value} value={category.value}>
-              {category.label}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-
-      <FormControl size="small" sx={{ minWidth: 170 }}>
-        <InputLabel>Subtipo</InputLabel>
-        <Select
-          inputProps={{ 'aria-label': 'Subtipo' }}
-          label="Subtipo"
-          value={filters.riskSubTypeEnum || ''}
-          onChange={(event) => {
-            const value = event.target.value || null;
-            const match = subtypes.find((item) => item.subTypeEnum === value);
-            onFiltersChange({
-              ...filters,
-              riskSubTypeEnum: value,
-              riskSubTypeId: match?.id ?? null,
-              riskId: null,
-              generalCatalog: false,
-              page: 1,
-            });
-          }}
-        >
-          <MenuItem value="">Todos</MenuItem>
-          {subtypes.map((subtype) => (
-            <MenuItem
-              key={subtype.id}
-              value={subtype.subTypeEnum || String(subtype.id)}
-            >
-              {subtype.name}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-
-      <FormControl
-        size="small"
-        sx={{
-          minWidth: 220,
-          maxWidth: 420,
-          '& .MuiInputBase-root': { bgcolor: 'transparent', borderRadius: 0 },
-        }}
+    <>
+      <SToolbarBar
+        mb={2}
+        search={
+          <TextField
+            size="small"
+            placeholder="Pesquisar itens"
+            inputProps={{ 'aria-label': 'Pesquisar itens' }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            }}
+            value={searchDraft}
+            onChange={(event) => onSearchDraftChange(event.target.value)}
+            onBlur={onSearchCommit}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') onSearchCommit();
+            }}
+            sx={toolbarSearchFieldSx}
+          />
+        }
       >
-        <InputLabel>Fator</InputLabel>
-        <Select
-          inputProps={{ 'aria-label': 'Fator' }}
-          label="Fator"
-          value={filters.riskId || ''}
-          onChange={(event) =>
-            onFiltersChange({
-              ...filters,
-              riskId: event.target.value || null,
-              generalCatalog: false,
-              page: 1,
-            })
-          }
+        <Badge
+          color="primary"
+          badgeContent={activeFilterCount}
+          invisible={activeFilterCount === 0}
         >
-          <MenuItem value="">Todos</MenuItem>
-          {risks.map((risk) => (
-            <MenuItem key={risk.id} value={risk.id}>
-              {risk.name}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+          <Button
+            appearance="command"
+            startIcon={<FilterAltOutlinedIcon />}
+            aria-pressed={activeFilterCount > 0}
+            aria-label={
+              activeFilterCount
+                ? `Filtros, ${activeFilterCount} ${
+                    activeFilterCount === 1 ? 'ativo' : 'ativos'
+                  }`
+                : 'Filtros'
+            }
+            onClick={() => setFiltersOpen(true)}
+          >
+            {activeFilterCount ? `Filtros (${activeFilterCount})` : 'Filtros'}
+          </Button>
+        </Badge>
+        <Button appearance="glass" onClick={onGeneralCatalog}>
+          Catálogo geral
+        </Button>
+        <Button appearance="command" onClick={onRestoreDefaultScope}>
+          Psicossocial
+        </Button>
+      </SToolbarBar>
 
-      <FormControl size="small" sx={{ minWidth: 150 }}>
-        <InputLabel>Origem</InputLabel>
-        <Select
-          inputProps={{ 'aria-label': 'Origem' }}
-          label="Origem"
-          value={filters.origin}
-          onChange={(event) =>
-            onFiltersChange({
-              ...filters,
-              origin: event.target.value as FrpsLibraryUrlFilters['origin'],
-              companyId:
-                event.target.value === 'GLOBAL' ? null : filters.companyId,
-              page: 1,
-            })
-          }
-        >
-          {ORIGIN_OPTIONS.map((option) => (
-            <MenuItem key={option.value} value={option.value}>
-              {option.label}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-
-      <FormControl size="small" sx={{ minWidth: 200 }}>
-        <InputLabel>Empresa</InputLabel>
-        <Select
-          inputProps={{ 'aria-label': 'Empresa' }}
-          label="Empresa"
-          value={filters.companyId || ''}
-          disabled={filters.origin === 'GLOBAL'}
-          onChange={(event) =>
-            onFiltersChange({
-              ...filters,
-              companyId: event.target.value || null,
-              page: 1,
-            })
-          }
-        >
-          <MenuItem value="">Todas</MenuItem>
-          {companies.map((company) => (
-            <MenuItem key={company.id} value={company.id}>
-              {company.name}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-
-      <FormControl size="small" sx={{ minWidth: 160 }}>
-        <InputLabel>Tipo</InputLabel>
-        <Select
-          inputProps={{ 'aria-label': 'Tipo' }}
-          label="Tipo"
-          value={filters.catalogType || ''}
-          onChange={(event) =>
-            onFiltersChange({
-              ...filters,
-              catalogType: (event.target.value ||
-                null) as FrpsLibraryUrlFilters['catalogType'],
-              page: 1,
-            })
-          }
-        >
-          {CATALOG_TYPE_OPTIONS.map((option) => (
-            <MenuItem key={option.label} value={option.value}>
-              {option.label}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-
-      <FormControl size="small" sx={{ minWidth: 160 }}>
-        <InputLabel>Status</InputLabel>
-        <Select
-          inputProps={{ 'aria-label': 'Status' }}
-          label="Status"
-          value={filters.status || ''}
-          onChange={(event) =>
-            onFiltersChange({
-              ...filters,
-              status: (event.target.value ||
-                null) as FrpsLibraryUrlFilters['status'],
-              page: 1,
-            })
-          }
-        >
-          {STATUS_OPTIONS.map((option) => (
-            <MenuItem key={option.label} value={option.value}>
-              {option.label}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-
-      <FormControl size="small" sx={{ minWidth: 150 }}>
-        <InputLabel>Explicação</InputLabel>
-        <Select
-          inputProps={{ 'aria-label': 'Explicação' }}
-          label="Explicação"
-          value={filterToTriState(filters.hasExplanation)}
-          onChange={(event) =>
-            onFiltersChange({
-              ...filters,
-              hasExplanation: triStateToFilter(event.target.value),
-              page: 1,
-            })
-          }
-        >
-          {TRI_STATE_OPTIONS.map((option) => (
-            <MenuItem key={`exp-${option.value || 'all'}`} value={option.value}>
-              {option.label === 'Todos'
-                ? 'Com/sem explicação'
-                : `${option.label} explicação`}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-
-      <FormControl size="small" sx={{ minWidth: 160 }}>
-        <InputLabel>Equivalência</InputLabel>
-        <Select
-          inputProps={{ 'aria-label': 'Equivalência' }}
-          label="Equivalência"
-          value={filterToTriState(filters.hasEquivalence)}
-          onChange={(event) =>
-            onFiltersChange({
-              ...filters,
-              hasEquivalence: triStateToFilter(event.target.value),
-              page: 1,
-            })
-          }
-        >
-          {TRI_STATE_OPTIONS.map((option) => (
-            <MenuItem key={`eq-${option.value || 'all'}`} value={option.value}>
-              {option.label === 'Todos'
-                ? 'Com/sem equivalência'
-                : `${option.label} equivalência`}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-
-      <TextField
-        size="small"
-        variant="standard"
-        className="frps-library-search"
-        placeholder="Pesquisar itens"
-        inputProps={{ 'aria-label': 'Pesquisar itens' }}
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <SearchIcon />
-            </InputAdornment>
-          ),
-        }}
-        value={searchDraft}
-        onChange={(event) => onSearchDraftChange(event.target.value)}
-        onBlur={onSearchCommit}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') onSearchCommit();
-        }}
-        sx={{
-          minWidth: 220,
-          maxWidth: 420,
-          '& .MuiInputBase-root': { bgcolor: 'transparent', borderRadius: 0 },
-        }}
-      />
-
-      <Button size="small" appearance="glass" onClick={onGeneralCatalog}>
-        Catálogo geral
-      </Button>
-      <Button size="small" appearance="command" onClick={onRestoreDefaultScope}>
-        Psicossocial
-      </Button>
-    </Box>
+      <Dialog
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>Filtros</DialogTitle>
+        <DialogContent>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label="Categoria"
+            value={filters.riskType || ''}
+            onChange={(event) =>
+              onFiltersChange({
+                ...filters,
+                riskType: event.target.value || null,
+                riskSubTypeEnum: null,
+                riskSubTypeId: null,
+                riskId: null,
+                generalCatalog: false,
+                page: 1,
+              })
+            }
+            sx={{ mt: 2, mb: 4 }}
+          >
+            <MenuItem value="">Todas</MenuItem>
+            {(filterOptions?.categories ?? []).map((category) => (
+              <MenuItem key={category.value} value={category.value}>
+                {category.label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label="Subtipo"
+            value={filters.riskSubTypeEnum || ''}
+            onChange={(event) => {
+              const value = event.target.value;
+              const match = subtypes.find(
+                (item) => (item.subTypeEnum || String(item.id)) === value,
+              );
+              onFiltersChange({
+                ...filters,
+                riskSubTypeEnum: value || null,
+                riskSubTypeId: match?.id ?? null,
+                riskId: null,
+                generalCatalog: false,
+                page: 1,
+              });
+            }}
+            sx={{ mb: 4 }}
+          >
+            <MenuItem value="">Todos</MenuItem>
+            {subtypes.map((subtype) => (
+              <MenuItem
+                key={subtype.id}
+                value={subtype.subTypeEnum || String(subtype.id)}
+              >
+                {subtype.name}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label="Fator"
+            value={filters.riskId || ''}
+            onChange={(event) =>
+              onFiltersChange({
+                ...filters,
+                riskId: event.target.value || null,
+                generalCatalog: false,
+                page: 1,
+              })
+            }
+            sx={{ mb: 4 }}
+          >
+            <MenuItem value="">Todos</MenuItem>
+            {risks.map((risk) => (
+              <MenuItem key={risk.id} value={risk.id}>
+                {risk.name}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label="Origem"
+            value={filters.origin}
+            onChange={(event) =>
+              onFiltersChange({
+                ...filters,
+                origin: event.target.value as FrpsLibraryUrlFilters['origin'],
+                companyId:
+                  event.target.value === 'GLOBAL' ? null : filters.companyId,
+                page: 1,
+              })
+            }
+            sx={{ mb: 4 }}
+          >
+            {ORIGIN_OPTIONS.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label="Empresa"
+            value={filters.companyId || ''}
+            disabled={filters.origin === 'GLOBAL'}
+            onChange={(event) =>
+              onFiltersChange({
+                ...filters,
+                companyId: event.target.value || null,
+                page: 1,
+              })
+            }
+            sx={{ mb: 4 }}
+          >
+            <MenuItem value="">Todas</MenuItem>
+            {companies.map((company) => (
+              <MenuItem key={company.id} value={company.id}>
+                {company.name}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label="Tipo"
+            value={filters.catalogType || ''}
+            onChange={(event) =>
+              onFiltersChange({
+                ...filters,
+                catalogType: (event.target.value ||
+                  null) as FrpsLibraryUrlFilters['catalogType'],
+                page: 1,
+              })
+            }
+            sx={{ mb: 4 }}
+          >
+            {CATALOG_TYPE_OPTIONS.map((option) => (
+              <MenuItem key={option.value || 'all'} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label="Status"
+            value={filters.status || ''}
+            onChange={(event) =>
+              onFiltersChange({
+                ...filters,
+                status: (event.target.value ||
+                  null) as FrpsLibraryUrlFilters['status'],
+                page: 1,
+              })
+            }
+            sx={{ mb: 4 }}
+          >
+            {STATUS_OPTIONS.map((option) => (
+              <MenuItem key={option.value || 'all'} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label="Explicação"
+            value={filterToTriState(filters.hasExplanation)}
+            onChange={(event) =>
+              onFiltersChange({
+                ...filters,
+                hasExplanation: triStateToFilter(event.target.value),
+                page: 1,
+              })
+            }
+            sx={{ mb: 4 }}
+          >
+            {TRI_STATE_OPTIONS.map((option) => (
+              <MenuItem key={option.value || 'all'} value={option.value}>
+                {option.value === ''
+                  ? 'Com/sem explicação'
+                  : `${option.label} explicação`}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label="Equivalência"
+            value={filterToTriState(filters.hasEquivalence)}
+            onChange={(event) =>
+              onFiltersChange({
+                ...filters,
+                hasEquivalence: triStateToFilter(event.target.value),
+                page: 1,
+              })
+            }
+          >
+            {TRI_STATE_OPTIONS.map((option) => (
+              <MenuItem key={option.value || 'all'} value={option.value}>
+                {option.value === ''
+                  ? 'Com/sem equivalência'
+                  : `${option.label} equivalência`}
+              </MenuItem>
+            ))}
+          </TextField>
+        </DialogContent>
+        <SModalButtons
+          mt={0}
+          p={6}
+          buttons={[{ text: 'Fechar', onClick: () => setFiltersOpen(false) }]}
+        />
+      </Dialog>
+    </>
   );
 }

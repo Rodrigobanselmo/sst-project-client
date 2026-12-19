@@ -124,6 +124,7 @@ export const ScheduleBlockTable: FC<
       <>
         {!hideTitle && <STableTitle>Bloqueio de Agenda</STableTitle>}
         <STableSearch
+          glass
           commandActions
           autoFocus={false}
           sx={editorCommandSearchSx}

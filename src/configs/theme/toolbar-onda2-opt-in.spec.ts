@@ -49,7 +49,8 @@ assert.equal(risks.includes('pinToolbarWithFilter'), true);
 assert.equal(risks.includes('tableUtilityPillButtonProps'), true);
 assert.equal(risks.includes('filterButtonSx={tableUtilityPillSx}'), true);
 assert.equal(risks.includes('toolbarAfterAdd'), true);
-assert.equal(risks.includes('risk-status-filter-label'), true);
+assert.equal(risks.includes('SToolbarFilterSelect'), true);
+assert.equal(risks.includes('label="Status"'), true);
 
 const exams = read(
   'src/components/organisms/tables/ExamsTable/ExamsTable.tsx',
@@ -64,7 +65,9 @@ const epis = read(
   'src/components/organisms/tables/EpisAndCaTable/EpisAndCaTable.tsx',
 );
 assert.equal(epis.includes('pinToolbarWithFilter'), true);
-assert.equal(epis.includes('tableUtilityPillButtonProps'), true);
+assert.equal(epis.includes('commandActions'), true);
+assert.equal(epis.includes('editorCommandSearchSx'), true);
+assert.equal(epis.includes('tableUtilityPillButtonProps'), false);
 assert.equal(epis.includes('Importar base CAEPI'), true);
 
 const professionals = read(

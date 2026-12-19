@@ -137,6 +137,7 @@ export const FormApplicationTable = ({ companyId }: { companyId: string }) => {
       </Typography>
       <Box sx={{}}>
         <STableSearch
+          glass
           autoFocus={false}
           inputProps={{
             subVariant: 'standard',

@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
-import SFlex from 'components/atoms/SFlex';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { STagButton } from 'components/atoms/STagButton';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { setHierarchySearch } from 'store/reducers/hierarchy/hierarchySlice';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -46,85 +47,89 @@ export const ModalInputHierarchy = React.forwardRef<
     const dispatch = useAppDispatch();
 
     return (
-      <SFlex align="center" gap={10} mb={7}>
-        <STSInput
-          small={small ? 1 : 0}
-          loading={isAddLoading}
-          size="small"
-          variant="outlined"
-          onChange={(e) => handleSearch(e.target.value)}
-          placeholder={'Pesquisar por GSE...'}
-          subVariant="search"
-          inputRef={ref}
-          fullWidth
-          {...props}
-        />
-        <SFlex gap={4} align="center">
-          {(selectedData.gseCargoSelect ||
-            selectedData.characterizationCargoSelect) && (
+      <SToolbarBar
+        mb={7}
+        sx={{ width: '100%' }}
+        search={
+          <STSInput
+            small={small ? 1 : 0}
+            loading={isAddLoading}
+            size="small"
+            variant="outlined"
+            onChange={(e) => handleSearch(e.target.value)}
+            placeholder={'Pesquisar por GSE...'}
+            subVariant="search"
+            inputRef={ref}
+            fullWidth
+            {...props}
+            sx={toolbarSearchFieldSx}
+          />
+        }
+      >
+        {(selectedData.gseCargoSelect ||
+          selectedData.characterizationCargoSelect) && (
+          <STagButton
+            active={filter === STRUCTURE_FILTER}
+            tooltipTitle={STRUCTURE_COVERAGE_TOOLTIP}
+            text="Estrutura"
+            large
+            onClick={() => {
+              dispatch(setHierarchySearch(''));
+              setFilter(STRUCTURE_FILTER);
+            }}
+          />
+        )}
+        {hierarchyList
+          .filter((hierarchy) => {
+            if (
+              selectedData.gseCargoSelect ||
+              selectedData.characterizationCargoSelect
+            ) {
+              return hierarchy.value === HierarchyEnum.OFFICE;
+            }
+            return (
+              listFilter[hierarchy.value] &&
+              selectedData.selectionHierarchy.includes(hierarchy.value)
+            );
+          })
+          .map((hierarchy) => (
             <STagButton
-              active={filter === STRUCTURE_FILTER}
-              tooltipTitle={STRUCTURE_COVERAGE_TOOLTIP}
-              text="Estrutura"
-              large
-              onClick={() => {
-                dispatch(setHierarchySearch(''));
-                setFilter(STRUCTURE_FILTER);
-              }}
-            />
-          )}
-          {hierarchyList
-            .filter((hierarchy) => {
-              if (
-                selectedData.gseCargoSelect ||
-                selectedData.characterizationCargoSelect
-              ) {
-                return hierarchy.value === HierarchyEnum.OFFICE;
+              active={filter === hierarchy.value}
+              key={hierarchy.value}
+              tooltipTitle={`filtar por ${hierarchy.name}`}
+              text={
+                hierarchy.name.slice(0, 9) +
+                (hierarchy.name.length > 9 ? '..' : '')
               }
-              return (
-                listFilter[hierarchy.value] &&
-                selectedData.selectionHierarchy.includes(hierarchy.value)
-              );
-            })
-            .map((hierarchy) => (
-              <STagButton
-                active={filter === hierarchy.value}
-                key={hierarchy.value}
-                tooltipTitle={`filtar por ${hierarchy.name}`}
-                text={
-                  hierarchy.name.slice(0, 9) +
-                  (hierarchy.name.length > 9 ? '..' : '')
-                }
-                large
-                onClick={() => {
-                  dispatch(setHierarchySearch(''));
-                  setFilter(hierarchy.value);
-                }}
-              />
-            ))}
-          {selectedData.selectByGHO && !selectedData.forceCargoFilter && (
-            <STagButton
-              active={filter === 'GHO'}
-              tooltipTitle={'filtar por GSE'}
-              text={'GSE'}
               large
               onClick={() => {
                 dispatch(setHierarchySearch(''));
-                setFilter('GHO');
+                setFilter(hierarchy.value);
               }}
             />
-          )}
-          {selectedData.addSubOffice && onEmployeeAdd && (
-            <STagButton
-              tooltipTitle={'Criar cargo desenvolvido'}
-              text={'Funcionários'}
-              large
-              onClick={() => {
-                onEmployeeAdd?.();
-              }}
-            />
-          )}
-        </SFlex>
+          ))}
+        {selectedData.selectByGHO && !selectedData.forceCargoFilter && (
+          <STagButton
+            active={filter === 'GHO'}
+            tooltipTitle={'filtar por GSE'}
+            text={'GSE'}
+            large
+            onClick={() => {
+              dispatch(setHierarchySearch(''));
+              setFilter('GHO');
+            }}
+          />
+        )}
+        {selectedData.addSubOffice && onEmployeeAdd && (
+          <STagButton
+            tooltipTitle={'Criar cargo desenvolvido'}
+            text={'Funcionários'}
+            large
+            onClick={() => {
+              onEmployeeAdd?.();
+            }}
+          />
+        )}
         {/* <STagButton
           ml="auto"
           mr={10}
@@ -132,7 +137,7 @@ export const ModalInputHierarchy = React.forwardRef<
           large
           onClick={() => onSelectAll?.()}
         /> */}
-      </SFlex>
+      </SToolbarBar>
     );
   },
 );

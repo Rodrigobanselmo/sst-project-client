@@ -419,13 +419,22 @@ export const RiskCompanyTable: FC<
         queryEnabled={queryEnabled}
       />
     );
+    const technicalOtherFamily = query.riskFamily === 'other';
     const technicalHeader = (
       <>
         <STableTitle
-          subtitle="Dados técnicos dos fatores de risco"
           icon={SRiskFactorIcon}
+          subtitle={
+            <SText mt={2} fontSize={13} color="text.secondary">
+              {technicalOtherFamily
+                ? 'Fatores ergonômicos, de acidentes, biológicos e outros, sem campos específicos para limites de exposição ocupacional.'
+                : 'Com campos para limites de exposição ocupacional e parâmetros físico-químicos.'}
+            </SText>
+          }
         >
-          Perigo ou Fator de Risco Ocupacional (P/FRO)
+          {technicalOtherFamily
+            ? 'Dados técnicos dos perigos ou fatores de risco ocupacional (P/FRO) — Demais fatores de risco'
+            : 'Dados técnicos dos perigos ou fatores de risco ocupacional (P/FRO) — Agentes físicos e químicos'}
         </STableTitle>
       </>
     );
@@ -489,6 +498,7 @@ export const RiskCompanyTable: FC<
       )}
       <Box>
         <STableSearch
+          glass
           autoFocus={false}
           commandActions
           toolbarSx={{ flexWrap: 'wrap', gap: 3 }}
@@ -523,6 +533,7 @@ export const RiskCompanyTable: FC<
             sx={{ flexShrink: 0, ml: 'auto' }}
           >
             <SActionButton
+              appearance="command"
               disableRipple
               aria-pressed={showOrigins}
               title={showOrigins ? 'Recolher todos' : 'Expandir todos'}

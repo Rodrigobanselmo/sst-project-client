@@ -314,6 +314,7 @@ export const AbsenteeismsTable: FC<
     <>
       <Box sx={{ mt: 12 }}>
         <STableSearch
+          glass
           commandActions
           boxProps={{ sx: editorCommandSearchBoxSx }}
           inputProps={{ 'aria-label': 'Pesquisar afastamentos' }}

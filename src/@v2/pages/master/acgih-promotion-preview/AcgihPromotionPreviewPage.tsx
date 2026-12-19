@@ -1,16 +1,20 @@
 import { promotionSurfaceSx } from './acgih-promotion-presentation.styles';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import PublishIcon from '@mui/icons-material/Publish';
 import { FC, useState } from 'react';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import CheckCircle from '@mui/icons-material/CheckCircle';
+import RadioButtonUncheckedOutlined from '@mui/icons-material/RadioButtonUncheckedOutlined';
 import {
   Alert,
   Box,
+  Checkbox,
   FormControlLabel,
   Paper,
-  Switch,
   TextField,
   Tooltip,
   Typography,
@@ -99,49 +103,16 @@ export const AcgihPromotionPreviewPage: FC = () => {
       >
         <Box
           display="flex"
-          justifyContent="flex-end"
-          alignItems="flex-start"
+          flexDirection="column"
+          alignItems="flex-end"
           gap={2}
           flexWrap="wrap"
         >
-          <Box sx={{ width: '100%', textAlign: 'right' }}>
-            <Typography variant="body2" color="text.secondary">
-              Preview somente leitura dos candidatos ACGIH/BEI confirmados que
-              poderiam, no futuro, virar indicadores oficiais. Nenhum indicador,
-              regra ou vínculo é criado nesta etapa.
-            </Typography>
-            <Box
-              display="flex"
-              gap={2}
-              flexWrap="wrap"
-              mt={4}
-              justifyContent="flex-end"
-            >
-              <SActionButton
-                appearance="command"
-                size="small"
-                startIcon={<ArrowBackIcon />}
-                onClick={() =>
-                  router.push(RoutesEnum.DATABASE_ACGIH_BEI_COMPARISON)
-                }
-                sx={{ px: 0 }}
-              >
-                Voltar à comparação ACGIH/BEI
-              </SActionButton>
-            </Box>
-          </Box>
-          <Tooltip title={applyTooltip}>
-            <span>
-              <SActionButton
-                appearance="command"
-                startIcon={<PublishIcon />}
-                disabled={!canApply}
-                onClick={handleOpenApply}
-              >
-                Promover elegíveis (recorte operacional)
-              </SActionButton>
-            </span>
-          </Tooltip>
+          <Typography variant="body2" color="text.secondary" textAlign="right">
+            Preview somente leitura dos candidatos ACGIH/BEI confirmados que
+            poderiam, no futuro, virar indicadores oficiais. Nenhum indicador,
+            regra ou vínculo é criado nesta etapa.
+          </Typography>
         </Box>
 
         <Alert
@@ -150,23 +121,7 @@ export const AcgihPromotionPreviewPage: FC = () => {
           sx={{
             bgcolor: 'transparent',
             color: 'text.secondary',
-            '& .MuiAlert-action': {
-              alignItems: 'center',
-              whiteSpace: 'nowrap',
-            },
           }}
-          action={
-            <SActionButton
-              appearance="command"
-              endIcon={<ArrowForwardIcon />}
-              size="small"
-              onClick={() =>
-                router.push(RoutesEnum.DATABASE_ACGIH_BEI_RISK_CORRELATION)
-              }
-            >
-              Ir para Correlação
-            </SActionButton>
-          }
         >
           Esta tela promove apenas o <strong>recorte operacional</strong>{' '}
           (candidatos sem match / divergências reais). Para consolidar{' '}
@@ -182,10 +137,6 @@ export const AcgihPromotionPreviewPage: FC = () => {
           sx={{
             bgcolor: 'transparent',
             color: 'text.secondary',
-            '& .MuiAlert-action': {
-              alignItems: 'center',
-              whiteSpace: 'nowrap',
-            },
           }}
         >
           Preview somente leitura. Nenhum indicador será criado nesta etapa.
@@ -242,40 +193,71 @@ export const AcgihPromotionPreviewPage: FC = () => {
             boxShadow: 'none',
           }}
         >
-          <Box
-            display="flex"
-            gap={6}
-            flexWrap="wrap"
+          <SToolbarBar
             mb={6}
-            alignItems="center"
+            search={
+              <TextField
+                placeholder="Buscar (substância, CAS ou determinante)"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+                size="small"
+                inputProps={{
+                  'aria-label': 'Buscar (substância, CAS ou determinante)',
+                }}
+                sx={toolbarSearchFieldSx}
+              />
+            }
           >
-            <TextField
-              label="Buscar (substância, CAS ou determinante)"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              size="small"
-              sx={{
-                minWidth: { xs: '100%', sm: 300 },
-                flex: '1 1 300px',
-                maxWidth: 680,
-              }}
-            />
             <FormControlLabel
+              sx={{ mr: 2, ml: 0, height: 32 }}
               control={
-                <Switch
+                <Checkbox
+                  icon={<RadioButtonUncheckedOutlined />}
+                  checkedIcon={<CheckCircle />}
                   checked={includeDivergenceDerived}
                   onChange={(event) => {
                     setIncludeDivergenceDerived(event.target.checked);
                     setPage(1);
                   }}
+                  sx={{ p: '4px' }}
                 />
               }
               label="Incluir divergências reais"
             />
-          </Box>
+            <SActionButton
+              appearance="command"
+              startIcon={<ArrowBackIcon />}
+              onClick={() =>
+                router.push(RoutesEnum.DATABASE_ACGIH_BEI_COMPARISON)
+              }
+            >
+              Voltar à comparação ACGIH/BEI
+            </SActionButton>
+            <SActionButton
+              appearance="command"
+              endIcon={<ArrowForwardIcon />}
+              onClick={() =>
+                router.push(RoutesEnum.DATABASE_ACGIH_BEI_RISK_CORRELATION)
+              }
+            >
+              Ir para Correlação
+            </SActionButton>
+            <Tooltip title={applyTooltip}>
+              <span>
+                <SActionButton
+                  appearance="command"
+                  startIcon={<PublishIcon />}
+                  disabled={!canApply}
+                  onClick={handleOpenApply}
+                >
+                  Promover elegíveis (recorte operacional)
+                </SActionButton>
+              </span>
+            </Tooltip>
+          </SToolbarBar>
 
           <AcgihPromotionPreviewTable
             data={data?.data ?? []}

@@ -1,4 +1,5 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { examRiskRuleDialogSx } from '../exam-risk-rule-presentation.styles';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useMemo, useState } from 'react';
@@ -676,7 +677,7 @@ export const ExamRiskRuleAiAssistantDialog: FC<Props> = ({ open, onClose }) => {
 
             <Stack spacing={2}>
               <Typography variant="subtitle1">Modelo salvo</Typography>
-              <Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
+              <SToolbarBar sx={{ width: '100%' }}>
                 <Autocomplete
                   sx={{ minWidth: 360, flex: 1 }}
                   options={presetOptions}
@@ -723,7 +724,7 @@ export const ExamRiskRuleAiAssistantDialog: FC<Props> = ({ open, onClose }) => {
                 >
                   Limpar modelo carregado
                 </SActionButton>
-              </Box>
+              </SToolbarBar>
 
               <Box display="flex" gap={2} flexWrap="wrap">
                 <TextField
@@ -740,7 +741,7 @@ export const ExamRiskRuleAiAssistantDialog: FC<Props> = ({ open, onClose }) => {
                 />
               </Box>
 
-              <Box display="flex" gap={1} flexWrap="wrap" alignItems="center">
+              <SToolbarBar sx={{ width: '100%' }}>
                 <SActionButton
                   appearance="command"
                   onClick={handleSaveNewPreset}
@@ -769,7 +770,7 @@ export const ExamRiskRuleAiAssistantDialog: FC<Props> = ({ open, onClose }) => {
                     label={`Carregado: ${selectedPreset.name}`}
                   />
                 )}
-              </Box>
+              </SToolbarBar>
 
               {presetMessage && <Alert severity="info">{presetMessage}</Alert>}
 
@@ -1118,7 +1119,7 @@ export const ExamRiskRuleAiAssistantDialog: FC<Props> = ({ open, onClose }) => {
                   />
                 </Box>
 
-                <Box display="flex" gap={1} flexWrap="wrap" alignItems="center">
+                <SToolbarBar sx={{ width: '100%' }}>
                   <Chip
                     color={selectedCounts.total > 0 ? 'primary' : 'default'}
                     label={`Selecionados: ${selectedCounts.total}`}
@@ -1153,7 +1154,7 @@ export const ExamRiskRuleAiAssistantDialog: FC<Props> = ({ open, onClose }) => {
                   >
                     Criar rascunhos selecionados
                   </SActionButton>
-                </Box>
+                </SToolbarBar>
 
                 {selectedCounts.ambiguous > 0 && (
                   <Alert severity="warning">

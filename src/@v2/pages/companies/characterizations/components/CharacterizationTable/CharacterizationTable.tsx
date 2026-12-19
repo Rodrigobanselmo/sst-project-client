@@ -460,6 +460,7 @@ export const CharacterizationTable = ({
         }}
       >
         <STableSearch
+          glass
           autoFocus={false}
           mb={0}
           inputProps={{

@@ -157,6 +157,7 @@ export const GhoAllTable: FC<
         </STableTitle>
       )}
       <STableSearch
+        glass
         // onAddClick={() =>
         //   onOpenModal(ModalEnum.ENVIRONMENT_ADD, { companyId, workspaceId })
         // }

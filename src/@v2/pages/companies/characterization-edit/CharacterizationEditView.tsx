@@ -6,6 +6,7 @@ import {
 import { resolveCharacterizationEntryStep } from '@v2/pages/companies/characterizations/components/CharacterizationTable/quick-actions/characterization-wizard-step.util';
 import { CharacterizationRecordNavigation } from 'components/organisms/main/CompanyFlow/CharacterizationRecordNavigation';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useState } from 'react';
 import { useWatch } from 'react-hook-form';
@@ -360,7 +361,7 @@ export const CharacterizationEditView = ({
         />
       )}
 
-      {actionButtons}
+      <SToolbarBar sx={{ ml: 'auto' }}>{actionButtons}</SToolbarBar>
     </SFlex>
   );
 

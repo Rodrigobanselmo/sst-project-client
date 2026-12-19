@@ -203,6 +203,7 @@ export const HistoryScheduleExamTable: FC<
           </STableTitle>
           {!isPending && (
             <STableSearch
+              glass
               boxProps={{ sx: { flex: 1, maxWidth: 400 } }}
               onAddClick={onAdd}
               addText="Agendar"

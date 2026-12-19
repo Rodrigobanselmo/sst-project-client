@@ -1,4 +1,3 @@
-/* eslint-disable react/no-children-prop */
 import React, { FC, useMemo, useState } from 'react';
 
 import { Box, BoxProps } from '@mui/material';
@@ -61,6 +60,7 @@ export function STableBody<T>({
   hideLoadMore,
   hideEmpty,
   contentEmpty,
+  emptySx,
   ...props
 }: STableBodyProps<T>) {
   const [numberRows, setNumberRows] = useState(rowsInitialNumber);
@@ -79,7 +79,7 @@ export function STableBody<T>({
         {rows.map((row, index) => renderRow(row, index))}
       </STSTableBody>
       {!hideEmpty && rows.length === 0 && (
-        <STableEmpty content={contentEmpty as any} />
+        <STableEmpty content={contentEmpty as any} sx={emptySx} />
       )}
       {!hideLoadMore && (
         <STableLoadMore

@@ -10,6 +10,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { SModalButtons } from 'components/molecules/SModal';
 import { riskEditorSurfaceSx } from 'components/organisms/modals/ModalAddRisk/components/RiskEditorFields/risk-editor.styles';
 import SaveOutlined from '@mui/icons-material/SaveOutlined';
@@ -173,12 +174,8 @@ const RiskEditPage: NextPage = () => {
       <SContainer>
         <CompanyWorkspaceContextualNavBar revealNavigationCenter />
         <Box sx={{ px: { xs: 4, sm: 8 }, py: 6 }}>
-          <SFlex
-            align="center"
-            gap={6}
-            mb={2}
-            justify="flex-end"
-            flexWrap="wrap"
+          <SToolbarBar
+            sx={{ width: '100%', mb: 2, justifyContent: 'flex-end' }}
           >
             <SFlex align="center" gap={2} flexWrap="wrap" justify="flex-end">
               <Chip
@@ -277,13 +274,15 @@ const RiskEditPage: NextPage = () => {
                 sx={{
                   display: { xs: 'none', sm: 'inline-flex' },
                   color: 'text.primary',
+                  width: 32,
+                  height: 32,
                   '&:hover': { backgroundColor: 'action.hover' },
                 }}
               >
                 <CloseIcon />
               </IconButton>
             </SFlex>
-          </SFlex>
+          </SToolbarBar>
           <Box
             id="risk-factor-editor-form"
             component="form"

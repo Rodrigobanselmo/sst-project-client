@@ -6,9 +6,12 @@ import {
 import { useRouter } from 'next/router';
 import { getEsocialCompanyPath } from 'core/constants/esocial-navigation.constants';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { esocialEnvironment } from './environment-model';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from 'react-query';
 import {
   Alert,
@@ -18,7 +21,6 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
-  MenuItem,
   Stack,
   Tab,
   Tabs,
@@ -56,15 +58,6 @@ const number = (value: number) => value.toLocaleString('pt-BR');
 export function EsocialPortfolio() {
   const access = useSstAccess();
   const router = useRouter();
-  const formId = useId();
-  const selectField = (field: string) => ({
-    id: `portfolio-${formId}-${field}`,
-    SelectProps: {
-      SelectDisplayProps: {
-        'aria-labelledby': `portfolio-${formId}-${field}-label`,
-      },
-    },
-  });
   const [view, setView] = useState<'companies' | 'events'>('companies');
   const [draftState, setDraft] = useState({
     environment: 2,
@@ -180,98 +173,83 @@ export function EsocialPortfolio() {
           <Tab value="companies" label="Empresas" />
           <Tab value="events" label="Eventos e resultados" />
         </Tabs>
-        <Box
+        <SToolbarBar
           component="form"
           onSubmit={(event) => {
             event.preventDefault();
             apply();
           }}
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'repeat(3,minmax(0,1fr))' },
-            gap: '24px',
-            alignItems: 'start',
-          }}
+          sx={{ width: '100%' }}
+          search={
+            <TextField
+              placeholder="Buscar empresa por nome ou CNPJ"
+              value={draft.search}
+              inputProps={{
+                maxLength: 120,
+                'aria-label': 'Buscar empresa por nome ou CNPJ',
+              }}
+              onChange={(e) => setDraft({ ...draft, search: e.target.value })}
+              sx={toolbarSearchFieldSx}
+            />
+          }
         >
           {access.canChooseEnvironment && (
-            <TextField
-              {...selectField('environment')}
-              label="Ambiente do painel"
-              select
-              value={draft.environment}
-              onChange={(e) =>
-                setDraft({ ...draft, environment: Number(e.target.value) })
+            <SToolbarFilterSelect
+              label="Ambiente"
+              value={String(draft.environment)}
+              allValue="2"
+              allLabel="Testes"
+              options={[{ value: '1', label: 'Produção' }]}
+              onChange={(value) =>
+                setDraft({ ...draft, environment: Number(value) })
               }
-            >
-              <MenuItem value={2}>Produção restrita · testes</MenuItem>
-              <MenuItem value={1}>Produção</MenuItem>
-            </TextField>
+            />
           )}
-          <TextField
-            label="Buscar empresa por nome ou CNPJ"
-            value={draft.search}
-            inputProps={{ maxLength: 120 }}
-            onChange={(e) => setDraft({ ...draft, search: e.target.value })}
-          />
           {view === 'companies' ? (
-            <TextField
-              select
-              {...selectField('filter')}
-              label="Situação das empresas"
+            <SToolbarFilterSelect
+              label="Situação"
               value={draft.filter}
-              onChange={(e) => setDraft({ ...draft, filter: e.target.value })}
-            >
-              <MenuItem value="ALL">Todas</MenuItem>
-              <MenuItem value="ACTION">Com dados a conferir</MenuItem>
-              <MenuItem value="ACTIVE">Com processamento em andamento</MenuItem>
-              <MenuItem value="ISSUES">
-                Com registros de falha ou incerteza
-              </MenuItem>
-            </TextField>
+              allValue="ALL"
+              options={[
+                { value: 'ACTION', label: 'A conferir' },
+                { value: 'ACTIVE', label: 'Em andamento' },
+                { value: 'ISSUES', label: 'Com falha' },
+              ]}
+              onChange={(filter) => setDraft({ ...draft, filter })}
+            />
           ) : (
             <>
-              <TextField
-                select
-                {...selectField('family')}
-                label="Tipo de evento"
+              <SToolbarFilterSelect
+                label="Evento"
                 value={draft.family}
-                onChange={(e) => setDraft({ ...draft, family: e.target.value })}
-              >
-                <MenuItem value="">Todos os tipos</MenuItem>
-                {['S-2240', 'S-2210', 'S-2220', 'S-2221', 'S-3000'].map(
-                  (type) => (
-                    <MenuItem key={type} value={type}>
-                      {type}
-                    </MenuItem>
-                  ),
+                allValue=""
+                allLabel="Todos"
+                options={['S-2240', 'S-2210', 'S-2220', 'S-2221', 'S-3000'].map(
+                  (type) => ({ value: type, label: type }),
                 )}
-              </TextField>
-              <TextField
-                select
-                {...selectField('state')}
-                label="Situação dos eventos"
+                onChange={(family) => setDraft({ ...draft, family })}
+              />
+              <SToolbarFilterSelect
+                label="Situação"
                 value={draft.state}
-                onChange={(e) => setDraft({ ...draft, state: e.target.value })}
-              >
-                <MenuItem value="">Todas as situações</MenuItem>
-                {portfolioStates.map((state) => (
-                  <MenuItem key={state} value={state}>
-                    {portfolioStateLabel(state)}
-                  </MenuItem>
-                ))}
-              </TextField>
+                allValue=""
+                allLabel="Todas"
+                options={portfolioStates.map((state) => ({
+                  value: state,
+                  label: portfolioStateLabel(state),
+                }))}
+                onChange={(state) => setDraft({ ...draft, state })}
+              />
             </>
           )}
-          <Stack direction="row" spacing={8} useFlexGap flexWrap="wrap">
-            <SActionButton type="submit">Aplicar filtros</SActionButton>
-            <SActionButton
-              disabled={page.isFetching}
-              onClick={() => void page.refetch()}
-            >
-              Atualizar painel
-            </SActionButton>
-          </Stack>
-        </Box>
+          <SActionButton type="submit">Aplicar filtros</SActionButton>
+          <SActionButton
+            disabled={page.isFetching}
+            onClick={() => void page.refetch()}
+          >
+            Atualizar painel
+          </SActionButton>
+        </SToolbarBar>
         <Typography color="text.secondary" variant="body2">
           Ambiente aplicado:{' '}
           {filters.environment === 2

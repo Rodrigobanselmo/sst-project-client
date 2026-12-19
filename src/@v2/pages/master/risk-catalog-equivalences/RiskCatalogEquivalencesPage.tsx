@@ -4,6 +4,7 @@ import {
   Autocomplete,
   AutocompleteInputChangeReason,
   Alert,
+  Badge,
   Box,
   Button,
   Checkbox,
@@ -63,6 +64,12 @@ import { sortRiskCatalogSearchResults } from '@v2/services/risk-catalog-equivale
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useFetch } from '@v2/hooks/api/useFetch';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
+import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
 import { SAuthShow } from 'components/molecules/SAuthShow';
 import { queryCompanies } from 'core/services/hooks/queries/useQueryCompanies';
 import { useQueryRisks } from 'core/services/hooks/queries/useQueryRisks/useQueryRisks';
@@ -122,9 +129,7 @@ type SelectedAlias = {
 };
 
 function formatEquivalenceType(type: RiskCatalogEquivalenceType) {
-  return (
-    EQUIVALENCE_TYPE_OPTIONS.find((o) => o.value === type)?.label ?? type
-  );
+  return EQUIVALENCE_TYPE_OPTIONS.find((o) => o.value === type)?.label ?? type;
 }
 
 function formatKind(kind: RiskCatalogKind) {
@@ -208,10 +213,13 @@ function renderSingleImpactPreview(preview: RiskCatalogImpactPreview) {
         <li>RecMedOnRiskData com alias: {r.recMedOnRiskDataWithAlias}</li>
         <li>Engs com alias: {r.engsToRiskFactorDataWithAlias}</li>
         <li>ADMs (RiskFactorData) com alias: {r.admsM2mLinksWithAlias}</li>
-        <li>Plano de ação (RiskFactorDataRec): {r.riskFactorDataRecWithAlias}</li>
+        <li>
+          Plano de ação (RiskFactorDataRec): {r.riskFactorDataRecWithAlias}
+        </li>
         <li>Medidas derivadas: {r.riskFactorDataRecDerivedMeasureWithAlias}</li>
         <li>
-          Fotos de caracterização: {r.characterizationPhotoRecommendationsWithAlias}
+          Fotos de caracterização:{' '}
+          {r.characterizationPhotoRecommendationsWithAlias}
         </li>
         <li>
           RiskFactorData com canônico (qualquer vínculo):{' '}
@@ -236,6 +244,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
   const [searchInput, setSearchInput] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [includeSystem, setIncludeSystem] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [equivalenceType, setEquivalenceType] =
     useState<RiskCatalogEquivalenceType>(
       RiskCatalogEquivalenceType.SEMANTIC_ALIAS,
@@ -374,11 +383,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
 
   const sortedSearchResults = useMemo(
     () =>
-      sortRiskCatalogSearchResults(
-        searchResults,
-        company?.id,
-        canonicalItem,
-      ),
+      sortRiskCatalogSearchResults(searchResults, company?.id, canonicalItem),
     [searchResults, company?.id, canonicalItem],
   );
 
@@ -545,10 +550,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
     if (selectedAliases.some((alias) => alias.item.id === item.id)) return;
 
     setSelectionMessage(null);
-    setSelectedAliases((prev) => [
-      ...prev,
-      { item, allowCrossScope: false },
-    ]);
+    setSelectedAliases((prev) => [...prev, { item, allowCrossScope: false }]);
     setBatchCreateResults(null);
   };
 
@@ -599,7 +601,11 @@ export const RiskCatalogEquivalencesPage: FC = () => {
   };
 
   const handleCreate = async () => {
-    if (!canonicalItem || !effectiveRiskId || validSelectedAliases.length === 0) {
+    if (
+      !canonicalItem ||
+      !effectiveRiskId ||
+      validSelectedAliases.length === 0
+    ) {
       return;
     }
 
@@ -663,7 +669,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
     } else if (!succeeded.length) {
       setSelectionMessage(
         failed.length === 1
-          ? failed[0].error ?? 'Não foi possível registrar a equivalência.'
+          ? (failed[0].error ?? 'Não foi possível registrar a equivalência.')
           : 'Nenhuma equivalência foi registrada. Veja os detalhes abaixo.',
       );
     } else {
@@ -708,28 +714,66 @@ export const RiskCatalogEquivalencesPage: FC = () => {
           <Typography variant="subtitle1" gutterBottom>
             Filtros
           </Typography>
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={3}>
+          <SToolbarBar
+            sx={{ width: '100%' }}
+            search={
               <TextField
-                select
                 fullWidth
-                label="Tipo de catálogo"
-                value={kind}
-                onChange={(e) => {
-                  setKind(e.target.value as RiskCatalogKind);
-                  resetSelection();
-                  setHasSearched(false);
-                }}
+                size="small"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleApplySearch()}
+                placeholder="Busca global ou restrita à empresa selecionada"
+                sx={toolbarSearchFieldSx}
+                inputProps={{ 'aria-label': 'Busca por texto' }}
+              />
+            }
+          >
+            <SToolbarFilterSelect
+              label="Catálogo"
+              value={kind}
+              allValue={RiskCatalogKind.GENERATE_SOURCE}
+              allLabel="Fonte Geradora"
+              options={KIND_OPTIONS.filter(
+                (o) => o.value !== RiskCatalogKind.GENERATE_SOURCE,
+              ).map((o) => ({
+                value: o.value,
+                label: o.label,
+              }))}
+              onChange={(value) => {
+                setKind(value);
+                resetSelection();
+                setHasSearched(false);
+              }}
+            />
+            <Badge
+              color="primary"
+              badgeContent={
+                (company ? 1 : 0) + (risk ? 1 : 0) + (includeSystem ? 0 : 1)
+              }
+              invisible={!company && !risk && includeSystem}
+            >
+              <SActionButton
+                appearance="command"
+                startIcon={<FilterAltOutlinedIcon />}
+                onClick={() => setFiltersOpen(true)}
               >
-                {KIND_OPTIONS.map((o) => (
-                  <MenuItem key={o.value} value={o.value}>
-                    {o.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <Box display="flex" flexDirection="column" gap={1}>
+                Filtros
+              </SActionButton>
+            </Badge>
+            <SActionButton appearance="command" onClick={handleApplySearch}>
+              Buscar
+            </SActionButton>
+          </SToolbarBar>
+          <Dialog
+            open={filtersOpen}
+            onClose={() => setFiltersOpen(false)}
+            fullWidth
+            maxWidth="sm"
+          >
+            <DialogTitle>Filtros</DialogTitle>
+            <DialogContent>
+              <Box display="flex" flexDirection="column" gap={2} pt={1}>
                 <Autocomplete
                   options={companyOptions}
                   value={company}
@@ -749,61 +793,51 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                     />
                   )}
                 />
-                <Button
-                  size="small"
-                  variant="text"
+                <SActionButton
+                  appearance="command"
                   onClick={handleClearCompany}
                   disabled={!company && !companyInputValue}
-                  sx={{ alignSelf: 'flex-start' }}
                 >
                   Limpar empresa
-                </Button>
+                </SActionButton>
+                <SAutocompleteSelect
+                  label="Risco (opcional para busca)"
+                  options={company ? riskOptions : []}
+                  loading={loadingRisks}
+                  value={risk}
+                  getOptionLabel={(o) => o.name}
+                  onChange={(_, value) => {
+                    setRisk(value);
+                    resetSelection();
+                  }}
+                  placeholder={
+                    company
+                      ? 'Filtrar por risco (opcional)'
+                      : 'Selecione empresa para filtrar riscos'
+                  }
+                  inputProps={{ disabled: !company }}
+                />
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={includeSystem}
+                      onChange={(e) => setIncludeSystem(e.target.checked)}
+                    />
+                  }
+                  label="Incluir itens de sistema"
+                />
               </Box>
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <SAutocompleteSelect
-                label="Risco (opcional para busca)"
-                options={company ? riskOptions : []}
-                loading={loadingRisks}
-                value={risk}
-                getOptionLabel={(o) => o.name}
-                onChange={(_, value) => {
-                  setRisk(value);
-                  resetSelection();
-                }}
-                placeholder={
-                  company
-                    ? 'Filtrar por risco (opcional)'
-                    : 'Selecione empresa para filtrar riscos'
-                }
-                inputProps={{ disabled: !company }}
-              />
-            </Grid>
-            <Grid item xs={12} md={8}>
-              <TextField
-                fullWidth
-                label="Busca por texto"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleApplySearch()}
-                placeholder="Busca global ou restrita à empresa selecionada"
-              />
-            </Grid>
-            <Grid item xs={12} md={4} display="flex" alignItems="center" gap={1}>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={includeSystem}
-                    onChange={(e) => setIncludeSystem(e.target.checked)}
-                  />
-                }
-                label="Incluir itens de sistema"
-              />
-              <Button variant="contained" onClick={handleApplySearch}>
-                Buscar
-              </Button>
-            </Grid>
-          </Grid>
+            </DialogContent>
+            <SModalButtons
+              onClose={() => setFiltersOpen(false)}
+              buttons={[
+                {
+                  text: 'Fechar',
+                  onClick: () => setFiltersOpen(false),
+                },
+              ]}
+            />
+          </Dialog>
           {company ? (
             <Alert severity="info" sx={{ mt: 2 }}>
               Busca restrita à empresa selecionada.
@@ -894,7 +928,8 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                         : item.system
                           ? 'primary.main'
                           : 'divider',
-                    borderWidth: item.system || isCanonical || isSelectedAlias ? 2 : 1,
+                    borderWidth:
+                      item.system || isCanonical || isSelectedAlias ? 2 : 1,
                     bgcolor: item.system ? 'primary.50' : 'background.paper',
                   }}
                 >
@@ -936,31 +971,38 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                           sx={{ mt: 1 }}
                         />
                       )}
-                      {scopeBlockReason && !item.isAliasActive && !isCanonical && (
-                        <Chip
-                          size="small"
-                          color="warning"
-                          variant="outlined"
-                          label={scopeBlockReason}
-                          title={scopeBlockReason}
-                          sx={{
-                            mt: 1,
-                            maxWidth: '100%',
-                            height: 'auto',
-                            '& .MuiChip-label': {
-                              whiteSpace: 'normal',
-                              py: 0.5,
-                            },
-                          }}
-                        />
-                      )}
+                      {scopeBlockReason &&
+                        !item.isAliasActive &&
+                        !isCanonical && (
+                          <Chip
+                            size="small"
+                            color="warning"
+                            variant="outlined"
+                            label={scopeBlockReason}
+                            title={scopeBlockReason}
+                            sx={{
+                              mt: 1,
+                              maxWidth: '100%',
+                              height: 'auto',
+                              '& .MuiChip-label': {
+                                whiteSpace: 'normal',
+                                py: 0.5,
+                              },
+                            }}
+                          />
+                        )}
                       <Tooltip title={item.id}>
                         <Typography variant="caption" color="text.disabled">
                           ID: {item.id}
                         </Typography>
                       </Tooltip>
                     </Box>
-                    <Box display="flex" gap={1} alignItems="flex-start" flexWrap="wrap">
+                    <Box
+                      display="flex"
+                      gap={1}
+                      alignItems="flex-start"
+                      flexWrap="wrap"
+                    >
                       <Button
                         size="small"
                         variant={
@@ -1159,36 +1201,41 @@ export const RiskCatalogEquivalencesPage: FC = () => {
               (alias) => alias.item.id === preview.alias.id,
             );
             return (
-            <Paper
-              key={preview.alias.id}
-              variant="outlined"
-              sx={{
-                p: 2,
-                mt: 2,
-                overflow: 'hidden',
-                borderColor: selected?.allowCrossScope
-                  ? 'secondary.light'
-                  : 'warning.light',
-              }}
-            >
-              <Typography variant="subtitle2" gutterBottom sx={fullTextSx}>
-                Alias: {preview.alias.label}
-                {selected?.allowCrossScope ? ' (global)' : ''}
-              </Typography>
-              <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                {preview.alias.companyName}
-                {preview.alias.system ? ' · Sistema' : ''}
-              </Typography>
-              {preview.isLoading && (
-                <Typography variant="body2">Calculando…</Typography>
-              )}
-              {preview.isError && (
-                <Alert severity="error">
-                  {formatRiskCatalogEquivalenceError(preview.error)}
-                </Alert>
-              )}
-              {preview.data && renderSingleImpactPreview(preview.data)}
-            </Paper>
+              <Paper
+                key={preview.alias.id}
+                variant="outlined"
+                sx={{
+                  p: 2,
+                  mt: 2,
+                  overflow: 'hidden',
+                  borderColor: selected?.allowCrossScope
+                    ? 'secondary.light'
+                    : 'warning.light',
+                }}
+              >
+                <Typography variant="subtitle2" gutterBottom sx={fullTextSx}>
+                  Alias: {preview.alias.label}
+                  {selected?.allowCrossScope ? ' (global)' : ''}
+                </Typography>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  display="block"
+                  sx={{ mb: 1 }}
+                >
+                  {preview.alias.companyName}
+                  {preview.alias.system ? ' · Sistema' : ''}
+                </Typography>
+                {preview.isLoading && (
+                  <Typography variant="body2">Calculando…</Typography>
+                )}
+                {preview.isError && (
+                  <Alert severity="error">
+                    {formatRiskCatalogEquivalenceError(preview.error)}
+                  </Alert>
+                )}
+                {preview.data && renderSingleImpactPreview(preview.data)}
+              </Paper>
             );
           })}
           {allPreviewsLoaded && validSelectedAliases.length > 0 && (
@@ -1282,11 +1329,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                           label={formatEquivalenceType(group.equivalenceType)}
                         />
                         {isSystemCanonical && (
-                          <Chip
-                            size="small"
-                            color="primary"
-                            label="Sistema"
-                          />
+                          <Chip size="small" color="primary" label="Sistema" />
                         )}
                         {group.hasGlobalEquivalence && (
                           <Chip
@@ -1297,11 +1340,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                           />
                         )}
                         {group.allRevoked && (
-                          <Chip
-                            size="small"
-                            color="default"
-                            label="Revogada"
-                          />
+                          <Chip size="small" color="default" label="Revogada" />
                         )}
                         {!group.allRevoked && group.hasRevoked && (
                           <Chip
@@ -1356,16 +1395,12 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                   </Box>
 
                   {isExpanded && (
-                    <Box
-                      display="flex"
-                      flexDirection="column"
-                      gap={1.5}
-                      mt={2}
-                    >
+                    <Box display="flex" flexDirection="column" gap={1.5} mt={2}>
                       {group.aliases.map((eq) => {
                         const aliasGlobal = isEquivalenceItemGlobal(eq);
-                        const aliasCompany =
-                          catalogItemById.get(eq.aliasId)?.companyName;
+                        const aliasCompany = catalogItemById.get(
+                          eq.aliasId,
+                        )?.companyName;
 
                         return (
                           <Paper
@@ -1416,10 +1451,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                                     />
                                   )}
                                 </Box>
-                                <Typography
-                                  variant="body2"
-                                  sx={fullTextSx}
-                                >
+                                <Typography variant="body2" sx={fullTextSx}>
                                   {eq.aliasLabel}
                                 </Typography>
                                 {aliasCompany && (
@@ -1439,9 +1471,9 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                                 >
                                   Confirmada em:{' '}
                                   {eq.confirmedAt
-                                    ? new Date(
-                                        eq.confirmedAt,
-                                      ).toLocaleString('pt-BR')
+                                    ? new Date(eq.confirmedAt).toLocaleString(
+                                        'pt-BR',
+                                      )
                                     : '—'}
                                 </Typography>
                                 {eq.revokedAt && (
@@ -1451,9 +1483,9 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                                     display="block"
                                   >
                                     Revogada em:{' '}
-                                    {new Date(
-                                      eq.revokedAt,
-                                    ).toLocaleString('pt-BR')}
+                                    {new Date(eq.revokedAt).toLocaleString(
+                                      'pt-BR',
+                                    )}
                                     {eq.revokeReason
                                       ? ` — ${eq.revokeReason}`
                                       : ''}
@@ -1505,8 +1537,8 @@ export const RiskCatalogEquivalencesPage: FC = () => {
           <DialogContent>
             <Typography gutterBottom>
               Registrar {validSelectedAliases.length}{' '}
-              {validSelectedAliases.length === 1 ? 'alias' : 'aliases'} apontando
-              para o canônico?
+              {validSelectedAliases.length === 1 ? 'alias' : 'aliases'}{' '}
+              apontando para o canônico?
             </Typography>
             <Typography variant="body2" sx={{ ...fullTextSx, mt: 1 }}>
               <strong>Canônico:</strong> {canonicalItem?.label}
@@ -1544,7 +1576,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                     </Typography>
                     {result.success
                       ? 'Registrado com sucesso.'
-                      : result.error ?? 'Erro ao registrar.'}
+                      : (result.error ?? 'Erro ao registrar.')}
                   </Alert>
                 ))}
               </Box>
@@ -1627,8 +1659,8 @@ export const RiskCatalogEquivalencesPage: FC = () => {
           <DialogTitle>Revogar equivalência</DialogTitle>
           <DialogContent>
             <Typography gutterBottom>
-              Revogar equivalência entre &quot;{revokeTarget?.aliasLabel}&quot; e
-              &quot;{revokeTarget?.canonicalLabel}&quot;?
+              Revogar equivalência entre &quot;{revokeTarget?.aliasLabel}&quot;
+              e &quot;{revokeTarget?.canonicalLabel}&quot;?
             </Typography>
             <TextField
               fullWidth

@@ -151,6 +151,7 @@ export const CompanyESocialTable: FC<
       </SWizardBox> */}
       <SWizardBox sx={{ px: 5, py: 10 }}>
         <STableSearch
+          glass
           // onAddClick={onAddRisk}
           // boxProps={{ mr: 'auto' }}
           onChange={(e) => handleSearchChange(e.target.value)}

@@ -1,4 +1,5 @@
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
 import React, { FC } from 'react';
 import { useStore } from 'react-redux';
 
@@ -33,13 +34,18 @@ import { ViewTypeEnum } from '../../../utils/view-risk-type.constant';
 import { SideTopProps } from '../types';
 
 export const RiskToolTopButtonsSelectRisk: FC<
-  { children?: any; command?: boolean } & Partial<SideTopProps>
+  {
+    children?: any;
+    command?: boolean;
+    toolbarCommand?: boolean;
+  } & Partial<SideTopProps>
 > = ({
   viewType,
   riskGroupId,
   companyId,
   enableViewModes,
   command = false,
+  toolbarCommand = false,
 }) => {
   const { workspaceId } = useTabWorkspaceId();
   const { data: company } = useQueryCompany(companyId);
@@ -129,11 +135,20 @@ export const RiskToolTopButtonsSelectRisk: FC<
       riskTypeAppearance="glass"
       polished
       actionAppearance={
-        command ? 'command' : isViewTypeGroup ? 'brand-light' : undefined
+        toolbarCommand || command
+          ? 'command'
+          : isViewTypeGroup
+            ? 'brand-light'
+            : undefined
       }
+      actionLabel={toolbarCommand ? 'Selecionar risco' : undefined}
       hideRiskIcon
       actionIcon={
-        isViewTypeGroup ? <AddOutlinedIcon sx={{ fontSize: 18 }} /> : undefined
+        toolbarCommand ? (
+          <ReportProblemOutlinedIcon />
+        ) : isViewTypeGroup ? (
+          <AddOutlinedIcon sx={{ fontSize: 18 }} />
+        ) : undefined
       }
       key={
         enableViewModes
@@ -158,7 +173,11 @@ export const RiskToolTopButtonsSelectRisk: FC<
           : null
       }
       id={IdsEnum.RISK_SELECT}
-      sx={{ minWidth: 230, mr: 5, overflow: 'hidden' }}
+      sx={
+        toolbarCommand
+          ? { minWidth: 0, maxWidth: '100%' }
+          : { minWidth: 230, mr: 5, overflow: 'hidden' }
+      }
       large
       disabled={!!isRiskAddUnavailable}
       active={!!selectedRisk?.type || !!(isViewTypeGroup && selectedGho)}

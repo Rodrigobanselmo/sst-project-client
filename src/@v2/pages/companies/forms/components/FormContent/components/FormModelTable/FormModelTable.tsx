@@ -177,6 +177,7 @@ export const FormModelTable = ({ companyId }: { companyId: string }) => {
         }}
       >
         <STableSearch
+          glass
           autoFocus={false}
           inputProps={{
             subVariant: 'standard',

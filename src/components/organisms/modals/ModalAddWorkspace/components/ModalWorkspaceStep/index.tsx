@@ -340,6 +340,7 @@ export const ModalWorkspaceStep = ({
                 </STooltip>
               </SFlex>
               <SEditor
+                toolbarGlass
                 value={companyData.companyJson.customSectionHTML || ''}
                 toolbarOptions={[
                   SEditorToolbarOption.HEADING,

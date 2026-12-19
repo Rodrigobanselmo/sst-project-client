@@ -36,6 +36,8 @@ import SearchIcon from '@mui/icons-material/Search';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import AddIcon from '@mui/icons-material/Add';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { SScaleFactorPill } from 'components/atoms/SScaleFactorPill';
 import { STagRisk } from 'components/atoms/STagRisk';
@@ -360,27 +362,32 @@ export function AddRiskFlowModal({
       >
         {step === 0 && (
           <>
-            <Box display="flex" gap={4} alignItems="center" mb={6}>
-              <TextField
-                autoFocus
-                fullWidth
-                size="small"
-                placeholder="Pesquisar agente por nome ou CAS"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setVisibleCount(100);
-                }}
-                inputProps={{ 'aria-label': 'Pesquisar agente' }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon />
-                    </InputAdornment>
-                  ),
-                }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '999px' } }}
-              />
+            <SToolbarBar
+              mb={6}
+              sx={{ width: '100%' }}
+              search={
+                <TextField
+                  autoFocus
+                  fullWidth
+                  size="small"
+                  placeholder="Pesquisar agente por nome ou CAS"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setVisibleCount(100);
+                  }}
+                  inputProps={{ 'aria-label': 'Pesquisar agente' }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon />
+                      </InputAdornment>
+                    ),
+                  }}
+                  sx={toolbarSearchFieldSx}
+                />
+              }
+            >
               <SActionButton
                 appearance="brand-heavy"
                 startIcon={<AddIcon />}
@@ -390,7 +397,7 @@ export function AddRiskFlowModal({
               >
                 Adicionar
               </SActionButton>
-            </Box>
+            </SToolbarBar>
             <RiskSelectFilterBar
               polished
               mainRow={riskFilterMainRow}

@@ -1,5 +1,7 @@
 import { useEffect, useImperativeHandle, useState } from 'react';
 
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 
@@ -52,9 +54,9 @@ export const SelectGroup = ({
   const typeLabels = useHierarchyTypeLabels();
   const isControlled = onSelectedsChange !== undefined;
 
-  const [internalSelecteds, setInternalSelecteds] = useState<DocumentFilterItem[]>(
-    [],
-  );
+  const [internalSelecteds, setInternalSelecteds] = useState<
+    DocumentFilterItem[]
+  >([]);
   const [internalViewDataType, setInternalViewDataType] =
     useState<ViewsDataEnum>(ViewsDataEnum.HIERARCHY);
 
@@ -94,8 +96,70 @@ export const SelectGroup = ({
 
   return (
     <>
-      <SFlex align="center" mt={10}>
-        <SText ml={4} fontSize={15} color="text.light" mr={5}>
+      <SToolbarBar
+        mt={10}
+        sx={{ width: '100%' }}
+        searchSx={{
+          flex: '1 1 240px',
+          minWidth: { xs: '100%', sm: 220 },
+          maxWidth: { xs: '100%', md: 320 },
+        }}
+        search={
+          <GhoOrHierarchySelect
+            multiple
+            isHierarchy={isHierarchy}
+            tooltipText={(textField) => textField}
+            text={''}
+            large
+            icon={null}
+            maxWidth={'auto'}
+            handleSelect={(hierarchy: IHierarchy | IGho, x) => {
+              setSelecteds(
+                (() => {
+                  if (Array.isArray(hierarchy)) {
+                    return [...selecteds, ...hierarchy].filter(
+                      (item, index, self) =>
+                        index === self.findIndex((t) => t.id === item.id),
+                    );
+                  }
+
+                  if (selecteds.find((item) => item.id === hierarchy.id)) {
+                    return selecteds;
+                  }
+
+                  return [...selecteds, hierarchy];
+                })(),
+              );
+            }}
+            allFilters
+            companyId={companyId}
+            workspaceId={workspaceId}
+            renderButton={({ onClick, text }) => {
+              return (
+                <Box width="100%">
+                  <SInput
+                    id={IdsEnum.INPUT_MENU_SEARCH_GHO_HIERARCHY}
+                    onClick={onClick}
+                    placeholder={
+                      viewsDataOptionsConstant[viewDataType].placeholder
+                    }
+                    variant="outlined"
+                    subVariant="search"
+                    fullWidth
+                    value={text}
+                    size="small"
+                    sx={toolbarSearchFieldSx}
+                  />
+                </Box>
+              );
+            }}
+            active={false}
+            bg={'background.paper'}
+            {...(getFilter({ viewDataType }) as any)}
+          />
+        }
+      >
+        <SText fontSize={15} color="text.light">
           Filtrar por:
         </SText>
         <SFlex
@@ -104,6 +168,7 @@ export const SelectGroup = ({
           aria-label="Filtrar por"
           align="center"
           gap={8}
+          flexWrap="nowrap"
         >
           {[
             ViewsDataEnum.GSE,
@@ -156,64 +221,7 @@ export const SelectGroup = ({
             );
           })}
         </SFlex>
-      </SFlex>
-      <Box mt={10}>
-        <GhoOrHierarchySelect
-          multiple
-          isHierarchy={isHierarchy}
-          tooltipText={(textField) => textField}
-          text={''}
-          large
-          icon={null}
-          maxWidth={'auto'}
-          handleSelect={(hierarchy: IHierarchy | IGho, x) => {
-            setSelecteds((() => {
-              if (Array.isArray(hierarchy)) {
-                return [...selecteds, ...hierarchy].filter(
-                  (item, index, self) =>
-                    index === self.findIndex((t) => t.id === item.id),
-                );
-              }
-
-              if (selecteds.find((item) => item.id === hierarchy.id)) {
-                return selecteds;
-              }
-
-              return [...selecteds, hierarchy];
-            })());
-          }}
-          allFilters
-          companyId={companyId}
-          workspaceId={workspaceId}
-          renderButton={({ onClick, text }) => {
-            return (
-              <Box
-                minWidth={285}
-                maxWidth={800}
-                width={
-                  text.length ? Math.max(text.length * 15, 285) : undefined
-                }
-              >
-                <SInput
-                  id={IdsEnum.INPUT_MENU_SEARCH_GHO_HIERARCHY}
-                  onClick={onClick}
-                  placeholder={
-                    viewsDataOptionsConstant[viewDataType].placeholder
-                  }
-                  variant="outlined"
-                  subVariant="search"
-                  fullWidth
-                  value={text}
-                  size="small"
-                />
-              </Box>
-            );
-          }}
-          active={false}
-          bg={'background.paper'}
-          {...(getFilter({ viewDataType }) as any)}
-        />
-      </Box>
+      </SToolbarBar>
       <SFlex
         mt={10}
         sx={{

@@ -293,6 +293,7 @@ export const HistoryExpiredExamCompanyTable: FC<
             </SText>
           </STableTitle>
           <STableSearch
+            glass
             onAddClick={onAdd}
             boxProps={{ sx: { flex: 1, maxWidth: 400 } }}
             addText="Agendar"

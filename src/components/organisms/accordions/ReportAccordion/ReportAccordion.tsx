@@ -13,6 +13,8 @@ import {
   Typography,
 } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { initialReportState } from 'components/organisms/modals/ModalReport/ModalReport';
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useAccess } from 'core/hooks/useAccess';
@@ -57,26 +59,26 @@ export function ReportAccordion() {
   };
   return (
     <Box>
-      <TextField
-        variant="standard"
-        placeholder="Pesquisar relatórios"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        inputProps={{ 'aria-label': 'Pesquisar relatórios' }}
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <SearchIcon sx={{ color: 'text.secondary' }} />
-            </InputAdornment>
-          ),
-        }}
-        sx={{
-          mb: 10,
-          width: '100%',
-          maxWidth: 420,
-          '& .MuiInputBase-root': { bgcolor: 'transparent', borderRadius: 0 },
-          '& input': { py: 5 },
-        }}
+      <SToolbarBar
+        sx={{ width: '100%', mb: 10 }}
+        search={
+          <TextField
+            variant="outlined"
+            size="small"
+            placeholder="Pesquisar relatórios"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            inputProps={{ 'aria-label': 'Pesquisar relatórios' }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ color: 'text.secondary' }} />
+                </InputAdornment>
+              ),
+            }}
+            sx={toolbarSearchFieldSx}
+          />
+        }
       />
       <Box sx={{ display: 'grid', gap: 6 }}>
         {groups.map((group) => {

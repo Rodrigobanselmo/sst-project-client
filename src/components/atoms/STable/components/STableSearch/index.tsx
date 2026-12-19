@@ -1,4 +1,7 @@
+import { useUi04Toolbar } from 'core/hooks/useUi04Toolbar';
 import { SSearchActionBar } from 'components/atoms/SSearchActionBar';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import AddIcon from '@mui/icons-material/Add';
 import React, { FC } from 'react';
@@ -77,8 +80,11 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
   showFilterPanelActions,
   filterProps,
   mb = 10,
+  glass = false,
+  sx,
   ...props
 }) => {
+  const opticalGlass = useUi04Toolbar(glass);
   const filterControl = filterProps ? (
     <STableFilterIcon
       {...filterProps}
@@ -123,10 +129,21 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
     children
   );
 
-  return (
+  const bar = (
     <SSearchActionBar
-      mb={mb}
-      sx={toolbarSx}
+      mb={opticalGlass ? 0 : mb}
+      sx={
+        opticalGlass
+          ? [
+              { width: '100%' },
+              ...(Array.isArray(toolbarSx)
+                ? toolbarSx
+                : toolbarSx
+                  ? [toolbarSx]
+                  : []),
+            ]
+          : toolbarSx
+      }
       search={
         <Box {...boxProps}>
           <SInput
@@ -138,6 +155,16 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
             autoFocus
             fullWidth
             {...props}
+            sx={
+              opticalGlass
+                ? {
+                    ...(sx && typeof sx === 'object' && !Array.isArray(sx)
+                      ? sx
+                      : {}),
+                    ...toolbarSearchFieldSx,
+                  }
+                : sx
+            }
           />
         </Box>
       }
@@ -216,6 +243,14 @@ const STableSearch: FC<{ children?: any } & STableSearchProps> = ({
         </>
       )}
     </SSearchActionBar>
+  );
+
+  if (!opticalGlass) return bar;
+
+  return (
+    <SToolbarBar mb={mb} sx={toolbarSx}>
+      {bar}
+    </SToolbarBar>
   );
 };
 

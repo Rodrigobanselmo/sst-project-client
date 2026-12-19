@@ -1,5 +1,8 @@
 import { correlationSurfaceSx } from './acgih-correlation-presentation.styles';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import LinkIcon from '@mui/icons-material/Link';
 import ScienceIcon from '@mui/icons-material/Science';
 import PublishIcon from '@mui/icons-material/Publish';
@@ -8,19 +11,7 @@ import { ComparisonLabel as Chip } from '../acgih-bei-comparison/components/Comp
 import { FC, useMemo, useState } from 'react';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import {
-  Alert,
-  Box,
-  FormControl,
-  FormControlLabel,
-  InputLabel,
-  MenuItem,
-  Paper,
-  Select,
-  Switch,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Box, Paper, TextField, Typography } from '@mui/material';
 import { useRouter } from 'next/router';
 import { useFetchAcgihRiskCorrelation } from '@v2/services/medicine/acgih-risk-correlation/hooks/useFetchAcgihRiskCorrelation';
 import { useFetchAcgihExamPreview } from '@v2/services/medicine/acgih-risk-correlation/hooks/useFetchAcgihExamPreview';
@@ -223,40 +214,28 @@ export const AcgihRiskCorrelationPage: FC = () => {
       >
         <Box
           display="flex"
-          justifyContent="flex-end"
-          alignItems="flex-start"
+          flexDirection="column"
+          alignItems="flex-end"
           gap={2}
           flexWrap="wrap"
         >
-          <Box sx={{ width: '100%', textAlign: 'right' }}>
-            <Typography variant="body2" color="text.secondary">
-              Central de consolidação ACGIH/BEI: promoção, vínculo com Fatores
-              de Risco e vínculo com exames do sistema. Combina match automático
-              com overrides manuais. Use &quot;Resolver exames ACGIH/BEI&quot;
-              para vincular ou criar exames sistêmicos antes de sincronizar a
-              Biblioteca Risco × Exame.
-            </Typography>
-            <Box
-              display="flex"
-              gap={2}
-              flexWrap="wrap"
-              mt={4}
-              justifyContent="flex-end"
+          <Typography variant="body2" color="text.secondary" textAlign="right">
+            Central de consolidação ACGIH/BEI: promoção, vínculo com Fatores de
+            Risco e vínculo com exames do sistema. Combina match automático com
+            overrides manuais. Use &quot;Resolver exames ACGIH/BEI&quot; para
+            vincular ou criar exames sistêmicos antes de sincronizar a
+            Biblioteca Risco × Exame.
+          </Typography>
+          <SToolbarBar sx={{ justifyContent: 'flex-end' }}>
+            <SActionButton
+              appearance="command"
+              startIcon={<ArrowBackIcon />}
+              onClick={() =>
+                router.push(RoutesEnum.DATABASE_ACGIH_BEI_PROMOTION_PREVIEW)
+              }
             >
-              <SActionButton
-                appearance="command"
-                size="small"
-                startIcon={<ArrowBackIcon />}
-                onClick={() =>
-                  router.push(RoutesEnum.DATABASE_ACGIH_BEI_PROMOTION_PREVIEW)
-                }
-                sx={{ px: 0 }}
-              >
-                Ir para Promoção ACGIH/BEI (preview)
-              </SActionButton>
-            </Box>
-          </Box>
-          <Box display="flex" gap={1.5} flexWrap="wrap">
+              Ir para Promoção ACGIH/BEI (preview)
+            </SActionButton>
             {canPromoteMissing && (
               <SActionButton
                 appearance="command"
@@ -291,7 +270,7 @@ export const AcgihRiskCorrelationPage: FC = () => {
                 Confirmar pendentes seguros ({pendingExamConfirmations})
               </SActionButton>
             )}
-          </Box>
+          </SToolbarBar>
         </Box>
 
         {hasData && !allPromoted && (
@@ -497,98 +476,69 @@ export const AcgihRiskCorrelationPage: FC = () => {
             boxShadow: 'none',
           }}
         >
-          <Box
-            display="flex"
-            gap={6}
-            flexWrap="wrap"
+          <SToolbarBar
             mb={6}
-            alignItems="center"
+            search={
+              <TextField
+                placeholder="Buscar (substância, CAS ou determinante)"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                size="small"
+                inputProps={{
+                  'aria-label': 'Buscar (substância, CAS ou determinante)',
+                }}
+                sx={toolbarSearchFieldSx}
+              />
+            }
           >
-            <TextField
-              label="Buscar (substância, CAS ou determinante)"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              size="small"
-              sx={{ minWidth: { xs: '100%', sm: 300 }, flex: '1 1 300px' }}
+            <SToolbarFilterSelect
+              label="Status final"
+              value={finalStatus}
+              allValue=""
+              allLabel="Todos"
+              options={finalStatusOptions.map((opt) => ({
+                value: opt,
+                label: finalStatusLabels[opt],
+              }))}
+              onChange={setFinalStatus}
             />
-            <FormControl size="small" sx={{ minWidth: 200 }}>
-              <InputLabel>Status final</InputLabel>
-              <Select
-                label="Status final"
-                value={finalStatus}
-                onChange={(event) =>
-                  setFinalStatus(
-                    event.target.value as '' | AcgihRiskCorrelationFinalStatus,
-                  )
-                }
-              >
-                <MenuItem value="">Todos</MenuItem>
-                {finalStatusOptions.map((opt) => (
-                  <MenuItem key={opt} value={opt}>
-                    {finalStatusLabels[opt]}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <FormControl size="small" sx={{ minWidth: 180 }}>
-              <InputLabel>Fonte da decisão</InputLabel>
-              <Select
-                label="Fonte da decisão"
-                value={decisionSource}
-                onChange={(event) =>
-                  setDecisionSource(
-                    event.target.value as
-                      | ''
-                      | AcgihRiskCorrelationDecisionSource,
-                  )
-                }
-              >
-                <MenuItem value="">Todas</MenuItem>
-                {decisionSourceOptions.map((opt) => (
-                  <MenuItem key={opt} value={opt}>
-                    {decisionSourceLabels[opt]}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <FormControl size="small" sx={{ minWidth: 160 }}>
-              <InputLabel>Cardinalidade</InputLabel>
-              <Select
-                label="Cardinalidade"
-                value={cardinality}
-                onChange={(event) =>
-                  setCardinality(
-                    event.target.value as '' | AcgihRiskCorrelationCardinality,
-                  )
-                }
-              >
-                <MenuItem value="">Todas</MenuItem>
-                {cardinalityOptions.map((opt) => (
-                  <MenuItem key={opt} value={opt}>
-                    {cardinalityLabels[opt]}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={onlyBlockers}
-                  onChange={(event) => setOnlyBlockers(event.target.checked)}
-                />
-              }
-              label="Somente bloqueios"
+            <SToolbarFilterSelect
+              label="Fonte da decisão"
+              value={decisionSource}
+              allValue=""
+              options={decisionSourceOptions.map((opt) => ({
+                value: opt,
+                label: decisionSourceLabels[opt],
+              }))}
+              onChange={setDecisionSource}
             />
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={onlyMultiples}
-                  onChange={(event) => setOnlyMultiples(event.target.checked)}
-                />
-              }
-              label="Somente múltiplos"
+            <SToolbarFilterSelect
+              label="Cardinalidade"
+              value={cardinality}
+              allValue=""
+              options={cardinalityOptions.map((opt) => ({
+                value: opt,
+                label: cardinalityLabels[opt],
+              }))}
+              onChange={setCardinality}
             />
-          </Box>
+            <SActionButton
+              appearance="command"
+              aria-pressed={onlyBlockers}
+              sx={{ color: onlyBlockers ? 'primary.main' : 'text.primary' }}
+              onClick={() => setOnlyBlockers((current) => !current)}
+            >
+              Somente bloqueios
+            </SActionButton>
+            <SActionButton
+              appearance="command"
+              aria-pressed={onlyMultiples}
+              sx={{ color: onlyMultiples ? 'primary.main' : 'text.primary' }}
+              onClick={() => setOnlyMultiples((current) => !current)}
+            >
+              Somente múltiplos
+            </SActionButton>
+          </SToolbarBar>
 
           <Typography variant="caption" color="text.secondary">
             Exibindo {filteredItems.length} de {data?.items?.length ?? 0} itens.

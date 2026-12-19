@@ -14,6 +14,7 @@ import {
 
 export interface SideTopProps {
   entityPicker?: import('react').ReactNode;
+  toolbarCommands?: boolean;
   riskInit?: boolean;
   viewType: ViewTypeEnum;
   viewDataType: ViewsDataEnum;

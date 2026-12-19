@@ -16,11 +16,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControl,
   FormControlLabel,
-  InputLabel,
-  MenuItem,
-  Select,
   Stack,
   TextField,
   Typography,
@@ -28,6 +24,10 @@ import {
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
 import { SText } from '@v2/components/atoms/SText/SText';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
 import { useQueryParamsState } from '@v2/hooks/useQueryParamsState';
 import { useFetchBrowseAllWorkspaces } from '@v2/services/enterprise/workspace/browse-all-workspaces/hooks/useFetchBrowseAllWorkspaces';
@@ -188,12 +188,15 @@ export function ExposureGroupAssistantPageContent({
     INTEGRITY_JUSTIFY_REASON_SUGGESTION,
   );
   const [bulkOpen, setBulkOpen] = useState(false);
-  const [bulkReason, setBulkReason] = useState(INTEGRITY_JUSTIFY_REASON_SUGGESTION);
-  const [bulkPreview, setBulkPreview] = useState<BulkJustifyPreviewResponse | null>(
+  const [bulkReason, setBulkReason] = useState(
+    INTEGRITY_JUSTIFY_REASON_SUGGESTION,
+  );
+  const [bulkPreview, setBulkPreview] =
+    useState<BulkJustifyPreviewResponse | null>(null);
+  const [bulkPreviewError, setBulkPreviewError] = useState<string | null>(null);
+  const [bulkFilterSnapshot, setBulkFilterSnapshot] = useState<Filters | null>(
     null,
   );
-  const [bulkPreviewError, setBulkPreviewError] = useState<string | null>(null);
-  const [bulkFilterSnapshot, setBulkFilterSnapshot] = useState<Filters | null>(null);
 
   const navItems = useMemo(
     () => getCharacterizationSubareaNavItems({ showAiProfiles: isMaster }),
@@ -248,7 +251,8 @@ export function ExposureGroupAssistantPageContent({
   const filteredRecommendations = useMemo(() => {
     return recommendations.filter((r) => {
       if (recommendationBucket(r) !== operationalView) return false;
-      if (filters.category !== 'ALL' && r.category !== filters.category) return false;
+      if (filters.category !== 'ALL' && r.category !== filters.category)
+        return false;
       if (
         filters.attentionLevel !== 'ALL' &&
         r.attentionLevel !== filters.attentionLevel
@@ -256,15 +260,15 @@ export function ExposureGroupAssistantPageContent({
         return false;
       }
       if (filters.stance !== 'ALL' && r.stance !== filters.stance) return false;
-      if (filters.existingGseOnly && r.category !== 'EXISTING_GSE_REVIEW') return false;
+      if (filters.existingGseOnly && r.category !== 'EXISTING_GSE_REVIEW')
+        return false;
 
       if (filters.entityQuery.trim()) {
         const q = filters.entityQuery.trim().toLowerCase();
         const hit = r.affectedEntities.some((e) => {
           const label = (e.label || '').toLowerCase();
           return (
-            label.includes(q) ||
-            String(e.entityId).toLowerCase().includes(q)
+            label.includes(q) || String(e.entityId).toLowerCase().includes(q)
           );
         });
         if (
@@ -288,19 +292,26 @@ export function ExposureGroupAssistantPageContent({
 
   const truncationCaption = useMemo(() => {
     if (!operationalTotals) return '';
-    if (operationalView === 'PENDING' && operationalTotals.pendingTotal > operationalTotals.displayedPendingTotal) {
+    if (
+      operationalView === 'PENDING' &&
+      operationalTotals.pendingTotal > operationalTotals.displayedPendingTotal
+    ) {
       return `${operationalTotals.pendingTotal} pendências identificadas; ${operationalTotals.displayedPendingTotal} exibidas.`;
     }
     if (
       operationalView === 'INFORMATIONAL' &&
-      operationalTotals.informationalTotal > operationalTotals.displayedInformationalTotal
+      operationalTotals.informationalTotal >
+        operationalTotals.displayedInformationalTotal
     ) {
       return `${operationalTotals.informationalTotal} registros informativos; ${operationalTotals.displayedInformationalTotal} exibidos.`;
     }
     if (unreachedKindStat?.pendingTruncated && operationalView === 'PENDING') {
       return `${unreachedKindStat.pendingTotal} pendências identificadas; ${unreachedKindStat.displayedPendingTotal} exibidas.`;
     }
-    if (unreachedKindStat?.informationalTruncated && operationalView === 'INFORMATIONAL') {
+    if (
+      unreachedKindStat?.informationalTruncated &&
+      operationalView === 'INFORMATIONAL'
+    ) {
       return `${unreachedKindStat.informationalTotal} registros informativos; ${unreachedKindStat.displayedInformationalTotal} exibidos.`;
     }
     return '';
@@ -374,7 +385,9 @@ export function ExposureGroupAssistantPageContent({
     if (!workspaceId || !bulkPreview || !bulkFilterSnapshot) return;
     const reason = bulkReason.trim();
     if (!reason) {
-      enqueueSnackbar('Informe a justificativa técnica.', { variant: 'warning' });
+      enqueueSnackbar('Informe a justificativa técnica.', {
+        variant: 'warning',
+      });
       return;
     }
     if (bulkPreview.confirmableCount <= 0) {
@@ -427,7 +440,9 @@ export function ExposureGroupAssistantPageContent({
     if (!elementId) return;
     const reason = justifyReason.trim();
     if (!reason) {
-      enqueueSnackbar('Informe a justificativa técnica.', { variant: 'warning' });
+      enqueueSnackbar('Informe a justificativa técnica.', {
+        variant: 'warning',
+      });
       return;
     }
     try {
@@ -438,7 +453,9 @@ export function ExposureGroupAssistantPageContent({
         reason,
         findingKind: UNREACHED_ELEMENT_FINDING_KIND,
       });
-      enqueueSnackbar('Análise registrada (justificado).', { variant: 'success' });
+      enqueueSnackbar('Análise registrada (justificado).', {
+        variant: 'success',
+      });
       setJustifyTarget(null);
       void refetch();
     } catch (err) {
@@ -475,7 +492,6 @@ export function ExposureGroupAssistantPageContent({
   return (
     <Box sx={assistantPageSx}>
       <CharacterizationSummarySection />
-
 
       <Box sx={{ mt: 2, px: { xs: 1, md: 0 } }}>
         <STabs
@@ -528,208 +544,238 @@ export function ExposureGroupAssistantPageContent({
         ) : null}
 
         {mainView === 'DIAGNOSIS' ? (
-        <>
-        <RiskEditorSection
-          title="Assistente de Grupos Similares de Exposição"
-          description={data
-            ? `${data.workspace.name} · Maturidade: ${maturityLabel(data.maturity)} · ${data.metrics.existingExposureGroups} agrupamentos`
-            : 'Parecer estrutural para apoiar a formação e revisão dos Grupos Similares de Exposição.'}
-          expanded={summaryExpanded}
-          onExpandedChange={setSummaryExpanded}
-        >
-          <Stack spacing={2.5}>
-            {!workspaceId ? (
-              <Alert severity="warning">
-                Selecione um estabelecimento no seletor do cabeçalho para gerar
-                o parecer.
-              </Alert>
-            ) : null}
+          <>
+            <RiskEditorSection
+              title="Assistente de Grupos Similares de Exposição"
+              description={
+                data
+                  ? `${data.workspace.name} · Maturidade: ${maturityLabel(data.maturity)} · ${data.metrics.existingExposureGroups} agrupamentos`
+                  : 'Parecer estrutural para apoiar a formação e revisão dos Grupos Similares de Exposição.'
+              }
+              expanded={summaryExpanded}
+              onExpandedChange={setSummaryExpanded}
+            >
+              <Stack spacing={2.5}>
+                {!workspaceId ? (
+                  <Alert severity="warning">
+                    Selecione um estabelecimento no seletor do cabeçalho para
+                    gerar o parecer.
+                  </Alert>
+                ) : null}
 
-            {isLoading || isFetching ? (
-              <SFlex gap={2} direction="column">
-                <SSkeleton height={80} />
-                <SSkeleton height={160} />
-              </SFlex>
-            ) : null}
+                {isLoading || isFetching ? (
+                  <SFlex gap={2} direction="column">
+                    <SSkeleton height={80} />
+                    <SSkeleton height={160} />
+                  </SFlex>
+                ) : null}
 
-            {isError ? (
-              <Alert
-                severity="error"
-                action={
-                  <Button
-                    color="inherit"
-                    size="small"
-                    onClick={() => refetch()}
+                {isError ? (
+                  <Alert
+                    severity="error"
+                    action={
+                      <Button
+                        color="inherit"
+                        size="small"
+                        onClick={() => refetch()}
+                      >
+                        Tentar novamente
+                      </Button>
+                    }
                   >
-                    Tentar novamente
-                  </Button>
-                }
-              >
-                Não foi possível carregar o parecer
-                {error instanceof Error ? `: ${error.message}` : '.'}
-              </Alert>
-            ) : null}
+                    Não foi possível carregar o parecer
+                    {error instanceof Error ? `: ${error.message}` : '.'}
+                  </Alert>
+                ) : null}
+
+                {data && narrative ? (
+                  <>
+                    <Alert severity="info">{narrative.opening}</Alert>
+
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      flexWrap="wrap"
+                      useFlexGap
+                    >
+                      <Chip
+                        label={`Estabelecimento: ${data.workspace.name}${
+                          company?.name ? ` · ${company.name}` : ''
+                        }`}
+                      />
+                      <Chip
+                        color="primary"
+                        variant="outlined"
+                        label={`Maturidade dos dados: ${maturityLabel(data.maturity)}`}
+                      />
+                      <Chip
+                        label={`Análise: ${formatDateTime(data.generatedAt)}`}
+                      />
+                      <Chip label={`Empregados: ${data.metrics.employees}`} />
+                      <Chip label={`Cargos: ${data.metrics.roles}`} />
+                      <Chip label={`Funções: ${data.metrics.functions}`} />
+                      <Chip label={`Setores: ${data.metrics.sectors}`} />
+                      <Chip
+                        label={`Elementos: ${data.metrics.characterizableElements}`}
+                      />
+                      <Chip
+                        label={`Cobertura ocupacional direta: ${data.metrics.elementsWithDirectRiskCoverage ?? 0}`}
+                      />
+                      <Chip
+                        label={`Cobertura ocupacional indireta: ${data.metrics.elementsWithIndirectWorkerCoverage ?? 0}`}
+                      />
+                      <Chip
+                        label={`Cobertura ocupacional parcial: ${data.metrics.elementsWithPartialWorkerCoverage ?? 0}`}
+                      />
+                      <Chip
+                        label={`Lacunas de cobertura ocupacional (elementos): ${data.metrics.elementsWithCoverageGap ?? 0}`}
+                      />
+                      <Chip
+                        label={`Cargos sem cobertura ocupacional: ${
+                          data.summary.findingsByKind
+                            ?.ROLE_WITHOUT_CHARACTERIZATION_COVERAGE ?? 0
+                        }`}
+                      />
+                      <Chip
+                        label={`Agrupamentos: ${data.metrics.existingExposureGroups}`}
+                      />
+                      <Chip
+                        label={`Cobertura ampla (empregados): ${formatPercent(data.metrics.coverageBroad)}`}
+                      />
+                      <Chip
+                        label={`Cobertura estrita (empregados): ${formatPercent(data.metrics.coverageStrict)}`}
+                      />
+                      <Chip
+                        label={`Processamento: ${data.processingTimeMs} ms`}
+                        variant="outlined"
+                      />
+                    </Stack>
+
+                    <RiskEditorSection
+                      title="Princípios desta análise"
+                      defaultExpanded
+                    >
+                      {narrative.principles.map((p) => (
+                        <Typography
+                          key={p}
+                          variant="body2"
+                          color="text.secondary"
+                        >
+                          • {p}
+                        </Typography>
+                      ))}
+                    </RiskEditorSection>
+                  </>
+                ) : null}
+              </Stack>
+            </RiskEditorSection>
 
             {data && narrative ? (
               <>
-                <Alert severity="info">{narrative.opening}</Alert>
-
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  <Chip
-                    label={`Estabelecimento: ${data.workspace.name}${
-                      company?.name ? ` · ${company.name}` : ''
-                    }`}
-                  />
-                  <Chip
-                    color="primary"
-                    variant="outlined"
-                    label={`Maturidade dos dados: ${maturityLabel(data.maturity)}`}
-                  />
-                  <Chip label={`Análise: ${formatDateTime(data.generatedAt)}`} />
-                  <Chip label={`Empregados: ${data.metrics.employees}`} />
-                  <Chip label={`Cargos: ${data.metrics.roles}`} />
-                  <Chip label={`Funções: ${data.metrics.functions}`} />
-                  <Chip label={`Setores: ${data.metrics.sectors}`} />
-                  <Chip
-                    label={`Elementos: ${data.metrics.characterizableElements}`}
-                  />
-                  <Chip
-                    label={`Cobertura ocupacional direta: ${data.metrics.elementsWithDirectRiskCoverage ?? 0}`}
-                  />
-                  <Chip
-                    label={`Cobertura ocupacional indireta: ${data.metrics.elementsWithIndirectWorkerCoverage ?? 0}`}
-                  />
-                  <Chip
-                    label={`Cobertura ocupacional parcial: ${data.metrics.elementsWithPartialWorkerCoverage ?? 0}`}
-                  />
-                  <Chip
-                    label={`Lacunas de cobertura ocupacional (elementos): ${data.metrics.elementsWithCoverageGap ?? 0}`}
-                  />
-                  <Chip
-                    label={`Cargos sem cobertura ocupacional: ${
-                      data.summary.findingsByKind
-                        ?.ROLE_WITHOUT_CHARACTERIZATION_COVERAGE ?? 0
-                    }`}
-                  />
-                  <Chip
-                    label={`Agrupamentos: ${data.metrics.existingExposureGroups}`}
-                  />
-                  <Chip
-                    label={`Cobertura ampla (empregados): ${formatPercent(data.metrics.coverageBroad)}`}
-                  />
-                  <Chip
-                    label={`Cobertura estrita (empregados): ${formatPercent(data.metrics.coverageStrict)}`}
-                  />
-                  <Chip
-                    label={`Processamento: ${data.processingTimeMs} ms`}
-                    variant="outlined"
-                  />
+                <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+                  <Button
+                    variant={
+                      operationalView === 'PENDING' ? 'contained' : 'outlined'
+                    }
+                    size="small"
+                    onClick={() => {
+                      setOperationalView('PENDING');
+                      setFilters((f) => ({ ...f, category: 'ALL' }));
+                    }}
+                  >
+                    Pendências
+                    {operationalTotals
+                      ? ` (${operationalTotals.pendingTotal})`
+                      : ''}
+                  </Button>
+                  <Button
+                    variant={
+                      operationalView === 'INFORMATIONAL'
+                        ? 'contained'
+                        : 'outlined'
+                    }
+                    size="small"
+                    onClick={() => {
+                      setOperationalView('INFORMATIONAL');
+                      setFilters((f) => ({ ...f, category: 'ALL' }));
+                    }}
+                  >
+                    Informativos
+                    {operationalTotals
+                      ? ` (${operationalTotals.informationalTotal})`
+                      : ''}
+                  </Button>
                 </Stack>
 
-                <RiskEditorSection title="Princípios desta análise" defaultExpanded>
-                  {narrative.principles.map((p) => (
-                    <Typography key={p} variant="body2" color="text.secondary">
-                      • {p}
-                    </Typography>
-                  ))}
-                </RiskEditorSection>
-              </>
-            ) : null}
-          </Stack>
-        </RiskEditorSection>
+                {operationalTotals ? (
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mb: 1.5 }}
+                  >
+                    Condição técnica: {operationalTotals.technicalTotal}
+                    {' · '}
+                    Pendências: {operationalTotals.pendingTotal}
+                    {' · '}
+                    Informativos: {operationalTotals.informationalTotal}
+                    {operationalTotals.justifiedValidTotal
+                      ? ` · Justificados: ${operationalTotals.justifiedValidTotal}`
+                      : ''}
+                  </Typography>
+                ) : null}
 
-        {data && narrative ? (
-          <>
-            <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-              <Button
-                variant={operationalView === 'PENDING' ? 'contained' : 'outlined'}
-                size="small"
-                onClick={() => {
-                  setOperationalView('PENDING');
-                  setFilters((f) => ({ ...f, category: 'ALL' }));
-                }}
-              >
-                Pendências
-                {operationalTotals
-                  ? ` (${operationalTotals.pendingTotal})`
-                  : ''}
-              </Button>
-              <Button
-                variant={
-                  operationalView === 'INFORMATIONAL' ? 'contained' : 'outlined'
-                }
-                size="small"
-                onClick={() => {
-                  setOperationalView('INFORMATIONAL');
-                  setFilters((f) => ({ ...f, category: 'ALL' }));
-                }}
-              >
-                Informativos
-                {operationalTotals
-                  ? ` (${operationalTotals.informationalTotal})`
-                  : ''}
-              </Button>
-            </Stack>
-
-            {operationalTotals ? (
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-                Condição técnica: {operationalTotals.technicalTotal}
-                {' · '}
-                Pendências: {operationalTotals.pendingTotal}
-                {' · '}
-                Informativos: {operationalTotals.informationalTotal}
-                {operationalTotals.justifiedValidTotal
-                  ? ` · Justificados: ${operationalTotals.justifiedValidTotal}`
-                  : ''}
-              </Typography>
-            ) : null}
-
-            <Box>
-              <Typography color="text.primary" variant="h6" gutterBottom>
-                Conclusões por dimensão
-              </Typography>
-              <SText fontSize={13} color="text.secondary" sx={{ mb: 1.5 }}>
-                {operationalView === 'PENDING'
-                  ? 'Dimensões com pendências operacionais — o que ainda exige análise ou correção.'
-                  : 'Dimensões com registros informativos — situações esperadas, justificadas ou de contexto.'}
-              </SText>
-              {visibleCategoryCards.length === 0 ? (
-                <Alert severity={operationalView === 'PENDING' ? 'success' : 'info'}>
-                  {operationalView === 'PENDING'
-                    ? 'Não há pendências operacionais nesta visão. Consulte Informativos para o contexto técnico.'
-                    : 'Não há registros informativos para exibir com os filtros atuais.'}
-                </Alert>
-              ) : (
-                <Box
-                  sx={{
-                    display: 'grid',
-                    gap: 1.5,
-                    gridTemplateColumns: {
-                      xs: '1fr',
-                      md: '1fr',
-                      lg: '1fr',
-                    },
-                  }}
-                >
-                  {visibleCategoryCards.map((card) => {
-                    const count =
-                      operationalView === 'PENDING'
-                        ? card.pendingCount ?? card.recommendationCount
-                        : card.informationalCount ?? 0;
-                    return (
-                      <RiskEditorSection
-                        key={card.category}
-                        title={card.title}
-                        description={`${STANCE_LABEL_PT[card.stance]} · ${count} ${operationalView === 'PENDING' ? 'pendência(s)' : 'informativo(s)'}`}
-                      >
-
+                <Box>
+                  <Typography color="text.primary" variant="h6" gutterBottom>
+                    Conclusões por dimensão
+                  </Typography>
+                  <SText fontSize={13} color="text.secondary" sx={{ mb: 1.5 }}>
+                    {operationalView === 'PENDING'
+                      ? 'Dimensões com pendências operacionais — o que ainda exige análise ou correção.'
+                      : 'Dimensões com registros informativos — situações esperadas, justificadas ou de contexto.'}
+                  </SText>
+                  {visibleCategoryCards.length === 0 ? (
+                    <Alert
+                      severity={
+                        operationalView === 'PENDING' ? 'success' : 'info'
+                      }
+                    >
+                      {operationalView === 'PENDING'
+                        ? 'Não há pendências operacionais nesta visão. Consulte Informativos para o contexto técnico.'
+                        : 'Não há registros informativos para exibir com os filtros atuais.'}
+                    </Alert>
+                  ) : (
+                    <Box
+                      sx={{
+                        display: 'grid',
+                        gap: 1.5,
+                        gridTemplateColumns: {
+                          xs: '1fr',
+                          md: '1fr',
+                          lg: '1fr',
+                        },
+                      }}
+                    >
+                      {visibleCategoryCards.map((card) => {
+                        const count =
+                          operationalView === 'PENDING'
+                            ? (card.pendingCount ?? card.recommendationCount)
+                            : (card.informationalCount ?? 0);
+                        return (
+                          <RiskEditorSection
+                            key={card.category}
+                            title={card.title}
+                            description={`${STANCE_LABEL_PT[card.stance]} · ${count} ${operationalView === 'PENDING' ? 'pendência(s)' : 'informativo(s)'}`}
+                          >
                             <Stack
                               direction="row"
                               justifyContent="space-between"
                               alignItems="flex-start"
                               spacing={1}
                             >
-                              <Typography color="text.primary" variant="subtitle1">
+                              <Typography
+                                color="text.primary"
+                                variant="subtitle1"
+                              >
                                 {card.title}
                               </Typography>
                               <Chip
@@ -737,7 +783,11 @@ export function ExposureGroupAssistantPageContent({
                                 label={STANCE_LABEL_PT[card.stance]}
                               />
                             </Stack>
-                            <Typography color="text.primary" variant="body2" sx={{ mt: 1.25 }}>
+                            <Typography
+                              color="text.primary"
+                              variant="body2"
+                              sx={{ mt: 1.25 }}
+                            >
                               {card.conclusion}
                             </Typography>
                             <Typography
@@ -761,303 +811,337 @@ export function ExposureGroupAssistantPageContent({
                             </Typography>
                             <Button
                               size="small"
-                              variant={filters.category === card.category ? 'contained' : 'outlined'}
+                              variant={
+                                filters.category === card.category
+                                  ? 'contained'
+                                  : 'outlined'
+                              }
                               sx={{ mt: 4 }}
-                              onClick={() => setFilters((f) => ({
-                                ...f,
-                                category: f.category === card.category ? 'ALL' : card.category,
-                              }))}
+                              onClick={() =>
+                                setFilters((f) => ({
+                                  ...f,
+                                  category:
+                                    f.category === card.category
+                                      ? 'ALL'
+                                      : card.category,
+                                }))
+                              }
                             >
-                              {filters.category === card.category ? 'Remover filtro desta dimensão' : 'Filtrar esta dimensão'}
+                              {filters.category === card.category
+                                ? 'Remover filtro desta dimensão'
+                                : 'Filtrar esta dimensão'}
                             </Button>
-                      </RiskEditorSection>
-                    );
-                  })}
+                          </RiskEditorSection>
+                        );
+                      })}
+                    </Box>
+                  )}
                 </Box>
-              )}
-            </Box>
 
-            <Box>
-              <Typography color="text.primary" variant="h6" gutterBottom>
-                {operationalView === 'PENDING'
-                  ? 'Pendências para revisão'
-                  : 'Considerações e informativos'}
-              </Typography>
-              <SText fontSize={13} color="text.secondary" sx={{ mb: 1.5 }}>
-                {operationalView === 'PENDING'
-                  ? 'Itens que ainda exigem análise, decisão ou correção.'
-                  : 'Situações esperadas, justificadas ou mantidas para contextualização técnica.'}
-              </SText>
-              <Stack
-                direction={{ xs: 'column', md: 'row' }}
-                spacing={1.5}
-                alignItems={{ md: 'center' }}
-                flexWrap="wrap"
-                useFlexGap
-                sx={{ mb: 1.5 }}
-              >
-                <FormControl size="small" sx={{ minWidth: 180 }}>
-                  <InputLabel>Dimensão</InputLabel>
-                  <Select
-                    label="Dimensão"
-                    value={filters.category}
-                    onChange={(e) =>
-                      setFilters((f) => ({
-                        ...f,
-                        category: e.target.value as Filters['category'],
-                      }))
+                <Box>
+                  <Typography color="text.primary" variant="h6" gutterBottom>
+                    {operationalView === 'PENDING'
+                      ? 'Pendências para revisão'
+                      : 'Considerações e informativos'}
+                  </Typography>
+                  <SText fontSize={13} color="text.secondary" sx={{ mb: 1.5 }}>
+                    {operationalView === 'PENDING'
+                      ? 'Itens que ainda exigem análise, decisão ou correção.'
+                      : 'Situações esperadas, justificadas ou mantidas para contextualização técnica.'}
+                  </SText>
+                  <SToolbarBar
+                    sx={{ width: '100%', mb: 1.5 }}
+                    search={
+                      <TextField
+                        size="small"
+                        placeholder="Buscar"
+                        value={filters.entityQuery}
+                        onChange={(e) =>
+                          setFilters((f) => ({
+                            ...f,
+                            entityQuery: e.target.value,
+                          }))
+                        }
+                        sx={toolbarSearchFieldSx}
+                        inputProps={{ 'aria-label': 'Buscar' }}
+                      />
                     }
                   >
-                    <MenuItem value="ALL">Todas</MenuItem>
-                    {FINDING_CATEGORY_ORDER.map((c) => (
-                      <MenuItem key={c} value={c}>
-                        {FINDING_CATEGORY_LABEL_PT[c]}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-                <FormControl size="small" sx={{ minWidth: 180 }}>
-                  <InputLabel>Prioridade de revisão</InputLabel>
-                  <Select
-                    label="Prioridade de revisão"
-                    value={filters.attentionLevel}
-                    onChange={(e) =>
-                      setFilters((f) => ({
-                        ...f,
-                        attentionLevel: e.target
-                          .value as Filters['attentionLevel'],
-                      }))
-                    }
-                  >
-                    <MenuItem value="ALL">Todas</MenuItem>
-                    {(
-                      Object.keys(
-                        ATTENTION_LEVEL_LABEL_PT,
-                      ) as StructureAttentionLevel[]
-                    ).map((level) => (
-                      <MenuItem key={level} value={level}>
-                        {ATTENTION_LEVEL_LABEL_PT[level]}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-                <FormControl size="small" sx={{ minWidth: 200 }}>
-                  <InputLabel>Natureza</InputLabel>
-                  <Select
-                    label="Natureza"
-                    value={filters.stance}
-                    onChange={(e) =>
-                      setFilters((f) => ({
-                        ...f,
-                        stance: e.target.value as Filters['stance'],
-                      }))
-                    }
-                  >
-                    <MenuItem value="ALL">Todas</MenuItem>
-                    {(Object.keys(STANCE_LABEL_PT) as NarrativeStance[]).map(
-                      (s) => (
-                        <MenuItem key={s} value={s}>
-                          {STANCE_LABEL_PT[s]}
-                        </MenuItem>
-                      ),
-                    )}
-                  </Select>
-                </FormControl>
-                <TextField
-                  size="small"
-                  label="Buscar"
-                  value={filters.entityQuery}
-                  onChange={(e) =>
-                    setFilters((f) => ({ ...f, entityQuery: e.target.value }))
-                  }
-                />
-                <FormControlLabel
-                  control={
-                    <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
-                      checked={filters.existingGseOnly}
-                      onChange={(e) =>
-                        setFilters((f) => ({
-                          ...f,
-                          existingGseOnly: e.target.checked,
-                        }))
+                    <SToolbarFilterSelect
+                      label="Dimensão"
+                      value={filters.category}
+                      allValue="ALL"
+                      options={FINDING_CATEGORY_ORDER.map((c) => ({
+                        value: c,
+                        label: FINDING_CATEGORY_LABEL_PT[c],
+                      }))}
+                      onChange={(category) =>
+                        setFilters((f) => ({ ...f, category }))
                       }
                     />
-                  }
-                  label="Só agrupamentos existentes"
-                />
-                <Button size="small" onClick={() => setFilters(DEFAULT_FILTERS)}>
-                  Limpar filtros
-                </Button>
-                {canReview && operationalView === 'PENDING' ? (
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    disabled={busyReview || !workspaceId}
-                    onClick={() => void openBulkJustify()}
+                    <SToolbarFilterSelect
+                      label="Prioridade"
+                      value={filters.attentionLevel}
+                      allValue="ALL"
+                      options={(
+                        Object.keys(
+                          ATTENTION_LEVEL_LABEL_PT,
+                        ) as StructureAttentionLevel[]
+                      ).map((level) => ({
+                        value: level,
+                        label: ATTENTION_LEVEL_LABEL_PT[level],
+                      }))}
+                      onChange={(attentionLevel) =>
+                        setFilters((f) => ({ ...f, attentionLevel }))
+                      }
+                    />
+                    <SToolbarFilterSelect
+                      label="Natureza"
+                      value={filters.stance}
+                      allValue="ALL"
+                      options={(
+                        Object.keys(STANCE_LABEL_PT) as NarrativeStance[]
+                      ).map((s) => ({
+                        value: s,
+                        label: STANCE_LABEL_PT[s],
+                      }))}
+                      onChange={(stance) =>
+                        setFilters((f) => ({ ...f, stance }))
+                      }
+                    />
+                    <FormControlLabel
+                      sx={{ mr: 1, ml: 0, height: 32 }}
+                      control={
+                        <Checkbox
+                          icon={<RadioButtonUncheckedIcon />}
+                          checkedIcon={<CheckCircleIcon />}
+                          indeterminateIcon={<RemoveCircleOutlineIcon />}
+                          checked={filters.existingGseOnly}
+                          onChange={(e) =>
+                            setFilters((f) => ({
+                              ...f,
+                              existingGseOnly: e.target.checked,
+                            }))
+                          }
+                          sx={{ p: '4px' }}
+                        />
+                      }
+                      label="Só agrupamentos existentes"
+                    />
+                    <SActionButton
+                      appearance="command"
+                      onClick={() => setFilters(DEFAULT_FILTERS)}
+                    >
+                      Limpar filtros
+                    </SActionButton>
+                    {canReview && operationalView === 'PENDING' ? (
+                      <SActionButton
+                        appearance="command"
+                        disabled={busyReview || !workspaceId}
+                        onClick={() => void openBulkJustify()}
+                        title="Marcar todos os itens filtrados como analisados"
+                      >
+                        Marcar como analisados
+                      </SActionButton>
+                    ) : null}
+                  </SToolbarBar>
+
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mb: 1 }}
                   >
-                    Marcar todos os itens filtrados como analisados
-                  </Button>
-                ) : null}
-              </Stack>
+                    {filteredRecommendations.length}{' '}
+                    {operationalView === 'PENDING'
+                      ? 'pendência(s)'
+                      : 'informativo(s)'}
+                    {truncationCaption ? ` · ${truncationCaption}` : ''}
+                  </Typography>
 
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                {filteredRecommendations.length}{' '}
-                {operationalView === 'PENDING' ? 'pendência(s)' : 'informativo(s)'}
-                {truncationCaption ? ` · ${truncationCaption}` : ''}
-              </Typography>
-
-              {filteredRecommendations.length === 0 ? (
-                <Alert severity="info">
-                  {operationalView === 'PENDING'
-                    ? 'Nenhuma pendência com os filtros atuais.'
-                    : 'Nenhum informativo com os filtros atuais.'}
-                </Alert>
-              ) : (
-                <Stack spacing={1}>
-                  {filteredRecommendations.slice(0, 80).map((rec) => (
-                    <Card key={rec.id} variant="outlined" sx={{ borderRadius: '32px' }}>
-                      <CardActionArea onClick={() => setSelected(rec)}>
-                        <CardContent sx={{ py: 1.5 }}>
-                          <Stack
-                            direction={{ xs: 'column', sm: 'row' }}
-                            justifyContent="space-between"
-                            spacing={1}
-                          >
-                            <Box>
-                              <Typography color="text.primary" variant="subtitle2">
-                                {rec.title}
-                              </Typography>
-                              <Typography variant="body2" color="text.secondary">
-                                {rec.entityKindLabel
-                                  ? `${rec.entityKindLabel}: `
-                                  : ''}
-                                {rec.primaryEntityName || rec.listSummary}
-                              </Typography>
-                              {rec.hierarchyPathLotacao ? (
-                                <Typography
-                                  variant="caption"
-                                  color="text.secondary"
-                                  display="block"
-                                  title={rec.hierarchyPathDisplay}
+                  {filteredRecommendations.length === 0 ? (
+                    <Alert severity="info">
+                      {operationalView === 'PENDING'
+                        ? 'Nenhuma pendência com os filtros atuais.'
+                        : 'Nenhum informativo com os filtros atuais.'}
+                    </Alert>
+                  ) : (
+                    <Stack spacing={1}>
+                      {filteredRecommendations.slice(0, 80).map((rec) => (
+                        <Card
+                          key={rec.id}
+                          variant="outlined"
+                          sx={{ borderRadius: '32px' }}
+                        >
+                          <CardActionArea onClick={() => setSelected(rec)}>
+                            <CardContent sx={{ py: 1.5 }}>
+                              <Stack
+                                direction={{ xs: 'column', sm: 'row' }}
+                                justifyContent="space-between"
+                                spacing={1}
+                              >
+                                <Box>
+                                  <Typography
+                                    color="text.primary"
+                                    variant="subtitle2"
+                                  >
+                                    {rec.title}
+                                  </Typography>
+                                  <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                  >
+                                    {rec.entityKindLabel
+                                      ? `${rec.entityKindLabel}: `
+                                      : ''}
+                                    {rec.primaryEntityName || rec.listSummary}
+                                  </Typography>
+                                  {rec.hierarchyPathLotacao ? (
+                                    <Typography
+                                      variant="caption"
+                                      color="text.secondary"
+                                      display="block"
+                                      title={rec.hierarchyPathDisplay}
+                                    >
+                                      Lotação: {rec.hierarchyPathLotacao}
+                                    </Typography>
+                                  ) : null}
+                                  {rec.workerCoverageStats &&
+                                  rec.workerCoverageStats.totalWorkers > 0 ? (
+                                    <Typography
+                                      variant="caption"
+                                      color="text.secondary"
+                                    >
+                                      Trabalhadores:{' '}
+                                      {rec.workerCoverageStats.coveredDirectly +
+                                        rec.workerCoverageStats
+                                          .coveredIndirectly}
+                                      /{rec.workerCoverageStats.totalWorkers}
+                                      {rec.peerCoverageSources?.[0]?.label &&
+                                      rec.peerCoverageSources[0]
+                                        .relationKind !==
+                                        'CO_MEMBERSHIP_ONLY' &&
+                                      rec.workerRiskCoverage !== 'UNKNOWN'
+                                        ? ` · via ${rec.peerCoverageSources[0].label}`
+                                        : ''}
+                                    </Typography>
+                                  ) : null}
+                                  {rec.integrityReview &&
+                                  (rec.operationalReviewStatus ===
+                                    'JUSTIFIED_VALID' ||
+                                    rec.operationalReviewStatus ===
+                                      'JUSTIFIED_STALE') ? (
+                                    <Typography
+                                      variant="caption"
+                                      color="text.secondary"
+                                      display="block"
+                                      sx={{ mt: 0.5 }}
+                                    >
+                                      {rec.integrityReview.reason.length > 160
+                                        ? `${rec.integrityReview.reason.slice(0, 160)}…`
+                                        : rec.integrityReview.reason}
+                                      {rec.integrityReview.reviewedByName
+                                        ? ` · ${rec.integrityReview.reviewedByName}`
+                                        : ''}
+                                      {rec.integrityReview.reviewedAt
+                                        ? ` · ${formatDateTime(rec.integrityReview.reviewedAt)}`
+                                        : ''}
+                                    </Typography>
+                                  ) : null}
+                                </Box>
+                                <Stack
+                                  spacing={0.75}
+                                  alignItems={{ sm: 'flex-end' }}
                                 >
-                                  Lotação: {rec.hierarchyPathLotacao}
-                                </Typography>
-                              ) : null}
-                              {rec.workerCoverageStats &&
-                              rec.workerCoverageStats.totalWorkers > 0 ? (
-                                <Typography variant="caption" color="text.secondary">
-                                  Trabalhadores:{' '}
-                                  {rec.workerCoverageStats.coveredDirectly +
-                                    rec.workerCoverageStats.coveredIndirectly}
-                                  /{rec.workerCoverageStats.totalWorkers}
-                                  {rec.peerCoverageSources?.[0]?.label &&
-                                  rec.peerCoverageSources[0].relationKind !==
-                                    'CO_MEMBERSHIP_ONLY' &&
-                                  rec.workerRiskCoverage !== 'UNKNOWN'
-                                    ? ` · via ${rec.peerCoverageSources[0].label}`
-                                    : ''}
-                                </Typography>
-                              ) : null}
-                              {rec.integrityReview &&
-                              (rec.operationalReviewStatus === 'JUSTIFIED_VALID' ||
-                                rec.operationalReviewStatus ===
-                                  'JUSTIFIED_STALE') ? (
-                                <Typography
-                                  variant="caption"
-                                  color="text.secondary"
-                                  display="block"
-                                  sx={{ mt: 0.5 }}
-                                >
-                                  {rec.integrityReview.reason.length > 160
-                                    ? `${rec.integrityReview.reason.slice(0, 160)}…`
-                                    : rec.integrityReview.reason}
-                                  {rec.integrityReview.reviewedByName
-                                    ? ` · ${rec.integrityReview.reviewedByName}`
-                                    : ''}
-                                  {rec.integrityReview.reviewedAt
-                                    ? ` · ${formatDateTime(rec.integrityReview.reviewedAt)}`
-                                    : ''}
-                                </Typography>
-                              ) : null}
-                            </Box>
-                            <Stack spacing={0.75} alignItems={{ sm: 'flex-end' }}>
-                              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
-                                {rec.operationalReviewStatus ===
-                                'JUSTIFIED_VALID' ? (
-                                  <Chip size="small" color="success" label="Justificado" />
-                                ) : null}
-                                {rec.operationalReviewStatus ===
-                                'JUSTIFIED_STALE' ? (
-                                  <Chip
-                                    size="small"
-                                    color="warning"
-                                    label="Justificativa desatualizada"
-                                  />
-                                ) : null}
-                                <Chip
-                                  size="small"
-                                  label={STANCE_LABEL_PT[rec.stance]}
-                                />
-                                <Chip
-                                  size="small"
-                                  variant="outlined"
-                                  label={ATTENTION_LEVEL_LABEL_PT[rec.attentionLevel]}
-                                />
+                                  <Stack
+                                    direction="row"
+                                    spacing={0.75}
+                                    flexWrap="wrap"
+                                    useFlexGap
+                                  >
+                                    {rec.operationalReviewStatus ===
+                                    'JUSTIFIED_VALID' ? (
+                                      <Chip
+                                        size="small"
+                                        color="success"
+                                        label="Justificado"
+                                      />
+                                    ) : null}
+                                    {rec.operationalReviewStatus ===
+                                    'JUSTIFIED_STALE' ? (
+                                      <Chip
+                                        size="small"
+                                        color="warning"
+                                        label="Justificativa desatualizada"
+                                      />
+                                    ) : null}
+                                    <Chip
+                                      size="small"
+                                      label={STANCE_LABEL_PT[rec.stance]}
+                                    />
+                                    <Chip
+                                      size="small"
+                                      variant="outlined"
+                                      label={
+                                        ATTENTION_LEVEL_LABEL_PT[
+                                          rec.attentionLevel
+                                        ]
+                                      }
+                                    />
+                                  </Stack>
+                                  {canReview &&
+                                  rec.kind === UNREACHED_ELEMENT_FINDING_KIND &&
+                                  isOperationallyPendingRec(rec) ? (
+                                    <Button
+                                      size="small"
+                                      variant="outlined"
+                                      disabled={busyReview}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        e.preventDefault();
+                                        openJustify(rec);
+                                      }}
+                                    >
+                                      Marcar como analisado
+                                    </Button>
+                                  ) : null}
+                                  {canReview &&
+                                  rec.kind === UNREACHED_ELEMENT_FINDING_KIND &&
+                                  isJustifiedValid(rec) ? (
+                                    <Button
+                                      size="small"
+                                      variant="text"
+                                      disabled={busyReview}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        e.preventDefault();
+                                        void handleReopen(rec);
+                                      }}
+                                    >
+                                      Reabrir análise
+                                    </Button>
+                                  ) : null}
+                                </Stack>
                               </Stack>
-                              {canReview &&
-                              rec.kind === UNREACHED_ELEMENT_FINDING_KIND &&
-                              isOperationallyPendingRec(rec) ? (
-                                <Button
-                                  size="small"
-                                  variant="outlined"
-                                  disabled={busyReview}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    e.preventDefault();
-                                    openJustify(rec);
-                                  }}
-                                >
-                                  Marcar como analisado
-                                </Button>
-                              ) : null}
-                              {canReview &&
-                              rec.kind === UNREACHED_ELEMENT_FINDING_KIND &&
-                              isJustifiedValid(rec) ? (
-                                <Button
-                                  size="small"
-                                  variant="text"
-                                  disabled={busyReview}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    e.preventDefault();
-                                    void handleReopen(rec);
-                                  }}
-                                >
-                                  Reabrir análise
-                                </Button>
-                              ) : null}
-                            </Stack>
-                          </Stack>
-                        </CardContent>
-                      </CardActionArea>
-                    </Card>
-                  ))}
-                  {filteredRecommendations.length > 80 ? (
-                    <Typography variant="caption" color="text.secondary">
-                      Exibindo 80 de {filteredRecommendations.length}. Refine os
-                      filtros para navegar volumes maiores.
-                    </Typography>
-                  ) : null}
-                </Stack>
-              )}
-            </Box>
+                            </CardContent>
+                          </CardActionArea>
+                        </Card>
+                      ))}
+                      {filteredRecommendations.length > 80 ? (
+                        <Typography variant="caption" color="text.secondary">
+                          Exibindo 80 de {filteredRecommendations.length}.
+                          Refine os filtros para navegar volumes maiores.
+                        </Typography>
+                      ) : null}
+                    </Stack>
+                  )}
+                </Box>
 
-            <Typography variant="body2" color="text.secondary">
-              {narrative.closing}
-            </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {narrative.closing}
+                </Typography>
+              </>
+            ) : null}
           </>
-        ) : null}
-        </>
         ) : null}
       </Stack>
 
@@ -1071,7 +1155,8 @@ export function ExposureGroupAssistantPageContent({
         }}
       />
 
-      <Dialog sx={assistantDialogSx}
+      <Dialog
+        sx={assistantDialogSx}
         open={!!justifyTarget}
         onClose={() => !busyReview && setJustifyTarget(null)}
         maxWidth="sm"
@@ -1117,7 +1202,8 @@ export function ExposureGroupAssistantPageContent({
         </DialogActions>
       </Dialog>
 
-      <Dialog sx={assistantDialogSx}
+      <Dialog
+        sx={assistantDialogSx}
         open={bulkOpen}
         onClose={() => {
           if (busyReview) return;
@@ -1159,7 +1245,12 @@ export function ExposureGroupAssistantPageContent({
                 {bulkPreview.ineligibilitySummary?.length ? (
                   <Alert severity="info">
                     {bulkPreview.ineligibilitySummary.map((g) => (
-                      <Typography color="text.primary" key={g.code} variant="body2" component="div">
+                      <Typography
+                        color="text.primary"
+                        key={g.code}
+                        variant="body2"
+                        component="div"
+                      >
                         {g.message}
                       </Typography>
                     ))}

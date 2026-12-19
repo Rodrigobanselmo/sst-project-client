@@ -5,6 +5,7 @@ import { STextProps } from 'components/atoms/SText/types';
 import { EditorProps, EditorState } from 'draft-js';
 
 export type DraftEditorProps = {
+  toolbarGlass?: boolean;
   size?: 'xs' | 's' | 'm' | 'l' | 'xl' | 'model';
   defaultValue?: any;
   autofocus?: boolean;

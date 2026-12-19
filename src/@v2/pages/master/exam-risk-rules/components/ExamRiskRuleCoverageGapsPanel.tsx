@@ -1,17 +1,12 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import ClearOutlinedIcon from '@mui/icons-material/ClearOutlined';
 import { FC, useMemo, useState } from 'react';
 
-import {
-  Box,
-  FormControlLabel,
-  MenuItem,
-  Paper,
-  Switch,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Box, Paper, TextField, Typography } from '@mui/material';
 import { persistKeys } from '@v2/hooks/usePersistState';
 import { useTablePageLimit } from '@v2/hooks/useTablePageLimit';
 import { useFetchExamRiskRuleCoverageGaps } from '@v2/services/medicine/exam-risk-rule/hooks/useFetchExamRiskRuleCoverageGaps';
@@ -132,83 +127,76 @@ export const ExamRiskRuleCoverageGapsPanel: FC = () => {
           boxShadow: 'none',
         }}
       >
-        <Box display="flex" gap={6} flexWrap="wrap" mb={6} alignItems="center">
-          <TextField
-            label="Buscar nome, CAS ou eSocial"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
-            size="small"
-            sx={{ minWidth: 240 }}
-          />
-          <TextField
-            select
+        <SToolbarBar
+          mb={6}
+          search={
+            <TextField
+              placeholder="Buscar nome, CAS ou eSocial"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              size="small"
+              inputProps={{ 'aria-label': 'Buscar nome, CAS ou eSocial' }}
+              sx={toolbarSearchFieldSx}
+            />
+          }
+        >
+          <SToolbarFilterSelect
             label="Tipo"
             value={type}
-            onChange={(event) => {
-              setType(
-                event.target.value as ExamRiskRuleCategoryEnum | typeof ALL,
-              );
+            allValue={ALL}
+            allLabel="Todos"
+            options={Object.values(ExamRiskRuleCategoryEnum).map((value) => ({
+              value,
+              label: examRiskRuleCategoryLabels[value],
+            }))}
+            onChange={(value) => {
+              setType(value);
               setPage(1);
             }}
-            size="small"
-            sx={{ minWidth: 150 }}
-          >
-            <MenuItem value={ALL}>Todos</MenuItem>
-            {Object.values(ExamRiskRuleCategoryEnum).map((value) => (
-              <MenuItem key={value} value={value}>
-                {examRiskRuleCategoryLabels[value]}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            select
+          />
+          <SToolbarFilterSelect
             label="Status de cobertura"
             value={coverageStatus}
-            onChange={(event) => {
-              setCoverageStatus(
-                event.target.value as
-                  | ExamRiskRuleCoverageStatusEnum
-                  | typeof ALL,
-              );
+            allValue={ALL}
+            allLabel="Todos"
+            options={Object.values(ExamRiskRuleCoverageStatusEnum).map(
+              (value) => ({
+                value,
+                label: coverageStatusLabels[value],
+              }),
+            )}
+            onChange={(value) => {
+              setCoverageStatus(value);
               setPage(1);
             }}
-            size="small"
-            sx={{ minWidth: 200 }}
+          />
+          <SActionButton
+            appearance="command"
+            aria-pressed={includeIndirect}
+            sx={{
+              color: includeIndirect ? 'primary.main' : 'text.primary',
+            }}
+            onClick={() => {
+              setIncludeIndirect((current) => !current);
+              setPage(1);
+            }}
           >
-            <MenuItem value={ALL}>Todos</MenuItem>
-            {Object.values(ExamRiskRuleCoverageStatusEnum).map((value) => (
-              <MenuItem key={value} value={value}>
-                {coverageStatusLabels[value]}
-              </MenuItem>
-            ))}
-          </TextField>
-          <FormControlLabel
-            control={
-              <Switch
-                checked={includeIndirect}
-                onChange={(event) => {
-                  setIncludeIndirect(event.target.checked);
-                  setPage(1);
-                }}
-              />
-            }
-            label="Incluir cobertura indireta na lista"
-          />
-          <FormControlLabel
-            control={
-              <Switch
-                checked={onlyPcmso}
-                onChange={(event) => {
-                  setOnlyPcmso(event.target.checked);
-                  setPage(1);
-                }}
-              />
-            }
-            label="Somente riscos PCMSO"
-          />
+            Incluir cobertura indireta na lista
+          </SActionButton>
+          <SActionButton
+            appearance="command"
+            aria-pressed={onlyPcmso}
+            sx={{ color: onlyPcmso ? 'primary.main' : 'text.primary' }}
+            onClick={() => {
+              setOnlyPcmso((current) => !current);
+              setPage(1);
+            }}
+          >
+            Somente riscos PCMSO
+          </SActionButton>
           <SActionButton
             appearance="command"
             startIcon={<AutoAwesomeOutlinedIcon />}
@@ -228,7 +216,7 @@ export const ExamRiskRuleCoverageGapsPanel: FC = () => {
               Limpar seleção ({selectedRisks.length})
             </SActionButton>
           )}
-        </Box>
+        </SToolbarBar>
 
         <ExamRiskRuleCoverageGapsTable
           data={data?.items ?? []}

@@ -1,4 +1,5 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -598,7 +599,7 @@ export function RiskImportTabContent({
           </Typography>
         </AccordionDetails>
       </Accordion>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={8}>
+      <SToolbarBar sx={{ width: '100%' }}>
         <SActionButton
           appearance="glass"
           href="/models/importacao-psicossocial-modelo.xlsx"
@@ -635,7 +636,7 @@ export function RiskImportTabContent({
           Consultar avaliações importadas
         </SActionButton>
         {busy && <CircularProgress size={24} />}
-      </Stack>
+      </SToolbarBar>
       {!workspaceId && (
         <Alert severity="warning">
           Selecione um estabelecimento no topo da página para importar os

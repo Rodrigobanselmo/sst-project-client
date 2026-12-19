@@ -188,6 +188,7 @@ export const CharacterizationTable: FC<
         Caracterização
       </STableTitle>
       <STableSearch
+        glass
         onAddClick={() =>
           onOpenModal(ModalEnum.CHARACTERIZATION_ADD, {
             companyId,

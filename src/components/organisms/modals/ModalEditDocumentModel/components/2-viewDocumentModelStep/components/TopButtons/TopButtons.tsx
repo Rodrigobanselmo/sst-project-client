@@ -1,6 +1,7 @@
 import { Box } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { RemoveDoubleClickButton } from 'components/organisms/documentModel/DocumentModelContent/TypeSectionItem/RemoveDoubleClickButton';
 import { DocumentEditorV2HeaderControls } from 'components/organisms/documentModel/editor-v2/integration/DocumentEditorV2HeaderControls';
 import { useDocumentEditorV2Session } from 'components/organisms/documentModel/editor-v2/integration/DocumentEditorV2Session';
@@ -53,12 +54,7 @@ export const TopButtons = ({
         borderColor: 'divider',
       }}
     >
-      <SFlex
-        justifyContent={'space-between'}
-        alignItems="center"
-        flexWrap="wrap"
-        gap={2}
-      >
+      <SToolbarBar sx={{ width: '100%', justifyContent: 'space-between' }}>
         <DocumentEditorV2HeaderControls />
         {unsaved && (
           <Box role="status" sx={{ color: 'text.secondary', fontSize: 12 }}>
@@ -123,7 +119,7 @@ export const TopButtons = ({
             Salvar e sair
           </SActionButton>
         </SFlex>
-      </SFlex>
+      </SToolbarBar>
     </Box>
   );
 };

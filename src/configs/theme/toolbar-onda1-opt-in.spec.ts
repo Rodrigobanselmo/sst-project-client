@@ -9,22 +9,31 @@ import { resolve } from 'node:path';
 const read = (rel: string) => readFileSync(resolve(rel), 'utf8');
 
 const cat = read('src/components/organisms/tables/CatTable/index.tsx');
-assert.equal(cat.includes('identitySquareActions'), true);
-assert.equal(cat.includes('onAddClick={onAddCat}'), true);
+assert.equal(cat.includes('appearance="brand-icon"'), true);
+assert.equal(cat.includes('onClick={onAddCat}'), true);
 
 const agendaEmployees = read(
   'src/components/organisms/tables/HistoryExpiredExamCompanyTable/HistoryExpiredExamCompanyTable.tsx',
 );
 assert.equal(agendaEmployees.includes('identitySquareActions'), true);
-assert.equal(agendaEmployees.includes('filterButtonSx={tableUtilityPillSx}'), true);
+assert.equal(
+  agendaEmployees.includes('filterButtonSx={tableUtilityPillSx}'),
+  true,
+);
 assert.equal(agendaEmployees.includes('addText="Agendar"'), true);
-assert.equal(agendaEmployees.includes('onReloadClick={onRefetchThrottle}'), true);
+assert.equal(
+  agendaEmployees.includes('onReloadClick={onRefetchThrottle}'),
+  true,
+);
 
 const agendaScheduled = read(
   'src/components/organisms/tables/HistoryScheduleExamCompanyTable/HistoryScheduleExamCompanyTable.tsx',
 );
 assert.equal(agendaScheduled.includes('identitySquareActions'), true);
-assert.equal(agendaScheduled.includes('filterButtonSx={tableUtilityPillSx}'), true);
+assert.equal(
+  agendaScheduled.includes('filterButtonSx={tableUtilityPillSx}'),
+  true,
+);
 
 const agendaVisit = read(
   'src/components/organisms/tables/ScheduleMedicalVisitTable/ScheduleMedicalVisitTable.tsx',
@@ -44,22 +53,31 @@ const clinics = read(
 assert.equal(clinics.includes('identitySquareActions: true'), true);
 assert.equal(clinics.includes('pinToolbarWithFilter'), true);
 assert.equal(clinics.includes('tableUtilityPillButtonProps'), true);
-assert.equal(clinics.includes('filterButtonSx={tableUtilityPillSx}'), true);
-assert.equal(clinics.includes('filterProps={{ filters: clinicFilterList'), true);
+assert.match(
+  clinics,
+  /filterButtonSx=\{\s*scheduleBlockPresentation \? undefined : tableUtilityPillSx/,
+);
+assert.equal(
+  clinics.includes('filterProps={{ filters: clinicFilterList'),
+  true,
+);
 assert.equal(clinics.includes('<STableFilterIcon'), false);
 
 const models = read(
   'src/@v2/pages/companies/forms/components/FormContent/components/FormModelTable/FormModelTable.tsx',
 );
-assert.equal(models.includes('identityFill'), true);
+assert.equal(models.includes('command: true'), true);
 assert.equal(models.includes('setAddMenuAnchor'), true);
 assert.equal(models.includes('Formulário em branco'), true);
-assert.equal(models.includes('tableButtonProps={tableUtilityPillButtonProps}'), true);
+assert.equal(models.includes('tableButtonProps={{ command: true }}'), true);
 
 const library = read(
   'src/@v2/pages/companies/forms/components/FormContent/components/PreliminaryLibraryContent/PreliminaryLibraryContent.tsx',
 );
-assert.equal((library.match(/identityFill/g) || []).length >= 2, true);
+assert.equal(
+  (library.match(/appearance="brand-icon"/g) || []).length >= 2,
+  true,
+);
 assert.equal(library.includes('TextField'), true);
 assert.equal(library.includes('Todas as categorias'), true);
 

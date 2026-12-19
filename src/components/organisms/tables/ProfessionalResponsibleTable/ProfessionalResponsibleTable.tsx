@@ -82,6 +82,7 @@ export const ProfessionalResponsibleTable: FC<
         <>
           <STableTitle>Responsáveis pelo monitoramento de SST</STableTitle>
           <STableSearch
+            glass
             onAddClick={onAddProfessionalResponsible}
             onChange={(e) => handleSearchChange(e.target.value)}
           />

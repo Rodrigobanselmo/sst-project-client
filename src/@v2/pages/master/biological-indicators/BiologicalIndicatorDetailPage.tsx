@@ -29,6 +29,7 @@ import {
 } from '@mui/material';
 import NextLink from 'next/link';
 import { SInput } from '@v2/components/forms/fields/SInput/SInput';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { useFetchBiologicalIndicatorById } from '@v2/services/medicine/biological-indicator/hooks/useFetchBiologicalIndicatorById';
 import { useFetchBiologicalIndicatorExamCandidates } from '@v2/services/medicine/biological-indicator/hooks/useFetchBiologicalIndicatorExamCandidates';
 import {
@@ -375,7 +376,7 @@ export const BiologicalIndicatorDetailPage: FC<Props> = ({ indicatorId }) => {
               {indicator.biologicalIndicatorOriginal}
             </Typography>
           </Box>
-          <Stack direction="row" spacing={1}>
+          <SToolbarBar>
             <Button
               variant="outlined"
               onClick={(e) => setRematchMenuAnchor(e.currentTarget)}
@@ -400,7 +401,7 @@ export const BiologicalIndicatorDetailPage: FC<Props> = ({ indicatorId }) => {
             <Button component={NextLink} href={RoutesEnum.DATABASE_BIOLOGICAL_INDICATORS}>
               Voltar à lista
             </Button>
-          </Stack>
+          </SToolbarBar>
         </Box>
 
         {indicator.pendencies.length > 0 && (

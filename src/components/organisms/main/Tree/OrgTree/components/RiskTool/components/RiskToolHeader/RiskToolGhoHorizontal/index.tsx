@@ -12,6 +12,7 @@ import { Box, Divider, Icon } from '@mui/material';
 import { useRouter } from 'next/router';
 import { useSnackbar } from 'notistack';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import SFlex from 'components/atoms/SFlex';
 import { SEndButton } from 'components/atoms/SIconButton/SEndButton';
 import { SInput } from 'components/atoms/SInput';
@@ -253,7 +254,7 @@ export const RiskToolGhoHorizontal: FC<
 
   return (
     <>
-      <SFlex>
+      <SToolbarBar sx={{ width: '100%' }}>
         <SFlex justifyContent="space-between" flex={1}>
           {!awaitLoad && (
             <GhoOrHierarchySelect
@@ -340,11 +341,11 @@ export const RiskToolGhoHorizontal: FC<
             <Icon component={SCopyIcon} sx={{ fontSize: '1.2rem' }} />
           </SActionButton>
         </SFlex>
-      </SFlex>
+      </SToolbarBar>
       <Divider sx={{ mt: 8, mb: 8 }} />
 
       {selected && (
-        <SFlex align="center" gap={4} mb={0} mt={4}>
+        <SToolbarBar sx={{ width: '100%', mt: 4 }}>
           <SideInput
             onSearch={(value) => dispatch(setGhoSearchRisk(value))}
             handleSelectGHO={handleSelectGHO}
@@ -352,7 +353,7 @@ export const RiskToolGhoHorizontal: FC<
             placeholder="Pesquisar por risco"
           />
           <RiskToolColumns viewType={viewType} />
-        </SFlex>
+        </SToolbarBar>
       )}
     </>
   );

@@ -6,6 +6,7 @@ import {
   editorCommandSearchBoxSx,
 } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 
 import { Box, BoxProps } from '@mui/material';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
@@ -561,6 +562,7 @@ export const EmployeesTable: FC<
     >
       <Box mb={8}>
         <STableSearch
+          glass
           mb={0}
           toolbarSx={{ flexWrap: 'wrap', gap: 3 }}
           autoFocus={false}
@@ -592,19 +594,7 @@ export const EmployeesTable: FC<
         <FilterTagList filterProps={filterProps} />
       </Box>
       {selectedIds.length > 0 ? (
-        <SFlex
-          align="center"
-          gap={8}
-          mt={2}
-          mb={1}
-          sx={{
-            backgroundColor: 'grey.100',
-            borderRadius: 1,
-            px: 6,
-            py: 3,
-            flexWrap: 'wrap',
-          }}
-        >
+        <SToolbarBar sx={{ width: '100%', mt: 2, mb: 1 }}>
           <SText fontSize={14} fontWeight={600}>
             {`${selectedIds.length} selecionado(s)`}
           </SText>
@@ -627,7 +617,7 @@ export const EmployeesTable: FC<
           <SText fontSize={12} color="text.secondary">
             “Selecionar todos” atua somente na página atual.
           </SText>
-        </SFlex>
+        </SToolbarBar>
       ) : (
         <SText fontSize={12} color="text.secondary" mt={1} mb={1}>
           Use os checkboxes para selecionar funcionários. “Selecionar todos”
@@ -667,7 +657,8 @@ export const EmployeesTable: FC<
             mb: 4,
             pb: 2,
             borderBottom: '2px solid',
-            borderColor: 'text.primary',
+            borderColor: (theme) =>
+              theme.palette.mode === 'dark' ? 'divider' : 'text.primary',
             '&& > div, && .MuiTypography-root, && button, && .table-row-text': {
               color: 'text.primary',
               fontWeight: 700,

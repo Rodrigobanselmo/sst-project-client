@@ -340,6 +340,7 @@ export const WorkspaceTable: FC<
           Estabelecimentos
         </Typography>
         <STableSearch
+          glass
           key={searchInputKey}
           placeholder="Buscar por nome do estabelecimento..."
           mb={0}

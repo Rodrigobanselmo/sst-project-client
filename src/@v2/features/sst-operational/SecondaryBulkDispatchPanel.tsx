@@ -1,5 +1,6 @@
 import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { esocialDialogSx } from './esocial-presentation.styles';
 import { sstRefetchInterval, hasSstQueryError } from './sst-query-state';
@@ -328,7 +329,7 @@ function BatchDraft({
               aguardando processamento ou resultado. Aceite é individual;
               resultado incerto não conta como concluído.
             </Typography>
-            <Stack direction="row" gap="12px" flexWrap="wrap">
+            <SToolbarBar sx={{ width: '100%' }}>
               <SActionButton onClick={() => refresh()}>
                 Atualizar acompanhamento
               </SActionButton>
@@ -344,7 +345,7 @@ function BatchDraft({
                     Cancelar pendências desta execução
                   </Button>
                 )}
-            </Stack>
+            </SToolbarBar>
             <TextField
               size="small"
               select

@@ -234,6 +234,7 @@ export const ProfessionalsTable: FC<
         }}
       >
         <STableSearch
+          glass
           autoFocus={false}
           boxProps={{ sx: { width: { xs: '100%', sm: 340 }, minWidth: 0 } }}
           toolbarSx={{ flexWrap: 'wrap', gap: 4 }}

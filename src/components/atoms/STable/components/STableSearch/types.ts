@@ -30,6 +30,8 @@ export type STableSearchProps = SInputProps & {
   pinToolbarWithFilter?: boolean;
   controlsAfterSearch?: boolean;
   toolbarSx?: SxProps<Theme>;
+  /** Opt-in optical glass shell. Default false; protected form routes always retain the previous finish. */
+  glass?: boolean;
   /** Atualizar / Upload usam fill de identidade. Default: cinza legado. */
   identitySquareActions?: boolean;
   filterButtonSx?: SxProps<Theme>;

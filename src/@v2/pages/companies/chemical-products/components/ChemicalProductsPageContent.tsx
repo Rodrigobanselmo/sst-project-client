@@ -502,6 +502,7 @@ export const ChemicalProductsPageContent = ({
               }}
             >
               <STableSearch
+                glass
                 key={searchFieldKey}
                 search={tableFilters.search}
                 autoFocus={false}

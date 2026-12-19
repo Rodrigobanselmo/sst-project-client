@@ -7,14 +7,8 @@ import {
 } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import {
-  Box,
-  BoxProps,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-} from '@mui/material';
+import { Box, BoxProps } from '@mui/material';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
 import { STableColumnsButton } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/components/STableButton/components/STableColumnsButton/STableColumnsButton';
 import {
   tableUtilityPillButtonProps,
@@ -594,6 +588,7 @@ export const RisksTable: FC<
         </STableTitle>
       )}
       <STableSearch
+        glass
         autoFocus={false}
         commandActions={polished}
         {...(polished && {
@@ -623,31 +618,20 @@ export const RisksTable: FC<
         }
         toolbarAfterAdd={
           !isSelect ? (
-            <FormControl
-              size="small"
-              sx={{
-                minWidth: 140,
-                mr: 1,
-                ...(polished && {
-                  '& .MuiOutlinedInput-root': { borderRadius: '999px' },
-                }),
+            <SToolbarFilterSelect
+              label="Status"
+              value={statusFilter}
+              allValue="ACTIVE"
+              allLabel="Ativos"
+              options={[
+                { value: 'INACTIVE', label: 'Inativos' },
+                { value: 'ALL', label: 'Todos' },
+              ]}
+              onChange={(value) => {
+                setStatusFilter(value);
+                setPage(1);
               }}
-            >
-              <InputLabel id="risk-status-filter-label">Status</InputLabel>
-              <Select
-                labelId="risk-status-filter-label"
-                label="Status"
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value as RiskStatusFilter);
-                  setPage(1);
-                }}
-              >
-                <MenuItem value="ACTIVE">Ativos</MenuItem>
-                <MenuItem value="INACTIVE">Inativos</MenuItem>
-                <MenuItem value="ALL">Todos</MenuItem>
-              </Select>
-            </FormControl>
+            />
           ) : undefined
         }
         toolbarBeforeFilter={

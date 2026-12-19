@@ -1,5 +1,7 @@
-import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import {
   comparisonSurfaceSx,
   comparisonDialogSx,
@@ -11,12 +13,12 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import DownloadIcon from '@mui/icons-material/Download';
 import {
+  Badge,
   Box,
   Dialog,
   DialogContent,
   DialogContentText,
   DialogTitle,
-  MenuItem,
   Paper,
   TextField,
   Tooltip,
@@ -45,15 +47,14 @@ import { SAuthShow } from 'components/molecules/SAuthShow';
 import { RoutesEnum } from 'core/enums/routes.enums';
 import { RoleEnum } from 'project/enum/roles.enums';
 
-import {
-  comparisonDecisionLabels,
-  comparisonStatusLabels,
-  suggestedActionLabels,
-} from './acgih-bei-comparison-labels';
 import { AcgihBeiAddReferenceDialog } from './components/AcgihBeiAddReferenceDialog';
+import { AcgihBeiFiltersDialog } from './components/AcgihBeiFiltersDialog';
 import { AcgihBeiComparisonReviewDialog } from './components/AcgihBeiComparisonReviewDialog';
 import { AcgihBeiComparisonTable } from './components/AcgihBeiComparisonTable';
-import { acgihBeiConfidenceLabels } from '../acgih-bei-indicators/acgih-bei-indicator-labels';
+import {
+  ComparisonFilterState,
+  countComparisonFilters,
+} from './acgih-bei-comparison-filters';
 
 const ALL = 'ALL';
 
@@ -94,6 +95,7 @@ export const AcgihBeiComparisonListPage: FC = () => {
   const [hasReview, setHasReview] = useState<'true' | 'false' | typeof ALL>(
     ALL,
   );
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const { pageLimit, pageSizeOptions, createPageSizeChangeHandler } =
     useTablePageLimit(undefined, persistKeys.LIMIT_ACGIH_BEI_COMPARISON);
@@ -160,203 +162,25 @@ export const AcgihBeiComparisonListPage: FC = () => {
     });
   };
 
-  const toggleHasReview = (value: 'true' | 'false') => {
-    setHasReview((prev) => (prev === value ? ALL : value));
-    setReviewDecision(ALL);
+  const comparisonFilterState: ComparisonFilterState = {
+    comparisonStatus,
+    operationalStatus,
+    suggestedAction,
+    confidence,
+    reviewDecision,
+    hasReview,
+  };
+  const activeFilterCount = countComparisonFilters(comparisonFilterState);
+
+  const applyComparisonFilterState = (next: ComparisonFilterState) => {
+    setComparisonStatus(next.comparisonStatus);
+    setOperationalStatus(next.operationalStatus);
+    setSuggestedAction(next.suggestedAction);
+    setConfidence(next.confidence);
+    setReviewDecision(next.reviewDecision);
+    setHasReview(next.hasReview);
     setPage(1);
   };
-
-  const toggleReviewDecision = (value: AcgihBeiComparisonDecisionEnum) => {
-    setReviewDecision((prev) => (prev === value ? ALL : value));
-    setHasReview(ALL);
-    setPage(1);
-  };
-
-  const decisionQuickFilters: Array<{
-    key: string;
-    label: string;
-    active: boolean;
-    color: 'warning' | 'error' | 'info' | 'success' | 'primary';
-    onToggle: () => void;
-  }> = [
-    {
-      key: 'no-decision',
-      label: 'Sem decisão',
-      active: hasReview === 'false',
-      color: 'primary',
-      onToggle: () => toggleHasReview('false'),
-    },
-    {
-      key: 'with-decision',
-      label: 'Com decisão',
-      active: hasReview === 'true',
-      color: 'success',
-      onToggle: () => toggleHasReview('true'),
-    },
-    {
-      key: 'false-divergence',
-      label: 'Falso divergente / equivalência',
-      active:
-        reviewDecision ===
-        AcgihBeiComparisonDecisionEnum.FALSE_DIVERGENCE_EQUIVALENT,
-      color: 'success',
-      onToggle: () =>
-        toggleReviewDecision(
-          AcgihBeiComparisonDecisionEnum.FALSE_DIVERGENCE_EQUIVALENT,
-        ),
-    },
-    {
-      key: 'real-divergence',
-      label: 'Divergência real',
-      active: reviewDecision === AcgihBeiComparisonDecisionEnum.REAL_DIVERGENCE,
-      color: 'error',
-      onToggle: () =>
-        toggleReviewDecision(AcgihBeiComparisonDecisionEnum.REAL_DIVERGENCE),
-    },
-    {
-      key: 'acgih-error',
-      label: 'Erro ACGIH',
-      active:
-        reviewDecision === AcgihBeiComparisonDecisionEnum.SOURCE_ACGIH_ERROR,
-      color: 'warning',
-      onToggle: () =>
-        toggleReviewDecision(AcgihBeiComparisonDecisionEnum.SOURCE_ACGIH_ERROR),
-    },
-    {
-      key: 'nr7-error',
-      label: 'Erro NR-7',
-      active:
-        reviewDecision === AcgihBeiComparisonDecisionEnum.SOURCE_NR7_ERROR,
-      color: 'warning',
-      onToggle: () =>
-        toggleReviewDecision(AcgihBeiComparisonDecisionEnum.SOURCE_NR7_ERROR),
-    },
-    {
-      key: 'pending',
-      label: 'Pendente',
-      active:
-        reviewDecision === AcgihBeiComparisonDecisionEnum.NEEDS_FURTHER_REVIEW,
-      color: 'info',
-      onToggle: () =>
-        toggleReviewDecision(
-          AcgihBeiComparisonDecisionEnum.NEEDS_FURTHER_REVIEW,
-        ),
-    },
-  ];
-
-  // 4L.1b — filtros rápidos reaproveitando os filtros server-side existentes
-  // (comparisonStatus, suggestedAction, confidence). Não quebram paginação/contagem.
-  const toggleComparisonStatus = (value: AcgihBeiComparisonStatusEnum) => {
-    setComparisonStatus((prev) => (prev === value ? ALL : value));
-    setOperationalStatus(ALL);
-    setPage(1);
-  };
-
-  // 4O.3 — quick filters baseados no status operacional/efetivo.
-  const toggleOperationalStatus = (value: AcgihBeiOperationalStatusEnum) => {
-    setOperationalStatus((prev) => (prev === value ? ALL : value));
-    setComparisonStatus(ALL);
-    setPage(1);
-  };
-
-  const toggleLowConfidence = () => {
-    setConfidence((prev) =>
-      prev === AcgihBeiIndicatorConfidenceEnum.LOW
-        ? ALL
-        : AcgihBeiIndicatorConfidenceEnum.LOW,
-    );
-    setPage(1);
-  };
-
-  const toggleEligibleReference = () => {
-    setSuggestedAction((prev) =>
-      prev === AcgihBeiSuggestedActionEnum.ADD_REFERENCE_ONLY
-        ? ALL
-        : AcgihBeiSuggestedActionEnum.ADD_REFERENCE_ONLY,
-    );
-    setPage(1);
-  };
-
-  const quickFilters: Array<{
-    key: string;
-    label: string;
-    active: boolean;
-    color: 'warning' | 'error' | 'info' | 'success' | 'primary';
-    tooltip: string;
-    onToggle: () => void;
-  }> = [
-    {
-      key: 'low',
-      label: 'Baixa confiança',
-      active: confidence === AcgihBeiIndicatorConfidenceEnum.LOW,
-      color: 'error',
-      tooltip:
-        'Transcrição ACGIH/BEI com baixa confiança; revisar fonte antes de usar.',
-      onToggle: toggleLowConfidence,
-    },
-    {
-      key: 'divergent',
-      label: 'Divergentes',
-      active: operationalStatus === AcgihBeiOperationalStatusEnum.DIVERGENT,
-      color: 'warning',
-      tooltip:
-        'Divergência técnica ainda em aberto (status operacional). Itens resolvidos por equivalência técnica não aparecem aqui.',
-      onToggle: () =>
-        toggleOperationalStatus(AcgihBeiOperationalStatusEnum.DIVERGENT),
-    },
-    {
-      key: 'resolved-equivalence',
-      label: 'Resolvidos por equivalência',
-      active:
-        operationalStatus ===
-        AcgihBeiOperationalStatusEnum.RESOLVED_EQUIVALENCE,
-      color: 'success',
-      tooltip:
-        'Divergências resolvidas por decisão técnica humana (equivalência / falso divergente). O status bruto calculado permanece preservado.',
-      onToggle: () =>
-        toggleOperationalStatus(
-          AcgihBeiOperationalStatusEnum.RESOLVED_EQUIVALENCE,
-        ),
-    },
-    {
-      key: 'review',
-      label: 'Requer revisão',
-      active: operationalStatus === AcgihBeiOperationalStatusEnum.NEEDS_REVIEW,
-      color: 'info',
-      tooltip:
-        'Pendentes de decisão técnica humana (status operacional). Itens que já receberam decisão saem desta fila e aparecem pelos filtros de decisão técnica.',
-      onToggle: () =>
-        toggleOperationalStatus(AcgihBeiOperationalStatusEnum.NEEDS_REVIEW),
-    },
-    {
-      key: 'candidate',
-      label: 'Candidatos novos',
-      active: comparisonStatus === AcgihBeiComparisonStatusEnum.NEW_CANDIDATE,
-      color: 'primary',
-      tooltip: 'Sem equivalência clara; possível candidato para fase futura.',
-      onToggle: () =>
-        toggleComparisonStatus(AcgihBeiComparisonStatusEnum.NEW_CANDIDATE),
-    },
-    {
-      key: 'covered',
-      label: 'Já cobertos',
-      active: comparisonStatus === AcgihBeiComparisonStatusEnum.ALREADY_COVERED,
-      color: 'success',
-      tooltip: 'ACGIH/BEI confirma item já coberto pela NR-7/Biblioteca.',
-      onToggle: () =>
-        toggleComparisonStatus(AcgihBeiComparisonStatusEnum.ALREADY_COVERED),
-    },
-    {
-      key: 'eligible',
-      label: 'Elegíveis p/ fonte complementar',
-      active:
-        suggestedAction === AcgihBeiSuggestedActionEnum.ADD_REFERENCE_ONLY,
-      color: 'success',
-      tooltip:
-        'Itens com sugestão de fonte complementar. A elegibilidade final ainda exige uma regra vinculada (o botão Adicionar permanece desabilitado quando não houver regra).',
-      onToggle: toggleEligibleReference,
-    },
-  ];
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
@@ -368,55 +192,17 @@ export const AcgihBeiComparisonListPage: FC = () => {
       >
         <Box
           display="flex"
-          justifyContent="flex-end"
-          alignItems="flex-start"
+          flexDirection="column"
+          alignItems="flex-end"
           gap={2}
           flexWrap="wrap"
         >
-          <Box sx={{ width: '100%', textAlign: 'right' }}>
-            <Typography variant="body2" color="text.secondary">
-              Análise diagnóstica e somente leitura entre a base ACGIH/BEI, a
-              base NR-7 e a Biblioteca Risco × Exame. Identifica itens já
-              cobertos, divergentes, candidatos novos e sugestões de fonte
-              complementar, sem criar ou alterar regras automaticamente.
-            </Typography>
-            <Box
-              display="flex"
-              gap={2}
-              flexWrap="wrap"
-              mt={4}
-              justifyContent="flex-end"
-            >
-              <SActionButton
-                appearance="command"
-                size="small"
-                startIcon={<ArrowBackIcon />}
-                onClick={() =>
-                  router.push(RoutesEnum.DATABASE_ACGIH_BEI_INDICATORS)
-                }
-                sx={{ px: 0 }}
-              >
-                Voltar à base ACGIH/BEI
-              </SActionButton>
-              <SActionButton
-                appearance="command"
-                size="small"
-                endIcon={<ArrowForwardIcon />}
-                onClick={() => router.push(RoutesEnum.DATABASE_EXAM_RISK_RULES)}
-                sx={{ px: 0 }}
-              >
-                Abrir Biblioteca Risco × Exame
-              </SActionButton>
-            </Box>
-          </Box>
-          <SActionButton
-            appearance="command"
-            startIcon={<DownloadIcon />}
-            disabled={exportMutation.isPending}
-            onClick={() => exportMutation.mutate(activeFilters)}
-          >
-            Exportar Excel
-          </SActionButton>
+          <Typography variant="body2" color="text.secondary" textAlign="right">
+            Análise diagnóstica e somente leitura entre a base ACGIH/BEI, a base
+            NR-7 e a Biblioteca Risco × Exame. Identifica itens já cobertos,
+            divergentes, candidatos novos e sugestões de fonte complementar, sem
+            criar ou alterar regras automaticamente.
+          </Typography>
         </Box>
 
         <Box display="flex" gap={1.5} flexWrap="wrap">
@@ -454,179 +240,74 @@ export const AcgihBeiComparisonListPage: FC = () => {
             backgroundImage: 'none',
           }}
         >
-          <Box
-            display="flex"
-            gap={1}
-            flexWrap="wrap"
+          <SToolbarBar
             mb={6}
-            alignItems="center"
-          >
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ mr: 0.5 }}
-            >
-              Filtros rápidos:
-            </Typography>
-            {quickFilters.map((filter) => (
-              <Tooltip key={filter.key} title={filter.tooltip}>
-                <SActionButton
-                  size="small"
-                  appearance="command"
-                  aria-pressed={filter.active}
-                  startIcon={<FilterAltIcon />}
-                  sx={{
-                    fontWeight: filter.active ? 700 : 400,
-                    textDecoration: filter.active ? 'underline' : 'none',
-                  }}
-                  onClick={filter.onToggle}
-                >
-                  {filter.label}
-                </SActionButton>
-              </Tooltip>
-            ))}
-          </Box>
-
-          <Box
-            display="flex"
-            gap={1}
-            flexWrap="wrap"
-            mb={6}
-            alignItems="center"
-          >
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ mr: 0.5 }}
-            >
-              Decisão técnica:
-            </Typography>
-            {decisionQuickFilters.map((filter) => (
-              <SActionButton
-                key={filter.key}
-                size="small"
-                appearance="command"
-                aria-pressed={filter.active}
-                startIcon={<FilterAltIcon />}
-                sx={{
-                  fontWeight: filter.active ? 700 : 400,
-                  textDecoration: filter.active ? 'underline' : 'none',
+            search={
+              <TextField
+                placeholder="Buscar (substância, CAS ou determinante)"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
                 }}
-                onClick={filter.onToggle}
-              >
-                {filter.label}
-              </SActionButton>
-            ))}
-          </Box>
-
-          <Box
-            display="flex"
-            gap={6}
-            flexWrap="wrap"
-            mb={6}
-            alignItems="center"
+                size="small"
+                inputProps={{
+                  'aria-label': 'Buscar (substância, CAS ou determinante)',
+                }}
+                sx={toolbarSearchFieldSx}
+              />
+            }
           >
-            <TextField
-              label="Buscar (substância, CAS ou determinante)"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: { xs: '100%', sm: 280 }, flex: '1 1 280px' }}
-            />
-            <TextField
-              select
-              label="Classificação"
-              value={comparisonStatus}
-              onChange={(event) => {
-                setComparisonStatus(
-                  event.target.value as
-                    | AcgihBeiComparisonStatusEnum
-                    | typeof ALL,
-                );
-                setOperationalStatus(ALL);
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 180 }}
+            <Tooltip title="Selecionar classificação, ação sugerida, confiança, decisão técnica e recortes rápidos">
+              <Badge
+                color="primary"
+                badgeContent={activeFilterCount}
+                invisible={activeFilterCount === 0}
+              >
+                <SActionButton
+                  appearance="command"
+                  startIcon={<FilterAltOutlinedIcon />}
+                  aria-pressed={activeFilterCount > 0}
+                  aria-label={
+                    activeFilterCount
+                      ? `Filtros, ${activeFilterCount} ${
+                          activeFilterCount === 1 ? 'ativo' : 'ativos'
+                        }`
+                      : 'Filtros'
+                  }
+                  onClick={() => setFiltersOpen(true)}
+                >
+                  {activeFilterCount
+                    ? `Filtros (${activeFilterCount})`
+                    : 'Filtros'}
+                </SActionButton>
+              </Badge>
+            </Tooltip>
+            <SActionButton
+              appearance="command"
+              startIcon={<ArrowBackIcon />}
+              onClick={() =>
+                router.push(RoutesEnum.DATABASE_ACGIH_BEI_INDICATORS)
+              }
             >
-              <MenuItem value={ALL}>Todas</MenuItem>
-              {Object.values(AcgihBeiComparisonStatusEnum).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {comparisonStatusLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Ação sugerida"
-              value={suggestedAction}
-              onChange={(event) => {
-                setSuggestedAction(
-                  event.target.value as
-                    | AcgihBeiSuggestedActionEnum
-                    | typeof ALL,
-                );
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 200 }}
+              Voltar à base ACGIH/BEI
+            </SActionButton>
+            <SActionButton
+              appearance="command"
+              endIcon={<ArrowForwardIcon />}
+              onClick={() => router.push(RoutesEnum.DATABASE_EXAM_RISK_RULES)}
             >
-              <MenuItem value={ALL}>Todas</MenuItem>
-              {Object.values(AcgihBeiSuggestedActionEnum).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {suggestedActionLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Confiança"
-              value={confidence}
-              onChange={(event) => {
-                setConfidence(
-                  event.target.value as
-                    | AcgihBeiIndicatorConfidenceEnum
-                    | typeof ALL,
-                );
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 150 }}
+              Abrir Biblioteca Risco × Exame
+            </SActionButton>
+            <SActionButton
+              appearance="command"
+              startIcon={<DownloadIcon />}
+              disabled={exportMutation.isPending}
+              onClick={() => exportMutation.mutate(activeFilters)}
             >
-              <MenuItem value={ALL}>Todas</MenuItem>
-              {Object.values(AcgihBeiIndicatorConfidenceEnum).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {acgihBeiConfidenceLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Decisão técnica"
-              value={reviewDecision}
-              onChange={(event) => {
-                setReviewDecision(
-                  event.target.value as
-                    | AcgihBeiComparisonDecisionEnum
-                    | typeof ALL,
-                );
-                setHasReview(ALL);
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 200 }}
-            >
-              <MenuItem value={ALL}>Todas</MenuItem>
-              {Object.values(AcgihBeiComparisonDecisionEnum).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {comparisonDecisionLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Box>
+              Exportar Excel
+            </SActionButton>
+          </SToolbarBar>
 
           <AcgihBeiComparisonTable
             data={data?.data ?? []}
@@ -653,6 +334,21 @@ export const AcgihBeiComparisonListPage: FC = () => {
           />
         </Paper>
       </Box>
+
+      <AcgihBeiFiltersDialog
+        key={
+          filtersOpen
+            ? `filters-${JSON.stringify(comparisonFilterState)}`
+            : 'filters-closed'
+        }
+        open={filtersOpen}
+        value={comparisonFilterState}
+        onClose={() => setFiltersOpen(false)}
+        onApply={(next) => {
+          applyComparisonFilterState(next);
+          setFiltersOpen(false);
+        }}
+      />
 
       <AcgihBeiAddReferenceDialog
         row={referenceTarget}

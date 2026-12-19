@@ -147,6 +147,7 @@ export const DocumentControlTable = ({
         }}
       >
         <STableSearch
+          glass
           autoFocus={false}
           inputProps={{
             inputProps: {

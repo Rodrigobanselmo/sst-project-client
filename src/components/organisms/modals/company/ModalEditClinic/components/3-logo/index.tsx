@@ -73,6 +73,7 @@ export const FourthModalCompanyStep = (props: IUseAddCompany) => {
             onClick={handleAddPhoto}
           />
           <DraftEditor
+            toolbarGlass
             size="xs"
             label="informações adicionais"
             placeholder="descrição..."

@@ -252,6 +252,7 @@ export const TableHierarchyTotal = ({ companyId, ...props }: Props) => {
         </SFlex>
       </SFlex>
       <STableSearch
+        glass
         inputProps={{
           inputProps: {
             style: { height: '13px', fontSize: '14px', minWidth: 0 },

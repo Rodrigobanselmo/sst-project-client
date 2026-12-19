@@ -95,6 +95,8 @@ export const BankModalCompanyStep = (props: IUseAddCompany) => {
           )}
 
           <DraftEditor
+
+            toolbarGlass
             size="xs"
             label="Dados bancários"
             placeholder="informe os dados bancários..."

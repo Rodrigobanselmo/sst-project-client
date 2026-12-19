@@ -1,4 +1,5 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { sstRefetchInterval, hasSstQueryError } from './sst-query-state';
 import { esocialEnvironment } from './environment-model';
 import { useId, useRef, useState } from 'react';
@@ -436,11 +437,7 @@ export function BulkDispatchPanel({
                   </SActionButton>
                 </Alert>
               )}
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={8}
-                useFlexGap
-              >
+              <SToolbarBar sx={{ width: '100%' }}>
                 <SActionButton disabled={busy} onClick={() => void refresh()}>
                   Atualizar execução
                 </SActionButton>
@@ -463,7 +460,7 @@ export function BulkDispatchPanel({
                       Cancelar somente pendências
                     </SActionButton>
                   )}
-              </Stack>
+              </SToolbarBar>
               {cancelAsked && (
                 <Alert severity="warning">
                   Somente os itens que ainda podem ser cancelados serão

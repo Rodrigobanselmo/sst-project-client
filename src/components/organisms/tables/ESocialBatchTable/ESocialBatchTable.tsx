@@ -107,6 +107,7 @@ export const ESocialBatchTable: FC<
   return (
     <>
       <STableSearch
+        glass
         // onAddClick={onAddRisk}
         onChange={(e) => handleSearchChange(e.target.value)}
       >

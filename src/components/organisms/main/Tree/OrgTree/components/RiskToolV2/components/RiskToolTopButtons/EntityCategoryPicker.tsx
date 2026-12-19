@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
+import DomainOutlined from '@mui/icons-material/DomainOutlined';
+import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
+import PersonOutline from '@mui/icons-material/PersonOutline';
 import {
   Alert,
   Box,
@@ -32,13 +36,15 @@ import {
 } from '../../utils/view-data-type.constant';
 
 type Entity = IGho | IHierarchy;
-type Props = {
+export type EntityCategoryPickerProps = {
   label?: string;
   onClear?: () => void;
   companyId: string;
   active: ViewsDataEnum;
   onChoose: (type: ViewsDataEnum, entity: Entity, applied?: () => void) => void;
   onAdd: (type: ViewsDataEnum) => void;
+  /** Compose category commands into the entity view's existing toolbar. */
+  renderToolbar?: (commands: ReactNode) => ReactNode;
 };
 
 /** Each category owns its search; opening a list never changes the current selection. */
@@ -49,7 +55,8 @@ export function EntityCategoryPicker({
   active,
   onChoose,
   onAdd,
-}: Props) {
+  renderToolbar,
+}: EntityCategoryPickerProps) {
   const selected = useAppSelector((state) => state.gho.selected);
   const { workspaceId } = useTabWorkspaceId();
   const { onStackOpenModal } = useModal();
@@ -106,8 +113,29 @@ export function EntityCategoryPicker({
     }) => (
       <SActionButton
         size="small"
-        appearance={pressed && !change ? 'brand-light' : 'glass'}
+        appearance={
+          renderToolbar
+            ? 'command'
+            : pressed && !change
+              ? 'brand-light'
+              : 'glass'
+        }
+        startIcon={
+          renderToolbar ? (
+            type === ViewsDataEnum.GSE ? (
+              <GroupsOutlined />
+            ) : type === ViewsDataEnum.CHARACTERIZATION ? (
+              <DomainOutlined />
+            ) : type === ViewsDataEnum.HIERARCHY ? (
+              <AccountTreeOutlined />
+            ) : (
+              <PersonOutline />
+            )
+          ) : undefined
+        }
         endIcon={<KeyboardArrowDownRounded />}
+        title={change ? 'Trocar entidade selecionada' : label}
+        aria-pressed={!change ? pressed : undefined}
         aria-label={change ? 'Trocar entidade selecionada' : label}
         aria-haspopup="menu"
         onClick={(event) =>
@@ -154,26 +182,28 @@ export function EntityCategoryPicker({
         width: '100%',
       }}
     >
-      <Box
-        role="group"
-        aria-label="Selecionar entidade"
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '8px',
-        }}
-      >
-        <Typography variant="body2" color="text.primary" sx={{ mr: '4px' }}>
-          {label}
-        </Typography>
-        {[
-          ViewsDataEnum.GSE,
-          ViewsDataEnum.CHARACTERIZATION,
-          ViewsDataEnum.HIERARCHY,
-          ViewsDataEnum.EMPLOYEE,
-        ].map((type) => renderPicker(type))}
-      </Box>
+      {!renderToolbar && (
+        <Box
+          role="group"
+          aria-label="Selecionar entidade"
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '8px',
+          }}
+        >
+          <Typography variant="body2" color="text.primary" sx={{ mr: '4px' }}>
+            {label}
+          </Typography>
+          {[
+            ViewsDataEnum.GSE,
+            ViewsDataEnum.CHARACTERIZATION,
+            ViewsDataEnum.HIERARCHY,
+            ViewsDataEnum.EMPLOYEE,
+          ].map((type) => renderPicker(type))}
+        </Box>
+      )}
       {selected && (
         <Box
           sx={{
@@ -214,7 +244,11 @@ export function EntityCategoryPicker({
                   : selected.name}
             </Typography>
           </Box>
-          {renderPicker(employeeActive ? ViewsDataEnum.EMPLOYEE : active, true)}
+          {!renderToolbar &&
+            renderPicker(
+              employeeActive ? ViewsDataEnum.EMPLOYEE : active,
+              true,
+            )}
         </Box>
       )}
       {selected && onClear && (
@@ -229,6 +263,32 @@ export function EntityCategoryPicker({
             Mostrar todos
           </SActionButton>
         </Box>
+      )}
+      {renderToolbar?.(
+        <Box
+          role="group"
+          aria-label="Selecionar entidade"
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: { xs: 'wrap', md: 'nowrap' },
+            gap: 2,
+            flexShrink: { xs: 1, md: 0 },
+            maxWidth: { xs: '100%', md: 'none' },
+          }}
+        >
+          {[
+            ViewsDataEnum.GSE,
+            ViewsDataEnum.CHARACTERIZATION,
+            ViewsDataEnum.HIERARCHY,
+            ViewsDataEnum.EMPLOYEE,
+          ].map((type) => renderPicker(type))}
+          {selected &&
+            renderPicker(
+              employeeActive ? ViewsDataEnum.EMPLOYEE : active,
+              true,
+            )}
+        </Box>,
       )}
       <Dialog
         open={!!employee}

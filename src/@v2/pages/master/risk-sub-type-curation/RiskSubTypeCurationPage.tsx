@@ -4,6 +4,9 @@ import {
   riskSubTypeDialogSx,
 } from './risk-sub-type-presentation.styles';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { STablePagination } from '@v2/components/organisms/STable/addons/addons-table/STablePagination/STablePagination';
 import AddIcon from '@mui/icons-material/Add';
 import DoneIcon from '@mui/icons-material/Done';
@@ -22,10 +25,8 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  FormControlLabel,
   MenuItem,
   Paper,
-  Switch,
   TextField,
   Typography,
 } from '@mui/material';
@@ -461,15 +462,22 @@ export const RiskSubTypeCurationPage: FC = () => {
           boxShadow: 'none',
         }}
       >
-        <Box
-          display="flex"
-          justifyContent="space-between"
-          alignItems="center"
+        <Typography variant="h6" mb={2}>
+          Subtipos
+        </Typography>
+        <SToolbarBar
           mb={2}
-          flexWrap="wrap"
-          gap={1}
+          search={
+            <TextField
+              size="small"
+              placeholder="Buscar subtipo..."
+              value={subtypeSearch}
+              onChange={(e) => setSubtypeSearch(e.target.value)}
+              inputProps={{ 'aria-label': 'Buscar subtipo' }}
+              sx={toolbarSearchFieldSx}
+            />
+          }
         >
-          <Typography variant="h6">Subtipos</Typography>
           <SActionButton
             appearance="command"
             startIcon={<AddIcon />}
@@ -481,14 +489,7 @@ export const RiskSubTypeCurationPage: FC = () => {
           >
             Criar subtipo
           </SActionButton>
-        </Box>
-        <TextField
-          size="small"
-          placeholder="Buscar subtipo..."
-          value={subtypeSearch}
-          onChange={(e) => setSubtypeSearch(e.target.value)}
-          sx={{ mb: 2, minWidth: 280 }}
-        />
+        </SToolbarBar>
         <Box
           display="flex"
           flexDirection="column"
@@ -534,89 +535,86 @@ export const RiskSubTypeCurationPage: FC = () => {
         <Typography variant="h6" gutterBottom>
           Riscos do catálogo global
         </Typography>
-        <Box display="flex" flexWrap="wrap" gap={2} mb={2}>
-          <TextField
-            size="small"
-            placeholder="Buscar nome, CAS ou eSocial..."
-            value={riskSearch}
-            onChange={(e) => {
-              setRiskSearch(e.target.value);
-              setRiskPage(1);
-            }}
-            sx={{ minWidth: 280 }}
-          />
-          <TextField
-            select
-            size="small"
-            label="Status"
-            value={riskStatus}
-            onChange={(e) => {
-              setRiskStatus(e.target.value as StatusEnum | typeof ALL);
-              setRiskPage(1);
-            }}
-            sx={{ minWidth: 140 }}
-          >
-            <MenuItem value={ALL}>Todos</MenuItem>
-            <MenuItem value={StatusEnum.ACTIVE}>Ativo</MenuItem>
-            <MenuItem value={StatusEnum.INACTIVE}>Inativo</MenuItem>
-          </TextField>
-          <TextField
-            select
-            size="small"
-            label="Subtipo atual"
-            value={subtypeFilter}
-            onChange={(e) => {
-              setSubtypeFilter(
-                e.target.value as RiskSubtypeCurationFilterEnum | typeof ALL,
-              );
-              setRiskPage(1);
-            }}
-            sx={{ minWidth: 180 }}
-          >
-            <MenuItem value={ALL}>Todos</MenuItem>
-            <MenuItem value={RiskSubtypeCurationFilterEnum.NONE}>
-              Sem subtipo
-            </MenuItem>
-            <MenuItem value={RiskSubtypeCurationFilterEnum.SPECIFIC}>
-              Subtipo específico
-            </MenuItem>
-          </TextField>
-          {subtypeFilter === RiskSubtypeCurationFilterEnum.SPECIFIC && (
+        <SToolbarBar
+          mb={2}
+          search={
             <TextField
-              select
               size="small"
-              label="Subtipo"
-              value={filterSubtypeId}
+              placeholder="Buscar nome, CAS ou eSocial..."
+              value={riskSearch}
               onChange={(e) => {
-                setFilterSubtypeId(
-                  e.target.value === '' ? '' : Number(e.target.value),
-                );
+                setRiskSearch(e.target.value);
                 setRiskPage(1);
               }}
-              sx={{ minWidth: 220 }}
-            >
-              {subTypes.map((s) => (
-                <MenuItem key={s.id} value={s.id}>
-                  {s.name}
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-          <FormControlLabel
-            control={
-              <Switch
-                checked={onlyPcmso}
-                onChange={(e) => {
-                  setOnlyPcmso(e.target.checked);
-                  setRiskPage(1);
-                }}
-              />
-            }
-            label="Somente PCMSO"
+              inputProps={{ 'aria-label': 'Buscar nome, CAS ou eSocial' }}
+              sx={toolbarSearchFieldSx}
+            />
+          }
+        >
+          <SToolbarFilterSelect
+            label="Status"
+            value={riskStatus}
+            allValue={ALL}
+            allLabel="Todos"
+            options={[
+              { value: StatusEnum.ACTIVE, label: 'Ativo' },
+              { value: StatusEnum.INACTIVE, label: 'Inativo' },
+            ]}
+            onChange={(value) => {
+              setRiskStatus(value);
+              setRiskPage(1);
+            }}
           />
-        </Box>
+          <SToolbarFilterSelect
+            label="Subtipo atual"
+            value={subtypeFilter}
+            allValue={ALL}
+            allLabel="Todos"
+            options={[
+              {
+                value: RiskSubtypeCurationFilterEnum.NONE,
+                label: 'Sem subtipo',
+              },
+              {
+                value: RiskSubtypeCurationFilterEnum.SPECIFIC,
+                label: 'Subtipo específico',
+              },
+            ]}
+            onChange={(value) => {
+              setSubtypeFilter(value);
+              setRiskPage(1);
+            }}
+          />
+          {subtypeFilter === RiskSubtypeCurationFilterEnum.SPECIFIC && (
+            <SToolbarFilterSelect
+              label="Subtipo"
+              value={filterSubtypeId === '' ? '' : String(filterSubtypeId)}
+              allValue=""
+              allLabel="Todos"
+              options={subTypes.map((s) => ({
+                value: String(s.id),
+                label: s.name,
+              }))}
+              onChange={(value) => {
+                setFilterSubtypeId(value === '' ? '' : Number(value));
+                setRiskPage(1);
+              }}
+            />
+          )}
+          <SActionButton
+            appearance="command"
+            aria-pressed={onlyPcmso}
+            sx={{ color: onlyPcmso ? 'primary.main' : 'text.primary' }}
+            onClick={() => {
+              setOnlyPcmso((current) => !current);
+              setRiskPage(1);
+            }}
+          >
+            Somente PCMSO
+          </SActionButton>
+        </SToolbarBar>
 
-        <Box display="flex" flexWrap="wrap" gap={2} mb={2} alignItems="center">
+        <SToolbarBar sx={{ width: '100%', mb: 2 }}>
           <TextField
             select
             size="small"
@@ -658,7 +656,7 @@ export const RiskSubTypeCurationPage: FC = () => {
           >
             Limpar subtipo
           </SActionButton>
-        </Box>
+        </SToolbarBar>
 
         {lastBulkResult && (
           <Alert

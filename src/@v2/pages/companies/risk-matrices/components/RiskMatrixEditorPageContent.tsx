@@ -23,6 +23,7 @@ import { useRouter } from 'next/router';
 import { usePreventAction } from 'core/hooks/usePreventAction';
 import { useSystemSnackbar } from '@v2/hooks/useSystemSnackbar';
 import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { useConfirmationModal } from '@v2/components/organisms/SModal/hooks/useConfirmationModal';
 import { getSaveActionV2Color } from 'core/utils/save-action-color';
 
@@ -562,7 +563,7 @@ export const RiskMatrixEditorPageContent: FC<
             />
           </Box>
         </Box>
-        <Box display="flex" gap={1} flexWrap="wrap">
+        <SToolbarBar>
           {shouldShowRiskMatrixPublishActions({
             status: version.status,
             readOnly,
@@ -621,7 +622,7 @@ export const RiskMatrixEditorPageContent: FC<
           <Button variant="outlined" onClick={handleBack}>
             Voltar para o catálogo
           </Button>
-        </Box>
+        </SToolbarBar>
       </Box>
 
       {isMatrixError && (

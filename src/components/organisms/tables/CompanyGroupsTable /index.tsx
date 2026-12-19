@@ -80,6 +80,7 @@ export const CompanyGroupsTable: FC<
         }}
       >
         <STableSearch
+          glass
           autoFocus={false}
           boxProps={{ sx: { width: { xs: 200, md: 340 }, flexShrink: 0 } }}
           inputProps={{ style: { height: '13px', fontSize: '14px' } }}

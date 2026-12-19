@@ -1,7 +1,6 @@
-import {
-  editorCommandSearchSx,
-  editorCommandSearchBoxSx,
-} from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import { EntityCategoryPicker } from '../../RiskToolTopButtons/EntityCategoryPicker';
+import { editorCommandSearchBoxSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import {
   RiskCommandBar,
   RiskCommandButton,
@@ -158,6 +157,7 @@ export const GhoOrHierarchySelect = ({
 export const RiskToolGhoHorizontal: FC<
   { children?: any } & SideSelectViewContentProps
 > = ({
+  entityPickerProps,
   scrollWithTable = false,
   actions,
   handleAddGHO,
@@ -395,199 +395,215 @@ export const RiskToolGhoHorizontal: FC<
       )
     : actions;
 
+  const renderCommandBar = (entityCommands?: React.ReactNode) => (
+    <Box
+      data-navigation-content-toolbar="true"
+      sx={entityPickerProps ? undefined : { mt: 8, pt: 8 }}
+    >
+      <RiskCommandBar
+        singleLine={!!entityPickerProps}
+        search={
+          selected && (
+            <Box sx={editorCommandSearchBoxSx}>
+              <SideInput
+                commandSearch
+                onSearch={(value) => dispatch(setGhoSearchRisk(value))}
+                handleSelectGHO={handleSelectGHO}
+                handleEditGHO={disableEditGho ? () => undefined : handleEditGHO}
+                placeholder="Pesquisar riscos"
+                {...{
+                  subVariant: 'standard' as const,
+                  startAdornment: (
+                    <SearchRoundedIcon
+                      sx={{ fontSize: 19, color: 'text.secondary' }}
+                    />
+                  ),
+                  inputProps: { 'aria-label': 'Pesquisar por risco' },
+                  sx: toolbarSearchFieldSx,
+                }}
+              />
+            </Box>
+          )
+        }
+      >
+        {entityCommands}
+        {riskActions}
+        <RiskCommandMenu label="Ferramentas" icon={<BuildOutlined />}>
+          <SFlex direction="column" gap={4}>
+            {showSyncPlanButton && (
+              <SActionButton
+                appearance="command"
+                startIcon={<SyncOutlined />}
+                sx={{
+                  minWidth: 'auto',
+                  height: 36,
+                  justifyContent: 'flex-start',
+                }}
+                disabled={
+                  syncPlanMutation.isLoading ||
+                  !planWorkspaceId ||
+                  !riskGroupId ||
+                  !selected
+                }
+                onClick={() => void handleSyncWithPlan()}
+              >
+                <SText sx={{ mr: 5 }}>
+                  {syncPlanMutation.isLoading
+                    ? 'Sincronizando…'
+                    : 'Sincronizar com o plano'}
+                </SText>
+              </SActionButton>
+            )}
+            {showApplyMatrixButton && (
+              <SActionButton
+                appearance="command"
+                startIcon={<GridOnOutlined />}
+                sx={{
+                  minWidth: 'auto',
+                  height: 36,
+                  justifyContent: 'flex-start',
+                }}
+                disabled={
+                  applyMatrixMutation.isLoading ||
+                  applyMatrixToGseMutation.isLoading ||
+                  !riskGroupId ||
+                  !homoIdForRefetch ||
+                  (viewDataType === ViewsDataEnum.GSE && !planWorkspaceId)
+                }
+                onClick={() => void handleApplyCurrentRiskMatrix()}
+              >
+                <SText sx={{ mr: 5 }}>
+                  {applyMatrixMutation.isLoading ||
+                  applyMatrixToGseMutation.isLoading
+                    ? 'Aplicando matriz…'
+                    : 'Aplicar matriz de risco'}
+                </SText>
+              </SActionButton>
+            )}
+          </SFlex>
+        </RiskCommandMenu>
+        {selected && expandCtx?.hasRows && (
+          <RiskCommandButton
+            label={expandCtx.allExpanded ? 'Recolher todos' : 'Expandir todos'}
+            icon={
+              expandCtx.allExpanded ? (
+                <UnfoldLessRounded />
+              ) : (
+                <UnfoldMoreRounded />
+              )
+            }
+            onClick={() =>
+              expandCtx.allExpanded
+                ? expandCtx.collapseAll()
+                : expandCtx.expandAll()
+            }
+          />
+        )}
+        {wideCtx && (
+          <RiskCommandButton
+            label={
+              wideCtx.wideView
+                ? 'Sair da visualização ampla'
+                : 'Visualização ampla'
+            }
+            icon={
+              wideCtx.wideView ? (
+                <CloseFullscreenRounded />
+              ) : (
+                <OpenInFullRounded />
+              )
+            }
+            aria-pressed={wideCtx.wideView}
+            onClick={() => wideCtx.toggleWideView()}
+          />
+        )}
+        <RiskEditorActionsOutlet />
+      </RiskCommandBar>
+    </Box>
+  );
+
   return (
     <>
-      <SFlex>
-        <SFlex
-          justifyContent="space-between"
-          flex={1}
-          align="center"
-          flexWrap="wrap"
-          gap={2}
-        >
-          {!hideGhoPicker && (
-            <GhoOrHierarchySelect
-              isHierarchy={isHierarchy}
-              tooltipText={(textField) => textField}
-              text={name || ''}
-              large
-              icon={null}
-              maxWidth={'auto'}
-              handleSelect={(hierarchy: IHierarchy | IGho) => {
-                handleSelect(hierarchy);
-              }}
-              allFilters
-              companyId={companyId || ''}
-              workspaceId={listFilterWorkspaceId}
-              renderButton={({ onClick, text }) => {
-                return (
-                  <Box
-                    minWidth={285}
-                    maxWidth={800}
-                    width={
-                      text?.length ? Math.max(text.length * 15, 285) : undefined
-                    }
-                  >
-                    <SInput
-                      id={IdsEnum.INPUT_MENU_SEARCH_GHO_HIERARCHY}
-                      onClick={onClick}
-                      placeholder={
-                        viewsDataOptionsConstant[viewDataType]?.placeholder ||
-                        'pesquisar...'
+      {!entityPickerProps && (
+        <SFlex>
+          <SFlex
+            justifyContent="space-between"
+            flex={1}
+            align="center"
+            flexWrap="wrap"
+            gap={2}
+          >
+            {!hideGhoPicker && (
+              <GhoOrHierarchySelect
+                isHierarchy={isHierarchy}
+                tooltipText={(textField) => textField}
+                text={name || ''}
+                large
+                icon={null}
+                maxWidth={'auto'}
+                handleSelect={(hierarchy: IHierarchy | IGho) => {
+                  handleSelect(hierarchy);
+                }}
+                allFilters
+                companyId={companyId || ''}
+                workspaceId={listFilterWorkspaceId}
+                renderButton={({ onClick, text }) => {
+                  return (
+                    <Box
+                      minWidth={285}
+                      maxWidth={800}
+                      width={
+                        text?.length
+                          ? Math.max(text.length * 15, 285)
+                          : undefined
                       }
-                      variant="outlined"
-                      subVariant="standard"
-                      sx={riskEditorSearchSx}
-                      fullWidth
-                      value={text}
-                      startAdornment={type || ''}
-                      size="small"
-                      endAdornment={
-                        <>
-                          {handleAddGHO && (
-                            <STooltip withWrapper title={'Adicionar'}>
-                              <SEndButton
-                                bg={'tag.add'}
-                                onClick={(e) => (handleAddGHO as any)(e)} //handleAddGHO()
-                              />
-                            </STooltip>
-                          )}
-                        </>
-                      }
-                    />
-                  </Box>
-                );
-              }}
-              active={false}
-              bg={'background.paper'}
-              {...(getFilter({ viewDataType }) as any)}
-            />
-          )}
-        </SFlex>
-      </SFlex>
-      <Box data-navigation-content-toolbar="true" sx={{ mt: 8, pt: 8 }}>
-        <RiskCommandBar
-          search={
-            selected && (
-              <Box sx={editorCommandSearchBoxSx}>
-                <SideInput
-                  commandSearch
-                  onSearch={(value) => dispatch(setGhoSearchRisk(value))}
-                  handleSelectGHO={handleSelectGHO}
-                  handleEditGHO={
-                    disableEditGho ? () => undefined : handleEditGHO
-                  }
-                  placeholder="Pesquisar riscos"
-                  {...{
-                    subVariant: 'standard' as const,
-                    startAdornment: (
-                      <SearchRoundedIcon
-                        sx={{ fontSize: 19, color: 'text.secondary' }}
+                    >
+                      <SInput
+                        id={IdsEnum.INPUT_MENU_SEARCH_GHO_HIERARCHY}
+                        onClick={onClick}
+                        placeholder={
+                          viewsDataOptionsConstant[viewDataType]?.placeholder ||
+                          'pesquisar...'
+                        }
+                        variant="outlined"
+                        subVariant="standard"
+                        sx={riskEditorSearchSx}
+                        fullWidth
+                        value={text}
+                        startAdornment={type || ''}
+                        size="small"
+                        endAdornment={
+                          <>
+                            {handleAddGHO && (
+                              <STooltip withWrapper title={'Adicionar'}>
+                                <SEndButton
+                                  bg={'tag.add'}
+                                  onClick={(e) => (handleAddGHO as any)(e)} //handleAddGHO()
+                                />
+                              </STooltip>
+                            )}
+                          </>
+                        }
                       />
-                    ),
-                    inputProps: { 'aria-label': 'Pesquisar por risco' },
-                    sx: editorCommandSearchSx,
-                  }}
-                />
-              </Box>
-            )
-          }
-        >
-          {riskActions}
-          <RiskCommandMenu label="Ferramentas" icon={<BuildOutlined />}>
-            <SFlex direction="column" gap={4}>
-              {showSyncPlanButton && (
-                <SActionButton
-                  appearance="command"
-                  startIcon={<SyncOutlined />}
-                  sx={{
-                    minWidth: 'auto',
-                    height: 36,
-                    justifyContent: 'flex-start',
-                  }}
-                  disabled={
-                    syncPlanMutation.isLoading ||
-                    !planWorkspaceId ||
-                    !riskGroupId ||
-                    !selected
-                  }
-                  onClick={() => void handleSyncWithPlan()}
-                >
-                  <SText sx={{ mr: 5 }}>
-                    {syncPlanMutation.isLoading
-                      ? 'Sincronizando…'
-                      : 'Sincronizar com o plano'}
-                  </SText>
-                </SActionButton>
-              )}
-              {showApplyMatrixButton && (
-                <SActionButton
-                  appearance="command"
-                  startIcon={<GridOnOutlined />}
-                  sx={{
-                    minWidth: 'auto',
-                    height: 36,
-                    justifyContent: 'flex-start',
-                  }}
-                  disabled={
-                    applyMatrixMutation.isLoading ||
-                    applyMatrixToGseMutation.isLoading ||
-                    !riskGroupId ||
-                    !homoIdForRefetch ||
-                    (viewDataType === ViewsDataEnum.GSE && !planWorkspaceId)
-                  }
-                  onClick={() => void handleApplyCurrentRiskMatrix()}
-                >
-                  <SText sx={{ mr: 5 }}>
-                    {applyMatrixMutation.isLoading ||
-                    applyMatrixToGseMutation.isLoading
-                      ? 'Aplicando matriz…'
-                      : 'Aplicar matriz de risco'}
-                  </SText>
-                </SActionButton>
-              )}
-            </SFlex>
-          </RiskCommandMenu>
-          {selected && expandCtx?.hasRows && (
-            <RiskCommandButton
-              label={
-                expandCtx.allExpanded ? 'Recolher todos' : 'Expandir todos'
-              }
-              icon={
-                expandCtx.allExpanded ? (
-                  <UnfoldLessRounded />
-                ) : (
-                  <UnfoldMoreRounded />
-                )
-              }
-              onClick={() =>
-                expandCtx.allExpanded
-                  ? expandCtx.collapseAll()
-                  : expandCtx.expandAll()
-              }
-            />
-          )}
-          {wideCtx && (
-            <RiskCommandButton
-              label={
-                wideCtx.wideView
-                  ? 'Sair da visualização ampla'
-                  : 'Visualização ampla'
-              }
-              icon={
-                wideCtx.wideView ? (
-                  <CloseFullscreenRounded />
-                ) : (
-                  <OpenInFullRounded />
-                )
-              }
-              aria-pressed={wideCtx.wideView}
-              onClick={() => wideCtx.toggleWideView()}
-            />
-          )}
-          <RiskEditorActionsOutlet />
-        </RiskCommandBar>
-      </Box>
+                    </Box>
+                  );
+                }}
+                active={false}
+                bg={'background.paper'}
+                {...(getFilter({ viewDataType }) as any)}
+              />
+            )}
+          </SFlex>
+        </SFlex>
+      )}
+      {entityPickerProps ? (
+        <EntityCategoryPicker
+          {...entityPickerProps}
+          renderToolbar={renderCommandBar}
+        />
+      ) : (
+        renderCommandBar()
+      )}
 
       {selected && (
         <Box

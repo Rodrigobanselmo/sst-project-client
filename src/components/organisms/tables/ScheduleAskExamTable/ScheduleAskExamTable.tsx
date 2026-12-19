@@ -136,6 +136,7 @@ export const ScheduleAskExamTable: FC<
         </>
       )}
       <STableSearch
+        glass
         onChange={(e) => handleSearchChange(e.target.value)}
         loadingReload={loadQuery || isFetching || isRefetching}
         onReloadClick={onRefetchThrottle}

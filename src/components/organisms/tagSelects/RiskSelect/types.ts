@@ -11,6 +11,8 @@ export interface ITypeSelectProps extends BoxProps {
   actionAppearance?: ActionButtonAppearance;
   hideRiskIcon?: boolean;
   actionIcon?: ReactNode;
+  /** Fixed operational command label; selection remains in the menu and title. */
+  actionLabel?: string;
   linkageContext?: {
     companyId: string;
     workspaceId?: string;

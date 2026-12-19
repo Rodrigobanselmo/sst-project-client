@@ -1,3 +1,4 @@
+import { useUi04Toolbar } from 'core/hooks/useUi04Toolbar';
 import CodeIcon from '@mui/icons-material/Code';
 import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter';
 import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify';
@@ -19,12 +20,12 @@ import UndoIcon from '@mui/icons-material/Undo';
 import {
   Box,
   BoxProps,
-  Button,
+  Stack,
   Divider,
+  Button,
   IconButton,
   Menu,
   MenuItem,
-  Stack,
   Tooltip,
   useTheme,
   alpha,
@@ -44,6 +45,7 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Highlight from '@tiptap/extension-highlight';
 import React from 'react';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 
 // Shared styles for HTML content rendering
 export const SEDITOR_HTML_STYLES = {
@@ -193,6 +195,7 @@ const HighlightIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export interface SEditorProps {
+  toolbarGlass?: boolean;
   value?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
@@ -223,6 +226,7 @@ export interface SEditorProps {
 }
 
 export function SEditor({
+  toolbarGlass = false,
   value = '',
   onChange,
   placeholder,
@@ -232,6 +236,8 @@ export function SEditor({
   readOnly = false,
   toolbarOptions = DEFAULT_TOOLBAR_OPTIONS,
 }: SEditorProps) {
+  const opticalGlass = useUi04Toolbar(toolbarGlass);
+  const Toolbar = opticalGlass ? SToolbarBar : Stack;
   const theme = useTheme();
   const accent = theme.palette.mode === 'dark' ? '#C4B5FD' : '#6D28D9';
   const [isFocused, setIsFocused] = React.useState(false);
@@ -369,22 +375,30 @@ export function SEditor({
       }}
     >
       {showToolbar && !readOnly && (
-        <Stack
-          direction="row"
-          spacing={1}
-          alignItems="center"
-          divider={<Divider orientation="vertical" flexItem />}
+        <Toolbar
+          {...(!opticalGlass
+            ? {
+                direction: 'row' as const,
+                spacing: 1,
+                alignItems: 'center',
+                divider: <Divider orientation="vertical" flexItem />,
+              }
+            : {})}
+          onClick={handleToolbarClick}
           sx={{
+            ...(opticalGlass
+              ? { width: '100%' }
+              : {
+                  flexWrap: 'wrap',
+                  gap: '4px',
+                  p: '6px',
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
+                }),
             mb: '8px',
-            flexWrap: 'wrap',
-            gap: '4px',
-            p: '6px',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
             '& .MuiIconButton-root': { color: 'text.primary' },
             '& .MuiIconButton-root.Mui-disabled': { color: 'text.disabled' },
           }}
-          onClick={handleToolbarClick}
         >
           {/* Undo/Redo */}
           {shouldShowOption(SEditorToolbarOption.UNDO) && (
@@ -766,7 +780,7 @@ export function SEditor({
               </span>
             </Tooltip>
           )}
-        </Stack>
+        </Toolbar>
       )}
       <Box
         {...editorContainerProps}
@@ -786,7 +800,10 @@ export function SEditor({
             color: 'text.primary',
             lineHeight: 1.65,
             overflowWrap: 'anywhere',
-            '& h1, & h2, & h3, & h4': { ...SEDITOR_HTML_STYLES['& h1, & h2, & h3, & h4'], color: 'inherit' },
+            '& h1, & h2, & h3, & h4': {
+              ...SEDITOR_HTML_STYLES['& h1, & h2, & h3, & h4'],
+              color: 'inherit',
+            },
             '& ul, & ol': { margin: '8px 0', paddingLeft: '24px' },
             '& li': { marginBottom: '4px' },
             '& a': { color: accent },

@@ -1,4 +1,5 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
@@ -272,15 +273,7 @@ export function RiskPrioritizationTabContent({
           ) : null}
         </Popover>
       </Box>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 3,
-          mb: 6,
-          flexWrap: 'wrap',
-        }}
-      >
+      <SToolbarBar sx={{ width: '100%', mb: 6 }}>
         <Typography variant="body2" color="text.primary" sx={{ fontWeight: 600, mr: 3 }}>
           Organizar por:
         </Typography>
@@ -311,7 +304,7 @@ export function RiskPrioritizationTabContent({
             ? 'Esta orientação vale para a tela e para a próxima geração do Word.'
             : 'Ainda sem escolha gravada: a tela usa unidades nas linhas e o Word mantém a orientação automática.'}
         </Typography>
-      </Box>
+      </SToolbarBar>
       {orientationMutation.isError ? (
         <Alert severity="error" sx={{ mb: 1.5 }}>
           Não foi possível gravar a orientação da matriz.

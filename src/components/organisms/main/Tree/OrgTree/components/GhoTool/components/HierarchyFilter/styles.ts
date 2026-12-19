@@ -1,4 +1,4 @@
-import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { css } from '@emotion/react';
 import { Box, styled } from '@mui/material';
 import { SInput } from 'components/atoms/SInput';
@@ -14,9 +14,8 @@ export const STGridItem = styled(STGridExtend)`
 `;
 
 export const STSInput = styled(SInput)({
-  width: '100%',
   maxWidth: '100%',
-  ...editorCommandSearchSx,
+  ...toolbarSearchFieldSx,
 });
 
 export const STBoxInput = styled(Box)`

@@ -3,6 +3,12 @@ import {
   acgihBeiDialogSx,
 } from './acgih-bei-presentation.styles';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
+import {
+  toolbarInlineSearchFieldSx,
+  toolbarSearchFieldSx,
+} from 'configs/theme/toolbar-glass';
 import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { FC, useEffect, useState } from 'react';
@@ -15,7 +21,6 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  MenuItem,
   Paper,
   TextField,
   Typography,
@@ -142,41 +147,127 @@ export const AcgihBeiIndicatorListPage: FC = () => {
           gap={2}
           flexWrap="wrap"
         >
-          <Box>
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              textAlign="right"
-            >
-              Base técnica de referência internacional ACGIH/BEI. Lista isolada
-              e curável; não altera NR-7, Tabela 27/eSocial, XML, S-2220/S-2240,
-              ExamToRisk, empresas nem a Biblioteca Risco × Exame
-              automaticamente. A cobertura e as divergências em relação à NR-7 e
-              às regras ficam na análise de elegibilidade.
-            </Typography>
-            <SActionButton
-              appearance="command"
-              size="small"
-              endIcon={<ArrowForwardIcon />}
-              onClick={() =>
-                router.push(RoutesEnum.DATABASE_ACGIH_BEI_COMPARISON)
-              }
-              sx={{ px: 0, mt: 0.5 }}
-            >
-              Ver análise de elegibilidade (ACGIH/BEI × NR-7 × Regras)
-            </SActionButton>
-          </Box>
-          <Box display="flex" gap={1} alignItems="center" flexWrap="wrap">
-            <AcgihBeiIndicatorImportExportMenu />
-            <SActionButton
-              appearance="command"
-              startIcon={<AddIcon />}
-              onClick={handleCreate}
-            >
-              Novo indicador
-            </SActionButton>
-          </Box>
+          <Typography variant="body2" color="text.secondary" textAlign="right">
+            Base técnica de referência internacional ACGIH/BEI. Lista isolada e
+            curável; não altera NR-7, Tabela 27/eSocial, XML, S-2220/S-2240,
+            ExamToRisk, empresas nem a Biblioteca Risco × Exame automaticamente.
+            A cobertura e as divergências em relação à NR-7 e às regras ficam na
+            análise de elegibilidade.
+          </Typography>
         </Box>
+
+        <SToolbarBar
+          mb={6}
+          sx={{
+            flexWrap: { xs: 'wrap', lg: 'nowrap' },
+            '& [data-toolbar-glass-actions]': {
+              flex: { lg: '1 1 auto' },
+              flexWrap: { xs: 'wrap', lg: 'nowrap' },
+            },
+          }}
+          searchSx={{
+            flex: '1 1 220px',
+            minWidth: { xs: '100%', sm: 200 },
+            maxWidth: { xs: '100%', md: 280 },
+          }}
+          search={
+            <TextField
+              placeholder="Buscar (substância, CAS ou determinante)"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              size="small"
+              inputProps={{
+                'aria-label': 'Buscar (substância, CAS ou determinante)',
+              }}
+              sx={toolbarSearchFieldSx}
+            />
+          }
+        >
+          <TextField
+            placeholder="Matriz biológica"
+            value={biologicalMatrix}
+            onChange={(event) => {
+              setBiologicalMatrix(event.target.value);
+              setPage(1);
+            }}
+            size="small"
+            inputProps={{ 'aria-label': 'Matriz biológica' }}
+            sx={toolbarInlineSearchFieldSx}
+          />
+          <SToolbarFilterSelect
+            label="Status"
+            value={status}
+            allValue={ALL}
+            allLabel="Todos"
+            options={Object.values(AcgihBeiIndicatorStatusEnum).map(
+              (value) => ({
+                value,
+                label: acgihBeiStatusLabels[value],
+              }),
+            )}
+            onChange={(value) => {
+              setStatus(value);
+              setPage(1);
+            }}
+          />
+          <SToolbarFilterSelect
+            label="Confiança"
+            value={confidence}
+            allValue={ALL}
+            options={Object.values(AcgihBeiIndicatorConfidenceEnum).map(
+              (value) => ({
+                value,
+                label: acgihBeiConfidenceLabels[value],
+              }),
+            )}
+            onChange={(value) => {
+              setConfidence(value);
+              setPage(1);
+            }}
+          />
+          <SActionButton
+            size="small"
+            appearance="command"
+            startIcon={<FilterAltOutlinedIcon />}
+            aria-pressed={draftActive}
+            sx={{ color: draftActive ? 'primary.main' : 'text.primary' }}
+            onClick={toggleDraft}
+          >
+            Rascunhos
+          </SActionButton>
+          <SActionButton
+            size="small"
+            appearance="command"
+            startIcon={<FilterAltOutlinedIcon />}
+            aria-pressed={lowConfidenceActive}
+            sx={{
+              color: lowConfidenceActive ? 'primary.main' : 'text.primary',
+            }}
+            onClick={toggleLowConfidence}
+          >
+            Baixa confiança
+          </SActionButton>
+          <SActionButton
+            appearance="command"
+            endIcon={<ArrowForwardIcon />}
+            onClick={() =>
+              router.push(RoutesEnum.DATABASE_ACGIH_BEI_COMPARISON)
+            }
+          >
+            Ver análise de elegibilidade (ACGIH/BEI × NR-7 × Regras)
+          </SActionButton>
+          <AcgihBeiIndicatorImportExportMenu />
+          <SActionButton
+            appearance="command"
+            startIcon={<AddIcon />}
+            onClick={handleCreate}
+          >
+            Novo
+          </SActionButton>
+        </SToolbarBar>
 
         <Paper
           elevation={0}
@@ -187,117 +278,6 @@ export const AcgihBeiIndicatorListPage: FC = () => {
             boxShadow: 'none',
           }}
         >
-          <Box
-            display="flex"
-            gap={1}
-            flexWrap="wrap"
-            mb={2}
-            alignItems="center"
-          >
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ mr: 0.5 }}
-            >
-              Filtros rápidos:
-            </Typography>
-            <SActionButton
-              size="small"
-              appearance="command"
-              startIcon={<FilterAltOutlinedIcon />}
-              aria-pressed={draftActive}
-              sx={{ color: draftActive ? 'primary.main' : 'text.primary' }}
-              onClick={toggleDraft}
-            >
-              Rascunhos
-            </SActionButton>
-            <SActionButton
-              size="small"
-              appearance="command"
-              startIcon={<FilterAltOutlinedIcon />}
-              aria-pressed={lowConfidenceActive}
-              sx={{
-                color: lowConfidenceActive ? 'primary.main' : 'text.primary',
-              }}
-              onClick={toggleLowConfidence}
-            >
-              Baixa confiança
-            </SActionButton>
-          </Box>
-
-          <Box
-            display="flex"
-            gap={6}
-            flexWrap="wrap"
-            mb={6}
-            alignItems="center"
-          >
-            <TextField
-              label="Buscar (substância, CAS ou determinante)"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 300, flex: '2 1 300px' }}
-            />
-            <TextField
-              label="Matriz biológica"
-              value={biologicalMatrix}
-              onChange={(event) => {
-                setBiologicalMatrix(event.target.value);
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 180, flex: '1 1 180px' }}
-            />
-            <TextField
-              select
-              label="Status"
-              value={status}
-              onChange={(event) => {
-                setStatus(
-                  event.target.value as
-                    | AcgihBeiIndicatorStatusEnum
-                    | typeof ALL,
-                );
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 150, flex: '1 1 150px' }}
-            >
-              <MenuItem value={ALL}>Todos</MenuItem>
-              {Object.values(AcgihBeiIndicatorStatusEnum).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {acgihBeiStatusLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Confiança"
-              value={confidence}
-              onChange={(event) => {
-                setConfidence(
-                  event.target.value as
-                    | AcgihBeiIndicatorConfidenceEnum
-                    | typeof ALL,
-                );
-                setPage(1);
-              }}
-              size="small"
-              sx={{ minWidth: 150, flex: '1 1 150px' }}
-            >
-              <MenuItem value={ALL}>Todas</MenuItem>
-              {Object.values(AcgihBeiIndicatorConfidenceEnum).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {acgihBeiConfidenceLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Box>
-
           <AcgihBeiIndicatorTable
             data={data?.data ?? []}
             isLoading={isLoading}

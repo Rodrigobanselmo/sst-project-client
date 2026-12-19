@@ -19,6 +19,7 @@ import {
 import RefreshOutlined from '@mui/icons-material/RefreshOutlined';
 import { useQuery } from '@tanstack/react-query';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import {
   ActionPlanColumnKey,
   ActionPlanColumnSetting,
@@ -169,7 +170,7 @@ export function ActionPlanPgrPreview({
             Documentos já emitidos preservam os dados da sua geração.
           </Typography>
         </Box>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+        <SToolbarBar>
           <SActionButton
             appearance="command"
             startIcon={<ViewColumnOutlinedIcon />}
@@ -194,7 +195,7 @@ export function ActionPlanPgrPreview({
           >
             Atualizar
           </SActionButton>
-        </Box>
+        </SToolbarBar>
       </Box>
       {isPending ? (
         <Box

@@ -1,4 +1,6 @@
 import { SSearchActionBar } from 'components/atoms/SSearchActionBar';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import { useActionDisplay } from 'core/hooks/useActionDisplay';
 import { useLocalRecordActions } from './CharacterizationRecordContext';
 import {
@@ -10,14 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  Box,
-  ClickAwayListener,
-  Paper,
-  Popper,
-  Tooltip,
-  Theme,
-} from '@mui/material';
+import { Box, ClickAwayListener, Paper, Popper, Tooltip } from '@mui/material';
 import AddRounded from '@mui/icons-material/AddRounded';
 import {
   SActionButton,
@@ -28,9 +23,11 @@ const CompactCommands = createContext(false);
 export function RiskCommandBar({
   children,
   search,
+  singleLine = false,
 }: {
   children: ReactNode;
   search?: ReactNode;
+  singleLine?: boolean;
 }) {
   const localRecordPreview = useLocalRecordActions();
   const ref = useRef<HTMLDivElement>(null);
@@ -45,29 +42,41 @@ export function RiskCommandBar({
   }, []);
   return (
     <CompactCommands.Provider value={compact}>
-      <SSearchActionBar
-        search={search}
-        ref={ref}
+      <SToolbarBar
         sx={{
-          display: 'flex',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 4,
-          minWidth: 0,
-          ...(localRecordPreview && {
-            flexWrap: 'nowrap',
-            overflowX: 'auto',
-            '& > *': { flexShrink: 0 },
-            '& [data-search-toolbar-actions]': {
-              flexWrap: 'nowrap',
-              maxWidth: 'none',
-            },
-            '& .MuiButton-root': { whiteSpace: 'nowrap' },
+          width: '100%',
+          ...((localRecordPreview || singleLine) && {
+            flexWrap: { xs: 'wrap', md: 'nowrap' },
           }),
         }}
       >
-        {children}
-      </SSearchActionBar>
+        <SSearchActionBar
+          search={search}
+          ref={ref}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 4,
+            minWidth: 0,
+            width: '100%',
+            ...((localRecordPreview || singleLine) && {
+              flexWrap: { xs: 'wrap', md: 'nowrap' },
+              overflowX: { xs: 'visible', md: 'auto' },
+              '& > *': { flexShrink: { xs: 1, md: 0 } },
+              '& [data-search-toolbar-actions]': {
+                flexWrap: { xs: 'wrap', md: 'nowrap' },
+                maxWidth: { xs: '100%', md: 'none' },
+                width: { xs: '100%', md: 'auto' },
+                ...(singleLine && { flexShrink: { md: 0 } }),
+              },
+              '& .MuiButton-root': { whiteSpace: 'nowrap' },
+            }),
+          }}
+        >
+          {children}
+        </SSearchActionBar>
+      </SToolbarBar>
     </CompactCommands.Provider>
   );
 }
@@ -95,7 +104,7 @@ export function RiskCommandButton({
           sx={[
             {
               borderRadius: '999px',
-              height: 36,
+              height: compact ? 36 : 32,
               minWidth: compact ? 36 : 'auto',
               width: compact ? 36 : undefined,
               px: compact ? 0 : 5,
@@ -200,26 +209,7 @@ export function RiskCommandMenu({
 }
 
 /** Same search geometry across sibling editor command bars. */
-export const editorCommandSearchSx = {
-  '&&': { width: '100%' },
-  '&&&& .MuiOutlinedInput-root': {
-    borderRadius: 0,
-    height: 38,
-    backgroundColor: 'transparent',
-    boxShadow: 'none',
-    fontSize: 13,
-    px: 1,
-    borderBottom: '1px solid',
-    borderColor: 'divider',
-    transition: 'border-color 150ms ease',
-  },
-  '&&&& .MuiOutlinedInput-notchedOutline': { border: 0 },
-  '&&&& .MuiOutlinedInput-root:hover': { borderColor: 'text.secondary' },
-  '&&&& .MuiOutlinedInput-root.Mui-focused': {
-    borderColor: 'primary.main',
-    boxShadow: (theme: Theme) => `0 1px 0 ${theme.palette.primary.main}`,
-  },
-};
+export const editorCommandSearchSx = toolbarSearchFieldSx;
 export const editorCommandSearchBoxSx = {
   minWidth: 160,
   maxWidth: { xs: '100%', sm: 280 },

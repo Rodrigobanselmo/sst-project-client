@@ -93,6 +93,7 @@ export const PcmsoExaminingPhysiciansTable: FC<
             Médicos examinadores PCMSO (padrão da empresa)
           </STableTitle>
           <STableSearch
+            glass
             onAddClick={onAddPhysician}
             onChange={(e) => handleSearchChange(e.target.value)}
           />

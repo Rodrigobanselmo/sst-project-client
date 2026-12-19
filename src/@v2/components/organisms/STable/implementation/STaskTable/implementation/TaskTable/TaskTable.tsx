@@ -109,6 +109,7 @@ export const TaskTable = ({ companyId }: { companyId: string }) => {
   return (
     <>
       <STableSearch
+        glass
         search={queryParams.search}
         onSearch={(search) => onFilterData({ search })}
       >

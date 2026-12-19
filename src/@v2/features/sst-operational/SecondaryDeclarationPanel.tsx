@@ -2,6 +2,7 @@ import ChevronRight from '@mui/icons-material/ChevronRight';
 import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import { esocialDialogSx } from './esocial-presentation.styles';
 import { sstRefetchInterval, hasSstQueryError } from './sst-query-state';
@@ -868,11 +869,7 @@ export function SecondaryDeclarationPanel({
                   </Box>
                 ))}
               </Box>
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={8}
-                useFlexGap
-              >
+              <SToolbarBar sx={{ width: '100%' }}>
                 <SActionButton
                   disabled={!event.unsignedXml}
                   onClick={() => setXml(event.unsignedXml || '')}
@@ -922,7 +919,7 @@ export function SecondaryDeclarationPanel({
                       Retomar após conferir a origem
                     </SActionButton>
                   )}
-              </Stack>
+              </SToolbarBar>
             </Stack>
           </Box>
         )}

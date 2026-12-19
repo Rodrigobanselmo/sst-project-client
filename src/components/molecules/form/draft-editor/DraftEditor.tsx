@@ -1,3 +1,4 @@
+import { useUi04Toolbar } from 'core/hooks/useUi04Toolbar';
 import React, { useEffect, useRef, useState } from 'react';
 
 import { css } from '@emotion/react';
@@ -9,6 +10,7 @@ import draftToHtml from 'draftjs-to-html';
 import htmlToDraft from 'html-to-draftjs';
 import dynamic from 'next/dynamic';
 
+import { DARK_PAGE_CANVAS_EXPERIMENT_ENABLED } from 'configs/theme/semantic-surfaces';
 import { useNewDebounce } from 'core/hooks/useNewDebounce';
 
 import { registerClassicDocumentModelFlush } from 'components/organisms/modals/ModalEditDocumentModel/helpers/classic-document-model-flush';
@@ -33,7 +35,108 @@ import {
 } from './line-height.util';
 import { DraftEditorProps } from './types';
 
-const STDraftBox = styled(Box)<{ document1?: number; document2?: number }>`
+const draftToolbarOpticalCss = (theme: { palette: { mode: string } }) => {
+  const dark = theme.palette.mode === 'dark';
+  const fade =
+    'linear-gradient(90deg, transparent 0%, #000 72px, #000 calc(100% - 72px), transparent 100%)';
+  return `
+    .rdw-editor-toolbar {
+      overflow: visible;
+      min-height: 32px;
+      height: 32px;
+      margin: 0 0 8px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+    }
+    .rdw-editor-toolbar::before,
+    .rdw-editor-toolbar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 0;
+      pointer-events: none;
+      mask-image: ${fade};
+      -webkit-mask-image: ${fade};
+      mask-size: 100% 100%;
+      -webkit-mask-size: 100% 100%;
+      mask-repeat: no-repeat;
+      -webkit-mask-repeat: no-repeat;
+    }
+    .rdw-editor-toolbar::before {
+      z-index: 0;
+    }
+    .rdw-editor-toolbar::after {
+      z-index: 2;
+    }
+    .rdw-editor-toolbar::before {
+      background-color: ${
+        dark
+          ? DARK_PAGE_CANVAS_EXPERIMENT_ENABLED
+            ? 'rgba(12, 12, 12, 0.42)'
+            : 'rgba(26, 33, 46, 0.64)'
+          : 'rgba(255, 255, 255, 0.70)'
+      };
+      background-image: ${
+        dark
+          ? DARK_PAGE_CANVAS_EXPERIMENT_ENABLED
+            ? 'linear-gradient(118deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 26%, transparent 50%), linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 36%, rgba(0,0,0,0.18) 100%)'
+            : 'linear-gradient(118deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 26%, transparent 50%), linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.05) 36%, rgba(0,0,0,0.24) 100%)'
+          : 'linear-gradient(118deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.20) 24%, transparent 48%), linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(241,245,249,0.78) 48%, rgba(203,213,225,0.58) 100%)'
+      };
+      backdrop-filter: blur(16px) saturate(${
+        dark && DARK_PAGE_CANVAS_EXPERIMENT_ENABLED ? '1.08' : '1.28'
+      });
+      -webkit-backdrop-filter: blur(16px) saturate(${
+        dark && DARK_PAGE_CANVAS_EXPERIMENT_ENABLED ? '1.08' : '1.28'
+      });
+    }
+    .rdw-editor-toolbar::after {
+      border-style: solid;
+      border-width: 1px 0;
+      border-left-color: transparent;
+      border-right-color: transparent;
+      border-top-color: ${
+        dark
+          ? DARK_PAGE_CANVAS_EXPERIMENT_ENABLED
+            ? 'rgba(255,255,255,0.16)'
+            : 'rgba(255,255,255,0.38)'
+          : 'rgba(255,255,255,0.98)'
+      };
+      border-bottom-color: ${
+        dark
+          ? DARK_PAGE_CANVAS_EXPERIMENT_ENABLED
+            ? 'rgba(255,255,255,0.08)'
+            : 'rgba(0,0,0,0.58)'
+          : 'rgba(15,23,42,0.16)'
+      };
+      box-shadow: ${
+        dark
+          ? DARK_PAGE_CANVAS_EXPERIMENT_ENABLED
+            ? 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(255,255,255,0.06), 0 6px 14px rgba(0,0,0,0.22)'
+            : 'inset 0 1px 0 rgba(255,255,255,0.30), inset 0 -1px 1px rgba(0,0,0,0.46), 0 10px 22px rgba(0,0,0,0.28)'
+          : 'inset 0 1px 0 rgba(255,255,255,0.98), inset 0 -1px 0 rgba(15,23,42,0.10), 0 8px 18px rgba(15,23,42,0.10)'
+      };
+    }
+    .rdw-editor-toolbar > * {
+      position: relative;
+      z-index: 1;
+    }
+  `;
+};
+
+const STDraftBox = styled(Box)<{
+  document1?: number;
+  document2?: number;
+  toolbar_glass?: number;
+}>`
   overflow: visible;
   .wrapper_content {
     /* box-shadow: 1px 1px 2px 1px rgba(0, 0, 0, 0.19); */
@@ -148,6 +251,9 @@ const STDraftBox = styled(Box)<{ document1?: number; document2?: number }>`
   .rdw-editor-main {
     overflow: visible;
   }
+
+  ${({ theme, toolbar_glass }) =>
+    toolbar_glass ? draftToolbarOpticalCss(theme) : ''}
 
   ${(props) =>
     props.document1 &&
@@ -316,6 +422,7 @@ const Editor = dynamic(
 );
 
 export const DraftEditor = ({
+  toolbarGlass = false,
   defaultValue = '',
   placeholder = '',
   size = 'm',
@@ -337,6 +444,7 @@ export const DraftEditor = ({
   autofocus,
   ...props
 }: DraftEditorProps) => {
+  const opticalGlass = useUi04Toolbar(toolbarGlass);
   const [toolbar, setToolbar] = useState(toolbarOpen || false);
   const [editorState, setEditorState] = useState(() =>
     EditorState.createEmpty(),
@@ -492,7 +600,9 @@ export const DraftEditor = ({
 
   const handleChange = (value: EditorState): void => {
     if (applyingExternalRef.current) {
-      const absorbed = editorStateRef.current.getCurrentContent().getPlainText();
+      const absorbed = editorStateRef.current
+        .getCurrentContent()
+        .getPlainText();
       const incoming = value.getCurrentContent().getPlainText();
       if (incoming !== absorbed) return;
     }
@@ -549,6 +659,7 @@ export const DraftEditor = ({
 
   return (
     <STDraftBox
+      toolbar_glass={opticalGlass ? 1 : 0}
       ref={wrapperRef}
       document1={document1 ? 1 : 0}
       document2={document_model ? 1 : 0}

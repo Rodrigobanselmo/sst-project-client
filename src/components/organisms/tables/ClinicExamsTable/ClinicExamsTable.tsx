@@ -113,6 +113,7 @@ export const ClinicExamsTable: FC<
     <>
       <STableTitle icon={SExamIcon}>Exames Realizados</STableTitle>
       <STableSearch
+        glass
         onAddClick={onAddExam}
         onExportClick={onImportExams}
         onChange={(e) => handleSearchChange(e.target.value)}

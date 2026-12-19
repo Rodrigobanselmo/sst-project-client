@@ -356,6 +356,7 @@ export const ClinicsTable: FC<
         <STableTitle icon={SClinicIcon}>Clínicas</STableTitle>
       )}
       <STableSearch
+        glass
         {...(scheduleBlockPresentation && {
           commandActions: true,
           sx: editorCommandSearchSx,

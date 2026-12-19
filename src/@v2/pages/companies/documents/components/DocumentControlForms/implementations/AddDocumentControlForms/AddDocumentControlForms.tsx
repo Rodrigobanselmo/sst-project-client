@@ -56,6 +56,8 @@ export const AddDocumentControlForms = ({
 
   return (
     <SModalWrapper
+      closeButtonOptions={{ appearance: 'brand-light' }}
+      submitButtonOptions={{ appearance: 'brand-heavy' }}
       rounded
       modalKey={ModalKeyEnum.DOCUMENT_CONTROL_ADD}
       title="Documento"

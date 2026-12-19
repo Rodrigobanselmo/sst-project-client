@@ -216,6 +216,7 @@ export const HistoryScheduleExamCompanyTable: FC<
         <>
           <STableTitle>Exames Agendados</STableTitle>
           <STableSearch
+            glass
             onAddClick={onAdd}
             boxProps={{ sx: { flex: 1, maxWidth: 400 } }}
             addText="Agendar"

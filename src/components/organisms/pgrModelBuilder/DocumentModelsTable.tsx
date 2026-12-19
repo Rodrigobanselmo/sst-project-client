@@ -200,6 +200,7 @@ export function DocumentModelsTable({
         }}
       >
         <STableSearch
+          glass
           autoFocus={false}
           search={search}
           onSearch={(value) => {

@@ -410,6 +410,38 @@ assert.equal(gridSource.includes('riskTypeGlassForKeySx(theme, chip.colorKey)'),
 assert.equal(gridSource.includes("column.key === 'factor'"), false);
 
 assert.equal(viewSource.includes('Configurar colunas'), true);
+assert.equal(viewSource.includes('SToolbarBar'), true);
+assert.equal(viewSource.includes('appearance="command"'), true);
+assert.equal(viewSource.includes('ViewColumnOutlinedIcon'), true);
+assert.equal(viewSource.includes(`ml: 'auto'`), true);
+assert.equal(
+  tableSource.includes(
+    'Dados técnicos dos perigos ou fatores de risco ocupacional (P/FRO) — Agentes físicos e químicos',
+  ),
+  true,
+);
+assert.equal(
+  tableSource.includes(
+    'Dados técnicos dos perigos ou fatores de risco ocupacional (P/FRO) — Demais fatores de risco',
+  ),
+  true,
+);
+assert.equal(
+  tableSource.includes(
+    'Com campos para limites de exposição ocupacional e parâmetros físico-químicos.',
+  ),
+  true,
+);
+assert.equal(
+  tableSource.includes(
+    'Fatores ergonômicos, de acidentes, biológicos e outros, sem campos específicos para limites de exposição ocupacional.',
+  ),
+  true,
+);
+assert.equal(
+  tableSource.includes('subtitle="Dados técnicos dos fatores de risco"'),
+  false,
+);
 assert.equal(gridSource.includes("tableLayout: 'fixed'"), true);
 assert.equal(gridSource.includes("width: '100%'"), true);
 assert.equal(dialogSource.includes('Restaurar padrão'), true);

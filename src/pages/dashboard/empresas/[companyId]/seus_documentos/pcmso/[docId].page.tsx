@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 
 import { SActionButton } from 'components/atoms/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { SContainer } from 'components/atoms/SContainer';
-import SFlex from 'components/atoms/SFlex';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import SPageTitle from 'components/atoms/SPageTitle';
 import SPageTitleSection from 'components/atoms/SPageTitleSection';
@@ -51,7 +51,7 @@ const PCMSO: NextPage = () => {
           Documento PCMSO
         </SPageTitle>
         <SPageTitleSection mb={5} mt={15} title="Ações" />
-        <SFlex mb={15} gap={10}>
+        <SToolbarBar sx={{ width: '100%', mb: 15 }}>
           <SActionButton
             icon={SExamIcon}
             onClick={handleAddExam}
@@ -67,7 +67,7 @@ const PCMSO: NextPage = () => {
             text={'Vincular fatores de risco'}
             primary
           />
-        </SFlex>
+        </SToolbarBar>
         {/* <SPageTitleSection title="Gestão" icon={SPhotoIcon} />
       <SActionButton
         mb={15}

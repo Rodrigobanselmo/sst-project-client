@@ -451,6 +451,7 @@ export const EmployeeScheduleMedicalVisitTable = React.forwardRef<
     return (
       <Box {...props}>
         <STableSearch
+          glass
           // onAddClick={onAdd}
           boxProps={{ sx: { flex: 1, maxWidth: 400 } }}
           addText="Agendar"

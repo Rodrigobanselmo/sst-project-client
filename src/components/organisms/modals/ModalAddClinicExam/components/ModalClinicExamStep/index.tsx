@@ -229,6 +229,7 @@ export const ModalClinicExamStep = ({
 
       {isEdit && (
         <DraftEditor
+          toolbarGlass
           size="xs"
           mt={5}
           label="Orservações"

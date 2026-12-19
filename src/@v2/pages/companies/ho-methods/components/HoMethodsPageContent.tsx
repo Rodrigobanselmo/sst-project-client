@@ -1,10 +1,10 @@
-import { SSearchActionBar } from 'components/atoms/SSearchActionBar';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { SModalButtons } from 'components/molecules/SModal';
 import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
 import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import STableSearch from 'components/atoms/STable/components/STableSearch';
-import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -317,12 +317,13 @@ export const HoMethodsPageContent: FC = () => {
           boxShadow: 'none',
         }}
       >
-        <SSearchActionBar
+        <SToolbarBar
           mb={6}
           search={
             <Box sx={{ minWidth: 200, maxWidth: 420, flex: '1 1 300px' }}>
               <STableSearch
                 autoFocus={false}
+                glass={false}
                 mb={0}
                 boxProps={{
                   sx: { minWidth: 0, width: '100%', maxWidth: '100%', flex: 1 },
@@ -333,7 +334,7 @@ export const HoMethodsPageContent: FC = () => {
                   if (e.key === 'Enter') handleApplyFilters();
                 }}
                 placeholder="Pesquisar nome, agente, CAS, amostrador..."
-                sx={editorCommandSearchSx}
+                sx={toolbarSearchFieldSx}
                 commandActions
               />
             </Box>
@@ -354,7 +355,7 @@ export const HoMethodsPageContent: FC = () => {
           >
             Filtrar
           </SActionButton>
-        </SSearchActionBar>
+        </SToolbarBar>
 
         {filtersOpen && (
           <Grid container spacing={4}>

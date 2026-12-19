@@ -166,6 +166,7 @@ export const UsersTable: FC<
       )}
 
       <STableSearch
+        glass
         sx={editorCommandSearchSx}
         autoFocus={false}
         placeholder="Pesquisar pelo nome..."

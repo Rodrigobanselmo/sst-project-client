@@ -118,6 +118,7 @@ export const ScheduleMedicalVisitTable: FC<
         <>
           <STableTitle>Visitas Médicas</STableTitle>
           <STableSearch
+            glass
             onAddClick={onAdd}
             addDisabled={scheduleConsultation}
             addDisabledReason={COMMERCIAL_MODULE_CONSULTATION_TOOLTIP}

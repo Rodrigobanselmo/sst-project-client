@@ -165,6 +165,7 @@ export const ImageGalleryTable: FC<
         </>
       )}
       <STableSearch
+        glass
         roundedActions={documentModelPresentation}
         onAddClick={onAddImage}
         onChange={(e) => handleSearchChange(e.target.value)}

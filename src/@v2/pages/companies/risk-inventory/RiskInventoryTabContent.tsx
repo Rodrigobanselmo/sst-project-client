@@ -5,6 +5,7 @@ import PlaylistAddOutlinedIcon from '@mui/icons-material/PlaylistAddOutlined';
 import SwapHorizOutlinedIcon from '@mui/icons-material/SwapHorizOutlined';
 import { RiskInventoryHeaderDialog } from './RiskInventoryHeaderDialog';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { useId, useState } from 'react';
 
 import {
@@ -94,17 +95,8 @@ function RiskInventoryContent({
 
   return (
     <Box sx={{ px: 2, pb: 3, pt: 1 }}>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 2,
-          mb: 1.5,
-          flexWrap: 'wrap',
-        }}
-      >
-        <Typography variant="body2" color="text.secondary">
+      <SToolbarBar sx={{ width: '100%', mb: 1.5 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ mr: 'auto' }}>
           Visão somente leitura do inventário atual. A composição segue o
           inventário do PGR por GSE.
         </Typography>
@@ -197,7 +189,7 @@ function RiskInventoryContent({
             ))}
           </Menu>
         </Box>
-      </Box>
+      </SToolbarBar>
       {data?.units.length ? (
         <RiskInventoryTable
           units={data.units}

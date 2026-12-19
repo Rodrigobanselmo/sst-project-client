@@ -92,6 +92,7 @@ export const DocumentsHistoryTable: FC<
         <>
           <STableTitle>Documentos</STableTitle>
           <STableSearch
+            glass
             onAddClick={onAddDocument}
             addDisabled={documentsConsultation}
             addDisabledReason={COMMERCIAL_MODULE_CONSULTATION_TOOLTIP}

@@ -7,6 +7,8 @@ import React, { FC, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Box, Button, LinearProgress, TextField } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 
@@ -33,6 +35,7 @@ import {
   riskToolByRiskRowIds,
 } from './build-risk-tool-by-risk-rows.util';
 import { RiskToolByRiskRow } from './Row';
+import { RiskLinkageToolbar } from '../../RiskLinkageToolbar';
 
 type RiskToolByRiskViewProps = {
   risk: IRiskFactors;
@@ -41,6 +44,7 @@ type RiskToolByRiskViewProps = {
   viewData: string;
   /** Ações já existentes da visualização por risco (ex.: residual 1 em todos). */
   extraActions?: React.ReactNode;
+  toolbarActions?: React.ReactNode;
 };
 
 export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
@@ -48,6 +52,7 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
   riskGroupId,
   viewData,
   extraActions,
+  toolbarActions,
 }) => {
   const columnsRef = useRef<HTMLDivElement>(null);
   const expandCtx = useRiskRowsExpandOptional();
@@ -111,12 +116,24 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
           ? 'ambiente'
           : 'elemento caracterizado';
 
+  const selectionHeader = toolbarActions ? (
+    <>
+      <SText sx={{ py: 4, overflowWrap: 'anywhere' }}>{risk.name}</SText>
+      <RiskLinkageToolbar>{toolbarActions}</RiskLinkageToolbar>
+    </>
+  ) : null;
+
   if (
     isRiskDataLoading ||
     ((isHierarchy || isAll) && isHierarchyLoading) ||
     (!isHierarchy && isGhoLoading)
   )
-    return <LinearProgress />;
+    return (
+      <>
+        {selectionHeader}
+        <LinearProgress />
+      </>
+    );
 
   if (
     isGhoError ||
@@ -124,49 +141,57 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
     ((isHierarchy || isAll) && isHierarchyError)
   ) {
     return (
-      <Box
-        sx={{
-          py: 4,
-          px: 2,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1.5,
-        }}
-      >
-        <SText color="text.secondary">{RISK_LINKAGE_LOAD_ERROR_MESSAGE}</SText>
-        <Button
-          variant="outlined"
-          size="small"
-          sx={{ alignSelf: 'flex-start' }}
-          onClick={() => {
-            void refetch();
-            if (!isHierarchy) void refetchGhos();
-            if (isHierarchy || isAll) void refetchHierarchies();
+      <>
+        {selectionHeader}
+        <Box
+          sx={{
+            py: 4,
+            px: 2,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1.5,
           }}
         >
-          Tentar novamente
-        </Button>
-      </Box>
+          <SText color="text.secondary">
+            {RISK_LINKAGE_LOAD_ERROR_MESSAGE}
+          </SText>
+          <Button
+            variant="outlined"
+            size="small"
+            sx={{ alignSelf: 'flex-start' }}
+            onClick={() => {
+              void refetch();
+              if (!isHierarchy) void refetchGhos();
+              if (isHierarchy || isAll) void refetchHierarchies();
+            }}
+          >
+            Tentar novamente
+          </Button>
+        </Box>
+      </>
     );
   }
 
+  const Toolbar = toolbarActions ? RiskLinkageToolbar : SToolbarBar;
   return (
     <>
-      <SFlex align="center" gap={4} flexWrap="wrap" sx={{ flexShrink: 0 }}>
-        <TextField
-          size="small"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={`Pesquisar ${groupLabel}`}
-          sx={{
-            minWidth: 0,
-            width: { xs: '100%', sm: 320 },
-            '& .MuiOutlinedInput-root': { borderRadius: '999px' },
-          }}
-          inputProps={{ 'aria-label': `Pesquisar ${groupLabel}` }}
-        />
-      </SFlex>
-      <SFlex align="center" justify="flex-end" gap={4} flexWrap="wrap">
+      {toolbarActions && (
+        <SText sx={{ py: 4, overflowWrap: 'anywhere' }}>{risk.name}</SText>
+      )}
+      <Toolbar
+        {...(!toolbarActions ? { sx: { width: '100%', flexShrink: 0 } } : {})}
+        search={
+          <TextField
+            size="small"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={`Pesquisar ${groupLabel}`}
+            sx={toolbarSearchFieldSx}
+            inputProps={{ 'aria-label': `Pesquisar ${groupLabel}` }}
+          />
+        }
+      >
+        {toolbarActions}
         {expandCtx?.hasRows && (
           <SActionButton
             appearance="command"
@@ -199,7 +224,7 @@ export const RiskToolByRiskView: FC<RiskToolByRiskViewProps> = ({
           </SActionButton>
         )}
         {extraActions}
-      </SFlex>
+      </Toolbar>
 
       {!expandCtx?.allCollapsed && (
         <Box

@@ -1,4 +1,5 @@
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { samplerDisplay } from '../utils/ho-sampler-display';
@@ -377,7 +378,7 @@ export function HoLaboratoryTable() {
           </Typography>
         </Box>
       )}
-      <Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
+      <SToolbarBar sx={{ width: '100%' }}>
         <TextField
           select
           label="Método para vincular ao laboratório"
@@ -401,13 +402,14 @@ export function HoLaboratoryTable() {
         >
           Vincular / editar método
         </SActionButton>
-      </Box>
+      </SToolbarBar>
       <Typography variant="body2" color="text.secondary">
         Para criar ou ajustar um vínculo, abra o método e preencha a seção
         Laboratórios com o laboratório selecionado. O salvamento é o mesmo do
         cadastro de métodos.
       </Typography>
       <STableSearch
+        glass
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         placeholder="Pesquisar agente, CAS, método, amostrador ou solvente..."
