@@ -27,6 +27,9 @@ export const ModalViewDocDownload = () => {
       >
         <SModalPaper p={8} center sx={{
           borderRadius: '24px',
+          width: 'min(560px, calc(100vw - 32px))',
+          minWidth: 'min(560px, calc(100vw - 32px))',
+          maxWidth: 'min(560px, calc(100vw - 32px))',
           maxHeight: 'calc(100dvh - 32px)',
           my: '16px',
           '& .MuiOutlinedInput-root, & .MuiOutlinedInput-notchedOutline': { borderRadius: '999px' },

@@ -29,12 +29,17 @@ export async function downloadFile(response: any) {
   let fileName = `file${ext}`;
 
   try {
-    const name = response.headers['content-disposition']
-      .split('filename=')[1]
-      .split(';')[0]
-      .replace(/"/g, '');
-
-    fileName = name;
+    const disposition = String(response.headers['content-disposition'] || '');
+    const encoded = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+    if (encoded) {
+      fileName = decodeURIComponent(encoded);
+    } else {
+      const name = disposition
+        .split('filename=')[1]
+        .split(';')[0]
+        .replace(/"/g, '');
+      fileName = name;
+    }
     // eslint-disable-next-line no-empty
   } catch (error) {}
 

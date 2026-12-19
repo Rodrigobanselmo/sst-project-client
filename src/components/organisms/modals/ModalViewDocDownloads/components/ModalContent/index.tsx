@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 
-import { Box, Checkbox, FormControlLabel } from '@mui/material';
+import { Box, Checkbox, FormControlLabel, Radio, RadioGroup } from '@mui/material';
 import SFlex from 'components/atoms/SFlex';
 import { SInput } from 'components/atoms/SInput';
 import { STagButton } from 'components/atoms/STagButton';
@@ -12,8 +12,17 @@ import SText from 'components/atoms/SText';
 
 import SDownloadIcon from 'assets/icons/SDownloadIcon';
 
+import { formatRevisionDisplayLabel } from 'components/organisms/modals/ModalAddDocVersion/helpers/document-version.helpers';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
+import { api } from 'core/services/apiClient';
 import { DocumentTypeEnum } from 'project/enum/document.enums';
+
+import {
+  appendDocumentDownloadNaming,
+  buildDocumentDownloadFilenamePreviewUrl,
+  DOCUMENT_DOWNLOAD_NAMING_OPTIONS,
+  type DocumentDownloadNamingMode,
+} from '../../helpers/document-download-naming.util';
 
 import { PCMSO_DOWNLOAD_SECTION_DOCUMENT } from '../../helpers/pcmso-download-labels.util';
 import {
@@ -107,11 +116,22 @@ export const ModalContentDoc = ({
   const [selectedPcmsoParts, setSelectedPcmsoParts] = useState<
     PcmsoCompositionPart[]
   >([]);
+  const [namingMode, setNamingMode] =
+    useState<DocumentDownloadNamingMode>('automatic');
+  const [customName, setCustomName] = useState('');
+  const [previewName, setPreviewName] = useState('');
+  const [customPreviewName, setCustomPreviewName] = useState('');
+  const [automaticName, setAutomaticName] = useState('');
 
   useEffect(() => {
     setCustomExpanded(false);
     setSelectedPgrParts([]);
     setSelectedPcmsoParts([]);
+    setNamingMode('automatic');
+    setCustomName('');
+    setPreviewName('');
+    setCustomPreviewName('');
+    setAutomaticName('');
   }, [doc.id]);
 
   const pgrCheckboxes = useMemo(
@@ -130,7 +150,63 @@ export const ModalContentDoc = ({
     parts: selectedPcmsoParts,
   });
 
+  const namingChoice = { mode: namingMode, customName };
+  const previewSuffix =
+    customExpanded && (pgrCustomDownloadUrl || pcmsoCustomDownloadUrl)
+      ? 'Personalizado'
+      : null;
+
+  useEffect(() => {
+    if (!doc.id || !resolvedCompanyId) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      api
+        .get(
+          buildDocumentDownloadFilenamePreviewUrl({
+            docId: doc.id,
+            companyId: resolvedCompanyId,
+            choice: namingChoice,
+          }),
+        )
+        .then((response) => {
+          if (cancelled) return;
+          setPreviewName(response.data?.fileName || '');
+          setAutomaticName(response.data?.automaticName || '');
+        })
+        .catch(() => {
+          if (!cancelled) setPreviewName('');
+        });
+      if (previewSuffix) {
+        api
+          .get(
+            buildDocumentDownloadFilenamePreviewUrl({
+              docId: doc.id,
+              companyId: resolvedCompanyId,
+              choice: namingChoice,
+              suffix: previewSuffix,
+            }),
+          )
+          .then((response) => {
+            if (!cancelled) setCustomPreviewName(response.data?.fileName || '');
+          })
+          .catch(() => {
+            if (!cancelled) setCustomPreviewName('');
+          });
+      } else {
+        setCustomPreviewName('');
+      }
+    }, 200);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [doc.id, resolvedCompanyId, namingMode, customName, previewSuffix]);
+
+  const downloadWithNaming = (url: string) =>
+    downloadMutation.mutate(appendDocumentDownloadNaming(url, namingChoice));
+
   const isDownloading = (url: string) =>
+    isPcmsoDownloadUrlLoading(appendDocumentDownloadNaming(url, namingChoice), downloadMutation) ||
     isPcmsoDownloadUrlLoading(url, downloadMutation);
 
   const renderDocumentButtons = (options: DownloadOptionView[]) =>
@@ -146,7 +222,7 @@ export const ModalContentDoc = ({
         topText={option.badge}
         subText={option.description}
         loading={isDownloading(option.url)}
-        onClick={() => downloadMutation.mutate(option.url)}
+        onClick={() => downloadWithNaming(option.url)}
         width={'100%'}
         large
         icon={SDownloadIcon}
@@ -230,7 +306,7 @@ export const ModalContentDoc = ({
                 if (!params.downloadUrl || downloadMutation.isLoading) {
                   return;
                 }
-                downloadMutation.mutate(params.downloadUrl);
+                downloadWithNaming(params.downloadUrl);
               }}
               width={'100%'}
               large
@@ -260,14 +336,97 @@ export const ModalContentDoc = ({
           <SInput
             size="small"
             variant="outlined"
-            value={docQuery.version}
+            value={formatRevisionDisplayLabel(docQuery.version)}
             fullWidth
-            label="Versão"
+            label="Revisão"
             labelPosition="center"
             noEffect
           />
         )}
       </SFlex>
+
+      <SText mt={8} color="text.light">
+        Nomenclatura do arquivo
+      </SText>
+      <RadioGroup
+        value={namingMode}
+        onChange={(_, value) => {
+          const next = value as DocumentDownloadNamingMode;
+          setNamingMode(next);
+          if (next === 'custom' && !customName.trim()) {
+            setCustomName(automaticName.replace(/\.docx$/i, ''));
+          }
+        }}
+        sx={{ mt: 2 }}
+      >
+        {DOCUMENT_DOWNLOAD_NAMING_OPTIONS.map((option) => (
+          <FormControlLabel
+            key={option.value}
+            value={option.value}
+            control={<Radio size="small" sx={{ p: 2 }} />}
+            label={option.label}
+            sx={{
+              m: 0,
+              '& .MuiFormControlLabel-label': { color: 'text.main', fontSize: 13 },
+            }}
+          />
+        ))}
+      </RadioGroup>
+      {namingMode === 'custom' && (
+        <SInput
+          size="small"
+          variant="outlined"
+          value={customName}
+          onChange={(event) => setCustomName(event.target.value)}
+          fullWidth
+          label="Nome personalizado"
+          labelPosition="center"
+          sx={{ mt: 4 }}
+        />
+      )}
+      {(previewName || customPreviewName) && (
+        <Box
+          sx={{
+            mt: 4,
+            px: 6,
+            py: 4,
+            minWidth: 0,
+            borderRadius: '12px',
+            bgcolor: 'background.box',
+            border: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          {previewName && (
+            <>
+              <SText fontSize={11} color="text.light" mb={1}>
+                Prévia
+              </SText>
+              <SText
+                fontSize={13}
+                color="text.main"
+                sx={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}
+              >
+                {previewName}
+              </SText>
+            </>
+          )}
+          {customPreviewName && (
+            <>
+              <SText fontSize={11} color="text.light" mt={previewName ? 3 : 0} mb={1}>
+                Prévia personalizada
+              </SText>
+              <SText
+                fontSize={13}
+                color="text.main"
+                sx={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}
+              >
+                {customPreviewName}
+              </SText>
+            </>
+          )}
+        </Box>
+      )}
 
       {isPcmso && (
         <>
@@ -338,7 +497,7 @@ export const ModalContentDoc = ({
             <STagButton
               text="Baixar documento"
               loading={isDownloading(mainDocumentUrl)}
-              onClick={() => downloadMutation.mutate(mainDocumentUrl)}
+              onClick={() => downloadWithNaming(mainDocumentUrl)}
               width={'100%'}
               large
               icon={SDownloadIcon}
@@ -358,7 +517,7 @@ export const ModalContentDoc = ({
                     key={attachment.id}
                     text={`Baixar ${attachment.name}`}
                     loading={isDownloading(attachmentUrl)}
-                    onClick={() => downloadMutation.mutate(attachmentUrl)}
+                    onClick={() => downloadWithNaming(attachmentUrl)}
                     width={'100%'}
                     large
                     icon={SDownloadIcon}

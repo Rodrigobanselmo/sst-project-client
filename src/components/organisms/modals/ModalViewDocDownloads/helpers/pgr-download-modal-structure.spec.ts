@@ -41,6 +41,14 @@ assert.doesNotMatch(modalContent, /PGR_DOWNLOAD_SECTION_ANNEXES/);
 assert.doesNotMatch(modalContent, /PCMSO_DOWNLOAD_SECTION_ANNEXES/);
 assert.doesNotMatch(modalContent, /groupPgrDownloadAnnexesByCategory/);
 assert.match(modalContent, /selectedPgrParts|selectedPcmsoParts/);
+assert.match(modalContent, /formatRevisionDisplayLabel/);
+assert.match(modalContent, /label="Revisão"/);
+assert.doesNotMatch(modalContent, /label="Versão"/);
+assert.match(modalContent, /overflowWrap: 'anywhere'/);
+assert.match(
+  read('src/components/organisms/modals/ModalViewDocDownloads/index.tsx'),
+  /min\(560px, calc\(100vw - 32px\)\)/,
+);
 assert.match(modalContent, /!params\.downloadUrl \|\| downloadMutation\.isLoading/);
 assert.match(modalContent, /useState/);
 assert.doesNotMatch(modalContent, /useDispatch|redux|localStorage/);
