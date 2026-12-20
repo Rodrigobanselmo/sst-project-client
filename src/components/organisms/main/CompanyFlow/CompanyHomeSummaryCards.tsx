@@ -1,5 +1,6 @@
 import { companyGlassCardSx } from './company-browser-tabs.styles';
-import { Box } from '@mui/material';
+import { Box, type Theme } from '@mui/material';
+import { resolveBrandInteractionColor } from 'configs/theme/generatePaletteFromColor';
 import { ISActionButtonProps } from 'components/atoms/SActionButton/types';
 import { SActionGroupButton } from 'components/atoms/SActionGroupButton';
 import SText from 'components/atoms/SText';
@@ -13,6 +14,17 @@ import {
   getConsolidatedFormsCardShellSx,
   getConsolidatedLaunchCardsGridSx,
 } from 'pages/dashboard/empresas/[companyId]/novo/[stage]/components/company-home-launch.constants';
+
+/** Scope the brand foreground to each home card's leading header icon. */
+const homeCardIconSx = (theme: Theme) => ({
+  '& > .MuiBox-root > .MuiBox-root:first-of-type > svg:first-of-type': {
+    color: resolveBrandInteractionColor(
+      theme.palette.primary.main,
+      [theme.palette.background.disabled],
+      theme.palette.primary.border,
+    ),
+  },
+});
 
 type SummarySource = Pick<
   IUseCompanyStep,
@@ -101,7 +113,9 @@ export function CompanyHomeSummaryCards({
           return (
             <Box
               key={cardProps.text}
+              data-company-home-card="true"
               sx={(theme) => ({
+                ...homeCardIconSx(theme),
                 minWidth: 0,
                 display: 'flex',
                 flexDirection: 'column',
@@ -127,10 +141,12 @@ export function CompanyHomeSummaryCards({
           <Box sx={{ ...launchCardsGridSxResolved, mt: 3, mb: 16 }}>
             {showActionPlanLaunchGroup && actionPlanLaunchGroup && (
               <Box
+                data-company-home-card="true"
                 sx={[
                   launchCardShellSx,
                   (theme) => ({
                     ...companyGlassCardSx(theme),
+                    ...homeCardIconSx(theme),
                     '& > .MuiBox-root': {
                       bgcolor: 'transparent',
                       backgroundImage: 'none',
@@ -159,10 +175,12 @@ export function CompanyHomeSummaryCards({
               return (
                 <Box
                   key={`${cardProps.text}-${index}`}
+                  data-company-home-card="true"
                   sx={[
                     launchCardShellSx,
                     (theme) => ({
                       ...companyGlassCardSx(theme),
+                      ...homeCardIconSx(theme),
                       '& > .MuiBox-root': {
                         bgcolor: 'transparent',
                         backgroundImage: 'none',
@@ -193,9 +211,11 @@ export function CompanyHomeSummaryCards({
             })}
             {showFormsLaunchGroup && (
               <Box
+                data-company-home-card="true"
                 sx={(theme) => ({
                   ...(formsCardShellSx as object),
                   ...companyGlassCardSx(theme),
+                  ...homeCardIconSx(theme),
                   '& > .MuiBox-root': {
                     bgcolor: 'transparent',
                     border: 0,
