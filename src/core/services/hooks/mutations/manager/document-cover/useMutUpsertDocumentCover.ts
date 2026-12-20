@@ -110,6 +110,10 @@ export function useMutUpsertDocumentCover() {
             resp.companyId,
           ]);
           queryClient.invalidateQueries([QueryEnum.COMPANY, resp.companyId]);
+          queryClient.invalidateQueries([
+            'pgr-model-builder-preview',
+            resp.companyId,
+          ]);
         }
 
         enqueueSnackbar('Capa do documento salva com sucesso', {

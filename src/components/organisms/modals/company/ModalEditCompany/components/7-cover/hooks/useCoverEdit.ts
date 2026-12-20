@@ -2,6 +2,7 @@ import deepEqual from 'deep-equal';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useWizard } from 'react-use-wizard';
+import { useSnackbar } from 'notistack';
 
 import { initialPhotoState } from 'components/organisms/modals/ModalUploadPhoto';
 
@@ -56,10 +57,10 @@ const DEFAULT_COVER_VALUES: ICoverFormData = {
   logoY: 58,
   maxLogoWidth: 212,
   maxLogoHeight: 141,
-  establishmentLogoX: 560,
-  establishmentLogoY: 530,
-  maxEstablishmentLogoWidth: 80,
-  maxEstablishmentLogoHeight: 48,
+  establishmentLogoX: 103,
+  establishmentLogoY: 580,
+  maxEstablishmentLogoWidth: 240,
+  maxEstablishmentLogoHeight: 60,
   titleX: 103,
   titleY: 310,
   titleBoxX: 464,
@@ -85,6 +86,7 @@ export const useCoverEdit = ({
   onCloseUnsaved: onCloseUnsavedProp,
 }: IUseAddCompany) => {
   const { previousStep } = useWizard();
+  const { enqueueSnackbar } = useSnackbar();
   const { onStackOpenModal, onCloseModal } = useModal();
   const upsertCoverMutation = useMutUpsertDocumentCover();
   const { data: covers, isLoading: isLoadingCovers } = useQueryDocumentCovers(
@@ -99,6 +101,67 @@ export const useCoverEdit = ({
   const { reset, handleSubmit, setValue, watch } = form;
 
   const backgroundImagePath = watch('backgroundImagePath');
+  const [generatedFile, setGeneratedFile] = useState<File | null>(null);
+  const [generatedImageUrl, setGeneratedImageUrl] = useState<string>();
+  const [showGenerator, setShowGenerator] = useState(false);
+  const [generatorOpened, setGeneratorOpened] = useState(false);
+  const toggleGenerator = () => {
+    setGeneratorOpened(true);
+    setShowGenerator((open) => !open);
+  };
+  const [downloadingCover, setDownloadingCover] = useState(false);
+  const downloadCurrentCover = async () => {
+    setDownloadingCover(true);
+    try {
+      const response = generatedFile
+        ? undefined
+        : await api.get(
+            `${ApiRoutesEnum.DOCUMENT_COVER.replace(':companyId', companyData.id)}/${form.getValues('id')}/image`,
+            { responseType: 'blob' },
+          );
+      const blob: Blob = generatedFile || response!.data;
+      const extension =
+        (
+          {
+            'image/jpeg': 'jpg',
+            'image/png': 'png',
+            'image/webp': 'webp',
+            'image/gif': 'gif',
+            'image/svg+xml': 'svg',
+            'image/heif': 'heic',
+            'image/avif': 'avif',
+          } as Record<string, string>
+        )[blob.type] || 'png';
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `capa-da-empresa.${extension}`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      enqueueSnackbar('Não foi possível baixar a imagem da capa.', {
+        variant: 'error',
+      });
+    } finally {
+      setDownloadingCover(false);
+    }
+  };
+  useEffect(() => {
+    if (!generatedFile) {
+      setGeneratedImageUrl(undefined);
+      return;
+    }
+    const url = URL.createObjectURL(generatedFile);
+    setGeneratedImageUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [generatedFile]);
+  const applyGeneratedCover = (file: File, values: Partial<ICoverFormData>) => {
+    Object.entries(values).forEach(([key, value]) =>
+      setValue(key as keyof ICoverFormData, value, { shouldDirty: true }),
+    );
+    setGeneratedFile(file);
+    setShowGenerator(false);
+  };
 
   // Load existing cover data
   useEffect(() => {
@@ -117,11 +180,13 @@ export const useCoverEdit = ({
           props?.logoProps?.maxLogoHeight ?? DEFAULT_COVER_VALUES.maxLogoHeight,
         establishmentLogoX:
           props?.establishmentLogoProps?.x ??
+          props?.companyProps?.x ??
           DEFAULT_COVER_VALUES.establishmentLogoX,
         establishmentLogoY:
           props?.establishmentLogoProps?.y ??
-          props?.companyProps?.y ??
-          DEFAULT_COVER_VALUES.establishmentLogoY,
+          (props?.companyProps?.y != null
+            ? props.companyProps.y + 70
+            : DEFAULT_COVER_VALUES.establishmentLogoY),
         maxEstablishmentLogoWidth:
           props?.establishmentLogoProps?.maxLogoWidth ??
           DEFAULT_COVER_VALUES.maxEstablishmentLogoWidth,
@@ -233,6 +298,7 @@ export const useCoverEdit = ({
   });
 
   const uploadBackgroundImage = async (file: File) => {
+    setGeneratedFile(null);
     const formData = form.getValues();
     const json = buildCoverJson(formData);
 
@@ -294,9 +360,20 @@ export const useCoverEdit = ({
     const coverProps = buildCoverJson(formData).coverProps;
     const previewWorkspace = pickPreviewThirdPartyWorkspace();
 
+    const backgroundImageBase64 = generatedFile
+      ? await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = reject;
+          reader.readAsDataURL(generatedFile);
+        })
+      : undefined;
     const previewData = {
       logoUrl: companyData.logoUrl,
-      backgroundImageUrl: formData.backgroundImagePath,
+      backgroundImageUrl: generatedFile
+        ? undefined
+        : formData.backgroundImagePath,
+      backgroundImageBase64,
       title: 'Título do Documento',
       version: 'Versão 1.0',
       companyName: companyData.name || companyData.fantasy,
@@ -344,7 +421,10 @@ export const useCoverEdit = ({
   };
 
   const onSubmit = handleSubmit(async (data) => {
-    if (deepEqual(data, form.formState.defaultValues, { strict: true })) {
+    if (
+      !generatedFile &&
+      deepEqual(data, form.formState.defaultValues, { strict: true })
+    ) {
       onCloseModal(ModalEnum.COMPANY_EDIT);
       return;
     }
@@ -356,6 +436,7 @@ export const useCoverEdit = ({
       name: data.name,
       json,
       companyId: companyData.id,
+      file: generatedFile || undefined,
     });
 
     onCloseModal(ModalEnum.COMPANY_EDIT);
@@ -369,7 +450,14 @@ export const useCoverEdit = ({
     onCloseUnsaved,
     handleAddBackgroundImage,
     handleFileDrop,
-    backgroundImagePath,
+    backgroundImagePath: generatedImageUrl || backgroundImagePath,
+    showGenerator,
+    toggleGenerator,
+    generatorOpened,
+    downloadCurrentCover,
+    downloadingCover,
+    applyGeneratedCover,
+    hasGeneratedCover: Boolean(generatedFile),
     handlePreview,
     isPreviewLoading,
   };

@@ -13,6 +13,8 @@ import { FormProvider } from 'react-hook-form';
 
 import { IUseAddCompany } from '../../hooks/useEditCompany';
 import { useCoverEdit } from './hooks/useCoverEdit';
+import { StandardCoverGenerator } from './StandardCoverGenerator';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 
 const DropzoneContainer = styled(Box)`
   position: relative;
@@ -68,6 +70,13 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
     backgroundImagePath,
     handlePreview,
     isPreviewLoading,
+    showGenerator,
+    toggleGenerator,
+    generatorOpened,
+    downloadCurrentCover,
+    downloadingCover,
+    applyGeneratedCover,
+    hasGeneratedCover,
   } = useCoverEdit(props);
 
   const { control, setValue } = form;
@@ -130,6 +139,41 @@ export const CoverModalCompanyStep = (props: IUseAddCompany) => {
               Clique na imagem ou arraste e solte para fazer upload de uma nova
               capa
             </SText>
+            {backgroundImagePath && (
+              <SActionButton
+                appearance="glass"
+                loading={downloadingCover}
+                onClick={downloadCurrentCover}
+              >
+                Baixar capa atual
+              </SActionButton>
+            )}
+            <SActionButton
+              appearance="glass"
+              onClick={toggleGenerator}
+              aria-expanded={showGenerator}
+            >
+              {showGenerator
+                ? 'Recolher criador de capa'
+                : 'Criar capa com a logomarca'}
+            </SActionButton>
+            {hasGeneratedCover && (
+              <SText fontSize={12} color="text.secondary">
+                Nova capa preparada. Clique em Salvar para aplicar à empresa.
+              </SText>
+            )}
+            {generatorOpened && (
+              <Box hidden={!showGenerator} sx={{ width: '100%' }}>
+                <StandardCoverGenerator
+                  companyId={props.companyData.id}
+                  companyName={
+                    props.companyData.name || props.companyData.fantasy || ''
+                  }
+                  logoUrl={props.companyData.logoUrl || undefined}
+                  onApply={applyGeneratedCover}
+                />
+              </Box>
+            )}
           </SFlex>
         </CompanySettingsSection>
         <CompanySettingsSection
