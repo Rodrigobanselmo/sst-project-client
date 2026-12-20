@@ -180,6 +180,7 @@ export const DOCUMENT_TYPE_BREADCRUMB_LABELS: Record<number, string> = {
   3: 'Insalubridade',
   4: 'LTCAT',
   5: 'FRPS',
+  6: 'OS — Ordem de Serviço',
 };
 
 export type DocumentsSubareaNavItem = {
@@ -195,6 +196,7 @@ export function getDocumentsSubareaNavItems(): DocumentsSubareaNavItem[] {
     { label: DOCUMENT_TYPE_BREADCRUMB_LABELS[3], active: 3 },
     { label: DOCUMENT_TYPE_BREADCRUMB_LABELS[4], active: 4 },
     { label: DOCUMENT_TYPE_BREADCRUMB_LABELS[5], active: 5 },
+    { label: DOCUMENT_TYPE_BREADCRUMB_LABELS[6], active: 6 },
   ];
 }
 

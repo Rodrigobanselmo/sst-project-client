@@ -40,15 +40,20 @@ Font.register({
   ],
 });
 
-export default function PdfOSPage({ data }: { data: IPdfOSData }) {
+export default function PdfOSPage({
+  data,
+  template = false,
+}: {
+  data: IPdfOSData;
+  template?: boolean;
+}) {
   const os = data.os;
   const sector = data.sector;
   const employee = data.employee;
-  const consultant = data.consultantCompany;
   const actualCompany = data.actualCompany;
   const risks = data.risks;
-  const epis = data.epis;
-  const epcs = data.epcs;
+  const epis = [...data.epis];
+  const epcs = [...data.epcs];
   const adms = data.adms;
   const font = data.font;
   const allRisks = risks?.filter((r) => r.riskFactor.type != RiskEnum.OUTROS);
@@ -71,265 +76,282 @@ export default function PdfOSPage({ data }: { data: IPdfOSData }) {
   let index = 0;
 
   return (
-    <Page style={s.page}>
+    <Page size="A4" style={[s.page, { justifyContent: 'flex-start' }]}>
       <View>
         <View>
           {/* title */}
           <>
-            <View fixed style={{ flexDirection: 'row', marginBottom: 12 }}>
-              <View style={{ flexGrow: 1, maxHeight: 30 }}>
-                <Image
-                  style={s.image}
-                  src={
-                    consultant?.logoUrl + '?noCache=' + Math.random().toString()
-                  }
-                />
+            <View
+              fixed
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginBottom: 12,
+                minHeight: 40,
+              }}
+            >
+              <View style={{ width: 90, flexShrink: 0 }}>
+                {actualCompany?.logoUrl && (
+                  <Image
+                    style={{ width: 80, height: 36, objectFit: 'contain' }}
+                    src={{
+                      uri: actualCompany.logoUrl.startsWith('https://')
+                        ? `/_next/image?url=${encodeURIComponent(actualCompany.logoUrl)}&w=256&q=75`
+                        : actualCompany.logoUrl,
+                      headers: { Accept: 'image/jpeg' },
+                    }}
+                  />
+                )}
               </View>
-              <View style={{ flexGrow: 1 }}>
-                <Text style={s.title}>ORDEM DE SERVIÇO</Text>
-                <Text style={s.title2}>
-                  {actualCompany?.fantasy || actualCompany?.name}{' '}
+              <View style={{ flex: 1 }}>
+                <Text style={[s.title, { width: '100%' }]}>
+                  ORDEM DE SERVIÇO
+                </Text>
+                <Text style={[s.title2, { width: '100%' }]}>
+                  {actualCompany?.fantasy || actualCompany?.name}
                 </Text>
               </View>
-              <View style={{ flexGrow: 1 }}>
-                <Image
-                  style={s.image}
-                  src={
-                    actualCompany?.logoUrl +
-                    '?noCache=' +
-                    Math.random().toString()
-                  }
-                />
-              </View>
+              <View style={{ width: 90, flexShrink: 0 }} />
             </View>
           </>
 
-          {/* 1 Funcionario */}
-          <>
-            <View style={[sm.mb2, s.tableBox, sm.mt6]}>
-              <View style={[s.tableH, sm.darkRow]}>
-                <Text style={s.bodyB}>Funcionário</Text>
-              </View>
+          {!template && (
+            <>
+              {/* 1 Funcionario */}
+              <>
+                <View style={[sm.mb2, s.tableBox, sm.mt6]}>
+                  <View style={[s.tableH, sm.darkRow]}>
+                    <Text style={s.bodyB}>Funcionário</Text>
+                  </View>
 
-              {/* - Funcionario - dados */}
-              <View style={sm.row}>
-                <View style={[s.table1, s.mrl]}>
-                  <Text style={s.label}>Nome Completo:</Text>
-                  <Text style={s.tableBody}>{employee.name}</Text>
-                </View>
+                  {/* - Funcionario - dados */}
+                  <View style={sm.row}>
+                    <View style={[s.table1, s.mrl]}>
+                      <Text style={s.label}>Nome Completo:</Text>
+                      <Text style={s.tableBody}>{employee.name}</Text>
+                    </View>
 
-                <View style={[s.table1, s.mrl]}>
-                  <Text style={s.label}>CPF:</Text>
-                  <Text style={s.tableBody}>{cpfMask.mask(employee.cpf)}</Text>
-                </View>
-              </View>
+                    <View style={[s.table1, s.mrl]}>
+                      <Text style={s.label}>CPF:</Text>
+                      <Text style={s.tableBody}>
+                        {cpfMask.mask(employee.cpf)}
+                      </Text>
+                    </View>
+                  </View>
 
-              {/* - Funcionario - empresa */}
-              <View style={sm.row}>
-                <View style={[s.table1]}>
-                  <Text style={s.label}>Setor:</Text>
-                  <Text style={s.tableBody}>{sector?.name}</Text>
-                </View>
-
-                <View style={[s.table1]}>
-                  <Text style={s.label}>Função:</Text>
-                  <Text style={s.tableBody}>
-                    {employee?.hierarchy?.name.slice(0, 100)}
-                  </Text>
-                </View>
-              </View>
-
-              {/* - Estabelecimentos - empresa */}
-              {actualCompany?.workspace &&
-                actualCompany.workspace.length > 1 &&
-                data?.workspaces?.length && (
+                  {/* - Funcionario - empresa */}
                   <View style={sm.row}>
                     <View style={[s.table1]}>
-                      <Text style={s.label}>Estabelecimento(s):</Text>
+                      <Text style={s.label}>Setor:</Text>
+                      <Text style={s.tableBody}>{sector?.name}</Text>
+                    </View>
+
+                    <View style={[s.table1]}>
+                      <Text style={s.label}>Função:</Text>
                       <Text style={s.tableBody}>
-                        {data?.workspaces.map((w) => w.name).join(', ')}
+                        {employee?.hierarchy?.name.slice(0, 100)}
                       </Text>
                     </View>
                   </View>
-                )}
-            </View>
-          </>
 
-          {/* 1 Desc */}
-          <>
-            <View style={[sm.mb2, s.tableBox, sm.mt8]}>
-              <View style={[s.tableHB, sm.darkRow]}>
-                <Text style={s.h2}>DESCRIÇÃO DA ATIVIDADE</Text>
-              </View>
-
-              {/* - Funcionario - dados */}
-              <View style={sm.row}>
-                <View style={[s.table1, s.mrl]}>
-                  <Text style={s.body}>
-                    {employee?.hierarchy?.description || ''}
-                  </Text>
+                  {/* - Estabelecimentos - empresa */}
+                  {actualCompany?.workspace &&
+                    actualCompany.workspace.length > 1 &&
+                    data?.workspaces?.length && (
+                      <View style={sm.row}>
+                        <View style={[s.table1]}>
+                          <Text style={s.label}>Estabelecimento(s):</Text>
+                          <Text style={s.tableBody}>
+                            {data?.workspaces.map((w) => w.name).join(', ')}
+                          </Text>
+                        </View>
+                      </View>
+                    )}
                 </View>
-              </View>
-            </View>
-          </>
+              </>
 
-          {/* Risks */}
-          <>
-            <View style={[sm.mb2, s.tableBox, sm.mt8]}>
-              <View style={[s.tableHB, sm.darkRow]}>
-                <Text style={s.h2}>IDENTIFICAÇÃO DOS RISCOS AMBIENTAIS</Text>
-              </View>
-              <View style={[s.tableHB]}>
-                <Text style={s.h2}>RISCOS / FONTES GERADORAS</Text>
-              </View>
+              {/* 1 Desc */}
+              <>
+                <View style={[sm.mb2, s.tableBox, sm.mt8]}>
+                  <View style={[s.tableHB, sm.darkRow]}>
+                    <Text style={s.h2}>DESCRIÇÃO DA ATIVIDADE</Text>
+                  </View>
 
-              {/* - RISK ROWS */}
-              {isNoRisk && (
-                <Text
-                  style={[
-                    s.body,
-                    { width: 420, padding: 10, paddingHorizontal: 10 },
-                  ]}
-                >
-                  Ausência de risco específico
-                </Text>
-              )}
-              {sortArray(allRisks, {
-                by: 'riskName',
-                order: 'asc',
-                computed: { riskName: (v) => v.riskFactor.name },
-              }).map((risk, index) => {
-                const last = allRisks.length - 1 == index;
-                const riskId = risk.riskFactor?.id || risk.riskData?.riskId;
-                return (
-                  <View
-                    style={[
-                      sm.row,
-                      { ...(!last && { borderBottom: '1 solid #000' }) },
-                    ]}
-                  >
-                    <View
+                  {/* - Funcionario - dados */}
+                  <View style={sm.row}>
+                    <View style={[s.table1, s.mrl]}>
+                      <Text style={s.body}>
+                        {employee?.hierarchy?.description || ''}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </>
+
+              {/* Risks */}
+              <>
+                <View style={[sm.mb2, s.tableBox, sm.mt8]}>
+                  <View style={[s.tableHB, sm.darkRow]}>
+                    <Text style={s.h2}>
+                      IDENTIFICAÇÃO DOS RISCOS AMBIENTAIS
+                    </Text>
+                  </View>
+                  <View style={[s.tableHB]}>
+                    <Text style={s.h2}>RISCOS / FONTES GERADORAS</Text>
+                  </View>
+
+                  {/* - RISK ROWS */}
+                  {isNoRisk && (
+                    <Text
                       style={[
-                        s.table1,
-                        { flexDirection: 'column', alignItems: 'flex-start' },
+                        s.body,
+                        { width: 420, padding: 10, paddingHorizontal: 10 },
                       ]}
                     >
-                      <Text style={s.body}>
-                        <Text style={{ fontWeight: 'extrabold' }}>
-                          {index + 1}.
-                        </Text>{' '}
-                        {risk.riskFactor.name}
-                      </Text>
+                      Ausência de risco específico
+                    </Text>
+                  )}
+                  {sortArray(allRisks, {
+                    by: 'riskName',
+                    order: 'asc',
+                    computed: { riskName: (v) => v.riskFactor.name },
+                  }).map((risk, index) => {
+                    const last = allRisks.length - 1 == index;
+                    const riskId = risk.riskFactor?.id || risk.riskData?.riskId;
+                    return (
+                      <View
+                        style={[
+                          sm.row,
+                          { ...(!last && { borderBottom: '1 solid #000' }) },
+                        ]}
+                      >
+                        <View
+                          style={[
+                            s.table1,
+                            {
+                              flexDirection: 'column',
+                              alignItems: 'flex-start',
+                            },
+                          ]}
+                        >
+                          <Text style={s.body}>
+                            <Text style={{ fontWeight: 'extrabold' }}>
+                              {index + 1}.
+                            </Text>{' '}
+                            {risk.riskFactor.name}
+                          </Text>
 
-                      <View style={[s.textBoxWrap, sm.mt2, sm.mb2]}>
-                        {!!font[riskId] &&
-                          font[riskId].map((fg) => {
-                            return (
-                              <Text
-                                style={[
-                                  sm.body,
-                                  sm.tBox,
-                                  sm.mt2,
-                                  sm.darkLightRow,
-                                ]}
-                              >
-                                {fg.name}
-                              </Text>
-                            );
-                          })}
+                          <View style={[s.textBoxWrap, sm.mt2, sm.mb2]}>
+                            {!!font[riskId] &&
+                              font[riskId].map((fg) => {
+                                return (
+                                  <Text
+                                    style={[
+                                      sm.body,
+                                      sm.tBox,
+                                      sm.mt2,
+                                      sm.darkLightRow,
+                                    ]}
+                                  >
+                                    {fg.name}
+                                  </Text>
+                                );
+                              })}
+                          </View>
+                        </View>
                       </View>
-                    </View>
+                    );
+                  })}
+                </View>
+              </>
+
+              {/* EPI EPC */}
+              <>
+                <View style={[sm.mb2, s.tableBox, sm.mt8]}>
+                  <View style={[s.tableHB, sm.darkRow]}>
+                    <Text style={s.h2}>MEDIDAS PREVENTIVAS</Text>
                   </View>
-                );
-              })}
-            </View>
-          </>
+                  <View style={[s.tableEpi]}>
+                    <View style={[{ borderRight: '1 solid #000', flex: 1 }]}>
+                      <Text style={s.h2}>
+                        EQUIPAMENTOS DE PROTEÇÃO INDIVIDUAL
+                      </Text>
+                    </View>
 
-          {/* EPI EPC */}
-          <>
-            <View style={[sm.mb2, s.tableBox, sm.mt8]}>
-              <View style={[s.tableHB, sm.darkRow]}>
-                <Text style={s.h2}>MEDIDAS PREVENTIVAS</Text>
-              </View>
-              <View style={[s.tableEpi]}>
-                <View style={[{ borderRight: '1 solid #000', flex: 1 }]}>
-                  <Text style={s.h2}>EQUIPAMENTOS DE PROTEÇÃO INDIVIDUAL</Text>
-                </View>
+                    <View style={[{ flex: 1 }]}>
+                      <Text style={s.h2}>EPC</Text>
+                    </View>
 
-                <View style={[{ flex: 1 }]}>
-                  <Text style={s.h2}>EPC</Text>
-                </View>
-
-                {/* <View style={[{ flex: 1 }]}>
+                    {/* <View style={[{ flex: 1 }]}>
                   <Text style={s.h2}>Outras Medidas</Text>
                 </View> */}
-              </View>
+                  </View>
 
-              {/* - RISK ROWS */}
-              <View style={[s.tableEpi, { minWidth: 100 }]}>
-                <View style={[{ borderRight: '1 solid #000', flex: 1 }]}>
-                  {sortArray(epis, {
-                    by: 'equipment',
-                    order: 'asc',
-                    computed: { equipment: (v) => v.epi?.equipment },
-                  }).map((epi, index) => {
-                    return (
-                      <View style={[sm.row]}>
-                        <View
-                          style={[
-                            s.table1,
-                            {
-                              flexDirection: 'column',
-                              alignItems: 'flex-start',
-                            },
-                          ]}
-                        >
-                          <Text style={s.body}>
-                            {epi.epiId != 0 && (
-                              <Text style={{ fontWeight: 'extrabold' }}>
-                                {index + 1}.
+                  {/* - RISK ROWS */}
+                  <View style={[s.tableEpi, { minWidth: 100 }]}>
+                    <View style={[{ borderRight: '1 solid #000', flex: 1 }]}>
+                      {sortArray(epis, {
+                        by: 'equipment',
+                        order: 'asc',
+                        computed: { equipment: (v) => v.epi?.equipment },
+                      }).map((epi, index) => {
+                        return (
+                          <View style={[sm.row]}>
+                            <View
+                              style={[
+                                s.table1,
+                                {
+                                  flexDirection: 'column',
+                                  alignItems: 'flex-start',
+                                },
+                              ]}
+                            >
+                              <Text style={s.body}>
+                                {epi.epiId != 0 && (
+                                  <Text style={{ fontWeight: 'extrabold' }}>
+                                    {index + 1}.
+                                  </Text>
+                                )}{' '}
+                                ({epi.epi?.ca}) - {epi.epi?.equipment}
                               </Text>
-                            )}{' '}
-                            ({epi.epi?.ca}) - {epi.epi?.equipment}
-                          </Text>
-                        </View>
-                      </View>
-                    );
-                  })}
-                </View>
+                            </View>
+                          </View>
+                        );
+                      })}
+                    </View>
 
-                <View style={[{ flex: 1 }]}>
-                  {sortArray(epcs, {
-                    by: 'medName',
-                    order: 'asc',
-                    computed: { medName: (v) => v.recMed?.medName },
-                  }).map((epc, index) => {
-                    return (
-                      <View style={[sm.row]}>
-                        <View
-                          style={[
-                            s.table1,
-                            {
-                              flexDirection: 'column',
-                              alignItems: 'flex-start',
-                            },
-                          ]}
-                        >
-                          <Text style={s.body}>
-                            {epc.recMedId != '0' && (
-                              <Text style={{ fontWeight: 'extrabold' }}>
-                                {index + 1}.
+                    <View style={[{ flex: 1 }]}>
+                      {sortArray(epcs, {
+                        by: 'medName',
+                        order: 'asc',
+                        computed: { medName: (v) => v.recMed?.medName },
+                      }).map((epc, index) => {
+                        return (
+                          <View style={[sm.row]}>
+                            <View
+                              style={[
+                                s.table1,
+                                {
+                                  flexDirection: 'column',
+                                  alignItems: 'flex-start',
+                                },
+                              ]}
+                            >
+                              <Text style={s.body}>
+                                {epc.recMedId != '0' && (
+                                  <Text style={{ fontWeight: 'extrabold' }}>
+                                    {index + 1}.
+                                  </Text>
+                                )}{' '}
+                                {epc.recMed?.medName}
                               </Text>
-                            )}{' '}
-                            {epc.recMed?.medName}
-                          </Text>
-                        </View>
-                      </View>
-                    );
-                  })}
-                </View>
+                            </View>
+                          </View>
+                        );
+                      })}
+                    </View>
 
-                {/* <View style={[{ flex: 1 }]}>
+                    {/* <View style={[{ flex: 1 }]}>
                   {sortArray(adms, {
                     by: 'medName',
                     order: 'asc',
@@ -357,10 +379,11 @@ export default function PdfOSPage({ data }: { data: IPdfOSData }) {
                     );
                   })}
                 </View> */}
-              </View>
-            </View>
-          </>
-
+                  </View>
+                </View>
+              </>
+            </>
+          )}
           {/* 1 MED */}
           {list.map((row, i) => {
             return (
@@ -368,7 +391,7 @@ export default function PdfOSPage({ data }: { data: IPdfOSData }) {
                 <View wrap={false} style={[sm.mb2, s.tableBox, sm.mt8]}>
                   <View style={[s.tableHB, sm.darkRow]}>
                     <Text
-                      style={s.h1}
+                      style={[s.h1, { width: '100%', flexShrink: 1 }]}
                     >{`${romansNumbers[i]} - ${row.label}`}</Text>
                   </View>
 
@@ -408,7 +431,7 @@ export default function PdfOSPage({ data }: { data: IPdfOSData }) {
         </View>
       </View>
 
-      <View>
+      <View wrap={false} style={{ marginTop: 20 }}>
         {/* Signatures */}
         <>
           <View

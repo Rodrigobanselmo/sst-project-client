@@ -1,16 +1,11 @@
+import dynamic from 'next/dynamic';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { Tooltip } from '@mui/material';
 import type { MouseEventHandler } from 'react';
 
 import { Box, BoxProps } from '@mui/material';
-import SFlex from 'components/atoms/SFlex';
 import STableTitle from 'components/atoms/STable/components/STableTitle';
-import SText from 'components/atoms/SText';
 import SWizardBox from 'components/atoms/SWizardBox';
-import {
-  COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP,
-  COMPANY_HOME_CARDS_GRID_GAP,
-} from 'components/organisms/main/CompanyFlow/company-flow-compact-shortcuts.styles';
 import { ModalAddDocPCMSOVersion } from 'components/organisms/modals/ModalAddDocVersion/main/ModalAddDocPCMSOVersion';
 import { ModalAddDocPGRVersion } from 'components/organisms/modals/ModalAddDocVersion/main/ModalAddDocPGRVersion';
 import { ModalAddDocPERICULOSIDADEVersion } from 'components/organisms/modals/ModalAddDocVersion/main/ModalAddDocPERICULOSIDADEVersion';
@@ -34,12 +29,19 @@ import {
   pickDefaultWorkspace,
 } from 'core/utils/helpers/pick-default-workspace.util';
 
+const OsDocumentPreview = dynamic(
+  () =>
+    import('components/organisms/osDocument/OsDocumentPreview').then(
+      (m) => m.OsDocumentPreview,
+    ),
+  { ssr: false },
+);
+
 export interface ICompanyStage extends Partial<BoxProps>, IUseCompanyStep {}
 
 export const DocumentsStage = ({
   company,
   isLoading,
-  documentsStepMemo,
   documentsModelsStepMemo,
   query,
   ...props
@@ -47,7 +49,7 @@ export const DocumentsStage = ({
   const router = useRouter();
   const requestedPage = Number(router.query.active ?? 0);
   const activePage =
-    Number.isInteger(requestedPage) && requestedPage >= 0 && requestedPage <= 5
+    Number.isInteger(requestedPage) && requestedPage >= 0 && requestedPage <= 6
       ? requestedPage
       : 0;
   const companyId = router.query.companyId as string;
@@ -91,6 +93,40 @@ export const DocumentsStage = ({
     )?.name;
   }, [tabWorkspaceId, workspaces?.results]);
 
+  const editModelsToolbarAction =
+    documentsModelsStepMemo.length > 0
+      ? documentsModelsStepMemo.map((actionProps) => {
+          const ActionIcon = actionProps.icon;
+          return (
+            <Tooltip
+              key={actionProps.text}
+              title={actionProps.tooltipText || ''}
+            >
+              <span>
+                <SActionButton
+                  appearance="command"
+                  startIcon={<ActionIcon />}
+                  disabled={actionProps.disabled}
+                  loading={actionProps.loading}
+                  onClick={
+                    actionProps.onClick as unknown as MouseEventHandler<HTMLButtonElement>
+                  }
+                >
+                  {actionProps.text}
+                </SActionButton>
+              </span>
+            </Tooltip>
+          );
+        })
+      : undefined;
+
+  if (activePage === 6)
+    return (
+      <Box {...props} sx={{ pt: 8 }}>
+        <OsDocumentPreview key={companyId} companyId={companyId} />
+      </Box>
+    );
+
   return (
     <Box
       {...props}
@@ -99,87 +135,6 @@ export const DocumentsStage = ({
         ...(props.sx ? (Array.isArray(props.sx) ? props.sx : [props.sx]) : []),
       ]}
     >
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-          alignItems: 'start',
-          gap: COMPANY_HOME_CARDS_GRID_GAP,
-          mt: 0,
-          mb: 18,
-          position: 'relative',
-          zIndex: 1,
-        }}
-      >
-        <Box component="section">
-          <SFlex
-            align="center"
-            gap={COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP}
-            flexWrap="wrap"
-          >
-            <SText fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
-              Controle de Vencimento:
-            </SText>
-            {documentsStepMemo.map((actionProps) => {
-              const ActionIcon = actionProps.icon;
-              return (
-                <Tooltip
-                  key={actionProps.text}
-                  title={actionProps.tooltipText || ''}
-                >
-                  <span>
-                    <SActionButton
-                      appearance="command"
-                      startIcon={<ActionIcon />}
-                      disabled={actionProps.disabled}
-                      loading={actionProps.loading}
-                      onClick={
-                        actionProps.onClick as unknown as MouseEventHandler<HTMLButtonElement>
-                      }
-                    >
-                      {actionProps.text}
-                    </SActionButton>
-                  </span>
-                </Tooltip>
-              );
-            })}
-          </SFlex>
-        </Box>
-        <Box component="section">
-          <SFlex
-            align="center"
-            gap={COMPANY_FLOW_COMPACT_SHORTCUTS_FLEX_GAP}
-            flexWrap="wrap"
-          >
-            <SText fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
-              Modelos:
-            </SText>
-            {documentsModelsStepMemo.map((actionProps) => {
-              const ActionIcon = actionProps.icon;
-              return (
-                <Tooltip
-                  key={actionProps.text}
-                  title={actionProps.tooltipText || ''}
-                >
-                  <span>
-                    <SActionButton
-                      appearance="command"
-                      startIcon={<ActionIcon />}
-                      disabled={actionProps.disabled}
-                      loading={actionProps.loading}
-                      onClick={
-                        actionProps.onClick as unknown as MouseEventHandler<HTMLButtonElement>
-                      }
-                    >
-                      {actionProps.text}
-                    </SActionButton>
-                  </span>
-                </Tooltip>
-              );
-            })}
-          </SFlex>
-        </Box>
-      </Box>
       {isLoadingAllWorkspaces && <SSkeleton height={280} />}
       {!isLoadingAllWorkspaces && !workspaces?.results?.length && (
         <Box mb={2} mt={1} color="text.secondary" fontSize={13}>
@@ -208,6 +163,7 @@ export const DocumentsStage = ({
                   workspaceId: tabWorkspaceId,
                 }}
                 companyFlowSticky
+                toolbarBeforeReload={editModelsToolbarAction}
               />
               <ModalAddDocPGRVersion />{' '}
             </>
@@ -224,6 +180,7 @@ export const DocumentsStage = ({
                   workspaceId: tabWorkspaceId,
                 }}
                 companyFlowSticky
+                toolbarBeforeReload={editModelsToolbarAction}
               />
               <ModalAddDocPCMSOVersion />{' '}
             </>
@@ -240,6 +197,7 @@ export const DocumentsStage = ({
                   workspaceId: tabWorkspaceId,
                 }}
                 companyFlowSticky
+                toolbarBeforeReload={editModelsToolbarAction}
               />
               <ModalAddDocPERICULOSIDADEVersion />{' '}
             </>
@@ -256,6 +214,7 @@ export const DocumentsStage = ({
                   workspaceId: tabWorkspaceId,
                 }}
                 companyFlowSticky
+                toolbarBeforeReload={editModelsToolbarAction}
               />
               <ModalAddDocINSALUBRIDADEVersion />{' '}
             </>
@@ -272,6 +231,7 @@ export const DocumentsStage = ({
                   workspaceId: tabWorkspaceId,
                 }}
                 companyFlowSticky
+                toolbarBeforeReload={editModelsToolbarAction}
               />
               <ModalAddDocLTCATVersion />{' '}
             </>
@@ -288,6 +248,7 @@ export const DocumentsStage = ({
                   workspaceId: tabWorkspaceId,
                 }}
                 companyFlowSticky
+                toolbarBeforeReload={editModelsToolbarAction}
               />
               <ModalAddDocFRPSVersion />{' '}
             </>

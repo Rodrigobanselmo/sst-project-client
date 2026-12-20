@@ -1,3 +1,7 @@
+import {
+  resolveModelScope,
+  SYSTEM_OS_COMPANY_ID,
+} from 'core/constants/company-models-navigation.constants';
 import { useEffect, useState } from 'react';
 
 import { initialCompanySelectState } from 'components/organisms/modals/ModalSelectCompany';
@@ -8,7 +12,12 @@ import { RoutesEnum } from 'core/enums/routes.enums';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { useModal } from 'core/hooks/useModal';
 import { ICompany } from 'core/interfaces/api/ICompany';
-import { useMutCopyOs } from 'core/services/hooks/mutations/manager/os/useMutCopyOs';
+import {
+  queryOS,
+  querySystemOS,
+} from 'core/services/hooks/queries/useQueryOs/useQueryOs';
+import { buildOsSavePayload, pickOsContent, OsContent } from '../os-model';
+import { useSnackbar } from 'notistack';
 import { useMutUpsertOs } from 'core/services/hooks/mutations/manager/os/useMutUpsertOs/useMutUpsertOs';
 import { useQueryOs } from 'core/services/hooks/queries/useQueryOs/useQueryOs';
 
@@ -69,50 +78,101 @@ export const onDownloadOS = async (id: number, companyId?: string) => {
 };
 
 export const useOSForm = () => {
-  const { data: os, isLoading } = useQueryOs();
-  const [data, setData] = useState(os || undefined);
+  const router = useRouter();
+  const { companyId: routeCompanyId } = useGetCompanyId();
+  const companyId =
+    resolveModelScope(router.query.modelScope) === 'system'
+      ? SYSTEM_OS_COMPANY_ID
+      : routeCompanyId;
+  const { data: os, isLoading, isError } = useQueryOs({ companyId });
+  const [data, setData] = useState<OsContent>({});
+  const [importing, setImporting] = useState(false);
+  const [importedFrom, setImportedFrom] = useState('');
+  const { enqueueSnackbar } = useSnackbar();
   const { onStackOpenModal } = useModal();
-  const { companyId } = useGetCompanyId();
 
   useEffect(() => {
-    setData(os || undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setData(pickOsContent(os));
+    setImportedFrom('');
   }, [os]);
 
   const updateMutation = useMutUpsertOs();
-  const copyMutation = useMutCopyOs();
-
   const onSave = async () => {
-    const dt = { ...data };
-    if (dt) {
-      Object.keys(dt).forEach((k) => {
-        if (!(dt as any)[k]) (dt as any)[k] = '';
-      });
-
-      await updateMutation
-        .mutateAsync(dt as any)
-        .then(() => {})
-        .catch(() => {});
+    if (!companyId || isLoading || isError) return;
+    try {
+      await updateMutation.mutateAsync(
+        buildOsSavePayload(data, companyId, os) as any,
+      );
+    } catch {
+      /* Mutation reports the error without discarding the draft. */
     }
   };
 
-  const onCopy = async () => {
+  const onImportSystemModel = async () => {
+    if (!companyId) return;
+    setImporting(true);
+    try {
+      const source = await querySystemOS(companyId);
+      setData(pickOsContent(source.content));
+      setImportedFrom(source.sourceName);
+      enqueueSnackbar(
+        'Padrão carregado para revisão. Clique em Salvar para aplicar.',
+        { variant: 'info' },
+      );
+    } catch {
+      enqueueSnackbar(
+        'Não foi possível carregar o padrão de OS da SimpleSST.',
+        { variant: 'error' },
+      );
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const onCopy = () => {
     onStackOpenModal(ModalEnum.COMPANY_SELECT, {
-      onSelect: (companySelected: ICompany) => {
-        copyMutation
-          .mutateAsync({ copyFromCompanyId: companySelected.id })
-          .then(() => {})
-          .catch(() => {});
+      onSelect: async (companySelected: ICompany) => {
+        setImporting(true);
+        try {
+          const source = await queryOS({ companyId: companySelected.id });
+          if (!source || !Object.values(pickOsContent(source)).some(Boolean)) {
+            enqueueSnackbar(
+              'A empresa selecionada não possui conteúdo de OS.',
+              { variant: 'info' },
+            );
+            return;
+          }
+          setData(pickOsContent(source));
+          setImportedFrom(
+            companySelected.name ||
+              companySelected.fantasy ||
+              'empresa selecionada',
+          );
+          enqueueSnackbar(
+            'Conteúdo carregado para revisão. Clique em Salvar para aplicar.',
+            { variant: 'info' },
+          );
+        } catch {
+          enqueueSnackbar(
+            'Não foi possível carregar o modelo da empresa selecionada.',
+            { variant: 'error' },
+          );
+        } finally {
+          setImporting(false);
+        }
       },
     } as Partial<typeof initialCompanySelectState>);
   };
 
   return {
-    loading: updateMutation.isLoading || isLoading,
+    loading: updateMutation.isLoading || isLoading || importing,
+    isError,
+    importedFrom,
     onSave,
     data,
     setData,
     onCopy,
+    onImportSystemModel,
     onDownloadOS,
     companyId,
   };

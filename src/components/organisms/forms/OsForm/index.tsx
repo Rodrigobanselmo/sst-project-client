@@ -1,138 +1,176 @@
 import React from 'react';
-
-import { getStates } from '@brazilian-utils/brazilian-utils';
-import { Box, BoxProps, Icon } from '@mui/material';
-import { SButton } from 'components/atoms/SButton';
-import SFlex from 'components/atoms/SFlex';
-import { GoogleButton } from 'components/atoms/SSocialButton/GoogleButton/GoogleButton';
-import { SSwitch } from 'components/atoms/SSwitch';
-import STooltip from 'components/atoms/STooltip';
-import { AutocompleteForm } from 'components/molecules/form/autocomplete';
-import { InputForm } from 'components/molecules/form/input';
-import { RadioForm } from 'components/molecules/form/radio';
-import { SDisplaySimpleArray } from 'components/molecules/SDisplaySimpleArray';
+import { Alert, Box, BoxProps, Typography } from '@mui/material';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import SSaveIcon from 'assets/icons/SSaveIcon';
 import { EmployeeSelect } from 'components/organisms/tagSelects/EmployeeSelect';
 import dynamic from 'next/dynamic';
-import { ProfessionalTypeEnum } from 'project/enum/professional-type.enum';
-
-import { SOsIcon } from 'assets/icons/SOsIcon';
-import SUploadIcon from 'assets/icons/SUploadIcon';
-
-import { professionalsOptionsList } from 'core/constants/maps/professionals.map';
-import { useFetchFeedback } from 'core/hooks/useFetchFeedback';
+import UploadOutlined from '@mui/icons-material/UploadOutlined';
+import BadgeOutlined from '@mui/icons-material/BadgeOutlined';
 import { IEmployee } from 'core/interfaces/api/IEmployee';
-import { cpfMask } from 'core/utils/masks/cpf.mask';
-
 import { osList, romansNumbers, useOSForm } from './hooks/useOSForm';
-import { STBox } from './styles';
 
 const DraftEditor = dynamic(
-  async () => {
-    const mod = await import(
-      'components/molecules/form/draft-editor/DraftEditor'
-    );
-    return mod.DraftEditor;
-  },
+  () =>
+    import('components/molecules/form/draft-editor/DraftEditor').then(
+      (mod) => mod.DraftEditor,
+    ),
   { ssr: false },
 );
 
-export const OsForm = (props: BoxProps) => {
-  const { onSave, loading, data, setData, onCopy, onDownloadOS, companyId } =
-    useOSForm();
-
+export const OsForm = ({
+  onClose,
+  ...props
+}: BoxProps & { onClose?: () => void }) => {
+  const {
+    onSave,
+    loading,
+    isError,
+    importedFrom,
+    data,
+    setData,
+    onCopy,
+    onImportSystemModel,
+    onDownloadOS,
+    companyId,
+  } = useOSForm();
+  const empty = !osList.some(({ field }) =>
+    (data as any)[field]?.blocks?.some((block: { text?: string }) =>
+      block.text?.trim(),
+    ),
+  );
   return (
-    <STBox {...props}>
-      <SFlex mb={10} align={'center'} justify="flex-end">
-        <STooltip title="Importar de outra empresa">
-          <div>
-            <SButton
-              onClick={onCopy}
-              sx={{
-                height: 30,
-                minWidth: 30,
-                maxWidth: 30,
-                borderRadius: 1,
-                m: 0,
-                backgroundColor: 'grey.700',
-                '&:hover': {
-                  backgroundColor: 'grey.800',
-                },
-                ml: 1,
-              }}
-            >
-              <Icon
-                component={SUploadIcon}
-                sx={{
-                  fontSize: ['1.2rem'],
-                  color: 'common.white',
-                }}
-              />
-            </SButton>
-          </div>
-        </STooltip>
-      </SFlex>
-
-      {/* <SButton sx={{ mb: 20 }} onClick={onCopy}>
-        <Icon
-          component={SOsIcon}
-          sx={{
-            mr: 5,
-            fontSize: ['1.2rem'],
-            color: 'common.white',
+    <Box {...props}>
+      <SToolbarBar sx={{ width: '100%', mb: 6 }}>
+        <SActionButton
+          appearance="command"
+          onClick={onImportSystemModel}
+          loading={loading}
+          startIcon={<UploadOutlined />}
+        >
+          Importar padrão do sistema
+        </SActionButton>
+        <SActionButton
+          appearance="command"
+          onClick={onCopy}
+          loading={loading}
+          startIcon={<UploadOutlined />}
+        >
+          Importar de outra empresa
+        </SActionButton>
+        <EmployeeSelect
+          maxPerPage={5}
+          addButton={false}
+          selectedEmployees={[]}
+          multiple={false}
+          queryEmployee={{ companyId }}
+          handleSelect={(employee: IEmployee) => {
+            if (employee?.id) onDownloadOS(employee.id, companyId);
           }}
-        />
-        Gerar OS para Funcionário
-      </SButton> */}
-
-      <EmployeeSelect
-        maxWidth="320px"
-        bg="info.main"
-        mb={20}
-        sx={{ '*': { color: 'white !important' } }}
-        maxPerPage={5}
-        handleSelect={(employee: IEmployee) => {
-          const id = employee?.id;
-          if (id) onDownloadOS(id, companyId);
-        }}
-        text={'Gerar OS (Selecionar Funcionário)'}
-        large
-        tooltipTitle="Encontrar funcionário"
-        selectedEmployees={[]}
-        multiple={false}
-      />
-
-      {osList.map((v, i) => (
-        <Box key={v.field}>
-          <DraftEditor
-            toolbarGlass
-            size="m"
-            mt={5}
-            isJson
-            document1
-            textProps={{ color: 'grey.700' }}
-            label={`${romansNumbers[i]} - ${v.label}`}
-            placeholder="descrição..."
-            defaultValue={(data as any)?.[v.field] || ''}
-            onChange={(value) => {
-              setData({
-                ...(data as any),
-                [v.field]: (value ? JSON.parse(value) : null) as any,
-              });
-            }}
-          />
-          <SFlex mt={5}>
-            <SButton
-              size="small"
-              sx={{ ml: 'auto' }}
-              variant={'contained'}
-              loading={loading}
-              onClick={onSave}
+          text="Gerar OS (selecionar funcionário)"
+          renderButton={({ onClick, text }) => (
+            <SActionButton
+              appearance="brand-icon"
+              disabled={loading || isError}
+              startIcon={<BadgeOutlined />}
+              onClick={(event) => onClick(event as any)}
             >
-              Salvar
-            </SButton>
-          </SFlex>
+              {text}
+            </SActionButton>
+          )}
+        />
+        <Box sx={{ ml: 'auto', display: 'flex', gap: 4 }}>
+          {onClose && (
+            <SActionButton appearance="command" onClick={onClose}>
+              Fechar
+            </SActionButton>
+          )}
+          <SActionButton
+            appearance="brand-icon"
+            startIcon={<SSaveIcon />}
+            onClick={onSave}
+            loading={loading}
+            disabled={loading || isError}
+          >
+            Salvar
+          </SActionButton>
         </Box>
-      ))}
-    </STBox>
+      </SToolbarBar>
+      <Typography color="text.secondary" fontSize={13} mb={6}>
+        Revise as orientações da empresa antes de salvar. A OS de cada
+        funcionário inclui seus dados e riscos cadastrados.
+      </Typography>
+      {isError && (
+        <Alert severity="error" sx={{ mb: 6 }}>
+          Não foi possível carregar a OS. Feche e tente novamente antes de
+          editar.
+        </Alert>
+      )}
+      {!loading && !isError && empty && (
+        <Alert severity="info" sx={{ mb: 6 }}>
+          Esta empresa ainda não possui conteúdo de OS. Preencha as seções ou
+          importe o padrão do sistema ou o modelo de outra empresa.
+        </Alert>
+      )}
+      {importedFrom && (
+        <Alert severity="info" sx={{ mb: 6 }}>
+          Conteúdo importado de {importedFrom} para revisão. As alterações só
+          serão aplicadas ao salvar.
+        </Alert>
+      )}
+      <Box
+        sx={{
+          '&& .wrapper_content, && .editor_content, && .rdw-editor-toolbar': {
+            bgcolor: 'transparent',
+            color: 'text.primary',
+            border: 0,
+            boxShadow: 'none',
+          },
+          '&& .wrapper_content': { borderRadius: 0, p: 0 },
+          '&& .editor_content': {
+            minHeight: '150px',
+            maxHeight: '300px',
+            overflow: 'auto',
+          },
+          '&& .public-DraftEditorPlaceholder-root': { color: 'text.secondary' },
+          '&& .rdw-option-wrapper, && .rdw-dropdown-wrapper': {
+            bgcolor: 'background.default',
+            borderColor: 'divider',
+            color: 'text.primary',
+          },
+          '& .rdw-option-wrapper img': {
+            filter: (theme) =>
+              theme.palette.mode === 'dark' ? 'invert(1)' : 'none',
+          },
+          '& .rdw-option-active': {
+            outline: '1px solid',
+            outlineColor: 'primary.main',
+            boxShadow: 'none',
+          },
+        }}
+      >
+        {osList.map((section, index) => (
+          <Box key={section.field} sx={{ mb: 8 }}>
+            <DraftEditor
+              size="xs"
+              isJson
+              document1
+              toolbarOpen
+              readOnly={loading || isError}
+              textProps={{ color: 'text.primary', fontWeight: 600 }}
+              label={`${romansNumbers[index]} — ${section.label}`}
+              placeholder="Descreva as orientações desta seção…"
+              defaultValue={(data as any)[section.field] || ''}
+              onChange={(value) =>
+                setData((current) => ({
+                  ...current,
+                  [section.field]: value ? JSON.parse(value) : null,
+                }))
+              }
+            />
+          </Box>
+        ))}
+      </Box>
+    </Box>
   );
 };

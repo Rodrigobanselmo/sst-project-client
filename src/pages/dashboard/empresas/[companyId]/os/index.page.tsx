@@ -1,57 +1,32 @@
+import { useAccess } from 'core/hooks/useAccess';
+import { resolveModelScope } from 'core/constants/company-models-navigation.constants';
+import SText from 'components/atoms/SText';
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 import { OsForm } from 'components/organisms/forms/OsForm';
+import { CompanyWorkspaceContextualNavBar } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNavBar';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
-import { useCallback } from 'react';
-
-import { SPageHeader } from '@v2/components/molecules/SPageHeader/SPageHeader';
-import { COMPANY_HOME_PATHNAME } from 'core/constants/company-breadcrumb.constants';
-import { CompanyActionEnum } from 'core/enums/company-action.enum';
 import { withSSRAuth } from 'core/utils/auth/withSSRAuth';
 
 const Page: NextPage = () => {
   const router = useRouter();
-  const companyId = router.query.companyId as string;
-  const tabWorkspaceId = router.query.tabWorkspaceId as string | undefined;
-  const active = Number(router.query.active ?? 0);
-
-  const onBackToProgramasLaudos = useCallback(() => {
-    if (!companyId) {
-      void router.back();
-      return;
-    }
-
-    void router.push({
-      pathname: COMPANY_HOME_PATHNAME,
-      query: {
-        companyId,
-        stage: CompanyActionEnum.DOCUMENTS_GROUP_PAGE,
-        ...(active > 0 ? { active: String(active) } : {}),
-        ...(tabWorkspaceId ? { tabWorkspaceId } : {}),
-      },
-    });
-  }, [active, companyId, router, tabWorkspaceId]);
-
+  const { isMaster } = useAccess();
+  const system = resolveModelScope(router.query.modelScope) === 'system';
+  const companyId = String(router.query.companyId || '');
   return (
     <>
-      <SHeaderTag title={'Ordem de Serviço'} />
+      <SHeaderTag title="Modelo de Ordem de Serviço" />
       <SContainer>
-        <SPageHeader
-          mb={8}
-          title="Ordem de Serviço (OS)"
-          onBack={onBackToProgramasLaudos}
-        />
-        <OsForm />
+        <CompanyWorkspaceContextualNavBar companyId={companyId} />
+        {system && !isMaster ? (
+          <SText>Acesso exclusivo de MASTER.</SText>
+        ) : (
+          <OsForm mt={6} />
+        )}
       </SContainer>
     </>
   );
 };
-
 export default Page;
-
-export const getServerSideProps = withSSRAuth(async () => {
-  return {
-    props: {},
-  };
-});
+export const getServerSideProps = withSSRAuth(async () => ({ props: {} }));

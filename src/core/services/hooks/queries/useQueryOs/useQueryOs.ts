@@ -41,3 +41,10 @@ export function useQueryOs(query = {} as IQueryOS) {
 
   return { ...result, data };
 }
+
+export const querySystemOS = async (companyId: string) => {
+  const response = await api.get<{ sourceName: string; content: Partial<IOs> }>(
+    `${ApiRoutesEnum.OS}/system-model`.replace(':companyId', companyId),
+  );
+  return response.data;
+};
