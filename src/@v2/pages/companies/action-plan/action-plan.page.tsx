@@ -7,6 +7,7 @@ import { SHeader } from '@v2/components/atoms/SHeader/SHeader';
 import { Box } from '@mui/material';
 import { CompanyWorkspaceContextualNav } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNav';
 import { GridNavigationSelector } from 'components/organisms/main/CompanyFlow/GridNavigationSelector';
+import { NavigationGroupTitle } from 'components/organisms/main/CompanyFlow/NavigationGroupTitle';
 import TableChartOutlined from '@mui/icons-material/TableChartOutlined';
 import ViewListOutlined from '@mui/icons-material/ViewListOutlined';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
@@ -60,12 +61,9 @@ export const ActionPlanPage = () => {
               }}
             >
               <Box sx={{ minWidth: 0 }}>
-                <Box
-                  data-navigation-redundant-title="true"
-                  sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-                >
+                <NavigationGroupTitle>
                   Páginas de Plano de Ação
-                </Box>
+                </NavigationGroupTitle>
                 <GridNavigationSelector
                   presentation="cards"
                   id="action-plan-section"
@@ -120,12 +118,9 @@ export const ActionPlanPage = () => {
                         borderColor: getCompanyNavigationColor,
                       }}
                     >
-                      <Box
-                        data-navigation-redundant-title="true"
-                        sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-                      >
+                      <NavigationGroupTitle>
                         Páginas de Visão geral
-                      </Box>
+                      </NavigationGroupTitle>
                       <GridNavigationSelector
                         presentation="cards"
                         id="action-plan-overview"

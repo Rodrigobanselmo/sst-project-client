@@ -6,6 +6,7 @@ import { SContainer } from '@v2/components/atoms/SContainer/SContainer';
 import { Box } from '@mui/material';
 import { CompanyWorkspaceContextualNav } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNav';
 import { GridNavigationSelector } from 'components/organisms/main/CompanyFlow/GridNavigationSelector';
+import { NavigationGroupTitle } from 'components/organisms/main/CompanyFlow/NavigationGroupTitle';
 import ViewListOutlined from '@mui/icons-material/ViewListOutlined';
 import BarChartOutlined from '@mui/icons-material/BarChartOutlined';
 import { useAuthShow } from 'components/molecules/SAuthShow';
@@ -60,12 +61,9 @@ export const AbsenteeismsPage = () => {
               }}
             >
               <Box sx={{ minWidth: 0 }}>
-                <Box
-                  data-navigation-redundant-title="true"
-                  sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-                >
+                <NavigationGroupTitle>
                   Páginas de Absenteísmo
-                </Box>
+                </NavigationGroupTitle>
                 <GridNavigationSelector
                   presentation="cards"
                   id="absenteeism-pages"
