@@ -4,6 +4,7 @@ import { getNavigationCategoryOptions } from './navigation-category-options';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { navigationBracketPreviewSx } from './navigation-bracket-preview.styles';
 import { ReactNode, useContext, useSyncExternalStore } from 'react';
+import { NavigationGroupTitle } from './NavigationGroupTitle';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { DocumentModelsNavigation } from 'components/organisms/pgrModelBuilder/DocumentModelsNavigation';
 import { isCompanyModelsPathname } from 'core/constants/company-models-navigation.constants';
@@ -324,12 +325,9 @@ function LegacyCompanyWorkspaceContextualNav({
             },
           }}
         >
-          <Box
-            data-navigation-redundant-title="true"
-            sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-          >
+          <NavigationGroupTitle>
             Páginas de Gestão da empresa
-          </Box>
+          </NavigationGroupTitle>
           <GridNavigationSelector
             id="company-settings-page"
             title="Páginas de Gestão da empresa"
@@ -369,12 +367,7 @@ function LegacyCompanyWorkspaceContextualNav({
                   borderColor: getCompanyNavigationColor,
                 }}
               >
-                <Box
-                  data-navigation-redundant-title="true"
-                  sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-                >
-                  Alertas
-                </Box>
+                <NavigationGroupTitle>Alertas</NavigationGroupTitle>
                 <GridNavigationSelector
                   id="alerts-group"
                   title="Tipos de alertas"
@@ -412,12 +405,9 @@ function LegacyCompanyWorkspaceContextualNav({
                   borderColor: getCompanyNavigationColor,
                 }}
               >
-                <Box
-                  data-navigation-redundant-title="true"
-                  sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-                >
+                <NavigationGroupTitle>
                   Ações e Estabelecimentos
-                </Box>
+                </NavigationGroupTitle>
                 <GridNavigationSelector
                   id="company-organogram"
                   title="Ações e Estabelecimentos"
@@ -492,12 +482,9 @@ function LegacyCompanyWorkspaceContextualNav({
             }}
             data-navigation-legacy-continuation="true"
           >
-            <Box
-              data-navigation-redundant-title="true"
-              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-            >
+            <NavigationGroupTitle>
               Páginas de Acompanhamento da empresa
-            </Box>
+            </NavigationGroupTitle>
             <GridNavigationSelector
               id="esocial-event"
               title="Páginas de Acompanhamento da empresa"
@@ -544,12 +531,9 @@ function LegacyCompanyWorkspaceContextualNav({
             ...navigationContinuationSx,
           }}
         >
-          <Box
-            data-navigation-redundant-title="true"
-            sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-          >
+          <NavigationGroupTitle>
             Páginas de Monitoramento de HO
-          </Box>
+          </NavigationGroupTitle>
           <GridNavigationSelector
             id="ho-monitoring-page"
             title="Páginas de Monitoramento de HO"
@@ -726,6 +710,8 @@ export function CompanyWorkspaceContextualNav({
                   },
                 'body:has([data-navigation-prototype="compact-brackets"]) [data-page-container]:has([data-navigation-horizontal-row="true"])':
                   { paddingTop: 0 },
+                'body:has([data-navigation-prototype="compact-brackets"]) :has(> [data-navigation-preview-host="true"])':
+                  { marginBottom: 0 },
                 'body:has([data-navigation-prototype="compact-brackets"]) .MuiBox-root:has(> [data-navigation-shell-row="true"])':
                   { paddingTop: 0 },
                 'body:has([data-navigation-prototype="compact-brackets"]) [data-navigation-shell-row="true"]':
@@ -752,7 +738,6 @@ export function CompanyWorkspaceContextualNav({
         data-navigation-prototype={brackets ? 'compact-brackets' : 'original'}
         sx={[
           {
-            '&:has([data-navigation-record-spacing="true"])': { mb: '-40px' },
             display: 'flex',
             alignItems: 'center',
             gap: '12px',

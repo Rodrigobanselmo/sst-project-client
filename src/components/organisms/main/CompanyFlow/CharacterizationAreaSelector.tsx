@@ -1,6 +1,7 @@
 import { useContext, useRef } from 'react';
 import { CompactNavigationPreviewContext } from './CompactNavigationPreviewContext';
 import { NavigationLevelLabel } from './NavigationLevelLabel';
+import { NavigationGroupTitle } from './NavigationGroupTitle';
 import {
   navigationContinuationSx,
   navigationLineSx,
@@ -224,12 +225,7 @@ export function CharacterizationAreaSelector({
         </Box>
         {isGse && (
           <RecordNavigationBranch columns={1} compact>
-            <Box
-              data-navigation-redundant-title="true"
-              sx={{ color: 'text.secondary', fontSize: 11, mb: 1 }}
-            >
-              Páginas de GSE
-            </Box>
+            <NavigationGroupTitle mb={1}>Páginas de GSE</NavigationGroupTitle>
             <GseAreaSelector
               companyId={companyId}
               favoriteUserId={favoriteUserId}
@@ -263,12 +259,9 @@ export function CharacterizationAreaSelector({
             ...navigationContinuationSx,
           }}
         >
-          <Box
-            data-navigation-redundant-title="true"
-            sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-          >
+          <NavigationGroupTitle>
             Páginas de Produtos Químicos
-          </Box>
+          </NavigationGroupTitle>
           <GridNavigationSelector
             favoriteUserId={favoriteUserId}
             id="chemical-products-view"
@@ -325,17 +318,9 @@ export function CharacterizationAreaSelector({
               },
             }}
           >
-            <Box
-              data-navigation-redundant-title="true"
-              sx={{
-                color: 'text.secondary',
-                fontSize: 11,
-                lineHeight: '16px',
-                mb: 3,
-              }}
-            >
+            <NavigationGroupTitle sx={{ lineHeight: '16px' }}>
               Páginas de Riscos
-            </Box>
+            </NavigationGroupTitle>
             <RiskAreaSelector
               companyId={companyId}
               favoriteUserId={favoriteUserId}

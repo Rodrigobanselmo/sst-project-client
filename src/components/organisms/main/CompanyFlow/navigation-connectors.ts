@@ -29,3 +29,30 @@ export const navigationBranchLineSx = {
   alignSelf: 'flex-start',
   flexShrink: 0,
 } as const;
+
+/** First page level aligned with the navigation-center caption. */
+export const navigationRaisedContinuationSx = {
+  position: 'relative',
+  pl: '38px',
+  mt: { xs: 0, md: '-7.6px' },
+  '&::before': {
+    ...navigationLineSx,
+    content: '""',
+    position: 'absolute',
+    left: 0,
+    top: '57.6px',
+    width: '13px',
+  },
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    left: '13px',
+    top: '38.6px',
+    width: '25px',
+    height: '19px',
+    borderLeft: '1px solid',
+    borderTop: '1px solid',
+    borderColor: getCompanyNavigationColor,
+    pointerEvents: 'none',
+  },
+} as const;

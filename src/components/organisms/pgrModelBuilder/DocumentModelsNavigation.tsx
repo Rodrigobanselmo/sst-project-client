@@ -28,6 +28,7 @@ import {
   getDocumentsSubareaNavItems,
 } from 'core/constants/company-breadcrumb.constants';
 import { getCompanyNavigationColor } from 'components/organisms/main/CompanyFlow/navigation-colors';
+import { NavigationGroupTitle } from 'components/organisms/main/CompanyFlow/NavigationGroupTitle';
 export function DocumentModelsNavigation({ companyId }: { companyId: string }) {
   const router = useRouter();
   const { isValidPermissions, isMaster } = useAccess();
@@ -119,9 +120,9 @@ export function DocumentModelsNavigation({ companyId }: { companyId: string }) {
           mt: { xs: 0, md: '-7.6px' },
         }}
       >
-        <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 1 }}>
+        <NavigationGroupTitle mb={1}>
           Páginas de Programas e Laudos
-        </Box>
+        </NavigationGroupTitle>
         <GridNavigationSelector
           id="programs-branch"
           title="Páginas de Programas e Laudos"
@@ -137,9 +138,9 @@ export function DocumentModelsNavigation({ companyId }: { companyId: string }) {
           >
             {modelsPage && (
               <>
-                <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 1 }}>
+                <NavigationGroupTitle mb={1}>
                   Origem dos modelos
-                </Box>
+                </NavigationGroupTitle>
                 <Box
                   sx={{
                     '& nav > div': {
@@ -194,9 +195,9 @@ export function DocumentModelsNavigation({ companyId }: { companyId: string }) {
               index={scope === 'system' && isMaster ? 1 : 0}
               columns={isMaster ? 2 : 1}
             >
-              <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 1 }}>
+              <NavigationGroupTitle mb={1}>
                 Tipos de documento
-              </Box>
+              </NavigationGroupTitle>
               <Box
                 sx={{
                   '& nav > div': {
@@ -226,9 +227,9 @@ export function DocumentModelsNavigation({ companyId }: { companyId: string }) {
                   )}
                   columns={documentTypes.length}
                 >
-                  <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 1 }}>
+                  <NavigationGroupTitle mb={1}>
                     Modelo de documento
-                  </Box>
+                  </NavigationGroupTitle>
                   <Box sx={{ '& > nav': { py: 0 } }}>
                     <GridNavigationSelector
                       id="document-model-record"
@@ -245,7 +246,8 @@ export function DocumentModelsNavigation({ companyId }: { companyId: string }) {
                         .filter(
                           (item) =>
                             item.type === modelType.id &&
-                            item.status === 'ACTIVE' && !item.disabledReason,
+                            item.status === 'ACTIVE' &&
+                            !item.disabledReason,
                         )
                         .map((item) => ({
                           id: String(item.id),

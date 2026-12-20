@@ -8,8 +8,10 @@ export const navigationBracketPreviewSx = (theme: Theme) => ({
     '& [data-navigation-branch-line="true"], & [data-navigation-legacy-connector="true"]': { visibility: 'hidden' },
     '& [data-navigation-raised-connector="true"]::before, & [data-navigation-raised-connector="true"]::after, & [data-navigation-legacy-continuation="true"]::before, & [data-navigation-legacy-continuation="true"]::after': { display: 'none' },
   },
+  // Classifier captions stay in classic mode and are hidden in roulette by the
+  // semantic marker emitted by NavigationGroupTitle.
   '&& [data-navigation-redundant-title="true"]': { display: 'none' },
-  '--company-navigation-node-center': '16px',
+  '--company-navigation-node-center': '18px',
   '--company-navigation-settings-center': '36px',
   '&& [data-navigation-gse-inline="true"]': {
     [theme.breakpoints.up('lg')]: {
@@ -64,14 +66,14 @@ export const navigationBracketPreviewSx = (theme: Theme) => ({
     width: 'fit-content',
     maxWidth: '100%',
     flex: '0 0 auto',
-    minHeight: '28px',
-    px: '6px',
-    py: '2px',
+    minHeight: '32px',
+    px: '8px',
+    py: '3px',
     border: 0,
     borderRadius: 0,
     boxShadow: 'none',
     background: 'transparent',
-    fontSize: '12px',
+    fontSize: '14px',
     fontWeight: 500,
     lineHeight: 1.4,
     gap: '6px',
@@ -101,6 +103,6 @@ export const navigationBracketPreviewSx = (theme: Theme) => ({
       outlineColor: getCompanyNavigationColor(theme),
       outlineOffset: '2px',
     },
-    '& svg': { fontSize: '16px' },
+    '& svg': { fontSize: '18px' },
   },
 });

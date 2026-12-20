@@ -19,6 +19,7 @@ import FileUploadOutlined from '@mui/icons-material/FileUploadOutlined';
 import { RISK_AREA_NAV_ITEMS } from 'core/constants/risk-area-navigation.constants';
 import { parseCharacterizationActiveTab } from 'core/constants/characterization-navigation.constants';
 import { GridNavigationSelector } from './GridNavigationSelector';
+import { NavigationGroupTitle } from './NavigationGroupTitle';
 
 const icons = [
   DashboardOutlined,
@@ -105,12 +106,9 @@ export function RiskAreaSelector({
               borderColor: getCompanyNavigationColor,
             }}
           >
-            <Box
-              data-navigation-redundant-title="true"
-              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-            >
+            <NavigationGroupTitle>
               Visualizações de Vínculo de riscos
-            </Box>
+            </NavigationGroupTitle>
             <GridNavigationSelector
               favoriteUserId={favoriteUserId}
               presentation={compactPreview ? 'node' : 'cards'}
@@ -176,12 +174,9 @@ export function RiskAreaSelector({
               borderColor: getCompanyNavigationColor,
             }}
           >
-            <Box
-              data-navigation-redundant-title="true"
-              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-            >
+            <NavigationGroupTitle>
               Visualizações de Priorização
-            </Box>
+            </NavigationGroupTitle>
             <GridNavigationSelector
               favoriteUserId={favoriteUserId}
               presentation={compactPreview ? 'node' : 'cards'}
@@ -259,12 +254,7 @@ export function RiskAreaSelector({
               borderColor: getCompanyNavigationColor,
             }}
           >
-            <Box
-              data-navigation-redundant-title="true"
-              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-            >
-              Tipos de importação
-            </Box>
+            <NavigationGroupTitle>Tipos de importação</NavigationGroupTitle>
             <GridNavigationSelector
               favoriteUserId={favoriteUserId}
               presentation={compactPreview ? 'node' : 'cards'}
@@ -333,12 +323,9 @@ export function RiskAreaSelector({
               borderColor: getCompanyNavigationColor,
             }}
           >
-            <Box
-              data-navigation-redundant-title="true"
-              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-            >
+            <NavigationGroupTitle>
               Visualizações de Visão geral
-            </Box>
+            </NavigationGroupTitle>
             <GridNavigationSelector
               favoriteUserId={favoriteUserId}
               presentation={compactPreview ? 'node' : 'cards'}
@@ -401,12 +388,9 @@ export function RiskAreaSelector({
                     borderColor: getCompanyNavigationColor,
                   }}
                 >
-                  <Box
-                    data-navigation-redundant-title="true"
-                    sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-                  >
+                  <NavigationGroupTitle>
                     Famílias de Dados Técnicos
-                  </Box>
+                  </NavigationGroupTitle>
                   <GridNavigationSelector
                     favoriteUserId={favoriteUserId}
                     presentation={compactPreview ? 'node' : 'cards'}

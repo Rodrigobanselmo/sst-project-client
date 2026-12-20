@@ -22,12 +22,28 @@ import {
 const companyId = 'co-1';
 
 const items = getCompanyWorkspaceContextualNavItems({ companyId });
-assert.equal(items.length, 8);
+assert.deepEqual(
+  items.map((item) => item.id),
+  [
+    'company-home',
+    'company-data',
+    'employees',
+    'characterization',
+    'programs',
+    'ho-monitoring',
+    'action-plan',
+    'absenteeism',
+    'forms',
+    'communication-channels',
+    'cat',
+    'esocial',
+  ],
+);
 
 const management = items.filter((i) => i.group === 'management');
 const operations = items.filter((i) => i.group === 'operations');
-assert.equal(management.length, 5);
-assert.equal(operations.length, 3);
+assert.equal(management.length, 6);
+assert.equal(operations.length, 6);
 
 assert.equal(
   COMPANY_PRIMARY_STAGE_TO_CONTEXTUAL_NAV_ID.sst,
@@ -75,8 +91,7 @@ assert.equal(lightVisual.markerColor, 'text.primary');
 assert.equal(COMPANY_WORKSPACE_NAV_MARKER_WIDTH, 40);
 assert.equal(COMPANY_WORKSPACE_NAV_MARKER_HEIGHT, 4);
 
-const asTheme = (mode: 'light' | 'dark') =>
-  ({ palette: { mode } }) as Theme;
+const asTheme = (mode: 'light' | 'dark') => ({ palette: { mode } }) as Theme;
 
 const itemSxFn = getCompanyWorkspaceContextualNavItemSx();
 assert.equal(typeof itemSxFn, 'function');
@@ -92,9 +107,9 @@ assert.equal(itemSx.px, 2.25);
 assert.equal(itemSx.py, 0.75);
 
 const markerSxFn = getCompanyWorkspaceContextualNavMarkerSx(true);
-const activeMarker = (
-  markerSxFn as (theme: Theme) => Record<string, unknown>
-)(asTheme('dark'));
+const activeMarker = (markerSxFn as (theme: Theme) => Record<string, unknown>)(
+  asTheme('dark'),
+);
 const inactiveMarker = (
   getCompanyWorkspaceContextualNavMarkerSx(false) as (
     theme: Theme,

@@ -55,6 +55,7 @@ function MainMenuPageNavContent() {
   return (
     <Box
       component="nav"
+      data-navigation-tree
       aria-label="Central de navegação e localização atual"
       sx={{
         px:

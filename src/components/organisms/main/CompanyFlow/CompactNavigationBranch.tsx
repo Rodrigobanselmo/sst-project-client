@@ -1,17 +1,55 @@
 import type { useHoverNavigationWheel } from './useHoverNavigationWheel';
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import NextLink from 'next/link';
+import type { Instance } from '@popperjs/core';
 import { Box, ButtonBase, ClickAwayListener, Popper } from '@mui/material';
 import AppsRounded from '@mui/icons-material/AppsRounded';
 import { useNavigationHref } from 'core/hooks/useNavigationHref';
 import type { GridNavigationItem } from './GridNavigationSelector';
 import { navigationBracketPreviewSx } from './navigation-bracket-preview.styles';
 import { getCompanyNavigationColor } from './navigation-colors';
+import {
+  NAVIGATION_ROULETTE_OPACITY_TRANSITION_MS,
+  NAVIGATION_ROULETTE_ROW_HEIGHT_PX,
+} from './navigation-typography';
+import {
+  resolveRouletteMaxDistance,
+  resolveRouletteOptionOpacity,
+} from './roulette-opacity';
+import { unlockRoulettePointerLock } from './useHoverNavigationWheel';
+import {
+  applyRouletteRowExpansion,
+  measureRouletteSafeArea,
+  NAVIGATION_ROULETTE_RESTING_PAD_PX,
+  resolveRouletteExpansion,
+  type RouletteExpansion,
+} from './roulette-expansion';
 
-const ROW_HEIGHT = 30;
+const ROW_HEIGHT = NAVIGATION_ROULETTE_ROW_HEIGHT_PX;
 const MIDDLE_CYCLE = 4;
 
-/** Expands the roulette picker to show up to six options below the active row. */
+const collapsedExpansion = (itemCount: number): RouletteExpansion => {
+  const visibleRows = Math.max(1, itemCount);
+  return {
+    rowsAbove: 0,
+    rowsBelow: Math.max(0, visibleRows - 1),
+    visibleRows,
+    centerOffsetPx: 0,
+    heightPx: visibleRows * ROW_HEIGHT,
+    padTopPx: NAVIGATION_ROULETTE_RESTING_PAD_PX,
+    padBottomPx: NAVIGATION_ROULETTE_RESTING_PAD_PX,
+    scrollable: false,
+  };
+};
+
+/** Expands the roulette picker to the options that fit in the useful viewport. */
 export function CompactNavigationBranch({
   id,
   title,
@@ -37,6 +75,7 @@ export function CompactNavigationBranch({
 }) {
   const navigationHref = useNavigationHref();
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const popperRef = useRef<Instance | null>(null);
   const focusOnOpen = hover?.focusOnOpen ?? true;
   useEffect(() => {
     if (!anchor) return;
@@ -67,9 +106,78 @@ export function CompactNavigationBranch({
     0,
     items.findIndex((item) => item.id === activeId),
   );
-  const visibleRows = Math.min(9, Math.max(1, items.length));
-  const centerOffset = Math.min(2, visibleRows - 1) * ROW_HEIGHT;
-  const [centerRow, setCenterRow] = useState(0);
+  const [expansion, setExpansion] = useState<RouletteExpansion>(() =>
+    collapsedExpansion(items.length),
+  );
+  const visibleRows = expansion.visibleRows;
+  const centerOffset = expansion.centerOffsetPx;
+  useLayoutEffect(() => {
+    if (!anchor) return;
+    const update = () => {
+      const rect = anchor.getBoundingClientRect();
+      const row = anchor.closest<HTMLElement>(
+        '[data-navigation-horizontal-row="true"]',
+      );
+      const currentPadTopPx = row
+        ? Number.parseFloat(window.getComputedStyle(row).paddingTop) ||
+          NAVIGATION_ROULETTE_RESTING_PAD_PX
+        : NAVIGATION_ROULETTE_RESTING_PAD_PX;
+      const safe = measureRouletteSafeArea(anchor);
+      const next = resolveRouletteExpansion({
+        itemCount: items.length,
+        selectedIndex,
+        circular,
+        anchorCenterY: (rect.top + rect.bottom) / 2,
+        currentPadTopPx,
+        safeTop: safe.safeTop,
+        safeBottom: safe.safeBottom,
+      });
+      applyRouletteRowExpansion(anchor, next);
+      setExpansion(next);
+    };
+    const syncPopper = () => {
+      popperRef.current?.forceUpdate();
+    };
+    update();
+    const started = performance.now();
+    let frame = 0;
+    const follow = () => {
+      update();
+      syncPopper();
+      if (performance.now() - started < 240) {
+        frame = requestAnimationFrame(follow);
+      }
+    };
+    frame = requestAnimationFrame(follow);
+    const settle = () => {
+      update();
+      requestAnimationFrame(() => {
+        syncPopper();
+        requestAnimationFrame(syncPopper);
+      });
+    };
+    const settleTimer = window.setTimeout(settle, 240);
+    const row = anchor.closest<HTMLElement>(
+      '[data-navigation-horizontal-row="true"]',
+    );
+    row?.addEventListener('transitionend', settle);
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settleTimer);
+      row?.removeEventListener('transitionend', settle);
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', update, true);
+      applyRouletteRowExpansion(anchor, null);
+      unlockRoulettePointerLock();
+    };
+  }, [anchor, items.length, selectedIndex, circular]);
+  useLayoutEffect(() => {
+    popperRef.current?.forceUpdate();
+  }, [expansion, anchor]);
+  const [visualCenter, setVisualCenter] = useState(0);
+  const centerRow = Math.round(visualCenter);
   const snapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelSnap = useCallback(() => {
     if (snapTimer.current !== null) {
@@ -99,17 +207,22 @@ export function CompactNavigationBranch({
     },
     [cancelSnap, centerOffset],
   );
+  const listRef = useRef<HTMLUListElement | null>(null);
   const initializeList = useCallback(
     (list: HTMLUListElement | null) => {
+      listRef.current = list;
       cancelSnap();
       if (list) {
         const row = circular ? items.length * MIDDLE_CYCLE + selectedIndex : 0;
         list.scrollTop = Math.max(0, row * ROW_HEIGHT - centerOffset);
-        setCenterRow(row);
+        setVisualCenter(row);
       }
     },
     [circular, items.length, selectedIndex, centerOffset, cancelSnap],
   );
+  useLayoutEffect(() => {
+    if (listRef.current) initializeList(listRef.current);
+  }, [initializeList, expansion.heightPx, expansion.centerOffsetPx]);
   // Repeated cycles allow native wheel/trackpad scrolling across either boundary.
   // Recentring by whole cycles keeps the displayed options in exactly the same position.
   const rows = Array.from({ length: circular ? 9 : 1 }, (_, cycle) =>
@@ -119,6 +232,7 @@ export function CompactNavigationBranch({
     <Popper
       open={Boolean(anchor)}
       anchorEl={anchor}
+      popperRef={popperRef}
       placement="bottom-start"
       modifiers={[
         {
@@ -188,10 +302,9 @@ export function CompactNavigationBranch({
                   cycleHeight * MIDDLE_CYCLE +
                   (((offset % cycleHeight) + cycleHeight) % cycleHeight);
               }
-              const row = Math.round(
-                (list.scrollTop + centerOffset) / ROW_HEIGHT,
-              );
-              setCenterRow(row);
+              const visual = (list.scrollTop + centerOffset) / ROW_HEIGHT;
+              setVisualCenter(visual);
+              const row = Math.round(visual);
               settleAtCenter(list);
               const index = row % items.length;
               if (index >= items.length - visibleRows) onScrollEnd?.();
@@ -230,9 +343,9 @@ export function CompactNavigationBranch({
               p: 0,
               boxSizing: 'border-box',
               ...(!circular ? { py: `${centerOffset}px` } : {}),
-              height: `${visibleRows * ROW_HEIGHT}px`,
-              maxHeight: '55vh',
-              overflowY: 'auto',
+              height: `${expansion.heightPx}px`,
+              maxHeight: `${expansion.heightPx}px`,
+              overflowY: expansion.scrollable || circular ? 'auto' : 'hidden',
               overflowX: 'hidden',
               overscrollBehavior: 'contain',
               scrollbarWidth: 'none',
@@ -246,18 +359,31 @@ export function CompactNavigationBranch({
             {rows.map(({ item, cycle, index }) => {
               const Icon = item.icon ?? AppsRounded;
               const selected = item.id === activeId;
-              const distance = Math.abs(
-                cycle * items.length + index - centerRow,
-              );
+              const rowIndex = cycle * items.length + index;
+              const distance = Math.abs(rowIndex - centerRow);
               const centered = distance === 0;
+              const opacity = resolveRouletteOptionOpacity({
+                distance: Math.abs(rowIndex - visualCenter) * ROW_HEIGHT,
+                maxDistance: resolveRouletteMaxDistance(
+                  expansion.rowsAbove,
+                  expansion.rowsBelow,
+                ),
+                selected: centered,
+              });
               return (
                 <Box
                   component="li"
                   key={`${cycle}-${item.id}`}
                   sx={{
                     height: `${ROW_HEIGHT}px`,
-                    opacity: 1,
-                    transition: 'opacity 120ms ease',
+                    opacity,
+                    transition: `opacity ${NAVIGATION_ROULETTE_OPACITY_TRANSITION_MS}ms ease`,
+                    '@media (prefers-reduced-motion: reduce)': {
+                      transition: 'none',
+                    },
+                    '&:hover, &:focus-within': {
+                      opacity: 1,
+                    },
 
                     display: 'flex',
                     alignItems: 'center',
@@ -296,8 +422,8 @@ export function CompactNavigationBranch({
                         src={item.image}
                         alt=""
                         sx={{
-                          width: '16px',
-                          height: '16px',
+                          width: '18px',
+                          height: '18px',
                           objectFit: 'contain',
                           flexShrink: 0,
                         }}

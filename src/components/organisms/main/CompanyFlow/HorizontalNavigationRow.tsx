@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Box } from '@mui/material';
 import { getCompanyNavigationColor } from './navigation-colors';
+import { NAVIGATION_ROULETTE_RESTING_PAD_PX } from './navigation-typography';
 import { useCharacterizationRecord } from './CharacterizationRecordContext';
 
 /** Shared roulette strip: reserve space below expanded pickers without moving the trigger. */
@@ -30,23 +31,15 @@ export function HorizontalNavigationRow({
               minWidth: 0,
               overflowX: 'auto',
               overflowY: 'hidden',
-              // Five 30px rows plus 4px of clearance at each end.
-              pt: '63px',
-              pb: '63px',
+              // Resting strip uses one shared inset. Expansion grows each side independently.
+              pt: `${NAVIGATION_ROULETTE_RESTING_PAD_PX}px`,
+              pb: `${NAVIGATION_ROULETTE_RESTING_PAD_PX}px`,
               ...{
-                transition: 'padding-bottom 180ms ease',
-                '&:has([data-navigation-expanded-rows="4"][aria-expanded="true"])':
-                  { pb: '63px' },
-                '&:has([data-navigation-expanded-rows="5"][aria-expanded="true"])':
-                  { pb: '63px' },
-                '&:has([data-navigation-expanded-rows="6"][aria-expanded="true"])':
-                  { pb: '93px' },
-                '&:has([data-navigation-expanded-rows="7"][aria-expanded="true"])':
-                  { pb: '123px' },
-                '&:has([data-navigation-expanded-rows="8"][aria-expanded="true"])':
-                  { pb: '153px' },
-                '&:has([data-navigation-expanded-rows="9"][aria-expanded="true"])':
-                  { pb: '183px' },
+                transition: 'padding-top 180ms ease, padding-bottom 180ms ease',
+                '&[data-navigation-roulette-expanded="true"]': {
+                  pt: `var(--roulette-expand-pt, ${NAVIGATION_ROULETTE_RESTING_PAD_PX}px)`,
+                  pb: `var(--roulette-expand-pb, ${NAVIGATION_ROULETTE_RESTING_PAD_PX}px)`,
+                },
                 '@media (prefers-reduced-motion: reduce)': {
                   transition: 'none',
                 },
@@ -67,7 +60,7 @@ export function HorizontalNavigationRow({
               '& [data-navigation-legacy-continuation]::before, & [data-navigation-legacy-continuation]::after':
                 { display: 'none' },
               '&& [data-navigation-horizontal-level="true"]': {
-                height: '32px',
+                height: '36px',
                 boxSizing: 'border-box',
                 mt: 0,
                 mb: 0,
@@ -94,7 +87,7 @@ export function HorizontalNavigationRow({
                 maxWidth: '420px',
               },
               '&& [data-navigation-horizontal-root-container="true"]': {
-                height: '32px',
+                height: '36px',
                 display: 'flex',
                 alignItems: 'center',
                 mt: 0,

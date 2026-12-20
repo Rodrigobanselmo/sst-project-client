@@ -12,6 +12,7 @@ import { SSearchSelect } from '@v2/components/forms/fields/SSearchSelect/SSearch
 import { browseCharacterization } from '@v2/services/security/characterization/characterization/browse-characterization/service/browse-characterization.service';
 import { queryRisks } from 'core/services/hooks/queries/useQueryGhos/useQueryGhos';
 import { CompactNavigationBranch } from './CompactNavigationBranch';
+import { NavigationGroupTitle } from './NavigationGroupTitle';
 import { useCharacterizationRecord } from './CharacterizationRecordContext';
 import { CharacterizationRecordPortal } from './CharacterizationRecordContext';
 
@@ -112,30 +113,20 @@ export function CharacterizationRecordNavigation({
       recordKey={`${kind}:${companyId}:${workspaceId}:${value.id}`}
       onBack={onBack}
     >
-      <Box
-        data-navigation-redundant-title="true"
-        sx={{
-          color: 'text.secondary',
-          fontSize: 11,
-          mb: kind === 'gse' ? 1 : 3,
-        }}
-      >
+      <NavigationGroupTitle mb={kind === 'gse' ? 1 : 3}>
         {label}
-      </Box>
+      </NavigationGroupTitle>
       {compactPreview ? (
         <>
           <SActionButton
             {...hoverWheel.triggerProps}
             style={{ visibility: anchor ? 'hidden' : undefined }}
-            data-navigation-expanded-rows={Math.min(
-              9,
-              Math.max(
-                1,
-                records.data?.pages.reduce(
-                  (total, page) => total + page.results.length,
-                  0,
-                ) ?? 0,
-              ),
+            data-navigation-expanded-rows={Math.max(
+              1,
+              records.data?.pages.reduce(
+                (total, page) => total + page.results.length,
+                0,
+              ) ?? 0,
             )}
             data-compact-navigation-node="true"
             data-navigation-circuit-group="current-record"

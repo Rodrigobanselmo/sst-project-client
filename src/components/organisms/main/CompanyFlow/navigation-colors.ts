@@ -22,3 +22,23 @@ export function getCompanyNavigationColor(theme: Theme): string {
   }
   return color.hex();
 }
+
+/** Stronger current destination, while ancestors retain their translucent trail. */
+export const currentNavigationItemSx = {
+  '&&&&[data-nav-current="true"]': {
+    color: getCompanyNavigationColor,
+    borderColor: getCompanyNavigationColor,
+    backgroundColor: (theme: Theme) =>
+      theme.palette.mode === 'dark'
+        ? theme.palette.common.black
+        : theme.palette.primary.softBackground,
+    backgroundImage: 'none',
+    backdropFilter: 'none',
+    '&:hover': {
+      backgroundColor: (theme: Theme) =>
+        theme.palette.mode === 'dark'
+          ? theme.palette.common.black
+          : theme.palette.primary.softBackgroundHover,
+    },
+  },
+} as const;

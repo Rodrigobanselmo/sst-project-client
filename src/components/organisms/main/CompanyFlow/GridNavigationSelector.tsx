@@ -1070,7 +1070,7 @@ export function GridNavigationSelector({
           {...(compactTreePreview && !navigationCenter
             ? hoverWheel.triggerProps
             : {})}
-          data-navigation-expanded-rows={Math.min(9, Math.max(1, items.length))}
+          data-navigation-expanded-rows={Math.max(1, items.length)}
           data-compact-navigation-node="true"
           data-navigation-circuit-group={!navigationCenter ? id : undefined}
           style={{
