@@ -15,6 +15,7 @@ import { ICompany } from 'core/interfaces/api/ICompany';
 import { ModalEnum } from 'core/enums/modal.enums';
 import { useModal } from 'core/hooks/useModal';
 import { useQueryFrpsPrivacySettings } from 'core/services/hooks/queries/useQueryFrpsPrivacySettings/useQueryFrpsPrivacySettings';
+import { resolveBrandInteractionColor } from 'configs/theme/generatePaletteFromColor';
 
 export function CompanyRegistrationSummary({ company }: { company: ICompany }) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({
@@ -276,7 +277,20 @@ export function CompanyRegistrationSummary({ company }: { company: ICompany }) {
             }}
           />
         </SActionButton>
-        <Icon color="action" />
+        <Icon
+          data-company-registration-section-icon="true"
+          sx={{
+            color: (theme) =>
+              resolveBrandInteractionColor(
+                theme.palette.primary.main,
+                [
+                  theme.palette.background.default,
+                  theme.palette.background.paper,
+                ],
+                theme.palette.primary.border,
+              ),
+          }}
+        />
         <Typography
           color="text.primary"
           component="h2"
