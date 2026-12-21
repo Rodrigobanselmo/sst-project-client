@@ -3,12 +3,10 @@ import React from 'react';
 
 import type { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
 import type { FormQuestionsAnswersBrowseModel } from '@v2/models/form/models/form-questions-answers/form-questions-answers-browse.model';
-import { browseFormParticipants } from '@v2/services/forms/form-participants/browse-form-participants/service/browse-form-participants.service';
 import { browseFormQuestionsAnswersRisks } from '@v2/services/forms/form-questions-answers/browse-form-questions-answers-risks/service/browse-form-questions-answers-risks.service';
 import { readFrpsExplainabilityTechnicalReport } from '@v2/services/forms/form-questions-answers-analysis/frps-explainability-technical-report/frps-explainability-technical-report.service';
 
 import { buildParticipantGroupsForIndicators } from './buildParticipantGroupsForIndicators';
-import { buildParticipantGroupingEnrichmentContext } from './buildParticipantGroupingEnrichmentContext';
 import { buildRiskAnalysisViewContext } from './buildRiskAnalysisViewContext';
 import { buildFrpsTechnicalReportFilename } from './sanitizeFrpsTechnicalReportFilename';
 
@@ -18,6 +16,7 @@ import { buildFrpsTechnicalReportFilename } from './sanitizeFrpsTechnicalReportF
  */
 export async function exportFrpsExplainabilityTechnicalReportPdfInBrowser(
   params: {
+    audienceSubmissionIds?: string[] | null;
     formApplication: FormApplicationReadModel;
     accessCompanyId: string;
     formQuestionsAnswers: FormQuestionsAnswersBrowseModel;
@@ -45,31 +44,41 @@ export async function exportFrpsExplainabilityTechnicalReportPdfInBrowser(
   onProgress?.('Carregando recorte da análise...');
   await yieldToUI();
 
-  const [risksData, formParticipants] = await Promise.all([
-    browseFormQuestionsAnswersRisks({
-      companyId: params.accessCompanyId,
-      applicationId: params.formApplication.id,
-    }),
-    browseFormParticipants({
-      companyId: params.accessCompanyId,
-      applicationId: params.formApplication.id,
-      pagination: { page: 1, limit: 10_000 },
-    }),
-  ]);
+  const risksData = await browseFormQuestionsAnswersRisks({
+    companyId: params.accessCompanyId,
+    applicationId: params.formApplication.id,
+  });
 
   if (!risksData) {
     throw new Error('Não foi possível carregar os dados do recorte.');
   }
 
+  const applicationWorkspaces = params.formApplication.participants.workspaces;
+  const applicationWorkspaceNames = applicationWorkspaces.map(
+    (workspace) => workspace.name,
+  );
+  // Use only structural metadata already authorized by the results/risk endpoints.
+  // Exporting aggregate risks must never require access to nominal participants.
+  const { entityEstablishmentMap: hierarchyIdToWorkspaceName } =
+    buildRiskAnalysisViewContext({
+      formQuestionsAnswers: params.formQuestionsAnswers,
+      visibleParticipantGroups: [],
+      selectedGroupingQuestionId: null,
+      entityMap: risksData.entityMap,
+      entityEstablishmentMapFromApi: risksData.entityEstablishmentMap,
+      applicationWorkspaceNames,
+    });
+
   const participantGroups = buildParticipantGroupsForIndicators({
     formQuestionsAnswers: params.formQuestionsAnswers,
     selectedGroupingQuestionId: params.selectedGroupingQuestionId,
     hierarchyGroups: params.hierarchyGroups,
-    groupingEnrichment: buildParticipantGroupingEnrichmentContext({
+    groupingEnrichment: {
       entityMap: risksData.entityMap,
-      participants: formParticipants?.results ?? [],
-      applicationWorkspaces: params.formApplication.participants.workspaces,
-    }),
+      hierarchyIdToWorkspaceName,
+      applicationWorkspaces,
+      applicationWorkspaceNames,
+    },
   });
 
   const visibleParticipantGroups = params.selectedGroupingQuestionId
@@ -81,18 +90,29 @@ export async function exportFrpsExplainabilityTechnicalReportPdfInBrowser(
     : participantGroups;
 
   const { allowedEntityIds } = buildRiskAnalysisViewContext({
+    audienceSubmissionIds: params.audienceSubmissionIds,
     formQuestionsAnswers: params.formQuestionsAnswers,
     visibleParticipantGroups,
     selectedGroupingQuestionId: params.selectedGroupingQuestionId,
     entityMap: risksData.entityMap,
+    entityEstablishmentMapFromApi: risksData.entityEstablishmentMap,
+    hierarchyIdToWorkspaceName,
+    applicationWorkspaceNames,
   });
 
   // null = sem filtro de agrupamento (mesmo comportamento da Análise de Riscos).
   const hierarchyIds =
     allowedEntityIds == null ? undefined : [...allowedEntityIds];
+  if (hierarchyIds?.length === 0) {
+    throw new Error(
+      'Nenhum setor disponível no recorte selecionado para exportação.',
+    );
+  }
   const recorteLabel = params.selectedGroupingQuestionId
     ? params.selectedGroupingLabel || 'Recorte por agrupamento'
-    : 'Todos os setores do formulário';
+    : params.audienceSubmissionIds != null
+      ? 'Público selecionado — setores correspondentes'
+      : 'Todos os setores do formulário';
 
   onProgress?.('Carregando fundamentação conceitual...');
   await yieldToUI();

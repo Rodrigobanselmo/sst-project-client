@@ -1,7 +1,5 @@
 import { FRPS_GENERATION_DEFAULT_MODEL, FRPS_GENERATION_MODEL_OPTIONS } from './frps-generation-model-options';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import { formAccordionNavigationSx } from '../../../form-accordion-navigation.styles';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import { Alert, Box, CircularProgress, Skeleton } from '@mui/material';
 import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
@@ -11,7 +9,7 @@ import { buildMasterAiRequestOverrides } from '@v2/components/molecules/AiAction
 import type { SystemAiMasterConfig } from '@v2/components/molecules/AiActionButtonGroup/system-ai-master-config.types';
 import { SystemAiPromptConfigDialog } from '@v2/components/molecules/SystemAiPromptConfig/SystemAiPromptConfigDialog';
 import { useConfirmationModal } from '@v2/components/organisms/SModal/hooks/useConfirmationModal';
-import { SAccordion } from '@v2/components/organisms/SAccordion/SAccordion';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
 import { SystemAiPromptKeyEnum } from '@v2/constants/enums/system-ai-prompt-key.enum';
 import { FormAiAnalysisStatusEnum } from '@v2/models/form/models/form-questions-answers-analysis/form-questions-answers-analysis-browse-result.model';
 import { useFetchRiskNarrativeDiagnostic } from '@v2/services/forms/risk-narrative-diagnostic/hooks/useFetchRiskNarrativeDiagnostic';
@@ -168,80 +166,35 @@ export const RiskNarrativeDiagnosticSection = ({
 
   return (
     <Box>
-      <SAccordion
-        icon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 30 }} />}
-        expandIcon={<ChevronRightIcon fontSize="small" />}
+      <SToolbarAccordion
+        title="Diagnóstico narrativo com IA"
+        icon={<DescriptionOutlinedIcon sx={{ fontSize: 24 }} />}
         expanded={expanded}
-        onChange={(_, nextExpanded) => setExpanded(nextExpanded)}
-        title={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-          <SText
-            fontSize={22}
-            fontWeight="600"
-            component="p"
-            sx={{ m: 0, lineHeight: 1.3, color: 'text.primary' }}
-          >
-            Diagnóstico narrativo com IA
-          </SText>
-          <Box
-            onClick={(event) => event.stopPropagation()}
-            onFocus={(event) => event.stopPropagation()}
-            sx={{ flexShrink: 0 }}
-          >
-            <AiActionButtonGroup
-              variant="s-button-shade"
-              configureIconOnly
-              executeIconOnly
-              label={`${generateButtonLabel}: a IA sintetiza a matriz de risco, os níveis ocupacionais e as análises já concluídas do recorte atual em um diagnóstico narrativo, destacando achados prioritários e setores que demandam atenção. A geração só acontece ao clicar.${isDone ? ' Ao confirmar, o diagnóstico salvo será substituído.' : ''}`}
-              loading={isGenerating}
-              disabled={showProcessing || isGenerating}
-              onExecute={() => void handleGenerate(isDone)}
-              onConfigure={() => setAiConfigDialogOpen(true)}
-              isMaster={isMaster}
-              sButtonProps={{ color: 'primary' }}
-            />
-          </Box>
-          </Box>
+        onExpandedChange={setExpanded}
+        commands={
+          <AiActionButtonGroup
+            actionAppearance="command"
+            configureLabel="Configurar diagnóstico com IA"
+            label={generateButtonLabel}
+            loading={isGenerating}
+            disabled={showProcessing || isGenerating}
+            onExecute={() => void handleGenerate(isDone)}
+            onConfigure={() => setAiConfigDialogOpen(true)}
+            isMaster={isMaster}
+          />
         }
-        subtitle={
-          <SText
-            fontSize={13}
-            color="text.secondary"
-            component="p"
-            sx={{ m: 0, lineHeight: 1.35 }}
-          >
-            Síntese em texto do recorte atual da análise de riscos (matriz,
-            níveis e análises já concluídas). A geração só ocorre quando você
-            solicitar.
-          </SText>
-        }
-        accordionProps={{
-          disableGutters: true,
-          TransitionProps: { unmountOnExit: true },
-          sx: {
-            ...formAccordionNavigationSx,
-            p: 0,
-            border: 0,
-            backgroundColor: 'transparent',
-            color: 'text.primary',
-            boxShadow: 'none',
-            '&::before': { display: 'none' },
-            '&& .MuiAccordionSummary-root': {
-              minHeight: 76,
-              px: 6,
-              gap: 4,
-              border: 0,
-              borderRadius: 0,
-              backgroundColor: 'transparent',
-            },
-            '& .MuiAccordionSummary-content': { alignItems: 'center', gap: 4 },
-            '& .MuiAccordionSummary-content > :first-child': {
-              width: 36, height: 36, flexShrink: 0, mr: 0,
-            },
-            '& .MuiAccordionDetails-root': { px: 6, pb: 8, pt: 0 },
-          },
-        }}
       >
+        <Box sx={{ px: 6, pt: 6, pb: 8 }}>
+        <SText
+          fontSize={16}
+          color="text.primary"
+          component="p"
+          sx={{ m: 0, mb: 6, lineHeight: 1.5 }}
+        >
+          Síntese em texto do recorte atual da análise de riscos (matriz,
+          níveis e análises já concluídas). A geração só ocorre quando você
+          solicitar.
+        </SText>
         {isLoading ? (
           <Skeleton variant="rectangular" height={120} />
         ) : showProcessing ? (
@@ -284,7 +237,8 @@ export const RiskNarrativeDiagnosticSection = ({
             cabeçalho para criar um.
           </SText>
         )}
-      </SAccordion>
+        </Box>
+      </SToolbarAccordion>
 
       {isMaster && (
         <SystemAiPromptConfigDialog

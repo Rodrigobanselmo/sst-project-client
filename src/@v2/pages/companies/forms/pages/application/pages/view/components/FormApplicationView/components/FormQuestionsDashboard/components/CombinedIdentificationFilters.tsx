@@ -65,7 +65,7 @@ export function CombinedIdentificationFilters({
     ? grouping.selectedIds.length
     : Object.values(value).filter((v) => v.length).length;
   const title = grouping
-    ? 'Comparar por respostas de identificação'
+    ? 'Por respostas de identificação'
     : 'Filtrar por respostas de identificação';
   return (
     <Box>
@@ -110,19 +110,19 @@ export function CombinedIdentificationFilters({
       )}
       {grouping && (
         <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="lg" aria-labelledby="identification-comparison-title" PaperProps={{ sx: { borderRadius: '24px', height: 'min(760px, calc(100dvh - 48px))', maxHeight: 'calc(100dvh - 48px)', color: 'text.primary' } }}>
-          <DialogTitle id="identification-comparison-title" sx={{ color: 'text.primary', fontSize: 24, fontWeight: 600, px: 12, pt: 10 }}>Comparar por respostas de identificação</DialogTitle>
+          <DialogTitle id="identification-comparison-title" sx={{ color: 'text.primary', fontSize: 24, fontWeight: 600, px: 12, pt: 10 }}>Selecionar recorte por respostas de identificação</DialogTitle>
           <DialogContent sx={{ px: 12, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
-            <Typography color="text.secondary" sx={{ mb: 8, fontSize: 16 }}>Escolha o campo e marque os grupos. A comparação será atualizada ao aplicar.</Typography>
+            <Typography color="text.secondary" sx={{ mb: 8, fontSize: 16 }}>Escolha o campo e marque os grupos. O recorte será atualizado ao aplicar.</Typography>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(260px, 0.8fr) minmax(0, 1.6fr)' }, gap: 12, flex: 1, minHeight: 0, overflowY: { xs: 'auto', md: 'hidden' } }}>
               <Box sx={{ overflowY: { md: 'auto' }, pr: 2 }}>
-                <Typography color="text.primary" fontWeight={600} fontSize={18} sx={{ mb: 4 }}>Comparar por</Typography>
+                <Typography color="text.primary" fontWeight={600} fontSize={18} sx={{ mb: 4 }}>Selecionar por</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {questions.map((question) => <ButtonBase key={question.id} aria-pressed={draftQuestion === question.id} onClick={() => { setDraftQuestion(question.id); setGroupSearch(''); setDraftIds(grouping.getGroups(question.id).map((group) => group.id)); }} sx={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start', gap: 4, px: 5, py: 5, borderRadius: '12px', color: draftQuestion === question.id ? 'primary.main' : 'text.primary', bgcolor: draftQuestion === question.id ? 'action.selected' : 'transparent', '&:hover': { bgcolor: 'action.hover' }, '&.Mui-focusVisible': { outline: '2px solid', outlineColor: 'primary.main' } }}>
                     {draftQuestion === question.id ? <CheckCircleOutlineIcon sx={{ flexShrink: 0 }} /> : <RadioButtonUncheckedIcon sx={{ flexShrink: 0, color: 'text.secondary' }} />}
                     <Typography color="inherit" sx={{ fontSize: 17, lineHeight: 1.5 }}>{question.textWithoutHtml}</Typography>
                   </ButtonBase>)}
                 </Box>
-                {grouping.questionId && <SActionButton appearance="command" sx={{ mt: 6 }} onClick={() => { setDraftQuestion(null); setDraftIds([]); }}>Remover comparação</SActionButton>}
+                {grouping.questionId && <SActionButton appearance="command" sx={{ mt: 6 }} onClick={() => { setDraftQuestion(null); setDraftIds([]); }}>Limpar seleção</SActionButton>}
               </Box>
               <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, mb: 4 }}>
@@ -141,7 +141,7 @@ export function CombinedIdentificationFilters({
           </DialogContent>
           <SModalButtons sx={{ px: 12, py: 8, mt: 0, flexShrink: 0 }}>
             <SActionButton appearance="brand-light" onClick={() => setOpen(false)}>Cancelar</SActionButton>
-            <SActionButton appearance="brand-heavy" disabled={draftQuestion ? !draftIds.length : !grouping.questionId} onClick={() => { grouping.onApply(draftQuestion, draftIds); setOpen(false); }}>Aplicar comparação</SActionButton>
+            <SActionButton appearance="brand-heavy" disabled={draftQuestion ? !draftIds.length : !grouping.questionId} onClick={() => { grouping.onApply(draftQuestion, draftIds); setOpen(false); }}>Aplicar seleção</SActionButton>
           </SModalButtons>
         </Dialog>
       )}

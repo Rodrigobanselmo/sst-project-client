@@ -1,3 +1,5 @@
+import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
 import { ParticipationStatusReports } from './components/ParticipationStatusReports';
 import { ParticipantCampaignEmailActions } from './components/ParticipantCampaignEmailActions';
 import { OrganizeParticipantsView } from './components/OrganizeParticipantsView';
@@ -130,6 +132,7 @@ function ViewModeSelectCategory({
 const AuthorizedFormParticipantsTable = ({
   canViewIndividualAnswers,
   answerCompanyIds,
+  scopeCommands,
   companyId,
   applicationId,
   formApplication,
@@ -139,6 +142,7 @@ const AuthorizedFormParticipantsTable = ({
   formApplication?: FormApplicationReadModel;
   canViewIndividualAnswers: boolean;
   answerCompanyIds: string[];
+  scopeCommands?: ReactNode;
 }) => {
   const [answersEmployee, setAnswersEmployee] = useState<{
     id: number;
@@ -722,36 +726,49 @@ const AuthorizedFormParticipantsTable = ({
           onClose={() => setAnswersEmployee(null)}
         />
       )}
-      <FormParticipantsFilterSummary
-        summary={filterSummaryForUi}
-        isLoading={diagnosticFiltersActive ? groupedTableLoading : isLoading}
-        evolution={evolution}
-        evolutionLoading={isEvolutionLoading}
-        evolutionError={isEvolutionError}
-        hideEvolutionForGroupFilter={diagnosticFiltersActive}
-      />
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) auto',
-          alignItems: 'center',
-          gap: 2,
-          mt: '16px',
-          mb: 8,
-          '@media (max-width: 1400px)': {
-            display: 'flex',
-            flexWrap: 'wrap',
-          },
-        }}
-      >
-        <Box sx={{ minWidth: 0, justifySelf: 'start' }}>
+      <Box sx={{ mb: 12 }}>
+        <ParticipationStatusReports companyId={companyId} applicationId={applicationId} />
+      </Box>
+      <SToolbarAccordion title="Participantes" icon={<PeopleOutlineIcon sx={{ fontSize: 24 }} />} search={
           <STableSearch
             search={searchInput}
             onSearch={handleParticipantSearch}
             mb={0}
+            autoFocus={false}
+            glass={false}
             inputProps={{ placeholder: 'Nome, CPF, e-mail ou telefone...' }}
           >
-            <FormParticipantsRecorteExportButton
+
+          </STableSearch>
+      } commands={
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <STableFilterButton
+            rounded
+            tableButtonProps={{
+              command: true,
+              buttonProps: { size: 'small', sx: { '&&&&': { borderRadius: '4px !important' } } },
+            }}
+          >
+            <FormParticipantsTableFilter
+              onFilterData={onFilterData}
+              filters={queryParams}
+              companyId={companyId}
+              applicationId={applicationId}
+              formApplication={formApplication}
+            />
+          </STableFilterButton>
+          {scopeCommands}
+        <Box sx={{ display: 'flex', flexShrink: 0 }}>
+          {!apiFilterSummary.hasUnidentifiedResponses && (
+            <OrganizeParticipantsView
+              value={viewMode}
+              onChange={selectViewMode}
+              showEstablishment={showEstablishmentViewModeOptions}
+            />
+          )}
+        </Box>
+
+                      <FormParticipantsRecorteExportButton
               companyId={companyId}
               applicationId={applicationId}
               formApplication={formApplication}
@@ -774,31 +791,18 @@ const AuthorizedFormParticipantsTable = ({
                     : undefined
               }
             />
-          </STableSearch>
         </Box>
-        <Box sx={{ justifySelf: 'end', ml: 'auto' }}>
-          <STableFilterButton
-            rounded
-            tableButtonProps={{
-              minWidth: 110,
-              schema: {
-                color: 'text.primary',
-                borderColor: 'divider',
-                backgroundColor: 'background.paper',
-              },
-              buttonProps: { sx: { px: 6, borderRadius: '999px' } },
-            }}
-          >
-            <FormParticipantsTableFilter
-              onFilterData={onFilterData}
-              filters={queryParams}
-              companyId={companyId}
-              applicationId={applicationId}
-              formApplication={formApplication}
-            />
-          </STableFilterButton>
-        </Box>
-      </Box>
+      }>
+      <Box sx={{ px: 6, pt: 6, pb: 8 }}>
+
+      <FormParticipantsFilterSummary
+        summary={filterSummaryForUi}
+        isLoading={diagnosticFiltersActive ? groupedTableLoading : isLoading}
+        evolution={evolution}
+        evolutionLoading={isEvolutionLoading}
+        evolutionError={isEvolutionError}
+        hideEvolutionForGroupFilter={diagnosticFiltersActive}
+      />
       <STableInfoSection>
         <STableFilterChipList onClean={onCleanData}>
           {[...orderChipList, ...paramsChipList]?.map((chip, idx) => (
@@ -821,15 +825,6 @@ const AuthorizedFormParticipantsTable = ({
           alignItems: 'flex-start',
         }}
       >
-        <Box sx={{ minWidth: 280, maxWidth: 420, flex: '1 1 280px' }}>
-          {!apiFilterSummary.hasUnidentifiedResponses && (
-            <OrganizeParticipantsView
-              value={viewMode}
-              onChange={selectViewMode}
-              showEstablishment={showEstablishmentViewModeOptions}
-            />
-          )}
-        </Box>
         <Tooltip
           title={
             viewMode === 'list' ? RECORTE_DIAGNOSTIC_FILTERS_LIST_HINT : ''
@@ -897,10 +892,7 @@ const AuthorizedFormParticipantsTable = ({
           </span>
         </Tooltip>
       </Box>
-      <ParticipationStatusReports
-        companyId={companyId}
-        applicationId={applicationId}
-      />
+
       <Box
         sx={{
           display: 'flex',
@@ -946,11 +938,14 @@ const AuthorizedFormParticipantsTable = ({
       ) : (
         renderGroupedContent()
       )}
+      </Box>
+      </SToolbarAccordion>
     </>
   );
 };
 
 export const FormParticipantsTable = (props: {
+  scopeCommands?: ReactNode;
   companyId: string;
   applicationId: string;
   formApplication?: FormApplicationReadModel;
@@ -987,15 +982,25 @@ export const FormParticipantsTable = (props: {
         </Box>
         {clinicalView ? (
           <>
-            <RestrictedParticipantView {...props} exportOnly />
-            <ClinicalParticipantsTable
-              companyId={props.companyId}
-              applicationId={props.applicationId}
-            />
-            <ParticipationStatusReports
-              companyId={props.companyId}
-              applicationId={props.applicationId}
-            />
+            <Box sx={{ mb: 12 }}>
+              <ParticipationStatusReports
+                companyId={props.companyId}
+                applicationId={props.applicationId}
+              />
+            </Box>
+            <SToolbarAccordion title="Participantes" icon={<PeopleOutlineIcon sx={{ fontSize: 24 }} />} commands={
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                {props.scopeCommands}
+                <RestrictedParticipantView {...props} exportOnly />
+              </Box>
+            }>
+              <Box sx={{ px: 6, pt: 6, pb: 8 }}>
+                <ClinicalParticipantsTable
+                  companyId={props.companyId}
+                  applicationId={props.applicationId}
+                />
+              </Box>
+            </SToolbarAccordion>
           </>
         ) : access.data.canViewIdentity ? (
           <AuthorizedFormParticipantsTable

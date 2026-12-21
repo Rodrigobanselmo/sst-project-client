@@ -1,3 +1,4 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import {
   buildEstablishmentAggregates,
   getFormParticipantEstablishmentLabel,
@@ -60,7 +61,7 @@ import {
   FormParticipantsOrderByEnum,
 } from '@v2/services/forms/form-participants/browse-form-participants/service/browse-form-participants.types';
 import { IOrderByParams } from '@v2/types/order-by-params.type';
-import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
+import { SPdfExportIcon } from '@v2/components/atoms/SPdfExportIcon/SPdfExportIcon';
 import {
   Alert,
   Button,
@@ -717,21 +718,20 @@ export const FormParticipantsRecorteExportButton = ({
           {exportError}
         </Alert>
       </Snackbar>
-      <Button
-        variant="contained"
-        color="primary"
+      <SActionButton
+        appearance="command"
         size="small"
         startIcon={
           loading ? (
             <CircularProgress color="inherit" size={16} />
           ) : (
-            <PictureAsPdfOutlinedIcon sx={{ fontSize: 18 }} />
+            <SPdfExportIcon />
           )
         }
         onClick={() => void onExport()}
         disabled={loading || disabled}
         sx={{
-          textTransform: 'uppercase',
+          textTransform: 'none',
           fontWeight: 600,
           whiteSpace: 'nowrap',
           boxShadow: 'none',
@@ -745,8 +745,8 @@ export const FormParticipantsRecorteExportButton = ({
           },
         }}
       >
-        Recorte (PDF)
-      </Button>
+        Exportar participantes (PDF)
+      </SActionButton>
     </>
   );
 };

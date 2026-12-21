@@ -100,6 +100,7 @@ describe('FRPS analysis cards leave local hex tables', () => {
     assert.match(dots, /resolveSystemOccupationalChipColors/);
     assert.match(analysis, /FrpsOccupationalLevelDots/);
     assert.match(analysis, /!isExpanded/);
-    assert.match(analysis, /pointerEvents: 'none'/);
+    assert.doesNotMatch(dots, /<(?:Button|SActionButton|IconButton)\b/);
+    assert.match(analysis, /resolveRiskResultPrivacy/);
   });
 });

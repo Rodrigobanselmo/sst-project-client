@@ -1,3 +1,4 @@
+import { resolveRiskResultPrivacy } from './resolveRiskResultPrivacy';
 import { FormQuestionsAnswersBrowseModel } from '@v2/models/form/models/form-questions-answers/form-questions-answers-browse.model';
 import { FormQuestionsAnswersAnalysisBrowseModel } from '@v2/models/form/models/form-questions-answers-analysis/form-questions-answers-analysis-browse.model';
 import { hierarchyTypeTranslation } from '@v2/models/security/translations/hierarchy-type.translation';
@@ -57,9 +58,7 @@ export type RiskAnalysisPdfViewSection = {
 };
 
 export type RiskAnalysisPdfDataset = {
-  grouping:
-    | { active: false }
-    | { active: true; questionLabel: string };
+  grouping: { active: false } | { active: true; questionLabel: string };
   narrativeDiagnosticMarkdown?: string | null;
   narrativeSectionTitle?: string;
   consolidatedSummary?: string[];
@@ -85,6 +84,7 @@ function mapAnalysisItems(
 }
 
 export function buildRiskAnalysisPdfDataset(params: {
+  audienceSubmissionIds?: string[] | null;
   risksData: RisksBrowseResult;
   analysisData: FormQuestionsAnswersAnalysisBrowseModel | null;
   formQuestionsAnswers: FormQuestionsAnswersBrowseModel | null | undefined;
@@ -119,6 +119,7 @@ export function buildRiskAnalysisPdfDataset(params: {
 
   const { allowedEntityIds, entityEstablishmentMap } =
     buildRiskAnalysisViewContext({
+      audienceSubmissionIds: params.audienceSubmissionIds,
       formQuestionsAnswers,
       visibleParticipantGroups,
       selectedGroupingQuestionId,
@@ -131,7 +132,10 @@ export function buildRiskAnalysisPdfDataset(params: {
   const isEntityVisible = (entityId: string) =>
     allowedEntityIds === null || allowedEntityIds.has(entityId);
 
-  const getEffectiveProbability = (entityId: string, riskId: string): number => {
+  const getEffectiveProbability = (
+    entityId: string,
+    riskId: string,
+  ): number => {
     if (hierarchyGroups.length > 0) {
       const group = hierarchyGroups.find((g) =>
         g.hierarchyIds.includes(entityId),
@@ -190,6 +194,19 @@ export function buildRiskAnalysisPdfDataset(params: {
             systemPresentation,
           );
 
+          const protectedRisk =
+            resolveRiskResultPrivacy(risksData, entityId, riskId)?.eligible ===
+            false;
+          if (protectedRisk) {
+            Object.assign(classification, {
+              probabilityLabel: 'Protegido',
+              probabilityColor: '#69717E',
+              probabilityTextColor: '#FFFFFF',
+              occupationalRiskLabel: 'Protegido',
+              occupationalRiskColor: '#69717E',
+              occupationalRiskTextColor: '#FFFFFF',
+            });
+          }
           const resolved =
             resolveAiAnalysisForRiskEntityWithHierarchyGroupFallback({
               riskId,
@@ -197,24 +214,43 @@ export function buildRiskAnalysisPdfDataset(params: {
               results: analysisResults,
               hierarchyGroups,
             });
-          const analysisPayload = resolved.analysis?.analysis;
+          // A group result must never unlock an individual sector's own analysis.
+          const protectedAnalysis =
+            protectedRisk ||
+            resolved.analysis?.metadata?.protectedData === true ||
+            (risksData.aiEligibilityByEntity?.[entityId]?.[riskId]?.eligible ===
+              false &&
+              resolved.analysis?.metadata?.analysisScope !== 'hierarchy_group');
+          const analysisPayload = protectedAnalysis
+            ? undefined
+            : resolved.analysis?.analysis;
 
+          const resultGroup = hierarchyGroups.find(
+            (group) =>
+              group.hierarchyIds.includes(entityId) &&
+              groupedEntityRiskMap[group.id]?.[riskId],
+          );
           return {
+            ...(resultGroup
+              ? {
+                  traceabilityLine: `Resultado proveniente do agrupamento: ${resultGroup.name}.`,
+                }
+              : {}),
             sectorTypeLabel:
               hierarchyTypeTranslation[entity.type as HierarchyTypeEnum] ??
               'Setor',
             sectorName: entity.name,
             classification,
-            fontesGeradoras: mapAnalysisItems(
-              analysisPayload?.fontesGeradoras,
-            ),
+            fontesGeradoras: mapAnalysisItems(analysisPayload?.fontesGeradoras),
             medidasEngenharia: mapAnalysisItems(
               analysisPayload?.medidasEngenhariaRecomendadas,
             ),
             medidasAdministrativas: mapAnalysisItems(
               analysisPayload?.medidasAdministrativasRecomendadas,
             ),
-            ...(resolved.source !== 'absent' && resolved.analysis
+            ...(!protectedAnalysis &&
+            resolved.source !== 'absent' &&
+            resolved.analysis
               ? {
                   aiAnalysisSource: resolved.source,
                   ...(resolved.sourceHierarchyId

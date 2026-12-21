@@ -1,12 +1,15 @@
 import {
   Alert,
   Box,
-  Button,
   CircularProgress,
   Stack,
   Typography,
 } from '@mui/material';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFetch } from '@v2/hooks/api/useFetch';
 import { api } from 'core/services/apiClient';
 import {
@@ -35,9 +38,11 @@ type SimulationData = {
 export function FormSimulation({
   application,
   companyId,
+  scopeCommands,
 }: {
   application: FormApplicationReadModel;
   companyId: string;
+  scopeCommands?: ReactNode;
 }) {
   const query = useFetch<SimulationData>({
     queryKey: ['form-simulation', companyId, application.id],
@@ -102,43 +107,48 @@ export function FormSimulation({
       <Alert
         severity="error"
         action={
-          <Button onClick={() => void query.refetch()}>Tentar novamente</Button>
+          <SActionButton onClick={() => void query.refetch()}>Tentar novamente</SActionButton>
         }
       >
         Não foi possível carregar o questionário para o simulado.
       </Alert>
     );
   return (
-    <Stack spacing={6}>
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={4}
-        justifyContent="space-between"
-        alignItems={{ sm: 'center' }}
-      >
-        <Box>
-          <Typography variant="h6" fontWeight={700} color="inherit">
-            Simulado do participante
-          </Typography>
-          <Typography color="text.secondary">
-            Experimente todas as etapas do questionário desta campanha.
-          </Typography>
-        </Box>
+    <SToolbarAccordion
+      title="Simulado do participante"
+      icon={<PlayCircleOutlineIcon sx={{ fontSize: 24 }} />}
+      commands={
         <Stack direction="row" spacing={4} alignItems="center">
+          {scopeCommands}
+          {scopeCommands && <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: 1, borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />}
           <Typography
             role="timer"
             aria-label="Tempo total do simulado"
-            sx={{ fontVariantNumeric: 'tabular-nums', color: 'inherit' }}
+            sx={{ fontVariantNumeric: 'tabular-nums', color: 'text.primary', whiteSpace: 'nowrap' }}
           >
             {formatDuration(elapsed)}
           </Typography>
-          {phase !== 'idle' && (
-            <Button variant="outlined" onClick={restart}>
+          <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: 1, borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />
+          {phase === 'idle' ? (
+            <SActionButton appearance="command" size="small" startIcon={<PlayCircleOutlineIcon sx={{ fontSize: 18 }} />}
+              onClick={() => {
+                startedAt.current = performance.now();
+                setPhase('intro');
+              }}>
+              Iniciar simulado
+            </SActionButton>
+          ) : (
+            <SActionButton appearance="command" size="small" startIcon={<RestartAltIcon sx={{ fontSize: 18 }} />} onClick={restart}>
               Reiniciar simulado
-            </Button>
+            </SActionButton>
           )}
         </Stack>
-      </Stack>
+      }
+    >
+    <Stack spacing={6} sx={{ px: 6, pt: 6, pb: 8, minWidth: 0 }}>
+      <Typography color="text.secondary">
+        Experimente todas as etapas do questionário desta campanha.
+      </Typography>
       <Alert severity="info">
         Ambiente simulado: suas escolhas ficam apenas nesta tela. Não criam
         participação, respostas ou estatísticas na campanha. A contagem começa
@@ -165,15 +175,7 @@ export function FormSimulation({
             as perguntas, suas alternativas e a conclusão. Os campos
             obrigatórios e a navegação seguem o formulário real.
           </Typography>
-          <Button
-            variant="contained"
-            onClick={() => {
-              startedAt.current = performance.now();
-              setPhase('intro');
-            }}
-          >
-            Iniciar simulado
-          </Button>
+
         </Box>
       )}
       {phase === 'intro' && (
@@ -203,14 +205,14 @@ export function FormSimulation({
           <Typography sx={{ whiteSpace: 'pre-line', mb: 6 }}>
             {banner.contact}
           </Typography>
-          <Button
-            variant="contained"
+          <SActionButton
+            appearance="brand-heavy"
             onClick={() =>
               setPhase(query.data?.requiresIdentification ? 'login' : 'answer')
             }
           >
             Acessar formulário no simulado
-          </Button>
+          </SActionButton>
         </Box>
       )}
       {phase === 'login' && (
@@ -236,5 +238,6 @@ export function FormSimulation({
         </Alert>
       )}
     </Stack>
+    </SToolbarAccordion>
   );
 }

@@ -1,3 +1,7 @@
+import { useActionDisplay } from 'core/hooks/useActionDisplay';
+import { resolveRiskResultPrivacy } from '../../helpers/resolveRiskResultPrivacy';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { planVisibleRiskAiTargets } from '../../helpers/plan-visible-risk-ai-targets';
 import { ManualRiskContentSections } from './ManualRiskContentSections';
 import { CatalogAnalysisItemButton } from './CatalogAnalysisItemButton';
@@ -107,7 +111,7 @@ import { useSnackbar } from 'notistack';
 import { SIconDelete } from '@v2/assets/icons/SIconDelete/SIconDelete';
 import { TextField } from '@mui/material';
 import { RecTypeEnum } from 'project/enum/recType.enum';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useAccess } from 'core/hooks/useAccess';
 import { useConfirmationModal } from '@v2/components/organisms/SModal/hooks/useConfirmationModal';
@@ -209,6 +213,9 @@ type AnalysisItemType =
   | 'medidasAdministrativasRecomendadas';
 
 interface FormRisksAnalysisProps {
+  audienceSubmissionIds?: string[] | null;
+  exportCommands?: ReactNode;
+  scopeCommands?: ReactNode;
   formApplication: FormApplicationReadModel;
   accessCompanyId: string;
   formQuestionsAnswers?: FormQuestionsAnswersBrowseModel | null;
@@ -221,6 +228,9 @@ const isMatrixAxisValue = (n: unknown): n is number =>
   typeof n === 'number' && Number.isFinite(n) && n >= 1 && n <= 5;
 
 export const FormRisksAnalysis = ({
+  audienceSubmissionIds,
+  exportCommands,
+  scopeCommands,
   formApplication,
   accessCompanyId,
   formQuestionsAnswers = null,
@@ -229,6 +239,7 @@ export const FormRisksAnalysis = ({
   selectedGroupingLabel = null,
 }: FormRisksAnalysisProps) => {
   const { isMaster } = useAccess();
+  const { mode: actionDisplayMode } = useActionDisplay();
   const generationMatrixPresentation = useSystemRiskMatrixPresentation();
   const { data: generationSettings, isLoading: loadingGenerationSettings, isError: generationSettingsError } = useQueryFrpsPrivacySettings(accessCompanyId);
   const { showConfirmation } = useConfirmationModal();
@@ -1291,6 +1302,7 @@ export const FormRisksAnalysis = ({
   const { allowedEntityIds, entityEstablishmentMap } = useMemo(
     () =>
       buildRiskAnalysisViewContext({
+        audienceSubmissionIds,
         formQuestionsAnswers,
         visibleParticipantGroups,
         selectedGroupingQuestionId,
@@ -1301,7 +1313,7 @@ export const FormRisksAnalysis = ({
         applicationWorkspaceNames,
       }),
     [
-      formQuestionsAnswers,
+      audienceSubmissionIds,      formQuestionsAnswers,
       visibleParticipantGroups,
       selectedGroupingQuestionId,
       entityMap,
@@ -1357,13 +1369,14 @@ export const FormRisksAnalysis = ({
   const riskNarrativeDiagnosticScope = useMemo(
     () =>
       buildRiskNarrativeDiagnosticScope({
+        audienceSubmissionIds,
         selectedGroupingQuestionId,
         visibleParticipantGroups,
         allowedEntityIds,
         groupingLabel: selectedGroupingLabel,
       }),
     [
-      selectedGroupingQuestionId,
+      audienceSubmissionIds,      selectedGroupingQuestionId,
       visibleParticipantGroups,
       allowedEntityIds,
       selectedGroupingLabel,
@@ -1432,10 +1445,10 @@ export const FormRisksAnalysis = ({
           severity: riskMap[riskId]?.severity,
           groupProbabilities: partitions.groups.flatMap((entry) => {
             const entityId = entry.memberEntityIds[0];
-            return entityId ? [getEffectiveProbability(entityId, riskId)] : [];
+            return entityId ? [(formQuestionsAnswersRisks && resolveRiskResultPrivacy(formQuestionsAnswersRisks, entityId, riskId)?.eligible === false ? 0 : getEffectiveProbability(entityId, riskId))] : [];
           }),
           ungroupedProbabilities: partitions.ungrouped.map((entityId) =>
-            getEffectiveProbability(entityId, riskId),
+            (formQuestionsAnswersRisks && resolveRiskResultPrivacy(formQuestionsAnswersRisks, entityId, riskId)?.eligible === false ? 0 : getEffectiveProbability(entityId, riskId)),
           ),
         }),
       );
@@ -1448,6 +1461,7 @@ export const FormRisksAnalysis = ({
     entityMap,
     riskMap,
     getEffectiveProbability,
+    formQuestionsAnswersRisks,
   ]);
 
   const occupationalDistribution = useMemo(
@@ -1469,7 +1483,7 @@ export const FormRisksAnalysis = ({
           };
         }),
         analysisResults: formQuestionsAnswersAnalysis?.results ?? [],
-        getEffectiveProbability,
+        getEffectiveProbability: (entityId, riskId) => formQuestionsAnswersRisks && resolveRiskResultPrivacy(formQuestionsAnswersRisks, entityId, riskId)?.eligible === false ? 0 : getEffectiveProbability(entityId, riskId),
       }),
     [
       entityMap,
@@ -1479,6 +1493,7 @@ export const FormRisksAnalysis = ({
       hierarchyGroups,
       riskMap,
       risksWithData,
+      formQuestionsAnswersRisks,
     ],
   );
 
@@ -2481,7 +2496,7 @@ export const FormRisksAnalysis = ({
     const risk = riskMap[riskId];
 
                                 const entity = entityMap[entityId];
-                                const eligibility = formQuestionsAnswersRisks?.aiEligibilityByEntity?.[entityId]?.[riskId];
+                                const eligibility = resolveRiskResultPrivacy(formQuestionsAnswersRisks, entityId, riskId);
                                 const ineligible = eligibility?.eligible === false;
 
                                 const severity = risk?.severity;
@@ -3198,6 +3213,7 @@ export const FormRisksAnalysis = ({
                           <HierarchyGroupRiskAnalysisCard
                             key={`${riskId}-group-${group.id}`}
                             riskId={riskId}
+                            privacy={formQuestionsAnswersRisks.privacyByGroup?.[group.id]?.[riskId] ?? { eligible: false, minParticipants: 3 }}
                             risk={riskMap[riskId]}
                             headingLabel={sectorFirst ? riskMap[riskId].name : undefined}
                             group={group}
@@ -3278,22 +3294,16 @@ export const FormRisksAnalysis = ({
       isMaster={isMaster}
     >
       <Box sx={{ mb: 12 }}>
-        <RiskNarrativeDiagnosticSection
+        {allowedEntityIds?.size !== 0 && <RiskNarrativeDiagnosticSection
           companyId={accessCompanyId}
           formApplicationId={formApplication.id}
           scope={riskNarrativeDiagnosticScope}
           isMaster={isMaster}
-        />
+        />}
       </Box>
-      <Box sx={{ mb: 12 }}>
-        <FrpsOccupationalDistributionSummary distribution={occupationalDistribution} />
-      </Box>
-      <RiskAiAnalysisSection>
-            <FrpsAiGenerationPermissions companyId={accessCompanyId} />
-            <FrpsAiProgress results={formQuestionsAnswersAnalysis?.results ?? []} fetching={fetchingAnalysisStatus} fetchError={analysisStatusError} starting={isAnalyzing} />
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: `${isMaster ? '40px ' : ''}repeat(5, minmax(0, 1fr))` }, gap: '12px', width: '100%', mb: 6, alignItems: 'start', '& > .ai-generation-control > span': { display: 'block', width: '100%' } }}>
-              {isMaster && <Box sx={{ gridColumn: { xs: '1 / -1', lg: '1' }, gridRow: { lg: 1 } }}><SIconButton tooltip="Configurar análise de IA" onClick={() => setAiConfigDialogOpen(true)} iconButtonProps={{ 'aria-label': 'Configurar análise de IA', sx: { color: 'text.primary' } }}><SettingsOutlinedIcon /></SIconButton></Box>}
-              {([
+      <RiskAiAnalysisSection
+        configurationAction={isMaster ? <SActionButton appearance="command" size="small" startIcon={<SettingsOutlinedIcon sx={{ fontSize: 18 }} />} onClick={() => setAiConfigDialogOpen(true)}>Configurar sugestões com IA</SActionButton> : undefined}
+        renderGenerationControls={(compact) => (([
                 { band: 'VERY_HIGH', level: 5, label: 'Muito alto' },
                 { band: 'HIGH', level: 4, label: 'Alto' },
                 { band: 'MODERATE', level: 3, label: 'Moderado' },
@@ -3301,18 +3311,24 @@ export const FormRisksAnalysis = ({
                 { band: 'VERY_LOW', level: 1, label: 'Muito baixo' },
               ] as const).map(({band, level, label}, index) => {
                 const allowed = level >= 4 || isMaster || (!loadingGenerationSettings && !generationSettingsError && (generationSettings.aiGenerationEffectiveAdditionalLevels ?? generationSettings.aiGenerationAdditionalLevels)?.includes(level));
-                return <Box className="ai-generation-control" key={band} sx={{ minWidth: 0, gridColumn: { lg: index + (isMaster ? 2 : 1) }, gridRow: { lg: 1 } }}><SButton variant="outlined" text={label}
-                  icon={<AutoAwesomeOutlinedIcon aria-hidden="true" sx={{ fontSize: 20, color: resolveSystemOccupationalChipColors(level, generationMatrixPresentation).bgcolor }} />} textProps={{ color: 'inherit', fontSize: 14 }}
-                  disabled={!allowed || isAnalyzing || hasProcessingAnalyses}
-                  tooltip={!allowed ? (
+                return <Box className="ai-generation-control" key={band} sx={{ minWidth: 0, gridColumn: compact ? undefined : { lg: index + 1 }, gridRow: compact ? undefined : { lg: 1 } }}><Tooltip title={actionDisplayMode !== 'icons' ? '' : !allowed ? (
                     <>Quer ampliar sua análise? O pacote padrão concentra a análise por <strong>IA</strong> nos riscos <strong>ALTOS</strong> e <strong>MUITO ALTOS</strong>, priorizando as situações que demandam maior atenção técnica. A análise de riscos <strong>MODERADOS</strong>, <strong>BAIXOS</strong> e <strong>MUITO BAIXOS</strong> é um recurso complementar, que pode ser útil conforme os objetivos da sua avaliação. Para conhecer as possibilidades de ampliação e solicitar a liberação para sua empresa, entre em contato com a administração do SimpleSST ou com nossa equipe comercial.</>
                   ) : (
                     <>Ao clicar, você vai gerar com <strong>IA</strong> a análise dos fatores de riscos psicossociais classificados com risco ocupacional <strong>{label.toUpperCase()}</strong> no recorte atual, incluindo fontes geradoras e recomendações. Somente essa faixa será analisada; as análises das outras faixas serão preservadas.</>
-                  )}
+                  )}><span><SActionButton size="small" appearance={compact ? 'command' : 'glass'}
+                  startIcon={<AutoAwesomeOutlinedIcon aria-hidden="true" sx={{ fontSize: compact ? 18 : 20, color: resolveSystemOccupationalChipColors(level, generationMatrixPresentation).bgcolor }} />}
+                  disabled={!allowed || isAnalyzing || hasProcessingAnalyses}
                   onClick={() => void handleAnalyzeButtonClick(band)}
-                  buttonProps={{ 'aria-label': `Gerar análise com IA dos fatores de riscos psicossociais com risco ocupacional ${label.toLowerCase()}`, sx: { width: '100%', minHeight: 48, height: 48, px: 6, py: 5, color: 'text.primary', borderColor: 'divider', borderRadius: '24px', whiteSpace: 'nowrap' } }} /></Box>;
-              })}
-            <Box className="ai-generation-control" sx={{ gridColumn: { sm: 1, lg: isMaster ? 2 : 1 }, gridRow: { lg: 2 } }}>
+                  {...{ 'aria-label': `Gerar análise com IA dos fatores de riscos psicossociais com risco ocupacional ${label.toLowerCase()}`, sx: { width: '100%', minHeight: compact ? 32 : 48, height: compact ? 32 : 48, px: 6, py: compact ? 2 : 5, color: 'text.primary', borderColor: 'divider', borderRadius: compact ? 1 : '24px', whiteSpace: 'nowrap', fontSize: compact ? 13 : 14 } }}>{label}</SActionButton></span></Tooltip></Box>;
+              }))}
+      >
+        {(generationControls) => <>
+            <FrpsAiGenerationPermissions companyId={accessCompanyId} />
+            <FrpsAiProgress results={formQuestionsAnswersAnalysis?.results ?? []} fetching={fetchingAnalysisStatus} fetchError={analysisStatusError} starting={isAnalyzing} />
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(5, minmax(0, 1fr))' }, gap: '12px', width: '100%', mb: 6, alignItems: 'start', '& > .ai-generation-control > span': { display: 'block', width: '100%' } }}>
+
+              {generationControls}
+            <Box className="ai-generation-control" sx={{ gridColumn: { sm: 1, lg: 1 }, gridRow: { lg: 2 } }}>
             <SButton
               variant="shade"
               buttonProps={{ sx: { width: '100%', minHeight: 44, height: 'auto', py: 5, borderRadius: '24px', whiteSpace: 'normal' } }}
@@ -3325,7 +3341,7 @@ export const FormRisksAnalysis = ({
               disabled={!(formQuestionsAnswersAnalysis?.results.length)}
             />
             </Box>
-            <Box className="ai-generation-control" sx={{ gridColumn: { sm: 2, lg: isMaster ? 3 : 2 }, gridRow: { lg: 2 } }}>
+            <Box className="ai-generation-control" sx={{ gridColumn: { sm: 2, lg: 2 }, gridRow: { lg: 2 } }}>
             <SButton
               variant="shade"
               text="Recuperar análises travadas"
@@ -3349,34 +3365,37 @@ export const FormRisksAnalysis = ({
             />
             </Box>
             </Box>
+        </>}
       </RiskAiAnalysisSection>
       <OccupationalRiskAnalysisSection
         action={
-            <SButton
-              variant="shade"
-              text="Adicionar todos os riscos a todos os setores"
-              color="normal"
-              textProps={{ color: 'inherit' }}
-              buttonProps={{ sx: {
-                color: 'text.primary',
-                borderRadius: '999px',
-                borderColor: 'divider',
-                background: (theme) => theme.palette.mode === 'dark'
-                  ? 'linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.035))'
-                  : 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.4))',
-                backdropFilter: 'blur(16px) saturate(140%)',
-                WebkitBackdropFilter: 'blur(16px) saturate(140%)',
-                '&:hover': { color: 'text.primary', backgroundColor: 'action.hover', borderColor: 'text.secondary' },
-                '&:active': { backgroundColor: 'action.hover' },
-              } }}
+          <>
+            {scopeCommands}
+            {scopeCommands && <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0, alignSelf: 'center' }} />}
+            {exportCommands}
+            {(scopeCommands || exportCommands) && <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0, alignSelf: 'center' }} />}
+            <SActionButton
+              appearance="command"
+              startIcon={<AddOutlinedIcon />}
               onClick={() => {
                 handleAddAllRisk();
               }}
-            />
+            >
+              Adicionar todos os riscos a todos os setores
+            </SActionButton>
+          </>
         }
       >
+        <Box sx={{ mb: 12 }}>
+          <FrpsOccupationalDistributionSummary distribution={occupationalDistribution} />
+        </Box>
 
-
+        {scopeCommands && (
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 6 }}>
+            O recorte selecionado afeta toda esta página: diagnóstico narrativo,
+            distribuição dos riscos, análise por setor e exportações.
+          </Typography>
+        )}
         <SFlex direction="column" gap={2} mb={2}>
           <FrpsOccupationalRiskFilter
             selectedLevels={selectedOccupationalLevels}
@@ -3397,7 +3416,7 @@ export const FormRisksAnalysis = ({
             </Typography>
           )}
           {organization === 'sector' && <FrpsSectorView
-            isRiskProtected={(riskId, id) => formQuestionsAnswersRisks.aiEligibilityByEntity?.[id]?.[riskId]?.eligible === false}
+            isRiskProtected={(riskId, id) => resolveRiskResultPrivacy(formQuestionsAnswersRisks, id, riskId)?.eligible === false}
             riskIds={visibleRiskIds}
             getEntitiesWithRisk={getVisibleEntitiesWithRisk}
             entityMap={entityMap}
@@ -3424,7 +3443,7 @@ export const FormRisksAnalysis = ({
             const sectionMap = new Map<string, { establishment: string; entityIds: string[]; groups: typeof riskPartitions.groups; intercompany: boolean }>();
             const establishmentFor = (id: string) => entityEstablishmentMap.get(id) || 'Empresa não identificada';
             for (const entry of riskPartitions.groups) {
-              const establishments = [...new Set(entry.group.hierarchyIds.map(establishmentFor))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+              const establishments = [...new Set(entry.memberEntityIds.map(establishmentFor))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
               const intercompany = establishments.length > 1;
               const key = JSON.stringify(establishments);
               const section = sectionMap.get(key) ?? { establishment: intercompany ? `AGRUPAMENTO DE ESTABELECIMENTOS — ${establishments.join(' + ')}` : establishments[0], entityIds: [], groups: [], intercompany };

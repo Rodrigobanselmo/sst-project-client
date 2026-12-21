@@ -1,3 +1,5 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { useState } from 'react';
 import {
@@ -56,8 +58,10 @@ export function CreateCycleDialog({
   );
   const { datesValid, dateFieldValidity } = useSstDateValidity();
   const mutation = useMutation({
-    mutationFn: () =>
-      createCampaignCycle(companyId, applicationId, {
+    mutationFn: async () => {
+      if (!data.canCreate || !data.fingerprint)
+        throw new Error(data.creationBlockedReason || 'O próximo ciclo não está disponível.');
+      return createCampaignCycle(companyId, applicationId, {
         automaticStart,
         automaticEnd,
         name,
@@ -69,7 +73,8 @@ export function CreateCycleDialog({
         preserveHierarchyFilter,
         plannedStart: start || undefined,
         plannedEnd: end || undefined,
-      }),
+      });
+    },
     onSuccess: async (result) => {
       await cache.invalidateQueries({
         queryKey: ['form-campaign-cycles', companyId],
@@ -109,11 +114,11 @@ export function CreateCycleDialog({
             pt: '8px',
           }}
         >
-          <Alert severity="info">
+          {data.creationBlockedReason ? <Alert severity="warning">{data.creationBlockedReason}</Alert> : <Alert severity="info">
             Ciclo {data.current.number + 1} com as mesmas {data.questionCount}{' '}
             perguntas, alternativas e pontuações. Será criado pendente, com um
             novo link e sem respostas.
-          </Alert>
+          </Alert>}
           {data.cycles.length === 1 && data.current.number === 1 && (
             <>
               <TextField
@@ -167,6 +172,8 @@ export function CreateCycleDialog({
             <FormControlLabel
               control={
                 <Checkbox
+                    icon={<RadioButtonUncheckedIcon />}
+                    checkedIcon={<CheckCircleOutlineIcon />}
                   checked={automaticStart}
                   onChange={(_, checked) => setAutomaticStart(checked)}
                 />
@@ -176,6 +183,8 @@ export function CreateCycleDialog({
             <FormControlLabel
               control={
                 <Checkbox
+                    icon={<RadioButtonUncheckedIcon />}
+                    checkedIcon={<CheckCircleOutlineIcon />}
                   checked={automaticEnd}
                   onChange={(_, checked) => setAutomaticEnd(checked)}
                 />
@@ -206,6 +215,8 @@ export function CreateCycleDialog({
               <FormControlLabel
                 control={
                   <Checkbox
+                    icon={<RadioButtonUncheckedIcon />}
+                    checkedIcon={<CheckCircleOutlineIcon />}
                     checked={preserveHierarchyFilter}
                     onChange={(_, checked) =>
                       setPreserveHierarchyFilter(checked)
@@ -221,6 +232,8 @@ export function CreateCycleDialog({
                 sx={{ display: 'flex' }}
                 control={
                   <Checkbox
+                    icon={<RadioButtonUncheckedIcon />}
+                    checkedIcon={<CheckCircleOutlineIcon />}
                     checked={selected.includes(w.id)}
                     onChange={(_, checked) =>
                       setSelected((v) =>
@@ -255,6 +268,8 @@ export function CreateCycleDialog({
             text: mutation.isPending ? 'Criando…' : 'Criar ciclo pendente',
             disabled:
               mutation.isPending ||
+              !data.canCreate ||
+              !data.fingerprint ||
               !name.trim() ||
               !period.trim() ||
               !series.trim() ||

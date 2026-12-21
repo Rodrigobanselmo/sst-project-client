@@ -25,6 +25,11 @@ import {
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import { useState } from 'react';
 
+const CampaignActionSeparator = () => (
+  <Box role="separator" aria-orientation="vertical"
+    sx={{ height: 24, borderLeft: 1, borderColor: 'text.secondary', mx: 3, flexShrink: 0, alignSelf: 'center' }} />
+);
+
 export const FormApplicationActionsBar = ({
   formApplication,
   companyId,
@@ -71,14 +76,13 @@ export const FormApplicationActionsBar = ({
   return (
     <SFlex
       gap={4}
-      flexWrap="wrap"
+      flexWrap="nowrap"
       alignItems="center"
-      justifyContent="flex-start"
+      justifyContent="flex-end"
       sx={{
-        flex: '1 1 auto',
-        width: '100%',
+        flex: '0 0 auto',
         minWidth: 0,
-        maxWidth: '100%',
+        '& > *': { flexShrink: 0 },
       }}
     >
       <PsychosocialPrivacyPolicyButton />
@@ -89,6 +93,7 @@ export const FormApplicationActionsBar = ({
           onApplied={() => undefined}
         />
       )}
+      <CampaignActionSeparator />
       {isSharable && (
         <SActionButton
           appearance="command"
@@ -112,6 +117,7 @@ export const FormApplicationActionsBar = ({
           modelQuestionCount={modelQuestionCount}
         />
       )}
+      {showAuditAction && <CampaignActionSeparator />}
       {showAuditAction && (
         <SActionButton
           appearance="command"
@@ -121,8 +127,9 @@ export const FormApplicationActionsBar = ({
           Auditar consistência
         </SActionButton>
       )}
-      <CampaignCyclesPanel actionsOnly companyId={companyId} applicationId={formApplication.id} />
-      <Box sx={{ ml: 'auto', flexShrink: 0 }}>
+      <CampaignCyclesPanel actionsOnly hideFeedback companyId={companyId} applicationId={formApplication.id} />
+      <CampaignActionSeparator />
+      <Box sx={{ flexShrink: 0 }}>
       <FormApplicationStatusChange
         formApplication={formApplication}
         companyId={companyId}

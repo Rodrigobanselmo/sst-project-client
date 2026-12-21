@@ -1,9 +1,9 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useState } from 'react';
 import {
   Alert,
   Autocomplete,
   Box,
-  Button,
   CircularProgress,
   TextField,
   Typography,
@@ -71,18 +71,18 @@ export function ContinueCampaign({ companyId }: { companyId: string }) {
             {cycles.data.current.referencePeriod}
           </Typography>
           {!cycles.data.canCreate && (
-            <Alert severity="info">
-              Para continuar, selecione o ciclo mais recente já concluído.
+            <Alert severity={cycles.data.creationBlockedReason ? 'warning' : 'info'}>
+              {cycles.data.creationBlockedReason || 'Para continuar, selecione o ciclo mais recente já concluído.'}
             </Alert>
           )}
-          <Button
+          <SActionButton
             sx={{ alignSelf: 'flex-start' }}
-            variant="contained"
+            appearance="brand-heavy"
             disabled={!cycles.data.canCreate}
             onClick={() => setOpen(true)}
           >
             Criar próximo ciclo
-          </Button>
+          </SActionButton>
         </>
       )}
       {open && selected && cycles.data && (

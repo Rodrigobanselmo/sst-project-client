@@ -3,17 +3,15 @@ import { useParticipationReportsPlacement } from './ParticipationReportsPlacemen
 import { useAppRouter } from '@v2/hooks/useAppRouter';
 import { useCampaignCycles } from '@v2/pages/companies/forms/pages/application/components/CampaignCycles/campaign-cycles.api';
 import { CampaignCyclesPanel } from '@v2/pages/companies/forms/pages/application/components/CampaignCycles/CampaignCyclesPanel';
-import { Box, Chip } from '@mui/material';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { formAccordionNavigationSx } from './form-accordion-navigation.styles';
+import { Box, Chip, Typography } from '@mui/material';
 import { SIconEdit } from '@v2/assets/icons/SIconEdit/SIconEdit';
-import { SIconButton } from '@v2/components/atoms/SIconButton/SIconButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
 import { SSkeleton } from '@v2/components/atoms/SSkeleton/SDivider';
 import { InfoCardSection } from '@v2/components/organisms/SInfoCard/components/InfoCardSection/InfoCardSection';
 import { InfoCardExpandableText } from '@v2/components/organisms/SInfoCard/components/InfoCardText/InfoCardExpandableText';
 import { InfoCardText } from '@v2/components/organisms/SInfoCard/components/InfoCardText/InfoCardText';
-import { SAccordion } from '@v2/components/organisms/SAccordion/SAccordion';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
 import { SAccordionBody } from '@v2/components/organisms/SAccordion/components/SAccordionBody/SAccordionBody';
 import { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
 import SIconDocument from 'assets/icons/SDocumentIcon';
@@ -24,11 +22,13 @@ export const FormApplicationInfo = ({
   formApplication,
   onEdit,
   metadata,
+  commands,
 }: {
   mb: number[];
   formApplication: FormApplicationReadModel | null | undefined;
   onEdit: () => void;
   metadata?: ReactNode;
+  commands?: ReactNode;
 }) => {
   const placement = useParticipationReportsPlacement();
   const router = useAppRouter();
@@ -55,102 +55,28 @@ export const FormApplicationInfo = ({
         backgroundColor: 'transparent',
       }}
     >
-      <SAccordion
-        expandIcon={<ChevronRightIcon fontSize="small" />}
+      <SToolbarAccordion
         defaultExpanded={false}
-        icon={<SIconDocument sx={{ fontSize: 22 }} />}
-        title={formApplication.name}
-        subtitle={`Formulário: ${formApplication.form.name}`}
-        fontWeight="600"
-        accordionProps={{
-          className: 'form-summary-section',
-          sx: (theme) => ({
-            ...formAccordionNavigationSx,
-            '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
-            '&&&&&& > .MuiAccordionSummary-root.Mui-expanded': { borderTop: '2px solid', borderTopColor: 'text.secondary', borderRadius: 0 },
-            boxShadow: 'none',
-            border: 0,
-            p: 0,
-            backgroundColor: 'transparent',
-            '&.Mui-expanded': { m: 0 },
-            '&& .MuiAccordionSummary-root': {
-              backgroundColor:
-                theme.palette.mode === 'dark'
-                  ? 'rgba(255, 255, 255, 0.045)'
-                  : 'rgba(255, 255, 255, 0.45)',
-              backdropFilter: 'blur(16px) saturate(140%)',
-              WebkitBackdropFilter: 'blur(16px) saturate(140%)',
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: 0,
-              minHeight: 76,
-              px: 6,
-              gap: 4,
-              '&.Mui-expanded': {
-                minHeight: 76,
-                backgroundColor: 'transparent',
-                backdropFilter: 'none',
-                WebkitBackdropFilter: 'none',
-                borderColor: 'transparent',
-              },
-              '&:hover': { backgroundColor: 'action.hover' },
-            },
-            '& .MuiAccordionSummary-content, & .MuiAccordionSummary-content.Mui-expanded':
-              { my: 4, alignItems: 'center', gap: 4, minWidth: 0 },
-            '& .MuiAccordionSummary-content > div:first-of-type': {
-              width: 24,
-              height: 24,
-              flexShrink: 0,
-              mr: 0,
-            },
-            '& .MuiAccordionSummary-content > div:nth-of-type(2)': {
-              flex: '1 1 220px',
-              minWidth: 0,
-            },
-            '& .MuiAccordionDetails-root': {
-              px: 6,
-              pb: 4,
-              pt: 0,
-              borderTop: 0,
-              borderColor: 'divider',
-            },
-            '& .MuiAccordionDetails-root .MuiDivider-root': { display: 'none' },
-            '&::before': { display: 'none' },
-            ...(theme.palette.mode === 'dark' && {
-              '& .MuiAccordionSummary-root .MuiTypography-h5': {
-                color: theme.palette.common.white,
-              },
-            }),
-          }),
-        }}
-        endComponent={
-          <Box
-            onClick={(event) => event.stopPropagation()}
-            onKeyDown={(event) => event.stopPropagation()}
-            sx={{
-              ml: 'auto',
-              minWidth: 0,
-              maxWidth: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 3,
-            }}
-          >
-            {cycles.data && <Chip size="small" label={`Ciclo ${cycles.data.current.number} · ${cycles.data.current.referencePeriod}`} />}
-            <SIconButton
-              tooltip="Editar metadados da campanha"
-              iconButtonProps={{ 'aria-label': 'Editar metadados da campanha' }}
-              onClick={(event) => {
-                event.stopPropagation();
-                onEdit();
-              }}
-            >
-              <SIconEdit fontSize={22} color="grey.600" />
-            </SIconButton>
+        icon={<SIconDocument sx={{ fontSize: 24 }} />}
+        title="Dados da campanha"
+        commands={
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4, flexShrink: 0 }}>
+            {commands}
+            {commands && <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: 1, borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />}
+            <SActionButton appearance="command" size="small" startIcon={<SIconEdit fontSize={18} />} onClick={onEdit} aria-label="Editar metadados da campanha">
+              Editar
+            </SActionButton>
           </Box>
         }
       >
+        <Box sx={{ px: 6, pt: 6, pb: 4 }}>
+          <Typography variant="h6" color="text.primary" sx={{ fontSize: 20, fontWeight: 500, mb: 4, overflowWrap: 'anywhere' }}>
+            {formApplication.name}
+          </Typography>
+          {cycles.data && <Chip size="small" sx={{ mb: 4 }} label={`Ciclo ${cycles.data.current.number} · ${cycles.data.current.referencePeriod}`} />}
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 6 }}>
+            Formulário: {formApplication.form.name}
+          </Typography>
         <SAccordionBody>
           <InfoCardSection
             gridColumns={[
@@ -244,7 +170,7 @@ export const FormApplicationInfo = ({
                 />
               </Box>
             )}
-            {cycles.data && (cycles.data.cycles.length > 1 || cycles.data.current.plannedStart || cycles.data.current.plannedEnd || cycles.data.current.canEditSchedule) && <Box sx={{ gridColumn: '1 / -1', minWidth: 0 }}>
+            {(cycles.isError || !cycles.data || cycles.data.creationBlockedReason || cycles.data.cycles.length > 1 || cycles.data.current.plannedStart || cycles.data.current.plannedEnd || cycles.data.current.canEditSchedule) && <Box sx={{ gridColumn: '1 / -1', minWidth: 0 }}>
               <CampaignCyclesPanel
                 hideCreate
                 compact
@@ -256,7 +182,8 @@ export const FormApplicationInfo = ({
           </Box>
           <Box ref={placement?.setContainer} />
         </SAccordionBody>
-      </SAccordion>
+        </Box>
+      </SToolbarAccordion>
     </SPaper>
   );
 };

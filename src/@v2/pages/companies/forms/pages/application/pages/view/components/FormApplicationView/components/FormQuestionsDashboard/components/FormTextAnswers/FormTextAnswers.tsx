@@ -1,6 +1,8 @@
 import { Box, Typography } from '@mui/material';
 import ArrowRightIcon from '@mui/icons-material/ArrowRight';
-import { useMemo } from 'react';
+import { ReactNode, useMemo } from 'react';
+import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
 
 import { SAccordion } from '@v2/components/organisms/SAccordion/SAccordion';
 import { SAccordionBody } from '@v2/components/organisms/SAccordion/components/SAccordionBody/SAccordionBody';
@@ -11,9 +13,10 @@ import { formAccordionNavigationSx } from '../../../form-accordion-navigation.st
 
 interface FormTextAnswersProps {
   formGroups: FormQuestionGroupWithAnswersBrowseModel[];
+  scopeCommands?: ReactNode;
 }
 
-export const FormTextAnswers = ({ formGroups }: FormTextAnswersProps) => {
+export const FormTextAnswers = ({ formGroups, scopeCommands }: FormTextAnswersProps) => {
   const textQuestions = useMemo(
     () =>
       formGroups.flatMap((group) =>
@@ -36,9 +39,15 @@ export const FormTextAnswers = ({ formGroups }: FormTextAnswersProps) => {
     [formGroups],
   );
 
-  if (!textQuestions.length)
-    return (
-      <Box sx={{ py: 8, px: 6 }}>
+  return (
+    <SToolbarAccordion
+      title="Respostas de Texto"
+      icon={<ChatOutlinedIcon sx={{ fontSize: 24 }} />}
+      commands={scopeCommands}
+    >
+    <Box sx={{ minWidth: 0, pt: 6, pb: 8 }}>
+      {!textQuestions.length ? (
+<Box sx={{ py: 8, px: 6 }}>
         <Typography color="text.primary" fontWeight={600}>
           Nenhuma pergunta de texto encontrada
         </Typography>
@@ -47,10 +56,9 @@ export const FormTextAnswers = ({ formGroups }: FormTextAnswersProps) => {
           longa).
         </Typography>
       </Box>
-    );
+      ) : (
+      <>
 
-  return (
-    <Box sx={{ minWidth: 0 }}>
       <Typography variant="body2" color="text.secondary" sx={{ px: 6, mb: 6 }}>
         {textQuestions.length}{' '}
         {textQuestions.length === 1
@@ -151,6 +159,9 @@ export const FormTextAnswers = ({ formGroups }: FormTextAnswersProps) => {
           </SAccordionBody>
         </SAccordion>
       ))}
+      </>
+      )}
     </Box>
+    </SToolbarAccordion>
   );
 };

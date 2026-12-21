@@ -1,3 +1,8 @@
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
+import { Menu } from '@mui/material';
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
 import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import PauseCircleOutlineIcon from '@mui/icons-material/PauseCircleOutline';
@@ -6,8 +11,6 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { InfoCardText } from '@v2/components/organisms/SInfoCard/components/InfoCardText/InfoCardText';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
-import { createPortal } from 'react-dom';
-import { useParticipationReportsPlacement } from '../../ParticipationReportsPlacement';
 import { useState } from 'react';
 import { useQuery } from 'react-query';
 import {
@@ -29,7 +32,7 @@ import {
 } from '@mui/material';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
+import { SPdfExportIcon } from '@v2/components/atoms/SPdfExportIcon/SPdfExportIcon';
 import { api } from 'core/services/apiClient';
 import { stripHtmlForDisplay } from '../../FormQuestionsDashboard/components/FormRisksAnalysis/frps-explainability/strip-html-for-display.util';
 
@@ -75,7 +78,6 @@ export function ParticipationStatusReports({
   applicationId: string;
   questionId?: string;
 }) {
-  const placement = useParticipationReportsPlacement();
   const { palette } = useTheme();
   const foreground = palette.mode === 'dark' ? '#e5e7eb' : '#1f2937';
   const secondary = palette.mode === 'dark' ? '#aeb8c7' : '#526174';
@@ -91,6 +93,7 @@ export function ParticipationStatusReports({
   const questions: { id: string; label: string }[] =
     report.data?.questionGroups ?? [];
   const [group, setGroup] = useState('');
+  const [groupAnchor, setGroupAnchor] = useState<HTMLElement | null>(null);
   const selectedGroup =
     group || (questionId ? `question:${questionId}` : 'SECTOR');
   const selection = (value: string) =>
@@ -161,15 +164,17 @@ export function ParticipationStatusReports({
       setBusy(false);
     }
   };
-  const groupField = (value: string, onChange: (value: string) => void) => (
+  const groupField = (value: string, onChange: (value: string) => void, compact = false) => (
     <TextField
       select
       size="small"
       fullWidth
-      label="Agrupamento do PDF"
+      label={compact ? undefined : 'Agrupamento do relatório'}
+      hiddenLabel={compact}
+      SelectProps={{ inputProps: { 'aria-label': 'Agrupamento do relatório de acompanhamento' } }}
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      sx={{ minWidth: { sm: 250 } }}
+      sx={{ minWidth: { sm: 250 }, ...(compact ? { '& .MuiInputBase-root': { height: 32 } } : {}) }}
     >
       {structures.map(([id, label]) => (
         <MenuItem key={id} value={id}>
@@ -190,50 +195,31 @@ export function ParticipationStatusReports({
     </TextField>
   );
   const content = (
-    <Box
-      sx={{
-        color: foreground,
-        my: 8,
-        pt: 6,
-        borderTop: '1px solid',
-        borderColor: 'divider',
-      }}
-    >
-      <Box sx={{ mb: 8 }}>
-        <InfoCardText
-          label="PDF e envio automático de acompanhamento"
-          text="Gere o relatório atualizado ou programe o envio para gestores. Os destinatários são independentes dos participantes da pesquisa. O PDF contém resumo, evolução e agrupamento, sem dados individuais dos respondentes."
-          minWidth={0}
-        />
-      </Box>
-      {notice && (
-        <Alert severity="info" sx={{ mb: 6 }}>
-          {notice}
-        </Alert>
-      )}
-      {error && (
-        <Alert severity="error" sx={{ mb: 6 }}>
-          {error}
-        </Alert>
-      )}
+    <SToolbarAccordion
+      title="Acompanhamento da participação"
+      icon={<AssessmentOutlinedIcon sx={{ fontSize: 24 }} />}
+      commands={
       <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        spacing={6}
-        alignItems={{ md: 'center' }}
-        sx={{ mb: 8 }}
+        direction="row"
+        sx={{ alignItems: 'center', gap: 4, '& > *': { flexShrink: 0 } }}
       >
-        <Box sx={{ flex: 1 }}>{groupField(selectedGroup, setGroup)}</Box>
+        <Box>
+          <SActionButton appearance="command" size="small" startIcon={<AccountTreeOutlinedIcon />} endIcon={<ArrowDropDownIcon />}
+            aria-label="Agrupamento do relatório de acompanhamento" aria-haspopup="menu" aria-expanded={Boolean(groupAnchor)}
+            onClick={(event) => setGroupAnchor(event.currentTarget)} sx={{ '&&&&': { borderRadius: '4px !important' } }}>
+            {selectedGroup.startsWith('question:')
+              ? `Por pergunta: ${stripHtmlForDisplay(questions.find((q) => q.id === selectedGroup.slice(9))?.label || 'Pergunta salva')}`
+              : `Por estrutura: ${structures.find(([id]) => id === selectedGroup)?.[1] || 'Setor'}`}
+          </SActionButton>
+          <Menu anchorEl={groupAnchor} open={Boolean(groupAnchor)} onClose={() => setGroupAnchor(null)}>
+            {structures.map(([id, label]) => <MenuItem key={id} selected={selectedGroup === id} onClick={() => { setGroup(id); setGroupAnchor(null); }}>Por estrutura: {label}</MenuItem>)}
+            {questions.map((q) => <MenuItem key={q.id} selected={selectedGroup === `question:${q.id}`} onClick={() => { setGroup(`question:${q.id}`); setGroupAnchor(null); }}>Por pergunta: {stripHtmlForDisplay(q.label)}</MenuItem>)}
+          </Menu>
+        </Box>
         <Button
-          appearance="brand-light"
-          startIcon={<PictureAsPdfOutlinedIcon />}
-          disabled={busy || report.isLoading || report.isError}
-          onClick={() => void download()}
-          sx={{ borderRadius: '999px', whiteSpace: 'nowrap' }}
-        >
-          Gerar PDF / imprimir
-        </Button>
-        <Button
-          appearance="brand-heavy"
+          appearance="command"
+          size="small"
+          startIcon={<SendOutlinedIcon />}
           onClick={() => {
             setError('');
             setEditId(null);
@@ -251,7 +237,38 @@ export function ParticipationStatusReports({
         >
           Cadastrar envio automático
         </Button>
+        <Button
+          appearance="command"
+          size="small"
+          startIcon={<SPdfExportIcon />}
+          disabled={busy || report.isLoading || report.isError}
+          onClick={() => void download()}
+          sx={{ borderRadius: '999px', whiteSpace: 'nowrap' }}
+        >
+          Exportar acompanhamento (PDF)
+        </Button>
       </Stack>
+      }
+    >
+    <Box sx={{ color: foreground, px: 6, pt: 6, pb: 8 }}>
+      <Box sx={{ mb: 8 }}>
+        <InfoCardText
+          label="PDF e envio automático de acompanhamento"
+          text="Gere o relatório atualizado ou programe o envio para gestores. Os destinatários são independentes dos participantes da pesquisa. O PDF contém resumo, evolução e agrupamento, sem dados individuais dos respondentes."
+          minWidth={0}
+        />
+      </Box>
+      {notice && (
+        <Alert severity="info" sx={{ mb: 6 }}>
+          {notice}
+        </Alert>
+      )}
+      {error && (
+        <Alert severity="error" sx={{ mb: 6 }}>
+          {error}
+        </Alert>
+      )}
+
       {query.isError && (
         <Alert severity="error">
           Não foi possível carregar os agendamentos.{' '}
@@ -729,10 +746,7 @@ export function ParticipationStatusReports({
         />
       </Dialog>
     </Box>
+    </SToolbarAccordion>
   );
-  return placement
-    ? placement.container
-      ? createPortal(content, placement.container)
-      : null
-    : content;
+  return content;
 }

@@ -14,6 +14,7 @@ export function CampaignCyclesPanel({
   compact = false,
   actionsOnly = false,
   hideCreate = false,
+  hideFeedback = false,
 }: {
   companyId: string;
   applicationId: string;
@@ -21,12 +22,14 @@ export function CampaignCyclesPanel({
   compact?: boolean;
   actionsOnly?: boolean;
   hideCreate?: boolean;
+  hideFeedback?: boolean;
 }) {
   const query = useCampaignCycles(companyId, applicationId);
   const data = supplied || query.data;
   const [open, setOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const router = useAppRouter();
+  if (hideFeedback && (query.isError || !data)) return null;
   if (query.isError)
     return (
       <Alert severity="warning" sx={{ my: '16px' }}>
@@ -39,7 +42,7 @@ export function CampaignCyclesPanel({
   if (actionsOnly) return (
     <>
       <SActionButton appearance="command" startIcon={<AddRounded sx={{ fontSize: 18 }} />}
-        disabled={!data.canCreate} onClick={() => setOpen(true)}>
+        disabled={!data.canCreate} title={data.creationBlockedReason || undefined} onClick={() => setOpen(true)}>
         Criar próximo ciclo
       </SActionButton>
       {open && <CreateCycleDialog companyId={companyId} applicationId={applicationId}
@@ -81,6 +84,7 @@ export function CampaignCyclesPanel({
             appearance="glass"
             startIcon={<AddRounded sx={{ fontSize: 18 }} />}
             disabled={!data.canCreate}
+            title={data.creationBlockedReason || undefined}
             onClick={() => setOpen(true)}
           >
             Criar próximo ciclo
@@ -105,7 +109,11 @@ export function CampaignCyclesPanel({
           />
         ))}
       </Box>
-      {!data.canCreate && (
+      {data.creationBlockedReason ? (
+        <Alert severity="warning" sx={{ mt: 4 }}>
+          Próximo ciclo indisponível: {data.creationBlockedReason}
+        </Alert>
+      ) : !data.canCreate && (
         <Typography variant="body2" color="text.secondary">
           O próximo ciclo pode ser criado a partir do ciclo mais recente, após
           sua conclusão.

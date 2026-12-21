@@ -1,3 +1,4 @@
+import { formToolbarSelectionColor } from '@v2/pages/companies/forms/pages/application/pages/view/components/FormApplicationView/form-toolbar-colors';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { Box } from '@mui/material';
 import { ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
@@ -41,7 +42,7 @@ export const FormChartTypeSelector = ({
       {options.map((option) => (
         <SActionButton key={option.value} appearance="command" startIcon={CHART_TYPE_ICONS[option.value]}
           aria-pressed={value === option.value} onClick={() => onChange(option.value)}
-          sx={{ '&&&&': { color: value === option.value ? 'primary.main' : 'text.primary', backgroundColor: 'transparent', border: 0, boxShadow: 'none' } }}>
+          sx={{ '&&&&': { color: (theme) => value === option.value ? (formToolbarSelectionColor(theme)) : theme.palette.text.primary, backgroundColor: 'transparent', border: 0, boxShadow: 'none' } }}>
           {option.label}
         </SActionButton>
       ))}

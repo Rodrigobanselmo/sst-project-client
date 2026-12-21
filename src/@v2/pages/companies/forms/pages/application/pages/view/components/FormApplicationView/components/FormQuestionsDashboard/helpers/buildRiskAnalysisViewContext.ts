@@ -69,6 +69,7 @@ function buildAllowedEntityIdsForStructuralGrouping(params: {
 }
 
 export function buildRiskAnalysisViewContext(params: {
+  audienceSubmissionIds?: string[] | null;
   formQuestionsAnswers: FormQuestionsAnswersBrowseModel | null | undefined;
   visibleParticipantGroups: ParticipantGroupForIndicators[];
   selectedGroupingQuestionId: string | null;
@@ -93,11 +94,22 @@ export function buildRiskAnalysisViewContext(params: {
   const participantStructures =
     resolveParticipantStructuresForGrouping(formQuestionsAnswers);
 
+  const audienceIds =
+    params.audienceSubmissionIds == null
+      ? null
+      : new Set(params.audienceSubmissionIds);
   const visibleParticipantIds = new Set<string>();
   visibleParticipantGroups.forEach((group) => {
     group.participantIds.forEach((id) => visibleParticipantIds.add(id));
   });
 
+  if (audienceIds) {
+    if (!selectedGroupingQuestionId)
+      audienceIds.forEach((id) => visibleParticipantIds.add(id));
+    else
+      for (const id of visibleParticipantIds)
+        if (!audienceIds.has(id)) visibleParticipantIds.delete(id);
+  }
   const structuresForEstablishmentLabel = selectedGroupingQuestionId
     ? participantStructures.filter((s) =>
         visibleParticipantIds.has(s.participantsAnswersId),
@@ -107,12 +119,14 @@ export function buildRiskAnalysisViewContext(params: {
   const entityEstablishmentMap = new Map<string, string>();
 
   if (entityEstablishmentMapFromApi) {
-    Object.entries(entityEstablishmentMapFromApi).forEach(([entityId, establishment]) => {
-      const label = establishment?.trim();
-      if (label) {
-        entityEstablishmentMap.set(entityId, label);
-      }
-    });
+    Object.entries(entityEstablishmentMapFromApi).forEach(
+      ([entityId, establishment]) => {
+        const label = establishment?.trim();
+        if (label) {
+          entityEstablishmentMap.set(entityId, label);
+        }
+      },
+    );
   }
 
   for (const structure of structuresForEstablishmentLabel) {
@@ -122,7 +136,10 @@ export function buildRiskAnalysisViewContext(params: {
     if (entityEstablishmentMap.has(entityId)) continue;
 
     const establishment = structure.workspaceName?.trim();
-    if (establishment && establishment !== FORM_PARTICIPANT_NO_ESTABLISHMENT_LABEL) {
+    if (
+      establishment &&
+      establishment !== FORM_PARTICIPANT_NO_ESTABLISHMENT_LABEL
+    ) {
       entityEstablishmentMap.set(entityId, establishment);
     }
   }
@@ -157,26 +174,15 @@ export function buildRiskAnalysisViewContext(params: {
   for (const structure of structuresForEstablishmentLabel) {
     const entityId = resolveEntityIdForParticipant(structure, entityMap);
     if (entityId && !entityEstablishmentMap.has(entityId)) {
-      entityEstablishmentMap.set(entityId, FORM_PARTICIPANT_NO_ESTABLISHMENT_LABEL);
+      entityEstablishmentMap.set(
+        entityId,
+        FORM_PARTICIPANT_NO_ESTABLISHMENT_LABEL,
+      );
     }
   }
 
-  if (!selectedGroupingQuestionId) {
+  if (!selectedGroupingQuestionId && audienceIds === null) {
     return { allowedEntityIds: null, entityEstablishmentMap };
-  }
-
-  if (isStructuralIndicatorGroupingKey(selectedGroupingQuestionId)) {
-    return {
-      allowedEntityIds: buildAllowedEntityIdsForStructuralGrouping({
-        selectedGroupingQuestionId,
-        visibleParticipantGroups,
-        entityMap,
-        hierarchyIdToWorkspaceName:
-          hierarchyIdToWorkspaceName ?? new Map<string, string>(),
-        applicationWorkspaceNames,
-      }),
-      entityEstablishmentMap,
-    };
   }
 
   const allowedEntityIds = new Set<string>();
@@ -214,11 +220,35 @@ export function buildRiskAnalysisViewContext(params: {
     registerVisibleParticipantEntity(participantsAnswersId);
   });
 
+  if (
+    selectedGroupingQuestionId &&
+    isStructuralIndicatorGroupingKey(selectedGroupingQuestionId)
+  ) {
+    const structuralIds = buildAllowedEntityIdsForStructuralGrouping({
+      selectedGroupingQuestionId,
+      visibleParticipantGroups,
+      entityMap,
+      hierarchyIdToWorkspaceName:
+        hierarchyIdToWorkspaceName ?? new Map<string, string>(),
+      applicationWorkspaceNames,
+    });
+    return {
+      allowedEntityIds:
+        audienceIds === null
+          ? structuralIds
+          : new Set(
+              [...structuralIds].filter((id) => allowedEntityIds.has(id)),
+            ),
+      entityEstablishmentMap,
+    };
+  }
   return { allowedEntityIds, entityEstablishmentMap };
 }
 
 export function isFrpsRisk(risk: RiskInfo): boolean {
-  return risk.subTypes?.some((s) => s.sub_type.name === 'Psicossociais') ?? false;
+  return (
+    risk.subTypes?.some((s) => s.sub_type.name === 'Psicossociais') ?? false
+  );
 }
 
 export function isIndicatorRisk(risk: RiskInfo): boolean {

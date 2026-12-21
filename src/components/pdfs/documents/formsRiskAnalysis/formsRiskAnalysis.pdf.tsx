@@ -7,6 +7,7 @@ import type {
 } from '@v2/pages/companies/forms/pages/application/pages/view/components/FormApplicationView/components/FormQuestionsDashboard/helpers/buildRiskAnalysisPdfDataset';
 
 export type PdfFormRiskAnalysisProps = {
+  refined?: boolean;
   data: RiskAnalysisPdfDataset;
   meta: {
     formName: string;
@@ -52,17 +53,36 @@ function Badge({
   value,
   color,
   textColor,
+  refined = false,
 }: {
   label: string;
   value: string;
   color: string;
   textColor: string;
+  refined?: boolean;
 }) {
   return (
-    <View style={[s.badge, { backgroundColor: color }]}>
-      <Text style={[s.badgeText, { color: textColor }]}>
-        {label}: {value}
-      </Text>
+    <View
+      wrap={refined ? false : undefined}
+      style={[
+        refined ? refinedStyles.badge : s.badge,
+        { backgroundColor: color },
+      ]}
+    >
+      {refined ? (
+        <>
+          <Text style={{ fontSize: 6.5, color: textColor, marginBottom: 2 }}>
+            {label}
+          </Text>
+          <Text style={{ fontSize: 8.5, fontWeight: 700, color: textColor }}>
+            {value}
+          </Text>
+        </>
+      ) : (
+        <Text style={[s.badgeText, { color: textColor }]}>
+          {label}: {value}
+        </Text>
+      )}
     </View>
   );
 }
@@ -321,10 +341,92 @@ const s = StyleSheet.create({
   },
 });
 
+const refinedStyles = StyleSheet.create({
+  title: {
+    fontSize: 20,
+    fontWeight: 700,
+    textAlign: 'left',
+    color: '#17212b',
+    marginBottom: 10,
+  },
+  subtitle: {
+    fontSize: 9,
+    lineHeight: 1.45,
+    color: '#475569',
+    textAlign: 'left',
+    marginBottom: 5,
+  },
+  issuedAt: {
+    fontSize: 8,
+    color: '#64748b',
+    textAlign: 'left',
+    marginTop: 3,
+    marginBottom: 14,
+  },
+  groupingBanner: {
+    fontSize: 9,
+    color: '#334155',
+    textAlign: 'left',
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    backgroundColor: '#f1f5f9',
+    borderRadius: 14,
+    marginBottom: 20,
+  },
+  factorHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 10,
+  },
+  typeBadge: {
+    fontSize: 7,
+    fontWeight: 700,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 9,
+    backgroundColor: '#eef2f6',
+    color: '#475569',
+  },
+  establishmentTitle: {
+    fontSize: 9,
+    fontWeight: 700,
+    color: '#475569',
+    marginTop: 10,
+    marginBottom: 7,
+  },
+  sectorBlock: {
+    marginBottom: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 0,
+    borderBottom: '0.5 solid #e2e8f0',
+  },
+  sectorType: { fontSize: 7, color: '#64748b', marginRight: 4 },
+  sectorName: { fontSize: 10, fontWeight: 700, color: '#17212b', flex: 1 },
+  badgesRow: { flexDirection: 'row', gap: 7, marginTop: 3, marginBottom: 5 },
+  badge: {
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  footer: {
+    position: 'absolute',
+    bottom: 20,
+    left: 40,
+    right: 40,
+    fontSize: 7,
+    color: '#64748b',
+    textAlign: 'right',
+  },
+});
+
 export default function PdfFormRiskAnalysis({
   data,
   meta,
+  refined = false,
 }: PdfFormRiskAnalysisProps) {
+  const styles = refined ? { ...s, ...refinedStyles } : s;
   const groupingLabel = data.isConsolidatedView
     ? data.grouping.active === true
       ? `Recorte: ${data.grouping.questionLabel}`
@@ -332,10 +434,9 @@ export default function PdfFormRiskAnalysis({
     : data.grouping.active === true
       ? `Recorte: agrupamento por identificação — ${data.grouping.questionLabel}`
       : 'Recorte: todos os participantes (sem agrupamento)';
-  const narrativeBlocks =
-    data.narrativeDiagnosticMarkdown?.trim()
-      ? parseNarrativeMarkdown(data.narrativeDiagnosticMarkdown)
-      : [];
+  const narrativeBlocks = data.narrativeDiagnosticMarkdown?.trim()
+    ? parseNarrativeMarkdown(data.narrativeDiagnosticMarkdown)
+    : [];
   const narrativeTitle =
     data.narrativeSectionTitle ?? 'Diagnóstico narrativo com IA';
   const sectionsToRender =
@@ -345,18 +446,18 @@ export default function PdfFormRiskAnalysis({
 
   return (
     <Document>
-      <Page size="A4" style={s.page} wrap>
-        <Text style={s.title}>Relatório de Análise de Riscos</Text>
-        <Text style={s.subtitle}>Formulário: {meta.formName}</Text>
-        <Text style={s.subtitle}>Aplicação: {meta.applicationName}</Text>
-        <Text style={s.issuedAt}>Emitido em: {meta.issuedAt}</Text>
-        <Text style={s.groupingBanner}>{groupingLabel}</Text>
+      <Page size="A4" style={styles.page} wrap>
+        <Text style={styles.title}>Relatório de Análise de Riscos</Text>
+        <Text style={styles.subtitle}>Formulário: {meta.formName}</Text>
+        <Text style={styles.subtitle}>Aplicação: {meta.applicationName}</Text>
+        <Text style={styles.issuedAt}>Emitido em: {meta.issuedAt}</Text>
+        <Text style={styles.groupingBanner}>{groupingLabel}</Text>
 
         {data.consolidatedSummary && data.consolidatedSummary.length > 0 ? (
-          <View style={s.summarySection}>
-            <Text style={s.summaryTitle}>Resumo consolidado</Text>
+          <View style={styles.summarySection}>
+            <Text style={styles.summaryTitle}>Resumo consolidado</Text>
             {data.consolidatedSummary.map((line, index) => (
-              <Text key={`summary-${index}`} style={s.summaryLine}>
+              <Text key={`summary-${index}`} style={styles.summaryLine}>
                 • {line}
               </Text>
             ))}
@@ -364,8 +465,8 @@ export default function PdfFormRiskAnalysis({
         ) : null}
 
         {narrativeBlocks.length > 0 ? (
-          <View style={s.narrativeSection}>
-            <Text style={s.narrativeTitle}>{narrativeTitle}</Text>
+          <View style={styles.narrativeSection}>
+            <Text style={styles.narrativeTitle}>{narrativeTitle}</Text>
             {narrativeBlocks.map((block, index) => {
               if (block.type === 'heading') {
                 const headingStyle =
@@ -383,7 +484,10 @@ export default function PdfFormRiskAnalysis({
 
               if (block.type === 'bullet') {
                 return (
-                  <Text key={`narrative-bullet-${index}`} style={s.narrativeListItem}>
+                  <Text
+                    key={`narrative-bullet-${index}`}
+                    style={styles.narrativeListItem}
+                  >
                     • {block.text}
                   </Text>
                 );
@@ -391,14 +495,20 @@ export default function PdfFormRiskAnalysis({
 
               if (block.type === 'numbered') {
                 return (
-                  <Text key={`narrative-numbered-${index}`} style={s.narrativeListItem}>
+                  <Text
+                    key={`narrative-numbered-${index}`}
+                    style={styles.narrativeListItem}
+                  >
                     - {block.text}
                   </Text>
                 );
               }
 
               return (
-                <Text key={`narrative-paragraph-${index}`} style={s.narrativeParagraph}>
+                <Text
+                  key={`narrative-paragraph-${index}`}
+                  style={styles.narrativeParagraph}
+                >
                   {block.text}
                 </Text>
               );
@@ -407,105 +517,142 @@ export default function PdfFormRiskAnalysis({
         ) : null}
 
         {data.factors.length === 0 ? (
-          <Text style={s.empty}>
+          <Text style={styles.empty}>
             Nenhum fator de risco identificado para o recorte selecionado.
           </Text>
         ) : (
           sectionsToRender.map((viewSection, sectionIndex) => (
             <View key={`view-section-${sectionIndex}`}>
               {viewSection.label ? (
-                <Text style={s.viewSectionTitle}>
+                <Text style={styles.viewSectionTitle}>
                   {viewSection.label} (
                   {viewSection.itemCount ?? viewSection.factors.length})
                 </Text>
               ) : null}
 
               {viewSection.factors.map((factor) => (
-            <View key={factor.riskId} style={s.factorSection}>
-              <View style={s.factorHeader}>
-                <Text style={s.typeBadge}>{factor.typeLabel}</Text>
-                <Text style={s.factorName}>{factor.name}</Text>
-              </View>
+                <View key={factor.riskId} style={styles.factorSection}>
+                  <View
+                    style={styles.factorHeader}
+                    minPresenceAhead={refined ? 70 : undefined}
+                  >
+                    <Text style={styles.typeBadge}>{factor.typeLabel}</Text>
+                    <Text style={styles.factorName}>{factor.name}</Text>
+                  </View>
 
-              {factor.establishmentBlocks.map((block) => (
-                <View key={`${factor.riskId}-${block.establishment || 'all'}`}>
-                  {block.establishment ? (
-                    <Text style={s.establishmentTitle}>{block.establishment}</Text>
-                  ) : null}
-
-                  {block.sectors.map((sector, sectorIndex) => (
+                  {factor.establishmentBlocks.map((block) => (
                     <View
-                      key={`${factor.riskId}-${block.establishment}-${sectorIndex}`}
-                      style={s.sectorBlock}
+                      key={`${factor.riskId}-${block.establishment || 'all'}`}
                     >
-                      <View style={s.sectorHeader}>
-                        <Text style={s.sectorType}>{sector.sectorTypeLabel}</Text>
-                        <Text style={s.sectorName}>{sector.sectorName}</Text>
-                      </View>
-
-                      {sector.traceabilityLine ? (
-                        <Text style={s.traceabilityLine}>
-                          {sector.traceabilityLine}
+                      {block.establishment ? (
+                        <Text
+                          style={styles.establishmentTitle}
+                          minPresenceAhead={refined ? 65 : undefined}
+                        >
+                          {block.establishment}
                         </Text>
                       ) : null}
 
-                      <View style={s.badgesRow}>
-                        <Badge
-                          label="Probabilidade"
-                          value={sector.classification.probabilityLabel}
-                          color={sector.classification.probabilityColor}
-                          textColor={sector.classification.probabilityTextColor}
-                        />
-                        <Badge
-                          label="Severidade"
-                          value={sector.classification.severityLabel}
-                          color={sector.classification.severityColor}
-                          textColor={sector.classification.severityTextColor}
-                        />
-                        <Badge
-                          label="Risco Ocupacional"
-                          value={sector.classification.occupationalRiskLabel}
-                          color={sector.classification.occupationalRiskColor}
-                          textColor={
-                            sector.classification.occupationalRiskTextColor
-                          }
-                        />
-                      </View>
+                      {block.sectors.map((sector, sectorIndex) => (
+                        <View
+                          key={`${factor.riskId}-${block.establishment}-${sectorIndex}`}
+                          style={styles.sectorBlock}
+                        >
+                          <View
+                            style={styles.sectorHeader}
+                            minPresenceAhead={refined ? 48 : undefined}
+                          >
+                            <Text style={styles.sectorType}>
+                              {sector.sectorTypeLabel}
+                            </Text>
+                            <Text style={styles.sectorName}>
+                              {sector.sectorName}
+                            </Text>
+                          </View>
 
-                      {sector.aiAnalysisSource === 'hierarchy_group_fallback' ? (
-                        <Text style={s.aiNote}>
-                          Análise aplicada pelo agrupamento de setores.
-                        </Text>
-                      ) : null}
+                          {sector.traceabilityLine ? (
+                            <Text style={styles.traceabilityLine}>
+                              {sector.traceabilityLine}
+                            </Text>
+                          ) : null}
 
-                      {sector.aiConfidencePercent != null ? (
-                        <Text style={s.aiNote}>
-                          Análise de IA disponível — confiança:{' '}
-                          {sector.aiConfidencePercent}%
-                        </Text>
-                      ) : null}
+                          <View style={styles.badgesRow}>
+                            <Badge
+                              refined={refined}
+                              label="Probabilidade"
+                              value={sector.classification.probabilityLabel}
+                              color={sector.classification.probabilityColor}
+                              textColor={
+                                sector.classification.probabilityTextColor
+                              }
+                            />
+                            <Badge
+                              refined={refined}
+                              label="Severidade"
+                              value={sector.classification.severityLabel}
+                              color={sector.classification.severityColor}
+                              textColor={
+                                sector.classification.severityTextColor
+                              }
+                            />
+                            <Badge
+                              refined={refined}
+                              label="Risco Ocupacional"
+                              value={
+                                sector.classification.occupationalRiskLabel
+                              }
+                              color={
+                                sector.classification.occupationalRiskColor
+                              }
+                              textColor={
+                                sector.classification.occupationalRiskTextColor
+                              }
+                            />
+                          </View>
+                          {sector.aiAnalysisSource ===
+                          'hierarchy_group_fallback' ? (
+                            <Text style={styles.aiNote}>
+                              Análise aplicada pelo agrupamento de setores.
+                            </Text>
+                          ) : null}
 
-                      <RecommendationList
-                        title="Fontes Geradoras"
-                        items={sector.fontesGeradoras}
-                      />
-                      <RecommendationList
-                        title="Recomendações (Medidas de Engenharia)"
-                        items={sector.medidasEngenharia}
-                      />
-                      <RecommendationList
-                        title="Recomendações (Medidas Administrativas)"
-                        items={sector.medidasAdministrativas}
-                      />
+                          {sector.aiConfidencePercent != null ? (
+                            <Text style={styles.aiNote}>
+                              Análise de IA disponível — confiança:{' '}
+                              {sector.aiConfidencePercent}%
+                            </Text>
+                          ) : null}
+
+                          <RecommendationList
+                            title="Fontes Geradoras"
+                            items={sector.fontesGeradoras}
+                          />
+                          <RecommendationList
+                            title="Recomendações (Medidas de Engenharia)"
+                            items={sector.medidasEngenharia}
+                          />
+                          <RecommendationList
+                            title="Recomendações (Medidas Administrativas)"
+                            items={sector.medidasAdministrativas}
+                          />
+                        </View>
+                      ))}
                     </View>
                   ))}
                 </View>
               ))}
             </View>
-              ))}
-            </View>
           ))
         )}
+        {refined ? (
+          <Text
+            fixed
+            style={refinedStyles.footer}
+            render={({ pageNumber, totalPages }) =>
+              `SimpleSST · Análise de riscos | ${pageNumber} / ${totalPages}`
+            }
+          />
+        ) : null}
       </Page>
     </Document>
   );

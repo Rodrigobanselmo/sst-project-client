@@ -1,15 +1,13 @@
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useState } from 'react';
 import {
   Box,
-  Button,
   Checkbox,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
+  Popover,
+  MenuItem,
+  MenuList,
   FormControlLabel,
-  Radio,
-  RadioGroup,
   Typography,
   TextField,
   Autocomplete,
@@ -54,7 +52,8 @@ export function OrganizeParticipantsView({
   };
 }) {
   const labels = useHierarchyTypeLabels();
-  const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [editing, setEditing] = useState(false);
   const [mode, setMode] = useState('list');
   const [questionId, setQuestionId] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
@@ -62,7 +61,7 @@ export function OrganizeParticipantsView({
   const isCustom =
     value === 'grouped_hierarchy_group' ||
     value === 'grouped_sector_hierarchy_group';
-  const start = () => {
+  const start = (element: HTMLElement) => {
     setQuestionId(
       questionGrouping?.value ||
         questionId ||
@@ -89,7 +88,8 @@ export function OrganizeParticipantsView({
             .split('_'),
     );
     setIncludeSectors(value === 'grouped_sector_hierarchy_group');
-    setOpen(true);
+    setEditing(false);
+    setAnchor(element);
   };
   const slug = levels
     .filter(
@@ -115,96 +115,40 @@ export function OrganizeParticipantsView({
       : isParticipantsViewMode(candidate);
   return (
     <>
-      <Box sx={{ position: 'relative', width: '100%' }}>
-        <Typography
-          id="organize-participants-label"
-          component="span"
-          sx={{
-            position: 'absolute',
-            top: '-9px',
-            left: '14px',
-            px: '5px',
-            bgcolor: 'background.paper',
-            color: 'text.secondary',
-            fontSize: 12,
-            lineHeight: '18px',
-            zIndex: 1,
-          }}
-        >
-          Organizar visualização
-        </Typography>
-        <Button
-          fullWidth
-          aria-labelledby="organize-participants-label organize-participants-value"
-          variant="outlined"
-          onClick={start}
-          startIcon={<TuneIcon />}
-          sx={{
-            borderRadius: '999px',
-            height: 38,
-            minHeight: 38,
-            py: 0,
-            textTransform: 'none',
-            color: 'text.primary',
-            borderColor: 'divider',
-            bgcolor: 'background.paper',
-            justifyContent: 'flex-start',
-            px: 6,
-          }}
-        >
-          <Box sx={{ textAlign: 'left', minWidth: 0 }}>
-            <Typography
-              id="organize-participants-value"
-              component="span"
-              sx={{
-                display: 'block',
-                color: 'text.primary',
-                fontSize: 14,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {questionGrouping?.value
-                ? `Por pergunta: ${questionGrouping.options.find((q) => q.id === questionGrouping.value)?.label || 'Pergunta'}`
-                : getParticipantsViewModeSelectLabel(value, labels)}
-            </Typography>
-          </Box>
-        </Button>
-      </Box>
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        fullWidth
-        maxWidth="xs"
-        sx={{
-          '& .MuiDialog-paper': { borderRadius: '24px', color: 'text.primary' },
-          '& .MuiDialogTitle-root, & .MuiFormControlLabel-label': {
-            color: 'text.primary',
-          },
-          '& .MuiButton-root': { borderRadius: '999px', textTransform: 'none' },
-        }}
+      <SActionButton
+        appearance="command"
+        size="small"
+        aria-label="Organizar visualização dos participantes"
+        aria-haspopup="menu"
+        aria-expanded={Boolean(anchor)}
+        onClick={(event) => start(event.currentTarget)}
+        startIcon={<TuneIcon />}
+        endIcon={<ArrowDropDownIcon />}
+        sx={{ '&&&&': { borderRadius: '4px !important' } }}
       >
-        <DialogTitle>Organizar visualização</DialogTitle>
-        <DialogContent>
-          {questionGrouping && (
-            <RadioGroup
-              value={mode}
-              onChange={(event) => setMode(event.target.value)}
-            >
-              <FormControlLabel
-                value="hierarchy"
-                control={<Radio />}
-                label="Por estrutura"
-              />
-              <FormControlLabel
-                value="question"
-                control={<Radio />}
-                label="Por pergunta do formulário"
-                disabled={!questionGrouping.options.length}
-              />
-            </RadioGroup>
-          )}
+        {questionGrouping?.value
+          ? `Por pergunta: ${questionGrouping.options.find((q) => q.id === questionGrouping.value)?.label || 'Pergunta'}`
+          : getParticipantsViewModeSelectLabel(value, labels)}
+      </SActionButton>
+      <Popover
+        open={Boolean(anchor)}
+        anchorEl={anchor}
+        onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        PaperProps={{ sx: { width: 360, maxWidth: 'calc(100vw - 24px)', maxHeight: '70vh', color: 'text.primary' } }}
+      >
+        {!editing ? <MenuList autoFocusItem aria-label="Organizar visualização" sx={{ py: 2 }}>
+          {!hierarchyOnly && <MenuItem selected={value === 'list'} onClick={() => { questionGrouping?.onChange(''); onChange('list'); setAnchor(null); }}>Lista detalhada</MenuItem>}
+          <MenuItem onClick={() => { setMode('hierarchy'); setEditing(true); }}>Níveis hierárquicos</MenuItem>
+          {!hierarchyOnly && <MenuItem onClick={() => { setMode('custom'); setEditing(true); }}>Agrupamentos de setores</MenuItem>}
+          {questionGrouping && <MenuItem disabled={!questionGrouping.options.length} onClick={() => { setMode('question'); setEditing(true); }}>Por pergunta do formulário</MenuItem>}
+        </MenuList> : <>
+        <Typography sx={{ px: 6, pt: 6, fontSize: 16, color: 'text.primary' }}>
+          {mode === 'hierarchy' ? 'Níveis hierárquicos' : mode === 'custom' ? 'Agrupamentos de setores' : 'Por pergunta do formulário'}
+        </Typography>
+        <Box sx={{ px: 6, py: 6 }}>
+
           {mode === 'question' && questionGrouping && (
             <Autocomplete
               options={questionGrouping.options}
@@ -238,23 +182,6 @@ export function OrganizeParticipantsView({
                 />
               )}
             />
-          )}
-          {!hierarchyOnly && (
-            <RadioGroup
-              value={mode}
-              onChange={(event) => setMode(event.target.value)}
-            >
-              <FormControlLabel
-                value="list"
-                control={<Radio />}
-                label="Lista detalhada"
-              />
-              <FormControlLabel
-                value="hierarchy"
-                control={<Radio />}
-                label="Níveis hierárquicos"
-              />
-            </RadioGroup>
           )}
           {mode === 'hierarchy' && (
             <Box sx={{ pl: 6, display: 'flex', flexDirection: 'column' }}>
@@ -299,18 +226,6 @@ export function OrganizeParticipantsView({
                 ))}
             </Box>
           )}
-          {!hierarchyOnly && (
-            <RadioGroup
-              value={mode}
-              onChange={(event) => setMode(event.target.value)}
-            >
-              <FormControlLabel
-                value="custom"
-                control={<Radio />}
-                label="Agrupamentos de setores"
-              />
-            </RadioGroup>
-          )}
           {!hierarchyOnly && mode === 'custom' && (
             <FormControlLabel
               sx={{ ml: 6 }}
@@ -325,34 +240,34 @@ export function OrganizeParticipantsView({
               }
             />
           )}
-        </DialogContent>
-        <DialogActions sx={{ px: 6, pb: 6 }}>
-          <Button
-            onClick={() => setOpen(false)}
-            sx={{ color: 'text.secondary' }}
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 4, px: 6, pb: 6 }}>
+          <SActionButton appearance="brand-light"
+            onClick={() => setEditing(false)}
           >
-            Cancelar
-          </Button>
-          <Button
-            variant="outlined"
+            Voltar
+          </SActionButton>
+          <SActionButton
+            appearance="brand-heavy"
             disabled={!valid}
             onClick={() => {
               if (mode === 'question' && valid) {
                 questionGrouping?.onChange(questionId);
-                setOpen(false);
+                setAnchor(null);
                 return;
               }
               if (isParticipantsViewMode(candidate)) {
                 questionGrouping?.onChange('');
                 onChange(candidate);
-                setOpen(false);
+                setAnchor(null);
               }
             }}
           >
             Aplicar
-          </Button>
-        </DialogActions>
-      </Dialog>
+          </SActionButton>
+        </Box>
+        </>}
+      </Popover>
     </>
   );
 }

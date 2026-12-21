@@ -7,15 +7,20 @@ import type { ParticipantGroupForIndicators } from './buildParticipantGroupsForI
  * (mesma base de buildRiskAnalysisViewContext / PDF).
  */
 export function buildRiskNarrativeDiagnosticScope(params: {
+  audienceSubmissionIds?: string[] | null;
   selectedGroupingQuestionId: string | null;
   visibleParticipantGroups: ParticipantGroupForIndicators[];
   allowedEntityIds: Set<string> | null;
   groupingLabel?: string | null;
 }): RiskNarrativeDiagnosticScope {
-  const { selectedGroupingQuestionId, visibleParticipantGroups, allowedEntityIds, groupingLabel } =
-    params;
+  const {
+    selectedGroupingQuestionId,
+    visibleParticipantGroups,
+    allowedEntityIds,
+    groupingLabel,
+  } = params;
 
-  if (!selectedGroupingQuestionId) {
+  if (!selectedGroupingQuestionId && params.audienceSubmissionIds == null) {
     return {
       groupingQuestionId: null,
       participantGroupIds: [],
@@ -25,12 +30,16 @@ export function buildRiskNarrativeDiagnosticScope(params: {
   }
 
   return {
-    groupingQuestionId: selectedGroupingQuestionId,
+    groupingQuestionId: selectedGroupingQuestionId ?? '__selected_population',
     participantGroupIds: visibleParticipantGroups.map((g) => g.id),
     allowedHierarchyIds:
       allowedEntityIds && allowedEntityIds.size > 0
         ? Array.from(allowedEntityIds)
         : null,
-    groupingLabel: groupingLabel ?? null,
+    groupingLabel:
+      groupingLabel ??
+      (params.audienceSubmissionIds != null
+        ? 'Público selecionado — setores correspondentes'
+        : null),
   };
 }

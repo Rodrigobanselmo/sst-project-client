@@ -124,27 +124,17 @@ export const FormApplicationView = ({
           },
         }}
       >
-        {!isLoading && formApplication && (
-          <SFlex
-            alignItems="center"
-            justifyContent="space-between"
-            flexWrap="wrap"
-            gap={6}
-            mb={6}
-          >
-            <SFlex sx={{ width: '100%', minWidth: 0, maxWidth: '100%' }}>
-              <FormApplicationActionsBar
-                formApplication={formApplication}
-                companyId={companyId}
-                modelQuestionCount={modelQuestionCount}
-              />
-            </SFlex>
-          </SFlex>
-        )}
         <FormApplicationInfo
           mb={[20]}
           formApplication={formApplication}
           onEdit={handleEdit}
+          commands={!isLoading && formApplication ? (
+            <FormApplicationActionsBar
+              formApplication={formApplication}
+              companyId={companyId}
+              modelQuestionCount={modelQuestionCount}
+            />
+          ) : null}
           metadata={formApplication ? (
               <FormStatisticsCard
                 companyId={companyId}

@@ -42,7 +42,7 @@ export function FrpsSectorView(props: Props) {
   for (const riskId of props.riskIds) {
     const partitions = buildRiskAnalysisDisplayPartitions({ entityIds: props.getEntitiesWithRisk(riskId), hierarchyGroups: props.hierarchyGroups, entityMap: props.entityMap });
     const add = (key: string, name: string, ids: string[], group?: RiskAnalysisDisplayGroup) => {
-      const labels = [...new Set((group?.group.hierarchyIds ?? ids).map(establishment))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const labels = [...new Set(ids.map(establishment))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
       const intercompany = labels.length > 1;
       const sectionName = intercompany ? `AGRUPAMENTO DE ESTABELECIMENTOS — ${labels.join(' + ')}` : `ESTABELECIMENTO — ${labels[0]}`;
       const entries = sections.get(sectionName) ?? new Map();

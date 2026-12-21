@@ -1,8 +1,6 @@
 import { FRPS_GENERATION_DEFAULT_MODEL, FRPS_GENERATION_MODEL_OPTIONS } from '../FormRisksAnalysis/frps-generation-model-options';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { SAccordion } from '@v2/components/organisms/SAccordion/SAccordion';
-import { formAccordionNavigationSx } from '../../../form-accordion-navigation.styles';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
 import { Alert, Box, CircularProgress, Skeleton } from '@mui/material';
 import { SButton } from '@v2/components/atoms/SButton/SButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
@@ -223,62 +221,27 @@ export const IndicatorsNarrativeDiagnosticSection = ({
 
   return (
     <Box>
-      <SAccordion
+      <SToolbarAccordion
         defaultExpanded={false}
         title="Diagnóstico narrativo com IA"
-        subtitle="Análise geral da campanha completa: escalas, dimensões e perguntas. Independente dos filtros da tela."
-        icon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 30 }} />}
-        expandIcon={<ChevronRightIcon fontSize="small" />}
-        color="text.primary"
-        fontWeight="600"
-        accordionProps={{
-          sx: {
-            ...formAccordionNavigationSx,
-            '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
-            '&&&&&& > .MuiAccordionSummary-root.Mui-expanded': { borderTop: '2px solid', borderTopColor: 'text.secondary', borderRadius: 0 },
-            p: 0,
-            border: 0,
-            backgroundColor: 'transparent',
-            boxShadow: 'none',
-            '&::before': { display: 'none' },
-            '&& .MuiAccordionSummary-root': {
-              minHeight: 76,
-              px: 6,
-              gap: 4,
-              border: 0,
-              borderRadius: 0,
-              backgroundColor: 'transparent',
-            },
-            '& .MuiAccordionSummary-content': { alignItems: 'center', gap: 4 },
-            '& .MuiAccordionSummary-content > :first-child': {
-              width: 36, height: 36, flexShrink: 0, mr: 0,
-            },
-          },
-        }}
+        icon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 24 }} />}
+        commands={
+          <AiActionButtonGroup
+            actionAppearance="command"
+            label={generateButtonLabel}
+            loading={isGenerating}
+            disabled={showProcessing || isGenerating}
+            onExecute={() => void handleGenerate(hasSavedDiagnostic)}
+            onConfigure={() => setAiConfigDialogOpen(true)}
+            configureLabel="Configurar diagnóstico com IA"
+            isMaster={isMaster}
+          />
+        }
       >
         <Box sx={{ px: 6, pt: 6, pb: 8 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 6,
-            '& > div': { flexWrap: 'nowrap', maxWidth: '100%' },
-            '& .MuiIconButton-root': { flexShrink: 0 },
-            '& .MuiButton-startIcon': { color: 'primary.main' },
-          }}>
-            <AiActionButtonGroup
-              variant="mui-outlined"
-              label={generateButtonLabel}
-              loading={isGenerating}
-              disabled={showProcessing || isGenerating}
-              onExecute={() => void handleGenerate(hasSavedDiagnostic)}
-              onConfigure={() => setAiConfigDialogOpen(true)}
-              configureIconOnly
-              isMaster={isMaster}
-              sButtonProps={{ buttonProps: { sx: {
-                color: 'text.primary', borderColor: 'divider', borderRadius: '999px',
-                backgroundColor: 'transparent', minWidth: 0, whiteSpace: 'normal',
-                '&:hover': { backgroundColor: 'action.hover', borderColor: 'text.secondary' },
-              } } }}
-            />
-          </Box>
-
+          <SText fontSize={16} color="text.primary" mb={6}>
+            Análise geral da campanha completa: escalas, dimensões e perguntas. Independente dos filtros da tela.
+          </SText>
           {isLoading ? (
             <Skeleton variant="rectangular" height={120} />
           ) : isError ? (
@@ -338,7 +301,7 @@ export const IndicatorsNarrativeDiagnosticSection = ({
             </SText>
           )}
         </Box>
-      </SAccordion>
+      </SToolbarAccordion>
 
       {isMaster && (
         <SystemAiPromptConfigDialog

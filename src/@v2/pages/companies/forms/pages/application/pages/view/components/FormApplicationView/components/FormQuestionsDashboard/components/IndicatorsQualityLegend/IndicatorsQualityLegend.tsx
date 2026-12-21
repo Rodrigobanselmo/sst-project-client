@@ -1,7 +1,7 @@
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
 import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
-import { useId, useState } from 'react';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { Box, ButtonBase, Collapse, Tooltip, Typography } from '@mui/material';
+import { useState } from 'react';
+import { Box, Collapse, Tooltip, Typography } from '@mui/material';
 
 import { INDICATOR_QUALITY_LEGEND_ITEMS } from '../../helpers/form-indicator-quality.util';
 
@@ -12,7 +12,6 @@ import { INDICATOR_QUALITY_LEGEND_ITEMS } from '../../helpers/form-indicator-qua
 export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indicators' | 'charts' }) => {
   const isCharts = mode === 'charts';
   const [expanded, setExpanded] = useState(false);
-  const explanationId = useId();
 
   return (
     <Box
@@ -24,52 +23,14 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
         boxShadow: 'none',
       }}
     >
-      <ButtonBase
-        onClick={() => setExpanded((value) => !value)}
-        aria-expanded={expanded}
-        aria-controls={explanationId}
-        sx={{
-          display: 'flex',
-          width: '100%',
-          justifyContent: 'flex-start',
-          gap: 4,
-          mb: 4,
-          textAlign: 'left',
-          position: 'relative',
-          '&&': { borderRadius: '0 !important', borderTop: '0 !important' },
-          '&::before': {
-            content: expanded ? '""' : 'none',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 2,
-            borderRadius: 0,
-            backgroundColor: 'text.secondary',
-            pointerEvents: 'none',
-          },
-          '&.Mui-focusVisible': {
-            outline: '2px solid',
-            outlineColor: 'primary.main',
-            outlineOffset: 4,
-          },
-        }}
-      >
-        <ChevronRightIcon
-          fontSize="small"
-          sx={{
-            color: 'text.primary',
-            mr: 4,
-            transform: expanded ? 'rotate(90deg)' : 'none',
-          }}
-        />
-        <Box sx={{ width: 36, height: 36, flexShrink: 0, display: 'flex', alignItems: 'center', color: 'text.primary' }}>
-          <TuneOutlinedIcon sx={{ fontSize: 30 }} />
-        </Box>
-        <Typography variant="subtitle2" color="text.primary" fontWeight={600} fontSize={22}>
-          {isCharts ? 'Como ler as respostas e as cores' : 'Como ler a pontuação dos indicadores'}
-        </Typography>
-      </ButtonBase>
+        <SToolbarAccordion
+          title={isCharts ? 'Como ler as respostas e as cores' : 'Como ler a pontuação dos indicadores'}
+          icon={<TuneOutlinedIcon sx={{ fontSize: 24 }} />}
+          expanded={expanded}
+          onExpandedChange={setExpanded}
+        >
+          <Box sx={{ px: 6, pt: 6, pb: 4 }}>
+
 
       <Collapse in={expanded}>
         <Typography
@@ -83,7 +44,7 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
             : 'O percentual do indicador expressa uma pontuação normalizada de 0 a 100, calculada a partir dos valores das respostas. Exemplo: 30% equivale a 30 pontos, na faixa negativa; não significa que 30% das pessoas responderam negativamente.'}
         </Typography>
       </Collapse>
-      <Collapse in={expanded} id={explanationId}>
+      <Collapse in={expanded}>
         <Typography
           variant="caption"
           color="text.secondary"
@@ -95,6 +56,9 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
             : 'Quanto maior a pontuação, mais favorável é o resultado. As faixas abaixo classificam a pontuação de cada pergunta, dimensão ou escala. Na distribuição geral, as quantidades e os percentuais mostram quantos indicadores estão em cada faixa, no nível selecionado; não são percentuais de respondentes.'}
         </Typography>
       </Collapse>
+          </Box>
+        </SToolbarAccordion>
+      <Box data-indicator-legend-content sx={{ px: 6, minWidth: 0, boxSizing: 'border-box' }}>
       <Collapse in={true}>
         <Box
           sx={{
@@ -112,7 +76,8 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
               key={item.name}
               sx={{
                 flex: '1 1 180px',
-                minWidth: { xs: 'calc(50% - 8px)', sm: 100 },
+                minWidth: 0,
+                overflowWrap: 'anywhere',
                 maxWidth: 'none',
               }}
             >
@@ -244,6 +209,7 @@ export const IndicatorsQualityLegend = ({ mode = 'indicators' }: { mode?: 'indic
           </Box>
         </Box>
       )}
+      </Box>
     </Box>
   );
 };

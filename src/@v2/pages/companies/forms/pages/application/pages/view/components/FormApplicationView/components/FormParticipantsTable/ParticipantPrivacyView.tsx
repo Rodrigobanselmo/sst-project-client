@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react';
+import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
 import { PrivateParticipationRecorteExport } from './components/PrivateParticipationRecorteExport';
 import { ParticipationStatusReports } from './components/ParticipationStatusReports';
 import type { ParticipationQuestionGroup } from './components/QuestionParticipationTable';
@@ -67,11 +70,13 @@ export function RestrictedParticipantView({
   applicationId,
   formApplication,
   exportOnly = false,
+  scopeCommands,
 }: {
   companyId: string;
   applicationId: string;
   formApplication?: FormApplicationReadModel;
   exportOnly?: boolean;
+  scopeCommands?: ReactNode;
 }) {
   const [sectorId, setSectorId] = useState('');
   const [exportContainer, setExportContainer] = useState<HTMLDivElement | null>(
@@ -208,6 +213,15 @@ export function RestrictedParticipantView({
     );
   return (
     <Box>
+      <Box sx={{ mb: 12 }}>
+      <ParticipationStatusReports
+        companyId={companyId}
+        applicationId={applicationId}
+        questionId={questionId}
+      />
+      </Box>
+      <SToolbarAccordion title="Participantes" icon={<PeopleOutlineIcon sx={{ fontSize: 24 }} />} commands={scopeCommands}>
+      <Box sx={{ px: 6, pt: 6, pb: 8 }}>
       <Alert severity="info" sx={{ mb: 6 }}>
         {withoutIdentification
           ? 'Este formulário não exige identificação. As respostas podem ser agrupadas pela estrutura informada ou por perguntas do formulário, sem vínculo com empregados. Os números representam respostas recebidas; não é possível identificar quem respondeu.'
@@ -287,11 +301,7 @@ export function RestrictedParticipantView({
           )}
         </Box>
       </Box>
-      <ParticipationStatusReports
-        companyId={companyId}
-        applicationId={applicationId}
-        questionId={questionId}
-      />
+
       <PrivateHierarchyParticipationTable
         renderExport={exportRecorte}
         exportContainer={exportContainer}
@@ -309,6 +319,8 @@ export function RestrictedParticipantView({
         }
         responseTotal={summary?.respondents ?? 0}
       />
+      </Box>
+      </SToolbarAccordion>
     </Box>
   );
 }

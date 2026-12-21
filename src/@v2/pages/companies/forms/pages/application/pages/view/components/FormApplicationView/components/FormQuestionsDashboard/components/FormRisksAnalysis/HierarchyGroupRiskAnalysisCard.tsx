@@ -53,6 +53,7 @@ type AnalysisItemType =
   | 'medidasAdministrativasRecomendadas';
 
 export type HierarchyGroupRiskAnalysisCardProps = {
+  privacy: { eligible: boolean; minParticipants: number; message?: string };
   headingLabel?: string;
   showMemberEstablishment?: boolean;
   riskId: string;
@@ -165,6 +166,7 @@ export type HierarchyGroupRiskAnalysisCardProps = {
 };
 
 export function HierarchyGroupRiskAnalysisCard({
+  privacy,
   headingLabel,
   showMemberEstablishment = false,
   riskId,
@@ -248,7 +250,7 @@ export function HierarchyGroupRiskAnalysisCard({
     ),
   );
 
-  const sourceAnalysis = resolved.analysis;
+  const sourceAnalysis = privacy.eligible && resolved.analysis?.metadata?.protectedData !== true ? resolved.analysis : null;
   const displayAnalysisContent = sourceAnalysis?.analysis ?? null;
 
   const itemCodeRegistry = useMemo(
@@ -442,14 +444,14 @@ export function HierarchyGroupRiskAnalysisCard({
             className="group-disclosure-arrow"
             sx={{ fontSize: 18, flexShrink: 0 }}
           />
-          <Typography
-            variant="body1"
-            color="text.primary"
-            fontWeight="medium"
-            sx={{ overflowWrap: 'anywhere' }}
-          >
-            {headingLabel ?? <><Box component="span" sx={{ fontWeight: 700 }}>AGRUPAMENTO</Box> DE SETORES — {group.name}</>}
-          </Typography>
+          <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+            <Typography variant="body1" color="text.primary" fontWeight="medium">
+              {headingLabel ?? <><Box component="span" sx={{ fontWeight: 700 }}>AGRUPAMENTO</Box> DE SETORES — {group.name}</>}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Resultado proveniente do agrupamento: {group.name}.
+            </Typography>
+          </Box>
           {allMembersHaveRisk ? (
             <SFlex alignItems="center" gap={0.5}>
               <CheckIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
@@ -495,6 +497,9 @@ export function HierarchyGroupRiskAnalysisCard({
         </SFlex>
         <SFlex alignItems="center" gap={1} flexWrap="wrap">
           <FrpsMatrixEquation
+            protectedData={!privacy.eligible}
+            minParticipants={privacy.minParticipants}
+            privacyMessage={privacy.message}
             probability={probability}
             severity={severity}
             resultLevel={occupationalLevel}

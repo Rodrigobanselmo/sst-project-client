@@ -1,3 +1,9 @@
+import { formToolbarSelectionColor } from '@v2/pages/companies/forms/pages/application/pages/view/components/FormApplicationView/form-toolbar-colors';
+import HowToRegOutlinedIcon from '@mui/icons-material/HowToRegOutlined';
+import { FormIdentifierTypeEnum } from '@v2/models/form/enums/form-identifier-type.enum';
+import { getStructuralIndicatorGroupingLabel, isStructuralIndicatorGroupingKey } from '@v2/models/form/helpers/form-indicators-structural-grouping.config';
+import { FormResultScopeDialog } from './components/FormResultScopeDialog';
+import { resolveFormResultAudience, scopeFormResultAnswers } from './helpers/formResultAudience';
 import { ActionDisplayExceptionControl } from 'components/atoms/ActionDisplayExceptionControl';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
@@ -5,8 +11,9 @@ import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
-import { OrgCommandGroup } from 'components/organisms/main/Tree/OrgTree/components/OrgCommandGroup';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import { useRouter } from 'next/router';
 import { FormApplicationPagesNavigation } from '../../../FormApplicationPagesNavigation';
 import {
@@ -18,7 +25,6 @@ import { FormSimulation } from '../FormSimulation/FormSimulation';
 import { resultPrivacyDecision } from '@v2/models/form/helpers/result-privacy-policy';
 import { PsychosocialCampaignReports } from '../PsychosocialCampaignReports/PsychosocialCampaignReports';
 import { CampaignReports } from '../CampaignReports/CampaignReports';
-import { CombinedIdentificationFilters } from './components/CombinedIdentificationFilters';
 import { intersectIdentificationFilters } from './helpers/intersectIdentificationFilters';
 import { SectionIndicatorsRadar } from './components/SectionIndicatorsRadar/SectionIndicatorsRadar';
 import {
@@ -32,8 +38,6 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { formAccordionNavigationSx } from '../form-accordion-navigation.styles';
 import RadarIcon from '@mui/icons-material/Radar';
-import ClearIcon from '@mui/icons-material/Clear';
-import CompareArrowsOutlinedIcon from '@mui/icons-material/CompareArrowsOutlined';
 import InsertChartIcon from '@mui/icons-material/InsertChart';
 import PieChartIcon from '@mui/icons-material/PieChart';
 import {
@@ -75,6 +79,7 @@ import { IndicatorPercentScale } from './components/IndicatorPercentScale/Indica
 import { FormTextAnswers } from './components/FormTextAnswers/FormTextAnswers';
 import { SectionHeader } from './components/SectionHeader/SectionHeader';
 import { SAccordion } from '@v2/components/organisms/SAccordion/SAccordion';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
 import { SAccordionBody } from '@v2/components/organisms/SAccordion/components/SAccordionBody/SAccordionBody';
 import { FormRisksAnalysis } from './components/FormRisksAnalysis/FormRisksAnalysis';
 import { FormParticipantsTable } from '../FormParticipantsTable/FormParticipantsTable';
@@ -86,7 +91,6 @@ import { FormTypeEnum } from '@v2/models/form/enums/form-type.enum';
 import { FormApplicationStatusEnum } from '@v2/models/form/enums/form-status.enum';
 import { useFetchBrowseHierarchyGroups } from '@v2/services/forms/hierarchy-group/browse-hierarchy-groups/hooks/useFetchBrowseHierarchyGroups';
 import { useFetchBrowseFormQuestionsAnswersRisks } from '@v2/services/forms/form-questions-answers/browse-form-questions-answers-risks/hooks/useFetchBrowseFormQuestionsAnswersRisks';
-import { useFetchBrowseAllFormParticipantsForGrouping } from '@v2/services/forms/form-participants/browse-form-participants/hooks/useFetchBrowseAllFormParticipantsForGrouping';
 import { useFetchBrowseFormParticipants } from '@v2/services/forms/form-participants/browse-form-participants/hooks/useFetchBrowseFormParticipants';
 import {
   buildParticipantGroupsForIndicators,
@@ -96,10 +100,7 @@ import {
   buildOrganizationalGroups,
   ORGANIZATIONAL_GROUPING_ID,
   ORGANIZATIONAL_GROUPING_LABEL,
-  organizationalPath,
-  organizationalPathIds,
 } from './helpers/organizationalGrouping';
-import { OrganizationalGroupingDialog } from './components/OrganizationalGroupingDialog';
 import { resolveParticipantStructuresForGrouping } from './helpers/resolveParticipantStructuresForGrouping';
 import { buildParticipantGroupingEnrichmentContext } from './helpers/buildParticipantGroupingEnrichmentContext';
 import { exportFormChartsPdfInBrowser } from './helpers/exportFormChartsPdfInBrowser';
@@ -174,54 +175,41 @@ const IndicatorDetailsSection = ({
   const [headerHeight, setHeaderHeight] = useState(44);
   useEffect(() => {
     if (!enabled) return;
-    const summary = sectionRef.current?.querySelector('.MuiAccordionSummary-root');
+    const summary = sectionRef.current?.querySelector('[data-toolbar-accordion] > header, .MuiAccordionSummary-root');
     if (!summary) return;
     const observer = new ResizeObserver(() => setHeaderHeight(summary.getBoundingClientRect().height));
     observer.observe(summary);
     return () => observer.disconnect();
-  }, [enabled]);
-  return enabled ? (
-    <SAccordion
-      defaultExpanded
-      accordionProps={enabled ? {
-        ref: sectionRef,
-        ...(charts ? { TransitionProps: { timeout: 0 } } : {}),
-        sx: {
-          '--responses-header-height': `${headerHeight}px`,
-          '& > .MuiCollapse-root, & > .MuiCollapse-root > .MuiCollapse-wrapper, & > .MuiCollapse-root > .MuiCollapse-wrapper > .MuiCollapse-wrapperInner': { overflow: 'visible' },
-          ...indicatorSectionAccordionProps.sx,
-          '& > .MuiCollapse-root > .MuiCollapse-wrapper > .MuiCollapse-wrapperInner > .MuiAccordionDetails-root > .MuiDivider-root': { display: 'none' },
-          '&&&&&&': { overflow: 'visible' },
-          '&&&&&& > .MuiCollapse-root .MuiAccordionDetails-root': { borderTop: 0 },
-          '&&&&&& > .MuiCollapse-root > .MuiCollapse-wrapper > .MuiCollapse-wrapperInner > .MuiAccordionDetails-root > hr': { display: 'none' },
-          '&&&&&& > .MuiAccordionSummary-root': {
-            position: 'sticky',
-            borderBottom: '0 !important',
-            borderBottomColor: 'transparent',
-            '&::after': { display: 'none' },
-            '& .MuiAccordionSummary-content': { borderBottom: '0 !important' },
-            top: 0,
-            zIndex: 10,
-            backgroundColor: 'background.default',
-            borderRadius: 0,
-          },
-        },
-      } : indicatorSectionAccordionProps}
-      expandIcon={<ChevronRightIcon fontSize="small" />}
-      color="text.primary"
-      icon={charts ? <BarChartIcon sx={{ fontSize: 30 }} /> : <ListAltOutlinedIcon sx={{ fontSize: 30 }} />}
-      endComponent={displayControl}
-      title={charts ? 'Apresentação das respostas' : 'Detalhamento dos indicadores'}
-    >
-      <>
-        <SFlex direction="column" gap={16} sx={{ pt: 8, ...(charts ? { pl: { xs: 4, sm: 8 } } : {}) }}>
+  }, [enabled, charts]);
+  if (enabled && charts) {
+    return (
+      <SToolbarAccordion
+        title="Apresentação das respostas"
+        icon={<BarChartIcon sx={{ fontSize: 24, flexShrink: 0 }} />}
+        commands={displayControl}
+      >
+        <SFlex direction="column" gap={16} sx={{ pt: 8, pl: { xs: 4, sm: 8 } }}>
           {children}
         </SFlex>
-      </>
-    </SAccordion>
-  ) : (
-    <>{children}</>
-  );
+      </SToolbarAccordion>
+    );
+  }
+  if (enabled) {
+    return (
+      <Box ref={sectionRef} sx={{ '--responses-header-height': `${headerHeight}px` }}>
+        <SToolbarAccordion
+          title="Detalhamento dos indicadores"
+          icon={<ListAltOutlinedIcon sx={{ fontSize: 24, flexShrink: 0 }} />}
+          commands={<Box sx={{ '& > *': { flexWrap: 'nowrap' } }}>{displayControl}</Box>}
+        >
+          <SFlex direction="column" gap={16} sx={{ pt: 8 }}>
+            {children}
+          </SFlex>
+        </SToolbarAccordion>
+      </Box>
+    );
+  }
+  return <>{children}</>;
 };
 
 interface QuestionWithParticipantGroups {
@@ -295,10 +283,10 @@ const QuestionIndicatorAccordion = ({ enabled, questionData, chartZoom, isSharea
 }) => {
   if (!enabled) return <SAccordion {...props} />;
   const hasComparison = questionData.participantGroupData.length > 1;
-  return <Box component={hasComparison ? "details" : "div"} open={hasComparison ? true : undefined} sx={{ mb: 6, color: 'text.primary', '--indicator-detail-width': `${400 + 400 * chartZoom / 100}px`, '--indicator-axis-font-size': `${14 + 6 * chartZoom / 100}px`, '--indicator-bar-height': `${20 + 20 * chartZoom / 100}px`, '--indicator-value-font-size': `${14 + 6 * chartZoom / 100}px`, '& > .question-indicator-heading': { listStyle: 'none', cursor: hasComparison ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 4, py: 6, px: 8 }, '& > summary::-webkit-details-marker': { display: 'none' }, '&[open] > summary .indicator-chevron': { transform: 'rotate(90deg)' }, '&[open] > summary .collapsed-indicator': { display: questionData.participantGroupData.length > 1 ? 'none' : 'flex' } }}>
-    <Box component={hasComparison ? "summary" : "div"} className="question-indicator-heading">
+  return <Box component={hasComparison ? 'details' : 'div'} open={hasComparison ? true : undefined} sx={{ mb: 6, color: 'text.primary', '--indicator-detail-width': `${400 + 400 * chartZoom / 100}px`, '--indicator-axis-font-size': `${14 + 6 * chartZoom / 100}px`, '--indicator-bar-height': `${20 + 20 * chartZoom / 100}px`, '--indicator-value-font-size': `${14 + 6 * chartZoom / 100}px`, '& > .question-indicator-heading': { listStyle: 'none', cursor: hasComparison ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 4, py: 6, px: 8 }, '& > summary::-webkit-details-marker': { display: 'none' }, '&[open] > summary .indicator-chevron': { transform: 'rotate(90deg)' }, '&[open] > summary .collapsed-indicator': { display: questionData.participantGroupData.length > 1 ? 'none' : 'flex' } }}>
+    <Box component={hasComparison ? 'summary' : 'div'} className="question-indicator-heading">
       {hasComparison && <ChevronRightIcon className="indicator-chevron" sx={{ fontSize: 20, flexShrink: 0 }} />}
-      <HelpOutlineIcon sx={{ fontSize: 26, flexShrink: 0, ml: hasComparison ? 0 : "28px" }} />
+      <HelpOutlineIcon sx={{ fontSize: 26, flexShrink: 0, ml: hasComparison ? 0 : '28px' }} />
       <Typography color="text.primary" sx={{ fontSize: 18, flex: '0 0 64%', minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }}>{questionData.details.text.replace(/<[^>]*>/g, '')}</Typography>
       <Box className="collapsed-indicator" sx={{ display: 'flex', flex: 1, gap: 6 }}>
         {questionData.participantGroupData.map((data) => {
@@ -866,6 +854,7 @@ export const FormQuestionsDashboard = ({
     string | null
   >(null);
   const [organizationDialogOpen, setOrganizationDialogOpen] = useState(false);
+  const [audienceOrganizationIds, setAudienceOrganizationIds] = useState<string[]>([]);
   const [organizationGroupIds, setOrganizationGroupIds] = useState<string[]>(
     [],
   );
@@ -933,6 +922,22 @@ export const FormQuestionsDashboard = ({
     );
   }, [identifierGroup]);
 
+  // Identified applications obtain the sector from the participant's link.
+  // Keep the original questions available to calculations and historical grouping.
+  const automaticSectorQuestionIds = useMemo(
+    () => new Set(
+      formApplication.isShareableLink
+        ? []
+        : formApplication.questionIdentifierGroup.questions
+            .filter(question => question.details.identifierType === FormIdentifierTypeEnum.SECTOR)
+            .map(question => question.id),
+    ),
+    [formApplication.isShareableLink, formApplication.questionIdentifierGroup],
+  );
+  const scopeResponseQuestions = availableGroupingQuestions.filter(
+    question => !automaticSectorQuestionIds.has(question.id),
+  );
+
   const participantStructuresForGrouping = useMemo(
     () => resolveParticipantStructuresForGrouping(formQuestionsAnswers),
     [formQuestionsAnswers],
@@ -956,12 +961,12 @@ export const FormQuestionsDashboard = ({
   );
   const selectedGroupingLabel = isOrganizationalGrouping
     ? ORGANIZATIONAL_GROUPING_LABEL
-    : (selectedIdentificationQuestion?.textWithoutHtml ?? null);
+    : (selectedIdentificationQuestion?.textWithoutHtml ?? (identificationQuestionId && isStructuralIndicatorGroupingKey(identificationQuestionId) ? getStructuralIndicatorGroupingLabel(identificationQuestionId) : null));
 
   const [identificationFilters, setIdentificationFilters] = useState<
     Record<string, string[]>
   >({});
-  const identificationFilterIds = useMemo(
+  const identificationAnswerIds = useMemo(
     () =>
       intersectIdentificationFilters(
         availableGroupingQuestions,
@@ -969,6 +974,13 @@ export const FormQuestionsDashboard = ({
       ),
     [availableGroupingQuestions, identificationFilters],
   );
+  const identificationFilterIds = useMemo(
+    () => resolveFormResultAudience(organizationalGroups, audienceOrganizationIds, identificationAnswerIds),
+    [organizationalGroups, audienceOrganizationIds, identificationAnswerIds],
+  );
+  const audienceSubmissionIds = useMemo(() => identificationFilterIds === null ? null : [...identificationFilterIds], [identificationFilterIds]);
+  const scopedResultAnswers = useMemo(() => scopeFormResultAnswers(formQuestionsAnswers, identificationFilterIds), [formQuestionsAnswers, identificationFilterIds]);
+
   const baseParticipantGroups = useMemo(
     () =>
       isOrganizationalGrouping
@@ -995,6 +1007,8 @@ export const FormQuestionsDashboard = ({
     () =>
       baseParticipantGroups.map((group) => ({
         ...group,
+        id: identificationFilterIds !== null && !selectedGroupingQuestion ? '__selected_population' : group.id,
+        name: identificationFilterIds !== null && !selectedGroupingQuestion ? 'Público selecionado' : group.name,
         participantIds:
           identificationFilterIds === null
             ? group.participantIds
@@ -1003,36 +1017,9 @@ export const FormQuestionsDashboard = ({
                   identificationFilterIds.has(id),
                 ),
               ),
-      })),
-    [baseParticipantGroups, identificationFilterIds],
+      })).filter(group => identificationFilterIds === null || group.participantIds.size > 0),
+    [baseParticipantGroups, identificationFilterIds, selectedGroupingQuestion],
   );
-
-  const { formParticipants: paginatedParticipants } =
-    useFetchBrowseAllFormParticipantsForGrouping({
-      companyId: accessCompanyId,
-      applicationId: formApplication.id,
-      enabled:
-        (organizationDialogOpen || isOrganizationalGrouping) &&
-        !!formParticipants &&
-        formParticipants.results.length < formParticipants.pagination.total,
-    });
-  const campaignParticipants = paginatedParticipants ?? formParticipants;
-  const campaignEmployeesByGroup = useMemo(() => {
-    if (
-      !campaignParticipants ||
-      campaignParticipants.results.length <
-        campaignParticipants.pagination.total
-    ) {
-      return null;
-    }
-    const counts = new Map<string, number>();
-    for (const participant of campaignParticipants.results) {
-      for (const id of organizationalPathIds(organizationalPath(participant))) {
-        counts.set(id, (counts.get(id) ?? 0) + 1);
-      }
-    }
-    return counts;
-  }, [campaignParticipants]);
 
   const participantGroupIdsKey = useMemo(
     () =>
@@ -1126,18 +1113,12 @@ export const FormQuestionsDashboard = ({
 
 
   const participantGroupingOverride = useMemo(
-    () =>
-      selectedGroupingQuestion && selectedGroupingLabel
-        ? {
-            grouping: {
-              active: true as const,
-              questionId: selectedGroupingQuestion,
-              questionLabel: selectedGroupingLabel,
-            },
-            participantGroups,
-          }
+    () => selectedGroupingQuestion && selectedGroupingLabel
+      ? { grouping: { active: true as const, questionId: selectedGroupingQuestion, questionLabel: selectedGroupingLabel }, participantGroups }
+      : identificationFilterIds !== null
+        ? { grouping: { active: true as const, questionId: '__selected_population', questionLabel: 'Público selecionado' }, participantGroups }
         : undefined,
-    [selectedGroupingQuestion, selectedGroupingLabel, participantGroups],
+    [selectedGroupingQuestion, selectedGroupingLabel, participantGroups, identificationFilterIds],
   );
 
   const indicatorsDatasetForView = useMemo(() => {
@@ -1145,7 +1126,7 @@ export const FormQuestionsDashboard = ({
 
     return buildIndicatorsPresentation(
       {
-        formQuestionsAnswers,
+        formQuestionsAnswers: scopedResultAnswers!,
         selectedGroupingQuestionId: selectedGroupingQuestion,
         showOnlyGroupIndicators: executiveLevel !== 'questions',
         executiveDistributionChartType,
@@ -1166,6 +1147,7 @@ export const FormQuestionsDashboard = ({
     );
   }, [
     formQuestionsAnswers,
+    scopedResultAnswers,
     indicatorHierarchy,
     executiveLevel,
     isIndicatorTab,
@@ -1248,7 +1230,7 @@ export const FormQuestionsDashboard = ({
   };
 
   const identifierQuestions = identifierGroup
-    ? filterQuestionsWithOptions([identifierGroup])
+    ? filterQuestionsWithOptions([identifierGroup], identificationFilterIds, identificationFilterIds === null ? undefined : '__selected_population')
     : [];
 
   // Create array of arrays for general questions - one array per participant group
@@ -1275,6 +1257,7 @@ export const FormQuestionsDashboard = ({
     generalGroups,
     questionDisplayHierarchy,
     filterQuestionsWithOptions,
+    identificationFilterIds,
   ]);
 
   const radarGroups = useMemo(() => {
@@ -1480,7 +1463,7 @@ export const FormQuestionsDashboard = ({
                             accessCompanyId,
                             formApplication: reportApplication,
                             partialResults: isPartialPsychosocialForm,
-                            formQuestionsAnswers,
+                            formQuestionsAnswers: scopedResultAnswers!,
                             dimensionView: indicatorHierarchy,
                             levels: indicatorLevels,
                             includeNarrative: canShowNarrative,
@@ -1541,7 +1524,6 @@ export const FormQuestionsDashboard = ({
   const chartsPdfExport = canViewResults ? (
                 <SActionButton
                   appearance="command"
-                  sx={{ '&&': { background: 'transparent', border: 0, boxShadow: 'none', color: 'text.primary' } }}
                   disabled={!formQuestionsAnswers || isExportingChartsPdf}
                   startIcon={
                     isExportingChartsPdf ? (
@@ -1563,7 +1545,7 @@ export const FormQuestionsDashboard = ({
                       await exportFormChartsPdfInBrowser({
                         formApplication: reportApplication,
                         partialResults: isPartialPsychosocialForm,
-                        formQuestionsAnswers,
+                        formQuestionsAnswers: scopedResultAnswers!,
                         selectedGroupingQuestionId: selectedGroupingQuestion,
                         chartType: chartsChartType,
                         hierarchyGroups,
@@ -1592,101 +1574,40 @@ export const FormQuestionsDashboard = ({
                 </SActionButton>
   ) : null;
 
-  const comparisonFilterControls = (
-canViewResults &&
-              (availableGroupingQuestions.length > 0 ||
-                organizationalGroups.length > 0) &&
-              (hasGeneralQuestionsForAnyParticipantGroup ||
-                Object.values(identificationFilters).some(
-                  (options) => options.length > 0,
-                ) ||
-                selectedGroupingQuestion) && (
-                <>
-                  <OrgCommandGroup
-                    label="Comparações"
-                    icon={<CompareArrowsOutlinedIcon />}
-                  >
-                    <Box
-                      sx={{
-                        maxWidth: 'min(440px, calc(100vw - 32px))',
-                        '&& button': { whiteSpace: 'normal' },
-                      }}
-                    >
-                      <SFlex direction="column" gap={3} alignItems="stretch">
-                        {organizationalGroups.length > 0 && (
-                          <SActionButton
-                            appearance="command"
-                            startIcon={<AccountTreeOutlinedIcon />}
-                            onClick={() => setOrganizationDialogOpen(true)}
-                          >
-                            Comparar por estrutura organizacional
-                          </SActionButton>
-                        )}
-                        <CombinedIdentificationFilters
-                          command
-                          questions={availableGroupingQuestions}
-                          value={identificationFilters}
-                          onChange={setIdentificationFilters}
-                          grouping={{
-                            getGroups: (questionId) => buildParticipantGroupsForIndicators({ formQuestionsAnswers, selectedGroupingQuestionId: questionId, hierarchyGroups, groupingEnrichment, companyLabels: typeLabels }).map((group) => ({ ...group, participantIds: identificationFilterIds === null ? group.participantIds : new Set([...group.participantIds].filter((id) => identificationFilterIds.has(id))) })),
-                            onApply: (questionId, ids) => {
-                              if (!questionId) { setIdentificationQuestionId(null); return; }
-                              const groups = buildParticipantGroupsForIndicators({ formQuestionsAnswers, selectedGroupingQuestionId: questionId, hierarchyGroups, groupingEnrichment, companyLabels: typeLabels });
-                              const key = `${questionId}|${groups.map((group) => group.id).sort().join('|')}`;
-                              if (questionId !== selectedGroupingQuestion) pendingComparisonIds.current = ids;
-                              handleCreateGroupAnalysis(questionId);
-                              setGroupingSelectionState({ key, ids });
-                            },
-                            questionId: identificationQuestionId,
-                            groups: participantGroups,
-                            selectedIds:
-                              selectedParticipantGroupIdsForView ?? [],
-                            onQuestionChange: (id) => {
-                              if (id) handleCreateGroupAnalysis(id);
-                              else setIdentificationQuestionId(null);
-                            },
-                            onGroupsChange: (ids) =>
-                              setGroupingSelectionState({
-                                key: groupingSelectionKey,
-                                ids,
-                              }),
-                            onClear: () => setIdentificationQuestionId(null),
-                          }}
-                        />
-                        <SActionButton
-                          appearance="command"
-                          startIcon={<ClearIcon />}
-                          onClick={() => {
-                            pendingComparisonIds.current = null;
-                            setOrganizationGroupIds([]);
-                            setIdentificationQuestionId(null);
-                            setGroupingSelectionState({ key: '', ids: [] });
-                            setIdentificationFilters({});
-                            setConsolidateRadar(false);
-                          }}
-                        >
-                          Limpar comparações
-                        </SActionButton>
-                      </SFlex>
-                      <Box>
-                        <Typography variant="body2" color="text.secondary">
-                          {selectedGroupingQuestion
-                            ? `Exibindo ${visibleParticipantGroups.length} de ${participantGroups.length} grupos`
-                            : `Total de ${participantGroups[0]?.participantIds.size || 0} participantes`}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </OrgCommandGroup>
-                  <CombinedIdentificationFilters
-                    command
-                    triggerLabel="Filtros"
-                    questions={availableGroupingQuestions}
-                    value={identificationFilters}
-                    onChange={setIdentificationFilters}
-                  />
-                </>
-              )
+  const compactScopeSummary = `${identificationFilterIds !== null ? `${identificationFilterIds.size} ${identificationFilterIds.size === 1 ? 'resposta' : 'respostas'}` : 'Todo o público autorizado'} · ${selectedGroupingLabel ? `Por ${selectedGroupingLabel}` : 'Visão geral'}${identificationFilterIds?.size === 0 ? ' · Sem resultados' : ''}`;
+  const resultScopeButton = (
+    <SActionButton
+      appearance="command"
+      title={isRisksAnalysisTab ? '' : 'Selecionar recorte'}
+      aria-label="Selecionar recorte"
+      startIcon={<HowToRegOutlinedIcon />}
+      onClick={() => setOrganizationDialogOpen(true)}
+    >
+      Selecionar recorte
+    </SActionButton>
   );
+  const comparisonFilterControls =
+    canViewResults &&
+    (isRisksAnalysisTab ? (
+      <Tooltip
+        arrow
+        describeChild
+        title={
+          <Box>
+            <Typography variant="body2" color="inherit">
+              Recorte atual: {compactScopeSummary}
+            </Typography>
+            <Typography variant="body2" color="inherit">
+              Afeta toda a página de análise de riscos e suas exportações.
+            </Typography>
+          </Box>
+        }
+      >
+        {resultScopeButton}
+      </Tooltip>
+    ) : (
+      resultScopeButton
+    ));
 
   const indicatorLevelControls = (
 isIndicatorTab && activeIndicatorView === 'bars' && (
@@ -1706,40 +1627,19 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
             )
   );
 
-    const resultsToolbar = (
-<Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 4,
-              borderBottom: isGraphsTab || isIndicatorTab ? 0 : '1px solid',
-              borderColor: 'divider',
-              ...(isGraphsTab ? {
-                position: 'sticky',
-                top: 'var(--responses-header-height, 44px)',
-                zIndex: 9,
-                backgroundColor: 'background.default',
-                py: 4,
-              } : {}),
-            }}
-          >
-            {!isIndicatorTab && comparisonFilterControls}
-
-            {isRisksAnalysisTab && (
+    const riskExportCommands = (
               <Box
                 sx={{
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: 4,
-                  ml: 'auto',
-                  pb: 2,
-                  flexWrap: 'wrap',
+                  ml: 0,
+                  pb: 0,
+                  flexWrap: 'nowrap',
                 }}
               >
                 <SActionButton
                   appearance="command"
-                  sx={{ '&&': { background: 'transparent', border: 0, boxShadow: 'none', color: 'text.primary' } }}
                   disabled={
                     !formQuestionsAnswers ||
                     isExportingRisksAnalysisPdf ||
@@ -1764,8 +1664,9 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                       await exportFormRiskAnalysisPdfInBrowser(
                         {
                           formApplication,
+                          audienceSubmissionIds,
                           accessCompanyId,
-                          formQuestionsAnswers,
+                          formQuestionsAnswers: scopedResultAnswers!,
                           selectedGroupingQuestionId: selectedGroupingQuestion,
                           selectedGroupingLabel,
                           hierarchyGroups,
@@ -1795,36 +1696,12 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                     }
                   }}
                 >
-                  Exportar PDF
+                  Exportar análise de riscos (PDF)
                 </SActionButton>
-                <Button
-                  sx={(theme) => ({
-                    color: 'text.primary',
-                    borderColor: 'divider',
-                    background:
-                      theme.palette.mode === 'dark'
-                        ? 'linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.035))'
-                        : 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.4))',
-                    backdropFilter: 'blur(16px) saturate(140%)',
-                    WebkitBackdropFilter: 'blur(16px) saturate(140%)',
-                    transition:
-                      'background-color 160ms ease, border-color 160ms ease, transform 160ms ease',
-                    '&:hover': {
-                      color:
-                        theme.palette.mode === 'dark' ? '#F9D43B' : '#1565C0',
-                      backgroundColor: 'action.hover',
-                      borderColor: 'text.secondary',
-                      transform: 'translateY(-1px)',
-                    },
-                    '&:active': { transform: 'translateY(0)' },
-                    '&:focus-visible': {
-                      outline: '2px solid',
-                      outlineColor: 'text.secondary',
-                      outlineOffset: 2,
-                    },
-                  })}
-                  variant="outlined"
-                  title="Gera a fundamentação conceitual validada das fontes geradoras e medidas de prevenção utilizadas neste recorte."
+                <SActionButton
+                  appearance="command"
+                  title="Exportar justificativas técnicas (PDF) — Fundamentação conceitual validada das fontes geradoras e medidas de prevenção utilizadas neste recorte."
+                  aria-label="Exportar justificativas técnicas (PDF)"
                   disabled={
                     !formQuestionsAnswers ||
                     isExportingRisksAnalysisPdf ||
@@ -1833,7 +1710,7 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                   startIcon={
                     isExportingFrpsTechnicalReportPdf ? (
                       <CircularProgress color="inherit" size={16} />
-                    ) : undefined
+                    ) : <PictureAsPdfOutlinedIcon />
                   }
                   onClick={async () => {
                     if (!formQuestionsAnswers) {
@@ -1849,8 +1726,9 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                       await exportFrpsExplainabilityTechnicalReportPdfInBrowser(
                         {
                           formApplication,
+                          audienceSubmissionIds,
                           accessCompanyId,
-                          formQuestionsAnswers,
+                          formQuestionsAnswers: scopedResultAnswers!,
                           selectedGroupingQuestionId: selectedGroupingQuestion,
                           selectedGroupingLabel,
                           hierarchyGroups,
@@ -1880,12 +1758,46 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                     }
                   }}
                 >
-                  Exportar Relatório Técnico
-                </Button>
+                  Exportar justificativas técnicas (PDF)
+                </SActionButton>
               </Box>
-            )}
+    );
 
-          </Box>
+    const ResultsToolbarContainer = isRisksAnalysisTab ? SToolbarBar : Box;
+    const resultsToolbar = (
+<ResultsToolbarContainer
+            role={isRisksAnalysisTab ? 'toolbar' : undefined}
+            aria-label={isRisksAnalysisTab ? 'Comandos da análise de riscos' : undefined}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 4,
+              borderBottom: isGraphsTab || isIndicatorTab ? 0 : '1px solid',
+              borderColor: 'divider',
+              ...(isRisksAnalysisTab ? {
+                justifyContent: 'flex-start',
+                '& > :first-child': { ml: 'auto' },
+                flexWrap: 'nowrap',
+                overflowX: 'auto',
+                borderBottom: 0,
+                '& > *': { flexShrink: 0 },
+                '& button': { whiteSpace: 'nowrap', flexShrink: 0 },
+              } : {}),
+              ...(isGraphsTab ? {
+                position: 'sticky',
+                top: 'var(--responses-header-height, 44px)',
+                zIndex: 9,
+                backgroundColor: 'background.default',
+                py: 4,
+              } : {}),
+            }}
+          >
+            {!isIndicatorTab && comparisonFilterControls}
+
+
+
+          </ResultsToolbarContainer>
   );
 
   return (
@@ -1998,21 +1910,26 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
       )}
 
       {organizationDialogOpen && (
-        <OrganizationalGroupingDialog
+        <FormResultScopeDialog
           groups={organizationalGroups}
-          selectedIds={organizationSelection}
-          counts={campaignEmployeesByGroup}
+          questions={scopeResponseQuestions}
+          value={{ organizationIds: audienceOrganizationIds.length ? audienceOrganizationIds : organizationSelection, answers: Object.fromEntries(Object.entries(identificationFilters).filter(([id]) => !automaticSectorQuestionIds.has(id))), display: identificationQuestionId && automaticSectorQuestionIds.has(identificationQuestionId) ? '__participant_sector' : isOrganizationalGrouping ? '__participant_workspace' : identificationQuestionId }}
           onClose={() => setOrganizationDialogOpen(false)}
-          onApply={(ids) => {
-            if (ids.length) {
-              ensureIndicatorLevel();
-              setIdentificationQuestionId(null);
-            }
-            setOrganizationGroupIds(ids);
+          onApply={selection => {
+            setAudienceOrganizationIds(selection.organizationIds);
+            setIdentificationFilters(selection.answers);
+            setOrganizationGroupIds([]);
+            pendingComparisonIds.current = null;
+            setIdentificationQuestionId(selection.display);
+            setGroupingSelectionState({ key: '', ids: [] });
+            if (selection.display) ensureIndicatorLevel();
+            setIncludeCampaignTotal(false);
+            setConsolidateRadar(false);
             setOrganizationDialogOpen(false);
           }}
         />
       )}
+
 
       {/* General Questions Section */}
       {(hasGeneralQuestionsForAnyParticipantGroup ||
@@ -2020,7 +1937,13 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
         isCanceled ||
         !!formApplication.id) && (
         <Box sx={{ p: 3, ...(isIndicatorTab ? { px: 0 } : {}) }}>
-          {!isGraphsTab && !isIndicatorTab && resultsToolbar}
+          {tabTableIndex !== 8 && !isGraphsTab && !isIndicatorTab && !isTextAnswersTab && !isRisksAnalysisTab && !isParticipantsTab && !isHierarchyGroupsTab && !(isReportsTab && isPsychosocialForm) && resultsToolbar}
+          {!isRisksAnalysisTab && canViewResults && (identificationFilterIds !== null || selectedGroupingQuestion) && (
+            <Typography role="status" variant="body2" color="text.secondary" sx={{ mb: 6 }}>
+              Público: {identificationFilterIds !== null ? `${identificationFilterIds.size} ${identificationFilterIds.size === 1 ? 'resposta' : 'respostas'} no recorte` : 'Todo o público autorizado'} · Exibição: {selectedGroupingLabel ? `separada por ${selectedGroupingLabel}` : 'visão geral'}.
+              {identificationFilterIds?.size === 0 ? ' Nenhum resultado corresponde ao público selecionado.' : ''}
+            </Typography>
+          )}
 
           <SPaper
             className={
@@ -2059,9 +1982,9 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
             }
           >
             {tabTableIndex === 8 ? (
-              <FormSimulation key={`${accessCompanyId}:${formApplication.id}`} companyId={accessCompanyId} application={formApplication} />
+              <FormSimulation scopeCommands={comparisonFilterControls} key={`${accessCompanyId}:${formApplication.id}`} companyId={accessCompanyId} application={formApplication} />
             ) : isReportsTab && isPsychosocialForm ? (
-            <PsychosocialCampaignReports companyId={accessCompanyId} applicationId={formApplication.id} />
+            <PsychosocialCampaignReports companyId={accessCompanyId} applicationId={formApplication.id} scopeCommands={comparisonFilterControls} />
           ) : isReportsTab ? (
               <CampaignReports
                 key={`${accessCompanyId}:${formApplication.id}`}
@@ -2070,9 +1993,12 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                 companyId={accessCompanyId}
               />
             ) : isTextAnswersTab ? (
-              <FormTextAnswers formGroups={generalGroups} />
+              <FormTextAnswers scopeCommands={comparisonFilterControls} formGroups={scopedResultAnswers?.results.filter(group => !group.identifier) ?? []} />
             ) : isRisksAnalysisTab && formQuestionsAnswers ? (
               <FormRisksAnalysis
+                audienceSubmissionIds={audienceSubmissionIds}
+                exportCommands={riskExportCommands}
+                scopeCommands={comparisonFilterControls}
                 formApplication={formApplication}
                 accessCompanyId={accessCompanyId}
                 formQuestionsAnswers={formQuestionsAnswers}
@@ -2082,12 +2008,14 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
               />
             ) : isHierarchyGroupsTab ? (
               <FormHierarchyGroupManager
+                scopeCommands={comparisonFilterControls}
                 formApplication={formApplication}
                 accessCompanyId={accessCompanyId}
                 inline={true}
               />
             ) : isParticipantsTab ? (
               <FormParticipantsTable
+                scopeCommands={comparisonFilterControls}
                 companyId={accessCompanyId}
                 applicationId={formApplication.id}
                 formApplication={formApplication}
@@ -2113,17 +2041,12 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                 {isIndicatorTab && <IndicatorsQualityLegend />}
                 {isGraphsTab && <IndicatorsQualityLegend mode="charts" />}
                 {isIndicatorTab && indicatorsDatasetForView ? (
-                  <SAccordion
-                    defaultExpanded
-                    accordionProps={indicatorSectionAccordionProps}
-                    expandIcon={<ChevronRightIcon fontSize="small" />}
-                    color="text.primary"
-                    icon={<BarChartIcon sx={{ fontSize: 30 }} />}
+                  <SToolbarAccordion
+                    icon={<BarChartIcon sx={{ fontSize: 24, flexShrink: 0 }} />}
                     title="Distribuição geral dos indicadores"
-                    endComponent={
-                      <Box onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} sx={{ flex: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 4 }}>
-                        {indicatorHierarchy && <Box role="group" aria-label="Nível da distribuição geral" sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-                          <Typography color="text.primary">— Exibir por:</Typography>
+                    commands={
+                      <Box onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} sx={{ flex: 1, display: 'flex', alignItems: 'center', flexWrap: 'nowrap', gap: 4 }}>
+                        {indicatorHierarchy && <Box role="group" aria-label="Nível da distribuição geral" sx={{ display: 'flex', alignItems: 'center', flexWrap: 'nowrap', gap: 2 }}>
                           {([
                             { value: 'scales', label: 'Escalas', icon: <LayersOutlinedIcon fontSize="small" /> },
                             { value: 'dimensions', label: 'Dimensões', icon: <AccountTreeOutlinedIcon fontSize="small" /> },
@@ -2131,12 +2054,13 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                           ] as const).map((option) => (
                             <SActionButton key={option.value} appearance="command" startIcon={option.icon}
                               aria-pressed={executiveLevel === option.value} onClick={() => setExecutiveLevel(option.value)}
-                              sx={{ '&&&&': { color: executiveLevel === option.value ? 'primary.main' : 'text.primary', backgroundColor: 'transparent', border: 0, boxShadow: 'none' } }}>
+                              sx={{ '&&&&': { color: (theme) => executiveLevel === option.value ? (formToolbarSelectionColor(theme)) : theme.palette.text.primary, backgroundColor: 'transparent', border: 0, boxShadow: 'none' } }}>
                               {option.label}
                             </SActionButton>
                           ))}
                         </Box>}
-                        <Box sx={{ ml: 'auto' }}>
+                        {indicatorHierarchy && <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />}
+                        <Box sx={{ ml: 'auto', '& > [role="group"]': { flexWrap: 'nowrap' } }}>
                         <FormChartTypeSelector
                           unfilled
                           value={executiveDistributionChartType}
@@ -2159,28 +2083,27 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                         onChartTypeChange={setExecutiveDistributionChartType}
                       />
                     </Box>
-                  </SAccordion>
+                  </SToolbarAccordion>
                 ) : null}
                 <IndicatorDetailsSection
                   enabled={isIndicatorTab || isGraphsTab}
                   charts={isGraphsTab}
                   displayControl={isGraphsTab || isIndicatorTab ? (
-                    <Box onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} sx={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
+                    <Box onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} sx={{ flex: 1, display: 'flex', flexWrap: isGraphsTab ? 'nowrap' : 'wrap', alignItems: 'center', gap: 4 }}>
                       {isGraphsTab && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-                          <Typography color="text.primary">—</Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'nowrap', '& > [role="group"]': { flexWrap: 'nowrap' } }}>
                           <FormChartTypeSelector unfilled value={chartsChartType} onChange={setChartsChartType} />
                           <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />
                           {comparisonFilterControls}
                         </Box>
                       )}
                       {isIndicatorTab && (
-                        <Box role="group" aria-label="Visualização dos indicadores" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 3 }}>
+                        <Box role="group" aria-label="Visualização dos indicadores" sx={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 3 }}>
                           {[
                             ...((canShowScaleRadar || canShowDimensionRadar) ? [{ value: activeIndicatorView === 'radar-dimensions' ? 'radar-dimensions' : canShowScaleRadar ? 'radar-scales' : 'radar-dimensions', label: 'Radar', icon: <RadarIcon /> }] : []),
                             { value: 'bars', label: 'Barras', icon: <BarChartIcon sx={{ transform: 'rotate(90deg)' }} /> },
                           ].map((option) => (
-                            <SActionButton key={option.value} appearance="command" startIcon={option.icon} aria-pressed={activeIndicatorView === option.value} onClick={() => setIndicatorView(option.value as IndicatorView)} sx={{ '&&': { color: activeIndicatorView === option.value ? 'primary.main' : 'text.primary', backgroundColor: 'transparent', border: 0, boxShadow: 'none' } }}>
+                            <SActionButton key={option.value} appearance="command" startIcon={option.icon} aria-pressed={activeIndicatorView === option.value} onClick={() => setIndicatorView(option.value as IndicatorView)} sx={{ '&&': { color: (theme) => activeIndicatorView === option.value ? (formToolbarSelectionColor(theme)) : theme.palette.text.primary, backgroundColor: 'transparent', border: 0, boxShadow: 'none' } }}>
                               {option.label}
                             </SActionButton>
                           ))}
@@ -2190,11 +2113,12 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                         </Box>
                       )}
                       <Box sx={{ ml: 'auto' }}>{isGraphsTab ? chartsPdfExport : indicatorsPdfExport}</Box>
+                      <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />
                       <ActionDisplayExceptionControl id="chart-zoom">
                       <Typography color="text.primary" sx={{ alignSelf: 'center', fontSize: 14 }}>Zoom</Typography>
                       <Box sx={{ width: 160, px: 3, display: 'flex', alignItems: 'center', gap: 3 }}>
                         <Typography aria-hidden="true">−</Typography>
-                        <Slider aria-label="Zoom dos gráficos" min={0} max={100} value={chartZoom} onChange={(_, value) => setChartZoom(value as number)} valueLabelDisplay="auto" valueLabelFormat={(value) => `${value}%`} size="small" />
+                        <Slider sx={{ color: (theme) => formToolbarSelectionColor(theme) }} aria-label="Zoom dos gráficos" min={0} max={100} value={chartZoom} onChange={(_, value) => setChartZoom(value as number)} valueLabelDisplay="auto" valueLabelFormat={(value) => `${value}%`} size="small" />
                         <Typography aria-hidden="true">+</Typography>
                       </Box>
                       </ActionDisplayExceptionControl>
@@ -2214,7 +2138,7 @@ isIndicatorTab && activeIndicatorView === 'bars' && (
                             {[
                               ...(canShowScaleRadar ? [{ value: 'radar-scales', label: 'Escalas', icon: <LayersOutlinedIcon /> }] : []),
                               ...(canShowDimensionRadar ? [{ value: 'radar-dimensions', label: 'Dimensões', icon: <AccountTreeOutlinedIcon /> }] : []),
-                            ].map((option) => <SActionButton key={option.value} appearance="command" startIcon={option.icon} aria-pressed={activeIndicatorView === option.value} onClick={() => setIndicatorView(option.value as IndicatorView)} sx={{ '&&': { fontSize: 18, color: activeIndicatorView === option.value ? 'primary.main' : 'text.primary', background: 'transparent', border: 0, boxShadow: 'none' } }}>{option.label}</SActionButton>)}
+                            ].map((option) => <SActionButton key={option.value} appearance="command" startIcon={option.icon} aria-pressed={activeIndicatorView === option.value} onClick={() => setIndicatorView(option.value as IndicatorView)} sx={{ '&&': { fontSize: 18, color: (theme) => activeIndicatorView === option.value ? (formToolbarSelectionColor(theme)) : theme.palette.text.primary, background: 'transparent', border: 0, boxShadow: 'none' } }}>{option.label}</SActionButton>)}
                           </Box>
                           <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />
                           <ActionDisplayExceptionControl id="chart-radar-colored"><FormControlLabel label="Radar colorido" sx={{ m: 0, '& .MuiFormControlLabel-label': { color: 'text.primary', fontSize: 18 } }} control={<Checkbox checked={coloredRadar} onChange={(_, checked) => setColoredRadar(checked)} icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleOutlineIcon />} sx={{ p: 2, color: 'text.secondary', '&.Mui-checked': { color: 'text.primary' } }} />} /></ActionDisplayExceptionControl>

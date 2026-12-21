@@ -2,13 +2,14 @@ import { GroupingAiAssistant } from './components/GroupingAiAssistant';
 import AddIcon from '@mui/icons-material/Add';
 import { Box, Typography } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
+import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
 import { FormApplicationReadModel } from '@v2/models/form/models/form-application/form-application-read.model';
 import { useFetchBrowseHierarchyGroups } from '@v2/services/forms/hierarchy-group/browse-hierarchy-groups/hooks/useFetchBrowseHierarchyGroups';
 import { useMutateUpsertHierarchyGroups } from '@v2/services/forms/hierarchy-group/upsert-hierarchy-groups/hooks/useMutateUpsertHierarchyGroups';
 import { useMutateDeleteHierarchyGroup } from '@v2/services/forms/hierarchy-group/delete-hierarchy-group/hooks/useMutateDeleteHierarchyGroup';
 import { useFetchBrowseFormQuestionsAnswersRisks } from '@v2/services/forms/form-questions-answers/browse-form-questions-answers-risks/hooks/useFetchBrowseFormQuestionsAnswersRisks';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   HierarchyGroupsTable,
   HierarchyGroupRow,
@@ -24,11 +25,13 @@ interface FormHierarchyGroupManagerProps {
   formApplication: FormApplicationReadModel;
   accessCompanyId: string;
   inline?: boolean;
+  scopeCommands?: ReactNode;
 }
 
 export const FormHierarchyGroupManager = ({
   formApplication,
   accessCompanyId,
+  scopeCommands,
 }: FormHierarchyGroupManagerProps) => {
   const [upsertModalOpen, setUpsertModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -223,31 +226,13 @@ export const FormHierarchyGroupManager = ({
   };
 
   return (
-    <Box sx={{ p: 3 }}>
-      <SFlex justifyContent="space-between" alignItems="center" mb={4}>
-        <Box>
-          <Typography
-            color="text.primary"
-            variant="h5"
-            fontWeight={600}
-            gutterBottom
-          >
-            Agrupamentos de Setores
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Agrupe setores para combinar seus dados nos indicadores. Na análise
-            de riscos, os setores continuarão sendo exibidos individualmente,
-            mas com a probabilidade calculada pelo grupo.
-          </Typography>
-        </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 4,
-            alignItems: 'center',
-          }}
-        >
+    <Box>
+      <SToolbarAccordion
+        title="Agrupamentos de setores"
+        icon={<AccountTreeOutlinedIcon sx={{ fontSize: 24 }} />}
+        commands={
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            {scopeCommands}
           <GroupingAiAssistant
             companyId={accessCompanyId}
             applicationId={formApplication.id}
@@ -260,13 +245,23 @@ export const FormHierarchyGroupManager = ({
             Adicionar
           </SActionButton>
         </Box>
-      </SFlex>
+        }
+      >
+        <Box sx={{ px: 6, pt: 6, pb: 8 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 6 }}>
+            Agrupe setores para combinar seus dados nos indicadores. Na análise
+            de riscos, os setores continuarão sendo exibidos individualmente,
+            mas com a probabilidade calculada pelo grupo.
+          </Typography>
 
       <HierarchyGroupsTable
         groups={tableRows}
         onEdit={handleOpenEditModal}
         onDelete={handleOpenDeleteModal}
       />
+
+        </Box>
+      </SToolbarAccordion>
 
       <UpsertHierarchyGroupModal
         open={upsertModalOpen}

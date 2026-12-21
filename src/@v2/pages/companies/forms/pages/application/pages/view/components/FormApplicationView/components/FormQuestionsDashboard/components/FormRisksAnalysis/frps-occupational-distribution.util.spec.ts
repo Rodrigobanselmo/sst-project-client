@@ -193,7 +193,7 @@ describe('distribuição gerencial de risco ocupacional', () => {
     );
   });
 
-  it('o resumo fica acima do filtro e as engrenagens gerais usam só o ícone', () => {
+  it('o resumo fica acima do filtro e a configuração geral segue os comandos da barra', () => {
     const analysis = readFileSync(join(here, 'FormRisksAnalysis.tsx'), 'utf8');
     const narrative = readFileSync(
       join(here, 'RiskNarrativeDiagnosticSection.tsx'),
@@ -205,16 +205,15 @@ describe('distribuição gerencial de risco ocupacional', () => {
     );
     const summaryIndex = analysis.indexOf('<FrpsOccupationalDistributionSummary');
     const filterIndex = analysis.indexOf('<FrpsOccupationalRiskFilter');
-    const labelAt = analysis.indexOf('label={generalAnalyzeButtonLabel}');
-    const generalButton = analysis.slice(
-      Math.max(0, labelAt - 120),
-      analysis.indexOf('Recuperar análises travadas'),
-    );
+    const configuration = analysis.match(/configurationAction=\{isMaster \? ([\s\S]*?) : undefined\}/)?.[1] || '';
 
     assert.ok(summaryIndex >= 0 && summaryIndex < filterIndex);
-    assert.match(generalButton, /configureIconOnly/);
-    assert.equal(generalButton.includes('selectedOccupationalLevels'), false);
-    assert.match(narrative, /configureIconOnly/);
+    assert.match(configuration, /appearance="command"/);
+    assert.match(configuration, /setAiConfigDialogOpen\(true\)/);
+    assert.match(configuration, /Configurar sugestões com IA/);
+    assert.equal(configuration.includes('selectedOccupationalLevels'), false);
+    assert.match(narrative, /actionAppearance="command"/);
+    assert.match(narrative, /configureLabel="Configurar diagnóstico com IA"/);
     assert.equal(util.includes('collectDistinctFrpsOccupationalLevels'), false);
     assert.equal(util.includes('selectedOccupationalLevels'), false);
     assert.match(util, /pickCanonicalGroupMemberId/);

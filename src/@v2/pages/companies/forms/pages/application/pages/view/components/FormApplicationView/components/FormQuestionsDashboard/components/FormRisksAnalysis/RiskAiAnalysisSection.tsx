@@ -1,50 +1,42 @@
-import type { ReactNode } from 'react';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { Box } from '@mui/material';
-import { SAccordion } from '@v2/components/organisms/SAccordion/SAccordion';
-import { formAccordionNavigationSx } from '../../../form-accordion-navigation.styles';
+import { useState, type ReactNode } from 'react';
+import ChecklistOutlinedIcon from '@mui/icons-material/ChecklistOutlined';
+import { Box, Typography } from '@mui/material';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
 
-export function RiskAiAnalysisSection({ children }: { children: ReactNode }) {
+export function RiskAiAnalysisSection({ children, renderGenerationControls, configurationAction }: {
+  configurationAction?: ReactNode;
+  children: (generationControls: ReactNode) => ReactNode;
+  renderGenerationControls: (compact: boolean) => ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+
   return (
     <Box sx={{ mb: 12 }}>
-      <SAccordion
-        defaultExpanded={false}
-        title="Gerar análise de riscos com IA"
-        subtitle="Gerar e gerenciar as análises de fontes geradoras e recomendações do recorte atual."
-        icon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 30 }} />}
-        expandIcon={<ChevronRightIcon fontSize="small" />}
-        color="text.primary"
-        fontWeight="600"
-        accordionProps={{
-          sx: {
-            ...formAccordionNavigationSx,
-            p: 0,
-            border: 0,
-            backgroundColor: 'transparent',
-            boxShadow: 'none',
-            '&::before': { display: 'none' },
-            '& > .MuiAccordionSummary-root .MuiTypography-h5': { fontSize: 22, fontWeight: 600 },
-            '&&&&&& > .MuiAccordionSummary-root.Mui-expanded': { borderTop: '2px solid', borderTopColor: 'text.secondary', borderRadius: 0 },
-            '&& .MuiAccordionSummary-root': {
-              minHeight: 76,
-              px: 6,
-              gap: 4,
-              border: 0,
-              borderRadius: 0,
-              backgroundColor: 'transparent',
-            },
-            '& .MuiAccordionSummary-content': { alignItems: 'center', gap: 4 },
-            '& .MuiAccordionSummary-content > :first-child': {
-              width: 36, height: 36, flexShrink: 0, mr: 0,
-            },
-          },
-        }}
+      <SToolbarAccordion
+        title="Sugerir fontes geradoras e recomendações com IA"
+        icon={<ChecklistOutlinedIcon sx={{ fontSize: 24 }} />}
+        expanded={expanded}
+        onExpandedChange={setExpanded}
+        commands={
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            {!expanded && <Box role="group" aria-label="Sugerir por nível de risco" sx={{
+              display: 'flex', gap: 4,
+              animation: 'riskControlsAppear 180ms ease-out',
+              '@keyframes riskControlsAppear': { from: { opacity: 0, transform: 'translateY(4px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
+              '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+            }}>{renderGenerationControls(true)}</Box>}
+            {!expanded && configurationAction && <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0, alignSelf: 'center' }} />}
+            {configurationAction}
+          </Box>
+        }
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', px: 12, pt: 6, pb: 8 }}>
-          {children}
+          <Typography color="text.primary" sx={{ width: '100%', fontSize: 16, lineHeight: 1.5, mb: 4 }}>
+            Com base nas respostas do recorte selecionado, a IA sugere fontes geradoras e recomendações do catálogo para avaliação profissional.
+          </Typography>
+          {children(expanded ? renderGenerationControls(false) : null)}
         </Box>
-      </SAccordion>
+      </SToolbarAccordion>
     </Box>
   );
 }

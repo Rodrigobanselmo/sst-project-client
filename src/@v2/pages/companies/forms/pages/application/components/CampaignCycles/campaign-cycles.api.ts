@@ -21,8 +21,9 @@ export type CampaignCycles = {
     status: string;
   }[];
   canCreate: boolean;
-  fingerprint: string;
-  questionCount: number;
+  creationBlockedReason?: string | null;
+  fingerprint: string | null;
+  questionCount: number | null;
   workspaces: { id: string; name: string }[];
   selectedWorkspaceIds: string[];
   hasHierarchyFilter: boolean;

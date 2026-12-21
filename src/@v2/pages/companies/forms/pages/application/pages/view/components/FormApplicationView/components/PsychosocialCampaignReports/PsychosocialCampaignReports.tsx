@@ -1,3 +1,12 @@
+import { formToolbarSelectionColor } from '@v2/pages/companies/forms/pages/application/pages/view/components/FormApplicationView/form-toolbar-colors';
+import TimelineOutlinedIcon from '@mui/icons-material/TimelineOutlined';
+import SlideshowOutlinedIcon from '@mui/icons-material/SlideshowOutlined';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
+import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SPdfExportIcon } from '@v2/components/atoms/SPdfExportIcon/SPdfExportIcon';
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { getIndicatorColorFromScore } from '../FormQuestionsDashboard/helpers/form-indicator-quality.util';
@@ -29,7 +38,6 @@ import { api } from 'core/services/apiClient';
 import { REPORT_TABLE_PREVIEW_CSS } from '../CampaignReports/report-table-preview';
 import { ReportDisclosure } from '../CampaignReports/ReportDisclosure';
 import {
-  ReportSettings,
   ReportToolbarGroup,
 } from '../CampaignReports/ReportSettings';
 import { ReportFloatingNavigation } from '../CampaignReports/ReportFloatingNavigation';
@@ -315,9 +323,11 @@ function Section({
 export function PsychosocialCampaignReports({
   companyId,
   applicationId,
+  scopeCommands,
 }: {
   companyId: string;
   applicationId: string;
+  scopeCommands?: ReactNode;
 }) {
   const currentGroups = useQuery({
     queryKey: getKeyBrowseHierarchyGroups({ companyId, applicationId }),
@@ -608,7 +618,65 @@ export function PsychosocialCampaignReports({
         </Button>
       )}
       {!fullscreen && (
-        <Box data-report-controls>
+        <Box data-report-controls sx={{ mb: 12 }}>
+          <SToolbarAccordion title="Relatórios" icon={<DescriptionOutlinedIcon sx={{ fontSize: 24 }} />} commands={
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              {scopeCommands}
+              {scopeCommands && <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0, alignSelf: 'center' }} />}
+                <SActionButton
+                  appearance="command"
+                  size="small"
+                  startIcon={<SaveOutlinedIcon />}
+                  disabled={!valid}
+                  onClick={() =>
+                    run(async () => {
+                      const result = (
+                        await api.post(base, { unit: s.unit.key })
+                      ).data;
+                      await query.refetch();
+                      setVersion(result.id);
+                      setArchived(result.snapshot);
+                    })
+                  }
+                >
+                  Preservar versão da campanha
+                </SActionButton>
+                <SActionButton
+                  appearance="command"
+                  size="small"
+                  disabled={!valid}
+                  startIcon={<DownloadIcon />}
+                  onClick={exportHtml}
+                >
+                  Gerar HTML
+                </SActionButton>
+<Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0 }} />          <Stack direction="row" spacing={4}>
+            <SActionButton
+              appearance="command"
+              size="small"
+              startIcon={<SPdfExportIcon />}
+              disabled={!valid}
+              onClick={() => print('portrait')}
+            >
+              PDF em retrato
+            </SActionButton>
+            <SActionButton
+              appearance="command"
+              size="small"
+              startIcon={<SPdfExportIcon />}
+              disabled={!valid}
+              onClick={() => print('landscape')}
+            >
+              PDF em paisagem
+            </SActionButton>
+          </Stack>
+            </Box>
+          }>
+            <Box sx={{ px: 6, pt: 8, pb: 8 }}>
+              <Typography color="text.primary" sx={{ mb: 8 }}>
+                Relatório objetivo, sem geração por IA. Preserve uma versão para registrar a base desta campanha e permitir a comparação com ciclos futuros.
+              </Typography>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: 8, mb: 8 }}>
           <TextField
             select
             label="Estabelecimento do relatório"
@@ -619,7 +687,8 @@ export function PsychosocialCampaignReports({
               setArchived(null);
             }}
             fullWidth
-            sx={{ mb: '24px' }}
+            sx={{ minWidth: 0 }}
+            size="small"
           >
             {data.units
               .filter((u) => u.key !== 'unassigned')
@@ -631,21 +700,13 @@ export function PsychosocialCampaignReports({
             <MenuItem value="all">
               Todos os estabelecimentos — consolidado
             </MenuItem>
-          </TextField>
-          <ReportSettings subtitle="Preserve versões e exporte a apresentação independente em HTML.">
-            <Stack spacing={8}>
-              <Typography color="text.primary">
-                Relatório objetivo, sem geração por IA. Preserve uma versão para
-                registrar a base desta campanha e permitir a comparação com
-                ciclos futuros.
-              </Typography>
-              <Stack direction="row" spacing={8} flexWrap="wrap" useFlexGap>
-                <TextField
+          </TextField>                <TextField
                   select
                   label="Versão exibida"
                   value={version}
                   disabled={busy}
-                  sx={{ minWidth: '280px' }}
+                  sx={{ minWidth: 0 }}
+                  size="small"
                   onChange={(e) => chooseVersion(e.target.value)}
                 >
                   <MenuItem value="current">
@@ -662,77 +723,47 @@ export function PsychosocialCampaignReports({
                       </MenuItem>
                     ))}
                 </TextField>
-                <Button
-                  variant="contained"
-                  disabled={!valid}
-                  onClick={() =>
-                    run(async () => {
-                      const result = (
-                        await api.post(base, { unit: s.unit.key })
-                      ).data;
-                      await query.refetch();
-                      setVersion(result.id);
-                      setArchived(result.snapshot);
-                    })
-                  }
-                >
-                  Preservar versão da campanha
-                </Button>
-                <Button
-                  variant="outlined"
-                  disabled={!valid}
-                  startIcon={<DownloadIcon />}
-                  onClick={exportHtml}
-                >
-                  Gerar HTML
-                </Button>
-              </Stack>
-            </Stack>
-          </ReportSettings>
+              </Box>
+              <ReportToolbarGroup title="Tipo de relatório" description="Consulte a campanha ou sua evolução.">
+          <Box role="group" aria-label="Tipo de relatório" sx={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+            {([
+              { value: 'psychosocial', label: 'Relatório da campanha', icon: <DescriptionOutlinedIcon /> },
+              { value: 'psychosocial-evolution', label: 'Evolução entre campanhas', icon: <TimelineOutlinedIcon /> },
+            ] as const).map((option) => (
+              <SActionButton key={option.value} appearance="command" size="small" startIcon={option.icon}
+                aria-pressed={documentType === option.value} onClick={() => setDocumentType(option.value)}
+                sx={{ '&&&&': { borderRadius: '4px !important', color: (theme) => documentType === option.value ? (formToolbarSelectionColor(theme)) : theme.palette.text.primary, backgroundColor: 'transparent', border: 0, boxShadow: 'none' } }}>
+                {option.label}
+              </SActionButton>
+            ))}
+          </Box>
+              </ReportToolbarGroup>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 6 }}>
+                Para exportar em PDF, escolha “Salvar como PDF” no diálogo de impressão.
+              </Typography>
+            </Box>
+          </SToolbarAccordion>
         </Box>
       )}
-      <Box
-        data-report-controls
-        sx={{
-          display: fullscreen ? 'none' : 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          gap: '24px',
-          flexWrap: 'wrap',
-          mb: '28px',
-        }}
-      >
-        <ReportToolbarGroup
-          title="Tipo de relatório"
-          description="Consulte a campanha ou sua evolução."
-        >
-          <ToggleButtonGroup
-            exclusive
-            value={documentType}
-            onChange={(_, v) => v && setDocumentType(v)}
-          >
-            <ToggleButton value="psychosocial">
-              Relatório da campanha
-            </ToggleButton>
-            <ToggleButton value="psychosocial-evolution">
-              Evolução entre campanhas
-            </ToggleButton>
-          </ToggleButtonGroup>
-        </ReportToolbarGroup>
-        <ReportToolbarGroup
-          title="Forma de apresentação"
-          description="Escolha como visualizar o relatório."
-        >
+      <Box data-report-controls sx={{ display: fullscreen ? 'none' : 'block', mb: 8 }}>
+        <SToolbarBar>
+          <Typography variant="h5" color="text.primary" sx={{ fontSize: 22, fontWeight: 600 }}>Prévia do relatório</Typography>
+          <Box role="toolbar" aria-label="Comandos da prévia do relatório" sx={{ display: 'flex', ml: 'auto', minWidth: 0, overflowX: 'auto', '& > *': { flexShrink: 0 } }}>
           <Stack direction="row" spacing={4} flexWrap="wrap" useFlexGap>
-            <ToggleButtonGroup
-              exclusive
-              value={presentation ? 'html' : 'technical'}
-              onChange={(_, v) => v && setPresentation(v === 'html')}
-            >
-              <ToggleButton value="html">Apresentação (HTML)</ToggleButton>
-              <ToggleButton value="technical">Relatório técnico</ToggleButton>
-            </ToggleButtonGroup>
-            <Button
+            <Box role="group" aria-label="Forma de apresentação" sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              {[
+                { value: true, label: 'Apresentação (HTML)', icon: <SlideshowOutlinedIcon /> },
+                { value: false, label: 'Relatório técnico', icon: <DescriptionOutlinedIcon /> },
+              ].map((option) => (
+                <SActionButton key={option.label} appearance="command" size="small" startIcon={option.icon}
+                  aria-pressed={presentation === option.value} onClick={() => setPresentation(option.value)}
+                  sx={{ '&&&&': { borderRadius: '4px !important', color: (theme) => presentation === option.value ? (formToolbarSelectionColor(theme)) : theme.palette.text.primary, backgroundColor: 'transparent', border: 0, boxShadow: 'none' } }}>
+                  {option.label}
+                </SActionButton>
+              ))}
+            </Box>
+            <Box role="separator" aria-orientation="vertical" sx={{ height: 24, borderLeft: '1px solid', borderColor: 'text.secondary', mx: 3, flexShrink: 0, alignSelf: 'center' }} />
+            <SActionButton appearance="command" size="small"
               startIcon={<FullscreenIcon />}
               onClick={() =>
                 run(async () => {
@@ -742,31 +773,10 @@ export function PsychosocialCampaignReports({
               }
             >
               {fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
-            </Button>
+            </SActionButton>
           </Stack>
-        </ReportToolbarGroup>
-        <ReportToolbarGroup
-          title="Exportação em PDF"
-          description="No diálogo de impressão, escolha “Salvar como PDF”."
-          align="right"
-        >
-          <Stack direction="row" spacing={4}>
-            <Button
-              variant="outlined"
-              disabled={!valid}
-              onClick={() => print('portrait')}
-            >
-              PDF em retrato
-            </Button>
-            <Button
-              variant="outlined"
-              disabled={!valid}
-              onClick={() => print('landscape')}
-            >
-              PDF em paisagem
-            </Button>
-          </Stack>
-        </ReportToolbarGroup>
+          </Box>
+        </SToolbarBar>
       </Box>
       {error && (
         <Alert severity="error" sx={{ mb: '20px' }}>
