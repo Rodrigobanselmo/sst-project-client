@@ -1,7 +1,14 @@
-import { Box } from '@mui/material';
+import { alpha, Box } from '@mui/material';
+import { getCompanyNavigationColor } from './navigation-colors';
 
 /** A level whose children are already visible has no duplicate popup. */
-export function NavigationLevelLabel({ label }: { label: string }) {
+export function NavigationLevelLabel({
+  label,
+  selected = false,
+}: {
+  label: string;
+  selected?: boolean;
+}) {
   return (
     <Box data-navigation-level-wrapper="true" sx={{ py: 4 }}>
       <Box
@@ -20,6 +27,11 @@ export function NavigationLevelLabel({ label }: { label: string }) {
           color: 'text.primary',
           fontSize: { xs: 13, sm: 16 },
           fontWeight: 600,
+          ...(selected && {
+            color: getCompanyNavigationColor,
+            borderColor: getCompanyNavigationColor,
+            bgcolor: (theme) => alpha(theme.palette.primary.main, 0.12),
+          }),
         }}
       >
         {label}

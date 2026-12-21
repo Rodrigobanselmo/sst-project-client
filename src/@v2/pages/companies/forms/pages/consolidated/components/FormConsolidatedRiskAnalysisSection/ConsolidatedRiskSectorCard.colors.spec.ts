@@ -34,7 +34,10 @@ const occupationalPill = readFileSync(
   'utf8',
 );
 const scalePill = readFileSync(
-  join(here.split('/src/')[0], 'src/components/atoms/SScaleFactorPill/index.tsx'),
+  join(
+    here.split('/src/')[0],
+    'src/components/atoms/SScaleFactorPill/index.tsx',
+  ),
   'utf8',
 );
 
@@ -70,17 +73,21 @@ describe('consolidated sector card colors', () => {
     assert.match(equation, /resolveAxisLevelTooltip/);
     assert.match(equation, /SScaleFactorPill/);
     assert.match(equation, /OccupationalRiskResultPill/);
-    assert.match(equation, />\s*e\s*</);
+    assert.match(equation, />\s*×\s*</);
+    assert.match(equation, /não representa multiplicação aritmética/);
     assert.match(scalePill, /formatSimpleSstScaleFactorLabel/);
     assert.match(scalePill, /backgroundColor: chip\.bgcolor/);
     assert.match(scalePill, /color: chip\.color/);
     assert.match(occupationalPill, /resolveSystemOccupationalChipColors/);
     assert.match(occupationalPill, /backgroundColor: chip\.bgcolor/);
-    assert.match(occupationalPill, /color: chip\.color/);
+    assert.match(occupationalPill, /color: textColor \?\? chip\.color/);
   });
 
   it('classifica P2 e S5 como Moderado pelo nível numérico', () => {
-    assert.equal(resolveOccupationalRiskLevel(5, 2), getMatrizRisk(5, 2)?.level);
+    assert.equal(
+      resolveOccupationalRiskLevel(5, 2),
+      getMatrizRisk(5, 2)?.level,
+    );
     assert.equal(resolveOccupationalRiskLevel(5, 2), 3);
     assert.equal(resolveOccupationalRiskLevel(1, 1), 1);
     assert.equal(resolveOccupationalRiskLevel(undefined, 4), null);
@@ -89,7 +96,10 @@ describe('consolidated sector card colors', () => {
   it('nível 1 usa classificação e os eixos usam a cor do eixo', () => {
     const level = getMatrizRisk(1, 1)?.level;
     assert.equal(level, 1);
-    const occupational = resolveSystemOccupationalChipColors(level, presentation);
+    const occupational = resolveSystemOccupationalChipColors(
+      level,
+      presentation,
+    );
     const axis = resolveSystemAxisLevelChipColors(1, presentation);
     assert.equal(occupational.bgcolor, '#AAAAAA');
     assert.equal(occupational.color, '#111111');
@@ -102,8 +112,14 @@ describe('consolidated sector card colors', () => {
       resolveSystemOccupationalChipColors(alto?.level, presentation).bgcolor,
       '#DDDDDD',
     );
-    assert.equal(resolveSystemAxisLevelChipColors(3, presentation).bgcolor, '#333333');
-    assert.equal(resolveSystemAxisLevelChipColors(5, presentation).bgcolor, '#555555');
+    assert.equal(
+      resolveSystemAxisLevelChipColors(3, presentation).bgcolor,
+      '#333333',
+    );
+    assert.equal(
+      resolveSystemAxisLevelChipColors(5, presentation).bgcolor,
+      '#555555',
+    );
   });
 
   it('sem apresentação devolve token de tema', () => {

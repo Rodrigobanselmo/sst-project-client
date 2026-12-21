@@ -1,11 +1,8 @@
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useEffect, useMemo, useState } from 'react';
 
-import {
-  Alert,
-  Box,
-  CircularProgress,
-  Skeleton,
-} from '@mui/material';
+import { Alert, Box, CircularProgress, Skeleton } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 
@@ -50,7 +47,9 @@ export function FormConsolidatedRiskNarrativeSection({
   const { showConfirmation } = useConfirmationModal();
   const { enqueueSnackbar } = useSnackbar();
   const [aiConfigDialogOpen, setAiConfigDialogOpen] = useState(false);
-  const [aiMasterConfig, setAiMasterConfig] = useState<SystemAiMasterConfig>({});
+  const [aiMasterConfig, setAiMasterConfig] = useState<SystemAiMasterConfig>(
+    {},
+  );
 
   const normalizedScope = useMemo(
     () => normalizeConsolidatedRiskNarrativeScope(scope),
@@ -138,7 +137,9 @@ export function FormConsolidatedRiskNarrativeSection({
     try {
       const generated = await generateDiagnostic(payload);
       queryClient.setQueryData(scopeQueryKey, generated);
-      enqueueSnackbar('Diagnóstico iniciado com sucesso.', { variant: 'success' });
+      enqueueSnackbar('Diagnóstico iniciado com sucesso.', {
+        variant: 'success',
+      });
       void refetch();
       return true;
     } catch (generateError) {
@@ -146,8 +147,9 @@ export function FormConsolidatedRiskNarrativeSection({
         (generateError as { response?: { status?: number } })?.response?.status,
       );
       const messageFromApi =
-        typeof (generateError as { response?: { data?: { message?: unknown } } })
-          ?.response?.data?.message === 'string'
+        typeof (
+          generateError as { response?: { data?: { message?: unknown } } }
+        )?.response?.data?.message === 'string'
           ? (generateError as { response?: { data?: { message?: string } } })
               .response!.data!.message
           : null;
@@ -193,7 +195,10 @@ export function FormConsolidatedRiskNarrativeSection({
   };
 
   const handleGenerate = async (regenerate: boolean) => {
-    const masterOverrides = buildMasterAiRequestOverrides(isMaster, aiMasterConfig);
+    const masterOverrides = buildMasterAiRequestOverrides(
+      isMaster,
+      aiMasterConfig,
+    );
     await handleGenerateCommon({
       regenerate,
       customPrompt: masterOverrides.customPrompt,
@@ -207,10 +212,10 @@ export function FormConsolidatedRiskNarrativeSection({
   useEffect(() => {
     if (!isError) return;
     const message =
-      typeof (error as { response?: { data?: { message?: unknown } } })?.response
-        ?.data?.message === 'string'
-        ? (error as { response?: { data?: { message?: string } } }).response!.data!
-            .message
+      typeof (error as { response?: { data?: { message?: unknown } } })
+        ?.response?.data?.message === 'string'
+        ? (error as { response?: { data?: { message?: string } } }).response!
+            .data!.message
         : 'Falha ao carregar o diagnóstico narrativo consolidado.';
 
     enqueueSnackbar(message, { variant: 'error' });
@@ -218,109 +223,93 @@ export function FormConsolidatedRiskNarrativeSection({
 
   return (
     <>
-      <Box
-        sx={{
-          p: 3,
-          borderRadius: 1,
-          border: '1px solid',
-          borderColor: 'grey.200',
-          bgcolor: 'grey.50',
-        }}
-      >
-        <SFlex justifyContent="space-between" alignItems="flex-start" gap={2} mb={2}>
-          <Box flex={1} minWidth={0}>
-            <SText fontSize={16} fontWeight="bold">
-              Diagnóstico narrativo consolidado com IA
-            </SText>
-            <SText fontSize={13} color="text.secondary" mt={4}>
-              Síntese gerencial em texto do conjunto de análises de risco já
-              existentes nas aplicações individuais consolidadas. Não cria novos
-              riscos, fontes ou recomendações operacionais.
-            </SText>
-          </Box>
+      <SToolbarAccordion
+        defaultExpanded={false}
+        title="Diagnóstico narrativo consolidado com IA"
+        icon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 24 }} />}
+        commands={
           <AiActionButtonGroup
-            variant="s-button-shade"
+            actionAppearance="command"
             label={generateButtonLabel}
             loading={isGenerating}
             disabled={showProcessing || isGenerating}
             onExecute={() => void handleGenerate(isDone)}
             onConfigure={() => setAiConfigDialogOpen(true)}
+            configureLabel="Configurar diagnóstico com IA"
             isMaster={isMaster}
-            sButtonProps={{
-              color: 'primary',
-              minWidth: 300,
-              buttonProps: {
-                sx: {
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                  px: 2.5,
-                },
-              },
-            }}
           />
-        </SFlex>
-
-        {isLoading ? (
-          <Skeleton variant="rectangular" height={120} />
-        ) : isError ? (
-          <Alert severity="error">
-            Não foi possível carregar o diagnóstico narrativo consolidado.
-          </Alert>
-        ) : showProcessing ? (
-          <SFlex alignItems="center" gap={2} py={2}>
-            <CircularProgress size={22} />
-            <SText fontSize={14} color="text.secondary">
-              Gerando diagnóstico narrativo… Isso pode levar alguns minutos.
-            </SText>
-            {isFetching && !isLoading ? (
-              <SText fontSize={12} color="text.disabled">
-                (atualizando)
-              </SText>
-            ) : null}
-          </SFlex>
-        ) : isFailed ? (
-          <Alert
-            severity="error"
-            action={
-              <SButton
-                variant="text"
-                color="primary"
-                text="Tentar novamente"
-                disabled={isGenerating}
-                onClick={() => void handleGenerate(false)}
-              />
-            }
-          >
-            {getRiskNarrativeDiagnosticErrorMessage(
-              narrativeDiagnostic?.metadata,
-              isMaster,
-            )}
-          </Alert>
-        ) : isDone && narrativeDiagnostic?.contentMarkdown ? (
-          <RiskNarrativeMarkdown content={narrativeDiagnostic.contentMarkdown} />
-        ) : (
-          <SText fontSize={14} color="text.secondary">
-            Nenhum diagnóstico gerado para este recorte consolidado. Use o botão
-            acima para criar um.
+        }
+      >
+        <Box sx={{ px: 6, pt: 6, pb: 8, color: 'text.primary' }}>
+          <SText fontSize={13} color="text.secondary" mb={4}>
+            Síntese gerencial em texto do conjunto de análises de risco já
+            existentes nas aplicações individuais consolidadas. Não cria novos
+            riscos, fontes ou recomendações operacionais.
           </SText>
-        )}
+          {isLoading ? (
+            <Skeleton variant="rectangular" height={120} />
+          ) : isError ? (
+            <Alert severity="error">
+              Não foi possível carregar o diagnóstico narrativo consolidado.
+            </Alert>
+          ) : showProcessing ? (
+            <SFlex alignItems="center" gap={2} py={2}>
+              <CircularProgress size={22} />
+              <SText fontSize={14} color="text.secondary">
+                Gerando diagnóstico narrativo… Isso pode levar alguns minutos.
+              </SText>
+              {isFetching && !isLoading ? (
+                <SText fontSize={12} color="text.disabled">
+                  (atualizando)
+                </SText>
+              ) : null}
+            </SFlex>
+          ) : isFailed ? (
+            <Alert
+              severity="error"
+              action={
+                <SButton
+                  variant="text"
+                  color="primary"
+                  text="Tentar novamente"
+                  disabled={isGenerating}
+                  onClick={() => void handleGenerate(false)}
+                />
+              }
+            >
+              {getRiskNarrativeDiagnosticErrorMessage(
+                narrativeDiagnostic?.metadata,
+                isMaster,
+              )}
+            </Alert>
+          ) : isDone && narrativeDiagnostic?.contentMarkdown ? (
+            <RiskNarrativeMarkdown
+              content={narrativeDiagnostic.contentMarkdown}
+            />
+          ) : (
+            <SText fontSize={14} color="text.secondary">
+              Nenhum diagnóstico gerado para este recorte consolidado. Use o
+              botão acima para criar um.
+            </SText>
+          )}
 
-      {isMaster && (
-        <SystemAiPromptConfigDialog
-          open={aiConfigDialogOpen}
-          onClose={() => setAiConfigDialogOpen(false)}
-          onApply={setAiMasterConfig}
-          promptKey={SystemAiPromptKeyEnum.RISK_NARRATIVE_DIAGNOSTIC}
-          title="Prompt padrão do diagnóstico narrativo consolidado de riscos"
-          promptLabel="Prompt padrão do diagnóstico narrativo consolidado"
-          modelLabel="Modelo de IA (opcional)"
-          modelPlaceholder="Use o padrão configurado no backend"
-          saveDefaultConfirmMessage="O conteúdo atual será salvo como prompt padrão para o diagnóstico narrativo consolidado de riscos. Deseja continuar?"
-          promptMinRows={5}
-          promptMaxRows={30}
-        />
-      )}
-      </Box>
+          {isMaster && (
+            <SystemAiPromptConfigDialog
+              open={aiConfigDialogOpen}
+              onClose={() => setAiConfigDialogOpen(false)}
+              onApply={setAiMasterConfig}
+              promptKey={SystemAiPromptKeyEnum.RISK_NARRATIVE_DIAGNOSTIC}
+              title="Prompt padrão do diagnóstico narrativo consolidado de riscos"
+              promptLabel="Prompt padrão do diagnóstico narrativo consolidado"
+              modelLabel="Modelo de IA (opcional)"
+              modelPlaceholder="Use o padrão configurado no backend"
+              saveDefaultConfirmMessage="O conteúdo atual será salvo como prompt padrão para o diagnóstico narrativo consolidado de riscos. Deseja continuar?"
+              promptMinRows={5}
+              promptMaxRows={30}
+            />
+          )}
+        </Box>
+      </SToolbarAccordion>
     </>
   );
 }

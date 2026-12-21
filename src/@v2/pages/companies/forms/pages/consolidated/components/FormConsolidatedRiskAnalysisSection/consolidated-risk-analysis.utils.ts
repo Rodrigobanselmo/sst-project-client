@@ -153,6 +153,26 @@ export function filterConsolidatedRiskItems(
   });
 }
 
+/** Summary of the visible records; uses the same application/sector identity as the API. */
+export function buildConsolidatedRiskFilteredSummary(
+  items: ConsolidatedViewRiskAnalysisItemModel[],
+) {
+  return {
+    totalApplications: new Set(items.map((item) => item.formApplicationId))
+      .size,
+    totalCompanies: new Set(items.map((item) => item.companyId)).size,
+    totalConsolidatedRecords: items.length,
+    totalRiskFactors: new Set(items.map((item) => item.riskFactorId)).size,
+    totalSectors: new Set(
+      items.map((item) =>
+        JSON.stringify([item.formApplicationId, item.hierarchyId]),
+      ),
+    ).size,
+    totalRiskAnalyses: items.filter((item) => Boolean(item.riskAnalysisId))
+      .length,
+  };
+}
+
 export type ConsolidatedRiskViewSection = {
   key: string;
   label: string;
@@ -247,7 +267,8 @@ export function buildConsolidatedRiskFactorGroups(
           totalEntries: entries.length,
           totalCompanies: companies.size,
           totalSectors: sectors.size,
-          totalAiAnalyses: entries.filter((entry) => entry.riskAnalysisId).length,
+          totalAiAnalyses: entries.filter((entry) => entry.riskAnalysisId)
+            .length,
           highestNro,
           nroDistribution: Array.from(nroCounts.entries())
             .sort(

@@ -15,6 +15,7 @@ import { useFetchReadFormApplication } from '@v2/services/forms/form-application
 import { browseFormApplication } from '@v2/services/forms/form-application/browse-form-application/service/browse-form-application.service';
 import { FormApplicationStatusMap } from '@v2/components/organisms/STable/implementation/SFormApplicationTable/maps/form-application-status-map';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
+import { NavigationGroupTitle } from 'components/organisms/main/CompanyFlow/NavigationGroupTitle';
 
 export function FormApplicationNavigation({
   companyId,
@@ -105,9 +106,7 @@ export function FormApplicationNavigation({
   return (
     <>
       <SHeaderTag title={name} />
-      <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
-        Formulário aplicado
-      </Box>
+      <NavigationGroupTitle>Formulário aplicado</NavigationGroupTitle>
       {single ? (
         <Box
           sx={{

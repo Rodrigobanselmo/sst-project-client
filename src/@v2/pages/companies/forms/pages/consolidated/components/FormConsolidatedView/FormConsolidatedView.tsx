@@ -14,15 +14,16 @@ import {
   Box,
   Chip,
   CircularProgress,
-  Button,
   Divider,
-  Paper,
   Typography,
 } from '@mui/material';
+import { alpha, Theme } from '@mui/material/styles';
 import { useSnackbar } from 'notistack';
 
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SPdfExportIcon } from '@v2/components/atoms/SPdfExportIcon/SPdfExportIcon';
 import { ConsolidatedViewCapabilityStatusEnum } from '@v2/models/enterprise/company-group/consolidated-view-capability.enum';
 import { ConsolidatedViewSummaryModel } from '@v2/models/enterprise/company-group/consolidated-view-summary.model';
 import { useFetchConsolidatedViewSummary } from '@v2/services/enterprise/company-group/consolidated-view/hooks/useFetchConsolidatedViewSummary';
@@ -33,6 +34,14 @@ import { exportConsolidatedSummaryPdfInBrowser } from '../../helpers/exportConso
 import { FormConsolidatedAnalyticsSection } from '../FormConsolidatedAnalyticsSection/FormConsolidatedAnalyticsSection';
 import { FormConsolidatedParticipantsSection } from '../FormConsolidatedParticipantsSection/FormConsolidatedParticipantsSection';
 import { FormConsolidatedRiskAnalysisSection } from '../FormConsolidatedRiskAnalysisSection/FormConsolidatedRiskAnalysisSection';
+
+type SummaryAccent = 'primary' | 'secondary' | 'info' | 'success' | 'warning';
+const summaryAccent = (theme: Theme, color: SummaryAccent) =>
+  theme.palette[color][theme.palette.mode === 'dark' ? 'light' : 'dark'];
+const statusChipSx = (color: 'success' | 'warning') => (theme: Theme) => ({
+  color: summaryAccent(theme, color),
+  borderColor: 'currentColor',
+});
 
 const capabilityLabels: Record<string, string> = {
   participants: 'Participantes',
@@ -49,12 +58,14 @@ const capabilityLabels: Record<string, string> = {
   inventory: 'Inventário / PGR',
 };
 
-const capabilityStatusLabels: Record<ConsolidatedViewCapabilityStatusEnum, string> =
-  {
-    [ConsolidatedViewCapabilityStatusEnum.IMPLEMENTED]: 'Disponível',
-    [ConsolidatedViewCapabilityStatusEnum.NOT_IMPLEMENTED]: 'Em breve',
-    [ConsolidatedViewCapabilityStatusEnum.DISABLED]: 'Bloqueado',
-  };
+const capabilityStatusLabels: Record<
+  ConsolidatedViewCapabilityStatusEnum,
+  string
+> = {
+  [ConsolidatedViewCapabilityStatusEnum.IMPLEMENTED]: 'Disponível',
+  [ConsolidatedViewCapabilityStatusEnum.NOT_IMPLEMENTED]: 'Em breve',
+  [ConsolidatedViewCapabilityStatusEnum.DISABLED]: 'Bloqueado',
+};
 
 /** PDF consolidado é utilitário de exportação por aba, não capability navegável. */
 const CAPABILITY_KEYS_HIDDEN_FROM_SUMMARY = new Set(['pdf']);
@@ -97,12 +108,12 @@ function TotalMetricCard({
   label,
   value,
   icon,
-  accentColor = 'primary.main',
+  accentColor = 'primary',
 }: {
   label: string;
   value: string | number;
   icon: ReactNode;
-  accentColor?: string;
+  accentColor?: SummaryAccent;
 }) {
   return (
     <SPaper
@@ -122,8 +133,8 @@ function TotalMetricCard({
             width: 40,
             height: 40,
             borderRadius: 1.5,
-            bgcolor: 'grey.100',
-            color: accentColor,
+            bgcolor: 'action.hover',
+            color: (theme) => summaryAccent(theme, accentColor),
             flexShrink: 0,
           }}
         >
@@ -178,20 +189,34 @@ function ConsolidatedSummaryContent({
   );
 
   return (
-    <Box display="flex" flexDirection="column" gap={2.5}>
+    <Box display="flex" flexDirection="column" gap={2.5} color="text.primary">
       <Alert
         severity="info"
         variant="outlined"
         icon={<InfoOutlinedIcon fontSize="inherit" />}
-        sx={{
+        sx={(theme) => ({
           alignItems: 'flex-start',
           py: 2,
           px: 2.5,
-          bgcolor: 'info.50',
+          bgcolor: alpha(
+            theme.palette.info.main,
+            theme.palette.mode === 'dark' ? 0.12 : 0.06,
+          ),
+          color: 'text.primary',
+          borderColor:
+            theme.palette.mode === 'dark'
+              ? theme.palette.info.light
+              : theme.palette.info.main,
           borderWidth: 2,
-          '& .MuiAlert-icon': { mt: 0.25 },
+          '& .MuiAlert-icon': {
+            mt: 0.25,
+            color:
+              theme.palette.mode === 'dark'
+                ? theme.palette.info.light
+                : theme.palette.info.main,
+          },
           '& .MuiAlert-message': { width: '100%' },
-        }}
+        })}
       >
         <SText fontSize={15} fontWeight={700} mb={0.5}>
           Visão consolidada virtual
@@ -201,13 +226,13 @@ function ConsolidatedSummaryContent({
           individuais, análises operacionais, inventário ou envio ao PGR.
         </Typography>
         {onOpenParticipantsTab && (
-          <Button
+          <SActionButton
             size="small"
-            variant="contained"
+            appearance="brand-light"
             onClick={onOpenParticipantsTab}
           >
             Ver participantes consolidados
-          </Button>
+          </SActionButton>
         )}
       </Alert>
 
@@ -218,7 +243,10 @@ function ConsolidatedSummaryContent({
       >
         <SPaper shadow={false} sx={{ p: 2.5, height: '100%' }}>
           <SFlex align="center" gap={2} mb={1.5}>
-            <BusinessOutlinedIcon color="primary" fontSize="small" />
+            <BusinessOutlinedIcon
+              sx={{ color: 'text.secondary' }}
+              fontSize="small"
+            />
             <SText fontSize={13} fontWeight={600} color="text.secondary">
               Grupo empresarial
             </SText>
@@ -235,7 +263,10 @@ function ConsolidatedSummaryContent({
 
         <SPaper shadow={false} sx={{ p: 2.5, height: '100%' }}>
           <SFlex align="center" gap={2} mb={1.5}>
-            <DescriptionOutlinedIcon color="primary" fontSize="small" />
+            <DescriptionOutlinedIcon
+              sx={{ color: 'text.secondary' }}
+              fontSize="small"
+            />
             <SText fontSize={13} fontWeight={600} color="text.secondary">
               Formulário base
             </SText>
@@ -255,7 +286,7 @@ function ConsolidatedSummaryContent({
             )}
             <SText
               fontSize={10}
-              color="text.disabled"
+              color="text.secondary"
               sx={{ wordBreak: 'break-all' }}
             >
               Fingerprint: {summary.structureFingerprint}
@@ -280,7 +311,15 @@ function ConsolidatedSummaryContent({
               label={companyLabel}
               size="small"
               variant="outlined"
-              sx={{ maxWidth: '100%', height: 'auto', py: 0.5 }}
+              sx={{
+                maxWidth: '100%',
+                height: 'auto',
+                py: 0.5,
+                '& .MuiChip-label': {
+                  whiteSpace: 'normal',
+                  overflowWrap: 'anywhere',
+                },
+              }}
             />
           ))}
         </Box>
@@ -297,7 +336,7 @@ function ConsolidatedSummaryContent({
             gap: 1,
             px: 1.5,
             py: 1,
-            bgcolor: 'grey.50',
+            bgcolor: 'action.selected',
             borderRadius: 1,
             mb: 0.5,
           }}
@@ -343,7 +382,7 @@ function ConsolidatedSummaryContent({
                 borderRadius: 1,
                 border: '1px solid',
                 borderColor: 'divider',
-                bgcolor: index % 2 === 0 ? 'background.paper' : 'grey.50',
+                bgcolor: index % 2 === 0 ? 'background.paper' : 'action.hover',
               }}
             >
               <Box minWidth={0}>
@@ -398,19 +437,19 @@ function ConsolidatedSummaryContent({
             label="Respostas"
             value={summary.totals.totalAnswers}
             icon={<QuizOutlinedIcon fontSize="small" />}
-            accentColor="info.main"
+            accentColor="info"
           />
           <TotalMetricCard
             label="Respondidos"
             value={summary.totals.totalResponded}
             icon={<MarkEmailReadOutlinedIcon fontSize="small" />}
-            accentColor="success.main"
+            accentColor="success"
           />
           <TotalMetricCard
             label="Não respondidos"
             value={summary.totals.totalNotResponded}
             icon={<HourglassEmptyOutlinedIcon fontSize="small" />}
-            accentColor="warning.main"
+            accentColor="warning"
           />
           <TotalMetricCard
             label="Conclusão"
@@ -419,7 +458,7 @@ function ConsolidatedSummaryContent({
               maximumFractionDigits: 2,
             })}%`}
             icon={<PercentOutlinedIcon fontSize="small" />}
-            accentColor="secondary.main"
+            accentColor="secondary"
           />
         </Box>
       </SummarySection>
@@ -436,7 +475,10 @@ function ConsolidatedSummaryContent({
           {implementedCapabilities.length > 0 && (
             <Box>
               <SFlex align="center" gap={1} mb={1}>
-                <MarkEmailReadOutlinedIcon fontSize="small" color="success" />
+                <MarkEmailReadOutlinedIcon
+                  fontSize="small"
+                  sx={(theme) => ({ color: summaryAccent(theme, 'success') })}
+                />
                 <SText fontSize={13} fontWeight={600}>
                   Disponível nesta fase
                 </SText>
@@ -463,7 +505,10 @@ function ConsolidatedSummaryContent({
                       label={capabilityLabels[key] || key}
                       clickable={!!tabHandler}
                       onClick={tabHandler}
-                      sx={tabHandler ? { cursor: 'pointer' } : undefined}
+                      sx={[
+                        statusChipSx('success'),
+                        ...(tabHandler ? [{ cursor: 'pointer' }] : []),
+                      ]}
                     />
                   );
                 })}
@@ -473,7 +518,10 @@ function ConsolidatedSummaryContent({
 
           <Box>
             <SFlex align="center" gap={1} mb={1}>
-              <HourglassEmptyOutlinedIcon fontSize="small" color="warning" />
+              <HourglassEmptyOutlinedIcon
+                fontSize="small"
+                sx={(theme) => ({ color: summaryAccent(theme, 'warning') })}
+              />
               <SText fontSize={13} fontWeight={600}>
                 Em breve
               </SText>
@@ -485,6 +533,7 @@ function ConsolidatedSummaryContent({
                   size="small"
                   variant="outlined"
                   color="warning"
+                  sx={statusChipSx('warning')}
                   label={capabilityLabels[key] || key}
                 />
               ))}
@@ -493,7 +542,10 @@ function ConsolidatedSummaryContent({
 
           <Box>
             <SFlex align="center" gap={1} mb={1}>
-              <LockOutlinedIcon fontSize="small" color="disabled" />
+              <LockOutlinedIcon
+                fontSize="small"
+                sx={{ color: 'text.secondary' }}
+              />
               <SText fontSize={13} fontWeight={600}>
                 Bloqueado nesta fase
               </SText>
@@ -548,10 +600,21 @@ function ConsolidatedSummaryContent({
                 <Chip
                   size="small"
                   label={capabilityStatusLabels[status]}
+                  sx={
+                    status === ConsolidatedViewCapabilityStatusEnum.DISABLED
+                      ? undefined
+                      : statusChipSx(
+                          status ===
+                            ConsolidatedViewCapabilityStatusEnum.IMPLEMENTED
+                            ? 'success'
+                            : 'warning',
+                        )
+                  }
                   color={
                     status === ConsolidatedViewCapabilityStatusEnum.DISABLED
                       ? 'default'
-                      : status === ConsolidatedViewCapabilityStatusEnum.IMPLEMENTED
+                      : status ===
+                          ConsolidatedViewCapabilityStatusEnum.IMPLEMENTED
                         ? 'success'
                         : 'warning'
                   }
@@ -565,8 +628,8 @@ function ConsolidatedSummaryContent({
 
       <SPaper shadow={false} sx={{ p: 2.5 }}>
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Button
-            variant="outlined"
+          <SActionButton
+            startIcon={<SPdfExportIcon />}
             onClick={() => {
               try {
                 exportConsolidatedSummaryPdfInBrowser(summary);
@@ -581,7 +644,7 @@ function ConsolidatedSummaryContent({
             }}
           >
             Exportar PDF (Resumo)
-          </Button>
+          </SActionButton>
         </Box>
       </SPaper>
     </Box>

@@ -1,3 +1,19 @@
+import { formToolbarSelectionColor } from '@v2/pages/companies/forms/pages/application/pages/view/components/FormApplicationView/form-toolbar-colors';
+import LayersOutlined from '@mui/icons-material/LayersOutlined';
+import { remapConsolidatedHierarchy } from '../../helpers/remap-consolidated-hierarchy';
+import { resolveFormIndicatorHierarchy } from '@v2/models/form/form-indicator-hierarchy';
+import { matchesChartSearch } from '../../helpers/matches-chart-search';
+import SearchOutlined from '@mui/icons-material/SearchOutlined';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
+import { SToolbarBar } from '@v2/components/atoms/SToolbarBar/SToolbarBar';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import { SPdfExportIcon } from '@v2/components/atoms/SPdfExportIcon/SPdfExportIcon';
+import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
+import { useFetchReadFormModel } from '@v2/services/forms/form/read-form-model/hooks/useFetchReadFormModel';
+import { buildCopsoqLongDimensionView } from '@v2/pages/companies/forms/pages/application/pages/view/components/FormApplicationView/components/FormQuestionsDashboard/helpers/buildCopsoqLongDimensionView';
+import { ConsolidatedChartGroups } from './ConsolidatedChartGroups';
+import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
+import ZoomInOutlined from '@mui/icons-material/ZoomInOutlined';
 import { useMemo, useState } from 'react';
 
 import { useAccess } from 'core/hooks/useAccess';
@@ -8,18 +24,17 @@ import PersonIcon from '@mui/icons-material/Person';
 import {
   Alert,
   Box,
-  Button,
   CircularProgress,
-  FormControl,
-  InputLabel,
   MenuItem,
-  Select,
+  TextField,
+  InputAdornment,
+  Menu,
+  Slider,
   Typography,
 } from '@mui/material';
 import { useSnackbar } from 'notistack';
 
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
-import { SPaper } from '@v2/components/atoms/SPaper/SPaper';
 import { SText } from '@v2/components/atoms/SText/SText';
 import {
   buildConsolidatedAnalyticsParticipantGroups,
@@ -45,18 +60,14 @@ import {
 } from '@v2/pages/companies/forms/pages/application/pages/view/components/FormApplicationView/components/FormQuestionsDashboard/helpers/form-chart-type.types';
 import { IndicatorsQualityLegend } from '@v2/pages/companies/forms/pages/application/pages/view/components/FormApplicationView/components/FormQuestionsDashboard/components/IndicatorsQualityLegend/IndicatorsQualityLegend';
 import { SectionHeader } from '@v2/pages/companies/forms/pages/application/pages/view/components/FormApplicationView/components/FormQuestionsDashboard/components/SectionHeader/SectionHeader';
-import { HtmlContentRenderer } from '@v2/pages/companies/forms/pages/application/pages/public/answer/components/HtmlContentRenderer/FormAnswerFieldControlled';
 import { useFetchConsolidatedViewQuestionsAnswers } from '@v2/services/enterprise/company-group/consolidated-view/hooks/useFetchConsolidatedViewQuestionsAnswers';
 import { normalizeConsolidatedIndicatorsNarrativeScope } from '@v2/services/enterprise/company-group/consolidated-view/service/consolidated-view-narrative.scope';
-import { SDivider } from '@v2/components/atoms/SDivider/SDivider';
-import { SSwitch } from '@v2/components/forms/fields/SSwitch/SSwitch';
 import { SPdfLoadingModal } from '@v2/components/organisms/SPdfLoadingModal/SPdfLoadingModal';
 import { useFetchConsolidatedViewSummary } from '@v2/services/enterprise/company-group/consolidated-view/hooks/useFetchConsolidatedViewSummary';
 
 import { exportConsolidatedChartsPdfInBrowser } from '../../helpers/exportConsolidatedChartsPdfInBrowser';
 import { exportConsolidatedIndicatorsPdfInBrowser } from '../../helpers/exportConsolidatedIndicatorsPdfInBrowser';
 import { FormConsolidatedNarrativeSection } from '../FormConsolidatedNarrativeSection/FormConsolidatedNarrativeSection';
-import { ConsolidatedFormGroupIndicator } from './ConsolidatedFormGroupIndicator';
 
 type Props = {
   companyGroupId: number;
@@ -74,6 +85,12 @@ export function FormConsolidatedAnalyticsSection({
   applicationIds,
   mode,
 }: Props) {
+  const { companyId } = useGetCompanyId();
+  const [groupMenuAnchor, setGroupMenuAnchor] = useState<HTMLElement | null>(
+    null,
+  );
+  const [chartZoom, setChartZoom] = useState(0);
+  const [questionSearch, setQuestionSearch] = useState('');
   const { isMaster } = useAccess();
   const typeLabels = useHierarchyTypeLabels();
   const { enqueueSnackbar } = useSnackbar();
@@ -84,8 +101,9 @@ export function FormConsolidatedAnalyticsSection({
   const [isExportingIndicatorsPdf, setIsExportingIndicatorsPdf] =
     useState(false);
   const [pdfLoadingMessage, setPdfLoadingMessage] = useState('');
-  const [chartsChartType, setChartsChartType] =
-    useState<FormChartType>(DEFAULT_FORM_CHART_TYPE);
+  const [chartsChartType, setChartsChartType] = useState<FormChartType>(
+    DEFAULT_FORM_CHART_TYPE,
+  );
   const [executiveDistributionChartType, setExecutiveDistributionChartType] =
     useState<FormChartType>(DEFAULT_FORM_CHART_TYPE);
   const { questionsAnswersData, isLoading, isError } =
@@ -96,6 +114,31 @@ export function FormConsolidatedAnalyticsSection({
   const { summary } = useFetchConsolidatedViewSummary(
     { companyGroupId, applicationIds },
     { enabled: companyGroupId > 0 && applicationIds.length >= 2 },
+  );
+
+  const { form: formModel } = useFetchReadFormModel(
+    { companyId: companyId ?? '', formId: summary?.formId ?? '' },
+    { enabled: Boolean(companyId && summary?.formId) },
+  );
+  const hierarchy = useMemo(
+    () =>
+      summary
+        ? buildCopsoqLongDimensionView(
+            summary.formId,
+            questionsAnswersData?.formQuestionsAnswers,
+            formModel && questionsAnswersData
+              ? remapConsolidatedHierarchy(
+                  resolveFormIndicatorHierarchy(
+                    summary.formId,
+                    formModel.indicatorHierarchy,
+                  ),
+                  formModel.questionGroups,
+                  questionsAnswersData.formQuestionsAnswers.results,
+                )
+              : undefined,
+          )
+        : null,
+    [summary, questionsAnswersData, formModel],
   );
 
   const filters = useMemo<ConsolidatedAnalyticsFilters>(
@@ -151,8 +194,10 @@ export function FormConsolidatedAnalyticsSection({
     if (!formQuestionsAnswers || mode !== 'charts') return [];
     const [identifierGroup] = formQuestionsAnswers.results;
     if (!identifierGroup) return [];
-    return buildConsolidatedChartQuestions([identifierGroup]);
-  }, [formQuestionsAnswers, mode]);
+    return buildConsolidatedChartQuestions([identifierGroup]).filter(
+      (question) => matchesChartSearch(question.details.text, questionSearch),
+    );
+  }, [formQuestionsAnswers, mode, questionSearch]);
 
   const generalGroups = useMemo(
     () =>
@@ -171,11 +216,16 @@ export function FormConsolidatedAnalyticsSection({
         group.participantIds.size,
       ),
       questions: buildConsolidatedChartQuestions(
-        generalGroups,
+        hierarchy?.scaleResults?.filter((item) => !item.identifier) ??
+          generalGroups,
         group.participantIds,
+      ).filter(
+        (question) =>
+          mode !== 'charts' ||
+          matchesChartSearch(question.details.text, questionSearch),
       ),
     }));
-  }, [generalGroups, participantGroups]);
+  }, [generalGroups, participantGroups, hierarchy, mode, questionSearch]);
 
   const filterSummary = useMemo(
     () => ({
@@ -228,7 +278,11 @@ export function FormConsolidatedAnalyticsSection({
   );
 
   const indicatorsDatasetForView = useMemo(() => {
-    if (mode !== 'indicators' || !formQuestionsAnswers || !participantGroupingOverride) {
+    if (
+      mode !== 'indicators' ||
+      !formQuestionsAnswers ||
+      !participantGroupingOverride
+    ) {
       return null;
     }
 
@@ -269,177 +323,269 @@ export function FormConsolidatedAnalyticsSection({
     (group) => group.questions.length > 0,
   );
 
+  const groupingControl = (
+    <>
+      <SActionButton
+        appearance="command"
+        startIcon={<FilterListIcon />}
+        endIcon={<KeyboardArrowDownRounded />}
+        aria-label={`Agrupar visualização: ${selectedGroupingLabel}`}
+        aria-haspopup="menu"
+        aria-expanded={Boolean(groupMenuAnchor)}
+        onClick={(event) => setGroupMenuAnchor(event.currentTarget)}
+      >
+        {selectedGroupingLabel}
+      </SActionButton>
+      <Menu
+        anchorEl={groupMenuAnchor}
+        open={Boolean(groupMenuAnchor)}
+        onClose={() => setGroupMenuAnchor(null)}
+      >
+        {groupingOptions.map((option) => (
+          <MenuItem
+            key={option.id}
+            selected={groupingMode === option.id}
+            onClick={() => {
+              setGroupingMode(option.id);
+              setGroupMenuAnchor(null);
+            }}
+          >
+            {option.label}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  );
+
   return (
-    <Box display="flex" flexDirection="column" gap={2}>
-      <FormParticipantsFilterSummary summary={filterSummary} />
-
-      <Alert severity="info" variant="outlined">
-        Visão analítica read-only. Grupos com menos de{' '}
-        {CONSOLIDATED_PARTICIPANTS_PRIVACY_MIN_SIZE} participantes exibem
-        &quot;Dados Protegidos&quot; para preservar o sigilo.
-      </Alert>
-
+    <Box
+      display="flex"
+      flexDirection="column"
+      gap={2}
+      sx={{ color: 'text.primary' }}
+    >
       {mode === 'charts' && (
-        <SPaper shadow={false} sx={{ p: 2 }}>
+        <SToolbarBar
+          search={
+            <TextField
+              size="small"
+              placeholder="Pesquisar perguntas…"
+              value={questionSearch}
+              onChange={(event) => setQuestionSearch(event.target.value)}
+              sx={toolbarSearchFieldSx}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchOutlined fontSize="small" />
+                  </InputAdornment>
+                ),
+              }}
+            />
+          }
+        >
+          {groupingControl}
+          <Box
+            role="separator"
+            aria-orientation="vertical"
+            sx={{
+              height: 24,
+              borderLeft: 1,
+              borderColor: 'text.secondary',
+              mx: 3,
+            }}
+          />
+          <FormChartTypeSelector
+            unfilled
+            value={chartsChartType}
+            onChange={setChartsChartType}
+          />
           <Box
             sx={{
               display: 'flex',
-              flexWrap: 'wrap',
               alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 2,
+              gap: 3,
+              width: 160,
+              maxWidth: '100%',
             }}
           >
-            <FormChartTypeSelector
-              value={chartsChartType}
-              onChange={setChartsChartType}
+            <ZoomInOutlined sx={{ color: 'text.secondary' }} />
+            <Slider
+              aria-label="Zoom dos gráficos"
+              value={chartZoom}
+              onChange={(_, value) => setChartZoom(value as number)}
+              min={0}
+              max={100}
+              size="small"
+              valueLabelDisplay="auto"
+              valueLabelFormat={(value) => `${value}%`}
             />
-            <Button
-              variant="outlined"
-              disabled={!formQuestionsAnswers || isExportingChartsPdf}
-              startIcon={
-                isExportingChartsPdf ? (
-                  <CircularProgress color="inherit" size={16} />
-                ) : undefined
+          </Box>
+          <Box
+            role="separator"
+            aria-orientation="vertical"
+            sx={{
+              height: 24,
+              borderLeft: 1,
+              borderColor: 'text.secondary',
+              mx: 3,
+            }}
+          />
+          <SActionButton
+            appearance="command"
+            disabled={!formQuestionsAnswers || isExportingChartsPdf}
+            startIcon={
+              isExportingChartsPdf ? (
+                <CircularProgress color="inherit" size={16} />
+              ) : (
+                <SPdfExportIcon />
+              )
+            }
+            onClick={async () => {
+              if (!formQuestionsAnswers || !summary) {
+                enqueueSnackbar('Dados do formulário ainda não carregados.', {
+                  variant: 'warning',
+                });
+                return;
               }
-              onClick={async () => {
-                if (!formQuestionsAnswers || !summary) {
-                  enqueueSnackbar('Dados do formulário ainda não carregados.', {
-                    variant: 'warning',
-                  });
-                  return;
-                }
-                setIsExportingChartsPdf(true);
-                try {
-                  await exportConsolidatedChartsPdfInBrowser({
+              setIsExportingChartsPdf(true);
+              try {
+                await exportConsolidatedChartsPdfInBrowser({
+                  formName: summary.formName,
+                  businessGroupName: questionsAnswersData.businessGroupName,
+                  formQuestionsAnswers,
+                  groupingMode,
+                  groupingLabel: selectedGroupingLabel,
+                  chartType: chartsChartType,
+                  questionSearch,
+                });
+              } catch (error) {
+                enqueueSnackbar(
+                  error instanceof Error
+                    ? error.message
+                    : 'Não foi possível gerar o PDF dos gráficos.',
+                  { variant: 'error' },
+                );
+              } finally {
+                setIsExportingChartsPdf(false);
+              }
+            }}
+          >
+            Recorte (PDF)
+          </SActionButton>
+        </SToolbarBar>
+      )}
+
+      {mode === 'indicators' && (
+        <SToolbarBar>
+          {groupingControl}
+          <Box
+            role="separator"
+            aria-orientation="vertical"
+            sx={{
+              height: 24,
+              borderLeft: 1,
+              borderColor: 'text.secondary',
+              mx: 3,
+            }}
+          />
+          <SActionButton
+            appearance="command"
+            startIcon={<LayersOutlined />}
+            aria-pressed={showOnlyGroupIndicators}
+            onClick={() => setShowOnlyGroupIndicators((current) => !current)}
+            sx={{
+              '&&&&': {
+                color: (theme) =>
+                  showOnlyGroupIndicators
+                    ? formToolbarSelectionColor(theme)
+                    : theme.palette.text.primary,
+                background: 'transparent',
+                border: 0,
+                boxShadow: 'none',
+              },
+            }}
+          >
+            Apenas indicadores de grupo
+          </SActionButton>
+          <FormChartTypeSelector
+            unfilled
+            value={executiveDistributionChartType}
+            onChange={setExecutiveDistributionChartType}
+          />
+          <Box
+            role="separator"
+            aria-orientation="vertical"
+            sx={{
+              height: 24,
+              borderLeft: 1,
+              borderColor: 'text.secondary',
+              mx: 3,
+            }}
+          />
+          <SActionButton
+            appearance="command"
+            startIcon={
+              isExportingIndicatorsPdf ? (
+                <CircularProgress color="inherit" size={16} />
+              ) : (
+                <SPdfExportIcon />
+              )
+            }
+            disabled={
+              isExportingIndicatorsPdf || !formQuestionsAnswers || !summary
+            }
+            onClick={async () => {
+              if (!formQuestionsAnswers || !summary) {
+                enqueueSnackbar('Dados do formulário ainda não carregados.', {
+                  variant: 'warning',
+                });
+                return;
+              }
+              setIsExportingIndicatorsPdf(true);
+              setPdfLoadingMessage('Iniciando geração do PDF...');
+              try {
+                await exportConsolidatedIndicatorsPdfInBrowser(
+                  {
+                    companyGroupId,
+                    applicationIds,
                     formName: summary.formName,
                     businessGroupName: questionsAnswersData.businessGroupName,
                     formQuestionsAnswers,
                     groupingMode,
                     groupingLabel: selectedGroupingLabel,
-                    chartType: chartsChartType,
-                  });
-                } catch (error) {
-                  enqueueSnackbar(
-                    error instanceof Error
-                      ? error.message
-                      : 'Não foi possível gerar o PDF dos gráficos.',
-                    { variant: 'error' },
-                  );
-                } finally {
-                  setIsExportingChartsPdf(false);
-                }
-              }}
-            >
-              Exportar PDF (Gráficos)
-            </Button>
-          </Box>
-        </SPaper>
-      )}
-
-      {mode === 'indicators' && (
-        <SPaper shadow={false} sx={{ p: 2 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 2,
+                    narrativeScope: indicatorsNarrativeScope,
+                    showOnlyGroupIndicators,
+                    executiveDistributionChartType,
+                  },
+                  (message) => setPdfLoadingMessage(message),
+                );
+                enqueueSnackbar('PDF gerado com sucesso!', {
+                  variant: 'success',
+                });
+              } catch (error) {
+                enqueueSnackbar(
+                  error instanceof Error
+                    ? error.message
+                    : 'Não foi possível gerar o PDF dos indicadores.',
+                  { variant: 'error' },
+                );
+              } finally {
+                setIsExportingIndicatorsPdf(false);
+                setPdfLoadingMessage('');
+              }
             }}
           >
-            <SSwitch
-              label="Mostrar apenas indicadores de grupo"
-              value={showOnlyGroupIndicators}
-              onChange={(_, checked) => setShowOnlyGroupIndicators(checked)}
-              formControlProps={{
-                sx: {
-                  px: 2,
-                  py: 1,
-                  borderRadius: 1,
-                  border: '1px solid',
-                  borderColor: 'grey.200',
-                },
-              }}
-            />
-            <Button
-              variant="outlined"
-              disabled={
-                isExportingIndicatorsPdf || !formQuestionsAnswers || !summary
-              }
-              onClick={async () => {
-                if (!formQuestionsAnswers || !summary) {
-                  enqueueSnackbar('Dados do formulário ainda não carregados.', {
-                    variant: 'warning',
-                  });
-                  return;
-                }
-                setIsExportingIndicatorsPdf(true);
-                setPdfLoadingMessage('Iniciando geração do PDF...');
-                try {
-                  await exportConsolidatedIndicatorsPdfInBrowser(
-                    {
-                      companyGroupId,
-                      applicationIds,
-                      formName: summary.formName,
-                      businessGroupName: questionsAnswersData.businessGroupName,
-                      formQuestionsAnswers,
-                      groupingMode,
-                      groupingLabel: selectedGroupingLabel,
-                      narrativeScope: indicatorsNarrativeScope,
-                      showOnlyGroupIndicators,
-                      executiveDistributionChartType,
-                    },
-                    (message) => setPdfLoadingMessage(message),
-                  );
-                  enqueueSnackbar('PDF gerado com sucesso!', {
-                    variant: 'success',
-                  });
-                } catch (error) {
-                  enqueueSnackbar(
-                    error instanceof Error
-                      ? error.message
-                      : 'Não foi possível gerar o PDF dos indicadores.',
-                    { variant: 'error' },
-                  );
-                } finally {
-                  setIsExportingIndicatorsPdf(false);
-                  setPdfLoadingMessage('');
-                }
-              }}
-            >
-              Exportar PDF (Indicadores)
-            </Button>
-          </Box>
-        </SPaper>
+            Recorte (PDF)
+          </SActionButton>
+        </SToolbarBar>
       )}
 
-      <SPaper shadow={false} sx={{ p: 2 }}>
-        <SectionHeader
-          icon={<FilterListIcon sx={{ fontSize: 30 }} />}
-          title="Agrupamento da visualização"
-        />
-        <FormControl fullWidth size="small" sx={{ maxWidth: 480, mt: 2 }}>
-          <InputLabel id="consolidated-analytics-grouping">
-            Agrupar visualização
-          </InputLabel>
-          <Select
-            labelId="consolidated-analytics-grouping"
-            label="Agrupar visualização"
-            value={groupingMode}
-            onChange={(event) =>
-              setGroupingMode(event.target.value as ConsolidatedAnalyticsGroupingMode)
-            }
-          >
-            {groupingOptions.map((option) => (
-              <MenuItem key={option.id} value={option.id}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
-      </SPaper>
+      <FormParticipantsFilterSummary summary={filterSummary} unframed />
+      <Alert severity="info" variant="outlined">
+        Visão analítica read-only. Grupos com menos de{' '}
+        {CONSOLIDATED_PARTICIPANTS_PRIVACY_MIN_SIZE} participantes exibem
+        &quot;Dados Protegidos&quot; para preservar o sigilo.
+      </Alert>
 
       {mode === 'indicators' && indicatorsDatasetForView ? (
         <ExecutiveIndicatorsDistributionSection
@@ -448,8 +594,6 @@ export function FormConsolidatedAnalyticsSection({
           onChartTypeChange={setExecutiveDistributionChartType}
         />
       ) : null}
-
-      {mode === 'indicators' && <IndicatorsQualityLegend />}
 
       {mode === 'indicators' && (
         <FormConsolidatedNarrativeSection
@@ -460,17 +604,19 @@ export function FormConsolidatedAnalyticsSection({
         />
       )}
 
+      {mode === 'indicators' && <IndicatorsQualityLegend />}
+
       {mode === 'charts' && identifierQuestions.length > 0 && (
         <Box>
           <SectionHeader
             icon={<PersonIcon sx={{ fontSize: 30 }} />}
             title="Informações de Identificação"
           />
-          <SPaper sx={{ p: 3 }}>
+          <Box sx={{ p: 0 }}>
             <SFlex
               gap={4}
               display="grid"
-              gridTemplateColumns="repeat(auto-fit, minmax(400px, 1fr))"
+              gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 400px), 1fr))"
             >
               {identifierQuestions.map((question) => (
                 <Box key={question.id} p={4}>
@@ -478,12 +624,13 @@ export function FormConsolidatedAnalyticsSection({
                     question={question}
                     colorScheme="identifier"
                     chartType={chartsChartType}
+                    chartZoom={chartZoom}
                     isShareableLink={false}
                   />
                 </Box>
               ))}
             </SFlex>
-          </SPaper>
+          </Box>
         </Box>
       )}
 
@@ -491,7 +638,10 @@ export function FormConsolidatedAnalyticsSection({
         generalQuestionsByGroup.map((participantGroup) => {
           if (participantGroup.isProtected) {
             return (
-              <SPaper key={participantGroup.groupId} sx={{ p: 3, mb: 2 }}>
+              <Box
+                key={participantGroup.groupId}
+                sx={{ p: 3, mb: 2, color: 'text.primary' }}
+              >
                 <SText fontWeight={600} mb={1}>
                   {participantGroup.groupName}
                 </SText>
@@ -500,97 +650,34 @@ export function FormConsolidatedAnalyticsSection({
                   {CONSOLIDATED_PARTICIPANTS_PRIVACY_MIN_SIZE} participantes no
                   agrupamento.
                 </Typography>
-              </SPaper>
+              </Box>
             );
           }
 
-          const questionsByFormGroup = participantGroup.questions.reduce(
-            (acc, question) => {
-              if (!acc[question.groupId]) {
-                acc[question.groupId] = {
-                  groupName: question.groupName,
-                  questions: [],
-                };
-              }
-              acc[question.groupId].questions.push(question);
-              return acc;
-            },
-            {} as Record<
-              string,
-              {
-                groupName: string;
-                questions: typeof participantGroup.questions;
-              }
-            >,
-          );
-
           return (
-            <Box key={participantGroup.groupId} mb={3}>
-              <SText fontSize={16} fontWeight={700} mb={2}>
-                {participantGroup.groupName} ({participantGroup.participantCount}{' '}
-                participantes)
-              </SText>
-
-              {Object.entries(questionsByFormGroup).map(
-                ([groupId, groupData]) => (
-                  <Box key={`${participantGroup.groupId}:${groupId}`} mb={4}>
-                    <SPaper>
-                      <SText
-                        sx={{
-                          p: 3,
-                          color: '#424242',
-                          borderRadius: 1,
-                          fontWeight: 600,
-                          backgroundColor: 'grey.100',
-                          fontSize: 18,
-                          mb: 2,
-                        }}
-                      >
-                        {groupData.groupName}
-                      </SText>
-                    </SPaper>
-
-                    {mode === 'indicators' && showOnlyGroupIndicators ? (
-                      <SPaper mb={3} px={4} py={4}>
-                        <ConsolidatedFormGroupIndicator
-                          questions={groupData.questions}
-                          participantCount={participantGroup.participantCount}
-                          isShareableLink={false}
-                        />
-                      </SPaper>
-                    ) : (
-                      groupData.questions.map((question) => (
-                        <SPaper key={question.id} mb={3} px={4} py={4}>
-                          <HtmlContentRenderer content={question.details.text} />
-                          <SDivider sx={{ mt: 3, mb: 3 }} />
-                          <Box p={2}>
-                            <FormQuestionPieChart
-                              hideQuestionText
-                              question={question}
-                              colorScheme="general"
-                              chartType={
-                                mode === 'charts'
-                                  ? chartsChartType
-                                  : DEFAULT_FORM_CHART_TYPE
-                              }
-                              indicators={mode === 'indicators'}
-                              isShareableLink={false}
-                              participantCount={participantGroup.participantCount}
-                            />
-                          </Box>
-                        </SPaper>
-                      ))
-                    )}
-                  </Box>
-                ),
+            <Box key={participantGroup.groupId} sx={{ minWidth: 0 }}>
+              {groupingMode !== 'overview' && (
+                <Typography fontWeight={700} color="text.primary" mb={2}>
+                  {participantGroup.groupName} (
+                  {participantGroup.participantCount} participantes)
+                </Typography>
               )}
+              <ConsolidatedChartGroups
+                questions={participantGroup.questions}
+                hierarchy={hierarchy}
+                chartType={chartsChartType}
+                chartZoom={mode === 'charts' ? chartZoom : 0}
+                participantCount={participantGroup.participantCount}
+                indicators={mode === 'indicators'}
+                showOnlyGroupIndicators={showOnlyGroupIndicators}
+              />
             </Box>
           );
         })
       ) : (
         <Alert severity="warning">
-          Nenhuma pergunta mensurável com opções encontrada para o agrupamento
-          selecionado.
+          Nenhuma pergunta mensurável com opções encontrada para a busca e o
+          agrupamento selecionados.
         </Alert>
       )}
 

@@ -19,7 +19,7 @@ function ReadOnlyAnalysisItems(props: {
 
   return (
     <Box>
-      <SText fontSize={13} fontWeight={600} mb={1}>
+      <SText fontSize={13} fontWeight={600} color="text.primary" mb={1}>
         {props.title}
       </SText>
       <SFlex direction="column" gap={1.5}>
@@ -29,16 +29,21 @@ function ReadOnlyAnalysisItems(props: {
             sx={{
               p: 1.5,
               borderRadius: 1,
-              border: '1px solid',
-              borderColor: 'grey.200',
-              backgroundColor: 'common.white',
+              border: 0,
+              backgroundColor: 'transparent',
+              color: 'text.primary',
             }}
           >
-            <Typography variant="body2" fontWeight={600}>
+            <Typography variant="body2" fontWeight={600} color="text.primary">
               {item.nome}
             </Typography>
             {item.justificativa && (
-              <Typography variant="caption" color="text.secondary" display="block" mt={0.5}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+                mt={0.5}
+              >
                 {item.justificativa}
               </Typography>
             )}
@@ -49,24 +54,30 @@ function ReadOnlyAnalysisItems(props: {
   );
 }
 
-export function ConsolidatedRiskAiAnalysisPanel({ aiAnalysis, riskFactor }: Props) {
+export function ConsolidatedRiskAiAnalysisPanel({
+  aiAnalysis,
+  riskFactor,
+}: Props) {
   return (
     <Box
       sx={{
         p: 2,
-        backgroundColor: 'primary.50',
-        borderRadius: 1,
-        border: '1px solid',
-        borderColor: 'primary.100',
+        backgroundColor: 'transparent',
+        color: 'text.primary',
+        border: 0,
       }}
     >
       <SFlex alignItems="center" gap={1} flexWrap="wrap" mb={1.5}>
-        <SText variant="body2" color="text.main">
+        <SText variant="body2" color="text.primary">
           Análise de IA existente para {riskFactor}
           {aiAnalysis.frps ? `: ${aiAnalysis.frps}` : ''}
         </SText>
         {aiAnalysis.confidence != null && (
-          <Typography variant="caption" color="text.secondary" fontStyle="italic">
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            fontStyle="italic"
+          >
             Confiança: {Math.round(aiAnalysis.confidence * 100)}%
           </Typography>
         )}

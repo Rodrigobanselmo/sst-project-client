@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { Box, Chip, Typography } from '@mui/material';
 
-import { SButton } from '@v2/components/atoms/SButton/SButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SFlex } from '@v2/components/atoms/SFlex/SFlex';
 import { ConsolidatedViewRiskAnalysisItemModel } from '@v2/models/enterprise/company-group/consolidated-view-risk-analysis.model';
 import { hierarchyTypeTranslation } from '@v2/models/security/translations/hierarchy-type.translation';
@@ -33,10 +33,9 @@ export function ConsolidatedRiskSectorCard({ item }: Props) {
     <Box
       sx={{
         p: 2,
-        backgroundColor: 'grey.50',
-        borderRadius: 1,
-        border: '1px solid',
-        borderColor: 'grey.200',
+        backgroundColor: 'transparent',
+        color: 'text.primary',
+        border: 0,
       }}
     >
       <SFlex alignItems="flex-start" gap={2} flexWrap="wrap" mb={1.5}>
@@ -44,27 +43,32 @@ export function ConsolidatedRiskSectorCard({ item }: Props) {
           <SFlex alignItems="center" gap={1} flexWrap="wrap">
             <Box
               sx={{
-                backgroundColor: 'grey.100',
+                backgroundColor: 'action.hover',
                 px: 0.75,
                 py: 0.25,
                 borderRadius: 1,
                 border: '1px solid',
-                borderColor: 'grey.200',
+                borderColor: 'divider',
               }}
             >
               <Typography fontSize={12} color="text.secondary">
-                {hierarchyTypeTranslation[item.hierarchyType as HierarchyTypeEnum] ??
-                  'Setor'}
+                {hierarchyTypeTranslation[
+                  item.hierarchyType as HierarchyTypeEnum
+                ] ?? 'Setor'}
               </Typography>
             </Box>
-            <Typography variant="body1" fontWeight={600}>
+            <Typography variant="body1" fontWeight={600} color="text.primary">
               {item.sectorName}
             </Typography>
           </SFlex>
 
           <SFlex gap={0.75} flexWrap="wrap">
             <Chip size="small" variant="outlined" label={item.companyName} />
-            <Chip size="small" variant="outlined" label={item.applicationName} />
+            <Chip
+              size="small"
+              variant="outlined"
+              label={item.applicationName}
+            />
             {item.establishmentName && (
               <Chip
                 size="small"
@@ -73,7 +77,12 @@ export function ConsolidatedRiskSectorCard({ item }: Props) {
               />
             )}
             {item.inInventory && (
-              <Chip size="small" color="success" variant="outlined" label="No inventário" />
+              <Chip
+                size="small"
+                color="success"
+                variant="outlined"
+                label="No inventário"
+              />
             )}
           </SFlex>
 
@@ -94,20 +103,13 @@ export function ConsolidatedRiskSectorCard({ item }: Props) {
 
       {hasAiAnalysis && (
         <>
-          <SButton
-            variant="text"
-            text={
-              showAiAnalysis ? 'Ocultar Análise de IA' : 'Mostrar Análise de IA'
-            }
+          <SActionButton
+            appearance="command"
+            aria-expanded={showAiAnalysis}
             onClick={() => setShowAiAnalysis((current) => !current)}
-            buttonProps={{
-              sx: {
-                mb: showAiAnalysis ? 1.5 : 0,
-                textDecoration: 'underline',
-                '&:hover': { textDecoration: 'underline' },
-              },
-            }}
-          />
+          >
+            {showAiAnalysis ? 'Ocultar Análise de IA' : 'Mostrar Análise de IA'}
+          </SActionButton>
           {showAiAnalysis && item.aiAnalysis && (
             <ConsolidatedRiskAiAnalysisPanel
               aiAnalysis={item.aiAnalysis}

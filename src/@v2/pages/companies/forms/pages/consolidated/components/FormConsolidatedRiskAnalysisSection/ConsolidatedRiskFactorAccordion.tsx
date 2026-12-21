@@ -23,11 +23,20 @@ export function ConsolidatedRiskFactorAccordion({
 
   return (
     <SAccordion
+      color="text.primary"
+      accordionProps={{
+        sx: {
+          border: 0,
+          boxShadow: 'none',
+          backgroundColor: 'transparent',
+          '&::before': { display: 'none' },
+        },
+      }}
       defaultExpanded={defaultExpanded}
       title={
         <SFlex alignItems="center" gap={1} flexWrap="wrap">
           <SRiskChip type={riskType} size="md" />
-          <SText fontSize={15} fontWeight={700}>
+          <SText fontSize={15} fontWeight={700} color="text.primary">
             {group.riskFactor}
           </SText>
         </SFlex>

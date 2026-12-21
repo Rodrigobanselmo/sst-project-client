@@ -1,4 +1,3 @@
-import { Box } from '@mui/material';
 import QuizOutlined from '@mui/icons-material/QuizOutlined';
 import ViewWeekOutlined from '@mui/icons-material/ViewWeekOutlined';
 import { ReactNode } from 'react';
@@ -8,6 +7,7 @@ import { getFormsTabListPath } from 'core/constants/company-breadcrumb.constants
 import { FORM_TAB_ENUM } from '@v2/constants/pages/routes';
 import { FormsNavigation } from './FormsNavigation';
 import { FormsNavigationBranch } from './FormsNavigationBranch';
+import { NavigationGroupTitle } from 'components/organisms/main/CompanyFlow/NavigationGroupTitle';
 
 export function FormLibraryNavigation({
   companyId,
@@ -27,12 +27,7 @@ export function FormLibraryNavigation({
       companyId={companyId}
       activeTab={FORM_TAB_ENUM.PRELIMINARY_LIBRARY}
     >
-      <Box
-        data-navigation-redundant-title="true"
-        sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-      >
-        Páginas da Biblioteca
-      </Box>
+      <NavigationGroupTitle>Páginas da Biblioteca</NavigationGroupTitle>
       <GridNavigationSelector
         presentation="cards"
         id="form-library-pages"

@@ -851,6 +851,7 @@ export const useDrawerItems = () => {
       shouldMatchExactHref: false,
     },
     [DrawerItemsEnum.forms]: {
+      activePrefix: '/dashboard/empresas/:companyId/formularios',
       text: 'Formulários',
       description: 'Gerenciamento de formulários e questionários',
       Icon: companyModuleIcons['forms'],

@@ -19,6 +19,7 @@ import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
 import PlayCircleOutline from '@mui/icons-material/PlayCircleOutline';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { FormsNavigationBranch } from '../../../../../components/FormsNavigationBranch';
+import { NavigationGroupTitle } from 'components/organisms/main/CompanyFlow/NavigationGroupTitle';
 
 const PagesContext = createContext<{
   compact: boolean;
@@ -60,9 +61,9 @@ export function FormApplicationPagesOutlet() {
   return (
     <Box sx={{ pt: 6 }}>
       <FormsNavigationBranch columns={1} compact>
-        <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>
+        <NavigationGroupTitle>
           Páginas do formulário aplicado
-        </Box>
+        </NavigationGroupTitle>
         <div ref={register} />
       </FormsNavigationBranch>
     </Box>

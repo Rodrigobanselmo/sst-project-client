@@ -7,6 +7,7 @@ import { useDebounce } from 'use-debounce';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SSearchSelect } from '@v2/components/forms/fields/SSearchSelect/SSearchSelect';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
+import { NavigationGroupTitle } from 'components/organisms/main/CompanyFlow/NavigationGroupTitle';
 import { browseForm } from '@v2/services/forms/form/browse-form-model/service/browse-form-model.service';
 import { browseFormPreliminaryLibraryQuestions } from '@v2/services/forms/form-preliminary-library/browse-form-preliminary-library-questions/service/browse-form-preliminary-library-questions.service';
 import { browseFormPreliminaryLibraryBlocks } from '@v2/services/forms/form-preliminary-library/browse-form-preliminary-library-blocks/service/browse-form-preliminary-library-blocks.service';
@@ -75,7 +76,7 @@ export function FormCatalogPicker({
   return (
     <>
       <SHeaderTag title={current.name} />
-      <Box sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}>{label}</Box>
+      <NavigationGroupTitle>{label}</NavigationGroupTitle>
       {single ? (
         <Box
           sx={{

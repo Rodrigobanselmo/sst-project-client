@@ -1,16 +1,15 @@
-import { FC, useEffect, useMemo, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 
 import {
   Autocomplete,
   AutocompleteInputChangeReason,
   Alert,
   Badge,
-  Box,
   Button,
+  Box,
   Checkbox,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
@@ -22,7 +21,6 @@ import {
   ListItem,
   ListItemText,
   MenuItem,
-  Paper,
   Radio,
   RadioGroup,
   TextField,
@@ -69,6 +67,7 @@ import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarF
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
+import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
 import { SAuthShow } from 'components/molecules/SAuthShow';
 import { queryCompanies } from 'core/services/hooks/queries/useQueryCompanies';
@@ -92,6 +91,7 @@ const EQUIVALENCE_TYPE_OPTIONS = [
 ] as const;
 
 const fullTextSx = {
+  color: 'text.primary',
   whiteSpace: 'pre-wrap' as const,
   wordBreak: 'break-word' as const,
 };
@@ -145,28 +145,23 @@ const ItemCard: FC<{
   emptyText: string;
   highlight?: 'canonical' | 'alias';
 }> = ({ title, item, emptyText, highlight }) => (
-  <Paper
-    variant="outlined"
+  <Box
     sx={{
       p: 2,
       height: '100%',
-      borderColor:
-        highlight === 'canonical'
-          ? 'success.main'
-          : highlight === 'alias'
-            ? 'warning.main'
-            : 'divider',
-      borderWidth: highlight ? 2 : 1,
+      borderLeft: highlight ? '2px solid' : undefined,
+      borderColor: highlight === 'canonical' ? 'success.main' : 'warning.main',
+      pl: highlight ? 6 : 0,
     }}
   >
-    <Typography variant="subtitle2" gutterBottom>
+    <Typography color="text.primary" variant="subtitle2" gutterBottom>
       {title}
     </Typography>
     {!item ? (
       <Typography color="text.secondary">{emptyText}</Typography>
     ) : (
       <Box display="flex" flexDirection="column" gap={1}>
-        <Typography variant="body2" sx={fullTextSx}>
+        <Typography color="text.primary" variant="body2" sx={fullTextSx}>
           {item.label || '(sem texto)'}
         </Typography>
         <Typography variant="caption" color="text.secondary">
@@ -182,13 +177,13 @@ const ItemCard: FC<{
           </Alert>
         )}
         <Tooltip title={item.id}>
-          <Typography variant="caption" color="text.disabled">
+          <Typography variant="caption" color="text.secondary">
             ID: {item.id}
           </Typography>
         </Tooltip>
       </Box>
     )}
-  </Paper>
+  </Box>
 );
 
 function renderSingleImpactPreview(preview: RiskCatalogImpactPreview) {
@@ -271,10 +266,6 @@ export const RiskCatalogEquivalencesPage: FC = () => {
     BatchCreateResult[] | null
   >(null);
 
-  useEffect(() => {
-    if (!company) setRisk(null);
-  }, [company]);
-
   const { data: companiesPage, isLoading: loadingCompanies } = useFetch({
     queryKey: [
       'risk-catalog-equivalence',
@@ -293,17 +284,15 @@ export const RiskCatalogEquivalencesPage: FC = () => {
     refetchOnMount: true,
   });
 
-  const companies = companiesPage?.data ?? [];
-
   const companyOptions: CompanyOption[] = useMemo(
     () =>
-      [...(companies ?? [])]
+      [...(companiesPage?.data ?? [])]
         .map((c) => ({
           id: c.id,
           name: (c.fantasy || c.name || '').trim(),
         }))
         .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
-    [companies],
+    [companiesPage?.data],
   );
 
   const { data: risksData = [], isLoading: loadingRisks } = useQueryRisks(
@@ -321,6 +310,9 @@ export const RiskCatalogEquivalencesPage: FC = () => {
     [risksData],
   );
 
+  const companyId = company?.id;
+  const selectedRiskId = risk?.id;
+
   const searchParams = useMemo(() => {
     if (!hasSearched) return null;
 
@@ -335,23 +327,30 @@ export const RiskCatalogEquivalencesPage: FC = () => {
       includeSystem,
     };
 
-    if (company?.id) {
-      params.companyId = company.id;
-      if (risk?.id) params.riskId = risk.id;
+    if (companyId) {
+      params.companyId = companyId;
+      if (selectedRiskId) params.riskId = selectedRiskId;
     }
     if (appliedSearch.trim()) params.search = appliedSearch.trim();
 
     return params;
-  }, [hasSearched, kind, company?.id, risk?.id, appliedSearch, includeSystem]);
+  }, [
+    hasSearched,
+    kind,
+    companyId,
+    selectedRiskId,
+    appliedSearch,
+    includeSystem,
+  ]);
 
   const effectiveRiskId = useMemo(() => {
-    if (!canonicalItem) return risk?.id ?? null;
+    if (!canonicalItem) return selectedRiskId ?? null;
     const allSameRisk = selectedAliases.every(
       (a) => a.item.riskId === canonicalItem.riskId,
     );
     if (selectedAliases.length && !allSameRisk) return null;
     return canonicalItem.riskId;
-  }, [canonicalItem, selectedAliases, risk?.id]);
+  }, [canonicalItem, selectedAliases, selectedRiskId]);
 
   const validSelectedAliases = useMemo(() => {
     if (!canonicalItem) return [];
@@ -368,10 +367,10 @@ export const RiskCatalogEquivalencesPage: FC = () => {
   const browseParams = useMemo(
     () => ({
       kind,
-      ...(company?.id && risk?.id ? { riskId: risk.id } : {}),
+      ...(companyId && selectedRiskId ? { riskId: selectedRiskId } : {}),
       includeRevoked,
     }),
-    [kind, company?.id, risk?.id, includeRevoked],
+    [kind, companyId, selectedRiskId, includeRevoked],
   );
 
   const {
@@ -695,7 +694,71 @@ export const RiskCatalogEquivalencesPage: FC = () => {
 
   return (
     <SAuthShow roles={[RoleEnum.MASTER]}>
-      <Box display="flex" flexDirection="column" gap={3}>
+      <Box
+        display="flex"
+        flexDirection="column"
+        gap={8}
+        sx={{
+          color: 'text.primary',
+          '& .MuiFormControlLabel-label': { color: 'text.primary' },
+        }}
+      >
+        <SToolbarBar
+          sx={{ width: '100%' }}
+          search={
+            <TextField
+              fullWidth
+              size="small"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleApplySearch()}
+              placeholder="Busca global ou restrita à empresa selecionada"
+              sx={toolbarSearchFieldSx}
+              inputProps={{ 'aria-label': 'Busca por texto' }}
+            />
+          }
+        >
+          <SToolbarFilterSelect
+            label="Catálogo"
+            value={kind}
+            allValue={RiskCatalogKind.GENERATE_SOURCE}
+            allLabel="Fonte Geradora"
+            options={KIND_OPTIONS.filter(
+              (o) => o.value !== RiskCatalogKind.GENERATE_SOURCE,
+            ).map((o) => ({
+              value: o.value,
+              label: o.label,
+            }))}
+            onChange={(value) => {
+              setKind(value);
+              resetSelection();
+              setHasSearched(false);
+            }}
+          />
+          <Badge
+            color="primary"
+            badgeContent={
+              (company ? 1 : 0) + (risk ? 1 : 0) + (includeSystem ? 0 : 1)
+            }
+            invisible={!company && !risk && includeSystem}
+          >
+            <SActionButton
+              appearance="command"
+              startIcon={<FilterAltOutlinedIcon />}
+              onClick={() => setFiltersOpen(true)}
+            >
+              Filtros
+            </SActionButton>
+          </Badge>
+          <Divider orientation="vertical" flexItem />
+          <SActionButton
+            appearance="command"
+            startIcon={<SearchOutlinedIcon />}
+            onClick={handleApplySearch}
+          >
+            Buscar
+          </SActionButton>
+        </SToolbarBar>
         <Box>
           <Typography variant="body2" color="text.secondary">
             Consolidação de itens duplicados ou semanticamente equivalentes no
@@ -710,68 +773,18 @@ export const RiskCatalogEquivalencesPage: FC = () => {
           IA.
         </Alert>
 
-        <Paper variant="outlined" sx={{ p: 2 }}>
-          <Typography variant="subtitle1" gutterBottom>
-            Filtros
-          </Typography>
-          <SToolbarBar
-            sx={{ width: '100%' }}
-            search={
-              <TextField
-                fullWidth
-                size="small"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleApplySearch()}
-                placeholder="Busca global ou restrita à empresa selecionada"
-                sx={toolbarSearchFieldSx}
-                inputProps={{ 'aria-label': 'Busca por texto' }}
-              />
-            }
-          >
-            <SToolbarFilterSelect
-              label="Catálogo"
-              value={kind}
-              allValue={RiskCatalogKind.GENERATE_SOURCE}
-              allLabel="Fonte Geradora"
-              options={KIND_OPTIONS.filter(
-                (o) => o.value !== RiskCatalogKind.GENERATE_SOURCE,
-              ).map((o) => ({
-                value: o.value,
-                label: o.label,
-              }))}
-              onChange={(value) => {
-                setKind(value);
-                resetSelection();
-                setHasSearched(false);
-              }}
-            />
-            <Badge
-              color="primary"
-              badgeContent={
-                (company ? 1 : 0) + (risk ? 1 : 0) + (includeSystem ? 0 : 1)
-              }
-              invisible={!company && !risk && includeSystem}
-            >
-              <SActionButton
-                appearance="command"
-                startIcon={<FilterAltOutlinedIcon />}
-                onClick={() => setFiltersOpen(true)}
-              >
-                Filtros
-              </SActionButton>
-            </Badge>
-            <SActionButton appearance="command" onClick={handleApplySearch}>
-              Buscar
-            </SActionButton>
-          </SToolbarBar>
+        <Box sx={{ p: 2 }}>
           <Dialog
+            sx={{
+              color: 'text.primary',
+              '& .MuiFormControlLabel-label': { color: 'text.primary' },
+            }}
             open={filtersOpen}
             onClose={() => setFiltersOpen(false)}
             fullWidth
             maxWidth="sm"
           >
-            <DialogTitle>Filtros</DialogTitle>
+            <DialogTitle sx={{ color: 'text.primary' }}>Filtros</DialogTitle>
             <DialogContent>
               <Box display="flex" flexDirection="column" gap={2} pt={1}>
                 <Autocomplete
@@ -863,10 +876,10 @@ export const RiskCatalogEquivalencesPage: FC = () => {
               {includeSystem ? ' · inclui sistema' : ' · sem itens de sistema'}
             </Typography>
           )}
-        </Paper>
+        </Box>
 
-        <Paper variant="outlined" sx={{ p: 2 }}>
-          <Typography variant="subtitle1" gutterBottom>
+        <Box sx={{ p: 2 }}>
+          <Typography color="text.primary" variant="subtitle1" gutterBottom>
             Resultados da busca
             {loadingSearch
               ? ' (carregando…)'
@@ -913,24 +926,19 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                 !item.isAliasActive &&
                 !isSelectedAlias &&
                 canAddAsGlobalAlias(canonicalItem, item);
-              const favorSystemCanonical = !canonicalItem && item.system;
 
               return (
-                <Paper
+                <Box
                   key={item.id}
-                  variant="outlined"
                   sx={{
                     p: 2,
-                    borderColor: isCanonical
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
+                    borderLeft:
+                      isCanonical || isSelectedAlias ? '2px solid' : undefined,
+                    borderLeftColor: isCanonical
                       ? 'success.main'
-                      : isSelectedAlias
-                        ? 'warning.main'
-                        : item.system
-                          ? 'primary.main'
-                          : 'divider',
-                    borderWidth:
-                      item.system || isCanonical || isSelectedAlias ? 2 : 1,
-                    bgcolor: item.system ? 'primary.50' : 'background.paper',
+                      : 'warning.main',
                   }}
                 >
                   <Box
@@ -939,7 +947,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                     gap={2}
                     flexWrap="wrap"
                   >
-                    <Box flex={1} minWidth={280}>
+                    <Box flex={1} minWidth={0}>
                       <Box display="flex" flexWrap="wrap" gap={0.5} mb={0.5}>
                         {item.system && (
                           <Chip
@@ -956,10 +964,18 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                           />
                         )}
                       </Box>
-                      <Typography variant="body1" sx={fullTextSx}>
+                      <Typography
+                        color="text.primary"
+                        variant="body1"
+                        sx={fullTextSx}
+                      >
                         {item.label || '(sem texto)'}
                       </Typography>
-                      <Typography variant="caption" display="block">
+                      <Typography
+                        color="text.primary"
+                        variant="caption"
+                        display="block"
+                      >
                         {item.riskName} · {item.companyName}
                         {item.system ? ' · Sistema' : ''}
                       </Typography>
@@ -992,7 +1008,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                           />
                         )}
                       <Tooltip title={item.id}>
-                        <Typography variant="caption" color="text.disabled">
+                        <Typography variant="caption" color="text.secondary">
                           ID: {item.id}
                         </Typography>
                       </Tooltip>
@@ -1003,34 +1019,25 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                       alignItems="flex-start"
                       flexWrap="wrap"
                     >
-                      <Button
+                      <SActionButton
                         size="small"
-                        variant={
-                          isCanonical || favorSystemCanonical
-                            ? 'contained'
-                            : 'outlined'
-                        }
-                        color="success"
+                        appearance={isCanonical ? 'brand-light' : 'glass'}
                         disabled={item.isAliasActive}
                         onClick={() => handleSelectCanonical(item)}
                       >
                         Canônico
-                      </Button>
+                      </SActionButton>
                       {isSelectedAlias ? (
-                        <Button
+                        <SActionButton
                           size="small"
-                          variant="contained"
-                          color="warning"
                           onClick={() => handleRemoveAlias(item.id)}
                         >
                           Remover alias
-                        </Button>
+                        </SActionButton>
                       ) : (
                         <>
-                          <Button
+                          <SActionButton
                             size="small"
-                            variant="outlined"
-                            color="warning"
                             disabled={
                               !canonicalItem ||
                               isCanonical ||
@@ -1040,29 +1047,27 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                             onClick={() => handleAddAlias(item)}
                           >
                             Adicionar alias
-                          </Button>
+                          </SActionButton>
                           {canAddGlobal && (
-                            <Button
+                            <SActionButton
                               size="small"
-                              variant="outlined"
-                              color="secondary"
                               onClick={() => handleRequestGlobalAlias(item)}
                             >
                               Adicionar alias global
-                            </Button>
+                            </SActionButton>
                           )}
                         </>
                       )}
                     </Box>
                   </Box>
-                </Paper>
+                </Box>
               );
             })}
           </Box>
-        </Paper>
+        </Box>
 
-        <Paper variant="outlined" sx={{ p: 2 }}>
-          <Typography variant="subtitle1" gutterBottom>
+        <Box sx={{ p: 2 }}>
+          <Typography color="text.primary" variant="subtitle1" gutterBottom>
             Par selecionado
           </Typography>
           {selectionMessage && (
@@ -1091,8 +1096,12 @@ export const RiskCatalogEquivalencesPage: FC = () => {
               />
             </Grid>
             <Grid item xs={12} md={6}>
-              <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-                <Typography variant="subtitle2" gutterBottom>
+              <Box sx={{ p: 2, height: '100%' }}>
+                <Typography
+                  color="text.primary"
+                  variant="subtitle2"
+                  gutterBottom
+                >
                   Aliases selecionados ({selectedAliases.length})
                 </Typography>
                 {selectedAliases.length === 0 ? (
@@ -1147,19 +1156,22 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                               </>
                             }
                             primaryTypographyProps={{ sx: fullTextSx }}
+                            secondaryTypographyProps={{
+                              color: 'text.secondary',
+                            }}
                           />
                         </ListItem>
                       );
                     })}
                   </List>
                 )}
-              </Paper>
+              </Box>
             </Grid>
           </Grid>
 
           <Box mt={2}>
             <FormControl>
-              <Typography variant="subtitle2" gutterBottom>
+              <Typography color="text.primary" variant="subtitle2" gutterBottom>
                 Tipo de equivalência
               </Typography>
               <RadioGroup
@@ -1185,7 +1197,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
 
           <Divider sx={{ my: 2 }} />
 
-          <Typography variant="subtitle2" gutterBottom>
+          <Typography color="text.primary" variant="subtitle2" gutterBottom>
             Preview de impacto
           </Typography>
           {selectionInvalid && !selectionMessage && (
@@ -1195,25 +1207,30 @@ export const RiskCatalogEquivalencesPage: FC = () => {
               preview.
             </Typography>
           )}
-          {loadingPreview && <Typography>Calculando impacto…</Typography>}
+          {loadingPreview && (
+            <Typography color="text.primary">Calculando impacto…</Typography>
+          )}
           {aliasPreviews.map((preview) => {
             const selected = selectedAliases.find(
               (alias) => alias.item.id === preview.alias.id,
             );
             return (
-              <Paper
+              <Box
                 key={preview.alias.id}
-                variant="outlined"
                 sx={{
                   p: 2,
                   mt: 2,
                   overflow: 'hidden',
-                  borderColor: selected?.allowCrossScope
-                    ? 'secondary.light'
-                    : 'warning.light',
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
                 }}
               >
-                <Typography variant="subtitle2" gutterBottom sx={fullTextSx}>
+                <Typography
+                  color="text.primary"
+                  variant="subtitle2"
+                  gutterBottom
+                  sx={fullTextSx}
+                >
                   Alias: {preview.alias.label}
                   {selected?.allowCrossScope ? ' (global)' : ''}
                 </Typography>
@@ -1227,7 +1244,9 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                   {preview.alias.system ? ' · Sistema' : ''}
                 </Typography>
                 {preview.isLoading && (
-                  <Typography variant="body2">Calculando…</Typography>
+                  <Typography color="text.primary" variant="body2">
+                    Calculando…
+                  </Typography>
                 )}
                 {preview.isError && (
                   <Alert severity="error">
@@ -1235,7 +1254,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                   </Alert>
                 )}
                 {preview.data && renderSingleImpactPreview(preview.data)}
-              </Paper>
+              </Box>
             );
           })}
           {allPreviewsLoaded && validSelectedAliases.length > 0 && (
@@ -1252,9 +1271,8 @@ export const RiskCatalogEquivalencesPage: FC = () => {
           )}
 
           <Box mt={2}>
-            <Button
-              variant="contained"
-              color="primary"
+            <SActionButton
+              appearance="brand-heavy"
               disabled={!canConfirm}
               onClick={handleOpenConfirm}
             >
@@ -1262,11 +1280,11 @@ export const RiskCatalogEquivalencesPage: FC = () => {
               {validSelectedAliases.length > 1
                 ? ` (${validSelectedAliases.length})`
                 : ''}
-            </Button>
+            </SActionButton>
           </Box>
-        </Paper>
+        </Box>
 
-        <Paper variant="outlined" sx={{ p: 2 }}>
+        <Box sx={{ p: 2 }}>
           <Box
             display="flex"
             justifyContent="space-between"
@@ -1275,7 +1293,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
             gap={1}
             mb={2}
           >
-            <Typography variant="subtitle1">
+            <Typography color="text.primary" variant="subtitle1">
               Equivalências registradas
               {loadingEquivalences ? ' (carregando…)' : ''}
             </Typography>
@@ -1297,15 +1315,12 @@ export const RiskCatalogEquivalencesPage: FC = () => {
               );
 
               return (
-                <Paper
+                <Box
                   key={group.key}
-                  variant="outlined"
                   sx={{
                     p: 2,
-                    borderColor: group.hasGlobalEquivalence
-                      ? 'warning.main'
-                      : 'divider',
-                    borderWidth: group.hasGlobalEquivalence ? 2 : 1,
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
                   }}
                 >
                   <Box
@@ -1315,7 +1330,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                     flexWrap="wrap"
                     alignItems="flex-start"
                   >
-                    <Box flex={1} minWidth={280}>
+                    <Box flex={1} minWidth={0}>
                       <Box
                         display="flex"
                         flexWrap="wrap"
@@ -1351,26 +1366,36 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                         )}
                       </Box>
 
-                      <Paper
-                        variant="outlined"
+                      <Box
                         sx={{
                           p: 1.5,
                           mb: 1,
-                          borderColor: 'success.light',
-                          bgcolor: 'success.50',
+                          borderLeft: '2px solid',
+                          borderColor: 'success.main',
+                          pl: 6,
                         }}
                       >
                         <Typography
+                          color="text.primary"
                           variant="caption"
-                          color="success.dark"
+                          sx={(theme) => ({
+                            color:
+                              theme.palette.mode === 'dark'
+                                ? theme.palette.success.light
+                                : theme.palette.success.dark,
+                          })}
                           fontWeight={600}
                         >
                           Canônico
                         </Typography>
-                        <Typography variant="body2" sx={fullTextSx}>
+                        <Typography
+                          color="text.primary"
+                          variant="body2"
+                          sx={fullTextSx}
+                        >
                           {group.canonicalLabel}
                         </Typography>
-                      </Paper>
+                      </Box>
 
                       <Typography variant="body2" color="text.secondary">
                         {group.aliasCount}{' '}
@@ -1380,10 +1405,8 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                       </Typography>
                     </Box>
 
-                    <Button
+                    <SActionButton
                       size="small"
-                      variant="outlined"
-                      color="inherit"
                       startIcon={
                         isExpanded ? <ExpandLessIcon /> : <ExpandMoreIcon />
                       }
@@ -1391,7 +1414,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                       sx={{ alignSelf: 'flex-start' }}
                     >
                       {isExpanded ? 'Recolher' : 'Expandir'}
-                    </Button>
+                    </SActionButton>
                   </Box>
 
                   {isExpanded && (
@@ -1403,17 +1426,15 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                         )?.companyName;
 
                         return (
-                          <Paper
+                          <Box
                             key={eq.id}
-                            variant="outlined"
                             sx={{
                               p: 1.5,
+                              borderLeft: '2px solid',
                               borderColor: aliasGlobal
-                                ? 'warning.light'
+                                ? 'warning.main'
                                 : 'divider',
-                              bgcolor: eq.revokedAt
-                                ? 'action.hover'
-                                : 'background.paper',
+                              pl: 6,
                             }}
                           >
                             <Box
@@ -1423,7 +1444,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                               flexWrap="wrap"
                               alignItems="flex-start"
                             >
-                              <Box flex={1} minWidth={240}>
+                              <Box flex={1} minWidth={0}>
                                 <Box
                                   display="flex"
                                   flexWrap="wrap"
@@ -1451,7 +1472,11 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                                     />
                                   )}
                                 </Box>
-                                <Typography variant="body2" sx={fullTextSx}>
+                                <Typography
+                                  color="text.primary"
+                                  variant="body2"
+                                  sx={fullTextSx}
+                                >
                                   {eq.aliasLabel}
                                 </Typography>
                                 {aliasCompany && (
@@ -1496,7 +1521,6 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                                 <Button
                                   size="small"
                                   color="error"
-                                  variant="outlined"
                                   onClick={() => {
                                     setRevokeTarget(eq);
                                     setRevokeReason('');
@@ -1506,12 +1530,12 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                                 </Button>
                               )}
                             </Box>
-                          </Paper>
+                          </Box>
                         );
                       })}
                     </Box>
                   )}
-                </Paper>
+                </Box>
               );
             })}
             {!loadingEquivalences && equivalenceGroups.length === 0 && (
@@ -1520,27 +1544,35 @@ export const RiskCatalogEquivalencesPage: FC = () => {
               </Typography>
             )}
           </Box>
-        </Paper>
+        </Box>
 
         <Dialog
+          sx={{
+            color: 'text.primary',
+            '& .MuiFormControlLabel-label': { color: 'text.primary' },
+          }}
           open={confirmCreateOpen}
           onClose={() => !isCreating && setConfirmCreateOpen(false)}
           maxWidth="md"
           fullWidth
         >
-          <DialogTitle>
+          <DialogTitle sx={{ color: 'text.primary' }}>
             Confirmar equivalência
             {validSelectedAliases.length > 1
               ? ` (${validSelectedAliases.length} aliases)`
               : ''}
           </DialogTitle>
           <DialogContent>
-            <Typography gutterBottom>
+            <Typography color="text.primary" gutterBottom>
               Registrar {validSelectedAliases.length}{' '}
               {validSelectedAliases.length === 1 ? 'alias' : 'aliases'}{' '}
               apontando para o canônico?
             </Typography>
-            <Typography variant="body2" sx={{ ...fullTextSx, mt: 1 }}>
+            <Typography
+              color="text.primary"
+              variant="body2"
+              sx={{ ...fullTextSx, mt: 1 }}
+            >
               <strong>Canônico:</strong> {canonicalItem?.label}
             </Typography>
             <List dense>
@@ -1552,6 +1584,7 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                       alias.item.system ? ' · Sistema' : ''
                     }${alias.allowCrossScope ? ' · Global' : ''}`}
                     primaryTypographyProps={{ sx: fullTextSx }}
+                    secondaryTypographyProps={{ color: 'text.secondary' }}
                   />
                 </ListItem>
               ))}
@@ -1571,7 +1604,11 @@ export const RiskCatalogEquivalencesPage: FC = () => {
                     key={result.alias.id}
                     severity={result.success ? 'success' : 'error'}
                   >
-                    <Typography variant="body2" sx={fullTextSx}>
+                    <Typography
+                      color="text.primary"
+                      variant="body2"
+                      sx={fullTextSx}
+                    >
                       {result.alias.label}
                     </Typography>
                     {result.success
@@ -1582,26 +1619,32 @@ export const RiskCatalogEquivalencesPage: FC = () => {
               </Box>
             )}
           </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={() => setConfirmCreateOpen(false)}
-              disabled={isCreating}
-            >
-              {batchCreateResults ? 'Fechar' : 'Cancelar'}
-            </Button>
-            {!batchCreateResults && (
-              <Button
-                variant="contained"
-                onClick={handleCreate}
-                disabled={isCreating}
-              >
-                {isCreating ? 'Registrando…' : 'Confirmar'}
-              </Button>
-            )}
-          </DialogActions>
+          <SModalButtons
+            sx={{ p: 6 }}
+            buttons={[
+              {
+                text: batchCreateResults ? 'Fechar' : 'Cancelar',
+                onClick: () => setConfirmCreateOpen(false),
+                disabled: isCreating,
+              },
+              ...(!batchCreateResults
+                ? [
+                    {
+                      text: isCreating ? 'Registrando…' : 'Confirmar',
+                      onClick: handleCreate,
+                      disabled: isCreating,
+                    },
+                  ]
+                : []),
+            ]}
+          />
         </Dialog>
 
         <Dialog
+          sx={{
+            color: 'text.primary',
+            '& .MuiFormControlLabel-label': { color: 'text.primary' },
+          }}
           open={confirmGlobalAliasOpen}
           onClose={() => {
             setConfirmGlobalAliasOpen(false);
@@ -1610,18 +1653,28 @@ export const RiskCatalogEquivalencesPage: FC = () => {
           maxWidth="sm"
           fullWidth
         >
-          <DialogTitle>Adicionar alias global</DialogTitle>
+          <DialogTitle sx={{ color: 'text.primary' }}>
+            Adicionar alias global
+          </DialogTitle>
           <DialogContent>
-            <Typography gutterBottom>
+            <Typography color="text.primary" gutterBottom>
               Incluir este item de outra empresa como alias global do canônico?
             </Typography>
-            <Typography variant="body2" sx={{ ...fullTextSx, mt: 1 }}>
+            <Typography
+              color="text.primary"
+              variant="body2"
+              sx={{ ...fullTextSx, mt: 1 }}
+            >
               <strong>Canônico:</strong> {canonicalItem?.label}
             </Typography>
             <Typography variant="body2" color="text.secondary">
               {canonicalItem?.companyName}
             </Typography>
-            <Typography variant="body2" sx={{ ...fullTextSx, mt: 1 }}>
+            <Typography
+              color="text.primary"
+              variant="body2"
+              sx={{ ...fullTextSx, mt: 1 }}
+            >
               <strong>Alias:</strong> {pendingGlobalAlias?.label}
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -1631,34 +1684,39 @@ export const RiskCatalogEquivalencesPage: FC = () => {
               {RISK_CATALOG_GLOBAL_EQUIVALENCE_CONFIRM_MESSAGE}
             </Alert>
           </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={() => {
-                setConfirmGlobalAliasOpen(false);
-                setPendingGlobalAlias(null);
-              }}
-            >
-              Cancelar
-            </Button>
-            <Button
-              variant="contained"
-              color="secondary"
-              onClick={handleConfirmGlobalAlias}
-            >
-              Confirmar alias global
-            </Button>
-          </DialogActions>
+          <SModalButtons
+            sx={{ p: 6 }}
+            buttons={[
+              {
+                text: 'Cancelar',
+                onClick: () => {
+                  setConfirmGlobalAliasOpen(false);
+                  setPendingGlobalAlias(null);
+                },
+              },
+              {
+                text: 'Confirmar alias global',
+                onClick: handleConfirmGlobalAlias,
+              },
+            ]}
+          />
         </Dialog>
 
         <Dialog
+          sx={{
+            color: 'text.primary',
+            '& .MuiFormControlLabel-label': { color: 'text.primary' },
+          }}
           open={Boolean(revokeTarget)}
           onClose={() => setRevokeTarget(null)}
           maxWidth="sm"
           fullWidth
         >
-          <DialogTitle>Revogar equivalência</DialogTitle>
+          <DialogTitle sx={{ color: 'text.primary' }}>
+            Revogar equivalência
+          </DialogTitle>
           <DialogContent>
-            <Typography gutterBottom>
+            <Typography color="text.primary" gutterBottom>
               Revogar equivalência entre &quot;{revokeTarget?.aliasLabel}&quot;
               e &quot;{revokeTarget?.canonicalLabel}&quot;?
             </Typography>
@@ -1672,17 +1730,18 @@ export const RiskCatalogEquivalencesPage: FC = () => {
               sx={{ mt: 2 }}
             />
           </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setRevokeTarget(null)}>Cancelar</Button>
-            <Button
-              color="error"
-              variant="contained"
-              disabled={!revokeReason.trim() || revokeMutation.isPending}
-              onClick={handleRevoke}
-            >
-              Revogar
-            </Button>
-          </DialogActions>
+          <SModalButtons
+            sx={{ p: 6 }}
+            buttons={[
+              { text: 'Cancelar', onClick: () => setRevokeTarget(null) },
+              {
+                text: 'Revogar',
+                color: 'error',
+                disabled: !revokeReason.trim() || revokeMutation.isPending,
+                onClick: handleRevoke,
+              },
+            ]}
+          />
         </Dialog>
       </Box>
     </SAuthShow>

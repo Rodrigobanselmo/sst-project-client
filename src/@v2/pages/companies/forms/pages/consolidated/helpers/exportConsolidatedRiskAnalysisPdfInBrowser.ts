@@ -99,6 +99,7 @@ export async function exportConsolidatedRiskAnalysisPdfInBrowser(
   await yieldToUI();
 
   const element = React.createElement(PdfFormRiskAnalysis, {
+    refined: true,
     data: dataset,
     meta: {
       formName: params.formName,

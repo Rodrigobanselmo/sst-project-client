@@ -61,9 +61,11 @@ import { NavigationCatalogueLevels } from './NavigationCatalogueLevels';
 function LegacyCompanyWorkspaceContextualNav({
   companyId,
   revealNavigationCenter = false,
+  moduleChildren,
 }: {
   companyId?: string;
   revealNavigationCenter?: boolean;
+  moduleChildren?: ReactNode;
 }) {
   const compactPreview = useContext(CompactNavigationPreviewContext);
   const router = useRouter();
@@ -232,6 +234,7 @@ function LegacyCompanyWorkspaceContextualNav({
         gap: 2,
         flexShrink: 0,
         maxWidth: '100%',
+        ...(moduleChildren ? { width: '100%' } : {}),
         flexWrap: { xs: 'wrap', sm: 'nowrap' },
         mt: activeId === 'characterization' ? 0 : '20px',
       }}
@@ -244,7 +247,16 @@ function LegacyCompanyWorkspaceContextualNav({
           mt: 'var(--company-navigation-node-center, 30px)',
         }}
       />
-      {compactPreview ? (
+      {moduleChildren ? (
+        <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+          {compactPreview ? (
+            companyModulePicker
+          ) : (
+            <NavigationLevelLabel label={currentModuleLabel ?? 'Formulários'} />
+          )}
+          {moduleChildren}
+        </Box>
+      ) : compactPreview ? (
         companyModulePicker
       ) : (
         <NavigationLevelLabel
@@ -262,6 +274,7 @@ function LegacyCompanyWorkspaceContextualNav({
   ) : (
     legacyAreaSelector
   );
+  if (activeId === 'forms' && moduleChildren) return areaSelector;
   if (isCompanyModelsPathname(router.pathname) || activeId === 'programs') {
     return (
       <Box
@@ -642,6 +655,7 @@ export function CompanyWorkspaceContextualNav({
   companyId?: string;
   revealNavigationCenter?: boolean;
   catalogueOnly?: boolean;
+  moduleChildren?: ReactNode;
 }) {
   const brackets = useSyncExternalStore(
     subscribeNavigationMode,

@@ -1,13 +1,13 @@
 import dynamic from 'next/dynamic';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import { useRouter } from 'next/router';
 
-import { SPageHeader } from '@v2/components/molecules/SPageHeader/SPageHeader';
-import { Box, CircularProgress, Tab, Tabs, Typography } from '@mui/material';
+import { Box, CircularProgress, Typography } from '@mui/material';
 import { SContainer } from 'components/atoms/SContainer';
 import { SHeaderTag } from 'components/atoms/SHeaderTag/SHeaderTag';
 
 import { ConsolidatedViewTab } from './consolidated-view-tab.types';
+import { FormConsolidatedNavigation } from './components/FormConsolidatedNavigation';
 
 const FormConsolidatedViewClientOnly = dynamic(
   () =>
@@ -62,23 +62,6 @@ export const FormConsolidatedViewPage = () => {
   const applicationIds = parseApplicationIds(router.query.applicationIds);
   const activeTab = parseActiveTab(router.query.tab);
 
-  const handleTabChange = useCallback(
-    (_: React.SyntheticEvent, value: ConsolidatedViewTab) => {
-      void router.push(
-        {
-          pathname: router.pathname,
-          query: {
-            ...router.query,
-            tab: value,
-          },
-        },
-        undefined,
-        { shallow: true },
-      );
-    },
-    [router],
-  );
-
   const openTab = useCallback(
     (tab: ConsolidatedViewTab) => {
       if (activeTab === tab) return;
@@ -98,52 +81,19 @@ export const FormConsolidatedViewPage = () => {
     [activeTab, router],
   );
 
-  const tabs = useMemo(
-    () => (
-      <Tabs
-        value={activeTab}
-        onChange={handleTabChange}
-        variant="scrollable"
-        scrollButtons="auto"
-        sx={{
-          minHeight: 48,
-          '& .MuiTab-root': {
-            minHeight: 48,
-            fontSize: 14,
-            fontWeight: 600,
-            textTransform: 'none',
-          },
-        }}
-      >
-        <Tab label="Resumo" value="summary" />
-        <Tab label="Participantes" value="participants" />
-        <Tab label="Gráficos" value="charts" />
-        <Tab label="Indicadores" value="indicators" />
-        <Tab label="Análise de Riscos" value="risk-analysis" />
-      </Tabs>
-    ),
-    [activeTab, handleTabChange],
-  );
-
   return (
     <>
       <SHeaderTag title="Formulários consolidados" />
       <SContainer>
-        <SPageHeader mb={2} title="Visão consolidada do grupo" />
-
-        <Box
-          sx={{
-            position: 'sticky',
-            top: 0,
-            zIndex: 10,
-            bgcolor: 'background.paper',
-            borderBottom: 1,
-            borderColor: 'divider',
-            mb: 3,
-          }}
-        >
-          {tabs}
-        </Box>
+        <FormConsolidatedNavigation
+          companyId={
+            typeof router.query.companyId === 'string'
+              ? router.query.companyId
+              : ''
+          }
+          activeTab={activeTab}
+          onChange={openTab}
+        />
 
         <FormConsolidatedViewClientOnly
           companyGroupId={companyGroupId}

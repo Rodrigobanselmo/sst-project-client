@@ -1,4 +1,3 @@
-import { navigationLineSx } from 'components/organisms/main/CompanyFlow/navigation-connectors';
 import { FormsNavigationBranch } from './FormsNavigationBranch';
 import { Box } from '@mui/material';
 import AssignmentOutlined from '@mui/icons-material/AssignmentOutlined';
@@ -7,6 +6,7 @@ import QuizOutlined from '@mui/icons-material/QuizOutlined';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
 import { CompanyWorkspaceContextualNav } from 'components/organisms/main/CompanyFlow/CompanyWorkspaceContextualNav';
 import { GridNavigationSelector } from 'components/organisms/main/CompanyFlow/GridNavigationSelector';
+import { NavigationGroupTitle } from 'components/organisms/main/CompanyFlow/NavigationGroupTitle';
 import {
   getFormsSubareaNavItems,
   getFormsTabListPath,
@@ -46,28 +46,11 @@ export function FormsNavigation({
         mb: 12,
       }}
     >
-      <CompanyWorkspaceContextualNav companyId={companyId}>
-        <Box
-          data-navigation-legacy-continuation="true"
-          sx={{
-            flex: { xs: '1 1 100%', md: '1 1 0' },
-            minWidth: 0,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            '&::before': {
-              content: '\"\"',
-              ...navigationLineSx,
-            },
-          }}
-        >
-          <Box sx={{ minWidth: 0 }}>
-            <Box
-              data-navigation-redundant-title="true"
-              sx={{ color: 'text.secondary', fontSize: 11, mb: 3 }}
-            >
-              Páginas de Formulários
-            </Box>
+      <CompanyWorkspaceContextualNav
+        companyId={companyId}
+        moduleChildren={
+          <FormsNavigationBranch columns={1}>
+            <NavigationGroupTitle>Páginas de Formulários</NavigationGroupTitle>
             <GridNavigationSelector
               presentation="cards"
               id="forms-section"
@@ -90,9 +73,9 @@ export function FormsNavigation({
                 {children}
               </FormsNavigationBranch>
             )}
-          </Box>
-        </Box>
-      </CompanyWorkspaceContextualNav>
+          </FormsNavigationBranch>
+        }
+      />
     </Box>
   );
 }

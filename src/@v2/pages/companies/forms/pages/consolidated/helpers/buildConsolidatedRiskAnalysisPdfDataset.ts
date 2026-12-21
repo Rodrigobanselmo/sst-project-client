@@ -15,6 +15,7 @@ import type { AcceptedSystemRiskMatrixPresentation } from '@v2/services/security
 
 import {
   buildConsolidatedRiskFactorGroups,
+  buildConsolidatedRiskFilteredSummary,
   buildConsolidatedRiskViewSections,
   CONSOLIDATED_RISK_GROUP_BY_LABELS,
   ConsolidatedRiskGroupByMode,
@@ -123,7 +124,9 @@ export function buildConsolidatedRiskRecorteLabel(params: {
   const parts = ['visão consolidada read-only'];
 
   if (params.groupBy !== 'none') {
-    parts.push(`organizar por: ${CONSOLIDATED_RISK_GROUP_BY_LABELS[params.groupBy]}`);
+    parts.push(
+      `organizar por: ${CONSOLIDATED_RISK_GROUP_BY_LABELS[params.groupBy]}`,
+    );
   }
 
   if (params.companyFilter) {
@@ -173,8 +176,7 @@ export function buildConsolidatedRiskAnalysisPdfDataset(params: {
   }));
 
   const factors = viewSections.flatMap((section) => section.factors);
-  const { summary } = params.riskAnalysisData;
-  const warningsCount = params.riskAnalysisData.warnings?.length ?? 0;
+  const summary = buildConsolidatedRiskFilteredSummary(params.filteredItems);
 
   const consolidatedSummary = [
     `${summary.totalApplications} aplicações`,
@@ -183,7 +185,6 @@ export function buildConsolidatedRiskAnalysisPdfDataset(params: {
     `${summary.totalRiskFactors} fatores de risco`,
     `${summary.totalSectors ?? 0} setores/unidades`,
     `${summary.totalRiskAnalyses} análises IA já registradas`,
-    ...(warningsCount > 0 ? [`${warningsCount} avisos`] : []),
   ];
 
   return {

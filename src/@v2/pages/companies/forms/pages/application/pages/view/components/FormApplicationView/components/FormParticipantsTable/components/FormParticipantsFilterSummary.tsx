@@ -17,6 +17,7 @@ const FormParticipantsAdherenceEvolutionChart = dynamic(
 );
 
 type Props = {
+  unframed?: boolean;
   summary: IFormParticipantsFilterSummary;
   isLoading?: boolean;
   evolution?: IFormParticipantsAdherenceEvolutionModel;
@@ -27,6 +28,7 @@ type Props = {
 
 export const FormParticipantsFilterSummary = ({
   summary,
+  unframed = false,
   isLoading,
   evolution,
   evolutionLoading,
@@ -45,7 +47,7 @@ export const FormParticipantsFilterSummary = ({
 
   return (
     <SPaper
-      className="polished-form-panel"
+      className={unframed ? undefined : 'polished-form-panel'}
       sx={{
         px: 2.5,
         pt: 2,
@@ -56,6 +58,13 @@ export const FormParticipantsFilterSummary = ({
         borderColor: 'divider',
         backgroundColor: 'transparent',
         backgroundImage: 'none',
+        ...(unframed && {
+          border: 0,
+          borderRadius: 0,
+          boxShadow: 'none',
+          WebkitBoxShadow: 'none',
+          px: 0,
+        }),
       }}
     >
       <Typography
@@ -97,7 +106,7 @@ export const FormParticipantsFilterSummary = ({
           <Typography
             variant="body2"
             textAlign="center"
-            color="warning.main"
+            color={unframed ? 'text.secondary' : 'warning.main'}
             fontWeight={700}
             mb={0.75}
           >
@@ -165,7 +174,21 @@ export const FormParticipantsFilterSummary = ({
                   ? 'Respostas recebidas'
                   : 'Responderam'}
               </SText>
-              <Typography variant="h6" component="span" color="success.main">
+              <Typography
+                variant="h6"
+                component="span"
+                color="success.main"
+                sx={
+                  unframed
+                    ? {
+                        color: (theme) =>
+                          theme.palette.success[
+                            theme.palette.mode === 'dark' ? 'light' : 'dark'
+                          ],
+                      }
+                    : undefined
+                }
+              >
                 {summary.respondedCount}
               </Typography>
             </Box>

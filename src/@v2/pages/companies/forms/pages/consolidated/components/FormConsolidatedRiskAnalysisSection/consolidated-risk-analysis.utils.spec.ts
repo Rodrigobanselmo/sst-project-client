@@ -13,6 +13,7 @@ import { FRPS_OCCUPATIONAL_FILTER_LEVELS } from '@v2/pages/companies/forms/pages
 
 import {
   buildConsolidatedRiskFactorGroups,
+  buildConsolidatedRiskFilteredSummary,
   buildConsolidatedRiskViewSections,
   filterConsolidatedRiskItems,
   toConsolidatedRiskLevelFilterLabel,
@@ -74,7 +75,12 @@ function item(
 describe('filtro de nível do consolidado', () => {
   it('com os cinco níveis ativos não restringe, inclusive sem classificação', () => {
     const items = [
-      item({ id: 'a', riskFactorId: 'f', riskLevel: 2, occupationalRisk: 'Baixo' }),
+      item({
+        id: 'a',
+        riskFactorId: 'f',
+        riskLevel: 2,
+        occupationalRisk: 'Baixo',
+      }),
       item({
         id: 'b',
         riskFactorId: 'f',
@@ -132,7 +138,10 @@ describe('filtro de nível do consolidado', () => {
       visible.map((entry) => entry.id),
       ['alto-texto-errado'],
     );
-    assert.equal(toConsolidatedRiskLevelFilterLabel(new Set([5])), 'Muito Alto');
+    assert.equal(
+      toConsolidatedRiskLevelFilterLabel(new Set([5])),
+      'Muito Alto',
+    );
     assert.equal(
       toConsolidatedRiskLevelFilterLabel(new Set([2, 3])),
       'Baixo, Moderado',
@@ -226,7 +235,80 @@ describe('filtro de nível do consolidado', () => {
     assert.match(source, /FrpsOccupationalRiskFilter/);
     assert.equal(source.includes('consolidated-risk-level-filter'), false);
     assert.equal(source.includes('setRiskLevelFilter'), false);
-    assert.match(source, /toConsolidatedRiskLevelFilterLabel\(selectedRiskLevels\)/);
+    assert.match(
+      source,
+      /toConsolidatedRiskLevelFilterLabel\(selectedRiskLevels\)/,
+    );
     assert.match(source, /selectedRiskLevels,/);
+  });
+});
+
+describe('resumo do recorte filtrado', () => {
+  const records = [
+    item({
+      id: 'a',
+      hierarchyId: 'same-sector',
+      riskFactorId: 'risk-1',
+      riskLevel: 3,
+      occupationalRisk: 'Moderado',
+      riskAnalysisId: 'ai-1',
+    }),
+    item({
+      id: 'b',
+      hierarchyId: 'same-sector',
+      riskFactorId: 'risk-2',
+      riskLevel: 2,
+      occupationalRisk: 'Baixo',
+    }),
+    item({
+      id: 'c',
+      companyId: 'company-2',
+      formApplicationId: 'app-2',
+      hierarchyId: 'same-sector',
+      riskFactorId: 'risk-1',
+      riskLevel: 3,
+      occupationalRisk: 'Moderado',
+      riskAnalysisId: 'ai-2',
+    }),
+  ];
+  it('conta entidades distintas sem confundir setores de aplicações diferentes', () => {
+    assert.deepEqual(buildConsolidatedRiskFilteredSummary(records), {
+      totalApplications: 2,
+      totalCompanies: 2,
+      totalConsolidatedRecords: 3,
+      totalRiskFactors: 2,
+      totalSectors: 2,
+      totalRiskAnalyses: 2,
+    });
+  });
+  it('acompanha a combinação dos filtros de empresa e NRO', () => {
+    const filtered = filterConsolidatedRiskItems(records, {
+      ...baseFilters,
+      companyFilter: 'company-1',
+      selectedRiskLevels: new Set([3]),
+    });
+    assert.deepEqual(buildConsolidatedRiskFilteredSummary(filtered), {
+      totalApplications: 1,
+      totalCompanies: 1,
+      totalConsolidatedRecords: 1,
+      totalRiskFactors: 1,
+      totalSectors: 1,
+      totalRiskAnalyses: 1,
+    });
+  });
+  it('zera todos os totais para um recorte vazio', () => {
+    const filtered = filterConsolidatedRiskItems(records, {
+      ...baseFilters,
+      search: 'sem correspondência',
+      selectedRiskLevels: allLevels,
+    });
+    assert.deepEqual(buildConsolidatedRiskFilteredSummary(filtered), {
+      totalApplications: 0,
+      totalCompanies: 0,
+      totalConsolidatedRecords: 0,
+      totalRiskFactors: 0,
+      totalSectors: 0,
+      totalRiskAnalyses: 0,
+    });
   });
 });

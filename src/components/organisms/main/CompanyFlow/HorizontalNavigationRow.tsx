@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { Box } from '@mui/material';
 import { getCompanyNavigationColor } from './navigation-colors';
 import { NAVIGATION_ROULETTE_RESTING_PAD_PX } from './navigation-typography';
@@ -13,8 +13,53 @@ export function HorizontalNavigationRow({
   children: ReactNode;
 }) {
   const record = useCharacterizationRecord();
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!enabled || !row) return;
+
+    const updateDestination = () => {
+      const nodes = Array.from(
+        row.querySelectorAll<HTMLElement>(
+          '[data-compact-navigation-node="true"]',
+        ),
+      ).filter(
+        (node) =>
+          node.closest('[data-navigation-horizontal-row="true"]') === row &&
+          !node.closest('[data-navigation-history-outlet="true"]') &&
+          node.getClientRects().length > 0,
+      );
+      const destination = nodes.at(-1);
+      row
+        .querySelectorAll('[data-navigation-roulette-current]')
+        .forEach((node) => {
+          if (node !== destination)
+            node.removeAttribute('data-navigation-roulette-current');
+        });
+      destination?.setAttribute('data-navigation-roulette-current', 'true');
+    };
+
+    updateDestination();
+    // Page and record levels can arrive after asynchronous navigation loads.
+    const observer = new MutationObserver(updateDestination);
+    observer.observe(row, { childList: true, subtree: true });
+    const resizeObserver = new ResizeObserver(updateDestination);
+    resizeObserver.observe(row);
+    return () => {
+      observer.disconnect();
+      resizeObserver.disconnect();
+      row
+        .querySelectorAll('[data-navigation-roulette-current]')
+        .forEach((node) => {
+          node.removeAttribute('data-navigation-roulette-current');
+        });
+    };
+  }, [enabled]);
+
   return (
     <Box
+      ref={rowRef}
       data-navigation-horizontal-row={enabled ? 'true' : undefined}
       data-navigation-record-spacing={
         enabled && record?.kind ? 'true' : undefined
@@ -86,6 +131,16 @@ export function HorizontalNavigationRow({
                 whiteSpace: 'nowrap',
                 maxWidth: '420px',
               },
+              '&&&& [data-compact-navigation-node="true"][data-navigation-roulette-current="true"]':
+                {
+                  color: getCompanyNavigationColor(theme),
+                  background: 'transparent',
+                  '& .MuiSvgIcon-root, & .MuiButton-startIcon, & .MuiButton-endIcon':
+                    {
+                      color: 'inherit',
+                    },
+                  '&:hover': { background: 'transparent' },
+                },
               '&& [data-navigation-horizontal-root-container="true"]': {
                 height: '36px',
                 display: 'flex',

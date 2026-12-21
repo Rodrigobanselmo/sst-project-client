@@ -1,11 +1,8 @@
+import { SToolbarAccordion } from '@v2/components/organisms/SToolbarAccordion/SToolbarAccordion';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useEffect, useMemo, useState } from 'react';
 
-import {
-  Alert,
-  Box,
-  CircularProgress,
-  Skeleton,
-} from '@mui/material';
+import { Alert, Box, CircularProgress, Skeleton } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 
@@ -68,17 +65,22 @@ export function FormConsolidatedNarrativeSection({
   const { showConfirmation } = useConfirmationModal();
   const { enqueueSnackbar } = useSnackbar();
   const [aiConfigDialogOpen, setAiConfigDialogOpen] = useState(false);
-  const [aiMasterConfig, setAiMasterConfig] = useState<SystemAiMasterConfig>({});
+  const [aiMasterConfig, setAiMasterConfig] = useState<SystemAiMasterConfig>(
+    {},
+  );
 
   const normalizedScope = useMemo(
     () => normalizeConsolidatedIndicatorsNarrativeScope(scope),
     [scope],
   );
 
-  const scopeKey = buildConsolidatedIndicatorsNarrativeScopeKey(normalizedScope, {
-    companyGroupId,
-    applicationIds,
-  });
+  const scopeKey = buildConsolidatedIndicatorsNarrativeScopeKey(
+    normalizedScope,
+    {
+      companyGroupId,
+      applicationIds,
+    },
+  );
 
   const scopeQueryKey = [
     ...getConsolidatedIndicatorsNarrativeDiagnosticQueryKey(
@@ -188,8 +190,9 @@ export function FormConsolidatedNarrativeSection({
         (generateError as { response?: { status?: number } })?.response?.status,
       );
       const messageFromApi =
-        typeof (generateError as { response?: { data?: { message?: unknown } } })
-          ?.response?.data?.message === 'string'
+        typeof (
+          generateError as { response?: { data?: { message?: unknown } } }
+        )?.response?.data?.message === 'string'
           ? (generateError as { response?: { data?: { message?: string } } })
               .response!.data!.message
           : null;
@@ -214,9 +217,12 @@ export function FormConsolidatedNarrativeSection({
 
         if (existing) {
           queryClient.setQueryData(scopeQueryKey, existing);
-          enqueueSnackbar('Diagnóstico existente carregado para o agrupamento atual.', {
-            variant: 'info',
-          });
+          enqueueSnackbar(
+            'Diagnóstico existente carregado para o agrupamento atual.',
+            {
+              variant: 'info',
+            },
+          );
           return false;
         }
 
@@ -236,7 +242,9 @@ export function FormConsolidatedNarrativeSection({
           regenerate: true,
         });
         queryClient.setQueryData(scopeQueryKey, regenerated);
-        enqueueSnackbar('Regeração iniciada com sucesso.', { variant: 'success' });
+        enqueueSnackbar('Regeração iniciada com sucesso.', {
+          variant: 'success',
+        });
         void refetch();
         return true;
       }
@@ -251,7 +259,10 @@ export function FormConsolidatedNarrativeSection({
   };
 
   const handleGenerate = async (regenerate: boolean) => {
-    const masterOverrides = buildMasterAiRequestOverrides(isMaster, aiMasterConfig);
+    const masterOverrides = buildMasterAiRequestOverrides(
+      isMaster,
+      aiMasterConfig,
+    );
     await handleGenerateCommon({
       regenerate,
       customPrompt: masterOverrides.customPrompt,
@@ -273,10 +284,10 @@ export function FormConsolidatedNarrativeSection({
   useEffect(() => {
     if (!isError) return;
     const message =
-      typeof (error as { response?: { data?: { message?: unknown } } })?.response
-        ?.data?.message === 'string'
-        ? (error as { response?: { data?: { message?: string } } }).response!.data!
-            .message
+      typeof (error as { response?: { data?: { message?: unknown } } })
+        ?.response?.data?.message === 'string'
+        ? (error as { response?: { data?: { message?: string } } }).response!
+            .data!.message
         : 'Falha ao carregar o diagnóstico narrativo deste agrupamento.';
 
     enqueueSnackbar(message, { variant: 'error' });
@@ -284,108 +295,102 @@ export function FormConsolidatedNarrativeSection({
 
   return (
     <>
-      <Box
-        sx={{
-          p: 3,
-          borderRadius: 1,
-          border: '1px solid',
-          borderColor: 'grey.200',
-          bgcolor: 'grey.50',
-        }}
-      >
-        <SFlex justifyContent="space-between" alignItems="flex-start" gap={2} mb={2}>
-          <Box>
-            <SText fontSize={16} fontWeight="bold">
-              Diagnóstico narrativo com IA
-            </SText>
-            <SText fontSize={13} color="text.secondary" mt={4}>
-              Síntese em texto dos indicadores de qualidade exibidos neste
-              agrupamento consolidado (construtos/sessões e, quando aplicável,
-              perguntas). A geração só ocorre quando você solicitar.
-            </SText>
-          </Box>
+      <SToolbarAccordion
+        defaultExpanded={false}
+        title="Diagnóstico narrativo com IA"
+        icon={<AutoAwesomeOutlinedIcon sx={{ fontSize: 24 }} />}
+        commands={
           <AiActionButtonGroup
-            variant="s-button-shade"
+            actionAppearance="command"
             label={generateButtonLabel}
             loading={isGenerating}
             disabled={showProcessing || isGenerating}
             onExecute={() => void handleGenerate(isDone)}
             onConfigure={() => setAiConfigDialogOpen(true)}
+            configureLabel="Configurar diagnóstico com IA"
             isMaster={isMaster}
-            sButtonProps={{ color: 'primary' }}
           />
-        </SFlex>
-
-        {isLoading ? (
-          <Skeleton variant="rectangular" height={120} />
-        ) : isError ? (
-          <Alert severity="error">
-            Não foi possível carregar o diagnóstico narrativo deste agrupamento.
-            Tente atualizar a página ou gerar novamente.
-          </Alert>
-        ) : showProcessing ? (
-          <SFlex alignItems="center" gap={2} py={2}>
-            <CircularProgress size={22} />
-            <SText fontSize={14} color="text.secondary">
-              Gerando diagnóstico narrativo… Isso pode levar alguns minutos.
-            </SText>
-            {isFetching && !isLoading ? (
-              <SText fontSize={12} color="text.disabled">
-                (atualizando)
-              </SText>
-            ) : null}
-          </SFlex>
-        ) : isFailed ? (
-          <Alert
-            severity="error"
-            action={
-              <SButton
-                variant="text"
-                color="primary"
-                text="Tentar novamente"
-                disabled={isGenerating}
-                onClick={() => void handleGenerate(false)}
-              />
-            }
-          >
-            {getIndicatorsNarrativeDiagnosticErrorMessage(
-              diagnosticForScope?.metadata,
-              isMaster,
-            )}
-          </Alert>
-        ) : isDone && diagnosticForScope?.contentMarkdown ? (
-          <IndicatorsNarrativeMarkdown content={diagnosticForScope.contentMarkdown} />
-        ) : (
-          <SText fontSize={14} color="text.secondary">
-            Nenhum diagnóstico gerado para este agrupamento. Use o botão acima para
-            criar um.
+        }
+      >
+        <Box sx={{ px: 6, pt: 6, pb: 8 }}>
+          <SText fontSize={13} color="text.secondary" mb={4}>
+            Síntese em texto dos indicadores de qualidade exibidos neste
+            agrupamento consolidado (construtos/sessões e, quando aplicável,
+            perguntas). A geração só ocorre quando você solicitar.
           </SText>
-        )}
+          {isLoading ? (
+            <Skeleton variant="rectangular" height={120} />
+          ) : isError ? (
+            <Alert severity="error">
+              Não foi possível carregar o diagnóstico narrativo deste
+              agrupamento. Tente atualizar a página ou gerar novamente.
+            </Alert>
+          ) : showProcessing ? (
+            <SFlex alignItems="center" gap={2} py={2}>
+              <CircularProgress size={22} />
+              <SText fontSize={14} color="text.secondary">
+                Gerando diagnóstico narrativo… Isso pode levar alguns minutos.
+              </SText>
+              {isFetching && !isLoading ? (
+                <SText fontSize={12} color="text.disabled">
+                  (atualizando)
+                </SText>
+              ) : null}
+            </SFlex>
+          ) : isFailed ? (
+            <Alert
+              severity="error"
+              action={
+                <SButton
+                  variant="text"
+                  color="primary"
+                  text="Tentar novamente"
+                  disabled={isGenerating}
+                  onClick={() => void handleGenerate(false)}
+                />
+              }
+            >
+              {getIndicatorsNarrativeDiagnosticErrorMessage(
+                diagnosticForScope?.metadata,
+                isMaster,
+              )}
+            </Alert>
+          ) : isDone && diagnosticForScope?.contentMarkdown ? (
+            <IndicatorsNarrativeMarkdown
+              content={diagnosticForScope.contentMarkdown}
+            />
+          ) : (
+            <SText fontSize={14} color="text.secondary">
+              Nenhum diagnóstico gerado para este agrupamento. Use o botão acima
+              para criar um.
+            </SText>
+          )}
 
-      {isMaster && (
-        <SystemAiPromptConfigDialog
-          open={aiConfigDialogOpen}
-          onClose={() => setAiConfigDialogOpen(false)}
-          onApply={setAiMasterConfig}
-          promptKey={promptKeyForMode}
-          title={
-            normalizedScope.showOnlyGroupIndicators
-              ? 'Prompt padrão do diagnóstico consolidado (Indicadores — visão consolidada)'
-              : 'Prompt padrão do diagnóstico completo com perguntas (Indicadores — visão consolidada)'
-          }
-          promptLabel={
-            normalizedScope.showOnlyGroupIndicators
-              ? 'Prompt padrão do diagnóstico consolidado'
-              : 'Prompt padrão do diagnóstico completo com perguntas'
-          }
-          modelLabel="Modelo de IA (opcional)"
-          modelPlaceholder="Use o padrão configurado no backend"
-          saveDefaultConfirmMessage="O conteúdo atual será salvo como prompt padrão para o diagnóstico narrativo de indicadores. Deseja continuar?"
-          promptMinRows={5}
-          promptMaxRows={30}
-        />
-      )}
-      </Box>
+          {isMaster && (
+            <SystemAiPromptConfigDialog
+              open={aiConfigDialogOpen}
+              onClose={() => setAiConfigDialogOpen(false)}
+              onApply={setAiMasterConfig}
+              promptKey={promptKeyForMode}
+              title={
+                normalizedScope.showOnlyGroupIndicators
+                  ? 'Prompt padrão do diagnóstico consolidado (Indicadores — visão consolidada)'
+                  : 'Prompt padrão do diagnóstico completo com perguntas (Indicadores — visão consolidada)'
+              }
+              promptLabel={
+                normalizedScope.showOnlyGroupIndicators
+                  ? 'Prompt padrão do diagnóstico consolidado'
+                  : 'Prompt padrão do diagnóstico completo com perguntas'
+              }
+              modelLabel="Modelo de IA (opcional)"
+              modelPlaceholder="Use o padrão configurado no backend"
+              saveDefaultConfirmMessage="O conteúdo atual será salvo como prompt padrão para o diagnóstico narrativo de indicadores. Deseja continuar?"
+              promptMinRows={5}
+              promptMaxRows={30}
+            />
+          )}
+        </Box>
+      </SToolbarAccordion>
 
       <Box
         aria-hidden

@@ -83,7 +83,12 @@ export function ConsolidatedFormGroupIndicator({
         </Box>
       ) : (
         <Box width="100%">
-          <Typography variant="h6" textAlign="center" mb={1}>
+          <Typography
+            variant="h6"
+            textAlign="center"
+            color="text.primary"
+            mb={1}
+          >
             Indicador de Qualidade
           </Typography>
           <LinearProgress
@@ -92,7 +97,7 @@ export function ConsolidatedFormGroupIndicator({
             sx={{
               height: 20,
               borderRadius: 10,
-              backgroundColor: '#e0e0e0',
+              backgroundColor: 'action.selected',
               '& .MuiLinearProgress-bar': {
                 backgroundColor: getIndicatorColor(indicatorValue),
                 borderRadius: 10,
