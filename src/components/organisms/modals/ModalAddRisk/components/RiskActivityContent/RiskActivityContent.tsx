@@ -1,3 +1,4 @@
+import { isBenzeneRisk, missingBenzeneReferences } from 'core/utils/benzene-assessment';
 import { nr16ActivitySource } from 'core/utils/nr16-review';
 import { optionalBiologicalReferences } from 'core/utils/biological-optional-references';
 import { OptionalBiologicalReferences } from './OptionalBiologicalReferences';
@@ -73,6 +74,15 @@ export const RiskActivityContent: FC<{ children?: any } & IUseAddRisk> = ({
 
   return (
     <Stack mt={8} spacing={4}>
+      {isBenzeneRisk(riskData) && missingBenzeneReferences(typedFields).length > 0 && (
+        <Box>
+          <SText color="text.secondary" fontSize={13}>As cinco referências do Anexo 13 e o posicionamento profissional permanecem separados da gestão do Anexo 13-A. O vínculo não altera o grau do fator nem as avaliações existentes.</SText>
+          <SActionButton onClick={() => {
+            append(missingBenzeneReferences(typedFields));
+            setExpandedSections(previous => ({ ...previous, [ActivityTypeEnum.INSALUBRIDADE]: true }));
+          }}>Vincular referências do benzeno</SActionButton>
+        </Box>
+      )}
       <OptionalBiologicalReferences
         references={optionalBiologicalReferences(riskData)}
       />

@@ -1,3 +1,5 @@
+import { BenzeneAssessmentForm } from './BenzeneAssessmentForm';
+import { isBenzeneRisk, BENZENE_OTHER } from 'core/utils/benzene-assessment';
 import {
   biologicalCodes,
   biologicalScenarioActivity,
@@ -224,8 +226,19 @@ export const ActivityForm = (props: IUseModalActivity) => {
   }, [realActivity, data.risk.id]);
   useEffect(() => () => request.current?.abort(), []);
   const add = (choice: Choice) => {
-    if (!activities.some((a) => sameChoice(a, choice)))
-      setValue('activities', [...activities, choice], { shouldDirty: true });
+    if (!activities.some((a) => sameChoice(a, choice))) {
+      const retained =
+        isBenzeneRisk(data.risk) &&
+        choice.activityType === ActivityTypeEnum.INSALUBRIDADE
+          ? activities.filter(
+              (a) =>
+                a.activityType !== ActivityTypeEnum.INSALUBRIDADE ||
+                (choice.normativeCode !== BENZENE_OTHER &&
+                  a.normativeCode !== BENZENE_OTHER),
+            )
+          : activities;
+      setValue('activities', [...retained, choice], { shouldDirty: true });
+    }
   };
   const suggest = async () => {
     if (!companyId || loading) return;
@@ -484,6 +497,7 @@ export const ActivityForm = (props: IUseModalActivity) => {
           </Stack>
         );
       })}
+      <BenzeneAssessmentForm {...props} />
       <BiologicalAnnex14Form {...props} />
       <RadiationConditionsForm {...props} />
       <TrafficAgentConditionsForm {...props} />

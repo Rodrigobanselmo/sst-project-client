@@ -44,6 +44,7 @@ export function sameActivityChoice(a: Activity, b: Activity) {
   );
 }
 export function activityPresentation(a: Activity) {
+  if (a.normativeCode === 'BENZENE_13_OTHER') return { reference: 'Posicionamento técnico próprio — critério profissional', label: 'Análise do cenário registrado: atividade real, fonte geradora, controles e risco ocupacional atual', detail: undefined };
   const code =
     a.normativeCode?.match(/^NR16_IV_(1)([a-d])$/) ||
     a.normativeCode?.match(/^NR16_IV_(4\.[12])_([a-q])$/);

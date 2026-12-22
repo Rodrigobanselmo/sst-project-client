@@ -1,4 +1,9 @@
 import {
+  BenzeneAssessment,
+  BenzenePrevention,
+  benzeneValidationError,
+} from 'core/utils/benzene-assessment';
+import {
   biologicalLegacyActivities,
   biologicalLegacyActivityDraft,
 } from 'core/utils/biological-legacy-activities';
@@ -51,6 +56,8 @@ export const initialActivityState = {
   epis: [] as any[],
   occupationalRiskData: undefined as any,
   biologicalConditions: undefined as BiologicalConditions | undefined,
+  benzeneAssessment: undefined as BenzeneAssessment | undefined,
+  benzenePrevention: undefined as BenzenePrevention | undefined,
   radiationConditions: undefined as RadiationConditions | undefined,
   trafficAgentConditions: undefined as TrafficAgentConditions | undefined,
   motorcycleConditions: undefined as MotorcycleConditions | undefined,
@@ -77,6 +84,8 @@ export const initialActivityState = {
 };
 
 interface ISubmit {
+  benzeneAssessment?: BenzeneAssessment;
+  benzenePrevention?: BenzenePrevention;
   biologicalConditions?: BiologicalConditions;
   radiationConditions?: RadiationConditions;
   trafficAgentConditions?: TrafficAgentConditions;
@@ -200,6 +209,8 @@ export const useModalAddActivity = () => {
           initialDataRef.current.explosivesOperationConditions,
         );
         setValue('realActivity', initialDataRef.current.realActivity);
+        setValue('benzeneAssessment', initialDataRef.current.benzeneAssessment);
+        setValue('benzenePrevention', initialDataRef.current.benzenePrevention);
         setValue(
           'electricityConditions',
           initialDataRef.current.electricityConditions,
@@ -268,7 +279,14 @@ export const useModalAddActivity = () => {
       });
       return;
     }
+    const benzeneError = benzeneValidationError(dataFrom);
+    if (benzeneError) {
+      setError('realActivity', { type: 'validate', message: benzeneError });
+      return;
+    }
     const submit = {
+      benzeneAssessment: dataFrom.benzeneAssessment,
+      benzenePrevention: dataFrom.benzenePrevention,
       activities: biologicalLegacyActivities(
         data.risk,
         dataFrom.activities || [],

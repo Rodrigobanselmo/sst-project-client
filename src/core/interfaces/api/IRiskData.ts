@@ -1,3 +1,7 @@
+import type {
+  BenzeneAssessment,
+  BenzenePrevention,
+} from 'core/utils/benzene-assessment';
 import type { BiologicalConditions } from 'core/utils/biological-annex14';
 import type { RadiationConditions } from 'core/utils/radiation-conditions';
 import type { TrafficAgentConditions } from 'core/utils/traffic-agent-conditions';
@@ -66,6 +70,8 @@ export type PericulosidadeInterpretation = {
 };
 
 export type IRiskDataActivities = {
+  benzeneAssessment?: BenzeneAssessment;
+  benzenePrevention?: BenzenePrevention;
   biologicalConditions?: BiologicalConditions;
   periculosidadeInterpretation?: PericulosidadeInterpretation;
   radiationConditions?: RadiationConditions;
