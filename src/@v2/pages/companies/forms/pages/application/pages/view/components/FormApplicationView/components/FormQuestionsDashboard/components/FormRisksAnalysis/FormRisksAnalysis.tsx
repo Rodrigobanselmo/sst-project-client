@@ -1,3 +1,4 @@
+import { RiskInventoryActionButton } from './RiskInventoryActionButton';
 import { useActionDisplay } from 'core/hooks/useActionDisplay';
 import { resolveRiskResultPrivacy } from '../../helpers/resolveRiskResultPrivacy';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
@@ -2573,20 +2574,12 @@ export const FormRisksAnalysis = ({
                                             </SText>
                                           </SFlex>
                                         ) : (
-                                          <SButton
-                                            variant="shade"
-                                            schema={analysisItemPillSchema}
- textProps={{ fontSize: 12 }}
- buttonProps={{ sx: { ...analysisItemPillSx, height: 24 } }}
-                                            size="s"
-                                            text="Adicionar risco a este setor"
-                                            onClick={() =>
+                                          <RiskInventoryActionButton label="Adicionar risco a este setor" description="Adicionar este fator de risco somente ao inventário deste setor. Os demais setores não serão alterados." onClick={() =>
                                               handleAddRiskToEntity(
                                                 riskId,
                                                 entityId,
                                               )
-                                            }
-                                          />
+                                            } />
                                         )}
 <AiActionButtonGroup
                                           variant="s-button-shade"

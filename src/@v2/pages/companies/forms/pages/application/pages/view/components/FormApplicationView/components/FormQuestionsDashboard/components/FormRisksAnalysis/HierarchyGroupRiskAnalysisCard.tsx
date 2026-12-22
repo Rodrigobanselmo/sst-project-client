@@ -1,3 +1,4 @@
+import { RiskInventoryActionButton } from './RiskInventoryActionButton';
 import CheckIcon from '@mui/icons-material/Check';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import {
@@ -460,19 +461,9 @@ export function HierarchyGroupRiskAnalysisCard({
               </SText>
             </SFlex>
           ) : (
-            <SButton
-              variant="shade"
-              schema={analysisItemPillSchema}
-              size="s"
-              textProps={{ fontSize: 12 }}
-              buttonProps={{
-                sx: { ...analysisItemPillSx, minHeight: 24, height: 'auto' },
-              }}
-              text="Adicionar risco a todos os setores do agrupamento"
-              onClick={() =>
+            <RiskInventoryActionButton label="Adicionar risco a todos os setores do agrupamento" description="Adicionar este fator de risco ao inventário de todos os setores membros deste agrupamento." onClick={() =>
                 onAddRiskToAllGroupMembers(riskId, sortedMemberEntityIds)
-              }
-            />
+              } />
           )}
           <AiActionButtonGroup
             variant="s-button-shade"
@@ -708,16 +699,7 @@ export function HierarchyGroupRiskAnalysisCard({
                       Risco adicionado
                     </Box>
                   ) : (
-                    <SButton
-                      variant="shade"
-                      schema={analysisItemPillSchema}
-                      textProps={{ fontSize: 12 }}
-                      text="Adicionar risco a este setor"
-                      onClick={() => onAddRiskToEntity(riskId, entityId)}
-                      buttonProps={{
-                        sx: { ...analysisItemPillSx, height: 24 },
-                      }}
-                    />
+                    <RiskInventoryActionButton label="Adicionar risco a este setor" description="Adicionar este fator de risco somente ao inventário deste setor. Os demais setores não serão alterados." onClick={() => onAddRiskToEntity(riskId, entityId)} />
                   )}
                   {memberAnalysis && applyProps && (
                     <SButton

@@ -1,3 +1,4 @@
+import { SModalButtons } from '@v2/components/organisms/SModal/components/SModalButtons/SModalButtons';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useState } from 'react';
@@ -136,7 +137,7 @@ export function OrganizeParticipantsView({
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-        PaperProps={{ sx: { width: 360, maxWidth: 'calc(100vw - 24px)', maxHeight: '70vh', color: 'text.primary' } }}
+        PaperProps={{ sx: { width: 360, maxWidth: 'calc(100vw - 24px)', maxHeight: '70vh', color: 'text.primary', '& .MuiFormControlLabel-label': { color: 'text.primary' }, '& .MuiMenuItem-root': { color: 'text.primary' } } }}
       >
         {!editing ? <MenuList autoFocusItem aria-label="Organizar visualização" sx={{ py: 2 }}>
           {!hierarchyOnly && <MenuItem selected={value === 'list'} onClick={() => { questionGrouping?.onChange(''); onChange('list'); setAnchor(null); }}>Lista detalhada</MenuItem>}
@@ -241,7 +242,7 @@ export function OrganizeParticipantsView({
             />
           )}
         </Box>
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 4, px: 6, pb: 6 }}>
+        <SModalButtons mt={0} sx={{ px: 6, pb: 6 }}>
           <SActionButton appearance="brand-light"
             onClick={() => setEditing(false)}
           >
@@ -265,7 +266,7 @@ export function OrganizeParticipantsView({
           >
             Aplicar
           </SActionButton>
-        </Box>
+        </SModalButtons>
         </>}
       </Popover>
     </>
