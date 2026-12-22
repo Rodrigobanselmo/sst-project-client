@@ -1,3 +1,5 @@
+import { SavedRiskDeclaration } from './SavedRiskDeclaration';
+import { riskDeclarationVisibility } from './risk-declaration-visibility';
 import { useState } from 'react';
 import {
   Alert,
@@ -25,10 +27,13 @@ type Props = Parameters<typeof RiskDeclarationFields>[0] & {
   riskId: string;
   assessmentId: string;
   code?: string;
+  serviceEnabled: boolean;
 };
 export function RiskDeclarationPanel(props: Props) {
   const { json, code, disabled, onSave, companyId, riskId, assessmentId } =
     props;
+  const { serviceEnabled } = props;
+  const visibility = riskDeclarationVisibility(serviceEnabled, json);
   const source = (json || {}) as any;
   const existing = source.sstDeclaration?.exceptionalInclusion;
   const decisionBound = isDecisionBound(
@@ -47,6 +52,15 @@ export function RiskDeclarationPanel(props: Props) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const { datesValid, dateFieldValidity } = useSstDateValidity();
+  if (!visibility.showEditor)
+    return visibility.showSavedConsultation ? (
+      <SavedRiskDeclaration
+        json={json}
+        companyId={companyId}
+        riskId={riskId}
+        assessmentId={assessmentId}
+      />
+    ) : null;
   if (specific) return <RiskDeclarationFields {...props} />;
   const change = (key: string, value: unknown) =>
     setDraft((old: any) => ({
@@ -55,6 +69,7 @@ export function RiskDeclarationPanel(props: Props) {
       ...(key !== 'confirmed' ? { confirmed: false } : {}),
     }));
   const begin = () => {
+    if (!serviceEnabled) return;
     setBase(JSON.stringify(source));
     setDraft(
       existing
@@ -78,6 +93,7 @@ export function RiskDeclarationPanel(props: Props) {
     setEditing(true);
   };
   const save = async () => {
+    if (!serviceEnabled || disabled || !onSave) return;
     if (JSON.stringify(source) !== base)
       return setError(
         'A avaliação mudou. Cancele e abra novamente para carregar os dados atuais.',

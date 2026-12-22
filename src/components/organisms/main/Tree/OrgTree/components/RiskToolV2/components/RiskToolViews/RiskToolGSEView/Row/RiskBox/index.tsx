@@ -1,3 +1,5 @@
+import { assessmentPeriodActions } from '@v2/features/sst-operational/assessment-period-actions';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { RiskLegalTags } from 'components/organisms/main/Tree/OrgTree/components/RiskLegalTags';
 import { resolveRiskChip } from 'core/utils/risk-chip.util';
 import { OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH } from 'components/organisms/main/Tree/OrgTree/components/OccupationalRiskResultPill';
@@ -10,7 +12,7 @@ import React, { FC, useMemo, useState } from 'react';
 import HistoryIcon from '@mui/icons-material/History';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Box, Icon, IconButton, Tooltip } from '@mui/material';
+import { Box, ButtonBase, Icon, Tooltip } from '@mui/material';
 import { STag } from 'components/atoms/STag';
 import { ITagActionColors } from 'components/atoms/STag/types';
 import SFlex from 'components/atoms/SFlex';
@@ -85,7 +87,9 @@ export const RiskToolGSEViewRowRiskBox: FC<
   const [editHereOpen, setEditHereOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyAccess = useSstAccess();
-  const historyLabel = 'Histórico de vigência da avaliação';
+  const periodActions = assessmentPeriodActions(riskData?.assessmentPeriod);
+  const historyLabel = periodActions.historyLabel;
+  const canEditPeriod = !readOnly && riskData?.canEditOnThisEntity !== false;
   const hasData = riskData && riskData.homogeneousGroupId;
   const originLabel =
     showOrigin && !isRepresentAll
@@ -113,7 +117,12 @@ export const RiskToolGSEViewRowRiskBox: FC<
   };
 
   const onEditDate = () => {
-    if (readOnly || riskData?.canEditOnThisEntity === false) return;
+    if (
+      !periodActions.showPeriod ||
+      readOnly ||
+      riskData?.canEditOnThisEntity === false
+    )
+      return;
     if (riskData?.homogeneousGroupId)
       selectStartEndDate(
         (d) =>
@@ -281,15 +290,23 @@ export const RiskToolGSEViewRowRiskBox: FC<
           onClick={() => onToggleExpand?.()}
         >
           {onToggleExpand && (
-            <IconButton
+            <ButtonBase
               aria-label={`${expanded ? 'Recolher' : 'Expandir'} ${headerTitle || riskName || 'Informações gerais'}`}
               aria-expanded={expanded}
-              size="small"
               onClick={(event) => {
                 event.stopPropagation();
                 onToggleExpand();
               }}
-              sx={{ flexShrink: 0 }}
+              sx={{
+                flexShrink: 0,
+                width: 28,
+                height: 28,
+                color: 'text.secondary',
+                '&.Mui-focusVisible': {
+                  outline: '2px solid currentColor',
+                  outlineOffset: 2,
+                },
+              }}
             >
               <ExpandMoreIcon
                 sx={{
@@ -300,7 +317,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
                   transition: 'transform 0.15s ease',
                 }}
               />
-            </IconButton>
+            </ButtonBase>
           )}
 
           <SFlex
@@ -544,13 +561,14 @@ export const RiskToolGSEViewRowRiskBox: FC<
                 gap: 1,
               }}
             >
-              {hasData && !isRepresentAll && (
+              {hasData && !isRepresentAll && periodActions.showPeriod && (
                 <Tooltip
                   title={`Vigência da avaliação (eSocial) — início: ${assessmentPeriodCivilDate(riskData?.startDate)?.format('DD/MM/YYYY') || 'não informado'} · ${riskData?.endDate ? `válido antes de: ${assessmentPeriodCivilDate(riskData.endDate)?.format('DD/MM/YYYY') || ''}` : 'fim: em aberto'}`}
                 >
-                  <IconButton
+                  <SActionButton
+                    appearance="glass"
                     aria-label={
-                      readOnly
+                      !canEditPeriod
                         ? 'Vigência da avaliação (eSocial)'
                         : 'Editar vigência da avaliação (eSocial)'
                     }
@@ -558,31 +576,35 @@ export const RiskToolGSEViewRowRiskBox: FC<
                     size="small"
                     onClick={(event) => {
                       event.stopPropagation();
-                      if (!readOnly) onEditDate();
+                      if (canEditPeriod) onEditDate();
                     }}
-                    sx={{ flexShrink: 0, color: 'text.secondary' }}
+                    sx={{ flexShrink: 0, minWidth: 28, p: 1 }}
                   >
                     <CalendarMonthIcon sx={{ fontSize: 19 }} />
-                  </IconButton>
+                  </SActionButton>
                 </Tooltip>
               )}
-              {companyId && riskData?.id && historyAccess.canRead && (
-                <Tooltip title={historyLabel}>
-                  <IconButton
-                    aria-label={historyLabel}
-                    type="button"
-                    size="small"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      setHistoryOpen(true);
-                    }}
-                    sx={{ flexShrink: 0, p: 0.5, color: 'text.secondary' }}
-                  >
-                    <HistoryIcon sx={{ fontSize: 17 }} />
-                  </IconButton>
-                </Tooltip>
-              )}
+              {companyId &&
+                riskData?.id &&
+                historyAccess.canRead &&
+                periodActions.showHistory && (
+                  <Tooltip title={historyLabel}>
+                    <SActionButton
+                      appearance="glass"
+                      aria-label={historyLabel}
+                      type="button"
+                      size="small"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        setHistoryOpen(true);
+                      }}
+                      sx={{ flexShrink: 0, minWidth: 28, p: 1 }}
+                    >
+                      <HistoryIcon sx={{ fontSize: 17 }} />
+                    </SActionButton>
+                  </Tooltip>
+                )}
             </Box>
             {showEditHere && (
               <GseEffectiveOriginActionButtons
@@ -612,6 +634,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
           <HistoryView
             companyId={companyId}
             table="RiskFactorData"
+            assessmentConsultationOnly={periodActions.consultationOnly}
             id={riskData.id}
             onClose={() => setHistoryOpen(false)}
           />

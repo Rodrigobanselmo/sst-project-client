@@ -1,4 +1,12 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useQueryCompany } from 'core/services/hooks/queries/useQueryCompany';
+import {
+  companyEsocialServiceEnabled,
+  riskDeclarationVisibility,
+} from '@v2/features/sst-operational/risk-declaration-visibility';
+import { useModal } from 'core/hooks/useModal';
+import { ModalEnum } from 'core/enums/modal.enums';
+import { BiologicalAnnex14Diagnostic } from '@v2/features/sst-operational/BiologicalAnnex14Diagnostic';
+
 import React, { FC } from 'react';
 import { isActiveRecommendation } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/utils/calculateSuggestedResidualProbability.util';
 
@@ -63,7 +71,18 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
   ...props
 }) => {
   const { columns } = useRowColumns();
+  const { onStackOpenModal } = useModal();
   const { getCompanyId } = useGetCompanyId();
+  const recordCompanyId = getCompanyId(riskData);
+  const { data: company } = useQueryCompany(recordCompanyId);
+  const esocialServiceEnabled = companyEsocialServiceEnabled(
+    company,
+    recordCompanyId,
+  );
+  const declarationVisibility = riskDeclarationVisibility(
+    esocialServiceEnabled,
+    riskData?.json,
+  );
   const operationWorkspaceId = useRiskDataOperationWorkspaceId();
   const upsertMutation = useMutUpsertRiskData();
   const { selectStartEndDate } = useStartEndDate();
@@ -115,7 +134,6 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
             id: riskData.id,
           }),
         {
-          // eslint-disable-next-line prettier/prettier
           startDate: riskData.startDate ? new Date(riskData.startDate) : null,
           endDate: riskData.endDate ? new Date(riskData.endDate) : null,
         },
@@ -337,7 +355,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
       {!hide && !isRepresentAll && riskData?.id && risk?.id && (
         <EsocialFormSection
           key={riskData.id}
-          title="Diagnósticos e eSocial"
+          title={declarationVisibility.sectionTitle}
         >
           {(risk.otherAppendix?.includes('NR 16') ||
             risk.activities?.some(
@@ -346,7 +364,15 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
             <PericulosidadeDiagnostic
               row={riskData}
               readOnly={readOnly || riskData.canEditOnThisEntity === false}
-              onInterpretationChange={(periculosidadeInterpretation) => handleSelect({ activities: { ...riskData.activities, periculosidadeInterpretation }, keepEmpty: true })}
+              onInterpretationChange={(periculosidadeInterpretation) =>
+                handleSelect({
+                  activities: {
+                    ...riskData.activities,
+                    periculosidadeInterpretation,
+                  },
+                  keepEmpty: true,
+                })
+              }
               risk={risk}
               companyId={getCompanyId(riskData)}
               workspaceId={
@@ -357,7 +383,38 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
               }
             />
           )}
+          <BiologicalAnnex14Diagnostic
+            risk={risk}
+            row={riskData}
+            disabled={
+              readOnly || riskData.canEditOnThisEntity === false || isLoading
+            }
+            onChange={
+              readOnly || riskData.canEditOnThisEntity === false
+                ? undefined
+                : (patch: any) => handleSelect({ ...patch, keepEmpty: true })
+            }
+            onEdit={
+              readOnly || riskData.canEditOnThisEntity === false
+                ? undefined
+                : () =>
+                    onStackOpenModal(ModalEnum.ACTIVITY_ADD, {
+                      ...riskData.activities,
+                      risk,
+                      exposure: riskData.exposure,
+                      epis: riskData.epis || [],
+                      occupationalRiskData: riskData,
+                      onCreate: (activities: any, exposure?: string | null) =>
+                        handleSelect({
+                          activities,
+                          ...(exposure !== undefined ? { exposure } : {}),
+                          keepEmpty: true,
+                        } as any),
+                    })
+            }
+          />
           <RiskDeclarationPanel
+            serviceEnabled={esocialServiceEnabled}
             key={riskData.id}
             companyId={getCompanyId(riskData)}
             riskId={risk.id}

@@ -12,7 +12,7 @@ test('identifica vínculos independentes e permite múltiplas tags', () => {
       grauInsalubridade: 'MED' as any,
       esocialCode: '02.01.001',
     }),
-    ['Insalubridade', 'Nocividade previdenciária'],
+    ['Insalubridade · 20%', 'Nocividade previdenciária'],
   );
 });
 test('identifica critérios vinculados à atividade sem depender de grau fixo', () => {
@@ -34,4 +34,18 @@ test('não trata códigos de ausência e decisão judicial como agentes nocivos'
 });
 test('não cria classificação sem vínculo cadastrado', () => {
   assert.deepEqual(riskLegalTags({}), []);
+});
+
+test('o percentual da tag segue o cadastro, preservando vínculos sem grau', () => {
+  for (const [grau, percent] of [
+    ['MIN', '10%'],
+    ['MED', '20%'],
+    ['MAX', '40%'],
+  ])
+    assert.deepEqual(riskLegalTags({ grauInsalubridade: grau as any }), [
+      `Insalubridade · ${percent}`,
+    ]);
+  assert.deepEqual(riskLegalTags({ esocialCode: '03.01.001' }), [
+    'Nocividade previdenciária',
+  ]);
 });

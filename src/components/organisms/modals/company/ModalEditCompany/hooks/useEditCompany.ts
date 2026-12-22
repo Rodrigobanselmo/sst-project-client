@@ -1,4 +1,5 @@
 import { api } from 'core/services/apiClient';
+import { newCompanyPermissions } from 'core/constants/new-company-permissions';
 import { useSnackbar } from 'notistack';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import deepEqual from 'deep-equal';
@@ -134,7 +135,7 @@ export const useEditCompany = () => {
           ...oldData,
           ...cleanObjectNullValues(companyInitialData),
           ...(!initialData.id && {
-            permissions: userCompany.permissions,
+            permissions: newCompanyPermissions(userCompany.permissions),
           }),
         };
 

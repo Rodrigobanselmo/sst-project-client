@@ -8,7 +8,6 @@ import RestoreOutlinedIcon from '@mui/icons-material/RestoreOutlined';
 import {
   Alert,
   Box,
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -48,12 +47,14 @@ export function StructuralArchivedButton({
   iconOnly = false,
   compact = false,
   command = false,
+  readOnly = false,
 }: {
   open?: boolean;
   onClose?: () => void;
   hideTrigger?: boolean;
   compact?: boolean;
   command?: boolean;
+  readOnly?: boolean;
   companyId: string;
   table: StructuralTable;
   workspaceId?: string;
@@ -140,6 +141,14 @@ export function StructuralArchivedButton({
         onClose={close}
         fullWidth
         maxWidth="md"
+        PaperProps={{
+          sx: {
+            maxHeight: 'calc(100% - 32px)',
+            color: 'text.primary',
+            '& .MuiTypography-root': { color: 'text.primary' },
+            '& .MuiAlert-root .MuiTypography-root': { color: 'inherit' },
+          },
+        }}
         aria-labelledby={`archived-${table}-title`}
       >
         <DialogTitle
@@ -152,7 +161,7 @@ export function StructuralArchivedButton({
             gap: 4,
             color: 'text.primary',
             fontSize: 20,
-            fontWeight: 600,
+            fontWeight: 400,
           }}
         >
           <RestoreOutlinedIcon />
@@ -160,7 +169,7 @@ export function StructuralArchivedButton({
             {label}
           </Box>
           <SActionButton
-            appearance="command"
+            appearance="glass"
             sx={{ minWidth: 32, width: 32, p: 0 }}
             aria-label="Fechar"
             onClick={close}
@@ -172,9 +181,9 @@ export function StructuralArchivedButton({
           <Stack spacing={8} useFlexGap>
             {!list.isError && (
               <Alert severity="info">
-                Cadastros encerrados conservam sua identidade e seus períodos.
-                Uma restauração precisa de nova data de início; os períodos
-                antigos não são reabertos.
+                {readOnly
+                  ? 'Consulta dos cadastros encerrados e de seus períodos preservados. Nenhuma restauração será realizada por esta consulta.'
+                  : 'Cadastros encerrados conservam sua identidade e seus períodos. Uma restauração precisa de nova data de início; os períodos antigos não são reabertos.'}
               </Alert>
             )}
             {list.isError && (
@@ -188,9 +197,9 @@ export function StructuralArchivedButton({
                 ) : (
                   <>
                     Não foi possível consultar os cadastros encerrados.{' '}
-                    <Button onClick={() => list.refetch()}>
+                    <SActionButton onClick={() => list.refetch()}>
                       Tentar novamente
-                    </Button>
+                    </SActionButton>
                   </>
                 )}
               </Alert>
@@ -205,7 +214,7 @@ export function StructuralArchivedButton({
                     <TableRow>
                       <TableCell>Cadastro</TableCell>
                       <TableCell>Encerrado desde</TableCell>
-                      <TableCell>Revisão</TableCell>
+                      {!readOnly && <TableCell>Revisão</TableCell>}
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -219,22 +228,24 @@ export function StructuralArchivedButton({
                             .reverse()
                             .join('/') || '—'}
                         </TableCell>
-                        <TableCell>
-                          {!list.data.archiveReadOnly &&
-                            access.canUpdateStructure(table) && (
-                              <Button
-                                disabled={list.isFetching || list.isError}
-                                onClick={() => setSelected(item)}
-                              >
-                                Revisar restauração
-                              </Button>
-                            )}
-                        </TableCell>
+                        {!readOnly && (
+                          <TableCell>
+                            {!list.data.archiveReadOnly &&
+                              access.canUpdateStructure(table) && (
+                                <SActionButton
+                                  disabled={list.isFetching || list.isError}
+                                  onClick={() => setSelected(item)}
+                                >
+                                  Revisar restauração
+                                </SActionButton>
+                              )}
+                          </TableCell>
+                        )}
                       </TableRow>
                     ))}
                     {list.data && !list.data.items.length && (
                       <TableRow>
-                        <TableCell colSpan={3}>
+                        <TableCell colSpan={readOnly ? 2 : 3}>
                           Nenhum cadastro encerrado nesta consulta.
                         </TableCell>
                       </TableRow>
@@ -249,20 +260,21 @@ export function StructuralArchivedButton({
               useFlexGap
             >
               {cursor && (
-                <Button
+                <SActionButton
+                  appearance="brand-light"
                   disabled={list.isFetching}
                   onClick={() => setCursor(undefined)}
                 >
                   Voltar à primeira página
-                </Button>
+                </SActionButton>
               )}
               {!list.isError && list.data?.nextCursor && (
-                <Button
+                <SActionButton
                   disabled={list.isFetching}
                   onClick={() => setCursor(list.data?.nextCursor || undefined)}
                 >
                   Próximos cadastros encerrados
-                </Button>
+                </SActionButton>
               )}
             </Stack>
           </Stack>
@@ -279,18 +291,21 @@ export function StructuralArchivedButton({
             ]}
           />
         </DialogActions>
-        {selected && (
-          <StructuralRevisionDialog
-            companyId={companyId}
-            target={{ table, id: selected.id }}
-            action="RESTORE"
-            onClose={() => setSelected(undefined)}
-            onApplied={() => {
-              setSelected(undefined);
-              void list.refetch();
-            }}
-          />
-        )}
+        {selected &&
+          !readOnly &&
+          !list.data?.archiveReadOnly &&
+          access.canUpdateStructure(table) && (
+            <StructuralRevisionDialog
+              companyId={companyId}
+              target={{ table, id: selected.id }}
+              action="RESTORE"
+              onClose={() => setSelected(undefined)}
+              onApplied={() => {
+                setSelected(undefined);
+                void list.refetch();
+              }}
+            />
+          )}
       </Dialog>
     </>
   );

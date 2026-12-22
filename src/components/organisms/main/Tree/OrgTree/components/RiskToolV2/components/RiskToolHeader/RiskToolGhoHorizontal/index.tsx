@@ -1,3 +1,4 @@
+import { SToolbarSeparator } from '@v2/components/atoms/SToolbarBar/SToolbarSeparator';
 import { EntityCategoryPicker } from '../../RiskToolTopButtons/EntityCategoryPicker';
 import { editorCommandSearchBoxSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
@@ -428,6 +429,7 @@ export const RiskToolGhoHorizontal: FC<
       >
         {entityCommands}
         {riskActions}
+        {riskActions && <SToolbarSeparator />}
         <RiskCommandMenu label="Ferramentas" icon={<BuildOutlined />}>
           <SFlex direction="column" gap={4}>
             {showSyncPlanButton && (
@@ -482,6 +484,7 @@ export const RiskToolGhoHorizontal: FC<
             )}
           </SFlex>
         </RiskCommandMenu>
+        {((selected && expandCtx?.hasRows) || wideCtx) && <SToolbarSeparator />}
         {selected && expandCtx?.hasRows && (
           <RiskCommandButton
             label={expandCtx.allExpanded ? 'Recolher todos' : 'Expandir todos'}

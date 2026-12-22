@@ -1,3 +1,4 @@
+import type { BiologicalConditions } from 'core/utils/biological-annex14';
 import type { RadiationConditions } from 'core/utils/radiation-conditions';
 import type { TrafficAgentConditions } from 'core/utils/traffic-agent-conditions';
 import type { MotorcycleConditions } from 'core/utils/motorcycle-conditions';
@@ -65,6 +66,7 @@ export type PericulosidadeInterpretation = {
 };
 
 export type IRiskDataActivities = {
+  biologicalConditions?: BiologicalConditions;
   periculosidadeInterpretation?: PericulosidadeInterpretation;
   radiationConditions?: RadiationConditions;
   trafficAgentConditions?: TrafficAgentConditions;
@@ -93,6 +95,7 @@ export interface IRiskDataRecDerivedMeasureRead {
 }
 
 export interface IRiskData {
+  assessmentPeriod?: import('@v2/features/sst-operational/assessment-period-actions').AssessmentPeriodPresentation;
   id: string;
   probability?: number;
   probabilityAfter?: number;

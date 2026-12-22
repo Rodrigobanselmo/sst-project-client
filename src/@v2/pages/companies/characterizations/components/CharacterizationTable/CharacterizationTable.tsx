@@ -1,3 +1,4 @@
+import { SToolbarSeparator } from '@v2/components/atoms/SToolbarBar/SToolbarSeparator';
 import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { useRouter } from 'next/router';
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
@@ -504,6 +505,7 @@ export const CharacterizationTable = ({
                 />
               </>
             )}
+            {hasWorkspaceSelected && <SToolbarSeparator />}
             <STableColumnsButton
               showLabel
               hiddenColumns={hiddenColumns}
@@ -521,10 +523,12 @@ export const CharacterizationTable = ({
 
             {hasWorkspaceSelected && (
               <>
+                <SToolbarSeparator />
                 <STableExportButton
                   onClick={handleCharacterizationExport}
                   tableButtonProps={{ command: true }}
                 />
+                <SToolbarSeparator />
               </>
             )}
             {hasWorkspaceSelected && (

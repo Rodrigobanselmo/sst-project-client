@@ -1,3 +1,6 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useAuth } from 'core/contexts/AuthContext';
 import { SstMutationCancelledError } from './mutation-decision';
@@ -14,10 +17,8 @@ import {
 } from './edit-context';
 import {
   Alert,
-  Button,
   Checkbox,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControlLabel,
@@ -30,7 +31,6 @@ export function MutationDecisionDialog() {
   const { user } = useAuth();
   const intentControlId = `sst-mutation-intent-${useId()}`;
   const userId = useRef(user?.id);
-  userId.current = user?.id;
   const dateInput = useRef<HTMLInputElement | null>(null);
   const [needsRenewal, setNeedsRenewal] = useState(false);
   const { datesValid, dateFieldValidity } = useSstDateValidity();
@@ -41,6 +41,9 @@ export function MutationDecisionDialog() {
     [date, setDate] = useState(''),
     [reason, setReason] = useState('');
   useEffect(() => {
+    userId.current = user?.id;
+    // Reset the external decision subscription when the authenticated owner changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPending(undefined);
     const requests: any[] = [];
     let current: any;
@@ -109,13 +112,31 @@ export function MutationDecisionDialog() {
       open={!!pending}
       onClose={cancel}
       fullWidth
-      PaperProps={{ sx: { maxHeight: 'calc(100% - 32px)' } }}
+      PaperProps={{
+        sx: {
+          maxHeight: 'calc(100% - 32px)',
+          m: { xs: 4, sm: 8 },
+          width: { xs: 'calc(100% - 16px)', sm: 'calc(100% - 32px)' },
+          color: 'text.primary',
+          '& .MuiTypography-root': { color: 'text.primary' },
+          '& .MuiAlert-root .MuiTypography-root': { color: 'inherit' },
+        },
+      }}
       aria-labelledby="sst-decision-title"
     >
-      <DialogTitle id="sst-decision-title" sx={{ px: 12, pt: 12, pb: 6 }}>
+      <DialogTitle
+        id="sst-decision-title"
+        sx={{
+          px: { xs: 8, sm: 12 },
+          pt: 12,
+          pb: 6,
+          color: 'text.primary',
+          fontWeight: 400,
+        }}
+      >
         Como esta alteração afeta o período?
       </DialogTitle>
-      <DialogContent sx={{ px: 12, py: 4 }}>
+      <DialogContent sx={{ px: { xs: 8, sm: 12 }, py: 4 }}>
         <Stack spacing={8} useFlexGap>
           <Alert severity="info">
             {pending?.message ||
@@ -207,6 +228,8 @@ export function MutationDecisionDialog() {
             <FormControlLabel
               control={
                 <Checkbox
+                  icon={<RadioButtonUncheckedIcon />}
+                  checkedIcon={<CheckCircleIcon />}
                   checked={reuse}
                   onChange={(event) => setReuse(event.target.checked)}
                 />
@@ -225,58 +248,64 @@ export function MutationDecisionDialog() {
           {contextError && <Alert severity="error">{contextError}</Alert>}
         </Stack>
       </DialogContent>
-      <DialogActions
-        disableSpacing
-        sx={{ px: 12, pt: 8, pb: 12, gap: 4, flexWrap: 'wrap' }}
-      >
-        <Button onClick={cancel}>Voltar ao cadastro</Button>
-        <Button
-          disabled={
-            !intent ||
-            !date ||
-            !reason.trim() ||
-            !datesValid ||
-            needsRenewal ||
-            pending?.ownerUserId !== user?.id
-          }
-          onClick={() => {
-            if (pending?.ownerUserId !== userId.current) return;
-            if (reuse && intent === 'NEW_CONDITION') {
-              try {
-                sstEditSession.activate({
-                  userId: userId.current!,
-                  companyId: pending.companyId,
-                  effectiveFrom: date,
-                  reason,
-                });
-              } catch (failure) {
-                setContextError(
-                  failure instanceof Error
-                    ? failure.message
-                    : 'Confira os dados.',
-                );
-                return;
+      <SModalButtons
+        mt={0}
+        px={{ xs: 8, sm: 12 }}
+        pt={8}
+        pb={12}
+        buttons={[
+          {
+            text: 'Voltar ao cadastro',
+            appearance: 'brand-light',
+            onClick: cancel,
+          },
+          {
+            text: 'Confirmar e salvar',
+            appearance: 'brand-heavy',
+            disabled:
+              !intent ||
+              !date ||
+              !reason.trim() ||
+              !datesValid ||
+              needsRenewal ||
+              pending?.ownerUserId !== user?.id,
+            onClick: () => {
+              if (pending?.ownerUserId !== userId.current) return;
+              if (reuse && intent === 'NEW_CONDITION') {
+                try {
+                  sstEditSession.activate({
+                    userId: userId.current!,
+                    companyId: pending.companyId,
+                    effectiveFrom: date,
+                    reason,
+                  });
+                } catch (failure) {
+                  setContextError(
+                    failure instanceof Error
+                      ? failure.message
+                      : 'Confira os dados.',
+                  );
+                  return;
+                }
               }
-            }
-            if (intent === 'NEW_CONDITION')
-              saveSstEditContext(
-                browserEditStorage(),
-                userId.current,
-                pending?.companyId,
-                date,
-              );
-            pending.resolve({
-              intent,
-              effectiveFrom: date,
-              reason,
-              expectedHead: pending.expectedHead,
-            });
-            pending.complete();
-          }}
-        >
-          Confirmar e salvar
-        </Button>
-      </DialogActions>
+              if (intent === 'NEW_CONDITION')
+                saveSstEditContext(
+                  browserEditStorage(),
+                  userId.current,
+                  pending?.companyId,
+                  date,
+                );
+              pending.resolve({
+                intent,
+                effectiveFrom: date,
+                reason,
+                expectedHead: pending.expectedHead,
+              });
+              pending.complete();
+            },
+          },
+        ]}
+      />
     </Dialog>
   );
 }

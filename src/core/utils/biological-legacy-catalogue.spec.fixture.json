@@ -1,0 +1,296 @@
+[
+  {
+    "id": "3b94ba54-9da3-49e9-879b-98aa41f82324",
+    "name": "Pacientes em isolamento por doenças infecto-contagiosas, bem como objetos de seu uso, não previamente esterilizados",
+    "type": "BIO",
+    "grauInsalubridade": "MAX",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalho ou operações, em contato permanente com:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_01",
+        "subActivities": [
+          {
+            "description": "Pacientes em isolamento por doenças infecto-contagiosas, bem como objetos de seu uso, não previamente esterilizados."
+          }
+        ],
+        "grauInsalubridade": "MAX",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau máximo"
+      }
+    ]
+  },
+  {
+    "id": "8158db40-d965-4013-8e03-4ebf796759ce",
+    "name": "Ambulatório SESMT",
+    "type": "BIO",
+    "grauInsalubridade": "MED",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalhos e operações em contato permanente com pacientes, animais ou com material infecto-contagiante, em:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_05",
+        "subActivities": [
+          {
+            "description": "Hospitais, serviços de emergência, enfermarias, ambulatórios, postos de vacinação e outros estabelecimentos destinados aos cuidados da saúde humana (aplica-se unicamente ao pessoal que tenha contato com os pacientes, bem como aos que manuseiam objetos de uso desses pacientes, não previamente esterilizados)."
+          }
+        ],
+        "grauInsalubridade": "MED",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau médio"
+      }
+    ]
+  },
+  {
+    "id": "816f5007-6948-4fba-8f6a-d2fc66bc11b8",
+    "name": "Lixo urbano (coleta e industrialização)",
+    "type": "BIO",
+    "grauInsalubridade": "MAX",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalho ou operações, em contato permanente com:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_04",
+        "subActivities": [
+          {
+            "description": "Lixo urbano (coleta e industrialização)."
+          }
+        ],
+        "grauInsalubridade": "MAX",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau máximo"
+      }
+    ]
+  },
+  {
+    "id": "8a588cf3-60e6-4602-aec7-4772ef6c8c6d",
+    "name": "Gabinetes de autópsias, de anatomia e histoanatomopatologia",
+    "type": "BIO",
+    "grauInsalubridade": "MED",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalhos e operações em contato permanente com pacientes, animais ou com material infecto-contagiante, em:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_09",
+        "subActivities": [
+          {
+            "description": "Gabinetes de autópsias, de anatomia e histoanatomopatologia (aplica-se somente ao pessoal técnico)."
+          }
+        ],
+        "grauInsalubridade": "MED",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau médio"
+      }
+    ]
+  },
+  {
+    "id": "99203bef-d9f3-43e7-bfa6-35548cc558e7",
+    "name": "Estábulos e cavalariças",
+    "type": "BIO",
+    "grauInsalubridade": "MED",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalhos e operações em contato permanente com pacientes, animais ou com material infecto-contagiante, em:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_11",
+        "subActivities": [
+          {
+            "description": "Estábulos e cavalariças."
+          }
+        ],
+        "grauInsalubridade": "MED",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau médio"
+      }
+    ]
+  },
+  {
+    "id": "11a13ffc-c394-4439-ac5b-ebd350eb6815",
+    "name": "Contato em laboratórios, com animais destinados ao preparo de soro, vacinas e outros produtos",
+    "type": "BIO",
+    "grauInsalubridade": "MED",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalhos e operações em contato permanente com pacientes, animais ou com material infecto-contagiante, em:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_07",
+        "subActivities": [
+          {
+            "description": "Contato em laboratórios, com animais destinados ao preparo de soro, vacinas e outros produtos."
+          }
+        ],
+        "grauInsalubridade": "MED",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau médio"
+      }
+    ]
+  },
+  {
+    "id": "bd896be5-40e0-44d6-b14a-920655f785a2",
+    "name": "Carnes, glândulas, vísceras, sangue, ossos, couros, pêlos e dejeções de animais portadores de doenças infecto-contagiosas (carbunculose, brucelose, tuberculose)",
+    "type": "BIO",
+    "grauInsalubridade": "MAX",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalho ou operações, em contato permanente com:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_02",
+        "subActivities": [
+          {
+            "description": "Carnes, glândulas, vísceras, sangue, ossos, couros, pêlos e dejeções de animais portadores de doenças infecto-contagiosas (carbunculose, brucelose, tuberculose)."
+          }
+        ],
+        "grauInsalubridade": "MAX",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau máximo"
+      }
+    ]
+  },
+  {
+    "id": "ad2a2f10-16e2-4666-9dd1-b91e82495fff",
+    "name": "Cemitérios (exumação de corpos)",
+    "type": "BIO",
+    "grauInsalubridade": "MED",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalhos e operações em contato permanente com pacientes, animais ou com material infecto-contagiante, em:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_10",
+        "subActivities": [
+          {
+            "description": "Cemitérios (exumação de corpos)."
+          }
+        ],
+        "grauInsalubridade": "MED",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau médio"
+      }
+    ]
+  },
+  {
+    "id": "3716369b-1a0a-4027-8f00-843e91ca047b",
+    "name": "Hospitais, serviços de emergência, enfermarias, ambulatórios, postos de vacinação e outros estabelecimentos destinados aos cuidados da saúde humana",
+    "type": "BIO",
+    "grauInsalubridade": "MED",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalhos e operações em contato permanente com pacientes, animais ou com material infecto-contagiante, em:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_05",
+        "subActivities": [
+          {
+            "description": "Hospitais, serviços de emergência, enfermarias, ambulatórios, postos de vacinação e outros estabelecimentos destinados aos cuidados da saúde humana (aplica-se unicamente ao pessoal que tenha contato com os pacientes, bem como aos que manuseiam objetos de uso desses pacientes, não previamente esterilizados)."
+          }
+        ],
+        "grauInsalubridade": "MED",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau médio"
+      }
+    ]
+  },
+  {
+    "id": "5771e731-f893-4e9f-ba84-7919faa33aab",
+    "name": "Esgotos (galerias e tanques)",
+    "type": "BIO",
+    "grauInsalubridade": "MAX",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalho ou operações, em contato permanente com:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_03",
+        "subActivities": [
+          {
+            "description": "Esgotos (galerias e tanques)."
+          }
+        ],
+        "grauInsalubridade": "MAX",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau máximo"
+      }
+    ]
+  },
+  {
+    "id": "b39f5322-348d-4ee7-ab4a-a198299574ee",
+    "name": "Laboratórios de análise clínica e histopatologia",
+    "type": "BIO",
+    "grauInsalubridade": "MED",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalhos e operações em contato permanente com pacientes, animais ou com material infecto-contagiante, em:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_08",
+        "subActivities": [
+          {
+            "description": "Laboratórios de análise clínica e histopatologia (aplica-se tão-só ao pessoal técnico)."
+          }
+        ],
+        "grauInsalubridade": "MED",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau médio"
+      }
+    ]
+  },
+  {
+    "id": "53a2579b-59b3-4bc4-a098-57e11d249f1e",
+    "name": "Resíduos de animais deteriorados",
+    "type": "BIO",
+    "grauInsalubridade": "MED",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalhos e operações em contato permanente com pacientes, animais ou com material infecto-contagiante, em:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_12",
+        "subActivities": [
+          {
+            "description": "Resíduos de animais deteriorados."
+          }
+        ],
+        "grauInsalubridade": "MED",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau médio"
+      }
+    ]
+  },
+  {
+    "id": "dfda2d70-88c5-4e0a-89f6-a5090393e9a3",
+    "name": "Hospitais, ambulatórios, postos de vacinação e outros estabelecimentos destinados ao atendimento e tratamento de animais",
+    "type": "BIO",
+    "grauInsalubridade": "MED",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalhos e operações em contato permanente com pacientes, animais ou com material infecto-contagiante, em:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_06",
+        "subActivities": [
+          {
+            "description": "Hospitais, ambulatórios, postos de vacinação e outros estabelecimentos destinados ao atendimento e tratamento de animais (aplica-se apenas ao pessoal que tenha contato com tais animais)."
+          }
+        ],
+        "grauInsalubridade": "MED",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau médio"
+      }
+    ]
+  },
+  {
+    "id": "f71aed84-f6ab-4bc3-8588-33da30ce126f",
+    "name": "Amostras de sangue, urina, fezes entre outros para análises clínicas",
+    "type": "BIO",
+    "grauInsalubridade": "MED",
+    "appendix": "14",
+    "activities": [
+      {
+        "description": "Trabalhos e operações em contato permanente com pacientes, animais ou com material infecto-contagiante, em:",
+        "activityType": "INSALUBRIDADE",
+        "normativeCode": "NR15_14_08",
+        "subActivities": [
+          {
+            "description": "Laboratórios de análise clínica e histopatologia (aplica-se tão-só ao pessoal técnico)."
+          }
+        ],
+        "grauInsalubridade": "MED",
+        "normativeReference": "NR-15 · Anexo 14 · Agentes biológicos · Grau médio"
+      }
+    ]
+  }
+]

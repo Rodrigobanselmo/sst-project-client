@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from 'react-query';
 import {
   Alert,
   Box,
-  Button,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -17,6 +16,8 @@ import {
 } from '@mui/material';
 
 import { useSstAccess } from './access';
+import { useStructuralAvailability } from './useStructuralAvailability';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { useAuth } from 'core/contexts/AuthContext';
 import { sstEditSession } from './edit-session';
 import { SstDateField, useSstDateValidity } from './SstDateField';
@@ -64,10 +65,13 @@ export function StructuralRevisionDialog({
   const { user } = useAuth();
   const ownerUserId = useRef(user?.id);
   const currentUserId = useRef(user?.id);
-  currentUserId.current = user?.id;
+  useEffect(() => {
+    currentUserId.current = user?.id;
+  }, [user?.id]);
   const editSession = sstEditSession.peek(user?.id, companyId);
   const client = useQueryClient();
   const { datesValid, dateFieldValidity } = useSstDateValidity();
+  const availability = useStructuralAvailability(companyId, target);
   const context = useQuery<StructuralContext>(
     ['sst-structural-context', companyId, target.table, target.id],
     () =>
@@ -75,7 +79,11 @@ export function StructuralRevisionDialog({
         companyId,
         `${route}/context?table=${target.table}&id=${encodeURIComponent(target.id)}`,
       ),
-    { retry: false, refetchOnWindowFocus: false },
+    {
+      enabled: availability.data?.canRead === true,
+      retry: false,
+      refetchOnWindowFocus: false,
+    },
   );
   const [action, setAction] = useState<StructuralAction>(initialAction);
   const [from, setFrom] = useState(
@@ -104,7 +112,7 @@ export function StructuralRevisionDialog({
   const [stale, setStale] = useState(false);
   const hydrated = useRef(false);
   const attempt = useRef<{ key: string; operationId: string } | null>(null);
-  const read = context.data;
+  const read = availability.data?.canRead ? context.data : undefined;
   const relation = read?.relations?.find(
     (item) => `${item.to.table}:${item.to.id}` === relationKey,
   );
@@ -181,7 +189,13 @@ export function StructuralRevisionDialog({
     };
   };
   const analyze = async () => {
-    if (ownerUserId.current !== currentUserId.current) return;
+    if (
+      ownerUserId.current !== currentUserId.current ||
+      !availability.data?.canUpdate ||
+      (['METADATA', 'RELATION_PERIODS'].includes(action) &&
+        !availability.data.canConfigure)
+    )
+      return;
     setError('');
     let body: ReturnType<typeof input>;
     try {
@@ -193,7 +207,13 @@ export function StructuralRevisionDialog({
     setBusy(true);
     try {
       const checked = await sstPost(companyId, `${route}/preview`, body);
-      if (ownerUserId.current !== currentUserId.current) return;
+      if (
+        ownerUserId.current !== currentUserId.current ||
+        !availability.data?.canUpdate ||
+        (['METADATA', 'RELATION_PERIODS'].includes(action) &&
+          !availability.data.canConfigure)
+      )
+        return;
       setPreview({ key: JSON.stringify(body), input: body, context: checked });
       setStale(false);
     } catch (failure) {
@@ -203,7 +223,13 @@ export function StructuralRevisionDialog({
     }
   };
   const apply = async () => {
-    if (ownerUserId.current !== currentUserId.current) return;
+    if (
+      ownerUserId.current !== currentUserId.current ||
+      !availability.data?.canUpdate ||
+      (['METADATA', 'RELATION_PERIODS'].includes(action) &&
+        !availability.data.canConfigure)
+    )
+      return;
     if (!preview || !reason.trim() || busy) return;
     let body: ReturnType<typeof input>;
     try {
@@ -234,7 +260,13 @@ export function StructuralRevisionDialog({
         ...payload,
         operationId: attempt.current.operationId,
       });
-      if (ownerUserId.current !== currentUserId.current) return;
+      if (
+        ownerUserId.current !== currentUserId.current ||
+        !availability.data?.canUpdate ||
+        (['METADATA', 'RELATION_PERIODS'].includes(action) &&
+          !availability.data.canConfigure)
+      )
+        return;
       await Promise.all([
         invalidateGhoAndHierarchyFamilies(companyId),
         legacyQueryClient.invalidateQueries([
@@ -286,30 +318,62 @@ export function StructuralRevisionDialog({
       fullWidth
       maxWidth="md"
       aria-labelledby="structural-review-title"
-      PaperProps={{ sx: { maxHeight: 'calc(100% - 32px)' } }}
+      PaperProps={{
+        sx: {
+          maxHeight: 'calc(100% - 32px)',
+          color: 'text.primary',
+          '& .MuiDialogTitle-root': { color: 'text.primary', fontWeight: 400 },
+          '& .MuiAlert-root': { color: 'text.primary' },
+          '& .MuiFormHelperText-root': { color: 'text.secondary' },
+          '& .MuiFormHelperText-root.Mui-error': { color: 'error.main' },
+        },
+      }}
     >
       <DialogTitle id="structural-review-title" sx={{ p: '24px', pb: '16px' }}>
         {structuralLabels[action]}
       </DialogTitle>
       <DialogContent sx={{ px: '24px', py: '8px' }}>
         <Stack spacing={8} useFlexGap>
-          {context.isLoading && (
+          {(availability.isLoading ||
+            (availability.data?.canRead && context.isLoading)) && (
             <CircularProgress
               size={24}
               aria-label="Carregando períodos do cadastro"
             />
           )}
-          {context.isError && (
+          {availability.data?.canRead === false && (
+            <Alert severity="info" sx={{ color: 'text.primary' }}>
+              {availability.data.reason ||
+                'A revisão não está disponível para o acesso atual.'}{' '}
+              Nenhum dado foi alterado.
+            </Alert>
+          )}
+          {(availability.isError || context.isError) && (
             <Alert severity="error">
-              Não foi possível consultar esta origem. Nenhum dado foi alterado.{' '}
-              <Button onClick={() => context.refetch()}>
+              {messageOf(availability.error || context.error)} Nenhum dado foi
+              alterado.{' '}
+              <SActionButton
+                onClick={() =>
+                  availability.isError
+                    ? availability.refetch()
+                    : context.refetch()
+                }
+              >
                 Tentar novamente
-              </Button>
+              </SActionButton>
             </Alert>
           )}
           {read && (
             <>
               <Typography variant="subtitle1">{read.label}</Typography>
+              {action === 'METADATA' && read.periods.length === 0 && (
+                <Alert severity="info">
+                  Este cadastro ainda não possui um período com vigência
+                  registrada para corrigir. Para atualizar os dados atuais,
+                  volte ao cadastro e use a edição normal. Nenhuma data será
+                  presumida.
+                </Alert>
+              )}
               <Alert severity="info">
                 A identidade do cadastro, os períodos anteriores e os XMLs e
                 recibos enviados serão preservados. Esta revisão não transmite
@@ -505,7 +569,7 @@ export function StructuralRevisionDialog({
                             }
                           />
                         </Stack>
-                        <Button
+                        <SActionButton
                           disabled={busy}
                           onClick={() => {
                             setPeriods((current) =>
@@ -517,12 +581,12 @@ export function StructuralRevisionDialog({
                           }}
                         >
                           Remover este período da correção
-                        </Button>
+                        </SActionButton>
                       </Stack>
                     </Box>
                   ))}
                   {relation && (
-                    <Button
+                    <SActionButton
                       disabled={busy || periods.length >= 200}
                       onClick={() => {
                         setPeriods((current) => [
@@ -533,7 +597,7 @@ export function StructuralRevisionDialog({
                       }}
                     >
                       Adicionar período à correção
-                    </Button>
+                    </SActionButton>
                   )}
                 </>
               ) : (
@@ -568,13 +632,13 @@ export function StructuralRevisionDialog({
                 disabled={busy}
                 onChange={(e) => setReason(e.target.value)}
               />
-              <Button
-                variant="outlined"
+              <SActionButton
+                appearance="brand-light"
                 disabled={busy || !from || !datesValid}
                 onClick={() => void analyze()}
               >
                 Conferir impacto desta alteração
-              </Button>
+              </SActionButton>
               {preview && (
                 <Box
                   role="region"
@@ -643,6 +707,7 @@ export function StructuralRevisionDialog({
               appearance: 'brand-heavy',
               disabled:
                 busy ||
+                !availability.data?.canUpdate ||
                 !datesValid ||
                 !preview ||
                 !!preview.context.blockers.length ||
@@ -668,6 +733,8 @@ export function StructuralDecisionDialog() {
     setPending(active.current);
   };
   useEffect(() => {
+    // Authentication changes must discard the previous actor's pending decision.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPending(undefined);
     active.current = undefined;
     queue.current = [];

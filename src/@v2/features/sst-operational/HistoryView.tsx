@@ -1,10 +1,10 @@
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
 import axios from 'axios';
 import { useQuery } from 'react-query';
 import {
   Alert,
   Box,
-  Button,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -19,7 +19,9 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 import { sstGet } from './api';
+import { civilDateDisplay } from './civil-date';
 import { useSstAccess } from './access';
+import { useStructuralAvailability } from './useStructuralAvailability';
 import { StructuralRevisionDialog } from './StructuralRevisionDialog';
 import type { StructuralTable } from './structural-review-model';
 export function HistoryView({
@@ -27,19 +29,37 @@ export function HistoryView({
   table,
   id,
   slot = 'default',
+  assessmentConsultationOnly = false,
+  consultationOnly = false,
   onClose,
 }: {
   companyId: string;
   table: string;
   id: string;
   slot?: string;
+  assessmentConsultationOnly?: boolean;
+  consultationOnly?: boolean;
   onClose: () => void;
 }) {
   const [revision, setRevision] = useState('');
   const [correctionFrom, setCorrectionFrom] = useState<string>();
   const access = useSstAccess();
+  const structural = [
+    'Hierarchy',
+    'HomogeneousGroup',
+    'CompanyCharacterization',
+    'Workspace',
+  ].includes(table);
+  const availability = useStructuralAvailability(
+    companyId,
+    structural ? { table: table as StructuralTable, id } : undefined,
+    !consultationOnly && !assessmentConsultationOnly,
+  );
+  const readOnlyHistory = consultationOnly || assessmentConsultationOnly;
   const canReview =
+    !readOnlyHistory &&
     access.canConfigure &&
+    availability.data?.canConfigure === true &&
     [
       'Hierarchy',
       'HomogeneousGroup',
@@ -81,8 +101,8 @@ export function HistoryView({
       mt={0}
       buttons={[
         {
-          text: 'Voltar ao cadastro',
-          appearance: 'brand-light',
+          text: 'Fechar',
+          appearance: 'glass',
           type: 'button',
           onClick: onClose,
         },
@@ -97,20 +117,42 @@ export function HistoryView({
       onClick={(event) => event.stopPropagation()}
       fullWidth
       maxWidth="md"
+      PaperProps={{
+        sx: {
+          maxHeight: 'calc(100% - 32px)',
+          color: 'text.primary',
+          '& .MuiTypography-root': { color: 'text.primary' },
+          '& .MuiAlert-root .MuiTypography-root': { color: 'inherit' },
+        },
+      }}
     >
-      <DialogTitle sx={{ px: 12, pt: 12, pb: 6 }}>
+      <DialogTitle
+        sx={{
+          px: { xs: 8, sm: 12 },
+          pt: 12,
+          pb: 6,
+          color: 'text.primary',
+          fontWeight: 400,
+        }}
+      >
         {isAssessment
-          ? 'Histórico de vigência da avaliação'
-          : 'Histórico do cadastro'}
+          ? readOnlyHistory
+            ? 'Histórico da avaliação — consulta'
+            : 'Histórico de vigência da avaliação'
+          : readOnlyHistory
+            ? 'Histórico do cadastro — consulta'
+            : 'Histórico do cadastro'}
       </DialogTitle>
-      <DialogContent sx={{ px: 12, pb: 12 }}>
+      <DialogContent sx={{ px: { xs: 8, sm: 12 }, pb: 12 }}>
         {history.isLoading ? (
           <Box role="status">Consultando histórico…</Box>
         ) : hasNoHistory ? (
           <Stack spacing={4} alignItems="flex-start">
             <Alert severity="info">
               {isAssessment
-                ? 'Ainda não há períodos registrados para esta avaliação. O histórico começa quando uma condição de exposição é registrada com data de início.'
+                ? assessmentConsultationOnly
+                  ? 'Ainda não há histórico registrado para esta avaliação.'
+                  : 'Ainda não há períodos registrados para esta avaliação. O histórico começa quando uma condição de exposição é registrada com data de início.'
                 : 'Ainda não há períodos de vigência registrados para este cadastro.'}
             </Alert>
             {closeButton}
@@ -124,13 +166,13 @@ export function HistoryView({
             </Alert>
             <Stack direction="row" spacing={2}>
               {!accessDenied && (
-                <Button
+                <SActionButton
                   type="button"
                   disabled={history.isFetching}
                   onClick={() => void history.refetch()}
                 >
                   Tentar novamente
-                </Button>
+                </SActionButton>
               )}
               {closeButton}
             </Stack>
@@ -138,8 +180,11 @@ export function HistoryView({
         ) : (
           <Stack spacing={8} useFlexGap>
             <Alert severity="info">
-              Na data de fim de um período, passa a valer a condição seguinte.
-              Revisões anteriores podem ser consultadas sem alterar o cadastro.
+              {readOnlyHistory
+                ? isAssessment
+                  ? 'Consulta das revisões preservadas desta avaliação. A empresa ou o fator não está habilitado para edição de vigência do eSocial neste contexto. Consultar não altera o cadastro nem transmite eventos.'
+                  : 'Consulta das revisões e períodos preservados deste cadastro. O serviço de eSocial está desabilitado nesta empresa. Nenhuma alteração será realizada por esta consulta.'
+                : 'Na data de fim de um período, passa a valer a condição seguinte. Revisões anteriores podem ser consultadas sem alterar o cadastro.'}
             </Alert>
             <TextField
               select
@@ -169,9 +214,15 @@ export function HistoryView({
                     const a = p.assessmentSnapshot;
                     return (
                       <TableRow key={p.id}>
-                        <TableCell>{p.effectiveFrom?.slice(0, 10)}</TableCell>
                         <TableCell>
-                          {p.effectiveTo?.slice(0, 10) || 'Em aberto'}
+                          {civilDateDisplay(
+                            p.effectiveFrom?.slice(0, 10) || '',
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {p.effectiveTo
+                            ? civilDateDisplay(p.effectiveTo.slice(0, 10))
+                            : 'Em aberto'}
                         </TableCell>
                         <TableCell>
                           {p.referenceSnapshot?.name ||
@@ -185,13 +236,13 @@ export function HistoryView({
                         </TableCell>
                         {canReview && (
                           <TableCell>
-                            <Button
+                            <SActionButton
                               onClick={() =>
                                 setCorrectionFrom(p.effectiveFrom?.slice(0, 10))
                               }
                             >
                               Corrigir este período
-                            </Button>
+                            </SActionButton>
                           </TableCell>
                         )}
                       </TableRow>
@@ -204,7 +255,7 @@ export function HistoryView({
           </Stack>
         )}
       </DialogContent>
-      {correctionFrom && (
+      {canReview && correctionFrom && (
         <StructuralRevisionDialog
           companyId={companyId}
           target={{ table: table as StructuralTable, id }}

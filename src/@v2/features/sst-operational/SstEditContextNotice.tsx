@@ -1,4 +1,5 @@
-import { Alert, Button, Stack, Typography } from '@mui/material';
+import { Alert, Stack, Typography } from '@mui/material';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { civilDateDisplay } from './civil-date';
 
 export function SstEditContextNotice({
@@ -19,7 +20,13 @@ export function SstEditContextNotice({
   disabled?: boolean;
 }) {
   return (
-    <Alert severity={needsRenewal ? 'warning' : 'info'}>
+    <Alert
+      severity={needsRenewal ? 'warning' : 'info'}
+      sx={{
+        '& .MuiAlert-message': { minWidth: 0, width: '100%' },
+        '& .MuiTypography-root': { color: 'inherit' },
+      }}
+    >
       <Stack spacing={4} useFlexGap>
         <Typography variant="body2">
           Novas condições desde{' '}
@@ -32,19 +39,19 @@ export function SstEditContextNotice({
         </Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={4} useFlexGap>
           {needsRenewal && (
-            <Button disabled={disabled} onClick={onRenew}>
+            <SActionButton disabled={disabled} onClick={onRenew}>
               Renovar contexto com esta data
-            </Button>
+            </SActionButton>
           )}
-          <Button disabled={disabled} onClick={onToday}>
+          <SActionButton disabled={disabled} onClick={onToday}>
             Usar data de hoje
-          </Button>
-          <Button disabled={disabled} onClick={onChange}>
+          </SActionButton>
+          <SActionButton disabled={disabled} onClick={onChange}>
             Alterar data
-          </Button>
-          <Button disabled={disabled} onClick={onClear}>
+          </SActionButton>
+          <SActionButton disabled={disabled} onClick={onClear}>
             Encerrar sugestão salva
-          </Button>
+          </SActionButton>
         </Stack>
       </Stack>
     </Alert>

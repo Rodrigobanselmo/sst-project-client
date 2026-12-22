@@ -1,3 +1,4 @@
+import { biologicalCodes } from 'core/utils/biological-annex14';
 import { optionalBiologicalReferences } from 'core/utils/biological-optional-references';
 import { RiskEnum } from 'project/enum/risk.enums';
 
@@ -32,7 +33,11 @@ export const isQuantity = (risk?: IRiskFactors | null) => {
 export const isActivity = (risk?: IRiskFactors | null) => {
   if (!risk) return;
 
-  if (risk.activities?.length || optionalBiologicalReferences(risk).length)
+  if (
+    risk.activities?.length ||
+    optionalBiologicalReferences(risk).length ||
+    biologicalCodes(risk).length
+  )
     return true;
 
   return null;

@@ -141,8 +141,14 @@ const ProbabilityColumnContent: FC<
     onStackOpenModal(ModalEnum.ACTIVITY_ADD, {
       ...(data?.activities ? data?.activities : {}),
       exposure: data?.exposure,
+      epis: data?.epis || [],
+      occupationalRiskData: data,
       risk,
-      onCreate: (value) => handleSelect({ activities: value }),
+      onCreate: (value, exposure?: string | null) =>
+        handleSelect({
+          activities: value,
+          ...(exposure !== undefined ? { exposure } : {}),
+        } as any),
     } as Partial<typeof initialActivityState>);
   };
 

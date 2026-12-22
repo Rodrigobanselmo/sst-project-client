@@ -14,11 +14,13 @@ export function RiskDeclarationFields({
   json,
   onSave,
   disabled,
+  consultationOnly = false,
   epiCount = 0,
   epcCount = 0,
 }: {
   json: unknown;
-  onSave: (json: Record<string, unknown>) => Promise<void>;
+  onSave?: (json: Record<string, unknown>) => Promise<void>;
+  consultationOnly?: boolean;
   disabled?: boolean;
   epiCount?: number;
   epcCount?: number;
@@ -44,6 +46,7 @@ export function RiskDeclarationFields({
     setError('');
   };
   const save = async () => {
+    if (consultationOnly || disabled || !onSave) return;
     const invalid = riskDeclarationError(draft, epiCount, epcCount);
     if (invalid) return setError(invalid);
     setBusy(true);
@@ -69,7 +72,7 @@ export function RiskDeclarationFields({
       label={label}
       value={draft[field]}
       onChange={(e) => change(field, e.target.value)}
-      disabled={busy || disabled}
+      disabled={busy || disabled || consultationOnly}
       helperText={helperText}
     >
       {options.map(([value, title]) => (
@@ -86,12 +89,18 @@ export function RiskDeclarationFields({
     ['NOT_APPLICABLE', 'Não se aplica'],
   ];
   return (
-    <EsocialFormSection title="Condições para o eSocial">
+    <EsocialFormSection
+      title={
+        consultationOnly
+          ? 'Condições registradas — consulta'
+          : 'Condições para o eSocial'
+      }
+    >
       <Stack spacing={8} useFlexGap>
         <Typography variant="body2" color="text.secondary">
-          Informações desta avaliação. Salvar atualiza o próprio cadastro; a
-          transmissão é confirmada no painel do eSocial. As respostas
-          individuais dos EPIs continuam no cadastro de cada equipamento.
+          {consultationOnly
+            ? 'Informações anteriormente salvas nesta avaliação, disponíveis somente para leitura.'
+            : 'Informações desta avaliação. Salvar atualiza o próprio cadastro; a transmissão é confirmada no painel do eSocial. As respostas individuais dos EPIs continuam no cadastro de cada equipamento.'}
         </Typography>
         {select(
           'exposure',
@@ -129,7 +138,7 @@ export function RiskDeclarationFields({
           onChange={(e) => change('justification', e.target.value)}
           multiline
           minRows={2}
-          disabled={busy || disabled}
+          disabled={busy || disabled || consultationOnly}
           required={
             draft.exposure === 'ABSENT' || draft.scope === 'OUT_OF_SCOPE'
           }
@@ -139,7 +148,7 @@ export function RiskDeclarationFields({
           label="Descrição do agente para o eSocial"
           value={draft.agentDescription}
           onChange={(e) => change('agentDescription', e.target.value)}
-          disabled={busy || disabled}
+          disabled={busy || disabled || consultationOnly}
           inputProps={{ maxLength: 100 }}
           helperText="Opcional quando o enquadramento não exige uma descrição específica. Até 100 caracteres."
         />
@@ -148,7 +157,7 @@ export function RiskDeclarationFields({
           value={draft.notes}
           onChange={(e) => change('notes', e.target.value)}
           multiline
-          disabled={busy || disabled}
+          disabled={busy || disabled || consultationOnly}
           inputProps={{ maxLength: 999 }}
         />
         {conflict && (
@@ -174,7 +183,7 @@ export function RiskDeclarationFields({
             eSocial.
           </Alert>
         )}
-        {!disabled && (
+        {!disabled && !consultationOnly && !!onSave && (
           <SActionButton
             appearance="brand-heavy"
             onClick={save}

@@ -1,3 +1,9 @@
+import {
+  biologicalCodes,
+  biologicalScenarioActivity,
+  biologicalHypothesis,
+} from 'core/utils/biological-annex14';
+import { BiologicalAnnex14Form } from './BiologicalAnnex14Form';
 import { RadiationConditionsForm } from './RadiationConditionsForm';
 import { TrafficAgentConditionsForm } from './TrafficAgentConditionsForm';
 import { MotorcycleConditionsForm } from './MotorcycleConditionsForm';
@@ -91,7 +97,9 @@ function ActivityText({ activity }: { activity: Choice }) {
           Grau de referência:{' '}
           {activity.grauInsalubridade === 'MAX'
             ? '40%'
-            : activity.grauInsalubridade}
+            : activity.grauInsalubridade === 'MED'
+              ? '20%'
+              : activity.grauInsalubridade}
         </Typography>
       )}
       {activity.condition && (
@@ -168,10 +176,36 @@ export const ActivityForm = (props: IUseModalActivity) => {
   const { companyId } = useGetCompanyId();
   const activities: Choice[] = watch('activities') || [];
   const realActivity: string = watch('realActivity') || '';
-  const available = [
+  const existingOptions = [
     ...(data.risk.activities || []),
     ...optionalBiologicalReferences(data.risk),
-  ].flatMap((a) =>
+  ];
+  // Reviewed IDs remain selectable when a legacy assessment snapshot lacks catalogue metadata.
+  // This presents an option only; no exposure or catalogue identity is inferred or rewritten.
+  const fallbackOptions = biologicalCodes(data.risk)
+    .filter((code) => !existingOptions.some((a) => a.normativeCode === code))
+    .map((code) => {
+      const h = biologicalHypothesis(code)!;
+      return {
+        description: h.title,
+        normativeCode: code,
+        normativeReference:
+          code === 'NR15_14_SANITARY_448_II'
+            ? 'NR-15 · Anexo 14 · Súmula 448, II, do TST — análise de sanitários'
+            : 'NR-15 · Anexo 14 · Agentes biológicos',
+        activityType: ActivityTypeEnum.INSALUBRIDADE,
+        grauInsalubridade: h.degree,
+        subActivities: [
+          {
+            description:
+              code === 'NR15_14_SANITARY_448_II'
+                ? 'Higienização de instalações sanitárias de uso público ou coletivo de grande circulação e respectiva coleta de lixo.'
+                : h.condition,
+          },
+        ],
+      } as any;
+    });
+  const available = [...existingOptions, ...fallbackOptions].flatMap((a) =>
     a.subActivities?.length
       ? a.subActivities.map((sub) => scenarioActivityChoice(a, sub.description))
       : [scenarioActivityChoice(a)],
@@ -424,7 +458,13 @@ export const ActivityForm = (props: IUseModalActivity) => {
                 }}
               >
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <ActivityText activity={activity} />
+                  <ActivityText
+                    activity={biologicalScenarioActivity(
+                      activity,
+                      watch('biologicalConditions'),
+                      data.risk,
+                    )}
+                  />
                 </Box>
                 <SActionButton
                   aria-label={`Remover atividade ${activityLabel(activity)}`}
@@ -444,6 +484,7 @@ export const ActivityForm = (props: IUseModalActivity) => {
           </Stack>
         );
       })}
+      <BiologicalAnnex14Form {...props} />
       <RadiationConditionsForm {...props} />
       <TrafficAgentConditionsForm {...props} />
       <MotorcycleConditionsForm {...props} />

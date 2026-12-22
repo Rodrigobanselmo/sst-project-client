@@ -1,3 +1,13 @@
+import {
+  biologicalLegacyActivities,
+  biologicalLegacyActivityDraft,
+} from 'core/utils/biological-legacy-activities';
+import {
+  BiologicalConditions,
+  validBiologicalActivities,
+  biologicalCodes,
+  biologicalExposureFromActivities,
+} from 'core/utils/biological-annex14';
 import type { RadiationConditions } from 'core/utils/radiation-conditions';
 import type { TrafficAgentConditions } from 'core/utils/traffic-agent-conditions';
 import type { MotorcycleConditions } from 'core/utils/motorcycle-conditions';
@@ -38,6 +48,9 @@ export const initialActivityState = {
   } as IRiskFactors,
   activities: [],
   realActivity: '',
+  epis: [] as any[],
+  occupationalRiskData: undefined as any,
+  biologicalConditions: undefined as BiologicalConditions | undefined,
   radiationConditions: undefined as RadiationConditions | undefined,
   trafficAgentConditions: undefined as TrafficAgentConditions | undefined,
   motorcycleConditions: undefined as MotorcycleConditions | undefined,
@@ -60,10 +73,11 @@ export const initialActivityState = {
     | undefined,
   electricityConditions: undefined as ElectricityConditions | undefined,
   exposure: undefined as string | undefined,
-  onCreate: (value: any) => {},
+  onCreate: (value: any, exposure?: string | null) => {},
 };
 
 interface ISubmit {
+  biologicalConditions?: BiologicalConditions;
   radiationConditions?: RadiationConditions;
   trafficAgentConditions?: TrafficAgentConditions;
   motorcycleConditions?: MotorcycleConditions;
@@ -132,7 +146,19 @@ export const useModalAddActivity = () => {
         };
         initialDataRef.current = newData;
 
-        setValue('activities', initialDataRef.current.activities);
+        const legacyDraft = biologicalLegacyActivityDraft(
+          newData.risk,
+          initialDataRef.current,
+        );
+        setValue('activities', legacyDraft.activities, {
+          shouldDirty: legacyDraft.recovered.length > 0,
+        });
+        setValue('biologicalConditions', legacyDraft.conditions);
+        setValue(
+          'biologicalExposure',
+          initialDataRef.current.exposure ??
+            biologicalExposureFromActivities(initialDataRef.current),
+        );
         setRadiationDateValid(true);
         setValue(
           'radiationConditions',
@@ -191,6 +217,11 @@ export const useModalAddActivity = () => {
   };
 
   const onCloseUnsaved = () => {
+    // Preparing a compatible biological draft is not a user edit.
+    if (biologicalCodes(data.risk).length && !isDirty) {
+      onClose();
+      return;
+    }
     const values = getValues();
     if (
       preventUnwantedChanges(
@@ -238,7 +269,10 @@ export const useModalAddActivity = () => {
       return;
     }
     const submit = {
-      activities: (dataFrom.activities || []).map((activity) => ({
+      activities: biologicalLegacyActivities(
+        data.risk,
+        dataFrom.activities || [],
+      ).map((activity) => ({
         ...activity,
       })),
       realActivity: dataFrom.realActivity,
@@ -264,7 +298,35 @@ export const useModalAddActivity = () => {
       explosivesLoadingConditions: dataFrom.explosivesLoadingConditions,
     };
 
-    data.onCreate && data.onCreate(submit);
+    const conditions = dataFrom.biologicalConditions;
+    const next = {
+      ...submit,
+      ...(conditions
+        ? {
+            biologicalConditions: {
+              ...conditions,
+              operations: conditions.operations.filter((o) =>
+                submit.activities.some((a) => a.normativeCode === o.code),
+              ),
+            },
+          }
+        : {}),
+    };
+    if (!validBiologicalActivities(next, data.risk)) {
+      setError('realActivity', {
+        type: 'validate',
+        message:
+          'Condições do Anexo 14 inválidas. Revise as atividades e os campos.',
+      });
+      return;
+    }
+    data.onCreate &&
+      data.onCreate(
+        next,
+        next.biologicalConditions
+          ? biologicalExposureFromActivities(next)
+          : undefined,
+      );
 
     onClose();
   };

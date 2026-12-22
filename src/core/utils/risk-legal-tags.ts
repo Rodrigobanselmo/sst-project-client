@@ -15,6 +15,9 @@ export function riskLegalTags(risk: LegalTagSource): string[] {
   const activities = risk.activities || [];
   const has = (type: string) =>
     activities.some((activity) => activity.activityType === type);
+  const percentage = (
+    { MIN: '10%', MED: '20%', MAX: '40%' } as Record<string, string>
+  )[risk.grauInsalubridade || ''];
   const code = risk.esocial?.id || risk.esocialCode || '';
   return [
     /NR\s*[-–]?\s*16\b/i.test(risk.otherAppendix || '') || has('PERICULOSIDADE')
@@ -22,7 +25,9 @@ export function riskLegalTags(risk: LegalTagSource): string[] {
       : null,
     ['MIN', 'MED', 'MAX'].includes(risk.grauInsalubridade || '') ||
     has('INSALUBRIDADE')
-      ? 'Insalubridade'
+      ? percentage
+        ? `Insalubridade · ${percentage}`
+        : 'Insalubridade'
       : null,
     /^(01|02|03|04)\.\d{2}\.\d{3}$/.test(code) ||
     has('NOCIVIDADE_PREVIDENCIARIA')
