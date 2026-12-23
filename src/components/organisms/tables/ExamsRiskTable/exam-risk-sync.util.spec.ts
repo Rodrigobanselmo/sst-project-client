@@ -8,6 +8,8 @@ jest.mock(
   () => ({ queryExams: jest.fn() }),
 );
 const target = {
+  recommendationPurpose: 'OTHER',
+  recommendationRationale: 'Finalidade de destino',
   isAdmission: true,
   isPeriodic: true,
   isChange: false,
@@ -24,6 +26,7 @@ const target = {
 };
 const source = {
   ...target,
+  recommendationRationale: 'Finalidade de origem',
   isAdmission: false,
   isChange: true,
   validityInMonths: 24,
@@ -43,7 +46,7 @@ const link = {
   companyId: 'company',
   risk: { quantitativeLimitApplicable: true },
 } as any;
-it('serializa os sete grupos da Biblioteca preservando null, false e zero', async () => {
+it('serializa os oito grupos da Biblioteca preservando null, false e zero', async () => {
   const plans = await buildSynchronizationPlan(
     Object.keys(inlineParameterFields) as any,
     source,
@@ -51,7 +54,7 @@ it('serializa os sete grupos da Biblioteca preservando null, false e zero', asyn
   );
   const patch = Object.assign({}, ...plans.map((plan) => plan.patch));
   expect(patch).toEqual(source);
-  expect(plans).toHaveLength(7);
+  expect(plans).toHaveLength(8);
 });
 it('envia somente grupos selecionados ao vínculo correto, sem publicar regra', async () => {
   const plans = await buildSynchronizationPlan(
@@ -251,4 +254,18 @@ it('validates the final event/periodicity combination before the single company 
       link,
     ),
   ).rejects.toThrow('periodicidade');
+});
+
+it('recusa copiar finalidade ausente sem impedir outros grupos', async () => {
+  const missing = {
+    ...source,
+    recommendationPurpose: null,
+    recommendationRationale: null,
+  };
+  await expect(
+    buildSynchronizationPlan(['purpose'], missing, target),
+  ).rejects.toThrow('A origem não tem finalidade informada');
+  expect(
+    (await buildSynchronizationPlan(['sex'], missing, target))[0].patch,
+  ).toEqual({ isMale: true, isFemale: true });
 });

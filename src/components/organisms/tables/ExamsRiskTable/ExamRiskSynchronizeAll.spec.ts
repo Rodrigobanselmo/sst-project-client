@@ -125,12 +125,14 @@ it('Biblioteca mantém CAS por grupo e usa a versão retornada pela gravação a
   expect(patch.mock.calls.slice(-2).map((call) => call[1])).toEqual([
     {
       group: 'minRiskDegree',
+      confirmBiologicalPeriodicityDeviation: false,
       expectedRuleUpdatedAt: 'r1',
       expectedItemUpdatedAt: 'i1',
       patch: { minRiskDegree: 3 },
     },
     {
       group: 'considerBetweenDays',
+      confirmBiologicalPeriodicityDeviation: false,
       expectedRuleUpdatedAt: 'r2',
       expectedItemUpdatedAt: 'i2',
       patch: { considerBetweenDays: 0 },

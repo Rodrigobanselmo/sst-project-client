@@ -18,6 +18,16 @@ jest.mock(
       },
     ),
 );
+jest.mock('@v2/components/atoms/SActionButton/SActionButton', () => ({
+  SActionButton: (props: any) => {
+    mockButtons.push(props);
+    return React.createElement('button', null, props.children);
+  },
+}));
+jest.mock('components/molecules/SModal', () => ({
+  SModalButtons: (props: any) =>
+    React.createElement('div', null, props.children),
+}));
 it('sends only marked groups, preserving false, zero and explicit clearing', () => {
   const onConfirm = jest.fn();
   const values = [

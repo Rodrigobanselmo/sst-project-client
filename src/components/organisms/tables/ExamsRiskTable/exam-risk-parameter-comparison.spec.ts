@@ -8,6 +8,8 @@ jest.mock(
   () => ({ queryExams: jest.fn() }),
 );
 const config = {
+  recommendationPurpose: null,
+  recommendationRationale: null,
   isAdmission: false,
   isPeriodic: false,
   isChange: false,
