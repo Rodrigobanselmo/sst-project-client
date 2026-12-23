@@ -35,3 +35,10 @@ For new operational screens and revised action buttons, use `SActionButton` from
 - Form section headings use strong primary text (white in dark mode) with regular weight (400); use spacing and grouping to distinguish them from field hints. Reserve bold for higher-level headings or explicit exceptions. Do not render group titles with placeholder styling.
 - Within the same form, use one label placement consistently. The professional registration reference uses floating labels inside the outline for personal data and professional council fields; examples stay secondary and error messages retain semantic colors.
 - Review nested editors and auxiliary add actions together with the parent form. Keep placeholders readable, preserve required markers, and do not replace labels with placeholders.
+
+## Seletores circulares — diretriz permanente do usuário
+
+- Nas telas novas e nos controles revisados, usar seletores circulares: anel vazio quando desmarcado e círculo com bolinha interna quando marcado. Não usar quadrados nem check no lugar da bolinha.
+- Preservar a semântica e o teclado de checkbox em seleção múltipla; aparência circular não transforma o grupo em radio exclusivo. Estado parcial pode usar círculo com traço interno.
+- Componente reutilizável: `SCircularCheckbox` em `src/@v2/components/atoms/SCircularCheckbox/SCircularCheckbox.tsx`. Revisar também selecionar todos e opções auxiliares do modal.
+- Rótulos operacionais, inclusive “Selecionar todos os disponíveis”, usam `text.primary` legível nos dois temas. Manter contornos arredondados e revisar contraste ao alterar o respectivo fluxo, sem migração global indiscriminada.
