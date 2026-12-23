@@ -682,7 +682,9 @@ export const ActivityForm = (
           />
         </Stack>
       )}
-      <BiologicalAnnex14Form {...props} />
+      <Stack sx={stage(2)} hidden={wizard && activeStep !== 2}>
+        <BiologicalAnnex14Form {...props} showDiagnostic={!wizard} />
+      </Stack>
       <RadiationConditionsForm {...props} />
       <TrafficAgentConditionsForm {...props} />
       <MotorcycleConditionsForm {...props} />

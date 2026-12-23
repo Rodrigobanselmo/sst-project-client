@@ -368,7 +368,11 @@ export function evaluateBiologicalAnnex14(risk: any, row: any): BiologicalResult
         'Caracterização de grande circulação controvertida: ' + (biologicalCirculationBasis(c, o, a.realActivity) || 'registrar os fatos conhecidos e revisar profissionalmente, sem limiar numérico arbitrário.'),
       );
     const missing = facts.filter(([v]) => !v || v === 'UNKNOWN');
-    if (missing.length) return entry('INSUFFICIENT', 'Confirmar: ' + missing.map(([, label]) => label).join('; ') + '.');
+    if (missing.length) {
+      const pending = missing.map(([, label]) => label);
+      if (!o.routine || o.routine === 'UNKNOWN') pending.push('habitualidade não informada: frequência e integração do contato à rotina');
+      return entry('INSUFFICIENT', 'Confirmar: ' + pending.join('; ') + '.');
+    }
     if (!o.routine || o.routine === 'UNKNOWN') return entry('INSUFFICIENT', 'Informar a frequência e a integração do contato à rotina.');
     if (!mode) return entry('REVIEW', 'Selecione o critério da conclusão: leitura estrita, jurisprudência ou posicionamento técnico próprio.');
     if (o.neutralization === 'ESTABLISHED') {

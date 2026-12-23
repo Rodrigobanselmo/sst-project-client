@@ -40,7 +40,8 @@ export function BiologicalAnnex14Form({
   watch,
   setValue,
   data,
-}: IUseModalActivity) {
+  showDiagnostic = true,
+}: IUseModalActivity & { showDiagnostic?: boolean }) {
   const codes = biologicalCodes(data.risk);
   if (!codes.length) return null;
   const activities = watch('activities') || [],
@@ -360,16 +361,18 @@ export function BiologicalAnnex14Form({
         inputProps={{ maxLength: 8000 }}
         onChange={(e) => update({ ...c, references: e.target.value })}
       />
-      <BiologicalAnnex14Diagnostic
-        risk={data.risk}
-        row={{
-          ...data.occupationalRiskData,
-          exposure: watch('biologicalExposure'),
-          epis: data.epis,
-          activities: { realActivity, activities, biologicalConditions: c },
-        }}
-        preview
-      />
+      {showDiagnostic && (
+        <BiologicalAnnex14Diagnostic
+          risk={data.risk}
+          row={{
+            ...data.occupationalRiskData,
+            exposure: watch('biologicalExposure'),
+            epis: data.epis,
+            activities: { realActivity, activities, biologicalConditions: c },
+          }}
+          preview
+        />
+      )}
     </Stack>
   );
 }

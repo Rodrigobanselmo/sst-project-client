@@ -8,7 +8,7 @@ import { biologicalDiagnosticRow } from './biological-diagnostic-row';
 import { BiologicalAssessmentControls } from './BiologicalAssessmentControls';
 import { biologicalExposureFromActivities } from 'core/utils/biological-annex14';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { Box, Link, Stack, Typography } from '@mui/material';
+import { Link, Stack, Typography } from '@mui/material';
 import {
   biologicalCodes,
   biologicalSourceLabel,
@@ -21,6 +21,7 @@ export function BiologicalAnnex14Diagnostic({
   onEdit,
   onChange,
   disabled = false,
+  showProfessionalConclusion = false,
 }: {
   risk: any;
   row: any;
@@ -28,6 +29,7 @@ export function BiologicalAnnex14Diagnostic({
   onEdit?: () => void;
   onChange?: (patch: any) => void | Promise<unknown>;
   disabled?: boolean;
+  showProfessionalConclusion?: boolean;
 }) {
   const queryClient = useQueryClient();
   const { companyId } = useGetCompanyId();
@@ -101,6 +103,9 @@ export function BiologicalAnnex14Diagnostic({
   };
   if (!biologicalCodes(risk).length) return null;
   const d = evaluateBiologicalAnnex14(risk, displayedRow);
+  const remainder = d.conclusion.slice(d.headline.length).trim();
+  const separator = remainder.match(/^[.!?]/)?.[0] || '';
+  const explanation = remainder.slice(separator.length).trim();
   const criterion =
     displayedRow.activities?.biologicalConditions?.conclusionMode ===
     'PROFESSIONAL'
@@ -166,28 +171,35 @@ export function BiologicalAnnex14Diagnostic({
           onExposureChange={(exposure) => change({ exposure })}
         />
       )}
-      {mode !== 'PROFESSIONAL' && (
-        <Typography
-          variant="body2"
-          color="text.primary"
-          sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
-        >
-          <Box
-            component="strong"
+      {(mode !== 'PROFESSIONAL' || showProfessionalConclusion) && (
+        <Stack spacing={3} sx={{ overflowWrap: 'anywhere' }}>
+          <Typography
+            variant="body2"
+            component="p"
             sx={(theme) => ({
               color:
                 theme.palette.mode === 'dark'
                   ? theme.palette.primary.main
-                  : 'inherit',
+                  : theme.palette.text.primary,
               fontWeight: 700,
             })}
           >
             {d.headline}
-          </Box>
-          {d.conclusion.slice(d.headline.length)}
-        </Typography>
+            {separator}
+          </Typography>
+          {explanation && (
+            <Typography
+              variant="body2"
+              color="text.primary"
+              sx={{ whiteSpace: 'pre-wrap' }}
+            >
+              {explanation}
+            </Typography>
+          )}
+        </Stack>
       )}
       {mode === 'PROFESSIONAL' &&
+        !showProfessionalConclusion &&
         ['REVIEW', 'INSUFFICIENT'].includes(d.status) && (
           <Typography variant="body2" color="text.secondary" role="status">
             {d.pending.join(' ') || d.conclusion}

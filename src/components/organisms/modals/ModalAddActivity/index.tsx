@@ -1,6 +1,8 @@
 import { isBenzeneRisk } from 'core/utils/benzene-assessment';
 import { isAnnex13ActivityRisk } from './components/annex13-wizard-flow';
 import { Annex13ActivityWizard } from './components/Annex13ActivityWizard';
+import { BiologicalActivityWizard } from './components/BiologicalActivityWizard';
+import { isBiologicalActivityRisk } from './components/biological-wizard-flow';
 import { BenzeneActivityWizard } from './components/BenzeneActivityWizard';
 import { Alert } from '@mui/material';
 /* eslint-disable @typescript-eslint/no-empty-function */
@@ -53,6 +55,8 @@ export const ModalAddActivity = () => {
         <BenzeneActivityWizard {...props} />
       ) : isAnnex13ActivityRisk(data.risk) ? (
         <Annex13ActivityWizard {...props} />
+      ) : isBiologicalActivityRisk(data.risk) ? (
+        <BiologicalActivityWizard {...props} />
       ) : (
         <SModalPaper
           p={8}

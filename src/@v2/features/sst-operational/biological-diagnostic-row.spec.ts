@@ -34,6 +34,22 @@ const row: any = {
     },
   },
 };
+test('pendências de contato incluem habitualidade ausente sem presumir fatos', () => {
+  const draft = structuredClone(row);
+  draft.exposure = null;
+  const operation = draft.activities.biologicalConditions.operations[0];
+  operation.contactConfirmed = 'UNKNOWN';
+  operation.specificConfirmed = 'UNKNOWN';
+  const before = JSON.stringify(draft);
+  const result = evaluateBiologicalAnnex14(risk, biologicalDiagnosticRow(draft));
+  assert.equal(result.status, 'INSUFFICIENT');
+  assert.match(result.conclusion, /contato efetivo/);
+  assert.match(result.conclusion, /pacientes/);
+  assert.match(result.conclusion, /habitualidade não informada/);
+  assert.equal(JSON.stringify(draft), before);
+  draft.exposure = 'HI';
+  assert.doesNotMatch(evaluateBiologicalAnnex14(risk, biologicalDiagnosticRow(draft)).conclusion, /habitualidade não informada/);
+});
 test('conclusão usa a habitualidade atual da tela apesar da rotina antiga na resposta', () => {
   const before = JSON.stringify(row);
   for (const [exposure, expected] of [
