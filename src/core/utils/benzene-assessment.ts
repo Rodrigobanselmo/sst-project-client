@@ -197,7 +197,9 @@ export function evaluateBenzene(value: any, risk?: any, row?: any) {
     if (!names(current.generateSources).length || level === null)
       return pending('Complete a fonte geradora e a avaliação do risco ocupacional atual no fluxo existente.');
     if (c.professionalContext !== benzeneScenarioContext(risk, current))
-      return pending('O cenário, o risco atual ou os controles foram alterados. Revise e confirme novamente o posicionamento técnico.');
+      return pending(current.exposure === 'O'
+        ? 'A avaliação atual registra exposição ocasional, e a confirmação anterior não corresponde mais ao cenário. Isso não significa indeferimento por exposição ocasional. Revise as condições de exposição, os controles e a fundamentação e confirme novamente o posicionamento técnico.'
+        : 'O cenário, o risco atual ou os controles foram alterados. Revise e confirme novamente o posicionamento técnico.');
     if (level === 6) return pending('A classificação atual exige análise técnica específica antes da conclusão.');
     if (level === 4 || level === 5)
       return { status: 'CHARACTERIZED', degree: 'MAX', text: 'Posicionamento técnico próprio adotado: caracterização em grau máximo (40%) pela análise profissional do cenário registrado e do risco ocupacional atual alto ou muito alto. A neutralização não foi estabelecida nesta avaliação. Um risco residual projetado baixo não altera esta conclusão. Este é o critério profissional expressamente adotado, não uma regra automática de enquadramento prevista no Anexo 13-A.' };

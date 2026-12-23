@@ -1,3 +1,5 @@
+import { Annex13Declaration, annex13DeclarationError } from 'core/utils/annex13-declaration';
+import { prepareActivityDraftForSave, persistActivityDraft } from 'core/utils/save-activity-draft';
 import {
   BenzeneAssessment,
   BenzenePrevention,
@@ -53,6 +55,7 @@ export const initialActivityState = {
   } as IRiskFactors,
   activities: [],
   realActivity: '',
+  annex13Declaration: undefined as Annex13Declaration | undefined,
   epis: [] as any[],
   occupationalRiskData: undefined as any,
   biologicalConditions: undefined as BiologicalConditions | undefined,
@@ -84,6 +87,7 @@ export const initialActivityState = {
 };
 
 interface ISubmit {
+  annex13Declaration?: Annex13Declaration;
   benzeneAssessment?: BenzeneAssessment;
   benzenePrevention?: BenzenePrevention;
   biologicalConditions?: BiologicalConditions;
@@ -115,6 +119,9 @@ export const useModalAddActivity = () => {
   const { onCloseModal } = useModal();
   const initialDataRef = useRef(initialActivityState);
 
+  const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const loadedModalDataRef = useRef<unknown>(null);
   const updateMutation = useMutUpdateCompany();
   const cepMutation = useMutationCEP();
 
@@ -132,6 +139,7 @@ export const useModalAddActivity = () => {
     control,
     reset,
     getValues,
+    setFocus,
     setValue,
     watch,
     setError,
@@ -148,6 +156,8 @@ export const useModalAddActivity = () => {
       Object.keys(initialData)?.length &&
       !(initialData as any).passBack
     ) {
+      if (loadedModalDataRef.current === initialData) return;
+      loadedModalDataRef.current = initialData;
       setData((oldData) => {
         const newData = {
           ...oldData,
@@ -208,6 +218,7 @@ export const useModalAddActivity = () => {
           'explosivesOperationConditions',
           initialDataRef.current.explosivesOperationConditions,
         );
+        setValue('annex13Declaration', initialDataRef.current.annex13Declaration);
         setValue('realActivity', initialDataRef.current.realActivity);
         setValue('benzeneAssessment', initialDataRef.current.benzeneAssessment);
         setValue('benzenePrevention', initialDataRef.current.benzenePrevention);
@@ -224,10 +235,13 @@ export const useModalAddActivity = () => {
   const onClose = (data?: any) => {
     onCloseModal(modalName, data);
     setData(initialActivityState);
+    loadedModalDataRef.current = null;
+    setSubmitError('');
     reset();
   };
 
   const onCloseUnsaved = () => {
+    if (saving) return;
     // Preparing a compatible biological draft is not a user edit.
     if (biologicalCodes(data.risk).length && !isDirty) {
       onClose();
@@ -246,6 +260,9 @@ export const useModalAddActivity = () => {
   };
 
   const onSubmit: SubmitHandler<ISubmit> = async (dataFrom) => {
+    if (saving) return;
+    setSubmitError('');
+    dataFrom = prepareActivityDraftForSave(dataFrom, data.risk, data.occupationalRiskData, data.exposure);
     if (
       dataFrom.activities?.some((a) => a.optionalReferenceId) &&
       !dataFrom.realActivity?.trim()
@@ -284,7 +301,10 @@ export const useModalAddActivity = () => {
       setError('realActivity', { type: 'validate', message: benzeneError });
       return;
     }
+    const declarationError = annex13DeclarationError(dataFrom);
+    if (declarationError) { setError('realActivity', {type:'validate',message:declarationError}); return; }
     const submit = {
+      annex13Declaration: dataFrom.annex13Declaration,
       benzeneAssessment: dataFrom.benzeneAssessment,
       benzenePrevention: dataFrom.benzenePrevention,
       activities: biologicalLegacyActivities(
@@ -338,18 +358,31 @@ export const useModalAddActivity = () => {
       });
       return;
     }
-    data.onCreate &&
-      data.onCreate(
+    setSaving(true);
+    const result = await persistActivityDraft(
+      () => data.onCreate?.(
         next,
         next.biologicalConditions
           ? biologicalExposureFromActivities(next)
           : undefined,
-      );
-
-    onClose();
+      ),
+      onClose,
+    );
+    setSaving(false);
+    if (!result.ok) {
+      const error = result.error as any;
+      const apiMessage = error?.response?.data?.message;
+      const message = typeof apiMessage === 'string'
+        ? apiMessage
+        : 'Não foi possível salvar a atividade. O texto foi mantido para você tentar novamente.';
+      setSubmitError(message);
+      setError('realActivity', { type: 'server', message });
+      setFocus('realActivity');
+    }
   };
 
   return {
+    submitError,
     radiationDateValid,
     setRadiationDateValid,
     trafficAgentDateValid,
@@ -361,7 +394,7 @@ export const useModalAddActivity = () => {
     onClose,
     onSubmit,
     isDirty,
-    loading: updateMutation.isLoading,
+    loading: saving || updateMutation.isLoading,
     loadingCep: cepMutation.isLoading,
     control,
     handleSubmit,
@@ -369,6 +402,7 @@ export const useModalAddActivity = () => {
     setData,
     modalName,
     setValue,
+    setFocus,
     watch,
   };
 };

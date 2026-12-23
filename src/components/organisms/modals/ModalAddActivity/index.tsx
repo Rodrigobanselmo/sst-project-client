@@ -1,3 +1,8 @@
+import { isBenzeneRisk } from 'core/utils/benzene-assessment';
+import { isAnnex13ActivityRisk } from './components/annex13-wizard-flow';
+import { Annex13ActivityWizard } from './components/Annex13ActivityWizard';
+import { BenzeneActivityWizard } from './components/BenzeneActivityWizard';
+import { Alert } from '@mui/material';
 /* eslint-disable @typescript-eslint/no-empty-function */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -44,32 +49,43 @@ export const ModalAddActivity = () => {
       keepMounted={false}
       onClose={onCloseUnsaved}
     >
-      <SModalPaper
-        p={8}
-        center
-        component="form"
-        sx={{
-          width: 'min(960px, calc(100vw - 24px))',
-          maxWidth: 'calc(100vw - 24px)',
-          borderRadius: '24px',
-        }}
-        onSubmit={(handleSubmit as any)(onSubmit)}
-      >
-        <SModalHeader
-          tag={'add'}
-          tagSx={{ borderRadius: '999px' }}
-          onClose={onCloseUnsaved}
-          title={'Adicionar atividade'}
-        />
+      {isBenzeneRisk(data.risk) ? (
+        <BenzeneActivityWizard {...props} />
+      ) : isAnnex13ActivityRisk(data.risk) ? (
+        <Annex13ActivityWizard {...props} />
+      ) : (
+        <SModalPaper
+          p={8}
+          center
+          component="form"
+          sx={{
+            width: 'min(960px, calc(100vw - 24px))',
+            maxWidth: 'calc(100vw - 24px)',
+            borderRadius: '24px',
+          }}
+          onSubmit={(handleSubmit as any)(onSubmit)}
+        >
+          <SModalHeader
+            tag={'add'}
+            tagSx={{ borderRadius: '999px' }}
+            onClose={onCloseUnsaved}
+            title={'Adicionar atividade'}
+          />
 
-        <ActivityForm {...props} />
+          {props.submitError && (
+            <Alert severity="error" sx={{ mt: 6 }}>
+              {props.submitError}
+            </Alert>
+          )}
+          <ActivityForm {...props} />
 
-        <SModalButtons
-          loading={loading}
-          onClose={onCloseUnsaved}
-          buttons={buttons}
-        />
-      </SModalPaper>
+          <SModalButtons
+            loading={loading}
+            onClose={onCloseUnsaved}
+            buttons={buttons}
+          />
+        </SModalPaper>
+      )}
     </SModal>
   );
 };

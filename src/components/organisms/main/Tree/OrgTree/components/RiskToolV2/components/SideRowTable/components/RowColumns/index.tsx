@@ -1,3 +1,4 @@
+import { Annex13Diagnostic } from '@v2/features/sst-operational/Annex13Diagnostic';
 import { BenzeneDiagnostic } from '@v2/features/sst-operational/BenzeneDiagnostic';
 import { useQueryCompany } from 'core/services/hooks/queries/useQueryCompany';
 import {
@@ -414,6 +415,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
                     })
             }
           />
+          <Annex13Diagnostic risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onEdit={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })} />
           <BenzeneDiagnostic risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onEdit={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })} />
           <RiskDeclarationPanel
             serviceEnabled={esocialServiceEnabled}

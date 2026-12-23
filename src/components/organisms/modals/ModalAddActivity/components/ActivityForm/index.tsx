@@ -1,3 +1,4 @@
+import { RealActivitySuggestion } from './RealActivitySuggestion';
 import { BenzeneAssessmentForm } from './BenzeneAssessmentForm';
 import { isBenzeneRisk, BENZENE_OTHER } from 'core/utils/benzene-assessment';
 import {
@@ -71,8 +72,62 @@ const filterOptions = createFilterOptions<Choice>({
     `${activityPresentation(a).reference} ${activityPresentation(a).label} ${a.description} ${a.subActivity || ''} ${a.normativeReference || ''}`,
 });
 const activityLabel = (a: Choice) => activityPresentation(a).label;
-function ActivityText({ activity }: { activity: Choice }) {
+function ActivityText({
+  activity,
+  prominent = false,
+}: {
+  activity: Choice;
+  prominent?: boolean;
+}) {
   const presentation = activityPresentation(activity);
+  const ownCriterion = activity.normativeCode === BENZENE_OTHER;
+  if (prominent)
+    return (
+      <Stack spacing={3} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+        {!ownCriterion && (
+          <Typography variant="body2" color="text.secondary">
+            {presentation.reference}
+          </Typography>
+        )}
+        <Typography
+          component="strong"
+          sx={(theme) => ({
+            fontWeight: 700,
+            fontSize: '1.05rem',
+            lineHeight: 1.5,
+            color:
+              theme.palette.mode === 'dark' ? 'primary.main' : 'text.primary',
+          })}
+        >
+          {ownCriterion ? presentation.reference : presentation.label}
+        </Typography>
+        {ownCriterion && (
+          <Typography variant="body2" color="text.secondary">
+            {presentation.label}
+          </Typography>
+        )}
+        {presentation.detail && (
+          <Typography variant="body2" color="text.secondary">
+            {presentation.detail}
+          </Typography>
+        )}
+        {activity.grauInsalubridade && (
+          <Typography variant="caption" color="text.secondary">
+            Grau de referência:{' '}
+            {activity.grauInsalubridade === 'MAX'
+              ? '40%'
+              : activity.grauInsalubridade === 'MED'
+                ? '20%'
+                : activity.grauInsalubridade}
+          </Typography>
+        )}
+        {activity.condition && (
+          <Typography variant="body2" color="text.secondary">
+            {activity.condition}
+          </Typography>
+        )}
+      </Stack>
+    );
   return (
     <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
       <Typography
@@ -173,10 +228,38 @@ function ActivitySelector({
     />
   );
 }
-export const ActivityForm = (props: IUseModalActivity) => {
-  const { control, data, setValue, watch } = props;
+export const ActivityForm = (
+  props: IUseModalActivity & {
+    benzeneStep?: number;
+    activityStep?: number;
+    selectionRequired?: boolean;
+    selectionAttempt?: number;
+  },
+) => {
+  const activeStep = props.activityStep ?? props.benzeneStep;
+  const wizard = activeStep !== undefined;
+  const stage = (step: number) => ({
+    display: !wizard || activeStep === step ? undefined : 'none',
+  });
+  const { control, data, setValue, setFocus, watch } = props;
   const { companyId } = useGetCompanyId();
   const activities: Choice[] = watch('activities') || [];
+  const selectionPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!props.selectionRequired) return;
+    const frame = requestAnimationFrame(() => {
+      const target =
+        selectionPanel.current?.querySelector<HTMLElement>(
+          '[data-pending-selection="true"]:not(:disabled)',
+        ) ||
+        selectionPanel.current?.querySelector<HTMLElement>(
+          '[data-required-activity="true"] input[role="combobox"]',
+        );
+      target?.focus();
+      target?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [props.selectionRequired, props.selectionAttempt]);
   const realActivity: string = watch('realActivity') || '';
   const existingOptions = [
     ...(data.risk.activities || []),
@@ -320,184 +403,285 @@ export const ActivityForm = (props: IUseModalActivity) => {
         mt: 10,
       }}
     >
-      <InputForm
-        multiline
-        minRows={4}
-        maxRows={10}
-        defaultValue={data.realActivity}
-        setValue={setValue}
-        label="Atividade real"
-        control={control}
-        placeholder="Descreva o trabalho executado, as instalações e as condições de exposição."
-        name="realActivity"
-        size="small"
-        inputProps={{ maxLength: 8000 }}
-      />
-      {isElectricalPericulosidadeRisk(data.risk) && data.exposure && (
-        <Typography variant="caption" color="text.secondary">
-          Exposição: {ExposureTypeMap[data.exposure as ExposureTypeEnum]?.name}.{' '}
-          {ElectricalExposureDefinition[data.exposure as ExposureTypeEnum]}
-        </Typography>
-      )}
-      {available.length > 0 && (
-        <Box>
-          <SActionButton
-            startIcon={<AutoAwesomeRounded />}
-            loading={loading}
-            disabled={!companyId || realActivity.trim().length < 20}
-            onClick={suggest}
-          >
-            Sugerir atividades com IA
-          </SActionButton>
-          <Typography
-            variant="caption"
-            display="block"
-            color="text.secondary"
-            sx={{ mt: 3 }}
-          >
-            Compare a descrição e a exposição informada com as opções de
-            enquadramento. A análise considera o critério de cada referência.
-            Revise as justificativas antes de adicionar à seleção.
-          </Typography>
-        </Box>
-      )}
-      {error && <Alert severity="error">{error}</Alert>}
-      {proposal && (
-        <Stack
-          spacing={6}
-          sx={{
-            p: 8,
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: '20px',
+      <Stack spacing={10} sx={stage(0)} hidden={wizard && activeStep !== 0}>
+        <InputForm
+          multiline
+          minRows={4}
+          maxRows={10}
+          defaultValue={data.realActivity}
+          setValue={setValue}
+          label="Atividade real"
+          control={control}
+          placeholder="Descreva o trabalho executado, as instalações e as condições de exposição."
+          name="realActivity"
+          size="small"
+          inputProps={{ maxLength: 8000 }}
+        />
+        <RealActivitySuggestion
+          key={`${data.risk.id}:${data.occupationalRiskData?.id || ''}`}
+          risk={data.risk}
+          row={data.occupationalRiskData || { epis: data.epis }}
+          exposure={data.exposure}
+          currentText={realActivity}
+          onGenerate={async (signal) => {
+            if (!companyId || !data.occupationalRiskData?.id)
+              throw new Error(
+                'Salve a caracterização antes de gerar a sugestão.',
+              );
+            const response = await api.post<{ paragraph: string }>(
+              `${ApiRoutesEnum.RISK_DATA}/${companyId}/real-activity-suggestion`,
+              {
+                riskDataId: data.occupationalRiskData.id,
+                realActivity: watch('realActivity') || '',
+                exposure: data.exposure || undefined,
+              },
+              { signal, timeout: 310000 },
+            );
+            return response.data;
           }}
-        >
-          <Typography variant="body2" color="text.primary">
-            {proposal.summary}
-          </Typography>
-          {!proposal.suggestions.length && (
+          onAdopt={(text) => {
+            setValue('realActivity', text, {
+              shouldDirty: true,
+              shouldTouch: true,
+              shouldValidate: true,
+            });
+            setFocus('realActivity');
+          }}
+        />
+        {isBenzeneRisk(data.risk) &&
+          realActivity !== (data.realActivity || '') && (
             <Typography variant="body2" color="text.primary">
-              Nenhuma correspondência suficientemente sustentada foi sugerida.
+              A atividade foi alterada. Revise o enquadramento e a fundamentação
+              antes de concluir a avaliação.
             </Typography>
           )}
-          {proposal.suggestions.map((suggestion) => (
-            <Stack
-              key={suggestion.candidateId}
-              spacing={4}
-              sx={{
-                p: 6,
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: '16px',
-              }}
-            >
-              <ActivityText activity={suggestion.activity} />
-              <Typography
-                variant="body2"
-                sx={{ color: 'text.primary', opacity: 1 }}
-              >
-                {suggestion.reason}
-              </Typography>
-              {selectedElectricalHypotheses([suggestion.activity]).some(
-                (h) => h !== 'HIGH_VOLTAGE',
-              ) && (
-                <Typography variant="caption" color="text.secondary">
-                  Ao adicionar esta atividade, revise as condições específicas
-                  no formulário abaixo. Dados já informados são mantidos.
-                </Typography>
-              )}
-              <SActionButton
-                sx={{ alignSelf: 'flex-start' }}
-                disabled={activities.some((a) =>
-                  sameChoice(a, suggestion.activity),
-                )}
-                onClick={() => add(suggestion.activity)}
-              >
-                {activities.some((a) => sameChoice(a, suggestion.activity))
-                  ? 'Já selecionada'
-                  : 'Adicionar à seleção'}
-              </SActionButton>
-            </Stack>
-          ))}
-          {!proposal.suggestions.length &&
-            proposal.unresolvedQuestions.length > 0 && (
-              <Alert severity="info">
-                Para identificar a atividade:{' '}
-                {proposal.unresolvedQuestions.join(' ')}
-              </Alert>
-            )}
+        {isElectricalPericulosidadeRisk(data.risk) && data.exposure && (
           <Typography variant="caption" color="text.secondary">
-            A sugestão não salva nem substitui as atividades selecionadas. A
-            seleção será aplicada ao confirmar este editor.
+            Exposição:{' '}
+            {ExposureTypeMap[data.exposure as ExposureTypeEnum]?.name}.{' '}
+            {ElectricalExposureDefinition[data.exposure as ExposureTypeEnum]}
           </Typography>
-        </Stack>
-      )}
-      {groups.map(({ type, label }) => {
-        const options = available.filter((a) => a.activityType === type);
-        const selected = activities.filter((a) => a.activityType === type);
-        if (!options.length && !selected.length) return null;
-        return (
-          <Stack key={type} spacing={6}>
-            <Typography variant="body2" color="text.primary">
-              {label}
+        )}
+      </Stack>
+      <Stack
+        ref={selectionPanel}
+        spacing={10}
+        sx={stage(1)}
+        hidden={wizard && activeStep !== 1}
+      >
+        {groups.map(({ type, label }) => {
+          const options = available.filter((a) => a.activityType === type);
+          const selected = activities.filter((a) => a.activityType === type);
+          if (!options.length && !selected.length) return null;
+          return (
+            <Stack
+              key={type}
+              spacing={6}
+              role="region"
+              data-required-activity={
+                type === ActivityTypeEnum.INSALUBRIDADE ? 'true' : undefined
+              }
+              sx={
+                props.selectionRequired &&
+                type === ActivityTypeEnum.INSALUBRIDADE
+                  ? {
+                      outline: '2px solid',
+                      outlineColor: 'primary.main',
+                      outlineOffset: '4px',
+                      borderRadius: '16px',
+                    }
+                  : undefined
+              }
+              aria-label={
+                selected.length ? `Enquadramento selecionado — ${label}` : label
+              }
+            >
+              <Typography variant="body2" color="text.primary">
+                {selected.length ? 'Enquadramento selecionado' : label}
+              </Typography>
+              {selected.map((activity, index) => (
+                <Stack
+                  key={`${activity.id || index}:${activity.activityType}`}
+                  direction={{ xs: 'column', sm: 'row' }}
+                  alignItems="flex-start"
+                  spacing={4}
+                  sx={{
+                    p: 8,
+                    border: '1px solid',
+                    borderColor: 'primary.main',
+                    borderLeftWidth: '4px',
+                    borderRadius: '20px',
+                    minWidth: 0,
+                  }}
+                >
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <ActivityText
+                      prominent
+                      activity={biologicalScenarioActivity(
+                        activity,
+                        watch('biologicalConditions'),
+                        data.risk,
+                      )}
+                    />
+                  </Box>
+                  <SActionButton
+                    aria-label={`Remover atividade ${activityLabel(activity)}`}
+                    onClick={() =>
+                      setValue(
+                        'activities',
+                        activities.filter((a) => a !== activity),
+                        { shouldDirty: true },
+                      )
+                    }
+                    sx={{ flexShrink: 0 }}
+                  >
+                    Remover
+                  </SActionButton>
+                </Stack>
+              ))}
+              {options.length > 0 && (
+                <ActivitySelector
+                  label={`Selecionar ${label.toLowerCase()}`}
+                  options={[
+                    ...options,
+                    ...selected.filter(
+                      (a) =>
+                        a.activityType === options[0]?.activityType &&
+                        !options.some((option) => sameChoice(option, a)),
+                    ),
+                  ]}
+                  selected={activities}
+                  onAdd={add}
+                />
+              )}
+            </Stack>
+          );
+        })}
+        {available.length > 0 && (
+          <Box>
+            <SActionButton
+              startIcon={<AutoAwesomeRounded />}
+              loading={loading}
+              disabled={!companyId || realActivity.trim().length < 20}
+              onClick={suggest}
+            >
+              Sugerir enquadramento com IA
+            </SActionButton>
+            <Typography
+              variant="caption"
+              display="block"
+              color="text.secondary"
+              sx={{ mt: 3 }}
+            >
+              Compare a atividade descrita com as referências disponíveis.
+              Revise a sugestão antes de selecionar; ela não define a conclusão
+              automaticamente.
             </Typography>
-            {options.length > 0 && (
-              <ActivitySelector
-                label={`Selecionar ${label.toLowerCase()}`}
-                options={[
-                  ...options,
-                  ...selected.filter(
-                    (a) =>
-                      a.activityType === options[0]?.activityType &&
-                      !options.some((option) => sameChoice(option, a)),
-                  ),
-                ]}
-                selected={activities}
-                onAdd={add}
-              />
+          </Box>
+        )}
+        {error && <Alert severity="error">{error}</Alert>}
+        {proposal && (
+          <Stack
+            spacing={6}
+            sx={{
+              p: 8,
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: '20px',
+            }}
+          >
+            <Typography color="text.primary" fontWeight={400}>
+              Sugestão da IA
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {proposal.summary}
+            </Typography>
+            {!proposal.suggestions.length && (
+              <Typography variant="body2" color="text.primary">
+                Nenhuma correspondência suficientemente sustentada foi sugerida.
+              </Typography>
             )}
-            {selected.map((activity, index) => (
+            {proposal.suggestions.map((suggestion) => (
               <Stack
-                key={`${activity.id || index}:${activity.activityType}`}
-                direction="row"
-                alignItems="flex-start"
+                key={suggestion.candidateId}
                 spacing={4}
                 sx={{
-                  p: 8,
+                  p: 6,
                   border: '1px solid',
                   borderColor: 'divider',
-                  borderRadius: '20px',
-                  minWidth: 0,
+                  borderRadius: '16px',
                 }}
               >
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <ActivityText
-                    activity={biologicalScenarioActivity(
-                      activity,
-                      watch('biologicalConditions'),
-                      data.risk,
-                    )}
-                  />
-                </Box>
+                <Typography variant="caption" color="text.secondary">
+                  {activities.some((a) => sameChoice(a, suggestion.activity))
+                    ? 'Corresponde ao enquadramento já selecionado'
+                    : 'Aguardando sua seleção'}
+                </Typography>
+                <ActivityText prominent activity={suggestion.activity} />
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  {suggestion.reason}
+                </Typography>
+                {selectedElectricalHypotheses([suggestion.activity]).some(
+                  (h) => h !== 'HIGH_VOLTAGE',
+                ) && (
+                  <Typography variant="caption" color="text.secondary">
+                    Ao adicionar esta atividade, revise as condições específicas
+                    no formulário abaixo. Dados já informados são mantidos.
+                  </Typography>
+                )}
                 <SActionButton
-                  aria-label={`Remover atividade ${activityLabel(activity)}`}
-                  onClick={() =>
-                    setValue(
-                      'activities',
-                      activities.filter((a) => a !== activity),
-                      { shouldDirty: true },
-                    )
+                  data-pending-selection={
+                    suggestion.activity.activityType ===
+                    ActivityTypeEnum.INSALUBRIDADE
+                      ? 'true'
+                      : undefined
                   }
-                  sx={{ flexShrink: 0 }}
+                  sx={{
+                    alignSelf: 'flex-start',
+                    ...(props.selectionRequired &&
+                    suggestion.activity.activityType ===
+                      ActivityTypeEnum.INSALUBRIDADE
+                      ? {
+                          outline: '2px solid',
+                          outlineColor: 'primary.main',
+                          outlineOffset: '4px',
+                        }
+                      : {}),
+                  }}
+                  disabled={activities.some((a) =>
+                    sameChoice(a, suggestion.activity),
+                  )}
+                  onClick={() => add(suggestion.activity)}
                 >
-                  Remover
+                  {activities.some((a) => sameChoice(a, suggestion.activity))
+                    ? 'Já selecionada'
+                    : 'Adicionar à seleção'}
                 </SActionButton>
               </Stack>
             ))}
+            {!proposal.suggestions.length &&
+              proposal.unresolvedQuestions.length > 0 && (
+                <Alert severity="info">
+                  Para identificar a atividade:{' '}
+                  {proposal.unresolvedQuestions.join(' ')}
+                </Alert>
+              )}
+            <Typography variant="caption" color="text.secondary">
+              A sugestão não salva nem substitui as atividades selecionadas. A
+              seleção será aplicada ao confirmar este editor.
+            </Typography>
           </Stack>
-        );
-      })}
-      <BenzeneAssessmentForm {...props} />
+        )}
+      </Stack>
+      {isBenzeneRisk(data.risk) && (
+        <Stack spacing={10} sx={stage(2)} hidden={wizard && activeStep !== 2}>
+          <BenzeneAssessmentForm
+            {...props}
+            section={wizard ? 'assessment' : 'all'}
+            showDiagnostic={!wizard}
+          />
+        </Stack>
+      )}
       <BiologicalAnnex14Form {...props} />
       <RadiationConditionsForm {...props} />
       <TrafficAgentConditionsForm {...props} />
