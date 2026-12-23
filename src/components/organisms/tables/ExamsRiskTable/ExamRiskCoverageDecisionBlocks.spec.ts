@@ -1,3 +1,7 @@
+jest.mock('./ExamRiskLibraryBulkSelection', () => ({ ExamRiskLibraryBulkSelection: ({ children, toolbarActions }: any) => require('react').createElement(require('react').Fragment, null, toolbarActions, children) }));
+jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: jest.fn(async () => {}) }) }));
+jest.mock('@v2/components/atoms/SActionButton/SActionButton', () => ({ SActionButton: (props: any) => { mockButtons.push(props); return React.createElement('button', null, props.children); } }));
+jest.mock('./BulkEditExamRiskModal', () => ({ BulkEditExamRiskModal: () => null }));
 jest.mock('./exam-risk-inline-parameter.util', () => ({ loadInlineRiskLinks: jest.fn() }));
 jest.mock('react-query', () => ({ useQuery: jest.fn(() => ({ data: undefined })) }));
 jest.mock('core/services/hooks/mutations/checklist/exams/useMutBulkUpdateExamRisk/useMutBulkUpdateExamRisk', () => ({ useMutBulkUpdateExamRisk: () => ({ isLoading: false, mutateAsync: jest.fn() }) }));
@@ -34,7 +38,7 @@ jest.mock('components/atoms/STable/components/Rows/IconButtonRow', () => ({
   },
 }));
 jest.mock('./ExamRiskOverviewComparison', () => ({
-  ExamRiskOverviewComparison: jest.fn(() => null),
+  ExamRiskOverviewComparison: jest.fn(({ toolbarActions }: any) => toolbarActions ?? null),
 }));
 jest.mock('./ExamRiskCoverageDetailDrawer', () => ({
   ExamBlock: jest.fn(() => null),
@@ -152,9 +156,14 @@ const renderExpanded = (data: any, activeFilter: any) => {
   (useFetchCompanyExamRiskCoverageDetail as jest.Mock).mockReturnValue({
     data,
   });
-  const state = jest
-    .spyOn(React, 'useState')
-    .mockImplementationOnce(() => ['risk', jest.fn()] as any);
+  const originalState = React.useState;
+  let stateIndex = 0;
+  const state = jest.spyOn(React, 'useState').mockImplementation((initial: any) => {
+    const index = stateIndex++;
+    if (index === 0) return [['risk'], jest.fn()] as any;
+    if (index === 5) return [{ risk: data }, jest.fn()] as any;
+    return originalState(initial);
+  });
   try {
     return renderToStaticMarkup(
       React.createElement(ExamRiskCoverageDecisionBlocks, {
@@ -174,6 +183,9 @@ it.each([
   [0, 3, 'recommendationAvailable'],
   [2, 1, 'partiallyAdopted'],
   [3, 0, 'complete'],
+  [1, 0, 'localOnly'],
+  [0, 0, 'noLibraryRecommendation'],
+  [0, 3, 'recommendedWithoutAdoptedExam'],
 ])(
   'expanded risk (%s adopted / %s pending in %s) keeps the shared batch action',
   (adopted, pending, filter) => {
@@ -192,7 +204,7 @@ it.each([
     };
     const html = renderExpanded(detail, filter);
     const actions = mockButtons.filter(
-      (button) => button.children === 'Adotar exames recomendados',
+      (button) => String(button.children).startsWith('Adotar exames pendentes ('),
     );
     expect(actions).toHaveLength(pending ? 1 : 0);
     if (pending) {
@@ -201,13 +213,8 @@ it.each([
     }
     expect(html).not.toContain('Ver recomendação');
     expect(html).not.toContain('Adotar padrão');
-    if (filter === 'analyzed') {
-      expect(ExamRiskOverviewComparison).toHaveBeenCalled();
-      expect(ExamBlock).not.toHaveBeenCalled();
-    } else {
-      expect(ExamBlock).toHaveBeenCalled();
-      expect(ExamRiskOverviewComparison).not.toHaveBeenCalled();
-    }
+    expect(ExamRiskOverviewComparison).toHaveBeenCalled();
+    expect(ExamBlock).not.toHaveBeenCalled();
   },
 );
 it('does not offer batch adoption without create permission', () => {
@@ -217,7 +224,7 @@ it('does not offer batch adoption without create permission', () => {
     'analyzed',
   );
   expect(
-    mockButtons.filter((button) => button.children === 'Adotar exames recomendados'),
+    mockButtons.filter((button) => String(button.children).startsWith('Adotar exames pendentes (')),
   ).toHaveLength(0);
 });
 it.each(['analyzed', 'recommendationAvailable'])('describes exactly the pending batch selection in an accessible scrollable tooltip (%s)', filter => {
@@ -229,7 +236,9 @@ it.each(['analyzed', 'recommendationAvailable'])('describes exactly the pending 
  expect(tooltip.disableInteractive).toBe(false);
  // The native Button remains focusable, and MUI Tooltip retains its default focus listener.
  expect(tooltip.disableFocusListener).not.toBe(true);
- expect(tooltip.children.props.children).toBe('Adotar exames recomendados');
+ expect(tooltip.children.props.children).toBe('Adotar exames pendentes (30)');
+ expect(tooltip.children.props.appearance).toBe('command');
+ expect(tooltip.children.props.startIcon).toBeDefined();
  expect(tooltip.children.props.disabled).not.toBe(true);
  const content = renderToStaticMarkup(tooltip.title);
  for (const exam of missing) expect(content).toContain(exam.examName);
@@ -241,7 +250,7 @@ it.each(['analyzed', 'recommendationAvailable'])('describes exactly the pending 
  const listRegion = tooltip.title.props.children[3];
  expect(listRegion.props.tabIndex).toBe(0);
  expect(listRegion.props.sx).toMatchObject({ maxHeight: 200, overflowY: 'auto' });
- mockButtons.find(button => button.children === 'Adotar exames recomendados').onClick();
+ mockButtons.find(button => String(button.children).startsWith('Adotar exames pendentes (')).onClick();
  expect(props.onCompleteCoverage).toHaveBeenCalledWith(detail);
 });
 
@@ -310,4 +319,37 @@ it('clears selection and closes batch editing on scope and P/FRO changes', () =>
    expect(reset).toBeDefined(); reset!.callback();
    expect(setter).toHaveBeenCalledWith([]); expect(setter).toHaveBeenCalledWith(false);
  } finally { state.mockRestore(); effect.mockRestore(); }
+});
+
+it('retains a reclassified risk until explicit completion and offers adoption of all remaining exams', () => {
+ const detail = {...item, adoptedExams:[], recommendedExams:[], missingRecommendedExams:[{examId:1,examName:'Exame'}]};
+ (useAuthShow as jest.Mock).mockReturnValue({isAuthSuccess:()=>true});
+ (useFetchCompanyExamRiskCoverageDetail as jest.Mock).mockReturnValue({data:detail});
+ const originalState=React.useState, sessionSetter=jest.fn(); let index=0;
+ const spy=jest.spyOn(React,'useState').mockImplementation((initial:any)=>{
+  const current=index++;
+  if(current===0) return [['risk'],jest.fn()] as any;
+  if(current===5) return [{risk:detail},jest.fn()] as any;
+  if(initial?.scope !== undefined && initial?.rows !== undefined) return [{scope:'company::recommendationAvailable:',rows:{risk:detail}},sessionSetter] as any;
+  return originalState(initial);
+ });
+ try {
+  const html=renderToStaticMarkup(React.createElement(ExamRiskCoverageDecisionBlocks,{...props,items:[],activeFilter:'recommendationAvailable'}));
+  expect(html).toContain('Tolueno');
+  const adopt=mockButtons.find(button=>String(button.children).startsWith('Adotar todos os exames deste risco'));
+  expect(adopt).toBeDefined(); adopt.onClick(); expect(props.onCompleteCoverage).toHaveBeenCalledWith(detail);
+  const finish=mockButtons.find(button=>button.children==='Concluir revisão');
+  expect(finish).toBeDefined(); finish.onClick();
+  expect(sessionSetter.mock.calls[0][0]({scope:'company::recommendationAvailable:',rows:{risk:detail}}).rows).toEqual({});
+ } finally {spy.mockRestore();}
+});
+
+it('does not show retained risks from another filter or establishment',()=>{
+ const originalState=React.useState;
+ const spy=jest.spyOn(React,'useState').mockImplementation((initial:any)=>initial?.scope !== undefined && initial?.rows !== undefined
+  ? [{scope:'company:previous-workspace:recommendationAvailable:',rows:{risk:item}},jest.fn()] as any : originalState(initial));
+ try {
+  const html=renderToStaticMarkup(React.createElement(ExamRiskCoverageDecisionBlocks,{...props,items:[],activeFilter:'recommendationAvailable',workspaceId:'new-workspace'}));
+  expect(html).not.toContain('Tolueno');
+ } finally {spy.mockRestore();}
 });

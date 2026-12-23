@@ -50,6 +50,7 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
   large,
   linkageContext,
   polished = false,
+  allowedRiskIds,
   riskTypeAppearance = 'solid',
   actionAppearance,
   actionIcon,
@@ -170,7 +171,8 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
   const options = useMemo(() => {
     if (!scopedData) return [];
 
-    const filterData = scopedData.filter(
+    const allowed = allowedRiskIds ? new Set(allowedRiskIds) : null;
+    const filterData = scopedData.filter(risk => !allowed || allowed.has(risk.id)).filter(
       (risk) =>
         !risk.representAll ||
         (risk.type === RiskEnum.OUTROS && risk.representAll),
@@ -183,7 +185,7 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
         .map(mapRiskSelectSearchFields);
 
     return filterData.map(mapRiskSelectSearchFields);
-  }, [scopedData, activeFilters]);
+  }, [scopedData, activeFilters, allowedRiskIds]);
 
   return (
     <STagSearchSelect
@@ -262,7 +264,7 @@ export const RiskSelect: FC<{ children?: any } & ITypeSelectProps> = ({
       icon={ReportProblemOutlinedIcon}
       multiple={multiple}
       additionalButton={
-        !linkageContext || effectiveOrigin === 'catalog'
+        allowedRiskIds === undefined && (!linkageContext || effectiveOrigin === 'catalog')
           ? handleAddRisk
           : undefined
       }

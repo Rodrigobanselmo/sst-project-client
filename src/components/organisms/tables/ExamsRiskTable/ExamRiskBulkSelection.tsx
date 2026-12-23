@@ -1,3 +1,6 @@
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import { matchesPfro, PfroRisk } from './exam-risk-pfro.util';
 import { createContext, useContext, useEffect } from 'react';
 import { Checkbox } from '@mui/material';
@@ -7,6 +10,12 @@ import {
   loadInlineRiskLinks,
   InlineRiskScope,
 } from './exam-risk-inline-parameter.util';
+
+export const examRiskBulkSelectionIcons = {
+  icon: <RadioButtonUncheckedIcon />,
+  checkedIcon: <CheckCircleIcon />,
+  indeterminateIcon: <RemoveCircleOutlineIcon />,
+};
 
 export const eligibleBulkLinks = (
   links: IExamToRisk[],
@@ -36,6 +45,7 @@ export const visibleBulkLinks = (
 
 export const ExamRiskBulkContext = createContext<{
   selected: number[];
+  disabled?: boolean;
   eligibleIds: number[];
   toggle: (id: number) => void;
   register: (riskId: string, links: IExamToRisk[]) => void;
@@ -70,6 +80,9 @@ export function ExamRiskBulkCheckbox({
   if (!bulk || !bulk.eligibleIds.includes(linkId)) return null;
   return (
     <Checkbox
+      {...examRiskBulkSelectionIcons}
+      disabled={bulk.disabled}
+      title="Selecionar este vínculo para editar em lote"
       size="small"
       checked={bulk.selected.includes(linkId)}
       onChange={() => bulk.toggle(linkId)}

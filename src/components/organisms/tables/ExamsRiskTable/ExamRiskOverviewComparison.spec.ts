@@ -1,3 +1,13 @@
+jest.mock('./ExamRiskImportFromRisk', () => ({ ExamRiskImportFromRisk: jest.fn(({ children }: any) => children(require('react').createElement('button', null, 'Importar de outro risco'))) }));
+jest.mock('./ExamRiskLibraryBulkSelection', () => ({ ExamRiskLibraryBulkSelection: ({ children }: any) => children, ExamRiskLibraryBulkCheckbox: () => null }));
+// Isolate the nested editor: these tests exercise comparison rendering, not
+// its modal's API/auth providers (covered by the editor's own tests).
+jest.mock('./ExamRiskOverviewEditLibrary', () => ({
+  ExamRiskOverviewEditLibrary: ({ exam }: any) =>
+    require('react').createElement('button', {
+      'aria-label': `Editar padrão da Biblioteca de ${exam.examName}`,
+    }),
+}));
 jest.mock('./ExamRiskDeleteLibrary', () => ({ ExamRiskDeleteLibrary: () => null }));
 jest.mock('core/services/hooks/mutations/checklist/exams/useMutDeleteExamRisk/useMutDeleteExamRisk', () => ({ useMutDeleteExamRisk: () => ({ mutateAsync: jest.fn(), isLoading: false }) }));
 jest.mock('@v2/services/medicine/company-exam-risk-coverage/publish-persisted-exam-risk.service', () => ({ publishPersistedExamRisk: jest.fn() }));
@@ -505,4 +515,12 @@ it('preserves the objective coverage summary without the permanent explanatory p
  const html = render(data);
  expect(html).toContain('2 adotados · 1 não adotado por decisão da empresa · 3 pendentes');
  expect(html).not.toContain('Os indicadores não representam');
+});
+
+it('keeps the two comparison columns and company import action when neither side has exams', () => {
+ const data:any = { riskId:'empty', riskName:'Acidente', quantitativeLimitApplicable:false, adoptedExams:[],recommendedExams:[], adoptedCount:0, missingCount:0, notAdoptedCount:0 };
+ const html = renderToStaticMarkup(React.createElement(ExamRiskOverviewComparison,{data,companyId:'company',workspaceId:'workspace',onEditLink:jest.fn()}));
+ expect(html).toContain('Recomendado pela Biblioteca'); expect(html).toContain('Adotado pela empresa');
+ expect(html).toContain('Nenhuma recomendação da Biblioteca para este risco.'); expect(html).toContain('Nenhum exame adotado pela empresa para este risco.');
+ expect(html).toContain('Importar de outro risco');
 });

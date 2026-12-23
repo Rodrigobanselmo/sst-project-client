@@ -1,3 +1,5 @@
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { examRiskViewCopy } from './exam-risk-view-copy';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { editorCommandSearchSx } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import { RiskEditorSection } from 'components/molecules/RiskEditorSection';
@@ -18,7 +20,7 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import PlaylistAddIcon from '@mui/icons-material/PlaylistAdd';
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
-import { Alert, Box, BoxProps } from '@mui/material';
+import { Alert, Box, BoxProps, IconButton, Tooltip, Typography } from '@mui/material';
 import SCheckBox from 'components/atoms/SCheckBox';
 import STooltip from 'components/atoms/STooltip';
 import {
@@ -42,7 +44,6 @@ import {
 } from 'configs/theme/brand-identity-fill';
 import { TableSortColumnHeader } from 'components/organisms/tables/common/TableSortColumnHeader';
 import { examRiskFilterList } from 'components/organisms/tables/ExamsRiskTable/examRiskFilterList';
-import STableTitle from 'components/atoms/STable/components/STableTitle';
 import SText from 'components/atoms/SText';
 import { CompanyFlowTableSection } from 'components/organisms/main/CompanyFlow/CompanyFlowTableSection';
 import { initialExamRiskState } from 'components/organisms/modals/ModalEditExamRisk/hooks/useEditExams';
@@ -96,7 +97,6 @@ import { ExamRiskCoverageSummaryCards } from './ExamRiskCoverageSummaryCards';
 import { ExamRiskWorkspaceContextBanner } from './ExamRiskWorkspaceContextBanner';
 import { LibraryStatusChip } from './LibraryStatusChip';
 import { getExamAge, getExamPeriodic } from './exam-risk-display.util';
-import { useFetchBrowseAllWorkspaces } from '@v2/services/enterprise/workspace/browse-all-workspaces/hooks/useFetchBrowseAllWorkspaces';
 import {
   buildDecisionCountsFromItems,
   matchesCoverageFilter,
@@ -125,18 +125,6 @@ const isCoveragePendingStatus = (
   status === CompanyExamRiskCoverageStatusEnum.MISSING_RECOMMENDED_EXAMS ||
   status === CompanyExamRiskCoverageStatusEnum.MIXED ||
   status === CompanyExamRiskCoverageStatusEnum.LOCAL_ONLY;
-
-const formatWorkspaceContextLabel = (
-  workspace?: {
-    name?: string | null;
-    abbreviation?: string | null;
-  } | null,
-) => {
-  if (!workspace?.name?.trim()) return null;
-  const name = workspace.name.trim();
-  const abbreviation = workspace.abbreviation?.trim();
-  return abbreviation ? `${name} — ${abbreviation}` : name;
-};
 
 const PERIODICITY_LEGEND =
   'A = Admissional · P = Periódico · M = Mudança · R = Retorno · D = Demissional';
@@ -267,7 +255,6 @@ export const ExamsRiskTable: FC<
       isAllEstablishments?: boolean;
     }
 > = ({
-  hideTitle = false,
   polished = false,
   rowsPerPage,
   onSelectData,
@@ -396,28 +383,6 @@ export const ExamsRiskTable: FC<
     },
     showPcmsoStatus && Boolean(companyId),
   );
-
-  const { workspaces: browseWorkspaces, isLoadingAllWorkspaces } =
-    useFetchBrowseAllWorkspaces({
-      companyId: companyId || '',
-    });
-
-  const workspaceContextLabel = useMemo(() => {
-    if (workspaceLabelProp) return workspaceLabelProp;
-    if (!workspaceId) return null;
-    const fromBrowse = browseWorkspaces?.results?.find(
-      (workspace) => workspace.id === workspaceId,
-    );
-    return formatWorkspaceContextLabel(
-      fromBrowse
-        ? {
-            name: fromBrowse.name,
-            abbreviation: (fromBrowse as { abbreviation?: string | null })
-              .abbreviation,
-          }
-        : null,
-    );
-  }, [browseWorkspaces?.results, workspaceId, workspaceLabelProp]);
 
   // Reset the link page and coverage drawer when the scope changes.
   useEffect(() => {
@@ -853,38 +818,31 @@ export const ExamsRiskTable: FC<
 
   const pageIntro = (
     <>
-      {!isSelect && hideTitle && (
-        <SText color="text.secondary" fontSize={12} mb={4}>
-          Aqui você pode relacionar exames a riscos específicos.
-        </SText>
-      )}
-      {!isSelect && !hideTitle && (
-        <STableTitle
-          subtitle={
-            <>
-              Aqui você pode relacionar exames a riscos especificos
-              <SText color="text.primary" fontSize={11}>
-                (Exemplo: Todos os cargos que possuirem o risco de Ruído e o
-                exame de Audiometria estiver vinculado, todos os empregados
-                terão que realizar tal exame)
-              </SText>
-            </>
-          }
-          icon={SExamIcon}
-        >
-          Exames
-        </STableTitle>
+      {!isSelect && (
+        <Box display="flex" alignItems="center" flexWrap="wrap" gap={2} mb={8}>
+          <SText color="text.secondary" fontSize={12}>
+            Relacione exames aos fatores de risco e compare o padrão da Biblioteca com o adotado pela empresa.
+          </SText>
+          <Tooltip describeChild title={
+            <Box>
+              <Typography variant="subtitle2" color="inherit" mb={4}>{examRiskViewCopy[coverageFilter].title}</Typography>
+              <Typography variant="body2" color="inherit" mb={4}>{examRiskViewCopy[coverageFilter].description}</Typography>
+              <Typography variant="body2" color="inherit" mb={4}>{examRiskViewCopy[coverageFilter].guidance}</Typography>
+              <Typography variant="body2" color="inherit" mb={4}>A seleção alcança somente recomendações e vínculos próprios visíveis e carregados nos riscos expandidos. Selecione Biblioteca ou empresa; limpe a seleção antes de trocar de lado.</Typography>
+              <Typography variant="body2" color="inherit" mb={4}>Os parâmetros dos vínculos são empresariais e podem repercutir em outros estabelecimentos. Alterações na Biblioteca modificam o padrão do sistema, que pode ser reutilizado em outros riscos e empresas; não substituem os vínculos já adotados.</Typography>
+              <Typography variant="body2" color="inherit">Expanda um risco para comparar os exames. A adoção permite selecionar as recomendações pendentes e conferir os parâmetros antes de confirmar.</Typography>
+            </Box>
+          } componentsProps={{ tooltip: { sx: { maxWidth: 480, p: 6 } } }}>
+            <IconButton size="small" aria-label="Informações sobre exames e cobertura" sx={{ color: 'text.secondary' }}>
+              <InfoOutlinedIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Tooltip>
+        </Box>
       )}
       {showPcmsoStatus && !isSelect && (
         <ExamRiskWorkspaceContextBanner
-          workspaceLabel={workspaceContextLabel}
+          workspaceLabel={workspaceLabelProp}
           isAllEstablishments={isAllEstablishments}
-          isLoading={
-            !isAllEstablishments &&
-            Boolean(workspaceId) &&
-            isLoadingAllWorkspaces &&
-            !workspaceContextLabel
-          }
         />
       )}
       {showPcmsoStatus && !isSelect && (

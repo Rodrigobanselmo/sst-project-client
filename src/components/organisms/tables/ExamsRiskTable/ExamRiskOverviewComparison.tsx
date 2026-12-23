@@ -1,3 +1,5 @@
+import { ExamRiskImportFromRisk } from './ExamRiskImportFromRisk';
+import { ExamRiskLibraryBulkCheckbox } from './ExamRiskLibraryBulkSelection';
 import {
   formatExamRiskPurpose,
   purposeNeedsDescription,
@@ -360,6 +362,8 @@ export function ExamRiskOverviewComparison({
   };
   const rows = buildExamComparisons(data.recommendedExams, data.adoptedExams);
   return (
+    <ExamRiskImportFromRisk data={data} companyId={companyId} workspaceId={workspaceId} onSaved={refreshAfterSave} onMessage={setDecisionMessage}>
+    {(importAction, libraryImportAction) => (
     <Box>
       <Typography
         variant="caption"
@@ -389,9 +393,19 @@ export function ExamRiskOverviewComparison({
         </Typography>
       )}
       {!rows.length && (
-        <Typography color="text.primary" variant="body2">
-          Nenhum exame adotado ou recomendado.
-        </Typography>
+        <Table size="small" aria-label={`Comparação de exames — ${data.riskName}`} sx={{ tableLayout: 'fixed', '& td, & th': { borderColor: 'divider', verticalAlign: 'top', p: 6 } }}>
+          <TableHead><TableRow>
+            <TableCell width="50%">Recomendado pela Biblioteca</TableCell>
+            <TableCell width="50%">Adotado pela empresa</TableCell>
+          </TableRow></TableHead>
+          <TableBody><TableRow>
+            <TableCell><Typography color="text.secondary" variant="body2" mb={4}>Nenhuma recomendação da Biblioteca para este risco.</Typography>{libraryImportAction}</TableCell>
+            <TableCell>
+              <Typography color="text.secondary" variant="body2" mb={4}>Nenhum exame adotado pela empresa para este risco.</Typography>
+              {importAction}
+            </TableCell>
+          </TableRow></TableBody>
+        </Table>
       )}
       {rows.map((row) => (
         <Box
@@ -508,6 +522,7 @@ export function ExamRiskOverviewComparison({
                       }}
                     >
                       <TableCell width="50%">
+                        {recommended && <ExamRiskLibraryBulkCheckbox exam={recommended} />}
                         Recomendado pela Biblioteca
                         <HeaderInfo
                           text={recommendationInformationTooltip(
@@ -849,5 +864,7 @@ export function ExamRiskOverviewComparison({
         </Box>
       ))}
     </Box>
+    )}
+    </ExamRiskImportFromRisk>
   );
 }

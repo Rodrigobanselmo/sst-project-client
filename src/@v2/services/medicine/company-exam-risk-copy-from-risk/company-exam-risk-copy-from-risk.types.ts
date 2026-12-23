@@ -73,6 +73,7 @@ export type IExamRiskCopyFromRiskParams = {
   sourceRiskId: string;
   targetRiskId: string;
   items?: IExamRiskCopyFromRiskSelectedItem[];
+  libraryOnly?: boolean;
   publishAsSystemRule?: boolean;
   dryRun?: boolean;
   clientRequestId?: string;

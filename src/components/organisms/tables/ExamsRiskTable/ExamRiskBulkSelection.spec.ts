@@ -57,6 +57,10 @@ it('renders selection exclusively for eligible corporate link IDs', () => {
   expect(html).toContain('Selecionar vínculo 2');
   expect(html).not.toContain('Selecionar vínculo 3');
   expect(html.match(/checked=""/g)).toHaveLength(1);
+  expect(html).toContain('RadioButtonUncheckedIcon');
+  expect(html).toContain('CheckCircleIcon');
+  expect(html).not.toContain('CheckBoxOutlineBlankIcon');
+  expect(html).toContain('Selecionar este vínculo para editar em lote');
 });
 it('does not expose bulk selection outside the permission-gated provider', () => {
   expect(

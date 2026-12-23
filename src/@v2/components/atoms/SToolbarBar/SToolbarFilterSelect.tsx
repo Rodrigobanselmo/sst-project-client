@@ -1,6 +1,6 @@
 import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 
 import { Menu, MenuItem, Tooltip } from '@mui/material';
 
@@ -11,6 +11,7 @@ export type SToolbarFilterOption<T extends string> = {
 
 type Props<T extends string> = {
   label: string;
+  icon?: ReactNode;
   value: T;
   allValue: T;
   allLabel?: string;
@@ -22,6 +23,7 @@ type Props<T extends string> = {
 /** Compact toolbar selector: filter name, expansion arrow, no permanent field chrome. */
 export function SToolbarFilterSelect<T extends string>({
   label,
+  icon,
   value,
   allValue,
   allLabel = 'Todas',
@@ -42,6 +44,7 @@ export function SToolbarFilterSelect<T extends string>({
       <Tooltip title={active ? `${label}: ${selectedLabel}` : label}>
         <SActionButton
           appearance="command"
+          startIcon={icon}
           disabled={disabled}
           endIcon={
             <KeyboardArrowDownRounded

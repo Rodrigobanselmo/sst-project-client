@@ -7,6 +7,8 @@ import { IRiskFactors } from 'core/interfaces/api/IRiskFactors';
 
 export interface ITypeSelectProps extends BoxProps {
   polished?: boolean;
+  /** Restrict a workflow to eligible origins; an empty array shows no options. */
+  allowedRiskIds?: string[];
   riskTypeAppearance?: 'solid' | 'glass';
   actionAppearance?: ActionButtonAppearance;
   hideRiskIcon?: boolean;
@@ -31,5 +33,5 @@ export interface ITypeSelectProps extends BoxProps {
   borderActive?: 'error' | 'info' | 'warning' | 'success';
   tooltipTitle?: ReactNode;
   representAll?: boolean;
-  menuProps?: Partial<Omit<MenuProps, 'open' | 'onClose' | 'anchorEl'>>;
+  menuProps?: Partial<Omit<MenuProps, 'open' | 'onClose' | 'anchorEl'>> & { catalogueLayout?: boolean };
 }

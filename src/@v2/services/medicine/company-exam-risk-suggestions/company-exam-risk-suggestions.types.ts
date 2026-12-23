@@ -26,6 +26,7 @@ export type IResolvedExamRiskConfig = {
     ruleExamRowId?: string;
     usedCompanyDefaults: boolean;
     usedCreationDefaults: boolean;
+    periodicityProvidedByUser?: boolean;
   };
 };
 
@@ -43,6 +44,7 @@ export type IApplyExamRiskSuggestionsParams = {
   companyId: string;
   riskId: string;
   examIds: number[];
+  missingPeriodicities?: { examId: number; validityInMonths: number }[];
   workspaceId?: string;
   dryRun?: boolean;
   clientRequestId?: string;

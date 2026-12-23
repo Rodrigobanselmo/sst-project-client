@@ -16,3 +16,12 @@ export async function copyExamRiskFromRisk(
   );
   return response.data;
 }
+
+export type ExamRiskCopySource = {
+  id: string; name: string; type: string; examCount: number;
+  libraryCount: number; companyCount: number; reason: string;
+};
+export async function fetchExamRiskCopySources(companyId: string, targetRiskId: string, libraryOnly: boolean, allEligible = false): Promise<ExamRiskCopySource[]> {
+  const response = await api.post<ExamRiskCopySource[]>(`${CompanyExamRiskCopyFromRiskRoutes.EXECUTE(companyId)}/sources`, { targetRiskId, libraryOnly, allEligible });
+  return response.data;
+}

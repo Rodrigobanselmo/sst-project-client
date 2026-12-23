@@ -1,8 +1,18 @@
+import TaskAltIcon from '@mui/icons-material/TaskAlt';
+import { reviewSessionItems } from './exam-risk-review-session.util';
+import { examRiskViewCopy } from './exam-risk-view-copy';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import { SToolbarFilterSelect } from '@v2/components/atoms/SToolbarBar/SToolbarFilterSelect';
+import { ExamRiskLoadedDetailsContext, useRegisterExamRiskDetail } from './ExamRiskLoadedDetails';
+import { ExamRiskLibraryBulkSelection } from './ExamRiskLibraryBulkSelection';
+import { useQueryClient as useCoverageQueryClient } from '@tanstack/react-query';
+import { companyExamRiskCoverageQueryKeys } from '@v2/services/medicine/company-exam-risk-coverage/hooks/company-exam-risk-coverage.query-keys';
+import PlaylistAddCheckIcon from '@mui/icons-material/PlaylistAddCheck';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { bulkEditErrorMessage } from './exam-risk-bulk-error.util';
 import { ergonomicFilterOptions, matchesPfro, pfroLabel } from './exam-risk-pfro.util';
 import {
   ExamRiskBulkContext,
-  ExamRiskBulkCheckbox,
   useBulkLoadedLinks,
   visibleBulkLinks,
 } from './ExamRiskBulkSelection';
@@ -26,9 +36,6 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import {
   Alert,
-  Checkbox,
-  TextField,
-  MenuItem,
   Box,
   Button,
   Chip,
@@ -57,7 +64,6 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import IconButtonRow from 'components/atoms/STable/components/Rows/IconButtonRow';
 import type { IExamToRisk } from 'core/interfaces/api/IExam';
-import { ExamBlock } from './ExamRiskCoverageDetailDrawer';
 
 type Props = {
   items: ICompanyExamRiskCoverageItem[];
@@ -74,82 +80,25 @@ type Props = {
   onReviewWithAi: (item: ICompanyExamRiskCoverageItem) => void;
 };
 
-const viewCopy: Record<
-  ExamRiskCoverageFilter,
-  { title: string; description: string; guidance: string }
-> = {
-  analyzed: {
-    title: 'Riscos analisados — visão geral',
-    description:
-      'Fatores de risco considerados na análise de exames do estabelecimento, incluindo os que ainda não possuem exames vinculados.',
-    guidance:
-      'Expanda um risco para consultar seus exames. As ações de adoção, revisão e configuração dependem da situação de cada risco.',
-  },
-  complete: {
-    title: 'Cobertura completa',
-    description:
-      'Riscos sem recomendações pendentes: exames adotados ou decisões válidas de não adoção, sem exames exclusivamente locais.',
-    guidance:
-      'Consulte os exames e os detalhes da cobertura. Para editar um vínculo, abra o detalhamento dos vínculos de exames.',
-  },
-  recommendationAvailable: {
-    title: 'Recomendações disponíveis',
-    description:
-      'Riscos com exames recomendados pela Biblioteca SimpleSST e nenhum exame adotado pela empresa.',
-    guidance:
-      'Expanda o risco para consultar as recomendações e completar a cobertura. Revise com IA ou adicione exames pelo (+).',
-  },
-  partiallyAdopted: {
-    title: 'Cobertura incompleta',
-    description:
-      'Riscos com exames adotados e recomendações ainda pendentes. Também podem existir exames locais.',
-    guidance:
-      'Consulte as pendências, complete a cobertura, revise com IA ou configure os exames manualmente.',
-  },
-  noLibraryRecommendation: {
-    title: 'Sem recomendação',
-    description:
-      'Riscos sem recomendação aplicável da Biblioteca SimpleSST e sem exames adotados.',
-    guidance: 'Solicite uma análise com IA ou cadastre os exames manualmente.',
-  },
-  localOnly: {
-    title: 'Exclusivamente locais',
-    description:
-      'Riscos com exames adotados pela empresa e sem recomendação aplicável da Biblioteca SimpleSST. Essa situação não indica, por si só, um erro.',
-    guidance:
-      'Consulte os vínculos, revise a compatibilidade ou solicite uma revisão com IA.',
-  },
-  recommendedWithoutAdoptedExam: {
-    title: 'Sem nenhum exame adotado',
-    description:
-      'Riscos com recomendação aplicável da Biblioteca SimpleSST, mas nenhum exame adotado pela empresa. Podem coincidir com a visão de recomendações disponíveis.',
-    guidance:
-      'Expanda o risco para consultar as recomendações e completar a cobertura. Revise com IA ou adicione exames pelo (+).',
-  },
-};
 
 const ExpandedRisk: FC<{
   companyId: string;
   workspaceId?: string;
   riskId: string;
-  comparative: boolean;
   onEditLink: (link: IExamToRisk) => void;
   onAdoptExam?: AdoptCoverageExam;
   onCompleteCoverage: (item: ICompanyExamRiskCoverageItem) => void;
+  onFinishReview: () => void;
 }> = ({
-  comparative,
   onEditLink,
   onAdoptExam,
   onCompleteCoverage,
+  onFinishReview,
   ...params
 }) => {
-  const { isAuthSuccess } = useAuthShow();
-  const canCreate = isAuthSuccess({
-    permissions: [PermissionEnum.EXAM_RISK],
-    cruds: 'c',
-  });
   const { data, isLoading, isError, refetch } =
     useFetchCompanyExamRiskCoverageDetail({ ...params, onlyPcmso: true });
+  useRegisterExamRiskDetail(params.riskId, !isLoading && !isError && data?.riskId === params.riskId ? data : undefined);
   useBulkLoadedLinks(
     { ...params, riskName: data?.riskName ?? '' },
     !isLoading && !isError && data?.riskId === params.riskId
@@ -174,9 +123,31 @@ const ExpandedRisk: FC<{
       </Alert>
     );
   if (!data || data.riskId !== params.riskId) return null;
+  return (
+    <>
+      <Box role="toolbar" aria-label={`Revisão de ${data.riskName}`} sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, mb: 8 }}>
+        <RiskAdoptionAction data={data} onCompleteCoverage={onCompleteCoverage} allForRisk />
+        <SActionButton appearance="command" startIcon={<TaskAltIcon />} onClick={onFinishReview}>
+          Concluir revisão
+        </SActionButton>
+        <Typography variant="body2" color="text.secondary">Este risco permanece nesta lista até concluir a revisão.</Typography>
+      </Box>
+      <ExamRiskOverviewComparison
+        data={data}
+        companyId={params.companyId}
+        workspaceId={params.workspaceId}
+        onEditLink={onEditLink}
+        onAdoptExam={onAdoptExam}
+      />
+    </>
+  );
+};
+
+export const RiskAdoptionAction: FC<{ data: ICompanyExamRiskCoverageItem; onCompleteCoverage: (item: ICompanyExamRiskCoverageItem) => void; showRiskName?: boolean; allForRisk?: boolean }> = ({ data, onCompleteCoverage, showRiskName, allForRisk }) => {
+  const { isAuthSuccess } = useAuthShow();
+  const canCreate = isAuthSuccess({ permissions: [PermissionEnum.EXAM_RISK], cruds: 'c' });
   const completeAction =
     canCreate && data.missingRecommendedExams.length > 0 ? (
-      <Box display="flex" justifyContent="flex-end" mb={1}>
         <Tooltip
           describeChild
           disableInteractive={false}
@@ -255,77 +226,17 @@ const ExpandedRisk: FC<{
             </Box>
           }
         >
-          <Button
+          <SActionButton
             size="small"
-            variant="contained"
+            appearance="command"
+            startIcon={<PlaylistAddCheckIcon />}
             onClick={() => onCompleteCoverage(data)}
           >
-            Adotar exames recomendados
-          </Button>
+            {`${allForRisk ? 'Adotar todos os exames deste risco' : 'Adotar exames pendentes'} (${data.missingRecommendedExams.length})${showRiskName ? ` — ${data.riskName}` : ''}`}
+          </SActionButton>
         </Tooltip>
-      </Box>
     ) : null;
-  if (comparative)
-    return (
-      <>
-        {completeAction}
-        <ExamRiskOverviewComparison
-          data={data}
-          companyId={params.companyId}
-          workspaceId={params.workspaceId}
-          onEditLink={onEditLink}
-          onAdoptExam={onAdoptExam}
-        />
-      </>
-    );
-  return (
-    <Box>
-      {completeAction}
-      <Typography color="text.primary" variant="subtitle2" mb={1}>
-        Exames adotados pela empresa
-      </Typography>
-      {!data.adoptedExams.length && (
-        <Typography color="text.primary" variant="body2" mb={2}>
-          Nenhum exame adotado.
-        </Typography>
-      )}
-      {data.adoptedExams.map((exam) => (
-        <ExamBlock
-          key={`adopted-${exam.linkId}-${exam.examId}`}
-          selection={
-            exam.linkId != null ? (
-              <ExamRiskBulkCheckbox
-                linkId={exam.linkId}
-                examName={exam.examName}
-              />
-            ) : undefined
-          }
-          exam={exam}
-          badge={
-            exam.isLocalOnly
-              ? 'Exclusivamente local'
-              : 'Recomendado pela Biblioteca'
-          }
-        />
-      ))}
-      <Typography color="text.primary" variant="subtitle2" mb={1}>
-        Recomendações da Biblioteca SimpleSST
-      </Typography>
-      {!data.recommendedExams.length && (
-        <Typography color="text.primary" variant="body2">
-          Nenhuma recomendação disponível.
-        </Typography>
-      )}
-      {data.recommendedExams.map((exam, index) => (
-        <ExamBlock
-          key={`recommended-${exam.examId}-${index}`}
-          notesInTooltip
-          exam={exam}
-          badge={exam.isMissing ? 'Pendente de adoção' : 'Contemplado'}
-        />
-      ))}
-    </Box>
-  );
+  return completeAction;
 };
 
 export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
@@ -344,7 +255,7 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
 }) => {
   const [expandedRiskIds, setExpandedRiskIds] = useState<string[]>([]);
   const [sort, setSort] = useState<OverviewSort>({
-    field: 'coverage',
+    field: 'riskName',
     direction: 'asc',
   });
   const { isAuthSuccess } = useAuthShow();
@@ -354,9 +265,35 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
   });
   const [pfro, setPfro] = useState('');
   const [selected, setSelected] = useState<number[]>([]);
+  const [libraryActive, setLibraryActive] = useState(false);
+  const [details, setDetails] = useState<Record<string, ICompanyExamRiskCoverageItem>>({});
+  const coverageCache = useCoverageQueryClient();
+  const registerDetail = useCallback((riskId: string, data?: ICompanyExamRiskCoverageItem) => {
+    setDetails(current => {
+      if (current[riskId] === data) return current;
+      const next = { ...current };
+      if (data) next[riskId] = data; else delete next[riskId];
+      return next;
+    });
+  }, []);
+
   const [loaded, setLoaded] = useState<Record<string, IExamToRisk[]>>({});
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkError, setBulkError] = useState('');
+  const reviewScope = `${companyId}:${workspaceId ?? ''}:${activeFilter}:${pfro}`;
+  const [reviewSession, setReviewSession] = useState<{ scope: string; rows: Record<string, ICompanyExamRiskCoverageItem> }>({ scope: reviewScope, rows: {} });
+  const reviewItems = useMemo(() => reviewSessionItems(items, reviewSession.scope === reviewScope ? reviewSession.rows : {}, details), [items, reviewSession, reviewScope, details]);
+  useEffect(() => {
+    setReviewSession({ scope: reviewScope, rows: {} });
+    setExpandedRiskIds([]);
+  }, [reviewScope]);
+  const retainReview = (item: ICompanyExamRiskCoverageItem) => setReviewSession(current => ({ scope: reviewScope,
+    rows: { ...(current.scope === reviewScope ? current.rows : {}), [item.riskId]: item } }));
+  const finishReview = (riskId: string) => {
+    setReviewSession(current => { const rows = { ...current.rows }; delete rows[riskId]; return { ...current, rows }; });
+    setExpandedRiskIds(current => current.filter(id => id !== riskId));
+    setSelected([]);
+  };
   const saving = useRef(false);
   const { isAuthSuccess: bulkAuth } = useAuthShow();
   const canBulk = bulkAuth({
@@ -371,7 +308,7 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
     setSelected([]);
     setBulkOpen(false);
   }, [companyId, workspaceId, activeFilter, pfro]);
-  const eligible = visibleBulkLinks(loaded, items, pfro);
+  const eligible = visibleBulkLinks(loaded, reviewItems, pfro);
   const ids = [...new Set(eligible.map((link) => link.id))];
   const effectiveSelected = selected.filter((id) => ids.includes(id));
   const eligibleKey = ids.join(',');
@@ -379,7 +316,7 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
     setSelected((current) => current.filter((id) => ids.includes(id)));
   }, [eligibleKey]);
   const toggle = (id: number) => {
-    if (ids.includes(id))
+    if (!libraryActive && !mutation.isLoading && ids.includes(id))
       setSelected((current) =>
         current.includes(id)
           ? current.filter((value) => value !== id)
@@ -388,8 +325,8 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
   };
   const isOverview = activeFilter === 'analyzed';
   const visibleItems = useMemo(
-    () => (isOverview ? sortOverviewRisks(items, sort) : items),
-    [items, sort, isOverview],
+    () => sortOverviewRisks(reviewItems, isOverview ? sort : { field: 'riskName', direction: 'asc' }),
+    [reviewItems, sort, isOverview],
   );
   const header = (field: OverviewSortField, label: string) =>
     isOverview ? (
@@ -411,74 +348,32 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
     ) : (
       label
     );
-  const copy = viewCopy[activeFilter];
+  const copy = examRiskViewCopy[activeFilter];
+  const visibleDetails = Object.values(details).filter(detail => reviewItems.some(item => item.riskId === detail.riskId && matchesPfro(item, pfro)));
+
   return (
+    <ExamRiskLoadedDetailsContext.Provider value={registerDetail}>
+    <ExamRiskLibraryBulkSelection
+      key={`${companyId}:${workspaceId ?? ''}:${activeFilter}:${pfro}`}
+      exams={visibleDetails.flatMap(detail => detail.recommendedExams)}
+      onSaved={async () => { await coverageCache.invalidateQueries({ queryKey: companyExamRiskCoverageQueryKeys.all() }, { throwOnError: true }); }}
+      onSelectionActive={setLibraryActive}
+      companySelection={canBulk ? { count: effectiveSelected.length, available: ids.length, pending: mutation.isLoading, selectAll: () => setSelected(ids), clear: () => setSelected([]), edit: () => setBulkOpen(true) } : undefined}
+      toolbarFilters={<SToolbarFilterSelect label="Tipo de risco" icon={<FilterListIcon />} value={pfro} allValue="" allLabel="Todos" onChange={setPfro} options={[
+        ...Object.entries({ QUI: 'Químicos', FIS: 'Físicos', BIO: 'Biológicos', ACI: 'Acidentes', ERG: 'Ergonômicos — Todos', OUTROS: 'Outros' }).map(([value, label]) => ({ value, label })),
+        ...ergonomicFilterOptions(items).map(subgroup => ({ value: `ERG:${subgroup.id}`, label: `ERG – ${subgroup.name}` })),
+      ]} />}
+      toolbarActions={canAddLink && visibleDetails.some(detail => detail.missingRecommendedExams.length > 0) ? visibleDetails.filter(detail => detail.missingRecommendedExams.length > 0).map(detail => <RiskAdoptionAction key={detail.riskId} data={detail} showRiskName={visibleDetails.filter(item => item.missingRecommendedExams.length > 0).length > 1} onCompleteCoverage={onCompleteCoverage} />) : null}
+    >
     <ExamRiskBulkContext.Provider
       value={
         canBulk
-          ? { selected: effectiveSelected, eligibleIds: ids, toggle, register }
+          ? { selected: effectiveSelected, eligibleIds: ids, toggle, register, disabled: libraryActive || mutation.isLoading }
           : null
       }
     >
       <Box mt={2} mb={2}>
-        <TextField
-          select
-          size="small"
-          label="Tipo de P/FRO"
-          value={pfro}
-          onChange={(event) => setPfro(event.target.value)}
-          sx={{ minWidth: 180, mb: 1 }}
-        >
-          <MenuItem value="">Todos</MenuItem>
-          {['QUI', 'FIS', 'BIO', 'ACI', 'ERG', 'OUTROS'].map((type) => (
-            <MenuItem key={type} value={type}>
-              {type === 'ERG' ? 'ERG — Todos' : type}
-            </MenuItem>
-          ))}
-          {ergonomicFilterOptions(items).map(subgroup => (
-            <MenuItem key={`ERG:${subgroup.id}`} value={`ERG:${subgroup.id}`}>
-              ERG – {subgroup.name}
-            </MenuItem>
-          ))}
-        </TextField>
-        {canBulk && (
-          <Box mb={1}>
-            <Checkbox
-              checked={
-                ids.length > 0 && effectiveSelected.length === ids.length
-              }
-              indeterminate={
-                effectiveSelected.length > 0 &&
-                effectiveSelected.length < ids.length
-              }
-              disabled={!ids.length || mutation.isLoading}
-              onChange={(_, checked) => setSelected(checked ? ids : [])}
-              inputProps={{
-                'aria-label':
-                  'Selecionar vínculos próprios visíveis e carregados',
-              }}
-            />
-            {effectiveSelected.length} vínculo(s) selecionado(s) · {ids.length}{' '}
-            elegível(is) carregado(s)
-            <Button
-              disabled={!effectiveSelected.length || mutation.isLoading}
-              onClick={() => setBulkOpen(true)}
-            >
-              Editar em lote
-            </Button>
-            <Button
-              disabled={mutation.isLoading}
-              onClick={() => setSelected([])}
-            >
-              Limpar seleção
-            </Button>
-            <Typography color="text.primary" variant="caption" display="block">
-              Os parâmetros do vínculo são empresariais e podem repercutir em
-              outros estabelecimentos. A seleção abrange somente vínculos
-              próprios nas expansões carregadas.
-            </Typography>
-          </Box>
-        )}
+
         {bulkError && <Alert severity="error">{bulkError}</Alert>}
         <BulkEditExamRiskModal
           open={bulkOpen && canBulk}
@@ -522,13 +417,6 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
           }}
         />
 
-        <Typography color="text.primary" variant="h6">{copy.title}</Typography>
-        <Typography variant="body2" color="text.secondary" mt={0.5}>
-          {copy.description}
-        </Typography>
-        <Typography color="text.primary" variant="body2" mt={0.5} mb={2}>
-          {copy.guidance}
-        </Typography>
         {isLoading ? (
           <Typography color="text.primary" role="status">Carregando riscos…</Typography>
         ) : isError ? (
@@ -658,15 +546,16 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
                                       ? `risk-detail-${item.riskId}`
                                       : undefined
                                   }
-                                  onClick={() =>
+                                  onClick={() => {
+                                    if (!expanded) retainReview(item);
                                     setExpandedRiskIds((current) =>
                                       expanded
                                         ? current.filter(
                                             (id) => id !== item.riskId,
                                           )
                                         : [...current, item.riskId],
-                                    )
-                                  }
+                                    );
+                                  }}
                                 >
                                   <ChevronRightIcon
                                     sx={{
@@ -784,8 +673,8 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
                             <TableCell colSpan={4}>
                               <Box id={`risk-detail-${item.riskId}`} p={2}>
                                 <ExpandedRisk
-                                  comparative={isOverview}
                                   onCompleteCoverage={onCompleteCoverage}
+                                  onFinishReview={() => finishReview(item.riskId)}
                                   onEditLink={onEditLink}
                                   onAdoptExam={onAdoptExam}
                                   companyId={companyId}
@@ -817,5 +706,7 @@ export const ExamRiskCoverageDecisionBlocks: FC<Props> = ({
         )}
       </Box>
     </ExamRiskBulkContext.Provider>
+    </ExamRiskLibraryBulkSelection>
+    </ExamRiskLoadedDetailsContext.Provider>
   );
 };

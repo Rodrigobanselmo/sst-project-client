@@ -1,10 +1,8 @@
+import { SCircularCheckbox } from '@v2/components/atoms/SCircularCheckbox/SCircularCheckbox';
 import { SModalButtons } from 'components/molecules/SModal';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { modalActionAppearance } from 'components/molecules/SModal/components/SModalButtons/appearance';
 import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
-import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import { examRiskPresentationSx } from './exam-risk-presentation.styles';
 import { FC, useEffect, useMemo, useState } from 'react';
 import { matrixRiskMap } from 'core/constants/maps/matriz-risk.constant';
@@ -12,7 +10,6 @@ import { matrixRiskMap } from 'core/constants/maps/matriz-risk.constant';
 import {
   Alert,
   Box,
-  Checkbox,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -24,6 +21,7 @@ import {
   TableHead,
   TableRow,
   Typography,
+  TextField,
 } from '@mui/material';
 
 import { formatExamRiskQualitativeDegreeLabel } from 'core/utils/helpers/exam-risk-degree-display.util';
@@ -66,6 +64,8 @@ type Props = {
 const getConfigSourceLabel = (
   source: IResolvedExamRiskConfig['configSource'],
 ) => {
+  if (source.periodicityProvidedByUser)
+    return 'Regra da biblioteca + periodicidade informada pela empresa';
   if (source.ruleExamRowId) return 'Regra da biblioteca';
   if (source.usedCompanyDefaults) return 'Padrões PCMSO da empresa';
   if (source.usedCreationDefaults) return 'Padrões de criação';
@@ -175,6 +175,10 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
   const applyMutation = useApplyExamRiskSuggestions();
   const [step, setStep] = useState<Step>('select');
   const [confirmError, setConfirmError] = useState('');
+  const [periodicities, setPeriodicities] = useState<Record<number, string>>(
+    {},
+  );
+  const [previewDirty, setPreviewDirty] = useState(false);
   const [selectedExamIds, setSelectedExamIds] = useState<number[]>([]);
   const [previewData, setPreviewData] =
     useState<IApplyExamRiskSuggestionsResponse | null>(null);
@@ -199,6 +203,8 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
   useEffect(() => {
     if (!open) return;
     setStep('select');
+    setPeriodicities({});
+    setPreviewDirty(false);
     setSelectedExamIds(allExamIds);
     setPreviewData(null);
     setResultData(null);
@@ -218,28 +224,57 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
     setSelectedExamIds(checked ? allExamIds : []);
   };
 
+  const missingPeriodicities = Object.entries(periodicities)
+    .filter(
+      ([id, value]) => selectedExamIds.includes(Number(id)) && value !== '',
+    )
+    .map(([id, value]) => ({
+      examId: Number(id),
+      validityInMonths: Number(value),
+    }));
+  const invalidPeriodicity = missingPeriodicities.some(
+    (row) =>
+      !Number.isSafeInteger(row.validityInMonths) || row.validityInMonths <= 0,
+  );
+
   const onPreview = async () => {
-    if (!selectedExamIds.length || applyMutation.isLoading) return;
+    if (
+      !selectedExamIds.length ||
+      applyMutation.isLoading ||
+      invalidPeriodicity
+    )
+      return;
     setConfirmError('');
     try {
       const response = await applyMutation.mutateAsync({
         companyId,
         riskId,
         examIds: selectedExamIds,
+        missingPeriodicities,
         workspaceId,
         dryRun: true,
       });
       setPreviewData(response);
+      setPreviewDirty(false);
       setStep('preview');
-    } catch {
+    } catch (error: any) {
+      if (error?.response?.status === 409) {
+        setPeriodicities({});
+        setPreviewDirty(false);
+        setPreviewData(null);
+        setStep('select');
+      }
       setConfirmError(
-        'Não foi possível carregar a prévia. Nenhum exame foi adotado por esta solicitação.',
+        error?.response?.status === 409
+          ? 'O padrão foi atualizado. Refaça a prévia para adotar os parâmetros atuais.'
+          : 'Não foi possível carregar a prévia. Nenhum exame foi adotado por esta solicitação.',
       );
     }
   };
 
   const onConfirm = async () => {
     if (
+      previewDirty ||
       !selectedExamIds.length ||
       !previewData?.previewFingerprint ||
       applyMutation.isLoading
@@ -253,6 +288,7 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
           companyId,
           riskId,
           examIds: selectedExamIds,
+          missingPeriodicities,
           workspaceId,
           dryRun: false,
           expectedPreviewFingerprint: previewData.previewFingerprint,
@@ -263,6 +299,8 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
       setStep('result');
     } catch (error: any) {
       setPreviewData(null);
+      setPeriodicities({});
+      setPreviewDirty(false);
       setStep('select');
       setConfirmError(
         error?.response?.status === 409
@@ -330,11 +368,9 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
               Selecione os exames recomendados que deseja vincular a este risco.
             </Typography>
             <FormControlLabel
+              sx={{ color: 'text.primary', '& .MuiFormControlLabel-label': { color: 'text.primary' } }}
               control={
-                <Checkbox
-                  icon={<RadioButtonUncheckedIcon />}
-                  checkedIcon={<CheckCircleIcon />}
-                  indeterminateIcon={<RemoveCircleOutlineIcon />}
+                <SCircularCheckbox
                   checked={allSelected}
                   indeterminate={selectedExamIds.length > 0 && !allSelected}
                   onChange={(event) => onToggleAll(event.target.checked)}
@@ -345,13 +381,11 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
             <Divider sx={{ my: 1 }} />
             {missingExams.map((exam) => (
               <FormControlLabel
+              sx={{ color: 'text.primary', '& .MuiFormControlLabel-label': { color: 'text.primary' } }}
                 key={exam.examId}
                 control={
-                  <Checkbox
-                    icon={<RadioButtonUncheckedIcon />}
-                    checkedIcon={<CheckCircleIcon />}
-                    indeterminateIcon={<RemoveCircleOutlineIcon />}
-                    checked={selectedExamIds.includes(exam.examId)}
+                  <SCircularCheckbox
+                          checked={selectedExamIds.includes(exam.examId)}
                     onChange={() => onToggleExam(exam.examId)}
                   />
                 }
@@ -372,6 +406,46 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
               <Alert severity="warning" sx={{ mb: 2 }}>
                 {previewData.warnings.join(' ')}
               </Alert>
+            )}
+            {previewItems
+              .filter(
+                (item) =>
+                  item.status === ApplyExamRiskSuggestionItemStatusEnum.ERROR &&
+                  item.proposedConfig.isPeriodic &&
+                  item.proposedConfig.validityInMonths == null,
+              )
+              .map((item) => (
+                <Box key={item.examId} sx={{ my: 6 }}>
+                  <TextField
+                    fullWidth
+                    size="small"
+                    label={`Periodicidade em meses — ${item.examName}`}
+                    value={periodicities[item.examId] ?? ''}
+                    disabled={isLoading}
+                    inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
+                    onChange={(event) => {
+                      setPeriodicities((previous) => ({
+                        ...previous,
+                        [item.examId]: event.target.value,
+                      }));
+                      setPreviewDirty(true);
+                    }}
+                    helperText="A recomendação não informa os meses. Preencha somente o valor definido pela empresa; os demais parâmetros serão mantidos como no padrão. Depois, atualize a prévia."
+                  />
+                </Box>
+              ))}
+            {(previewDirty ||
+              previewItems.some(
+                (item) =>
+                  item.proposedConfig.configSource.periodicityProvidedByUser,
+              )) && (
+              <SActionButton
+                appearance="brand-light"
+                disabled={isLoading || invalidPeriodicity}
+                onClick={onPreview}
+              >
+                Atualizar prévia
+              </SActionButton>
             )}
             <PreviewTable items={previewItems} dryRun riskRef={riskRef} />
           </Box>
@@ -463,6 +537,7 @@ export const ApplyExamRiskSuggestionsModal: FC<Props> = ({
               appearance={modalActionAppearance({ text: '', primary: true })}
               disabled={
                 isLoading ||
+                previewDirty ||
                 !previewData?.previewFingerprint ||
                 !previewData?.summary.created
               }
