@@ -23,6 +23,7 @@ export function Annex13ActivityWizard(props: IUseModalActivity) {
   const [step, setStep] = useState(0);
   const [visited, setVisited] = useState(0);
   const [notice, setNotice] = useState('');
+  const [reviewAttempt, setReviewAttempt] = useState(0);
   const [selectionAttempt, setSelectionAttempt] = useState(0);
   const scroll = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -38,10 +39,11 @@ export function Annex13ActivityWizard(props: IUseModalActivity) {
     if (props.loading) return;
     if (next > step) {
       for (let at = 0; at < next; at++) {
-        const message = annex13WizardStepError(at, value);
+        const message = annex13WizardStepError(at, value, props.data.risk);
         if (message) {
           setNotice(message);
           if (at === 1) setSelectionAttempt((attempt) => attempt + 1);
+          if (at === 2) setReviewAttempt((attempt) => attempt + 1);
           setStep(at);
           return;
         }
@@ -56,7 +58,13 @@ export function Annex13ActivityWizard(props: IUseModalActivity) {
     heading.current?.focus();
   }, [step]);
   useEffect(() => {
-    if (props.submitError) setStep(0);
+    if (props.submitError) {
+      if (/caracterização técnica|cenário mudou/i.test(props.submitError)) {
+        setStep(2);
+        setReviewAttempt((attempt) => attempt + 1);
+        props.clearErrors('realActivity');
+      } else setStep(0);
+    }
   }, [props.submitError]);
   const buttons: IModalButton[] = [
     {
@@ -128,10 +136,11 @@ export function Annex13ActivityWizard(props: IUseModalActivity) {
           return;
         }
         for (let at = 0; at < 3; at++) {
-          const message = annex13WizardStepError(at, value);
+          const message = annex13WizardStepError(at, value, props.data.risk);
           if (message) {
             setNotice(message);
             if (at === 1) setSelectionAttempt((attempt) => attempt + 1);
+          if (at === 2) setReviewAttempt((attempt) => attempt + 1);
             setStep(at);
             return;
           }
@@ -194,7 +203,7 @@ export function Annex13ActivityWizard(props: IUseModalActivity) {
             sx={{ display: step === 2 ? 'flex' : 'none', mt: 8 }}
           >
             <ScenarioEvidence data={props.data} />
-            <Annex13DeclarationForm {...props} />
+            <Annex13DeclarationForm {...props} reviewAttempt={reviewAttempt} />
             <Typography component="h3" sx={emphasis}>
               Critérios do agente
             </Typography>

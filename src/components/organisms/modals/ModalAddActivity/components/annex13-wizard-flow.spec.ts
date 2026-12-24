@@ -1,3 +1,4 @@
+import { annex13DeclarationContext } from 'core/utils/annex13-declaration';
 import {
   annex13WizardStepError,
   isAnnex13ActivityRisk,
@@ -95,4 +96,22 @@ it('includes reviewed activity-linked and zero-exposure agents without changing 
       }),
     ).toBe(false);
   }
+});
+
+it('blocks stale declaration consent at foundation without changing the edited activity', () => {
+  const activity = { activityType: 'INSALUBRIDADE', description: 'Operação normativa', grauInsalubridade: 'MAX' };
+  const risk = { id: 'risk', activities: [activity] };
+  const value = { realActivity: 'Lubrificação da bomba.', activities: [activity], annex13Declaration: { version: 1, statement: 'Caracterização revisada.', reviewed: true, context: '' } };
+  value.annex13Declaration.context = annex13DeclarationContext(risk, value);
+  expect(annex13WizardStepError(2, value, risk)).toBeUndefined();
+  value.realActivity = 'Lubrificação da bomba durante manutenção mecânica.';
+  const before = JSON.stringify(value);
+  expect(annex13WizardStepError(2, value, risk)).toContain('confirme o aceite');
+  expect(JSON.stringify(value)).toBe(before);
+  value.annex13Declaration.reviewed = false;
+  expect(annex13WizardStepError(2, value, risk)).toContain('confirme o aceite');
+  value.annex13Declaration.reviewed = true;
+  value.annex13Declaration.context = annex13DeclarationContext(risk, value);
+  expect(annex13WizardStepError(2, value, risk)).toBeUndefined();
+  expect(annex13WizardStepError(2, { ...value, annex13Declaration: undefined }, risk)).toBeUndefined();
 });

@@ -1,12 +1,58 @@
+import { zeroExposureEvidenceValidated } from './zero-exposure-hold';
+import { annex13ScenarioParts, annex13ControlsNarrative } from './annex13-scenario-narrative';
+import { resolveDisplayedOccupationalRisk } from './helpers/matriz';
+import { annex13ExposureNarrative } from './annex13-exposure-narrative';
 import { annex13DeclarationReviewed } from './annex13-declaration';
 import { scenarioActivityChoice } from './biological-optional-references';
 import { nr15ChemicalReview } from './risk-insalubrity';
 import { sameActivityChoice } from 'components/organisms/modals/ModalAddActivity/components/ActivityForm/activity-presentation';
 
+/** Keep the adopted activity verbatim and cite the selected normative operation without classifying substances. */
+function annex13Narrative(
+  realActivity: string,
+  references: any[],
+  degree: string | undefined,
+  pending: boolean,
+  exposureNarrative: string,
+  controlsNarrative: string,
+) {
+  const activities = [
+    ...new Set<string>(
+      references
+        .map((a) => a.subActivity || a.description || '')
+        .filter(Boolean),
+    ),
+  ];
+  const scenario = realActivity
+    ? `O cenário avaliado: ${realActivity}${/[.!?]$/.test(realActivity) ? '' : '.'} `
+    : '';
+  if (!activities.length)
+    return {
+      explanation: `${scenario}A conclusão depende da definição da atividade normativa correspondente ao cenário avaliado.`,
+      quotationRanges: [] as { offset: number; length: number }[],
+    };
+  const prefix = pending
+    ? `${scenario}A avaliação considera ${activities.length === 1 ? 'a hipótese de atividade em exame' : 'as hipóteses de atividades em exame'} no Anexo 13 da NR-15: `
+    : `${scenario}Corresponde ${activities.length === 1 ? 'à atividade prevista' : 'às atividades previstas'} no Anexo 13 da NR-15: `;
+  let cursor = prefix.length;
+  const quotationRanges = activities.map((text) => {
+    const range = { offset: cursor, length: text.length + 2 };
+    cursor += range.length + 2;
+    return range;
+  });
+  const quotes = activities.map((text) => `“${text}”`).join('; ');
+  const citation = `${quotes}${/[.!?]”$/.test(quotes) ? '' : '.'}`;
+  const ending = pending
+    ? 'A conclusão depende do esclarecimento das condições indicadas abaixo.'
+    : `A correspondência entre a operação examinada e ${activities.length === 1 ? 'essa hipótese normativa' : 'essas hipóteses normativas'}, consideradas ${controlsNarrative ? 'as condições de exposição e as medidas de controle avaliadas' : 'as condições de exposição caracterizadas'}, fundamenta o enquadramento${degree ? ` em grau ${degree}` : ''}.`;
+  return { explanation: `${prefix}${citation} ${exposureNarrative}${controlsNarrative ? ` ${controlsNarrative}` : ''} ${ending}`, quotationRanges };
+}
+
 /** Presents persisted catalogue/selection facts; never infers exposure, neutralization or a professional conclusion. */
 export function annex13ConclusionPresentation(risk: any, row: any) {
   const review = nr15ChemicalReview(risk);
   const zeroExposure = review?.status === 'ZERO_EXPOSURE';
+  const evidenceValidated = zeroExposureEvidenceValidated(risk,row);
   const value = row?.activities;
   const realActivity =
     typeof value?.realActivity === 'string' ? value.realActivity.trim() : '';
@@ -39,7 +85,7 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
       review.referenceDegree !== (risk.grauInsalubridade || null))
   )
     reasons.push(
-      'A identidade ou o grau do agente mudou após a revisão do catálogo. Confira os critérios antes de concluir.',
+      'Há divergência na identidade ou no grau de referência do agente, que exige revisão técnica antes da conclusão.',
     );
   for (const selection of selected) {
     const catalogue = catalogueChoices.find((a: any) =>
@@ -52,20 +98,20 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
         catalogue.grauInsalubridade !== selection.grauInsalubridade)
     )
       reasons.push(
-        'Há referência sem correspondência atual ou com grau divergente no catálogo. Revise a seleção antes de concluir.',
+        'Há divergência entre a hipótese normativa em exame e a referência técnica vigente, impedindo a confirmação do enquadramento.',
       );
   }
   if (!realActivity)
     reasons.push(
-      'A atividade real ainda não foi informada. Descreva o trabalho executado na etapa Atividade real.',
+      'A descrição do trabalho executado é insuficiente para caracterizar a atividade examinada.',
     );
   if (!selected.length)
     reasons.push(
-      'Nenhuma atividade de insalubridade foi adicionada à seleção. Conclua a etapa Enquadramento.',
+      'Não foi estabelecida a correspondência entre a atividade examinada e uma hipótese normativa de insalubridade.',
     );
   if (!review)
     reasons.push(
-      'Os critérios deste agente precisam ser conferidos no cadastro antes de concluir a avaliação.',
+      'Os critérios técnicos e normativos aplicáveis ao agente precisam ser confirmados antes da conclusão.',
     );
   else if (
     [
@@ -78,11 +124,11 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
   ) {
     if (
       !declarationReviewed ||
-      !['REVIEW_REQUIRED', 'IDENTITY_REVIEW'].includes(review.status)
+      (!['REVIEW_REQUIRED', 'IDENTITY_REVIEW'].includes(review.status) && !(zeroExposure && evidenceValidated))
     )
       reasons.push(
         zeroExposure
-          ? 'Falta comprovar a hermetização do processo ou operação e a proteção efetiva do trabalhador, de modo a impedir qualquer exposição ou contato por qualquer via. A descrição do circuito fechado, por si só, não comprova essas condições. Este regime não exige percentual de insalubridade.'
+          ? 'Permanecem pendentes as evidências de integridade das vedações, estanqueidade do processo e proteção contra contato por qualquer via.'
           : review.condition,
       );
   }
@@ -93,7 +139,7 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
     )
   ) {
     reasons.push(
-      'Há referência selecionada sem grau percentual confirmado. Confira a operação e os critérios do agente; não foi presumido um percentual.',
+      'O grau de insalubridade aplicável à hipótese normativa em exame ainda não foi confirmado; a definição depende da análise da operação e dos critérios do agente.',
     );
   }
   const degrees = [
@@ -109,15 +155,44 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
         degree as string
       ],
   );
+  const classification = resolveDisplayedOccupationalRisk({ ...row, severity: risk.severity ?? row?.evaluatedSeverity })?.label;
+  const exposureNarrative = annex13ExposureNarrative(row?.exposure, classification);
+  const scenarioParts = annex13ScenarioParts(realActivity);
+  const controlsNarrative = annex13ControlsNarrative(row, scenarioParts.controls);
   const pending = reasons.length > 0;
+  if (zeroExposure && evidenceValidated) {
+    const evidence = value.annex13Declaration.zeroExposureEvidence;
+    const date = (iso: string) => iso.slice(0,10).split('-').reverse().join('/');
+    const names: Record<string,string> = {VEDACAO:'Integridade das vedações',ESTANQUEIDADE:'Estanqueidade',PROTECAO:'Proteção contra contato por qualquer via'};
+    reasons.push(`Comprovação técnica validada em ${date(value.zeroExposureReviewAudit.validatedAt)}, com revalidação até ${date(evidence.validUntil)}.`);
+    for (const item of evidence.records) reasons.push(`${names[item.kind]} — ${item.reference}, verificação em ${date(item.observedOn)}: ${item.findings}`);
+    if (value.annex13Declaration.statement.trim()) reasons.push(value.annex13Declaration.statement.trim());
+  }
+  // Keep adopted limitations beside the pending reasons, never inside the task.
+  if (pending && declarationReviewed && value.annex13Declaration.statement.trim())
+    reasons.push(value.annex13Declaration.statement.trim());
+  const narrative = annex13Narrative(
+    scenarioParts.activity,
+    references,
+    degreeLabels.length === 1 ? degreeLabels[0] : undefined,
+    pending,
+    exposureNarrative,
+    controlsNarrative,
+  );
   return {
     pending,
-    headline: pending
+    zeroExposure,
+    headline: zeroExposure
+      ? evidenceValidated && !pending ? 'Regime de nenhuma exposição — atendimento demonstrado.' : 'Regime de nenhuma exposição — atendimento não demonstrado.'
+      : pending
       ? 'Conclusão de insalubridade pendente de revisão.'
-      : (declarationReviewed
-          ? 'Avaliação concluída pela caracterização técnica declarada'
-          : 'Enquadramento de referência selecionado') +
-        (degreeLabels.length === 1 ? ` — grau ${degreeLabels[0]}.` : '.'),
+      : degreeLabels.length === 1
+        ? `Caracterizada a insalubridade em grau ${degreeLabels[0]}.`
+        : 'Conclusão de insalubridade pendente de definição do grau.',
+    explanation: zeroExposure
+      ? `${realActivity ? `${realActivity}${/[.!?]$/.test(realActivity) ? '' : '.'} ` : ''}O Anexo 13 da NR-15 exige a hermetização do processo ou operação pelos melhores métodos praticáveis de engenharia e a proteção adequada do trabalhador, impedindo exposição ou contato com o carcinogênico por qualquer via. Este item não estabelece grau ou percentual de insalubridade. ${evidenceValidated && !pending ? 'As evidências técnicas examinadas demonstram o atendimento a essas exigências nas condições avaliadas. A comprovação deve ser revalidada em caso de alterações no cenário ou ao término da validade indicada na fundamentação.' : 'Os elementos disponíveis não demonstram o atendimento a essas exigências. A atividade deve permanecer interrompida até sua comprovação. A insuficiência de evidências não comprova, por si só, ausência de hermetização; quando esta não existe, a norma caracteriza situação de risco grave e iminente.'}`
+      : narrative.explanation,
+    quotationRanges: zeroExposure ? [] : narrative.quotationRanges,
     realActivity,
     references,
     reasons: [...new Set(reasons)],
@@ -126,6 +201,6 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
     condition: declarationReviewed
       ? 'A identificação do agente neste cenário foi definida pela caracterização técnica declarada e revisada. O cadastro coletivo do agente permanece preservado.'
       : review?.condition || '',
-    note: 'A referência selecionada não comprova, por si só, a exposição ou a eficácia dos controles. A conclusão técnica depende das condições e evidências avaliadas para esta atividade.',
+    note: 'A correspondência com a hipótese normativa não comprova, por si só, a exposição ou a eficácia dos controles. A conclusão técnica depende das condições e evidências avaliadas para esta atividade.',
   };
 }

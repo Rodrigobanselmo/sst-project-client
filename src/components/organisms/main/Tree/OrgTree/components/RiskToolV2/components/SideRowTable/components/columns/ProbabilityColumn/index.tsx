@@ -1,3 +1,5 @@
+import { ZeroExposureProbabilitySuggestion } from 'components/organisms/modals/ModalAddActivity/components/ZeroExposureProbabilitySuggestion';
+import { requiresZeroExposureHold, ZERO_EXPOSURE_HOLD_REASON } from 'core/utils/zero-exposure-hold';
 import { isExplosivesPericulosidadeRisk } from 'core/utils/explosives-storage';
 import { isElectricalPericulosidadeRisk } from 'core/utils/electricity-conditions';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -101,7 +103,8 @@ const ProbabilityColumnContent: FC<
   const allowedLockedProbability = probabilityLockByPlan
     ? data?.probabilityAfter
     : undefined;
-  const disabledNumbers = data?.isQuantity
+  const zeroExposureHold = requiresZeroExposureHold(risk, data);
+  const disabledNumbers = zeroExposureHold ? [1, 2, 3, 4, 5] : data?.isQuantity
     ? [1, 2, 3, 4, 5, 6]
     : probabilityLockByPlan
       ? [1, 2, 3, 4, 5, 6].filter((n) => n !== allowedLockedProbability)
@@ -116,6 +119,7 @@ const ProbabilityColumnContent: FC<
     dataSelect.probabilityAfter = undefined;
 
   const setProbability = (prob: number) => {
+    if (zeroExposureHold) return 6;
     if (data?.probability && prob && prob === data?.probability) return 0;
 
     return prob;
@@ -184,11 +188,11 @@ const ProbabilityColumnContent: FC<
               handleSelect(payload);
             }}
             // Quantitativo: probability espelha riskLevel — não destacar como P selecionada.
-            selectedNumber={data?.isQuantity ? undefined : data?.probability}
+            selectedNumber={zeroExposureHold ? 6 : data?.isQuantity ? undefined : data?.probability}
             disabledGtEqual={7}
             disabledNumbers={disabledNumbers}
             getDisabledReason={(number) =>
-              data?.isQuantity
+              zeroExposureHold ? ZERO_EXPOSURE_HOLD_REASON : data?.isQuantity
                 ? 'Resultado quantitativo: a probabilidade qualitativa não se aplica. Altere pela medição.'
                 : disabledNumbers.includes(number)
                   ? CURRENT_PROBABILITY_LOCKED_REASON
@@ -202,6 +206,8 @@ const ProbabilityColumnContent: FC<
           riskName={risk?.name}
         />
       </SFlex>
+      <ZeroExposureProbabilitySuggestion risk={risk} row={data} onAdopt={()=>handleSelect({probability:1})} disabled={probabilityLockByPlan && allowedLockedProbability!==1} disabledReason={CURRENT_PROBABILITY_LOCKED_REASON}/>
+      {zeroExposureHold && <SText fontSize={10} color="error.main" sx={{ maxWidth: 180 }}>{ZERO_EXPOSURE_HOLD_REASON}</SText>}
       {probabilityCaption ? (
         <SText
           fontSize={10}

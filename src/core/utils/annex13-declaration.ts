@@ -5,6 +5,7 @@ export type Annex13Declaration = {
   reviewed: boolean;
   context?: string;
   productId?: string;
+  zeroExposureEvidence?: import('./zero-exposure-hold').ZeroExposureEvidence;
 };
 export function annex13DeclarationError(value: any): string | undefined {
   const d = value?.annex13Declaration;
@@ -47,6 +48,7 @@ export function annex13DeclarationContext(risk: any, value: any) {
       activities: value.activities || [],
       statement: value.annex13Declaration?.statement || '',
       productId: value.annex13Declaration?.productId || null,
+      ...(value.annex13Declaration?.zeroExposureEvidence && { zeroExposureEvidence: value.annex13Declaration.zeroExposureEvidence }),
     }),
   );
 }
@@ -76,7 +78,11 @@ function validDeclaredSelection(risk: any, value: any) {
       (risk.activities || []).some(
         (a: any) =>
           a?.activityType === s.activityType &&
-          ['MIN', 'MED', 'MAX'].includes(a.grauInsalubridade) &&
+          (['MIN', 'MED', 'MAX'].includes(a.grauInsalubridade) ||
+            (risk.type === 'QUI' &&
+              risk.json?.nr15ChemicalReview?.annex === '13' &&
+              risk.json?.nr15ChemicalReview?.status === 'ZERO_EXPOSURE' &&
+              !a.grauInsalubridade && !s.grauInsalubridade)) &&
           (!s.grauInsalubridade ||
             s.grauInsalubridade === a.grauInsalubridade) &&
           (a.description === s.description ||

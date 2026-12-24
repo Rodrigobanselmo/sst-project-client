@@ -383,6 +383,7 @@ export const useModalAddActivity = () => {
 
   return {
     submitError,
+    clearErrors,
     radiationDateValid,
     setRadiationDateValid,
     trafficAgentDateValid,
