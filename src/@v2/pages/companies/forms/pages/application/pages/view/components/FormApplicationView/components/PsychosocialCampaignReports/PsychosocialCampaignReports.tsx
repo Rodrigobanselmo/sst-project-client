@@ -1781,7 +1781,19 @@ export function PsychosocialCampaignReports({
                   'Indicadores: soma de (5 − valor cadastrado da alternativa), equivalente à inversão (6 − valor) seguida da normalização (valor invertido − 1), dividida por quatro vezes a quantidade de seleções válidas, multiplicada por 100 e arredondada como nas abas do sistema. São pontuáveis os valores cadastrados de 1 a 5. Questões sem seleção válida não recebem pontuação zero. Não há ponderação clínica ou benchmark externo acrescentado por este relatório.',
                 )}
                 {paragraph(
-                  'Privacidade: nenhuma lista nominal, CPF, e-mail, resposta individual ou identificador de pessoa integra a tela do relatório ou seus arquivos exportados. Indicadores exigem ao menos três respondentes válidos; a análise de fatores respeita também o limite configurado no sistema. Distribuições com células pequenas são suprimidas integralmente. Não foram geradas análises de texto livre.',
+                  'Privacidade e identidade: este relatório e seus arquivos exportados não incluem lista nominal, CPF, e-mail, resposta individual ou identificador de pessoa. Identidade protegida significa ausência de coleta nominal ou acesso restrito exclusivamente aos profissionais médicos autorizados, conforme a política da empresa. A população do grupo e a quantidade de respondentes válidos são verificações distintas.',
+                )}
+                {paragraph(
+                  'Perguntas e gráficos de alternativas: com identidade disponível, exigem pelo menos três respondentes válidos; com identidade protegida, pelo menos dois empregados no grupo e duas respostas válidas diferentes. Resposta única, unanimidade e comparações que permitam reconstruir resultados protegidos permanecem ocultadas. A liberação de um indicador ou fator não libera as alternativas das perguntas.',
+                )}
+                {paragraph(
+                  'Indicadores, escalas e dimensões: com identidade disponível, exigem pelo menos três respondentes válidos e mantêm protegidos os grupos com um único empregado. Com identidade protegida, a política admite uma resposta válida em grupo com pelo menos dois empregados verificáveis. População desconhecida não recebe essa flexibilização.',
+                )}
+                {paragraph(
+                  'Fatores de risco, inventário e risco ocupacional: com identidade disponível, o padrão é três respondentes válidos, respeitado o mínimo de dois ou um quando expressamente autorizado para a empresa. Com identidade protegida, exige-se uma resposta válida e pelo menos dois empregados verificáveis; a exceção de um único empregado depende do mínimo de um expressamente autorizado. A classificação e os vínculos com o inventário mantêm o escopo de origem dos setores ou agrupamentos. A autorização dos fatores não altera a proteção das perguntas, gráficos e indicadores nem concede acesso individual.',
+                )}
+                {paragraph(
+                  'Proteções adicionais deste relatório técnico: a síntese dos indicadores mantém mínimo de três respondentes válidos, e as distribuições de alternativas são suprimidas integralmente quando há células não vazias com menos de três respostas. São salvaguardas desta apresentação; não constituem um mínimo universal para as demais telas. Resultados antecipados e permissões de acesso continuam sujeitos às configurações próprias da empresa. Nenhuma regra de cálculo ou autorização é modificada pela emissão deste documento. Não foram geradas análises de texto livre.',
                 )}
                 <Table
                   headers={['Rastreabilidade', 'Valor']}

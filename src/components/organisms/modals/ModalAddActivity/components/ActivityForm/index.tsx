@@ -233,9 +233,11 @@ export const ActivityForm = (
     benzeneStep?: number;
     activityStep?: number;
     selectionRequired?: boolean;
+    selectionType?: string;
     selectionAttempt?: number;
   },
 ) => {
+  const requiredType = props.selectionType || ActivityTypeEnum.INSALUBRIDADE;
   const activeStep = props.activityStep ?? props.benzeneStep;
   const wizard = activeStep !== undefined;
   const stage = (step: number) => ({
@@ -479,11 +481,11 @@ export const ActivityForm = (
               spacing={6}
               role="region"
               data-required-activity={
-                type === ActivityTypeEnum.INSALUBRIDADE ? 'true' : undefined
+                type === requiredType ? 'true' : undefined
               }
               sx={
                 props.selectionRequired &&
-                type === ActivityTypeEnum.INSALUBRIDADE
+                type === requiredType
                   ? {
                       outline: '2px solid',
                       outlineColor: 'primary.main',
@@ -632,7 +634,7 @@ export const ActivityForm = (
                 <SActionButton
                   data-pending-selection={
                     suggestion.activity.activityType ===
-                    ActivityTypeEnum.INSALUBRIDADE
+                    requiredType
                       ? 'true'
                       : undefined
                   }
@@ -640,7 +642,7 @@ export const ActivityForm = (
                     alignSelf: 'flex-start',
                     ...(props.selectionRequired &&
                     suggestion.activity.activityType ===
-                      ActivityTypeEnum.INSALUBRIDADE
+                      requiredType
                       ? {
                           outline: '2px solid',
                           outlineColor: 'primary.main',
@@ -690,7 +692,9 @@ export const ActivityForm = (
       <MotorcycleConditionsForm {...props} />
       <RobberyConditionsForm {...props} />
       <FlammablesConditionsForm {...props} />
-      <ElectricityConditionsForm {...props} />
+      <Stack sx={stage(2)} hidden={wizard && activeStep !== 2}>
+        <ElectricityConditionsForm {...props} />
+      </Stack>
       <ExplosivesStorageForm {...props} />
       <ExplosivesTransportForm {...props} />
       <ExplosivesPrimingForm {...props} />

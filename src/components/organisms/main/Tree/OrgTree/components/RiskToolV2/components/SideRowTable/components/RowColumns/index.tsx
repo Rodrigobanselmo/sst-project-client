@@ -1,3 +1,5 @@
+import { requiresZeroExposureHold } from 'core/utils/zero-exposure-hold';
+import { matrixRiskMap } from 'core/constants/maps/matriz-risk.constant';
 import { Annex13Diagnostic } from '@v2/features/sst-operational/Annex13Diagnostic';
 import { BenzeneDiagnostic } from '@v2/features/sst-operational/BenzeneDiagnostic';
 import { useQueryCompany } from 'core/services/hooks/queries/useQueryCompany';
@@ -92,7 +94,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
   //! Quantitativo: level é autoridade (não getMatrizRisk(S, probability espelhando riskLevel)).
   //! Qualitativo SYSTEM: severity × probability → matriz S×P.
   //! Qualitativo CUSTOM snapshotted: resolvedLabel/Color da API (não matrixRiskMap).
-  const actualMatrixLevel = resolveDisplayedOccupationalRisk({
+  const actualMatrixLevel: ReturnType<typeof resolveDisplayedOccupationalRisk> = requiresZeroExposureHold(risk, riskData) ? matrixRiskMap[6] : resolveDisplayedOccupationalRisk({
     isQuantity: riskData?.isQuantity,
     level: riskData?.level,
     severity: risk?.severity ?? riskData?.evaluatedSeverity,
@@ -386,6 +388,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
             />
           )}
           <BiologicalAnnex14Diagnostic
+            workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined}
             risk={risk}
             row={riskData}
             disabled={
@@ -415,7 +418,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
                     })
             }
           />
-          <Annex13Diagnostic risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onEdit={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })} />
+          <Annex13Diagnostic workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined} risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onEdit={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })} />
           <BenzeneDiagnostic risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onEdit={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })} />
           <RiskDeclarationPanel
             serviceEnabled={esocialServiceEnabled}

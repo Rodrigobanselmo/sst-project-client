@@ -29,7 +29,7 @@ export const SelectedNumber: FC<{ children?: any } & SelectedNumberProps> = ({
           isDisabled && blockedReason
             ? blockedReason
             : number === 6
-              ? 'Interronper atividades'
+              ? 'Interromper atividades'
               : '';
 
         return (

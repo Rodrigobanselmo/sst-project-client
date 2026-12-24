@@ -8,6 +8,11 @@ html, body { background: white !important; color: #17212f !important; margin: 0 
 * { box-sizing: border-box; print-color-adjust: exact; }
 article { width: auto !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; }
 article, article p, article div, article li, article td, article th, article figcaption, article summary, article small { font-size: 10pt !important; line-height: 1.35 !important; color: #17212f !important; }
+/* Printed text must not inherit light foregrounds from the screen's dark theme. */
+article h1, article h2, article h3, article h4, article h5, article h6,
+article span, article strong, article b { color: #17212f !important; }
+article > header { background: #fff !important; background-image: none !important; color: #17212f !important; border-color: #cbd5e1 !important; }
+article > header * { color: #17212f !important; }
 article p { margin: 3mm 0 !important; }
 article [role="alert"] { background: #f3f5f8 !important; border: 1px solid #cbd5e1 !important; padding: 2mm !important; }
 article [role="alert"] * { color: #17212f !important; }

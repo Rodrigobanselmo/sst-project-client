@@ -124,6 +124,47 @@ function emphasizeConclusion(text: string) {
     </>
   );
 }
+// The summary reflects the assessment status, never a fragment of its explanation.
+function conclusionParagraphs(text: string, diagnostic: Diagnostic) {
+  const headline = diagnostic.conclusionCustomized
+    ? 'Conclusão personalizada pelo profissional.'
+    : diagnostic.status === 'PROFESSIONAL_OPINION'
+      ? 'Posicionamento técnico próprio registrado.'
+      : diagnostic.status === 'ACTIVITY_CHARACTERIZED' ||
+          diagnostic.status === 'FAVORABLE_REPORT'
+        ? 'Caracterizada a periculosidade.'
+        : diagnostic.status === 'ACTIVITY_NOT_CHARACTERIZED'
+          ? 'Não caracterizada a periculosidade.'
+          : 'Conclusão de periculosidade pendente.';
+  const explanation = text;
+  return (
+    <Stack spacing={3} sx={{ overflowWrap: 'anywhere' }}>
+      <Typography
+        variant="body2"
+        component="p"
+        sx={(theme) => ({
+          color:
+            theme.palette.mode === 'dark'
+              ? theme.palette.primary.main
+              : theme.palette.text.primary,
+          fontWeight: 700,
+          whiteSpace: 'pre-wrap',
+        })}
+      >
+        {headline}
+      </Typography>
+      {explanation && (
+        <Typography
+          variant="body2"
+          color="text.primary"
+          sx={{ whiteSpace: 'pre-wrap' }}
+        >
+          {explanation}
+        </Typography>
+      )}
+    </Stack>
+  );
+}
 export function PericulosidadeDiagnostic({
   row,
   risk,
@@ -648,16 +689,11 @@ export function PericulosidadeDiagnostic({
                   </Stack>
                 </Stack>
               ) : (
-                <Typography
-                  variant="body2"
-                  color="text.primary"
-                  sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
-                >
-                  {emphasizeConclusion(
-                    scopedConclusion ||
-                      'Ainda não há conclusão disponível para este cadastro.',
-                  )}
-                </Typography>
+                conclusionParagraphs(
+                  scopedConclusion ||
+                    'Ainda não há conclusão disponível para este cadastro.',
+                  data,
+                )
               )}
             </EsocialFormSection>
             <EsocialFormSection

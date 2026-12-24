@@ -22,6 +22,13 @@ const root = path.resolve(__dirname, '..');
       {
         name: 'isolated-company-context',
         setup(build) {
+          build.onResolve({ filter: /^core\/services\/apiClient$/ }, () => ({
+            path: 'api', namespace: 'isolated-api',
+          }));
+          build.onLoad({ filter: /.*/, namespace: 'isolated-api' }, () => ({
+            contents: 'export const api = { get: async () => { throw new Error("Unexpected API call in isolated form test"); } };',
+            loader: 'js',
+          }));
           build.onResolve({ filter: /^core\/hooks\/useGetCompanyId$/ }, () => ({
             path: 'company',
             namespace: 'test-context',

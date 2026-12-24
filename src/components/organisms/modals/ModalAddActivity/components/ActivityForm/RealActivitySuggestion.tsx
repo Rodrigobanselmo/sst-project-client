@@ -1,3 +1,5 @@
+import { isBenzeneRisk } from 'core/utils/benzene-assessment';
+import { isAnnex13ActivityRisk } from '../annex13-wizard-flow';
 import { useEffect, useRef, useState } from 'react';
 import { Box, Stack, TextField, Typography } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -86,7 +88,8 @@ export function RealActivitySuggestion({
       'Sugestão adotada. Você pode ajustar o campo Atividade real antes de salvar.',
     );
   };
-  if (!proposal.text)
+  const canDescribeCurrent = isAnnex13ActivityRisk(risk) && !isBenzeneRisk(risk) && !!currentText.trim();
+  if (!proposal.text && !canDescribeCurrent)
     return (
       <Typography variant="body2" color="text.secondary">
         {proposal.missing}
@@ -125,11 +128,10 @@ export function RealActivitySuggestion({
         ) : (
           <>
             <Typography variant="body2" color="text.secondary">
-              Gere um parágrafo com base no texto atual da atividade real, nas
-              fontes geradoras, nos controles existentes e na frequência
-              cadastrada. Revise os fatos e a redação antes de clicar em Usar
-              sugestão. Esse clique preenche a atividade real; salve a avaliação
-              para gravar a alteração.
+              Descreva o trabalho de forma direta: tarefa, objeto e forma de execução.
+              No Anexo 13, frequência, controles e classificação de risco são tratados
+              nos campos próprios e na fundamentação. Revise os fatos antes de usar
+              a sugestão; salve a avaliação para gravar a alteração.
             </Typography>
             {!!source && (
               <Stack

@@ -8,6 +8,14 @@ export function annex13ScenarioParts(realActivity: string) {
   return { activity: realActivity, controls: '' };
 }
 
+/** Remove known catalogue headings and terminal separators, preserving the control facts. */
+function controlDescription(name: string) {
+  return name.trim()
+    .replace(/^(?:Treinamento e Educação|Redução da Exposição|Armazenamento Seguro):\s*/iu, '')
+    .replace(/[.;]+\s*$/u, '')
+    .trim();
+}
+
 /** Existing control descriptions only. Future recommendations never enter this analysis. */
 export function annex13ControlsNarrative(row: any, legacyControls: string) {
   const names = [...new Set<string>([
@@ -17,9 +25,9 @@ export function annex13ControlsNarrative(row: any, legacyControls: string) {
   ].filter(i => i && !i.isNotAnMeasure && !i.isNotAnEpi)
     .map(i => i.name || i.medName || i.recMed?.medName || i.equipment)
     .filter((name): name is string => typeof name === 'string' && !!name.trim())
-    .map(name => name.trim()))];
+    .map(controlDescription).filter(Boolean))];
   const description = legacyControls || (names.length
-    ? `Na análise das medidas de controle, consideram-se: ${names.join('; ')}.` : '');
+    ? `A análise da exposição considera as medidas de controle existentes: ${names.join('; ')}` : '');
   if (!description) return '';
   return `${description}${/[.!?]$/.test(description) ? '' : '.'} A existência dessas medidas, contudo, não comprova eliminação ou neutralização da insalubridade por si só.`;
 }

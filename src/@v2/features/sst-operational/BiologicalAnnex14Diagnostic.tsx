@@ -1,7 +1,9 @@
 import { EsocialFormSection } from './EsocialFormSection';
 import { useState } from 'react';
 import { RefreshRounded } from '@mui/icons-material';
-import { useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
+import { api } from 'core/services/apiClient';
+import { ApiRoutesEnum } from 'core/enums/api-routes.enums';
 import { QueryEnum } from 'core/enums/query.enums';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { biologicalDiagnosticRow } from './biological-diagnostic-row';
@@ -22,6 +24,7 @@ export function BiologicalAnnex14Diagnostic({
   onChange,
   disabled = false,
   showProfessionalConclusion = false,
+  workspaceId,
 }: {
   risk: any;
   row: any;
@@ -30,9 +33,43 @@ export function BiologicalAnnex14Diagnostic({
   onChange?: (patch: any) => void | Promise<unknown>;
   disabled?: boolean;
   showProfessionalConclusion?: boolean;
+  workspaceId?: string;
 }) {
   const queryClient = useQueryClient();
   const { companyId } = useGetCompanyId();
+  const coverageWorkspaceId = workspaceId || row.workspaceId;
+  const coverage = useQuery<{ jobs: { id: string; name: string }[] }>(
+    [
+      'assessment-office-coverage',
+      companyId,
+      coverageWorkspaceId,
+      row.riskFactorGroupDataId,
+      row.id,
+    ],
+    async ({ signal }) =>
+      (
+        await api.get(
+          `${ApiRoutesEnum.RISK_DATA}/${companyId}/${row.riskFactorGroupDataId}/assessment/${row.id}/coverage`,
+          { params: { workspaceId: coverageWorkspaceId }, signal },
+        )
+      ).data,
+    {
+      enabled:
+        !preview &&
+        !!biologicalCodes(risk).length &&
+        !!companyId &&
+        !!coverageWorkspaceId &&
+        !!row.riskFactorGroupDataId &&
+        !!row.id,
+      staleTime: 0,
+    },
+  );
+  const jobs =
+    coverage.data?.jobs.filter(
+      (job) =>
+        !row.applicableJobs ||
+        row.applicableJobs.some((item: { id: string }) => item.id === job.id),
+    ) || [];
   const source = JSON.stringify([
     risk.id,
     row.id,
@@ -205,6 +242,21 @@ export function BiologicalAnnex14Diagnostic({
             {d.pending.join(' ') || d.conclusion}
           </Typography>
         )}
+      {!preview && (
+        <Typography
+          variant="body2"
+          color="text.primary"
+          sx={{ whiteSpace: 'pre-wrap' }}
+        >
+          {coverage.isError
+            ? 'Não foi possível consultar os cargos abrangidos. Atualize a página para conferir a abrangência desta conclusão.'
+            : coverage.isLoading || !coverageWorkspaceId
+              ? 'Abrangência dos cargos ainda não confirmada.'
+              : jobs.length
+                ? `Esta conclusão aplica-se às condições da atividade descrita para os seguintes cargos abrangidos:\n${jobs.map((job) => `• ${job.name}`).join('\n')}`
+                : 'Ainda não há cargos abrangidos. A conclusão refere-se às condições da atividade descrita.'}
+        </Typography>
+      )}
       <EsocialFormSection
         title="Base técnica e legal"
         expanded={basisExpanded}

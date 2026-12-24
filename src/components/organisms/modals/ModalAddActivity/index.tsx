@@ -1,3 +1,5 @@
+import { ElectricityActivityWizard } from './components/ElectricityActivityWizard';
+import { isElectricalPericulosidadeRisk } from 'core/utils/electricity-conditions';
 import { isBenzeneRisk } from 'core/utils/benzene-assessment';
 import { isAnnex13ActivityRisk } from './components/annex13-wizard-flow';
 import { Annex13ActivityWizard } from './components/Annex13ActivityWizard';
@@ -57,6 +59,8 @@ export const ModalAddActivity = () => {
         <Annex13ActivityWizard {...props} />
       ) : isBiologicalActivityRisk(data.risk) ? (
         <BiologicalActivityWizard {...props} />
+      ) : isElectricalPericulosidadeRisk(data.risk) ? (
+        <ElectricityActivityWizard {...props} />
       ) : (
         <SModalPaper
           p={8}
