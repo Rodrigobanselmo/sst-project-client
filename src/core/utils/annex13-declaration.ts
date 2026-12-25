@@ -52,12 +52,32 @@ export function annex13DeclarationContext(risk: any, value: any) {
     }),
   );
 }
+/** Bibliographic notes are explanatory; identity, eligibility, degrees and the activity catalogue remain review-bound. */
+function sameTechnicalDeclarationContext(saved: string | undefined, current: string) {
+  if (saved === current) return true;
+  if (!saved) return false;
+  try {
+    const normalize = (context: string) => {
+      const value = JSON.parse(context);
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+      if (value.review && typeof value.review === 'object' && !Array.isArray(value.review)) {
+        delete value.review.condition;
+        delete value.review.sources;
+      }
+      return canonical(value);
+    };
+    const a = normalize(saved), b = normalize(current);
+    return a !== null && b !== null && JSON.stringify(a) === JSON.stringify(b);
+  } catch {
+    return false;
+  }
+}
 export function annex13DeclarationReviewed(risk: any, value: any) {
   return (
     validDeclaredSelection(risk, value) &&
     !annex13DeclarationError(value) &&
     value?.annex13Declaration?.reviewed === true &&
-    value.annex13Declaration.context === annex13DeclarationContext(risk, value)
+    sameTechnicalDeclarationContext(value.annex13Declaration.context, annex13DeclarationContext(risk, value))
   );
 }
 

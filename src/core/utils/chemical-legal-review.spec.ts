@@ -68,3 +68,24 @@ test('other agent types cannot use chemical explanations', () => {
     null,
   );
 });
+
+test('referências locais da biblioteca permanecem visíveis sem aceitar URLs relativas arbitrárias', () => {
+  const local = structuredClone(review);
+  local.nr15.sources = ['/biblioteca/nr15-anexo-13-oficial.pdf#page=3'];
+  const risk = {
+    type: 'QUI',
+    json: { chemicalLegalReview: local },
+    esocialCode: local.previdenciary.esocialCode,
+  } as Parameters<typeof chemicalLegalReview>[0];
+  assert.ok(chemicalLegalReview(risk));
+  for (const unsafe of [
+    '//example.com/fonte',
+    '/biblioteca/../fora.pdf',
+    '/biblioteca/%2e%2e/fora.pdf',
+    '/fora-da-biblioteca/fonte',
+    'javascript:alert(1)',
+  ]) {
+    local.nr15.sources = [unsafe];
+    assert.equal(chemicalLegalReview(risk), null);
+  }
+});

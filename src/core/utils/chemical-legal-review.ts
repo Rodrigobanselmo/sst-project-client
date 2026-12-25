@@ -32,7 +32,12 @@ export function chemicalLegalReview(
       !Array.isArray(part.sources) ||
       !part.sources.length ||
       part.sources.some(
-        (s) => typeof s !== 'string' || !s.startsWith('https://'),
+        (s) =>
+          typeof s !== 'string' ||
+          (!s.startsWith('https://') &&
+            !/^\/biblioteca\/(?!.*\.\.)[a-zA-Z0-9_./\-]+(?:#[a-zA-Z0-9_=.%\-]+)?$/.test(
+              s,
+            )),
       )
     )
       return null;

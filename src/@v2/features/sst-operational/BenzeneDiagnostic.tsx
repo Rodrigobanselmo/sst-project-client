@@ -12,17 +12,20 @@ import {
 import { benzeneConclusionPresentation } from 'core/utils/benzene-conclusion-presentation';
 import { EsocialFormSection } from './EsocialFormSection';
 import { BenzenePreventionPgr } from './BenzenePreventionPgr';
+import { AssessmentJobCoverage } from './AssessmentJobCoverage';
 
 export function BenzeneDiagnostic({
   risk,
   row,
   onEdit,
   disabled,
+  workspaceId,
 }: {
   risk: any;
   row: any;
   onEdit?: () => void;
   disabled?: boolean;
+  workspaceId?: string;
 }) {
   const query = useQueryClient();
   const { companyId } = useGetCompanyId();
@@ -101,6 +104,7 @@ export function BenzeneDiagnostic({
           {paragraph}
         </Typography>
       ))}
+      <AssessmentJobCoverage row={row} workspaceId={workspaceId} />
       <EsocialFormSection
         title="Base técnica e legal"
         expanded={basisExpanded}

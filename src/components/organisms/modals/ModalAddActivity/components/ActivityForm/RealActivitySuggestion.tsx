@@ -88,7 +88,7 @@ export function RealActivitySuggestion({
       'Sugestão adotada. Você pode ajustar o campo Atividade real antes de salvar.',
     );
   };
-  const canDescribeCurrent = isAnnex13ActivityRisk(risk) && !isBenzeneRisk(risk) && !!currentText.trim();
+  const canDescribeCurrent = (isAnnex13ActivityRisk(risk) || isBenzeneRisk(risk)) && !!currentText.trim();
   if (!proposal.text && !canDescribeCurrent)
     return (
       <Typography variant="body2" color="text.secondary">

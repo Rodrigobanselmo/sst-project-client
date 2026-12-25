@@ -144,7 +144,7 @@ export const CharacterizationEditView = ({
         : undefined,
   });
   const saveActionColor = getSaveActionColor(!!hasUnsavedChanges);
-  const saveDisabled = loading || !!isDetailLoading || !hasUnsavedChanges;
+  const saveDisabled = loading || (!isNew && (!!isDetailLoading || !hasUnsavedChanges));
 
   const hasHydratedType = !!characterizationData?.type;
   const isEditEntity = !isNew && !!characterizationData?.id;
