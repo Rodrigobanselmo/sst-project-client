@@ -119,7 +119,7 @@ export function evaluateRobberyConditions(activities: unknown, raw: unknown) {
   check(
     c.operationConfirmed,
     'Confirmar a correspondência da atividade real à descrição do quadro do item 3.',
-    'A atividade real não corresponde à hipótese selecionada no quadro do item 3.',
+    'A atividade real não corresponde à hipótese examinada no quadro do item 3.',
   );
   check(
     c.professionalSecurity,

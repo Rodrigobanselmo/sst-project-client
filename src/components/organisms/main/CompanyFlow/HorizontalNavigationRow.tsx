@@ -124,6 +124,41 @@ export function HorizontalNavigationRow({
                   bgcolor: getCompanyNavigationColor(theme),
                 },
               },
+              // The record name yields space to the final page selector.
+              '&& [data-navigation-record-level="true"]': {
+                flex: '0 1 auto',
+                minWidth: '120px',
+                maxWidth: '100%',
+                height: 'auto',
+                minHeight: '36px',
+              },
+              '&&&& [data-navigation-circuit-group="current-record"]': {
+                width: '100%',
+                flex: '1 1 auto',
+                minWidth: 0,
+                maxWidth: '100%',
+                height: 'auto',
+                whiteSpace: 'normal',
+                textAlign: 'left',
+                '& .MuiButton-startIcon, & .MuiButton-endIcon': {
+                  flexShrink: 0,
+                },
+              },
+              '& [data-navigation-record-name="true"]': {
+                display: '-webkit-box',
+                WebkitBoxOrient: 'vertical',
+                WebkitLineClamp: 2,
+                overflow: 'hidden',
+                overflowWrap: 'anywhere',
+                whiteSpace: 'normal',
+                minWidth: 0,
+              },
+              '@media (max-width: 1200px)': {
+                flexWrap: record?.kind ? 'wrap' : 'nowrap',
+                '&& [data-navigation-horizontal-level="true"]': {
+                  maxWidth: record?.kind ? '100%' : 'none',
+                },
+              },
               '& [data-navigation-horizontal-first="true"]::before': {
                 display: 'none',
               },

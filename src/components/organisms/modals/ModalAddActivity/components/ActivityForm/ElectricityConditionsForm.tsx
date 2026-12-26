@@ -16,7 +16,8 @@ import {
 export function ElectricityConditionsForm({
   watch,
   setValue,
-}: IUseModalActivity) {
+  reviewRequired = false,
+}: IUseModalActivity & { reviewRequired?: boolean }) {
   const selected = selectedElectricalHypotheses(watch('activities') || []);
   const c = watch('electricityConditions') || {};
   if (!selected.length) return null;
@@ -98,9 +99,11 @@ export function ElectricityConditionsForm({
           </Alert>
         )}
       <Typography variant="caption" color="text.secondary">
-        * Campos necessários para concluir a hipótese selecionada. É possível
-        salvar com pendências. A obrigatoriedade acompanha a atividade e as
-        respostas informadas.
+        * Campos necessários para concluir a hipótese selecionada.{' '}
+        {reviewRequired
+          ? 'Complete as condições para confirmar o aceite e salvar a avaliação.'
+          : 'É possível salvar com pendências.'}{' '}
+        A obrigatoriedade acompanha a atividade e as respostas informadas.
       </Typography>
       <Typography variant="caption" color="text.secondary">
         Informe as condições do mesmo cenário descrito na atividade real.

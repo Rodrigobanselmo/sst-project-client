@@ -1,9 +1,6 @@
 import { useState } from 'react';
-import { useQueryClient } from 'react-query';
 import { Box, Link, Stack, Typography } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
-import { QueryEnum } from 'core/enums/query.enums';
-import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import {
   BENZENE_SOURCE,
   BENZENE_PREVENTION_SOURCE,
@@ -27,10 +24,6 @@ export function BenzeneDiagnostic({
   disabled?: boolean;
   workspaceId?: string;
 }) {
-  const query = useQueryClient();
-  const { companyId } = useGetCompanyId();
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
   const [basisExpanded, setBasisExpanded] = useState(false);
   if (!isBenzeneRisk(risk)) return null;
   const conclusion = benzeneConclusionPresentation(risk, row);
@@ -44,42 +37,12 @@ export function BenzeneDiagnostic({
       </Typography>
       <Stack direction="row" flexWrap="wrap" gap={4}>
         {onEdit && (
-          <SActionButton onClick={onEdit} disabled={disabled || refreshing}>
-            Revisar enquadramento e posicionamento técnico
+          <SActionButton glassRelief onClick={onEdit} disabled={disabled}>
+            Revisar avaliação
           </SActionButton>
         )}
-        <SActionButton
-          loading={refreshing}
-          disabled={disabled}
-          onClick={async () => {
-            setRefreshing(true);
-            setError('');
-            try {
-              await query.refetchQueries(
-                {
-                  active: true,
-                  predicate: (q) =>
-                    Array.isArray(q.queryKey) &&
-                    q.queryKey[0] === QueryEnum.RISK_DATA &&
-                    q.queryKey[1] === companyId,
-                },
-                { throwOnError: true },
-              );
-            } catch {
-              setError('Não foi possível atualizar os dados da avaliação.');
-            } finally {
-              setRefreshing(false);
-            }
-          }}
-        >
-          Atualizar conclusão
-        </SActionButton>
+
       </Stack>
-      {error && (
-        <Typography variant="body2" color="error.main" role="alert">
-          {error}
-        </Typography>
-      )}
       <Typography variant="body2" color="text.primary">
         <Box
           component="strong"

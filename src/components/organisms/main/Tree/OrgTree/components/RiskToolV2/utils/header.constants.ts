@@ -59,6 +59,8 @@ export const headerRowColumnsMap: IColumnOptionsMap = {
   },
   [RowColumnsTypeEnum.RO]: {
     label: 'Risco Ocupacional',
+    filterKey: 'occupationalRisk',
+    filterValues: ['desc', 'asc', 'none'],
     tooltip: 'Grau de risco de exposição atual (Risco Ocupacional)',
     grid: '120px',
   },
@@ -86,6 +88,8 @@ export const headerRowColumnsMap: IColumnOptionsMap = {
   },
   [RowColumnsTypeEnum.RO_AFTER]: {
     label: 'Risco Residual',
+    filterKey: 'residualRisk',
+    filterValues: ['desc', 'asc', 'none'],
     grid: '120px',
     tooltip:
       'Grau de risco de exposição após aplicação das recomendações (Risco Residual)',

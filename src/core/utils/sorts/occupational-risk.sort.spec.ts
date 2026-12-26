@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { sortFilter } from './filter.sort';
+const low = { evaluatedSeverity: 1, probability: 1 };
+const high = { evaluatedSeverity: 5, probability: 5 };
+assert.ok(sortFilter(low, high, 'asc', 'occupationalRisk') < 0);
+assert.ok(sortFilter(low, high, 'desc', 'occupationalRisk') > 0);
+assert.equal(sortFilter(low, high, 'none', 'occupationalRisk'), 0);
+assert.ok(sortFilter({}, high, 'desc', 'occupationalRisk') > 0);
+const quantity = { isQuantity: true, level: 5, probability: 1, evaluatedSeverity: 1 };
+assert.ok(sortFilter(quantity, low, 'asc', 'occupationalRisk') > 0);
+const reduced = { ...high, probabilityAfter: 1, recs: [{}] };
+assert.ok(sortFilter(reduced, high, 'asc', 'residualRisk') < 0);
+assert.equal(sortFilter({...reduced,recs:[]}, high, 'asc', 'residualRisk'), 0);
+const custom = { matrixSource: 'CUSTOM', matrixVersionId: 'v1', resolvedLabel: 'Z', resolvedLegacyBand: 1, evaluatedSeverity: 5, probability: 5 };
+assert.ok(sortFilter(custom, high, 'asc', 'occupationalRisk') < 0);
+console.log('8 occupational/residual ordering assertions passed');

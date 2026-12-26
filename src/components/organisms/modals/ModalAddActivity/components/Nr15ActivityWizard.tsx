@@ -1,0 +1,386 @@
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Box, FormControlLabel, Stack, Typography } from '@mui/material';
+import { useRouter } from 'next/router';
+import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
+import { useNr15ActivityPreview } from 'core/utils/use-nr15-activity-preview';
+import { SCircularCheckbox } from '@v2/components/atoms/SCircularCheckbox/SCircularCheckbox';
+import {
+  SModalButtons,
+  SModalHeader,
+  SModalPaper,
+} from 'components/molecules/SModal';
+import { IModalButton } from 'components/molecules/SModal/components/SModalButtons/types';
+import { IUseModalActivity } from '../hooks/useModalAddActivity';
+import { ActivityForm } from './ActivityForm';
+import { ScenarioEvidence } from './BenzeneActivityWizard';
+import { Annex13Timeline, Annex13SubTimeline } from './Annex13Timeline';
+import { Annex13Substep } from './annex13-substeps';
+import { physicalReview } from 'core/utils/physical-review';
+import { nr15ChemicalReview } from 'core/utils/risk-insalubrity';
+export function Nr15ActivityWizard(props: IUseModalActivity) {
+  const [step, setStep] = useState(0),
+    [active, setActive] = useState<Record<number, string>>({}),
+    [notice, setNotice] = useState('');
+  const [aiPending, setAiPending] = useState(false),
+    [hypothesisPending, setHypothesisPending] = useState(false);
+  const { companyId } = useGetCompanyId();
+  const router = useRouter();
+  const value = props.watch();
+  const row = props.data.occupationalRiskData || {};
+  const workspaceId =
+    (row as any).workspaceId || String(router.query.tabWorkspaceId || '');
+  const query = useNr15ActivityPreview(companyId, workspaceId, row, value);
+  const preview = query.data;
+  const accepted =
+    !!preview &&
+    !query.isFetching &&
+    value.nr15ActivityReview?.accepted === true &&
+    value.nr15ActivityReview.context === preview.context;
+  const hasActivity =
+    !!value.realActivity?.trim() && value.realActivity.length <= 8000;
+  const choices = (value.activities || []).filter(
+    (a: any) => a.activityType === 'INSALUBRIDADE',
+  );
+  const hasOptions = (props.data.risk.activities || []).some(
+    (a: any) => a.activityType === 'INSALUBRIDADE',
+  );
+  const quantitative = !!row.isQuantity || ['1','2','3','5','8','11','12'].includes(preview?.annex || props.data.risk.appendix || '');
+  const selected = quantitative || !hasOptions || !!choices.length;
+  const done = (v: unknown): 'complete' | 'pending' =>
+    v ? 'complete' : 'pending';
+  const sections: Annex13Substep[][] = [
+    [
+      {
+        id: 'activity',
+        title: 'Descrever atividade',
+        state: done(hasActivity),
+        help: 'Descreva o trabalho efetivamente executado.',
+      },
+      {
+        id: 'suggestion',
+        title: 'Apoio da IA',
+        state: aiPending ? 'pending' : 'optional',
+        help: 'Gere, revise e decida usar ou ignorar.',
+      },
+    ],
+    [
+      {
+        id: 'selection',
+        title: 'Selecionar hipótese',
+        state: quantitative || !hasOptions ? (choices.length ? 'complete' : 'optional') : done(selected),
+        help: quantitative ? 'Referências complementares opcionais. A conclusão depende das medições e da metodologia do anexo, não da escolha de uma operação qualitativa.' : hasOptions
+          ? 'Selecione a referência aplicável.'
+          : 'O enquadramento depende das condições e evidências do anexo; não há seleção de operação neste catálogo.',
+      },
+      {
+        id: 'hypothesis-ai',
+        title: 'Apoio da IA',
+        state: hypothesisPending ? 'pending' : 'optional',
+        help: 'Sem correspondência, conclua a revisão sem alterar a seleção.',
+      },
+      {
+        id: 'references',
+        title: 'Consultar referências',
+        state: 'optional',
+        help: 'Consulta complementar, sem pendência.',
+      },
+    ],
+    [
+      {
+        id: 'conditions',
+        title: 'Condições e evidências',
+        state: preview?.pending ? 'pending' : 'optional',
+        help: 'Consulte os dados registrados na caracterização. Medições e controles continuam nos seus campos próprios.',
+      },
+      {
+        id: 'consent',
+        title: 'Confirmação profissional',
+        state: done(accepted),
+        help: 'Revise o resultado técnico, inclusive suas pendências. Alterações no cenário exigem novo aceite.',
+      },
+    ],
+    [
+      {
+        id: 'conclusion',
+        title: 'Resultado e fundamentação',
+        state: done(accepted && !preview?.pending),
+        help: 'Mesma conclusão técnica utilizada em Diagnósticos e relatório.',
+      },
+      {
+        id: 'saving',
+        title: 'Conferir e salvar',
+        state: done(accepted),
+        help: 'O aceite da revisão não elimina pendências de medição ou evidência.',
+      },
+    ],
+  ];
+  const current =
+    sections[step].find((s) => s.id === active[step]) || sections[step][0];
+  const select = (id: string) => setActive((p) => ({ ...p, [step]: id }));
+  const heading = useRef<HTMLHeadingElement>(null),
+    scroll = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    scroll.current?.scrollTo({ top: 0 });
+    heading.current?.focus();
+  }, [step, current.id]);
+  const move = (next: number) => {
+    if (props.loading) return;
+    if (next > step) {
+      let at = -1,
+        id = '';
+      if (!hasActivity) {
+        at = 0;
+        id = 'activity';
+      } else if (aiPending) {
+        at = 0;
+        id = 'suggestion';
+      } else if (next > 1 && !selected) {
+        at = 1;
+        id = 'selection';
+      } else if (next > 1 && hypothesisPending) {
+        at = 1;
+        id = 'hypothesis-ai';
+      } else if (next > 2 && !accepted) {
+        at = 2;
+        id = 'consent';
+      }
+      if (at >= 0) {
+        setStep(at);
+        setActive((p) => ({ ...p, [at]: id }));
+        setNotice('Conclua a subetapa indicada antes de avançar.');
+        return;
+      }
+    }
+    setNotice('');
+    setStep(next);
+  };
+  const buttons: IModalButton[] = [
+    {
+      text: 'Cancelar',
+      type: 'button',
+      disabled: props.loading,
+      onClick: props.onCloseUnsaved,
+    },
+    ...(step > 0 || current.id !== 'activity'
+      ? [
+          {
+            text: 'Voltar',
+            type: 'button' as const,
+            arrowBack: true,
+            disabled: props.loading,
+            onClick: () => {
+              const i = sections[step].findIndex((x) => x.id === current.id);
+              if (i > 0) select(sections[step][i - 1].id);
+              else move(step - 1);
+            },
+          },
+        ]
+      : []),
+    step < 3
+      ? {
+          text: 'Avançar',
+          type: 'button',
+          arrowNext: true,
+          onClick: (e) => {
+            e.preventDefault();
+            const i = sections[step].findIndex((x) => x.id === current.id);
+            const next = sections[step]
+              .slice(i + 1)
+              .find((x) => x.state === 'pending' || x.state === 'complete');
+            if (next) select(next.id);
+            else move(step + 1);
+          },
+        }
+      : props.isDirty
+        ? {
+            text: preview?.pending ? 'Salvar rascunho' : 'Salvar avaliação',
+            type: 'submit',
+            disabled: props.loading || !accepted,
+          }
+        : {
+            text: 'Concluir revisão e sair',
+            type: 'button',
+            onClick: props.onClose,
+          },
+  ];
+  const reference =
+    physicalReview(props.data.risk)?.nr15 ||
+    nr15ChemicalReview(props.data.risk);
+  return (
+    <SModalPaper
+      p={8}
+      center
+      component="form"
+      aria-label="Avaliação de insalubridade da NR-15"
+      sx={{
+        width: 'min(1120px, calc(100vw - 24px))',
+        maxWidth: 'calc(100vw - 24px)',
+        maxHeight: 'calc(100dvh - 24px)',
+        borderRadius: '24px',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        color: 'text.primary',
+        '& .MuiFormControlLabel-label': {color:'text.primary'},
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (step < 3) {
+          move(step + 1);
+          return;
+        }
+        if (!accepted) {
+          move(2);
+          return;
+        }
+        if (!props.isDirty) {
+          props.onClose();
+          return;
+        }
+        void props.handleSubmit(props.onSubmit as any)(e);
+      }}
+    >
+      <SModalHeader
+        title={`Insalubridade — NR-15, Anexo ${preview?.annex || props.data.risk.appendix || reference?.annex || /_(\d+[A-Z]?)$/.exec((props.data.risk as any).insalubridade || '')?.[1] || 'a confirmar'} — ${props.data.risk.name}`}
+        onClose={props.onCloseUnsaved}
+      />
+      <Annex13Timeline
+        label="Etapas da avaliação de insalubridade"
+        step={step}
+        accessible={accepted ? 3 : 2}
+        sections={sections}
+        disabled={props.loading}
+        onSelect={move}
+      />
+      <Box ref={scroll} sx={{ overflowY: 'auto', minHeight: 0, mt: 4, pr: 2 }}>
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          spacing={6}
+          sx={{ alignItems: 'flex-start' }}
+        >
+          <Box sx={{ width: { xs: '100%', md: 220 }, flexShrink: 0 }}>
+            <Annex13SubTimeline
+              step={step}
+              sections={sections[step]}
+              active={current.id}
+              onSelect={select}
+              disabled={props.loading}
+            />
+          </Box>
+          <Box sx={{ minWidth: 0, flex: 1, width: '100%', pb: 6 }}>
+            <Typography
+              ref={heading}
+              color="text.primary"
+              component="h2"
+              tabIndex={-1}
+              sx={{ fontSize: '1.1rem', fontWeight: 400, outline: 'none' }}
+            >
+              {current.title}
+            </Typography>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ mt: 2, mb: 5 }}
+            >
+              {current.help}
+            </Typography>
+            {notice && <Alert severity="warning">{notice}</Alert>}
+            {props.submitError && (
+              <Alert severity="error">{props.submitError}</Alert>
+            )}
+            <Box
+              sx={{
+                display:
+                  step < 2 && current.id !== 'references' ? 'block' : 'none',
+              }}
+            >
+              <ActivityForm
+                {...props}
+                activityStep={step}
+                annex13Substep={step === 0 ? current.id : undefined}
+                biologicalSelectionPanel={step === 1 ? current.id : undefined}
+                onAiPendingChange={setAiPending}
+                onHypothesisPendingChange={setHypothesisPending}
+              />
+            </Box>
+            {step === 1 && current.id === 'references' && (
+              <Stack spacing={4}>
+                <Typography color="text.primary">
+                  {reference?.condition ||
+                    'Consulte as condições específicas da operação e as referências selecionadas.'}
+                </Typography>
+                {choices.map((a: any, i: number) => (
+                  <Typography color="text.primary" key={i}>
+                    {a.normativeReference} — {a.description}
+                    {a.subActivity ? ' — ' + a.subActivity : ''}
+                  </Typography>
+                ))}
+              </Stack>
+            )}
+            {step === 2 && current.id === 'conditions' && (
+              <Stack spacing={5}>
+                <ScenarioEvidence data={props.data} />
+                <Typography color="text.primary" sx={{ whiteSpace: 'pre-wrap' }}>
+                  {row.isQuantity
+                    ? 'Avaliação quantitativa: confira as medições e a metodologia no campo de avaliação quantitativa da caracterização. A conclusão abaixo utiliza essas mesmas evidências.'
+                    : 'Avaliação qualitativa: confira a atividade selecionada e as condições de exposição.'}
+                </Typography>
+              </Stack>
+            )}
+            {((step === 2 && current.id === 'consent') ||
+              (step === 3 && current.id === 'conclusion')) && (
+              <Stack spacing={5}>
+                {query.isFetching ? (
+                  <Typography color="text.primary">Conferindo avaliação…</Typography>
+                ) : query.isError ? (
+                  <Alert severity="error">
+                    Não foi possível conferir a prévia. O aceite e o salvamento
+                    permanecem bloqueados.
+                  </Alert>
+                ) : (
+                  <Typography color="text.primary" sx={{ whiteSpace: 'pre-wrap' }}>
+                    {preview?.text}
+                  </Typography>
+                )}
+                {step === 2 && (
+                  <FormControlLabel
+                    label="Revisei a avaliação e sua fundamentação para o cenário atual, inclusive as pendências indicadas."
+                    control={
+                      <SCircularCheckbox
+                        disabled={!preview || query.isFetching || query.isError}
+                        checked={accepted}
+                        onChange={(_, checked) =>
+                          props.setValue(
+                            'nr15ActivityReview',
+                            {
+                              version: 1,
+                              accepted: checked,
+                              context: checked ? preview?.context || '' : '',
+                            },
+                            { shouldDirty: true },
+                          )
+                        }
+                      />
+                    }
+                  />
+                )}
+              </Stack>
+            )}
+            {step === 3 && current.id === 'saving' && (
+              <Typography color="text.primary">
+                Confira o resultado antes de salvar. Medições e evidências
+                ausentes continuam sendo pendências técnicas.
+              </Typography>
+            )}
+          </Box>
+        </Stack>
+      </Box>
+      <SModalButtons
+        buttons={buttons}
+        loading={props.loading}
+        onClose={props.onCloseUnsaved}
+        sx={{ flexShrink: 0 }}
+      />
+    </SModalPaper>
+  );
+}

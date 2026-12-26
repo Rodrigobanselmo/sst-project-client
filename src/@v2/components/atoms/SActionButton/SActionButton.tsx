@@ -7,6 +7,7 @@ export type SActionButtonProps = Omit<ButtonProps, 'color' | 'variant'> & {
   /** Routine action (default), intermediate emphasis, or the principal action. */
   appearance?: ActionButtonAppearance;
   loading?: boolean;
+  glassRelief?: boolean;
   download?: boolean | string;
 };
 
@@ -16,6 +17,7 @@ export const SActionButton = forwardRef<HTMLButtonElement, SActionButtonProps>(
     {
       appearance = 'glass',
       loading = false,
+      glassRelief = false,
       disabled,
       startIcon,
       endIcon,
@@ -71,7 +73,7 @@ export const SActionButton = forwardRef<HTMLButtonElement, SActionButtonProps>(
           )
         }
         sx={[
-          (theme) => actionButtonSx(theme, appearance),
+          (theme) => actionButtonSx(theme, appearance, glassRelief),
           ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
           ...(display.iconsOnly
             ? [

@@ -151,6 +151,11 @@ export const CharacterizationTable = ({
   const { queryParams, setQueryParams } =
     useQueryParamsState<ICharacterizationFilterProps>();
 
+  const hasCustomOrder = !!queryParams.orderBy?.length;
+  const effectiveOrderBy = hasCustomOrder
+    ? queryParams.orderBy!
+    : [{ field: CharacterizationOrderByEnum.NAME, order: 'asc' as const }];
+
   const {
     pageLimit,
     pageSizeOptions,
@@ -169,20 +174,7 @@ export const CharacterizationTable = ({
           stageIds: queryParams.stageIds,
           includeInactive: queryParams.includeInactive === true,
         },
-        orderBy: queryParams.orderBy || [
-          {
-            field: CharacterizationOrderByEnum.TYPE,
-            order: 'asc',
-          },
-          {
-            field: CharacterizationOrderByEnum.ORDER,
-            order: 'asc',
-          },
-          {
-            field: CharacterizationOrderByEnum.NAME,
-            order: 'asc',
-          },
-        ],
+        orderBy: effectiveOrderBy,
         pagination: {
           page: queryParams.page || 1,
           limit: pageLimit,
@@ -403,7 +395,7 @@ export const CharacterizationTable = ({
 
   const { onOrderBy, orderChipList } = useOrderBy({
     orderByList: queryParams.orderBy,
-    setOrderBy: (orderBy) => setQueryParams({ orderBy }),
+    setOrderBy: (orderBy) => setQueryParams({ orderBy, page: 1 }),
     getLabel: ({ order }) => orderByTranslation[order],
     getLeftLabel: ({ field }) => ordenByCharacterizationTranslation[field],
   });
@@ -576,10 +568,15 @@ export const CharacterizationTable = ({
         </Box>
       )}
       <STableInfoSection>
+        {!hasCustomOrder && (
+          <Box color="text.secondary" fontSize={13} mb={2}>
+            Ordenação padrão: Nome (A–Z)
+          </Box>
+        )}
         <STableFilterChipList onClean={onCleanData}>
           {[...orderChipList, ...paramsChipList]?.map((chip) => (
             <STableFilterChip
-              key={1}
+              key={`${chip.leftLabel}-${chip.label}`}
               rounded
               leftLabel={chip.leftLabel}
               label={chip.label}
@@ -618,7 +615,7 @@ export const CharacterizationTable = ({
         </Box>
       ),
     },
-    filters: queryParams,
+    filters: { ...queryParams, orderBy: effectiveOrderBy },
     setFilters: onFilterData,
     setHiddenColumns,
     hiddenColumns,

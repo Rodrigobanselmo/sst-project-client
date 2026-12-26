@@ -1,3 +1,4 @@
+import { SModalButtons } from 'components/molecules/SModal';
 import { SText } from '@v2/components/atoms/SText/SText';
 import { useMutateChemicalProduct } from '@v2/services/security/characterization/chemical-product/hooks/useMutateChemicalProduct';
 import {
@@ -1470,30 +1471,10 @@ export const ChemicalProductFormDialog = ({
               {blockingReason}
             </Alert>
           ) : null}
-          <Stack
-            direction="row"
-            spacing={4}
-            justifyContent="flex-end"
-            flexWrap="wrap"
-            useFlexGap
-          >
-            <Button onClick={handleClose} disabled={pending}>
-              Cancelar
-            </Button>
-            <Button
-              variant="contained"
-              disabled={!canSubmit || pending}
-              onClick={handleSave}
-            >
-              {pending
-                ? 'Salvando…'
-                : isEdit
-                  ? 'Salvar edição'
-                  : mode === 'fispq'
-                    ? 'Confirmar criação pela FISPQ'
-                    : 'Salvar'}
-            </Button>
-          </Stack>
+          <SModalButtons buttons={[
+            {text:'Cancelar',onClick:handleClose,disabled:pending},
+            {text:pending?'Salvando…':isEdit?'Salvar edição':mode==='fispq'?'Confirmar criação pela FISPQ':'Salvar',onClick:handleSave,disabled:!canSubmit || pending},
+          ]} />
         </DialogActions>
       </Dialog>
 

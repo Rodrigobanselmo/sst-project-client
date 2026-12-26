@@ -70,6 +70,14 @@ export type PericulosidadeInterpretation = {
 };
 
 export type IRiskDataActivities = {
+  nr15ActivityReview?: import('core/utils/nr15-activity-review').Nr15ActivityReview;
+  radiationReview?: import('core/utils/radiation-review').RadiationReview;
+  annex6Review?: import('core/utils/annex6-review').Annex6Review;
+  annex5Review?: import('core/utils/annex5-review').Annex5Review;
+  annex4Review?: import('core/utils/annex4-review').Annex4Review;
+  annex3Review?: import('core/utils/annex3-review').Annex3Review;
+  annex2Review?: import('core/utils/annex2-review').Annex2Review;
+  annex1Review?: import('core/utils/annex1-review').Annex1Review;
   benzeneAssessment?: BenzeneAssessment;
   benzenePrevention?: BenzenePrevention;
   biologicalConditions?: BiologicalConditions;

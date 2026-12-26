@@ -3,7 +3,7 @@ import { alpha, Theme } from '@mui/material/styles';
 export type ActionButtonAppearance = 'glass' | 'brand-light' | 'brand-heavy' | 'command' | 'brand-icon';
 
 /** Three visual weights, always resolved from the active company theme. */
-export const actionButtonSx = (theme: Theme, appearance: ActionButtonAppearance) => {
+export const actionButtonSx = (theme: Theme, appearance: ActionButtonAppearance, relief = false) => {
   const primary = theme.palette.primary;
   // Opt-in, borderless commands for editor toolbars; existing actions keep their weights.
   if (appearance === 'command' || appearance === 'brand-icon') {
@@ -37,6 +37,7 @@ export const actionButtonSx = (theme: Theme, appearance: ActionButtonAppearance)
   const borderColor = glass ? theme.palette.divider : dark ? primary.main : primary.border;
 
   return {
+    ...(glass && relief ? { transition:'box-shadow 160ms ease, transform 160ms ease', '@media (prefers-reduced-motion: reduce)': {transition:'none'} } : {}),
     borderRadius: '999px',
     textTransform: 'none' as const,
     minHeight: '32px',
@@ -46,10 +47,10 @@ export const actionButtonSx = (theme: Theme, appearance: ActionButtonAppearance)
     '&&': {
       color, backgroundColor: background, borderColor,
       ...(heavy ? { fontWeight: 700 } : {}),
-      backgroundImage: glass
+      backgroundImage: glass && relief ? (dark ? 'linear-gradient(160deg, rgba(255,255,255,0.19) 0%, rgba(255,255,255,0.055) 42%, rgba(255,255,255,0.02) 60%, rgba(255,255,255,0.09) 100%)' : 'linear-gradient(160deg, rgba(255,255,255,0.94), rgba(255,255,255,0.48) 52%, rgba(255,255,255,0.72))') : glass
         ? 'linear-gradient(135deg, rgba(255,255,255,0.06), rgba(128,128,128,0.03))'
         : 'none',
-      boxShadow: glass
+      boxShadow: glass && relief ? (dark ? 'inset 0 1px 1px rgba(255,255,255,0.42), inset 0 -2px 2px rgba(0,0,0,0.6), 0 5px 10px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.7)' : 'inset 0 1px 1px rgba(255,255,255,1), inset 0 -2px 2px rgba(0,0,0,0.1), 0 5px 10px rgba(0,0,0,0.16), 0 1px 2px rgba(0,0,0,0.1)') : glass
         ? 'inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 6px rgba(0,0,0,0.04)'
         : 'none',
     },
@@ -57,6 +58,7 @@ export const actionButtonSx = (theme: Theme, appearance: ActionButtonAppearance)
       color, backgroundColor: hoverBackground,
       borderColor: glass ? primary.border : borderColor,
     },
+    ...(glass && relief ? {'&&:hover': {transform:'translateY(-1px)'},'&&:active':{transform:'translateY(1px)'}} : {}),
     '&&:focus-visible': {
       outline: '2px solid', outlineColor: primary.main, outlineOffset: 2,
     },

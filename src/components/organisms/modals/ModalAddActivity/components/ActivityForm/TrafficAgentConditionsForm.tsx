@@ -19,7 +19,8 @@ export function TrafficAgentConditionsForm({
   setValue,
   data,
   setTrafficAgentDateValid,
-}: IUseModalActivity) {
+  reviewRequired = false,
+}: IUseModalActivity & { reviewRequired?: boolean }) {
   const activities = watch('activities'),
     saved = watch('trafficAgentConditions');
   if (!selectedTrafficAgentActivity(activities)) return null;
@@ -68,6 +69,7 @@ export function TrafficAgentConditionsForm({
         ambientes internos. O cargo e o risco genérico de trânsito não bastam.
         Não é necessário ter ocorrido acidente ou violência. Controles e
         probabilidade residual não afastam automaticamente a periculosidade.
+        {reviewRequired && ' Complete as condições para confirmar o aceite e salvar a avaliação.'}
       </Alert>
       <SstDateField
         label="Data de referência da avaliação"

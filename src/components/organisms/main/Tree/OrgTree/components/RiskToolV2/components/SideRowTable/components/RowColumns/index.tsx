@@ -1,3 +1,4 @@
+import {Nr15ActivityDiagnostic} from '@v2/features/sst-operational/Nr15ActivityDiagnostic';
 import { requiresZeroExposureHold } from 'core/utils/zero-exposure-hold';
 import { matrixRiskMap } from 'core/constants/maps/matriz-risk.constant';
 import { Annex13Diagnostic } from '@v2/features/sst-operational/Annex13Diagnostic';
@@ -367,6 +368,17 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
             )) && (
             <PericulosidadeDiagnostic
               row={riskData}
+              onReview={readOnly || riskData.canEditOnThisEntity === false ? undefined : () =>
+                onStackOpenModal(ModalEnum.ACTIVITY_ADD, {
+                  ...riskData.activities,
+                  risk,
+                  exposure: riskData.exposure,
+                  epis: riskData.epis || [],
+                  occupationalRiskData: riskData,
+                  onCreate: (activities: any, exposure?: string | null) =>
+                    handleSelect({ activities, ...(exposure !== undefined ? { exposure } : {}), keepEmpty: true } as any),
+                })
+              }
               readOnly={readOnly || riskData.canEditOnThisEntity === false}
               onInterpretationChange={(periculosidadeInterpretation) =>
                 handleSelect({
@@ -418,7 +430,8 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
                     })
             }
           />
-          <Annex13Diagnostic workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined} risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onEdit={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })} />
+          <Annex13Diagnostic onChange={readOnly || riskData.canEditOnThisEntity === false ? undefined : (patch: any) => handleSelect({ ...patch, keepEmpty: true })} workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined} risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onEdit={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })} />
+          <Nr15ActivityDiagnostic companyId={getCompanyId(riskData)} workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined} risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onReview={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })}/>
           <BenzeneDiagnostic workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined} risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onEdit={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })} />
           <RiskDeclarationPanel
             serviceEnabled={esocialServiceEnabled}

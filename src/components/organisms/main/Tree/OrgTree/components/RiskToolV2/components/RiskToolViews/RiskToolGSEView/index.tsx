@@ -1,3 +1,4 @@
+import { RiskColumnDivider } from '../../RiskToolHeader/RiskColumnDivider';
 import { riskGroupCategory } from 'components/organisms/modals/ModalAddCharacterization/components/ModalAiAnalysisContent/risk-group-category.util';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import {
@@ -240,6 +241,7 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
       {groupByRiskType && (
         <AiRiskTypeGroups
           categoryPills
+          renderCategorySeparator={() => <RiskColumnDivider />}
           indentContent={false}
           risks={typedRows}
           expandedKeys={
@@ -250,13 +252,14 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
           onCategoryExpandedChange={(keys, expanded) =>
             expandCtx?.setExpanded(keys, expanded)
           }
-          renderRisk={({ riskData, risk }) => (
+          renderRisk={({ riskData, risk }, index) => (
             <RiskToolGSEViewRow
               key={riskData?.id || risk.id}
               risk={risk}
               riskData={riskData}
               riskGroupId={riskGroupId}
               cleanHierarchy
+              showDivider={index > 0}
             />
           )}
         />
@@ -325,6 +328,7 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
                 {groupByRiskType ? (
                   <AiRiskTypeGroups
                     categoryPills
+          renderCategorySeparator={() => <RiskColumnDivider />}
                     indentContent={false}
                     groupKeyPrefix={`${group.key}:`}
                     risks={group.rows.map(([riskData, risk]) => ({
@@ -344,7 +348,7 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
                     onCategoryExpandedChange={(keys, expanded) =>
                       expandCtx?.setExpanded(keys, expanded)
                     }
-                    renderRisk={({ riskData, risk }) => (
+                    renderRisk={({ riskData, risk }, index) => (
                       <RiskToolGSEViewRow
                         key={
                           riskData?.id ||
@@ -354,6 +358,7 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
                         riskData={riskData}
                         riskGroupId={riskGroupId}
                         cleanHierarchy
+                        showDivider={index > 0}
                         readOnly
                         showEditHereAction
                       />

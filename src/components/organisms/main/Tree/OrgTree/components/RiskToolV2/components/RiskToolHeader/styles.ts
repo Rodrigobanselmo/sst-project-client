@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { Box, styled } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { SInput } from 'components/atoms/SInput';
 
 import SArrowUpFilterIcon from 'assets/icons/SArrowUpFilterIcon';
@@ -31,7 +32,7 @@ export const STGridHeader = styled(STGridExtend)`
   padding: ${(props) => props.theme.spacing(2, 0)};
   background: transparent;
   border: none;
-  align-items: center;
+  align-items: stretch;
 
   & > * {
     min-width: 0;
@@ -40,7 +41,8 @@ export const STGridHeader = styled(STGridExtend)`
     box-sizing: border-box;
     justify-self: stretch;
     border: none;
-    border-bottom: 1px solid ${(props) => props.theme.palette.divider};
+    border-bottom: 2px solid ${({ theme }) =>
+      alpha(theme.palette.text.primary, 0.45)};
     border-radius: 0;
     background-color: transparent;
     padding: ${(props) => props.theme.spacing(3, 5)};

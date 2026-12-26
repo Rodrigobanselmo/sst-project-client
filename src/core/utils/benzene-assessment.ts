@@ -29,6 +29,7 @@ export function missingBenzeneReferences(existing: any[] = []) {
   return references.filter(ref => !existing.some(item => item.normativeCode === ref.normativeCode));
 }
 export type BenzeneAssessment = {
+  review?: { version: 1; accepted: boolean; context: string };
   version: 1;
   professionalMode?: 'CURRENT_OCCUPATIONAL_RISK';
   professionalAdopted?: boolean;
@@ -112,6 +113,7 @@ export function benzeneValidationError(value: any): string | undefined {
   )
     return 'Preencha o campo existente de atividade real.';
   const c = value.benzeneAssessment;
+  if (c?.review !== undefined && !validBenzeneReview(c.review)) return 'Aceite profissional do benzeno inválido.';
   if (
     c !== undefined &&
     (!c ||
@@ -176,7 +178,24 @@ export function benzeneScenarioContext(risk: any, row: any): string {
     biologicalEpiEvidence(row).signature,
   ]);
 }
+export function validBenzeneReview(v: any) {
+  return !!v && typeof v === 'object' && !Array.isArray(v) && v.version === 1 && typeof v.accepted === 'boolean' && typeof v.context === 'string' && v.context.length <= 100000 && (!v.accepted || !!v.context.length) && Object.keys(v).every(k=>['version','accepted','context'].includes(k));
+}
+function canonicalReview(v: any): any {
+  if (Array.isArray(v)) return v.map(canonicalReview);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>[k,canonicalReview(v[k])]));
+  return v;
+}
+export function benzeneReviewContext(risk: any, row: any) {
+  const a=row?.activities || {}; const {review, ...assessment}=a.benzeneAssessment || {};
+  return JSON.stringify(canonicalReview({version:1,riskId:risk?.id || row?.riskId,scenario:benzeneScenarioContext(risk,row),activities:a.activities || [],assessment}));
+}
+export function benzeneReviewAccepted(risk: any, row: any) {
+  const v=row?.activities?.benzeneAssessment?.review;
+  return validBenzeneReview(v) && v.accepted && v.context===benzeneReviewContext(risk,row);
+}
 export function evaluateBenzene(value: any, risk?: any, row?: any) {
+  if (value?.benzeneAssessment?.review !== undefined && !benzeneReviewAccepted(risk,row?.activities===value ? row : {...row,probability:row?.probability,activities:value})) return {status:'REVIEW_REQUIRED',degree:null,text:'Conclusão de insalubridade pendente de aceite profissional para o cenário atual. Revise e confirme novamente a avaliação.'};
   const selected = benzeneSelections(value);
   const error = benzeneValidationError(value);
   if (error || !selected.length)

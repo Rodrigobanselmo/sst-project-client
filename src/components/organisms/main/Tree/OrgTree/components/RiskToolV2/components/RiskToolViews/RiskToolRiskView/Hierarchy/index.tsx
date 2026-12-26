@@ -67,8 +67,8 @@ export const RiskToolRiskHierarchyView: FC<
 
     return ghoData.sort((a, b) =>
       sortFilter(
-        a.riskData || {},
-        b.riskData || {},
+        { ...a.riskData, riskFactor: risk },
+        { ...b.riskData, riskFactor: risk },
         selectedGhoFilter.value,
         selectedGhoFilter.key,
       ),

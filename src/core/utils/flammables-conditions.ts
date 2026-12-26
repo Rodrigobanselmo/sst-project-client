@@ -329,8 +329,8 @@ export function evaluateFlammablesConditions(activities: any, raw: unknown) {
         if (!['INSIDE', 'OUTSIDE'].includes(c.areaPosition || '')) pending.push('Confirmar posição na área previamente delimitada.');
         else excluded ||= c.areaPosition === 'OUTSIDE';
         basis.push(['INSIDE', 'OUTSIDE'].includes(c.areaPosition || '')
-          ? `Posição ${c.areaPosition === 'INSIDE' ? 'dentro' : 'fora'} da área confirmada pelo profissional; sem cálculo automático de geometria.`
-          : 'Posição na área não confirmada; delimitação profissional selecionada, sem cálculo automático de geometria.');
+          ? `Posição ${c.areaPosition === 'INSIDE' ? 'dentro' : 'fora'} da área confirmada pelo profissional; sem determinação geométrica adicional nesta avaliação.`
+          : 'Posição na área não confirmada; delimitação da área a esclarecer pelo profissional, sem determinação geométrica adicional nesta avaliação.');
         if (c.distanceM !== undefined) pending.push('Distância de cálculo incompatível com modo de confirmação profissional.');
       } else if (c.areaMode === 'CALCULATED' && area.distance !== undefined) {
         if (c.completeGeometry !== 'YES') pending.push('Confirmar geometria completa, referenciais e delimitação.');

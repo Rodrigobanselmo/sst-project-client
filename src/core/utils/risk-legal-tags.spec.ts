@@ -49,3 +49,11 @@ test('o percentual da tag segue o cadastro, preservando vínculos sem grau', () 
     'Nocividade previdenciária',
   ]);
 });
+
+
+test('não apresenta grau fixo quando as operações do catálogo possuem graus distintos', () => {
+  const activity = (degree: string) => ({ description: 'Operação normativa', activityType: ActivityTypeEnum.INSALUBRIDADE, grauInsalubridade: degree as any });
+  assert.deepEqual(riskLegalTags({ grauInsalubridade: 'MAX' as any, activities: [activity('MED'), activity('MIN')] }), ['Insalubridade · grau por atividade']);
+  assert.deepEqual(riskLegalTags({ activities: [activity('MED'), activity('MIN')] }), ['Insalubridade · grau por atividade']);
+  assert.deepEqual(riskLegalTags({ grauInsalubridade: 'MAX' as any, activities: [activity('MAX')] }), ['Insalubridade · 40%']);
+});

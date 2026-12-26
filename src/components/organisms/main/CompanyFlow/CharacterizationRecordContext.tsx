@@ -132,6 +132,7 @@ export function CharacterizationRecordOutlet() {
   );
   return (
     <div
+      data-navigation-record-level="true"
       data-navigation-horizontal-level={compact ? 'true' : undefined}
       key={context?.recordKey}
       ref={registerTarget}

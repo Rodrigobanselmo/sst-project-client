@@ -41,8 +41,8 @@ export function joinRiskToolGseRows(
     )
     .sort((a, b) =>
       sortFilter(
-        a,
-        b,
+        { ...a, riskFactor: catalogById.get(a.riskId) ?? a.riskFactor },
+        { ...b, riskFactor: catalogById.get(b.riskId) ?? b.riskFactor },
         input.selectedGhoFilter.value,
         input.selectedGhoFilter.key,
       ),

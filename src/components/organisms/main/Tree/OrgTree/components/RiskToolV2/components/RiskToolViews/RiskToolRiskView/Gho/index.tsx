@@ -95,7 +95,7 @@ export const RiskToolRiskGhoView: FC<
       const riskDataFilters = riskData.map((rd) => {
         const copyItem = clone(rd) as Partial<IRiskData>;
         Object.entries(copyItem).map(([key, value]) => {
-          if (Array.isArray(value)) (copyItem as any)[key] = value.length;
+          if (Array.isArray(value) && !['occupationalRisk', 'residualRisk'].includes(selectedGhoFilter.key || '')) (copyItem as any)[key] = value.length;
         });
         delete copyItem.id;
 
@@ -116,7 +116,7 @@ export const RiskToolRiskGhoView: FC<
     }) as IGho[];
 
     return sortArray(ghoData, { by: ['description'] }).sort((a, b) =>
-      sortFilter(a, b, selectedGhoFilter.value, selectedGhoFilter.key),
+      sortFilter({ ...a, riskFactor: risk }, { ...b, riskFactor: risk }, selectedGhoFilter.value, selectedGhoFilter.key),
     );
   }, [
     companyId,

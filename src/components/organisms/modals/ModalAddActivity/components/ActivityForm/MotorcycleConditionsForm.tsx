@@ -19,7 +19,8 @@ export function MotorcycleConditionsForm({
   setValue,
   data,
   setMotorcycleDateValid,
-}: IUseModalActivity) {
+  reviewRequired = false,
+}: IUseModalActivity & { reviewRequired?: boolean }) {
   const activities = watch('activities'),
     saved = watch('motorcycleConditions');
   if (!selectedMotorcycleActivity(activities)) return null;
@@ -54,8 +55,8 @@ export function MotorcycleConditionsForm({
         Inclui motonetas e veículos de duas rodas com ou sem side-car, conforme
         item 2.2. O nome do cargo não comprova o uso laboral. Avalie as vias, o
         veículo e as exclusões; controles e probabilidade residual não afastam
-        automaticamente a periculosidade. É possível salvar uma avaliação com
-        pendências.
+        automaticamente a periculosidade.{' '}
+        {reviewRequired ? 'Complete as condições para confirmar o aceite e salvar a avaliação.' : 'É possível salvar uma avaliação com pendências.'}
       </Alert>
       <SstDateField
         label="Data de referência da avaliação"

@@ -18,6 +18,11 @@ export function riskLegalTags(risk: LegalTagSource): string[] {
   const percentage = (
     { MIN: '10%', MED: '20%', MAX: '40%' } as Record<string, string>
   )[risk.grauInsalubridade || ''];
+  const degrees = new Set([risk.grauInsalubridade, ...activities
+    .filter((activity) => activity.activityType === 'INSALUBRIDADE')
+    .map((activity) => activity.grauInsalubridade)]
+    .filter((degree) => ['MIN', 'MED', 'MAX'].includes(degree || '')));
+  const degreeByActivity = degrees.size > 1;
   const code = risk.esocial?.id || risk.esocialCode || '';
   return [
     /NR\s*[-–]?\s*16\b/i.test(risk.otherAppendix || '') || has('PERICULOSIDADE')
@@ -25,7 +30,9 @@ export function riskLegalTags(risk: LegalTagSource): string[] {
       : null,
     ['MIN', 'MED', 'MAX'].includes(risk.grauInsalubridade || '') ||
     has('INSALUBRIDADE')
-      ? percentage
+      ? degreeByActivity
+        ? 'Insalubridade · grau por atividade'
+        : percentage
         ? `Insalubridade · ${percentage}`
         : 'Insalubridade'
       : null,

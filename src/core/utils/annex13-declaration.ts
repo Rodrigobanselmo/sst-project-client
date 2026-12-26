@@ -1,3 +1,4 @@
+import { coalPermanenceShapeError, isCoalTstOccasionalNegative } from './coal-permanence';
 /** Scenario-specific professional declaration. Product identity is optional, never inferred. */
 export type Annex13Declaration = {
   version: 1;
@@ -5,6 +6,8 @@ export type Annex13Declaration = {
   reviewed: boolean;
   context?: string;
   productId?: string;
+  productWaived?: boolean;
+  coalPermanence?: import('./coal-permanence').CoalPermanence;
   zeroExposureEvidence?: import('./zero-exposure-hold').ZeroExposureEvidence;
 };
 export function annex13DeclarationError(value: any): string | undefined {
@@ -13,6 +16,8 @@ export function annex13DeclarationError(value: any): string | undefined {
   if (
     !d ||
     d.version !== 1 ||
+    (d.productWaived !== undefined && typeof d.productWaived !== 'boolean') ||
+    (d.productWaived === true && !!d.productId) ||
     typeof d.statement !== 'string' ||
     d.statement.length > 8000 ||
     typeof d.reviewed !== 'boolean' ||
@@ -23,7 +28,9 @@ export function annex13DeclarationError(value: any): string | undefined {
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(d.productId)))
   )
     return 'Caracterização técnica do Anexo 13 inválida.';
-  if (d.reviewed && (!d.statement.trim() || !d.context))
+  const coalError = coalPermanenceShapeError(d.coalPermanence);
+  if (coalError) return coalError;
+  if (d.reviewed && ((!d.statement.trim() && !isCoalTstOccasionalNegative(value, d.coalPermanence?.exposure)) || !d.context))
     return 'Descreva e revise a caracterização técnica antes de concluir.';
 }
 const canonical = (x: any): any =>
@@ -48,6 +55,8 @@ export function annex13DeclarationContext(risk: any, value: any) {
       activities: value.activities || [],
       statement: value.annex13Declaration?.statement || '',
       productId: value.annex13Declaration?.productId || null,
+      ...(value.annex13Declaration?.productWaived === true && { productWaived: true }),
+      ...(value.annex13Declaration?.coalPermanence && { coalPermanence: value.annex13Declaration.coalPermanence }),
       ...(value.annex13Declaration?.zeroExposureEvidence && { zeroExposureEvidence: value.annex13Declaration.zeroExposureEvidence }),
     }),
   );

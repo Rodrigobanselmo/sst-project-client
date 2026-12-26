@@ -1,3 +1,5 @@
+import { AiSuggestionSteps } from './AiSuggestionSteps';
+import { isAnnex1Risk } from 'core/utils/annex1-review';
 import { RealActivitySuggestion } from './RealActivitySuggestion';
 import { BenzeneAssessmentForm } from './BenzeneAssessmentForm';
 import { isBenzeneRisk, BENZENE_OTHER } from 'core/utils/benzene-assessment';
@@ -37,7 +39,6 @@ import {
   Typography,
   createFilterOptions,
 } from '@mui/material';
-import AutoAwesomeRounded from '@mui/icons-material/AutoAwesomeRounded';
 import { InputForm } from 'components/molecules/form/input';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { esocialFormFieldsSx } from '@v2/features/sst-operational/EsocialFormSection';
@@ -118,7 +119,9 @@ function ActivityText({
               ? '40%'
               : activity.grauInsalubridade === 'MED'
                 ? '20%'
-                : activity.grauInsalubridade}
+                : activity.grauInsalubridade === 'MIN'
+                  ? '10%'
+                  : activity.grauInsalubridade}
           </Typography>
         )}
         {activity.condition && (
@@ -156,7 +159,9 @@ function ActivityText({
             ? '40%'
             : activity.grauInsalubridade === 'MED'
               ? '20%'
-              : activity.grauInsalubridade}
+              : activity.grauInsalubridade === 'MIN'
+                ? '10%'
+                : activity.grauInsalubridade}
         </Typography>
       )}
       {activity.condition && (
@@ -232,11 +237,20 @@ export const ActivityForm = (
   props: IUseModalActivity & {
     benzeneStep?: number;
     activityStep?: number;
+    annex13Substep?: string;
+    biologicalSubstep?: string;
+    biologicalSelectionPanel?: string;
+    onHypothesisPendingChange?: (pending: boolean) => void;
+    onAiPendingChange?: (pending: boolean) => void;
     selectionRequired?: boolean;
     selectionType?: string;
     selectionAttempt?: number;
   },
 ) => {
+  const [hypothesisStage, setHypothesisStage] = useState<'generate' | 'review'>(
+    'generate',
+  );
+  const [hypothesisDecided, setHypothesisDecided] = useState(false);
   const requiredType = props.selectionType || ActivityTypeEnum.INSALUBRIDADE;
   const activeStep = props.activityStep ?? props.benzeneStep;
   const wizard = activeStep !== undefined;
@@ -305,12 +319,18 @@ export const ActivityForm = (
   latestText.current = realActivity;
   useEffect(() => {
     setProposal(null);
+    setHypothesisDecided(false);
+    setHypothesisStage('generate');
     setError('');
     request.current?.abort();
     setLoading(false);
-  }, [realActivity, data.risk.id]);
+  }, [realActivity, data.risk.id, data.exposure]);
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => {
+    props.onHypothesisPendingChange?.(loading || (!!proposal && !hypothesisDecided));
+  }, [proposal, hypothesisDecided, loading]);
   const add = (choice: Choice) => {
+    setHypothesisDecided(true);
     if (!activities.some((a) => sameChoice(a, choice))) {
       const retained =
         isBenzeneRisk(data.risk) &&
@@ -331,6 +351,7 @@ export const ActivityForm = (
     request.current?.abort();
     request.current = controller;
     const input = realActivity;
+    setHypothesisDecided(false);
     setLoading(true);
     setError('');
     setProposal(null);
@@ -357,6 +378,7 @@ export const ActivityForm = (
         throw new Error(
           'O catálogo mudou ou a resposta não corresponde às opções disponíveis. Reabra o editor e tente novamente.',
         );
+      setHypothesisStage('review');
       setProposal({
         ...result,
         suggestions: result.suggestions.map((s) => ({
@@ -406,50 +428,70 @@ export const ActivityForm = (
       }}
     >
       <Stack spacing={10} sx={stage(0)} hidden={wizard && activeStep !== 0}>
-        <InputForm
-          multiline
-          minRows={4}
-          maxRows={10}
-          defaultValue={data.realActivity}
-          setValue={setValue}
-          label="Atividade real"
-          control={control}
-          placeholder="Descreva o trabalho executado, as instalações e as condições de exposição."
-          name="realActivity"
-          size="small"
-          inputProps={{ maxLength: 8000 }}
-        />
-        <RealActivitySuggestion
-          key={`${data.risk.id}:${data.occupationalRiskData?.id || ''}`}
-          risk={data.risk}
-          row={data.occupationalRiskData || { epis: data.epis }}
-          exposure={data.exposure}
-          currentText={realActivity}
-          onGenerate={async (signal) => {
-            if (!companyId || !data.occupationalRiskData?.id)
-              throw new Error(
-                'Salve a caracterização antes de gerar a sugestão.',
+        <Box
+          sx={{
+            display:
+              props.annex13Substep && props.annex13Substep !== 'activity'
+                ? 'none'
+                : undefined,
+          }}
+        >
+          <InputForm
+            multiline
+            minRows={4}
+            maxRows={10}
+            defaultValue={data.realActivity}
+            setValue={setValue}
+            label="Atividade real"
+            control={control}
+            placeholder="Descreva o trabalho executado, as instalações e as condições de exposição."
+            name="realActivity"
+            size="small"
+            inputProps={{ maxLength: 8000 }}
+          />
+        </Box>
+        <Box
+          sx={{
+            display:
+              props.annex13Substep && props.annex13Substep !== 'suggestion'
+                ? 'none'
+                : undefined,
+          }}
+        >
+          <RealActivitySuggestion
+            nestedSteps={!!props.annex13Substep}
+            onPendingChange={props.onAiPendingChange}
+            key={`${data.risk.id}:${data.occupationalRiskData?.id || ''}`}
+            risk={data.risk}
+            row={data.occupationalRiskData || { epis: data.epis }}
+            exposure={data.exposure}
+            currentText={realActivity}
+            onGenerate={async (signal) => {
+              if (!companyId || !data.occupationalRiskData?.id)
+                throw new Error(
+                  'Salve a caracterização antes de gerar a sugestão.',
+                );
+              const response = await api.post<{ paragraph: string }>(
+                `${ApiRoutesEnum.RISK_DATA}/${companyId}/real-activity-suggestion`,
+                {
+                  riskDataId: data.occupationalRiskData.id,
+                  realActivity: watch('realActivity') || '',
+                  exposure: data.exposure || undefined,
+                },
+                { signal, timeout: 310000 },
               );
-            const response = await api.post<{ paragraph: string }>(
-              `${ApiRoutesEnum.RISK_DATA}/${companyId}/real-activity-suggestion`,
-              {
-                riskDataId: data.occupationalRiskData.id,
-                realActivity: watch('realActivity') || '',
-                exposure: data.exposure || undefined,
-              },
-              { signal, timeout: 310000 },
-            );
-            return response.data;
-          }}
-          onAdopt={(text) => {
-            setValue('realActivity', text, {
-              shouldDirty: true,
-              shouldTouch: true,
-              shouldValidate: true,
-            });
-            setFocus('realActivity');
-          }}
-        />
+              return response.data;
+            }}
+            onAdopt={(text) => {
+              setValue('realActivity', text, {
+                shouldDirty: true,
+                shouldTouch: true,
+                shouldValidate: true,
+              });
+              setFocus('realActivity');
+            }}
+          />
+        </Box>
         {isBenzeneRisk(data.risk) &&
           realActivity !== (data.realActivity || '') && (
             <Typography variant="body2" color="text.primary">
@@ -471,209 +513,171 @@ export const ActivityForm = (
         sx={stage(1)}
         hidden={wizard && activeStep !== 1}
       >
-        {groups.map(({ type, label }) => {
-          const options = available.filter((a) => a.activityType === type);
-          const selected = activities.filter((a) => a.activityType === type);
-          if (!options.length && !selected.length) return null;
-          return (
-            <Stack
-              key={type}
-              spacing={6}
-              role="region"
-              data-required-activity={
-                type === requiredType ? 'true' : undefined
-              }
-              sx={
-                props.selectionRequired &&
-                type === requiredType
-                  ? {
-                      outline: '2px solid',
-                      outlineColor: 'primary.main',
-                      outlineOffset: '4px',
-                      borderRadius: '16px',
-                    }
-                  : undefined
-              }
-              aria-label={
-                selected.length ? `Enquadramento selecionado — ${label}` : label
-              }
-            >
-              <Typography variant="body2" color="text.primary">
-                {selected.length ? 'Enquadramento selecionado' : label}
-              </Typography>
-              {selected.map((activity, index) => (
-                <Stack
-                  key={`${activity.id || index}:${activity.activityType}`}
-                  direction={{ xs: 'column', sm: 'row' }}
-                  alignItems="flex-start"
-                  spacing={4}
-                  sx={{
-                    p: 8,
-                    border: '1px solid',
-                    borderColor: 'primary.main',
-                    borderLeftWidth: '4px',
-                    borderRadius: '20px',
-                    minWidth: 0,
-                  }}
-                >
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <ActivityText
-                      prominent
-                      activity={biologicalScenarioActivity(
-                        activity,
-                        watch('biologicalConditions'),
-                        data.risk,
-                      )}
-                    />
-                  </Box>
-                  <SActionButton
-                    aria-label={`Remover atividade ${activityLabel(activity)}`}
-                    onClick={() =>
-                      setValue(
-                        'activities',
-                        activities.filter((a) => a !== activity),
-                        { shouldDirty: true },
-                      )
-                    }
-                    sx={{ flexShrink: 0 }}
-                  >
-                    Remover
-                  </SActionButton>
-                </Stack>
-              ))}
-              {options.length > 0 && (
-                <ActivitySelector
-                  label={`Selecionar ${label.toLowerCase()}`}
-                  options={[
-                    ...options,
-                    ...selected.filter(
-                      (a) =>
-                        a.activityType === options[0]?.activityType &&
-                        !options.some((option) => sameChoice(option, a)),
-                    ),
-                  ]}
-                  selected={activities}
-                  onAdd={add}
-                />
-              )}
-            </Stack>
-          );
-        })}
-        {available.length > 0 && (
-          <Box>
-            <SActionButton
-              startIcon={<AutoAwesomeRounded />}
-              loading={loading}
-              disabled={!companyId || realActivity.trim().length < 20}
-              onClick={suggest}
-            >
-              Sugerir enquadramento com IA
-            </SActionButton>
-            <Typography
-              variant="caption"
-              display="block"
-              color="text.secondary"
-              sx={{ mt: 3 }}
-            >
-              Compare a atividade descrita com as referências disponíveis.
-              Revise a sugestão antes de selecionar; ela não define a conclusão
-              automaticamente.
-            </Typography>
-          </Box>
-        )}
-        {error && <Alert severity="error">{error}</Alert>}
-        {proposal && (
-          <Stack
-            spacing={6}
-            sx={{
-              p: 8,
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: '20px',
-            }}
-          >
-            <Typography color="text.primary" fontWeight={400}>
-              Sugestão da IA
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {proposal.summary}
-            </Typography>
-            {!proposal.suggestions.length && (
-              <Typography variant="body2" color="text.primary">
-                Nenhuma correspondência suficientemente sustentada foi sugerida.
-              </Typography>
-            )}
-            {proposal.suggestions.map((suggestion) => (
+        <Box
+          sx={{
+            display:
+              props.biologicalSelectionPanel === 'hypothesis-ai'
+                ? 'none'
+                : undefined,
+          }}
+        >
+          {groups.map(({ type, label }) => {
+            const options = available.filter((a) => a.activityType === type);
+            const selected = activities.filter((a) => a.activityType === type);
+            if (!options.length && !selected.length) return null;
+            return (
               <Stack
-                key={suggestion.candidateId}
-                spacing={4}
-                sx={{
-                  p: 6,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  borderRadius: '16px',
-                }}
+                key={type}
+                spacing={6}
+                role="region"
+                data-required-activity={
+                  type === requiredType ? 'true' : undefined
+                }
+                sx={
+                  props.selectionRequired && type === requiredType
+                    ? {
+                        outline: '2px solid',
+                        outlineColor: 'primary.main',
+                        outlineOffset: '4px',
+                        borderRadius: '16px',
+                      }
+                    : undefined
+                }
+                aria-label={
+                  selected.length
+                    ? `Enquadramento selecionado — ${label}`
+                    : label
+                }
               >
-                <Typography variant="caption" color="text.secondary">
-                  {activities.some((a) => sameChoice(a, suggestion.activity))
-                    ? 'Corresponde ao enquadramento já selecionado'
-                    : 'Aguardando sua seleção'}
+                <Typography variant="body2" color="text.primary">
+                  {selected.length ? 'Enquadramento selecionado' : label}
                 </Typography>
-                <ActivityText prominent activity={suggestion.activity} />
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  {suggestion.reason}
-                </Typography>
-                {selectedElectricalHypotheses([suggestion.activity]).some(
-                  (h) => h !== 'HIGH_VOLTAGE',
-                ) && (
-                  <Typography variant="caption" color="text.secondary">
-                    Ao adicionar esta atividade, revise as condições específicas
-                    no formulário abaixo. Dados já informados são mantidos.
-                  </Typography>
+                {selected.map((activity, index) => (
+                  <Stack
+                    key={`${activity.id || index}:${activity.activityType}`}
+                    direction={{ xs: 'column', sm: 'row' }}
+                    alignItems="flex-start"
+                    spacing={4}
+                    sx={{
+                      p: 8,
+                      border: '1px solid',
+                      borderColor: 'primary.main',
+                      borderLeftWidth: '4px',
+                      borderRadius: '20px',
+                      minWidth: 0,
+                    }}
+                  >
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <ActivityText
+                        prominent
+                        activity={biologicalScenarioActivity(
+                          activity,
+                          watch('biologicalConditions'),
+                          data.risk,
+                        )}
+                      />
+                    </Box>
+                    <SActionButton
+                      aria-label={`Remover atividade ${activityLabel(activity)}`}
+                      onClick={() =>
+                        setValue(
+                          'activities',
+                          activities.filter((a) => a !== activity),
+                          { shouldDirty: true },
+                        )
+                      }
+                      sx={{ flexShrink: 0 }}
+                    >
+                      Remover
+                    </SActionButton>
+                  </Stack>
+                ))}
+                {options.length > 0 && (
+                  <ActivitySelector
+                    label={`Selecionar ${label.toLowerCase()}`}
+                    options={[
+                      ...options,
+                      ...selected.filter(
+                        (a) =>
+                          a.activityType === options[0]?.activityType &&
+                          !options.some((option) => sameChoice(option, a)),
+                      ),
+                    ]}
+                    selected={activities}
+                    onAdd={add}
+                  />
                 )}
-                <SActionButton
-                  data-pending-selection={
-                    suggestion.activity.activityType ===
-                    requiredType
-                      ? 'true'
-                      : undefined
-                  }
-                  sx={{
-                    alignSelf: 'flex-start',
-                    ...(props.selectionRequired &&
-                    suggestion.activity.activityType ===
-                      requiredType
-                      ? {
-                          outline: '2px solid',
-                          outlineColor: 'primary.main',
-                          outlineOffset: '4px',
-                        }
-                      : {}),
-                  }}
-                  disabled={activities.some((a) =>
-                    sameChoice(a, suggestion.activity),
-                  )}
-                  onClick={() => add(suggestion.activity)}
-                >
-                  {activities.some((a) => sameChoice(a, suggestion.activity))
-                    ? 'Já selecionada'
-                    : 'Adicionar à seleção'}
+              </Stack>
+            );
+          })}
+        </Box>
+        <Box sx={{display: props.biologicalSelectionPanel && props.biologicalSelectionPanel !== 'hypothesis-ai' ? 'none' : undefined}}>
+          <Stack component="section" aria-label="Sugestão de hipótese com IA" spacing={6}
+            sx={{p: 8, border: '1px solid', borderColor: 'divider', borderRadius: '20px', minWidth: 0}}>
+            <Typography color="text.primary" fontWeight={400}>Sugestão de hipótese com IA</Typography>
+            <AiSuggestionSteps prefix="2.2" step={hypothesisStage === 'generate' ? 0 : 1}
+              generated={!!proposal} decided={hypothesisDecided} loading={loading}
+              onSelect={(step) => setHypothesisStage(step === 0 ? 'generate' : 'review')} />
+            <Stack component="section" aria-label="Como funciona o apoio da IA para hipóteses" spacing={3}>
+              <Typography component="h3" color="text.primary" fontWeight={600}>Como funciona o apoio da IA</Typography>
+              <Typography variant="body2" color="text.secondary">
+                A IA compara a atividade real descrita com as hipóteses disponíveis no catálogo.
+                Confira a correspondência antes de usar ou ignore a sugestão. Ela não define a conclusão automaticamente.
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                A seleção atual é mantida durante a geração. Ao usar uma sugestão, ela será adicionada à seleção;
+                a alteração só será gravada ao salvar a avaliação. Sem correspondência, você pode concluir a revisão sem alterar a seleção.
+              </Typography>
+            </Stack>
+            {hypothesisStage === 'generate' && <Stack direction="row" gap={4} flexWrap="wrap">
+              <SActionButton type="button" loading={loading}
+                disabled={!companyId || realActivity.trim().length < 20 || !available.length}
+                onClick={suggest}>
+                {loading ? 'Gerando sugestão…' : proposal ? 'Gerar nova sugestão com IA' : 'Gerar sugestão com IA'}
+              </SActionButton>
+              {!!proposal && <SActionButton type="button" onClick={() => setHypothesisStage('review')}>Revisar sugestão existente</SActionButton>}
+            </Stack>}
+            {error && <Alert severity="error">{error}</Alert>}
+            {hypothesisStage === 'review' && proposal && <>
+              <Stack component="section" aria-label="Hipótese sugerida pela IA" spacing={4}
+                sx={{p: 8, border: '1px solid', borderColor: 'primary.main', borderLeftWidth: '4px', borderRadius: '16px'}}>
+                <Typography component="h3" sx={(theme) => ({color: theme.palette.mode === 'dark' ? 'primary.main' : 'text.primary', fontWeight: 700, fontSize: '1rem', m: 0})}>
+                  {proposal.suggestions.length ? 'Hipótese sugerida pela IA:' : 'Resultado da análise da IA:'}
+                </Typography>
+                <Typography variant="body2" color="text.primary">{proposal.summary}</Typography>
+                {!proposal.suggestions.length && <Typography variant="body2" color="text.primary">
+                  Nenhuma correspondência suficientemente sustentada foi identificada. A seleção atual foi mantida.
+                </Typography>}
+                {proposal.suggestions.map((suggestion) => <Stack key={suggestion.candidateId} spacing={4}
+                  sx={{p: 6, border: '1px solid', borderColor: 'divider', borderRadius: '16px'}}>
+                  <Typography variant="caption" color="text.secondary">
+                    {activities.some((a) => sameChoice(a, suggestion.activity)) ? 'Corresponde ao enquadramento já selecionado' : 'Aguardando sua decisão'}
+                  </Typography>
+                  <ActivityText prominent activity={suggestion.activity} />
+                  <Typography variant="body2" color="text.primary">{suggestion.reason}</Typography>
+                  {selectedElectricalHypotheses([suggestion.activity]).some((h) => h !== 'HIGH_VOLTAGE') &&
+                    <Typography variant="caption" color="text.secondary">Ao usar esta sugestão, revise as condições específicas. Dados já informados são mantidos.</Typography>}
+                  <SActionButton type="button" disabled={hypothesisDecided || loading} onClick={() => add(suggestion.activity)}
+                    data-pending-selection={suggestion.activity.activityType === requiredType ? 'true' : undefined}
+                    sx={{alignSelf: 'flex-start', ...(props.selectionRequired && suggestion.activity.activityType === requiredType ? {outline: '2px solid', outlineColor: 'primary.main', outlineOffset: '4px'} : {})}}>
+                    Usar sugestão
+                  </SActionButton>
+                </Stack>)}
+                {!proposal.suggestions.length && proposal.unresolvedQuestions.length > 0 && <Alert severity="info">
+                  Para identificar a atividade: {proposal.unresolvedQuestions.join(' ')}
+                </Alert>}
+              </Stack>
+              <Stack direction="row" gap={4} flexWrap="wrap">
+                <SActionButton type="button" onClick={() => setHypothesisDecided(true)} disabled={hypothesisDecided || loading}>
+                  {proposal.suggestions.length ? 'Ignorar sugestão' : 'Concluir revisão sem alterar seleção'}
                 </SActionButton>
               </Stack>
-            ))}
-            {!proposal.suggestions.length &&
-              proposal.unresolvedQuestions.length > 0 && (
-                <Alert severity="info">
-                  Para identificar a atividade:{' '}
-                  {proposal.unresolvedQuestions.join(' ')}
-                </Alert>
-              )}
-            <Typography variant="caption" color="text.secondary">
-              A sugestão não salva nem substitui as atividades selecionadas. A
-              seleção será aplicada ao confirmar este editor.
-            </Typography>
+              {hypothesisDecided && <Typography color="text.primary" variant="body2" role="status">
+                Decisão concluída. {proposal.suggestions.length ? 'Confira a seleção antes de salvar a avaliação.' : 'A seleção atual foi mantida; a ausência de correspondência não define a conclusão da avaliação.'}
+              </Typography>}
+            </>}
           </Stack>
-        )}
+        </Box>
       </Stack>
       {isBenzeneRisk(data.risk) && (
         <Stack spacing={10} sx={stage(2)} hidden={wizard && activeStep !== 2}>
@@ -684,22 +688,38 @@ export const ActivityForm = (
           />
         </Stack>
       )}
+      {!isAnnex1Risk(data.risk) && <Stack sx={stage(2)} hidden={wizard && activeStep !== 2}>
+        <BiologicalAnnex14Form
+          {...props}
+          section={props.biologicalSubstep}
+          showDiagnostic={!wizard}
+        />
+      </Stack>}
       <Stack sx={stage(2)} hidden={wizard && activeStep !== 2}>
-        <BiologicalAnnex14Form {...props} showDiagnostic={!wizard} />
+        <RadiationConditionsForm {...props} reviewRequired={wizard} />
       </Stack>
-      <RadiationConditionsForm {...props} />
-      <TrafficAgentConditionsForm {...props} />
-      <MotorcycleConditionsForm {...props} />
-      <RobberyConditionsForm {...props} />
-      <FlammablesConditionsForm {...props} />
       <Stack sx={stage(2)} hidden={wizard && activeStep !== 2}>
-        <ElectricityConditionsForm {...props} />
+        <TrafficAgentConditionsForm {...props} reviewRequired={wizard} />
       </Stack>
+      <Stack sx={stage(2)} hidden={wizard && activeStep !== 2}>
+        <MotorcycleConditionsForm {...props} reviewRequired={wizard} />
+      </Stack>
+      <Stack sx={stage(2)} hidden={wizard && activeStep !== 2}>
+        <RobberyConditionsForm {...props} />
+      </Stack>
+      <Stack sx={stage(2)} hidden={wizard && activeStep !== 2}>
+        <FlammablesConditionsForm {...props} />
+      </Stack>
+      {!isAnnex1Risk(data.risk) && <Stack sx={stage(2)} hidden={wizard && activeStep !== 2}>
+        <ElectricityConditionsForm {...props} reviewRequired={wizard} />
+      </Stack>}
+      <Stack sx={stage(2)} hidden={wizard && activeStep !== 2}>
       <ExplosivesStorageForm {...props} />
       <ExplosivesTransportForm {...props} />
       <ExplosivesPrimingForm {...props} />
       <ExplosivesLoadingForm {...props} />
       <ExplosivesOperationForm {...props} />
+      </Stack>
     </Stack>
   );
 };

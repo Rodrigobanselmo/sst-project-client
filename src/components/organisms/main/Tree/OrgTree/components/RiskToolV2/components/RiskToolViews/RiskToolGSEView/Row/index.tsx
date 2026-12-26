@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 
 import { Box, ButtonBase } from '@mui/material';
+import { RiskColumnDivider } from '../../../RiskToolHeader/RiskColumnDivider';
+
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { RiskEnum } from 'project/enum/risk.enums';
 
@@ -22,6 +24,7 @@ export const RiskToolGSEViewRow = React.memo<SideRowProps>(
     riskData,
     riskGroupId,
     cleanHierarchy = false,
+    showDivider = false,
     readOnly = false,
     showOrigin = false,
     showEditHereAction = false,
@@ -130,7 +133,7 @@ export const RiskToolGSEViewRow = React.memo<SideRowProps>(
                 : expanded
                   ? '24px 24px 0 0'
                   : '999px',
-              borderBottom: cleanHierarchy ? '2px solid' : 'none',
+              borderBottom: 'none',
               borderColor,
               paddingTop: cleanHierarchy ? '12px' : undefined,
               paddingBottom: cleanHierarchy ? '12px' : undefined,
@@ -151,6 +154,9 @@ export const RiskToolGSEViewRow = React.memo<SideRowProps>(
             cursor: isBatchDestination ? 'copy' : undefined,
           }}
         >
+          {cleanHierarchy && showDivider && (
+            <RiskColumnDivider />
+          )}
           <Box
             sx={{
               ...(isBatchDestination

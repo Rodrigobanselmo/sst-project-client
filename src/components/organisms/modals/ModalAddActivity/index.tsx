@@ -1,3 +1,12 @@
+import {isNr15ActivityRisk} from 'core/utils/nr15-activity-review';
+import {Nr15ActivityWizard} from './components/Nr15ActivityWizard';
+import {isRadiationReviewRisk} from 'core/utils/radiation-review';
+import {isAnnex6Risk} from 'core/utils/annex6-review';
+import {isAnnex5Risk} from 'core/utils/annex5-review';
+import {isAnnex3Risk} from 'core/utils/annex3-review';
+import {isAnnex2Risk} from 'core/utils/annex2-review';
+import {Annex1ActivityWizard} from './components/Annex1ActivityWizard';
+import {isAnnex1Risk} from 'core/utils/annex1-review';
 import { ElectricityActivityWizard } from './components/ElectricityActivityWizard';
 import { isElectricalPericulosidadeRisk } from 'core/utils/electricity-conditions';
 import { isBenzeneRisk } from 'core/utils/benzene-assessment';
@@ -59,9 +68,11 @@ export const ModalAddActivity = () => {
         <Annex13ActivityWizard {...props} />
       ) : isBiologicalActivityRisk(data.risk) ? (
         <BiologicalActivityWizard {...props} />
+      ) : (isAnnex1Risk(data.risk) || isAnnex2Risk(data.risk) || isAnnex3Risk(data.risk) || isAnnex5Risk(data.risk) || isAnnex6Risk(data.risk) || isRadiationReviewRisk(data.risk)) ? (
+        <Annex1ActivityWizard {...props} />
       ) : isElectricalPericulosidadeRisk(data.risk) ? (
         <ElectricityActivityWizard {...props} />
-      ) : (
+      ) : isNr15ActivityRisk(data.risk) ? (<Nr15ActivityWizard {...props}/>) : (
         <SModalPaper
           p={8}
           center

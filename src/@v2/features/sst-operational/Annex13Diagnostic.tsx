@@ -1,3 +1,7 @@
+import { InsalubridadeDiagnosticHeader } from './InsalubridadeDiagnosticHeader';
+import { CoalAssessmentControls } from './CoalAssessmentControls';
+import { coalDiagnosticChoice } from 'core/utils/coal-diagnostic-choice';
+import { isCoalAnnex13Operation, coalOperationDegree, CoalPermanence } from 'core/utils/coal-permanence';
 import { zeroExposureProbabilitySuggestion } from 'core/utils/zero-exposure-hold';
 import { annex13CoherenceAlert } from 'core/utils/annex13-coherence-alert';
 import { alpha } from '@mui/material/styles';
@@ -5,7 +9,6 @@ import { Fragment, ReactNode, useState } from 'react';
 import { EsocialFormSection } from './EsocialFormSection';
 import { AssessmentJobCoverage } from './AssessmentJobCoverage';
 import { Alert, AlertTitle, Link, Stack, Typography } from '@mui/material';
-import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { isBenzeneRisk } from 'core/utils/benzene-assessment';
 import { annex13ConclusionPresentation } from 'core/utils/annex13-conclusion-presentation';
 import { isAnnex13ActivityRisk } from 'components/organisms/modals/ModalAddActivity/components/annex13-wizard-flow';
@@ -15,40 +18,54 @@ export function Annex13Diagnostic({
   risk,
   row,
   onEdit,
+  onChange,
   disabled,
   workspaceId,
 }: {
   risk: any;
   row: any;
   onEdit?: () => void;
+  onChange?: (patch: any) => void | Promise<unknown>;
   disabled?: boolean;
   workspaceId?: string;
 }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const displayedRow = row;
+  const changeCriterion = async (mode: CoalPermanence['mode'], professional?: Partial<CoalPermanence>) => {
+    if (!onChange || saving || disabled) return;
+    setError('');
+    try {
+      const activities = coalDiagnosticChoice(risk, row, mode, professional);
+      setSaving(true);
+      await onChange({ activities });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível salvar o critério. Tente novamente.');
+    } finally { setSaving(false); }
+  };
   if (isBenzeneRisk(risk) || !isAnnex13ActivityRisk(risk)) return null;
-  const suggestion = zeroExposureProbabilitySuggestion(risk,row);
-  const coherence = suggestion?.diverges ? {title:'Coerência entre comprovação e probabilidade',message:suggestion.warning} : annex13CoherenceAlert(risk, row);
+  const suggestion = zeroExposureProbabilitySuggestion(risk,displayedRow);
+  const coherence = suggestion?.diverges ? {title:'Coerência entre comprovação e probabilidade',message:suggestion.warning} : annex13CoherenceAlert(risk, displayedRow);
   return (
     <Stack
       spacing={6}
       sx={{ color: 'text.primary', minWidth: 0, overflowWrap: 'anywhere' }}
     >
-      <Typography color="text.primary">
-        {annex13ConclusionPresentation(risk, row).zeroExposure
-          ? 'Anexo 13 — avaliação do regime de nenhuma exposição'
-          : 'Insalubridade — Anexo 13 — resultado da avaliação'}
-      </Typography>
-      {onEdit && (
-        <SActionButton
-          sx={{ alignSelf: 'flex-start' }}
-          disabled={disabled}
-          onClick={onEdit}
-        >
-          Revisar avaliação do Anexo 13
-        </SActionButton>
-      )}
+      <InsalubridadeDiagnosticHeader annex={13} title={annex13ConclusionPresentation(risk,displayedRow).zeroExposure?'NR-15, Anexo 13 — avaliação do regime de nenhuma exposição':undefined} onEdit={onEdit} disabled={disabled || saving}/>
+      {error && <Typography variant="body2" color="error.main" role="alert">{error}</Typography>}
+      {isCoalAnnex13Operation(row.activities, risk) && <>
+        <CoalAssessmentControls mode={displayedRow.activities?.annex13Declaration?.coalPermanence?.mode}
+          policy={displayedRow.activities?.annex13Declaration?.coalPermanence} degree={coalOperationDegree(row.activities,risk)}
+          disabled={disabled || saving || !onChange} onChange={changeCriterion}
+          onProfessionalChange={patch => changeCriterion('PROFESSIONAL',patch)} />
+        <Typography variant="caption" color="text.secondary">
+          Ao escolher, você adota o critério para a frequência atual. Alterações na atividade ou na caracterização técnica exigem revisão da avaliação.
+        </Typography>
+        {saving && <Typography variant="caption" role="status">Salvando critério…</Typography>}
+      </>}
       <Annex13Conclusion
         risk={risk}
-        row={row}
+        row={displayedRow}
         advisory={coherence && (
           <Alert
             severity="warning"
@@ -167,6 +184,10 @@ export function Annex13Conclusion({
         onChange={setBasisExpanded}
       >
         <Stack spacing={6}>
+          {result.coalBasis && <Stack spacing={3}>
+            <Typography variant="body2" color="text.primary">{result.coalBasis.text}</Typography>
+            {result.coalBasis.sources.map(source => <Link key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" variant="caption">{source.label}</Link>)}
+          </Stack>}
           {result.references.map((activity: any, i: number) => {
             const item = activityPresentation(activity);
             const degree = (

@@ -1,3 +1,4 @@
+import { SCircularCheckbox as Checkbox } from '@v2/components/atoms/SCircularCheckbox/SCircularCheckbox';
 import { isExplosivesStorageActivity } from 'core/utils/explosives-storage';
 import {
   EXPLOSIVES_AREA_TABLES,
@@ -13,7 +14,6 @@ import {
   RadioGroup,
   FormControlLabel,
   Radio,
-  Checkbox,
   TableContainer,
   Table,
   TableHead,

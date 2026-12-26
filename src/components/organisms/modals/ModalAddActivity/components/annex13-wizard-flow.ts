@@ -1,3 +1,4 @@
+import { coalPermanenceReviewError, isCoalTstOccasionalNegative } from 'core/utils/coal-permanence';
 import { annex13DeclarationReviewed } from 'core/utils/annex13-declaration';
 import { nr15ChemicalReview } from 'core/utils/risk-insalubrity';
 
@@ -17,7 +18,12 @@ export function isAnnex13ActivityRisk(risk: any): boolean {
 }
 
 /** Navigation requires an adopted insalubrity activity; Agent-specific persistence criteria remain in the existing submit handler. */
-export function annex13WizardStepError(step: number, value: any, risk?: any) {
+export function annex13WizardStepError(step: number, value: any, risk?: any, exposure?: unknown) {
+  if (step === 2 && isCoalTstOccasionalNegative(value, exposure, risk) && !annex13DeclarationReviewed(risk,value)) return 'Revise o resultado negativo e confirme o aceite final para continuar.';
+  if (step === 2) {
+    const coalError = coalPermanenceReviewError(value, exposure, risk);
+    if (coalError) return coalError;
+  }
   if (step === 2 && risk &&
     (value?.annex13Declaration?.statement?.trim() || value?.annex13Declaration?.reviewed) &&
     !annex13DeclarationReviewed(risk, value))
@@ -35,4 +41,12 @@ export function annex13WizardStepError(step: number, value: any, risk?: any) {
     !value?.realActivity?.trim()
   )
     return 'Descreva a atividade real para as referências selecionadas.';
+}
+
+/** Existing valid content unlocks its following step without replaying the wizard. */
+export function annex13WizardReachableStep(value: any, risk?: any, exposure?: unknown) {
+  if (!value?.realActivity?.trim() || annex13WizardStepError(0, value, risk, exposure)) return 0;
+  if (annex13WizardStepError(1, value, risk, exposure)) return 1;
+  if (annex13WizardStepError(2, value, risk, exposure)) return 2;
+  return 3;
 }

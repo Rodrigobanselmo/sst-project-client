@@ -4,6 +4,7 @@ import {
   biologicalReview,
 } from './biological-review';
 export type RiskInsalubritySource = {
+  activities?: { normativeCode?: string; activityType?: string }[];
   name?: string | null;
   esocialCode?: string | null;
   type?: string | null;
@@ -41,8 +42,31 @@ const statuses: Record<string, string> = {
 export function nr15ChemicalReview(
   risk: RiskInsalubritySource,
 ): Nr15ChemicalReview | null {
-  if (risk.type && risk.type !== 'QUI') return null;
-  const value = risk.json?.nr15ChemicalReview;
+  // This expressly listed physical operation remains FIS; other physical agents stay outside this review.
+  const telegraphy = risk.type === 'FIS' && risk.activities?.some((activity) =>
+    activity.activityType === 'INSALUBRIDADE' &&
+    activity.normativeCode === 'NR15_A13_COMPLETION_MORSE',
+  );
+  if (risk.type && risk.type !== 'QUI' && !telegraphy) return null;
+  const physical = risk.json?.physicalReview as {
+    version?: string;
+    identity?: { name?: string };
+    nr15?: { annex?: string; status?: string; referenceDegree?: string; condition?: string; subject?: string };
+  } | undefined;
+  if (telegraphy && (physical?.version !== 'PHYSICAL_LEGAL_REVIEW_20261213' ||
+      physical.identity?.name !== risk.name || physical.nr15?.annex !== '13' ||
+      physical.nr15.status !== 'LISTED' || physical.nr15.referenceDegree !== 'MED' ||
+      !physical.nr15.condition || !physical.nr15.subject)) return null;
+  const value = telegraphy ? {
+    version: 'NR15_CHEMICAL_REVIEW_20261212',
+    status: 'CONDITIONAL_ACTIVITY',
+    annex: '13',
+    subject: physical!.nr15!.subject,
+    condition: physical!.nr15!.condition,
+    referenceDegree: 'MED',
+    possibleDegrees: ['MED'],
+    identity: { name: risk.name, cas: risk.cas || null },
+  } : risk.json?.nr15ChemicalReview;
   if (!value || typeof value !== 'object') return null;
   const r = value as Partial<Nr15ChemicalReview>;
   if (

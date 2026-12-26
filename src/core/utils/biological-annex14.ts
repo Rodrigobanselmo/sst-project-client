@@ -21,6 +21,7 @@ export type BiologicalOperation = {
 };
 export type BiologicalConditions = {
   version: 1 | 2;
+  professionalReview?: { version: 1; accepted: boolean; context: string };
   interpretation?: 'TST_448_II' | 'NR15_LITERAL';
   conclusionMode?: 'NR15_LITERAL' | 'TST' | 'PROFESSIONAL';
   professionalBasis?: string;
@@ -162,7 +163,7 @@ export function biologicalProfessionalTextSuggestion(risk: any, row: any, condit
       ? 'A caracterização não confirmou ' + denied.join(' e ') + ', condição necessária à hipótese examinada no Anexo 14 da NR-15.'
       : sanitary ? 'A atividade caracterizada compreende a higienização de instalações sanitárias de uso público ou coletivo de grande circulação, a coleta dos respectivos resíduos e o contato efetivo com essas instalações ou materiais.'
       : o.kind === 'URBAN' ? 'A atividade caracterizada consiste na coleta ou industrialização de lixo urbano, com contato efetivo pertinente às operações previstas no Anexo 14 da NR-15.'
-      : h.code === 'NR15_14_05' ? 'A caracterização compreende cuidados da saúde humana, com contato com pacientes ou objetos de seu uso sem esterilização prévia, hipótese prevista no Anexo 14 da NR-15. A hipótese selecionada no cadastro é de cuidados da saúde humana, em grau médio (20%).'
+      : h.code === 'NR15_14_05' ? 'A caracterização compreende cuidados da saúde humana, com contato com pacientes ou objetos de seu uso sem esterilização prévia, hipótese prevista no Anexo 14 da NR-15. A hipótese examinada é de cuidados da saúde humana, em grau médio (20%).'
       : 'A atividade e o contato caracterizados correspondem à hipótese de ' + h.title.toLowerCase() + ', prevista no Anexo 14 da NR-15.';
     paragraphs.push(description + ' O contato caracterizado é ' + frequency + '.');
 
@@ -203,8 +204,9 @@ const keys = (v: any, allowed: string[]) => Object.keys(v).every((k) => allowed.
 export function validBiologicalConditions(c: any): c is BiologicalConditions {
   return (
     object(c) &&
-    keys(c, ['version', 'interpretation', 'conclusionMode', 'professionalBasis', 'professionalSanitaryInterpretation', 'professionalDivergenceBasis', 'professionalConclusion', 'professionalResult', 'literalBasis', 'notes', 'references', 'operations']) &&
+    keys(c, ['professionalReview', 'version', 'interpretation', 'conclusionMode', 'professionalBasis', 'professionalSanitaryInterpretation', 'professionalDivergenceBasis', 'professionalConclusion', 'professionalResult', 'literalBasis', 'notes', 'references', 'operations']) &&
     [1, 2].includes(c.version) &&
+    (c.professionalReview === undefined || (object(c.professionalReview) && keys(c.professionalReview, ['version','accepted','context']) && c.professionalReview.version===1 && typeof c.professionalReview.accepted==='boolean' && typeof c.professionalReview.context==='string' && c.professionalReview.context.length<=64000)) &&
     (c.interpretation === undefined || ['TST_448_II', 'NR15_LITERAL'].includes(c.interpretation)) &&
     (c.conclusionMode === undefined || ['NR15_LITERAL', 'TST', 'PROFESSIONAL'].includes(c.conclusionMode)) &&
     (c.professionalResult === undefined || ['MED', 'MAX', 'NONE'].includes(c.professionalResult)) &&
@@ -310,7 +312,7 @@ export function biologicalNeutralizationSignature(row: any, operation: Biologica
   ]);
 }
 
-export function evaluateBiologicalAnnex14(risk: any, row: any): BiologicalResult {
+export function biologicalPreview(risk: any, row: any): BiologicalResult {
   const a = row?.activities || {},
     c = a.biologicalConditions as BiologicalConditions | undefined;
   const mode = c?.conclusionMode;
@@ -414,7 +416,7 @@ export function evaluateBiologicalAnnex14(risk: any, row: any): BiologicalResult
     const activity = sanitary
       ? 'A atividade caracterizada compreende a higienização de instalações sanitárias de uso público ou coletivo de grande circulação, a coleta dos respectivos resíduos e o contato efetivo com essas instalações ou materiais. Embora esses serviços não sejam a própria coleta ou industrialização de lixo urbano descrita no Anexo 14, considerando a Súmula 448, II, do TST, aplica-se a esse cenário o tratamento previsto no Anexo 14 para o lixo urbano. '
       : h.code === 'NR15_14_05'
-        ? 'A avaliação confirmou o atendimento em cuidados da saúde humana, com contato com pacientes ou objetos de seu uso sem esterilização prévia. A hipótese selecionada no cadastro é a de cuidados da saúde humana em grau médio (20%), prevista no Anexo 14 da NR-15. '
+        ? 'A avaliação confirmou o atendimento em cuidados da saúde humana, com contato com pacientes ou objetos de seu uso sem esterilização prévia. A hipótese examinada é a de cuidados da saúde humana em grau médio (20%), prevista no Anexo 14 da NR-15. '
         : o.kind === 'URBAN'
           ? 'A avaliação confirmou a realização de coleta ou industrialização de lixo urbano e o contato efetivo pertinente a essas operações, atividades expressamente previstas no Anexo 14 da NR-15. '
           : 'A atividade examinada e o contato efetivo caracterizado atendem às condições da hipótese de ' + h.title.toLowerCase() + ', prevista no Anexo 14 da NR-15. ';
@@ -495,8 +497,8 @@ export function biologicalCirculationBasis(c: BiologicalConditions, o: Biologica
 }
 /** Upgrade only an explicit editor draft, never stored rows or historical snapshots. */
 export function biologicalGuidedDraft(c?: BiologicalConditions): BiologicalConditions {
-  if (!c) return { version: 2, operations: [] };
-  return { ...c, version: 2, operations: c.operations.map(o => {
+  if (!c) return { version: 2, operations: [], professionalReview: {version:1,accepted:false,context:''} };
+  return { ...c, professionalReview:c.professionalReview || {version:1,accepted:false,context:''}, version: 2, operations: c.operations.map(o => {
     const next = { ...o };
     if (c.version === 1 && (o.activityConfirmed !== 'YES' || o.settingConfirmed !== 'YES')) {
       // Reconfirm concrete facts rather than turn an old denial/unknown into a positive result.
@@ -513,9 +515,17 @@ export function biologicalGuidedDraft(c?: BiologicalConditions): BiologicalCondi
 export function synchronizeBiologicalMutation(patch: any, previous: any, risk: any): any {
   if (!biologicalCodes(risk).length) return patch;
   const ownActivities = Object.prototype.hasOwnProperty.call(patch, 'activities');
-  const activities = ownActivities ? patch.activities : previous?.activities;
+  let activities = ownActivities ? patch.activities : previous?.activities;
+  if (activities?.biologicalConditions && !activities.biologicalConditions.professionalReview) {
+    activities={...activities,biologicalConditions:{...activities.biologicalConditions,professionalReview:{version:1,accepted:false,context:''}}};
+    patch={...patch,activities};
+  }
   if (!activities?.biologicalConditions) return patch;
   if (!validBiologicalActivities(activities, risk)) throw new Error('Condições do Anexo 14 inválidas.');
+  const effectiveExposure=Object.prototype.hasOwnProperty.call(patch,'exposure')?patch.exposure:(biologicalExposureFromActivities(activities) ?? previous?.exposure);
+  if(activities.biologicalConditions.professionalReview?.accepted && !biologicalReviewAccepted(risk,{...previous,...patch,exposure:effectiveExposure,activities})){
+    activities={...activities,biologicalConditions:{...activities.biologicalConditions,professionalReview:{version:1,accepted:false,context:''}}};patch={...patch,activities};
+  }
   const explicitExposure = Object.prototype.hasOwnProperty.call(patch, 'exposure');
   const nextExposure = biologicalExposureFromActivities(activities);
   if (explicitExposure) {
@@ -529,4 +539,25 @@ export function synchronizeBiologicalMutation(patch: any, previous: any, risk: a
     return { ...patch, exposure: nextExposure };
   }
   return patch;
+}
+
+/** Stable scenario identity; acceptance is explicit and never inferred from saving. */
+export function biologicalReviewContext(risk:any,row:any):string {
+  const a=row?.activities || {},c=a.biologicalConditions || {};
+  const {professionalReview,...conditions}=c;
+  const stable=(v:any):any=>Array.isArray(v)?v.map(stable):v && typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>[k,stable(v[k])])):v;
+  return JSON.stringify(stable({riskId:risk?.id,degree:risk?.grauInsalubridade,exposure:row?.exposure ?? biologicalExposureFromActivities(a),realActivity:a.realActivity || '',selection:(a.activities || []).filter((v:any)=>v.activityType==='INSALUBRIDADE').map((v:any)=>({code:v.normativeCode,reference:v.optionalReferenceId})).sort((a:any,b:any)=>String(a.code).localeCompare(String(b.code))),conditions,epi:biologicalEpiEvidence(row).signature,probability:row?.probability ?? null,level:row?.level ?? null,severity:risk?.severity ?? null}));
+}
+export function biologicalReviewAccepted(risk:any,row:any):boolean {
+ const r=row?.activities?.biologicalConditions?.professionalReview;
+ return r?.accepted===true && r.context===biologicalReviewContext(risk,row);
+}
+/** Legacy saved conclusions remain readable. Every edited scenario uses explicit review. */
+export function evaluateBiologicalAnnex14(risk:any,row:any):BiologicalResult {
+ const result=biologicalPreview(risk,row);
+ if(row?.activities?.biologicalConditions?.professionalReview && !biologicalReviewAccepted(risk,row) && ['CHARACTERIZED','NOT_CHARACTERIZED'].includes(result.status)) {
+  const message='A avaliação de insalubridade permanece pendente de revisão profissional para as condições atuais de exposição.';
+  return {...result,status:'REVIEW',degree:null,headline:'Conclusão de insalubridade pendente de revisão profissional',conclusion:message,basis:result.basis,pending:[message],operations:result.operations.map(o=>({...o,status:'REVIEW' as const,degree:null,reason:message}))};
+ }
+ return result;
 }

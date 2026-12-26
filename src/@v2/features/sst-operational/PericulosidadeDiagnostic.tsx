@@ -1,3 +1,5 @@
+import { Sumula364Tooltip } from './Sumula364Tooltip';
+import { CltLiteralTooltip } from './CltLiteralTooltip';
 import {
   isRadiationRisk,
   radiationSelections,
@@ -16,9 +18,7 @@ import { FLAMMABLES_PUBLIC_SOURCE as FLAMMABLES_SOURCE } from 'core/utils/flamma
 import { selectedExplosivesOperations } from 'core/utils/explosives-operations';
 import { isExplosivesLoadingActivity } from 'core/utils/explosives-loading';
 import { isExplosivesPrimingActivity } from 'core/utils/explosives-priming';
-import EditOutlined from '@mui/icons-material/EditOutlined';
 import RestoreRounded from '@mui/icons-material/RestoreRounded';
-import RefreshRounded from '@mui/icons-material/RefreshRounded';
 import { useState } from 'react';
 import { useQuery } from 'react-query';
 import {
@@ -172,12 +172,14 @@ export function PericulosidadeDiagnostic({
   workspaceId,
   readOnly = false,
   onInterpretationChange,
+  onReview,
 }: {
   row: Partial<IRiskData>;
   risk: IRiskFactors;
   companyId: string;
   workspaceId?: string;
   readOnly?: boolean;
+  onReview?: () => void;
   onInterpretationChange?: (
     choice: PericulosidadeInterpretation,
   ) => Promise<void>;
@@ -401,33 +403,7 @@ export function PericulosidadeDiagnostic({
                   flexWrap="wrap"
                   spacing={4}
                 >
-                  <SActionButton
-                    appearance="command"
-                    aria-label="Atualizar conclusão"
-                    title="Atualizar conclusão"
-                    aria-busy={query.isFetching}
-                    disabled={!workspaceId || query.isFetching}
-                    onClick={() => query.refetch()}
-                    sx={{
-                      minWidth: 24,
-                      minHeight: 24,
-                      width: 24,
-                      height: 24,
-                      p: 0,
-                      '&&, &&:hover, &&:active, &&.Mui-disabled': {
-                        background: 'transparent',
-                        border: 0,
-                        boxShadow: 'none',
-                        backdropFilter: 'none',
-                      },
-                    }}
-                  >
-                    {query.isFetching ? (
-                      <CircularProgress size={14} color="inherit" />
-                    ) : (
-                      <RefreshRounded sx={{ fontSize: 16 }} />
-                    )}
-                  </SActionButton>
+
                   {supportsInterpretation && (
                     <RadioGroup
                       row
@@ -453,13 +429,6 @@ export function PericulosidadeDiagnostic({
                               },
                             ]
                           : []),
-                        {
-                          value: normativeFrequency
-                            ? 'SUMULA_NOT_REQUIRED'
-                            : 'TST_364',
-                          label: 'Considerar Súmula 364, I, do TST',
-                          unavailable: normativeFrequency,
-                        },
                         ...(supportsLiteral
                           ? [
                               {
@@ -468,6 +437,13 @@ export function PericulosidadeDiagnostic({
                               },
                             ]
                           : []),
+                        {
+                          value: normativeFrequency
+                            ? 'SUMULA_NOT_REQUIRED'
+                            : 'TST_364',
+                          label: 'Considerar Súmula 364, I, do TST',
+                          unavailable: normativeFrequency,
+                        },
                         {
                           value: 'PROFESSIONAL',
                           label: 'Posicionamento técnico próprio',
@@ -484,7 +460,7 @@ export function PericulosidadeDiagnostic({
                         }) => (
                           <Tooltip
                             key={value}
-                            title={unavailable ? sumulaTooltip : ''}
+                            title={value === 'CLT_193_LITERAL' ? <CltLiteralTooltip /> : (value === 'TST_364' && !normativeFrequency) || value === 'SUMULA_NOT_REQUIRED' ? <Sumula364Tooltip note={unavailable ? sumulaTooltip : undefined} /> : ''}
                             arrow
                           >
                             <Box
@@ -611,21 +587,13 @@ export function PericulosidadeDiagnostic({
                 spacing={4}
                 sx={{ mb: 4, flexWrap: 'wrap', gap: 4 }}
               >
-                {conclusionDraft === null && (
+                {onReview && (
                   <SActionButton
-                    size="small"
-                    startIcon={<EditOutlined />}
-                    disabled={
-                      readOnly ||
-                      choiceBusy ||
-                      !onInterpretationChange ||
-                      !data.activityConclusion
-                    }
-                    onClick={() =>
-                      setConclusionDraft(data.activityConclusion || '')
-                    }
+                    glassRelief
+                    disabled={readOnly || choiceBusy}
+                    onClick={onReview}
                   >
-                    Editar conclusão
+                    Revisar avaliação
                   </SActionButton>
                 )}
                 {(data.conclusionCustomized || conclusionDraft !== null) && (
@@ -691,7 +659,7 @@ export function PericulosidadeDiagnostic({
               ) : (
                 conclusionParagraphs(
                   scopedConclusion ||
-                    'Ainda não há conclusão disponível para este cadastro.',
+                    'Os elementos técnicos disponíveis ainda não permitem emitir a conclusão da avaliação.',
                   data,
                 )
               )}

@@ -1,3 +1,4 @@
+import { coalPermanenceAssessment, coalPermanenceBasis } from './coal-permanence';
 import { zeroExposureEvidenceValidated } from './zero-exposure-hold';
 import { annex13ScenarioParts, annex13ControlsNarrative } from './annex13-scenario-narrative';
 import { resolveDisplayedOccupationalRisk } from './helpers/matriz';
@@ -15,6 +16,8 @@ function annex13Narrative(
   pending: boolean,
   exposureNarrative: string,
   controlsNarrative: string,
+  notCharacterized = false,
+  conclusionOverride?: string,
 ) {
   const activities = [
     ...new Set<string>(
@@ -42,8 +45,10 @@ function annex13Narrative(
   });
   const quotes = activities.map((text) => `“${text}”`).join('; ');
   const citation = `${quotes}${/[.!?]”$/.test(quotes) ? '' : '.'}`;
-  const ending = pending
+  const ending = !pending && conclusionOverride ? conclusionOverride : pending
     ? 'A conclusão depende do esclarecimento das condições indicadas abaixo.'
+    : notCharacterized
+    ? 'A frequência caracterizada não atende ao requisito de permanência pelo critério aplicado, não se caracterizando a insalubridade por essa hipótese.'
     : `A correspondência entre a operação examinada e ${activities.length === 1 ? 'essa hipótese normativa' : 'essas hipóteses normativas'}, consideradas ${controlsNarrative ? 'as condições de exposição e as medidas de controle avaliadas' : 'as condições de exposição caracterizadas'}, fundamenta o enquadramento${degree ? ` em grau ${degree}` : ''}.`;
   return { explanation: `${prefix}${citation} ${exposureNarrative}${controlsNarrative ? ` ${controlsNarrative}` : ''} ${ending}`, quotationRanges };
 }
@@ -156,7 +161,10 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
       ],
   );
   const classification = resolveDisplayedOccupationalRisk({ ...row, severity: risk.severity ?? row?.evaluatedSeverity })?.label;
-  const exposureNarrative = annex13ExposureNarrative(row?.exposure, classification);
+  const coal = coalPermanenceAssessment(value, row?.exposure, risk);
+  if (coal?.state === 'PENDING') reasons.push(coal.message);
+  const notCharacterized = coal?.state === 'NOT_CHARACTERIZED';
+  const exposureNarrative = annex13ExposureNarrative(row?.exposure, classification, coal?.narrative);
   const scenarioParts = annex13ScenarioParts(realActivity);
   const controlsNarrative = annex13ControlsNarrative(row, scenarioParts.controls);
   const pending = reasons.length > 0;
@@ -178,14 +186,20 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
     pending,
     exposureNarrative,
     controlsNarrative,
+    notCharacterized,
+    coal && 'conclusion' in coal ? coal.conclusion : undefined,
   );
   return {
     pending,
+    coalBasis: coal ? coalPermanenceBasis(value) : null,
+    characterized: !pending && !zeroExposure && !notCharacterized && degreeLabels.length === 1,
     zeroExposure,
     headline: zeroExposure
       ? evidenceValidated && !pending ? 'Regime de nenhuma exposição — atendimento demonstrado.' : 'Regime de nenhuma exposição — atendimento não demonstrado.'
       : pending
       ? 'Conclusão de insalubridade pendente de revisão.'
+      : notCharacterized
+        ? value.annex13Declaration?.coalPermanence?.mode === 'PROFESSIONAL' ? 'Não caracterizada a insalubridade pelo posicionamento técnico fundamentado.' : 'Não caracterizada a insalubridade pelo critério de permanência adotado.'
       : degreeLabels.length === 1
         ? `Caracterizada a insalubridade em grau ${degreeLabels[0]}.`
         : 'Conclusão de insalubridade pendente de definição do grau.',

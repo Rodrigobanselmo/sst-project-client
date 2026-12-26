@@ -130,6 +130,7 @@ export function CharacterizationRecordNavigation({
             )}
             data-compact-navigation-node="true"
             data-navigation-circuit-group="current-record"
+            title={value.name}
             data-nav-active="true"
             appearance="brand-light"
             disabled={disabled || !!pendingSelection}
@@ -139,7 +140,9 @@ export function CharacterizationRecordNavigation({
             aria-expanded={Boolean(anchor)}
             onClick={hoverWheel.openByClick}
           >
-            {value.name || `Carregando ${label}…`}
+            <Box component="span" data-navigation-record-name="true">
+              {value.name || `Carregando ${label}…`}
+            </Box>
           </SActionButton>
           <CompactNavigationBranch
             id={`record-${kind}`}
@@ -249,7 +252,9 @@ export function CharacterizationRecordNavigation({
                   whiteSpace: 'nowrap',
                 }}
               >
-                {value.name || `Carregando ${label}…`}
+                <Box component="span" data-navigation-record-name="true">
+              {value.name || `Carregando ${label}…`}
+            </Box>
               </Box>
             </SActionButton>
           )}

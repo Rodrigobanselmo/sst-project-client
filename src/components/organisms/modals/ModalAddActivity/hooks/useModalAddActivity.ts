@@ -1,3 +1,11 @@
+import {isNr15ActivityRisk} from 'core/utils/nr15-activity-review';
+import { isRadiationReviewRisk, radiationReviewAccepted } from 'core/utils/radiation-review';
+import { isAnnex6Risk, annex6ReviewAccepted } from 'core/utils/annex6-review';
+import { isAnnex5Risk, annex5ReviewAccepted } from 'core/utils/annex5-review';
+import { isAnnex4Risk, annex4ReviewAccepted } from 'core/utils/annex4-review';
+import { isAnnex3Risk, annex3ReviewAccepted } from 'core/utils/annex3-review';
+import { isAnnex2Risk, annex2ReviewAccepted } from 'core/utils/annex2-review';
+import { isAnnex1Risk, annex1ReviewAccepted } from 'core/utils/annex1-review';
 import { Annex13Declaration, annex13DeclarationError } from 'core/utils/annex13-declaration';
 import { prepareActivityDraftForSave, persistActivityDraft } from 'core/utils/save-activity-draft';
 import {
@@ -13,6 +21,7 @@ import {
   BiologicalConditions,
   validBiologicalActivities,
   biologicalCodes,
+  biologicalReviewAccepted,
   biologicalExposureFromActivities,
 } from 'core/utils/biological-annex14';
 import type { RadiationConditions } from 'core/utils/radiation-conditions';
@@ -46,6 +55,7 @@ import { useMutUpdateCompany } from 'core/services/hooks/mutations/manager/compa
 import { heatSchema } from '../../../../../core/utils/schemas/heat.schema';
 
 export const initialActivityState = {
+  nr15ActivityReview: undefined as import('core/utils/nr15-activity-review').Nr15ActivityReview | undefined,
   risk: {
     stel: '',
     twa: '',
@@ -55,6 +65,13 @@ export const initialActivityState = {
   } as IRiskFactors,
   activities: [],
   realActivity: '',
+  radiationReview: undefined as import('core/utils/radiation-review').RadiationReview | undefined,
+  annex6Review: undefined as import('core/utils/annex6-review').Annex6Review | undefined,
+  annex5Review: undefined as import('core/utils/annex5-review').Annex5Review | undefined,
+  annex4Review: undefined as import('core/utils/annex4-review').Annex4Review | undefined,
+  annex3Review: undefined as import('core/utils/annex3-review').Annex3Review | undefined,
+  annex2Review: undefined as import('core/utils/annex2-review').Annex2Review | undefined,
+  annex1Review: undefined as import('core/utils/annex1-review').Annex1Review | undefined,
   annex13Declaration: undefined as Annex13Declaration | undefined,
   epis: [] as any[],
   occupationalRiskData: undefined as any,
@@ -87,6 +104,15 @@ export const initialActivityState = {
 };
 
 interface ISubmit {
+  nr15ActivityReview?: import('core/utils/nr15-activity-review').Nr15ActivityReview;
+  radiationReview?: import('core/utils/radiation-review').RadiationReview;
+  annex6Review?: import('core/utils/annex6-review').Annex6Review;
+  annex5Review?: import('core/utils/annex5-review').Annex5Review;
+  annex4Review?: import('core/utils/annex4-review').Annex4Review;
+  annex3Review?: import('core/utils/annex3-review').Annex3Review;
+  annex2Review?: import('core/utils/annex2-review').Annex2Review;
+  annex1Review?: import('core/utils/annex1-review').Annex1Review;
+  periculosidadeInterpretation?: import('core/interfaces/api/IRiskData').PericulosidadeInterpretation;
   annex13Declaration?: Annex13Declaration;
   benzeneAssessment?: BenzeneAssessment;
   benzenePrevention?: BenzenePrevention;
@@ -218,6 +244,15 @@ export const useModalAddActivity = () => {
           'explosivesOperationConditions',
           initialDataRef.current.explosivesOperationConditions,
         );
+        setValue('annex1Review', initialDataRef.current.annex1Review);
+        setValue('annex2Review', initialDataRef.current.annex2Review);
+        setValue('annex3Review', initialDataRef.current.annex3Review);
+        setValue('nr15ActivityReview', initialDataRef.current.nr15ActivityReview);
+        setValue('radiationReview', initialDataRef.current.radiationReview);
+        setValue('annex6Review', initialDataRef.current.annex6Review);
+        setValue('annex5Review', initialDataRef.current.annex5Review);
+        setValue('annex4Review', initialDataRef.current.annex4Review);
+        setValue('periculosidadeInterpretation', (initialDataRef.current as any).periculosidadeInterpretation);
         setValue('annex13Declaration', initialDataRef.current.annex13Declaration);
         setValue('realActivity', initialDataRef.current.realActivity);
         setValue('benzeneAssessment', initialDataRef.current.benzeneAssessment);
@@ -243,7 +278,7 @@ export const useModalAddActivity = () => {
   const onCloseUnsaved = () => {
     if (saving) return;
     // Preparing a compatible biological draft is not a user edit.
-    if (biologicalCodes(data.risk).length && !isDirty) {
+    if ((isNr15ActivityRisk(data.risk) || data.risk?.id === '576dbd4f-314f-4d33-b6db-8937661d3fff' || biologicalCodes(data.risk).length || isAnnex1Risk(data.risk) || isAnnex2Risk(data.risk) || isAnnex3Risk(data.risk) || isAnnex4Risk(data.risk) || isAnnex5Risk(data.risk) || isAnnex6Risk(data.risk) || isRadiationReviewRisk(data.risk)) && !isDirty) {
       onClose();
       return;
     }
@@ -304,6 +339,7 @@ export const useModalAddActivity = () => {
     const declarationError = annex13DeclarationError(dataFrom);
     if (declarationError) { setError('realActivity', {type:'validate',message:declarationError}); return; }
     const submit = {
+      nr15ActivityReview: dataFrom.nr15ActivityReview,
       annex13Declaration: dataFrom.annex13Declaration,
       benzeneAssessment: dataFrom.benzeneAssessment,
       benzenePrevention: dataFrom.benzenePrevention,
@@ -314,8 +350,14 @@ export const useModalAddActivity = () => {
         ...activity,
       })),
       realActivity: dataFrom.realActivity,
-      periculosidadeInterpretation: (initialDataRef.current as any)
-        .periculosidadeInterpretation,
+      periculosidadeInterpretation: (isAnnex1Risk(data.risk) || isAnnex2Risk(data.risk) || isAnnex3Risk(data.risk) || isAnnex4Risk(data.risk) || isAnnex5Risk(data.risk) || isAnnex6Risk(data.risk) || isRadiationReviewRisk(data.risk)) ? dataFrom.periculosidadeInterpretation : (initialDataRef.current as any).periculosidadeInterpretation,
+      ...(isAnnex1Risk(data.risk) ? {annex1Review:dataFrom.annex1Review} : {}),
+      ...(isAnnex2Risk(data.risk) ? {annex2Review:dataFrom.annex2Review} : {}),
+      ...(isAnnex3Risk(data.risk) ? {annex3Review:dataFrom.annex3Review} : {}),
+      ...(isRadiationReviewRisk(data.risk) ? {radiationReview:dataFrom.radiationReview} : {}),
+      ...(isAnnex6Risk(data.risk) ? {annex6Review:dataFrom.annex6Review} : {}),
+      ...(isAnnex5Risk(data.risk) ? {annex5Review:dataFrom.annex5Review} : {}),
+      ...(isAnnex4Risk(data.risk) ? {annex4Review:dataFrom.annex4Review} : {}),
       electricityConditions,
       radiationConditions: dataFrom.radiationConditions
         ? {
@@ -358,6 +400,14 @@ export const useModalAddActivity = () => {
       });
       return;
     }
+    if(next.biologicalConditions && !biologicalReviewAccepted(data.risk,{...data.occupationalRiskData,epis:data.epis,exposure:biologicalExposureFromActivities(next),activities:next})){setSubmitError('Confirme o aceite profissional para o cenário atual antes de salvar.');return;}
+    if (isAnnex1Risk(data.risk) && !annex1ReviewAccepted(data.risk,{...data.occupationalRiskData,exposure:data.exposure,activities:next})) {setSubmitError('Confirme o aceite profissional para o cenário atual.');return;}
+    if (isAnnex2Risk(data.risk) && !annex2ReviewAccepted(data.risk,{...data.occupationalRiskData,exposure:data.exposure,activities:next})) {setSubmitError('Confirme o aceite profissional para o cenário atual.');return;}
+    if (isAnnex3Risk(data.risk) && !annex3ReviewAccepted(data.risk,{...data.occupationalRiskData,exposure:data.exposure,activities:next})) {setSubmitError('Confirme o aceite profissional para o cenário atual.');return;}
+    if (isRadiationReviewRisk(data.risk) && !radiationReviewAccepted(data.risk,{...data.occupationalRiskData,exposure:data.exposure,activities:next})) {setSubmitError('Confirme o aceite profissional para o cenário atual.');return;}
+    if (isAnnex6Risk(data.risk) && !annex6ReviewAccepted(data.risk,{...data.occupationalRiskData,exposure:data.exposure,activities:next})) {setSubmitError('Confirme o aceite profissional para o cenário atual.');return;}
+    if (isAnnex5Risk(data.risk) && !annex5ReviewAccepted(data.risk,{...data.occupationalRiskData,exposure:data.exposure,activities:next})) {setSubmitError('Confirme o aceite profissional para o cenário atual.');return;}
+    if (isAnnex4Risk(data.risk) && !annex4ReviewAccepted(data.risk,{...data.occupationalRiskData,exposure:data.exposure,activities:next})) {setSubmitError('Confirme o aceite profissional para o cenário atual.');return;}
     setSaving(true);
     const result = await persistActivityDraft(
       () => data.onCreate?.(

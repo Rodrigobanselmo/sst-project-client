@@ -1,5 +1,7 @@
 import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
 
+import { Box } from '@mui/material';
+
 import SText from 'components/atoms/SText';
 import STooltip from 'components/atoms/STooltip';
 import { SMenuSimpleFilter } from 'components/molecules/SMenuSearch/SMenuSimpleFilter';
@@ -173,12 +175,53 @@ export const GhoSelect: FC<{ children?: any } & IGHOTypeSelectProps> = ({
             </SText>
           );
 
-        const name = getText(option.id);
+        const originLabel = resolveOriginRiskName(
+          ghoTree[option.id]?.type,
+          hierarchyTypeLabels,
+        );
         return (
           <STooltip withWrapper placement="bottom-end" title={option.name}>
-            <SText fontSize={13} my={-2}>
-              {name}
-            </SText>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                flexDirection: 'column',
+                gap: 3,
+                py: 4,
+                width: '100%',
+                minWidth: 0,
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+              }}
+            >
+              {originLabel && (
+                <Box
+                  component="span"
+                  data-entity-type-tag
+                  sx={{
+                    flexShrink: 0,
+                    px: 4,
+                    py: 1,
+                    border: '1px solid',
+                    borderColor: 'text.secondary',
+                    borderRadius: '999px',
+                    bgcolor: 'action.selected',
+                    color: 'text.primary',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {originLabel}
+                </Box>
+              )}
+              <SText
+                fontSize={13}
+                sx={{ width: '100%', minWidth: 0, overflowWrap: 'anywhere', lineHeight: 1.6 }}
+              >
+                {option.name}
+              </SText>
+            </Box>
           </STooltip>
         );
       }}

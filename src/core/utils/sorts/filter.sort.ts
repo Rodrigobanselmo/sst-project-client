@@ -1,3 +1,7 @@
+import { requiresZeroExposureHold } from '../zero-exposure-hold';
+import { matrixRiskMap } from 'core/constants/maps/matriz-risk.constant';
+import { isActiveRecommendation } from 'components/organisms/main/Tree/OrgTree/components/RiskTool/utils/calculateSuggestedResidualProbability.util';
+import { resolveDisplayedOccupationalRisk, resolveDisplayedResidualOccupationalRisk } from '../helpers/matriz';
 import { sortNumber } from './number.sort';
 import { sortString } from './string.sort';
 
@@ -8,6 +12,28 @@ export const sortFilter = function (
   field?: string,
 ) {
   if (!field) return 0;
+  if (field === 'occupationalRisk' || field === 'residualRisk') {
+    if (order !== 'asc' && order !== 'desc') return 0;
+    const level = (row: any): number | null => {
+      const severity = row.riskFactor?.severity ?? row.risk?.severity ?? row.evaluatedSeverity;
+      const currentRisk = requiresZeroExposureHold(row.riskFactor ?? row.risk, row)
+        ? matrixRiskMap[6]
+        : resolveDisplayedOccupationalRisk({ ...row, severity });
+      const risk = field === 'residualRisk'
+        ? resolveDisplayedResidualOccupationalRisk({
+            ...row, severity, currentRisk,
+            hasRecommendations: Array.isArray(row.recs) ? row.recs.some(isActiveRecommendation) : !!row.recs,
+          })
+        : currentRisk;
+      return risk?.level ? risk.level : null;
+    };
+    const left = level(a);
+    const right = level(b);
+    // Incomplete evaluations stay last in either direction.
+    if (left == null) return right == null ? 0 : 1;
+    if (right == null) return -1;
+    return order === 'asc' ? left - right : right - left;
+  }
   const arrayA = field ? a[field] : a;
   const arrayB = field ? b[field] : b;
 

@@ -9,6 +9,7 @@ export interface SideRowProps {
   riskData?: IRiskData;
   riskGroupId: string;
   cleanHierarchy?: boolean;
+  showDivider?: boolean;
   readOnly?: boolean;
   showOrigin?: boolean;
   showEditHereAction?: boolean;

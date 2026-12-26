@@ -1,15 +1,13 @@
+import { InsalubridadeDiagnosticHeader } from './InsalubridadeDiagnosticHeader';
 import { EsocialFormSection } from './EsocialFormSection';
 import { useState } from 'react';
-import { RefreshRounded } from '@mui/icons-material';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery } from 'react-query';
 import { api } from 'core/services/apiClient';
 import { ApiRoutesEnum } from 'core/enums/api-routes.enums';
-import { QueryEnum } from 'core/enums/query.enums';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { biologicalDiagnosticRow } from './biological-diagnostic-row';
 import { BiologicalAssessmentControls } from './BiologicalAssessmentControls';
 import { biologicalExposureFromActivities } from 'core/utils/biological-annex14';
-import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { Link, Stack, Typography } from '@mui/material';
 import {
   biologicalCodes,
@@ -35,7 +33,6 @@ export function BiologicalAnnex14Diagnostic({
   showProfessionalConclusion?: boolean;
   workspaceId?: string;
 }) {
-  const queryClient = useQueryClient();
   const { companyId } = useGetCompanyId();
   const coverageWorkspaceId = workspaceId || row.workspaceId;
   const coverage = useQuery<{ jobs: { id: string; name: string }[] }>(
@@ -87,7 +84,6 @@ export function BiologicalAnnex14Diagnostic({
     null,
   );
   const [saving, setSaving] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [basisExpanded, setBasisExpanded] = useState(false);
   const displayedRow = biologicalDiagnosticRow(
@@ -110,34 +106,6 @@ export function BiologicalAnnex14Diagnostic({
       setSaving(false);
     }
   };
-  const refresh = async () => {
-    setRefreshing(true);
-    setError('');
-    try {
-      if (!preview)
-        await queryClient.refetchQueries(
-          {
-            active: true,
-            predicate: (query) => {
-              const key = query.queryKey;
-              return (
-                Array.isArray(key) &&
-                key[0] === QueryEnum.RISK_DATA &&
-                key[1] === companyId &&
-                key.includes(row.riskFactorGroupDataId) &&
-                (key.includes(row.homogeneousGroupId) || key.includes(risk.id))
-              );
-            },
-          },
-          { throwOnError: true },
-        );
-      setDraft(null);
-    } catch {
-      setError('Não foi possível atualizar a conclusão. Tente novamente.');
-    } finally {
-      setRefreshing(false);
-    }
-  };
   if (!biologicalCodes(risk).length) return null;
   const d = evaluateBiologicalAnnex14(risk, displayedRow);
   const remainder = d.conclusion.slice(d.headline.length).trim();
@@ -152,28 +120,7 @@ export function BiologicalAnnex14Diagnostic({
   const mode = displayedRow.activities?.biologicalConditions?.conclusionMode;
   return (
     <Stack spacing={5} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-      <Typography color="text.primary" sx={{ fontWeight: 400 }}>
-        Insalubridade — NR-15, Anexo 14{preview ? ' — prévia não salva' : ''}
-      </Typography>
-      <Stack direction="row" alignItems="center" flexWrap="wrap" gap={4}>
-        {!preview && onEdit && (
-          <SActionButton onClick={onEdit} disabled={saving || refreshing}>
-            Revisar condições do Anexo 14
-          </SActionButton>
-        )}
-        <SActionButton
-          size="small"
-          startIcon={<RefreshRounded sx={{ fontSize: 16 }} />}
-          aria-label="Atualizar conclusão"
-          title="Atualizar conclusão"
-          aria-busy={refreshing}
-          loading={refreshing}
-          disabled={saving || disabled}
-          onClick={refresh}
-        >
-          Atualizar conclusão
-        </SActionButton>
-      </Stack>
+      <InsalubridadeDiagnosticHeader annex={14} preview={preview} onEdit={onEdit} disabled={saving || disabled}/>
       {error && (
         <Typography variant="body2" color="error.main" role="alert">
           {error}
@@ -199,7 +146,7 @@ export function BiologicalAnnex14Diagnostic({
               (o: any) => o.kind === 'SANITARY',
             ) || false
           }
-          disabled={disabled || saving || refreshing || !onChange}
+          disabled={disabled || saving || !onChange}
           onConditionsChange={(biologicalConditions) =>
             change({
               activities: { ...displayedRow.activities, biologicalConditions },

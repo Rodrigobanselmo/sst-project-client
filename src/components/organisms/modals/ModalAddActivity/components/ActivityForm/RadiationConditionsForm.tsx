@@ -21,7 +21,8 @@ export function RadiationConditionsForm({
   setValue,
   data,
   setRadiationDateValid,
-}: IUseModalActivity) {
+  reviewRequired = false,
+}: IUseModalActivity & { reviewRequired?: boolean }) {
   const activities = watch('activities'),
     saved = watch('radiationConditions');
   const selected = radiationSelections(activities);
@@ -93,6 +94,7 @@ export function RadiationConditionsForm({
         selecionada. Nome do fator, radionuclídeo, dosímetro e presença em
         estabelecimento de saúde não bastam. Controles, dose abaixo de limite e
         probabilidade residual não excluem automaticamente a periculosidade.
+        {reviewRequired && ' Complete as condições para confirmar o aceite e salvar a avaliação.'}
       </Alert>
       <SstDateField
         label="Data de referência da avaliação"

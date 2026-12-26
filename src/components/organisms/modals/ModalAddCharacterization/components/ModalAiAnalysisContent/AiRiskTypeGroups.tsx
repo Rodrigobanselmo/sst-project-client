@@ -32,6 +32,7 @@ export function AiRiskTypeGroups<T extends { type?: string }>({
   expandedKeys,
   onExpandedChange,
   renderRisk,
+  renderCategorySeparator,
   indentContent = true,
   categoryPills = false,
   groupKeyPrefix = '',
@@ -46,16 +47,20 @@ export function AiRiskTypeGroups<T extends { type?: string }>({
   risks: T[];
   expandedKeys: Set<string>;
   onExpandedChange: (key: string, expanded: boolean) => void;
-  renderRisk: (risk: T) => ReactNode;
+  renderRisk: (risk: T, index: number) => ReactNode;
+  renderCategorySeparator?: () => ReactNode;
 }) {
   return (
     <>
-      {Object.entries(riskTypeLabels).map(([type, label]) => {
+      {Object.entries(riskTypeLabels)
+        .filter(([type]) => risks.some((risk) => getCategory(risk) === type))
+        .map(([type, label], categoryIndex) => {
         const items = risks.filter((risk) => getCategory(risk) === type);
         if (!items.length) return null;
         const key = `${groupKeyPrefix}${aiRiskTypeGroupKey(type)}`;
         return (
           <Box key={key} sx={{ position: 'relative', my: '8px' }}>
+            {categoryIndex > 0 && renderCategorySeparator?.()}
             <Accordion
               expanded={expandedKeys.has(key)}
               onChange={(_, expanded) => onExpandedChange(key, expanded)}

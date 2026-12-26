@@ -1,3 +1,4 @@
+import { InsalubridadeSumulasLabel } from './InsalubridadeSumulasLabel';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import {
   FormControlLabel,
@@ -25,7 +26,7 @@ export function BiologicalAssessmentControls({
   exposure,
   sanitary,
   disabled,
-  onConditionsChange,
+  onConditionsChange: persistConditions,
   onExposureChange,
   showExposure = false,
 }: {
@@ -39,6 +40,11 @@ export function BiologicalAssessmentControls({
   onConditionsChange: (conditions: BiologicalConditions) => void;
   onExposureChange: (exposure: BiologicalExposure) => void;
 }) {
+  const onConditionsChange = (next: BiologicalConditions) =>
+    persistConditions({
+      ...next,
+      professionalReview: { version: 1, accepted: false, context: '' },
+    });
   const guidance = biologicalProfessionalGuidance(risk, row);
   const diverges = biologicalProfessionalDiverges(
     risk,
@@ -89,6 +95,7 @@ export function BiologicalAssessmentControls({
           <FormControlLabel
             key={choice.value}
             {...choice}
+            label={choice.value === 'TST' ? <InsalubridadeSumulasLabel epi /> : choice.label}
             disabled={disabled}
             sx={{
               m: 0,
