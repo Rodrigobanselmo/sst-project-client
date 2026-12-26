@@ -157,6 +157,10 @@ export interface IRiskFactors {
    * Leitura via API; writers devem fazer merge, nunca overwrite.
    */
   json?: {
+    asbestosAcgihReview?: {
+      version: 1;
+      sources: { title: string; url: string }[];
+    };
     rsdata?: unknown;
     ipvs?: {
       unit?: string;

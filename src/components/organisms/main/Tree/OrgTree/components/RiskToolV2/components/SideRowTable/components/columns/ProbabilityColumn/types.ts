@@ -5,7 +5,8 @@ import { ProbabilityCountSource } from 'components/organisms/modals/ModalAddProb
 import { IRiskDataRow } from '../../../types';
 
 export interface EpiColumnProps {
-  handleSelect: (values: Partial<IUpsertRiskData>) => void;
+  handleSelect: (values: Partial<IUpsertRiskData>, context?: any, onSaved?: (row: any) => void) => void | Promise<void>;
+  readOnly?: boolean;
   handleRemove?: (values: Partial<IUpsertRiskData>) => void;
   handleHelp?: (dataSelect: Partial<IUpsertRiskData>) => void;
   data?: IRiskDataRow;

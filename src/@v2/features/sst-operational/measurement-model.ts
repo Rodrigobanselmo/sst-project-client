@@ -1,3 +1,4 @@
+import { chemicalCriteria } from 'core/utils/chemical-measurement';
 const resultNames: Record<string, string> = {
   twaValue: 'Jornada — TWA',
   nr15ltValue: 'NR-15',
@@ -23,6 +24,8 @@ export function measurementOptions(
   type: string,
   risk?: { appendix?: string; esocialCode?: string; esocial?: { id?: string } },
 ) {
+  if (type === 'QUI')
+    return chemicalCriteria(risk).map((o) => ({ value: o.id, label: o.label }));
   const code = risk?.esocial?.id || risk?.esocialCode;
   const keys: Record<string, string[]> = {
     QUI: ['twaValue', 'nr15ltValue', 'stelValue', 'vmpValue'],

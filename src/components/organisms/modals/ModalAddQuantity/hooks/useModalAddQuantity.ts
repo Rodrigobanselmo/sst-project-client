@@ -1,3 +1,17 @@
+import {
+  currentChemicalRecords,
+  measurementFingerprint,
+  MeasurementChange,
+  MeasurementTimeline,
+} from 'core/utils/chemical-measurement-history';
+import { useQueryRisk } from 'core/services/hooks/queries/useQueryRisk/useQueryRisk';
+import {
+  chemicalCriteria,
+  chemicalLegacyProjection,
+  ChemicalResult,
+  sameCriterion,
+  resultNumber,
+} from 'core/utils/chemical-measurement';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -18,6 +32,10 @@ import { isSstMutationCancelled } from '@v2/features/sst-operational/mutation-de
 import { submitQuantityCallback } from './quantity-submission';
 
 export const initialQuantityState = {
+  chemicalMeasurementTimeline: undefined as MeasurementTimeline | undefined,
+  chemicalMeasurementVersion: undefined as number | undefined,
+  chemicalResults: {} as Record<string, ChemicalResult>,
+  legacyChemicalMeasurement: undefined as Record<string, unknown> | undefined,
   id: '',
   risk: {
     stel: '',
@@ -68,6 +86,7 @@ export const initialQuantityState = {
 };
 
 interface ISubmit {
+  chemicalDraft?: Record<string, { value?: string; evidence?: string }>;
   measuredOn?: string;
   selectedMeasurement?: string;
   selectionReason?: string;
@@ -119,9 +138,35 @@ export const useModalAddQuantity = () => {
 
   const { preventUnwantedChanges } = usePreventAction();
 
+  const [measurementError, setMeasurementError] = useState('');
+  const [measurementChanges, setMeasurementChanges] = useState<
+    Record<string, MeasurementChange>
+  >({});
   const [data, setData] = useState({
     ...initialQuantityState,
   });
+
+  const needsCatalog =
+    data.type === QuantityTypeEnum.QUI && data.risk?.json === undefined;
+  const catalogQuery = useQueryRisk(
+    { id: needsCatalog ? data.risk.id : '', companyId: '' },
+    { staleTime: 0, refetchOnMount: 'always' },
+  );
+  const catalogLoading =
+    needsCatalog && (catalogQuery.isFetching || !catalogQuery.data);
+  useEffect(() => {
+    if (
+      !needsCatalog ||
+      !catalogQuery.data ||
+      catalogQuery.data.id !== data.risk.id
+    )
+      return;
+    setData((old) => ({ ...old, risk: catalogQuery.data! }));
+    initialDataRef.current = {
+      ...initialDataRef.current,
+      risk: catalogQuery.data,
+    };
+  }, [needsCatalog, catalogQuery.data, data.risk.id]);
 
   const {
     handleSubmit,
@@ -155,6 +200,15 @@ export const useModalAddQuantity = () => {
           'selectionReason',
         ])
           setValue(key, (newData as any)[key] || '');
+        (newData as any).chemicalDraft = {};
+        for (const option of chemicalCriteria(newData.risk)) {
+          (newData as any).chemicalDraft[option.id] = {
+            value: '',
+            evidence: '',
+          };
+          setValue(`chemicalDraft.${option.id}.value`, '');
+          setValue(`chemicalDraft.${option.id}.evidence`, '');
+        }
         newData.longDuration = !!newData.twaValue || !!newData.nr15ltValue;
         newData.shortDuration = !!newData.stelValue || !!newData.vmpValue;
 
@@ -169,6 +223,8 @@ export const useModalAddQuantity = () => {
 
   const onClose = (data?: any) => {
     onCloseModal(modalName, data);
+    setMeasurementError('');
+    setMeasurementChanges({});
     setData(initialQuantityState);
     reset();
   };
@@ -177,8 +233,8 @@ export const useModalAddQuantity = () => {
     const values = getValues();
     if (
       preventUnwantedChanges(
-        { ...data, ...values },
-        initialDataRef.current,
+        { ...data, ...values, measurementChanges },
+        { ...initialDataRef.current, measurementChanges: {} },
         onClose,
       )
     )
@@ -187,33 +243,84 @@ export const useModalAddQuantity = () => {
   };
 
   const onSubmit: SubmitHandler<ISubmit> = async (dataFrom) => {
+    setMeasurementError('');
     let submit = {} as any;
 
-    if (data.type == QuantityTypeEnum.QUI)
+    if (data.type == QuantityTypeEnum.QUI) {
+      const registered = currentChemicalRecords(data.risk, data);
+      const chemicalResults: Record<string, ChemicalResult> =
+        Object.fromEntries(
+          Object.entries(registered).map(([id, row]) => [id, row.result]),
+        );
+      let entered = false;
+      for (const criterion of chemicalCriteria(data.risk)) {
+        const draft = dataFrom.chemicalDraft?.[criterion.id];
+        if (
+          draft?.value?.trim() &&
+          (resultNumber(draft.value) === null || !criterion.unit)
+        ) {
+          setMeasurementError(
+            'Confira os resultados: use número positivo ou zero (ou < limite analítico), vírgula ou ponto decimal e unidade cadastrada.',
+          );
+          return;
+        }
+        if (draft?.value?.trim()) {
+          entered = true;
+          if (registered[criterion.id] && !measurementChanges[criterion.id]) {
+            setMeasurementError(
+              'Escolha se deseja corrigir o dado atual ou adicionar uma nova medição.',
+            );
+            return;
+          }
+          chemicalResults[criterion.id] = {
+            criterion,
+            value: draft.value.trim().replace(',', '.'),
+            evidence: draft.evidence?.trim() || '',
+          };
+        } else if (measurementChanges[criterion.id]) {
+          setMeasurementError(
+            'Informe o novo resultado para a referência selecionada.',
+          );
+          return;
+        }
+      }
+      if (!entered) {
+        setMeasurementError(
+          'Informe o resultado que deseja registrar. Os dados atuais continuam vigentes enquanto a alteração não for salva.',
+        );
+        return;
+      }
+      const legacyKeys = [
+        'nr15ltValue',
+        'twaValue',
+        'stelValue',
+        'vmpValue',
+        'nr15lt',
+        'twa',
+        'stel',
+        'vmp',
+        'unit',
+        'selectedMeasurement',
+        'selectionReason',
+        'measuredOn',
+      ];
+      const legacy =
+        data.legacyChemicalMeasurement ||
+        Object.fromEntries(
+          legacyKeys
+            .filter((k) => (data as any)[k] !== undefined)
+            .map((k) => [k, (data as any)[k]]),
+        );
       submit = {
-        // eslint-disable-next-line prettier/prettier
-        stelValue: (dataFrom.stelValue || '')
-          .replaceAll('.', '')
-          .replace(',', '.'),
-        // eslint-disable-next-line prettier/prettier
-        twaValue: (dataFrom.twaValue || '')
-          .replaceAll('.', '')
-          .replace(',', '.'),
-        // eslint-disable-next-line prettier/prettier
-        nr15ltValue: (dataFrom.nr15ltValue || '')
-          .replaceAll('.', '')
-          .replace(',', '.'),
-        // eslint-disable-next-line prettier/prettier
-        vmpValue: (dataFrom.vmpValue || '')
-          .replaceAll('.', '')
-          .replace(',', '.'),
-        stel: (dataFrom.stel || '').replaceAll('.', '').replace(',', '.'),
-        twa: (dataFrom.twa || '').replaceAll('.', '').replace(',', '.'),
-        nr15lt: (dataFrom.nr15lt || '').replaceAll('.', '').replace(',', '.'),
-        vmp: (dataFrom.vmp || '').replaceAll('.', '').replace(',', '.'),
         type: QuantityTypeEnum.QUI,
-        unit: dataFrom?.unit || undefined,
+        chemicalMeasurementVersion: 1,
+        chemicalResults,
+        chemicalResultChanges: measurementChanges,
+        legacyChemicalMeasurement: legacy,
+        unit: data.risk.unit || undefined,
+        ...chemicalLegacyProjection(data.risk, { chemicalResults }),
       };
+    }
 
     if (data.type == QuantityTypeEnum.NOISE) {
       submit = {
@@ -305,7 +412,10 @@ export const useModalAddQuantity = () => {
       };
 
     submit.measuredOn = dataFrom.measuredOn || '';
-    submit.selectedMeasurement = dataFrom.selectedMeasurement || '';
+    submit.selectedMeasurement =
+      data.type === QuantityTypeEnum.QUI
+        ? ''
+        : dataFrom.selectedMeasurement || '';
     submit.selectionReason = dataFrom.selectionReason || '';
     await submitQuantityCallback({
       save: () => data.onCreate?.(submit),
@@ -314,7 +424,34 @@ export const useModalAddQuantity = () => {
     });
   };
 
+  const chooseMeasurementChange = (
+    id: string,
+    change: Omit<MeasurementChange, 'expectedCurrent'>,
+  ) => {
+    const current = currentChemicalRecords(data.risk, data)[id];
+    if (!current) return;
+    setMeasurementChanges((old) => ({
+      ...old,
+      [id]: { ...change, expectedCurrent: measurementFingerprint(current) },
+    }));
+    setValue(
+      `chemicalDraft.${id}.value`,
+      change.intent === 'CORRECTION' ? current.result.value : '',
+    );
+    setValue(
+      `chemicalDraft.${id}.evidence`,
+      change.intent === 'CORRECTION' ? current.result.evidence : '',
+    );
+    setMeasurementError('');
+  };
+
   return {
+    measurementChanges,
+    chooseMeasurementChange,
+    clearMeasurementError: () => setMeasurementError(''),
+    catalogLoading,
+    catalogError: catalogQuery.isError,
+    measurementError,
     registerModal,
     onCloseUnsaved,
     onClose,

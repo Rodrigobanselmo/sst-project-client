@@ -98,6 +98,7 @@ export type IRiskDataActivities = {
     subActivity?: string;
     activityType?: string;
   }[];
+  asbestosAssessment?: import('core/utils/asbestos-conclusion').AsbestosAssessment;
   realActivity?: string;
 };
 
@@ -229,6 +230,10 @@ export interface IRiskDataRecComment {
 }
 
 export interface IRiskDataJsonQui {
+  chemicalMeasurementVersion?: number;
+  chemicalMeasurementTimeline?: import('core/utils/chemical-measurement-history').MeasurementTimeline;
+  chemicalResults?: Record<string, import('core/utils/chemical-measurement').ChemicalResult>;
+  legacyChemicalMeasurement?: Record<string, unknown>;
   stel?: string;
   twa?: string;
   nr15lt?: string;

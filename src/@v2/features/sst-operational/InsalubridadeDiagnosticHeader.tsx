@@ -8,7 +8,7 @@ export function InsalubridadeDiagnosticHeader({
   onEdit,
   disabled,
 }: {
-  annex: 13 | 14;
+  annex: 12 | 13 | 14;
   preview?: boolean;
   title?: string;
   onEdit?: () => void;

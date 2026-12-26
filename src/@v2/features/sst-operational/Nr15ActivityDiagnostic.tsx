@@ -1,3 +1,4 @@
+import { isAsbestosRisk } from 'core/utils/asbestos-conclusion';
 import { Alert, Stack, Typography } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { isNr15ActivityRisk } from 'core/utils/nr15-activity-review';
@@ -15,6 +16,7 @@ export function Nr15ActivityDiagnostic({
 }: any) {
   const enabled =
     isNr15ActivityRisk(risk) &&
+    !isAsbestosRisk(risk) &&
     !isBenzeneRisk(risk) &&
     !isAnnex13ActivityRisk(risk) &&
     !isRadiationReviewRisk(risk) &&

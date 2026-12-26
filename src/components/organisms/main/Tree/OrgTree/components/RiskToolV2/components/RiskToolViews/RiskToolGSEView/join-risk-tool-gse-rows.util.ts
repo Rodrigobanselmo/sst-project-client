@@ -49,9 +49,11 @@ export function joinRiskToolGseRows(
     )
     .map((riskData) => {
       const linkedFactor = riskData.riskFactor;
-      const riskFound =
-        catalogById.get(riskData.riskId) ??
-        (linkedFactor?.id === riskData.riskId ? linkedFactor : undefined);
+      const catalogFactor = catalogById.get(riskData.riskId);
+      // A relação já foi resolvida pela API para o período da avaliação. O seletor resumido não pode sobrescrevê-la.
+      const riskFound = linkedFactor?.id === riskData.riskId
+        ? { ...catalogFactor, ...linkedFactor } as IRiskFactors
+        : catalogFactor;
 
       if (riskFound?.representAll && riskFound.type === RiskEnum.OUTROS) {
         representAllRiskData[0] = [riskData, riskFound];

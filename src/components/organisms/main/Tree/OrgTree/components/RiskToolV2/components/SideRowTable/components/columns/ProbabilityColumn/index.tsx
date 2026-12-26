@@ -1,3 +1,5 @@
+import { AsbestosCriteriaDialog } from '@v2/features/sst-operational/AsbestosCriteriaDialog';
+import { isAsbestosRisk } from 'core/utils/asbestos-conclusion';
 import { ZeroExposureProbabilitySuggestion } from 'components/organisms/modals/ModalAddActivity/components/ZeroExposureProbabilitySuggestion';
 import { requiresZeroExposureHold, ZERO_EXPOSURE_HOLD_REASON } from 'core/utils/zero-exposure-hold';
 import { isExplosivesPericulosidadeRisk } from 'core/utils/explosives-storage';
@@ -7,10 +9,9 @@ import { initialActivityState } from 'components/organisms/modals/ModalAddActivi
 import { Box } from '@mui/material';
 import { EditorProbabilityAiBoundary } from '../../../../../risk-factors-ai/EditorProbabilityAiScope';
 import { RiskFactorProbabilityAiButton } from '../../../../../risk-factors-ai/RiskFactorAiButton';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 
 import SFlex from 'components/atoms/SFlex';
-import { STagButton } from 'components/atoms/STagButton';
 import { initialQuantityState } from 'components/organisms/modals/ModalAddQuantity/hooks/useModalAddQuantity';
 
 import { ModalEnum } from 'core/enums/modal.enums';
@@ -93,9 +94,12 @@ const ProbabilityColumnContent: FC<
   risk,
   planWorkspaceId,
   probabilityCountSource,
+  readOnly = false,
 }) => {
   const dataSelect = {} as Partial<IUpsertRiskData>;
   const { onStackOpenModal } = useModal();
+  const [asbestosCriteriaOpen, setAsbestosCriteriaOpen] = useState(false);
+  const asbestos = isAsbestosRisk(risk);
   const probabilityLockByPlan = isCurrentProbabilityLocked(
     data,
     planWorkspaceId,
@@ -130,6 +134,7 @@ const ProbabilityColumnContent: FC<
 
   const onAddQuantity = () => {
     onStackOpenModal(ModalEnum.QUANTITY_ADD, {
+      id: data?.id || '',
       ...(data?.json ? data?.json : {}),
       risk,
       type: hasQuality,
@@ -142,6 +147,10 @@ const ProbabilityColumnContent: FC<
   };
 
   const onAddActivity = () => {
+    if (asbestos) {
+      setAsbestosCriteriaOpen(true);
+      return;
+    }
     onStackOpenModal(ModalEnum.ACTIVITY_ADD, {
       ...(data?.activities ? data?.activities : {}),
       exposure: data?.exposure,
@@ -170,6 +179,13 @@ const ProbabilityColumnContent: FC<
 
   return (
     <SFlex gap={0} direction="column">
+      {asbestos && asbestosCriteriaOpen && <AsbestosCriteriaDialog open onClose={() => setAsbestosCriteriaOpen(false)} risk={risk} row={data}
+        readOnly={readOnly || data?.canEditOnThisEntity === false || !data?.id}
+        onSave={async assessment => {
+          let saved = false;
+          await handleSelect({activities:{...data?.activities,asbestosAssessment:assessment},keepEmpty:true} as Partial<IUpsertRiskData>, undefined, () => { saved = true; });
+          if (!saved) throw new Error('Gravação não confirmada.');
+        }} /> }
       <SFlex
         gap={0}
         align="center"
@@ -237,22 +253,21 @@ const ProbabilityColumnContent: FC<
         explosives={isExplosivesPericulosidadeRisk(risk ?? {})}
       />
       {hasQuality && (
-        <STagButton
-          active={data?.isQuantity}
-          onClick={onAddQuantity}
-          text={data?.isQuantity ? 'Quantitativo' : 'Medição'}
-          mt={4}
-          bg={data?.isQuantity ? 'gray.500' : undefined}
-        />
+        <SActionButton appearance="glass" size="small" onClick={onAddQuantity}
+          aria-label={data?.isQuantity ? 'Quantitativo' : 'Medição'}
+          title={data?.isQuantity ? 'Consultar ou editar a medição quantitativa' : 'Informar medição quantitativa'}
+          sx={{mt:4,width:'100%',minWidth:0,minHeight:'22px',height:'22px',px:'8px',py:0,fontSize:'12px',lineHeight:1.3,fontWeight:400}}>
+          {data?.isQuantity ? 'Quantitativo' : 'Medição'}
+        </SActionButton>
       )}
-      {hasActivity && (
+      {(asbestos || hasActivity) && (
         <SActionButton
           appearance="glass"
           size="small"
           onClick={onAddActivity}
           aria-label="Enquadramento"
           title={
-            selectedActivity
+            asbestos ? 'Consultar critérios quantitativos e fundamentação do Anexo 12' : selectedActivity
               ? 'Consultar ou editar o enquadramento'
               : 'Selecionar enquadramento'
           }

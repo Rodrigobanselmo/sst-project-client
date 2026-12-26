@@ -11,7 +11,7 @@ import { ProbabilityCountSource } from 'components/organisms/modals/ModalAddProb
 import { IRiskDataRow } from '../../types';
 
 export interface RowColumnsProps extends BoxProps {
-  handleSelect: (values: Partial<IUpsertRiskData>) => Promise<void>;
+  handleSelect: (values: Partial<IUpsertRiskData>, context?: any, onSaved?: (row: any) => void) => Promise<void>;
   handleRemove: (values: Partial<IUpsertRiskData>) => Promise<void>;
   riskData?: IRiskData | IRiskDataRow;
   risk: IRiskFactors | null;

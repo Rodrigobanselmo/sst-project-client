@@ -108,6 +108,7 @@ export const ProbabilityColumn: FC<
 
   const onAddQuantity = () => {
     onStackOpenModal(ModalEnum.QUANTITY_ADD, {
+      id: data?.id || '',
       ...(data?.json ? data?.json : {}),
       risk,
       type: hasQuality,
