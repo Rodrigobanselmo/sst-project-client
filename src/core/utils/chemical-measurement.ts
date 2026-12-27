@@ -43,6 +43,8 @@ const fractions: Record<string, string> = {
   INHALABLE_VAPOR: 'Inalável e vapor',
   VAPOR: 'Vapor',
   UNSPECIFIED: 'Não especificada',
+  DUST_OPERATIONS: 'Poeiras — operações do item 1',
+  FUME_OPERATIONS: 'Operações do item 2 / fumos',
 };
 const present = (v: unknown): v is string =>
   typeof v === 'string' &&
@@ -105,7 +107,7 @@ export function chemicalCriteria(risk: any): ChemicalCriterion[] {
         field,
         source,
         type,
-        label: source + ' — ' + kind,
+        label: typeof row.label === 'string' && row.label.trim() ? row.label.trim() : source + ' — ' + kind,
         limit: row.value.trim(),
         unit: row.unit || limitTextUnit(row.value) || risk?.unit || '',
         fraction: row.fraction || 'UNSPECIFIED',

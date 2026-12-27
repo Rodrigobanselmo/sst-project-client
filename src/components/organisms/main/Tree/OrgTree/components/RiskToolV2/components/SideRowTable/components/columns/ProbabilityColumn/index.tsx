@@ -1,3 +1,5 @@
+import { ManganeseCriteriaDialog } from '@v2/features/sst-operational/ManganeseCriteriaDialog';
+import { isManganeseRisk } from 'core/utils/manganese-conclusion';
 import { AsbestosCriteriaDialog } from '@v2/features/sst-operational/AsbestosCriteriaDialog';
 import { isAsbestosRisk } from 'core/utils/asbestos-conclusion';
 import { ZeroExposureProbabilitySuggestion } from 'components/organisms/modals/ModalAddActivity/components/ZeroExposureProbabilitySuggestion';
@@ -100,6 +102,8 @@ const ProbabilityColumnContent: FC<
   const { onStackOpenModal } = useModal();
   const [asbestosCriteriaOpen, setAsbestosCriteriaOpen] = useState(false);
   const asbestos = isAsbestosRisk(risk);
+  const manganese = isManganeseRisk(risk);
+  const [manganeseCriteriaOpen, setManganeseCriteriaOpen] = useState(false);
   const probabilityLockByPlan = isCurrentProbabilityLocked(
     data,
     planWorkspaceId,
@@ -147,6 +151,10 @@ const ProbabilityColumnContent: FC<
   };
 
   const onAddActivity = () => {
+    if (manganese) {
+      setManganeseCriteriaOpen(true);
+      return;
+    }
     if (asbestos) {
       setAsbestosCriteriaOpen(true);
       return;
@@ -179,6 +187,14 @@ const ProbabilityColumnContent: FC<
 
   return (
     <SFlex gap={0} direction="column">
+      {manganese && manganeseCriteriaOpen && <ManganeseCriteriaDialog risk={risk} row={data}
+        onClose={() => setManganeseCriteriaOpen(false)}
+        disabled={readOnly || data?.canEditOnThisEntity === false || !data?.id}
+        onSave={async (assessment:any) => {
+          let saved = false;
+          await handleSelect({activities:{...data?.activities,manganeseAssessment:assessment},keepEmpty:true} as Partial<IUpsertRiskData>, undefined, () => { saved = true; });
+          if (!saved) throw new Error('Gravação não confirmada.');
+        }} />}
       {asbestos && asbestosCriteriaOpen && <AsbestosCriteriaDialog open onClose={() => setAsbestosCriteriaOpen(false)} risk={risk} row={data}
         readOnly={readOnly || data?.canEditOnThisEntity === false || !data?.id}
         onSave={async assessment => {
@@ -260,14 +276,14 @@ const ProbabilityColumnContent: FC<
           {data?.isQuantity ? 'Quantitativo' : 'Medição'}
         </SActionButton>
       )}
-      {(asbestos || hasActivity) && (
+      {(asbestos || manganese || hasActivity) && (
         <SActionButton
           appearance="glass"
           size="small"
           onClick={onAddActivity}
           aria-label="Enquadramento"
           title={
-            asbestos ? 'Consultar critérios quantitativos e fundamentação do Anexo 12' : selectedActivity
+            (asbestos || manganese) ? 'Consultar critérios quantitativos e fundamentação do Anexo 12' : selectedActivity
               ? 'Consultar ou editar o enquadramento'
               : 'Selecionar enquadramento'
           }

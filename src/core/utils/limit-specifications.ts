@@ -16,6 +16,8 @@ export const LIMIT_FIELDS = [
 export type LimitField = (typeof LIMIT_FIELDS)[number];
 export const FRACTIONS = {
   UNSPECIFIED: 'Não especificada',
+  DUST_OPERATIONS: 'Poeiras — operações do item 1 (manganês)',
+  FUME_OPERATIONS: 'Operações do item 2 / fumos (manganês)',
   TOTAL: 'Total',
   RESPIRABLE: 'Respirável',
   THORACIC: 'Torácica',
@@ -66,7 +68,8 @@ export function completeLimitValue(row: Record<string, unknown>): boolean {
     ) &&
     typeof row.unit === 'string' &&
     Boolean(row.unit.trim()) &&
-    (row.fraction !== 'UNSPECIFIED' || qualified)
+    (row.fraction !== 'UNSPECIFIED' || qualified) &&
+    (!['DUST_OPERATIONS', 'FUME_OPERATIONS'].includes(String(row.fraction)) || Number(String(row.value).replace(',', '.')) > 0)
   );
 }
 export function parseLimitSpecifications(

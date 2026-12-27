@@ -1,3 +1,5 @@
+import { isSilicaNormalizedRisk } from 'core/utils/silica-normalized-conclusion';
+import { isManganeseRisk } from 'core/utils/manganese-conclusion';
 import { Stack, Typography } from '@mui/material';
 import {
   chemicalNr15Conclusion,
@@ -7,7 +9,7 @@ import {
 import { isAsbestosRisk } from 'core/utils/asbestos-conclusion';
 export function ChemicalMeasurementDiagnostic({ risk, row }: any) {
   const q = row?.json;
-  if (q?.chemicalMeasurementVersion !== 1) return null;
+  if (isSilicaNormalizedRisk(risk) || isManganeseRisk(risk) || q?.chemicalMeasurementVersion !== 1) return null;
   const nr = chemicalNr15Conclusion(risk, q);
   return (
     <Stack spacing={5}>

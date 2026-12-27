@@ -1,3 +1,8 @@
+import { isSilicaNormalizedRisk } from 'core/utils/silica-normalized-conclusion';
+import { SilicaNormalizationInfo } from '@v2/features/sst-operational/SilicaNormalizationInfo';
+import { ManganeseLimitEditor } from './ManganeseLimitEditor';
+import { isManganeseRisk,MANGANESE_ACTIVITIES,MANGANESE_SOURCES } from 'core/utils/manganese-conclusion';
+import { Stack } from '@mui/material';
 import { hostedNioshSource } from 'core/utils/hosted-niosh-sources';
 import {
   Box,
@@ -28,6 +33,8 @@ const limitHelperTeto = 'utilizar "T" para indicar TETO';
 
 export function RiskChemicalLimits(editor: IUseAddRisk) {
   const { riskData, control, setValue, watch } = editor;
+  const manganese=isManganeseRisk(riskData);
+  const silica=isSilicaNormalizedRisk(riskData);
   const evidence = getExposureLimitEvidence(riskData.json);
   const values = watch();
   const limitHelper = (
@@ -56,27 +63,38 @@ export function RiskChemicalLimits(editor: IUseAddRisk) {
       >
         Limites NR-15
       </Typography>
+      {silica && <SilicaNormalizationInfo risk={riskData}/>}
+      {manganese && <Stack spacing={4} sx={{p:8,border:1,borderColor:'divider',borderRadius:'16px',color:'text.primary'}}>
+        <Typography color="text.primary" sx={{fontWeight:700}}>Item 1 — Poeiras e operações abrangidas</Typography>
+        <Typography color="text.primary" variant="body2">{MANGANESE_ACTIVITIES.filter(a=>a.item===1).map(a=>a.label).join('; ')}.</Typography>
+        <Typography color="text.primary" sx={{fontWeight:700}}>Item 2 — Operações abrangidas / fumos</Typography>
+        <Typography color="text.primary" variant="body2">{MANGANESE_ACTIVITIES.filter(a=>a.item===2).map(a=>a.label).join('; ')}.</Typography>
+        <Typography color="text.primary" variant="body2">Jornada de até 8 horas. São critérios distintos conforme a operação, não uma faixa de 1 a 5 mg/m³. A atividade do cenário deve corresponder ao item do resultado para concluir a análise. A escolha da fração e a compatibilidade da amostragem são de responsabilidade técnica do profissional.</Typography>
+        {MANGANESE_SOURCES.map(source=><Link key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" variant="body2">{source.label}</Link>)}
+      </Stack>}
+      {manganese ? <ManganeseLimitEditor editor={editor}/> : (
       <SFlex mt={4} sx={limitRowSx}>
         <Box>
           <LimitSpecificationEditor
             field="nr15lt"
-            label="NR-15 LT"
+            label={silica?"NR-15 — Referencial (% do LT)":"NR-15 LT"}
             editor={editor}
           >
             <InputForm
               labelPosition="center"
               setValue={setValue}
               defaultValue={riskData.nr15lt}
-              label="NR-15 LT"
+              label={silica?"NR-15 — Referencial (% do LT)":"NR-15 LT"}
               control={control}
               placeholder={'valor...'}
               name="nr15lt"
               size="small"
-              helperText={limitHelperTeto}
+              helperText={silica?"100% corresponde ao LT próprio de cada amostra; não é o teor de quartzo.":limitHelperTeto}
             />
           </LimitSpecificationEditor>
         </Box>
       </SFlex>
+      )}
 
       <Typography
         color="text.primary"

@@ -1,3 +1,5 @@
+import { isSilicaNormalizedRisk } from 'core/utils/silica-normalized-conclusion';
+import { isManganeseRisk } from 'core/utils/manganese-conclusion';
 import { isAsbestosRisk } from 'core/utils/asbestos-conclusion';
 import { Alert, Stack, Typography } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -17,6 +19,8 @@ export function Nr15ActivityDiagnostic({
   const enabled =
     isNr15ActivityRisk(risk) &&
     !isAsbestosRisk(risk) &&
+    !isManganeseRisk(risk) &&
+    !isSilicaNormalizedRisk(risk) &&
     !isBenzeneRisk(risk) &&
     !isAnnex13ActivityRisk(risk) &&
     !isRadiationReviewRisk(risk) &&

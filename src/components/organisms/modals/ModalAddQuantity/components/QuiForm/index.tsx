@@ -1,3 +1,6 @@
+import { isSilicaNormalizedRisk } from 'core/utils/silica-normalized-conclusion';
+import { SilicaNormalizationInfo } from '@v2/features/sst-operational/SilicaNormalizationInfo';
+import { isManganeseRisk } from 'core/utils/manganese-conclusion';
 import React, { useState } from 'react';
 import { isAsbestosRisk } from 'core/utils/asbestos-conclusion';
 import {
@@ -26,6 +29,7 @@ export const QuiForm = ({
   measurementChanges,
   chooseMeasurementChange,
 }: IUseModalQuantity) => {
+  const silica=isSilicaNormalizedRisk(data.risk);
   const options = chemicalCriteria(data.risk);
   const registered = currentChemicalRecords(data.risk, data);
   const today = chemicalMeasurementToday();
@@ -44,6 +48,7 @@ export const QuiForm = ({
         Para atualizar um resultado, escolha corrigir o dado atual ou adicionar
         uma nova medição com histórico.
       </Alert>
+      {silica && <SilicaNormalizationInfo risk={data.risk}/>}
       {!!Object.keys(registered).length && (
         <Box
           sx={{ border: 1, borderColor: 'divider', borderRadius: '24px', p: 8 }}
@@ -109,6 +114,7 @@ export const QuiForm = ({
         </Alert>
       )}
       {options.map((option, optionIndex) => {
+        const optionLabel=silica && option.field==='nr15lt'?'NR-15 — Resultado em percentual do LT próprio da amostra':option.label;
         const saved = (data as any).chemicalResults?.[option.id];
         const current = sameCriterion(saved?.criterion, option);
         const active = registered[option.id],
@@ -135,28 +141,25 @@ export const QuiForm = ({
             }}
           >
             <Typography color="text.primary" sx={{ mb: 3, fontWeight: 400 }}>
-              {option.label}
+              {optionLabel}
             </Typography>
             <Typography variant="body2" color="text.primary" sx={{ mb: 6 }}>
               Tipo:{' '}
               {
                 (
                   {
-                    JOURNEY: 'concentração média ponderada no tempo da jornada',
+                    JOURNEY: silica && option.field==='nr15lt'?'percentual do limite de tolerância próprio da amostra':'concentração média ponderada no tempo da jornada',
                     STEL: 'curta duração',
                     CEILING: 'teto',
                     MAXIMUM: 'valor máximo',
                   } as const
                 )[option.type]
               }{' '}
-              · Fração: {isAsbestosRisk(data.risk) && option.fraction === 'RESPIRABLE' ? 'Fibras respiráveis' : fractionLabel(option.fraction)}
+              · Fração: {isManganeseRisk(data.risk) && option.field === 'nr15lt' ? 'Sem distinção respirável/inalável no texto da NR-15' : isAsbestosRisk(data.risk) && option.fraction === 'RESPIRABLE' ? 'Fibras respiráveis' : fractionLabel(option.fraction)}
             </Typography>
             {option.field === 'nr15lt' && option.type === 'JOURNEY' && (
               <Typography variant="body2" color="text.primary" sx={{ mb: 6 }}>
-                Informe a concentração representativa da jornada. A técnica de
-                amostragem e o tratamento dos resultados devem constar no laudo;
-                a média aritmética de amostras instantâneas prevista no Anexo 11
-                não altera a denominação do critério de exposição.
+                {silica ? 'Informe o percentual já calculado: (concentração medida ÷ LT próprio da amostra) × 100. Não informe teor de quartzo nem concentração em mg/m³ neste campo.' : isManganeseRisk(data.risk) ? 'Informe a concentração de manganês compatível com o cenário e a amostragem, para jornada de até 8 horas. Preencha somente os critérios efetivamente avaliados.' : 'Informe a concentração representativa da jornada. A técnica de amostragem e o tratamento dos resultados devem constar no laudo; a média aritmética de amostras instantâneas prevista no Anexo 11 não altera a denominação do critério de exposição.'}
               </Typography>
             )}
             {!!option.notes && (
@@ -345,7 +348,7 @@ export const QuiForm = ({
                         setChoosing(option.id);
                       }
                     }}
-                    label={`${choice?.intent === 'CORRECTION' ? 'Resultado corrigido' : 'Novo resultado'} — ${option.label}`}
+                    label={`${choice?.intent === 'CORRECTION' ? 'Resultado corrigido' : 'Novo resultado'} — ${optionLabel}`}
                     inputProps={{ inputMode: 'decimal', maxLength: 80 }}
                     error={!!fieldState.error}
                     FormHelperTextProps={{ sx: { color: 'text.primary' } }}
