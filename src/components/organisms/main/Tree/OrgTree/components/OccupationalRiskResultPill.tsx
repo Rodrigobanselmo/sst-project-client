@@ -12,6 +12,7 @@ import { resolveDisplayedOccupationalChipColorsFromHex } from 'core/utils/helper
 export const OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH = 108;
 
 export type OccupationalRiskResultPillProps = {
+  urgent?: boolean;
   label?: string | null;
   level?: number | null;
   /** Hex CUSTOM do snapshot; quando presente, não usa cor SimpleSST do level. */
@@ -23,7 +24,14 @@ export type OccupationalRiskResultPillProps = {
 
 export const OccupationalRiskResultPill: FC<
   OccupationalRiskResultPillProps
-> = ({ label, level, resultColor, alignSelfStart = false, textColor }) => {
+> = ({
+  label,
+  level,
+  resultColor,
+  alignSelfStart = false,
+  textColor,
+  urgent = false,
+}) => {
   const theme = useTheme();
   const presentation = useSystemRiskMatrixPresentation();
   const customChip = resolveDisplayedOccupationalChipColorsFromHex(resultColor);
@@ -37,6 +45,54 @@ export const OccupationalRiskResultPill: FC<
           color: theme.palette.mode === 'dark' ? '#cbd5e1' : '#475569',
         });
 
+  if (urgent)
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          alignSelf: alignSelfStart ? 'start' : undefined,
+          width: OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
+          gap: 1,
+        }}
+      >
+        <Box
+          component="span"
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '100%',
+            minHeight: 32,
+            px: 2,
+            py: 1,
+            borderRadius: '999px',
+            bgcolor: 'error.main',
+            color: 'error.contrastText',
+            fontSize: 10,
+            fontWeight: 700,
+            lineHeight: 1.2,
+            textAlign: 'center',
+            boxSizing: 'border-box',
+          }}
+        >
+          Risco grave e iminente
+        </Box>
+        <Box
+          component="span"
+          sx={{
+            color: 'text.primary',
+            lineHeight: 1,
+            fontSize: 10,
+            fontWeight: 600,
+            textAlign: 'center',
+          }}
+        >
+          Interromper atividades
+        </Box>
+      </Box>
+    );
   return (
     <Box
       component="span"

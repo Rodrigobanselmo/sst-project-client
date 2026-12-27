@@ -27,10 +27,12 @@ import {
 } from 'core/utils/chemical-measurement-history';
 export function MeasurementChangeDialog({
   current,
+  related,
   onClose,
   onChoose,
 }: {
   current: MeasurementRecord;
+  related?: string[];
   onClose: () => void;
   onChoose: (choice: Omit<MeasurementChange, 'expectedCurrent'>) => void;
 }) {
@@ -75,6 +77,7 @@ export function MeasurementChangeDialog({
             {current.result.criterion.label} — dado atual:{' '}
             {current.result.value} {current.result.criterion.unit}.
           </Typography>
+          {!!related?.length && <Alert severity="info">A mesma escolha de atualização será aplicada a: {related.join(' · ')}. As versões anteriores serão preservadas no histórico.</Alert>}
           <RadioGroup
             aria-label="Tipo de atualização da medição"
             value={intent}

@@ -1,3 +1,6 @@
+import {Annex11SampleForm} from './Annex11SampleForm';
+import {Annex11JourneyPanel} from '@v2/features/sst-operational/Annex11JourneyPanel';
+import {validAnnex11Journey} from 'core/utils/annex11-journey';
 import { isSilicaNormalizedRisk } from 'core/utils/silica-normalized-conclusion';
 import { SilicaNormalizationInfo } from '@v2/features/sst-operational/SilicaNormalizationInfo';
 import { isManganeseRisk } from 'core/utils/manganese-conclusion';
@@ -13,6 +16,7 @@ import { MeasurementChangeDialog } from './MeasurementChangeDialog';
 import { Controller } from 'react-hook-form';
 import { Alert, Box, Link, Stack, TextField, Typography } from '@mui/material';
 import {
+  chemicalNumber,
   chemicalCriteria,
   chemicalResultAtDate,
   chemicalMeasurementToday,
@@ -22,13 +26,16 @@ import {
 } from 'core/utils/chemical-measurement';
 import { IUseModalQuantity } from '../../hooks/useModalAddQuantity';
 
-export const QuiForm = ({
+export const QuiForm = (props: IUseModalQuantity) => {
+ const {
   control,
   data,
   clearMeasurementError,
   measurementChanges,
   chooseMeasurementChange,
-}: IUseModalQuantity) => {
+  setJourney,
+  initialAnnex11Journey,
+} = props;
   const silica=isSilicaNormalizedRisk(data.risk);
   const options = chemicalCriteria(data.risk);
   const registered = currentChemicalRecords(data.risk, data);
@@ -38,6 +45,7 @@ export const QuiForm = ({
     ([id, result]) =>
       !options.some((o) => o.id === id && sameCriterion(result.criterion, o)),
   );
+  if(String(data.risk?.appendix)==='11')return <Annex11SampleForm {...props}/>;
   return (
     <Stack
       spacing={10}
@@ -48,6 +56,7 @@ export const QuiForm = ({
         Para atualizar um resultado, escolha corrigir o dado atual ou adicionar
         uma nova medição com histórico.
       </Alert>
+      {String(data.risk?.appendix)==='11'&&options.some(o=>o.field==='nr15lt'&&o.type==='JOURNEY')&&<Annex11JourneyPanel groupId={data.homogeneousGroupId} initial={initialAnnex11Journey} onChange={setJourney}/>}
       {silica && <SilicaNormalizationInfo risk={data.risk}/>}
       {!!Object.keys(registered).length && (
         <Box
@@ -362,8 +371,9 @@ export const QuiForm = ({
                 )}
               />
               <TextField
-                label="Limite cadastrado"
-                value={`${option.limit} ${option.unit}`}
+                label={option.field==='nr15lt'&&option.type==='JOURNEY'&&validAnnex11Journey(data.annex11Journey)?'LT adotado após análise da jornada':'Limite cadastrado'}
+                value={`${option.field==='nr15lt'&&option.type==='JOURNEY'&&validAnnex11Journey(data.annex11Journey)?(chemicalNumber(option.limit)||0)*data.annex11Journey.factor:option.limit} ${option.unit}`}
+                helperText={option.field==='nr15lt'&&validAnnex11Journey(data.annex11Journey)?`LT do cadastro: ${option.limit} ${option.unit}. Fator adotado: ${data.annex11Journey.factor.toLocaleString('pt-BR',{maximumFractionDigits:6})}.`:undefined}
                 InputProps={{ readOnly: true }}
                 fullWidth
               />

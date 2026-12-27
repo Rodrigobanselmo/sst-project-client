@@ -110,6 +110,7 @@ export interface IRiskDataRecDerivedMeasureRead {
 }
 
 export interface IRiskData {
+  quantitativeProbability?: { probability: number | null; allowed: number[]; riskLevel: number; severity: number; reason: string; origin: string };
   assessmentPeriod?: import('@v2/features/sst-operational/assessment-period-actions').AssessmentPeriodPresentation;
   id: string;
   probability?: number;

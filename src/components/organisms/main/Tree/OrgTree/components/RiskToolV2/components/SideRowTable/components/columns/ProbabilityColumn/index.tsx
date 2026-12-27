@@ -1,3 +1,4 @@
+import { chemicalRiskPresentation } from 'core/utils/chemical-risk-presentation';
 import { ManganeseCriteriaDialog } from '@v2/features/sst-operational/ManganeseCriteriaDialog';
 import { isManganeseRisk } from 'core/utils/manganese-conclusion';
 import { AsbestosCriteriaDialog } from '@v2/features/sst-operational/AsbestosCriteriaDialog';
@@ -98,6 +99,8 @@ const ProbabilityColumnContent: FC<
   probabilityCountSource,
   readOnly = false,
 }) => {
+  const chemicalPresentation = data?.isQuantity ? chemicalRiskPresentation(risk, data?.json) : null;
+  const quantitative = data?.isQuantity ? data?.quantitativeProbability : undefined;
   const dataSelect = {} as Partial<IUpsertRiskData>;
   const { onStackOpenModal } = useModal();
   const [asbestosCriteriaOpen, setAsbestosCriteriaOpen] = useState(false);
@@ -113,7 +116,7 @@ const ProbabilityColumnContent: FC<
     : undefined;
   const zeroExposureHold = requiresZeroExposureHold(risk, data);
   const disabledNumbers = zeroExposureHold ? [1, 2, 3, 4, 5] : data?.isQuantity
-    ? [1, 2, 3, 4, 5, 6]
+    ? [1, 2, 3, 4, 5, 6].filter(n => !quantitative?.allowed.includes(n))
     : probabilityLockByPlan
       ? [1, 2, 3, 4, 5, 6].filter((n) => n !== allowedLockedProbability)
       : [];
@@ -139,6 +142,7 @@ const ProbabilityColumnContent: FC<
   const onAddQuantity = () => {
     onStackOpenModal(ModalEnum.QUANTITY_ADD, {
       id: data?.id || '',
+      homogeneousGroupId: data?.homogeneousGroupId || probabilityCountSource?.homogeneousGroupId || probabilityCountSource?.hierarchyId || '',
       ...(data?.json ? data?.json : {}),
       risk,
       type: hasQuality,
@@ -211,6 +215,11 @@ const ProbabilityColumnContent: FC<
         <Box sx={{ width: 120, flexShrink: 0 }}>
           <SelectedNumber
             handleSelect={(number) => {
+              if (data?.isQuantity) {
+                if (!quantitative?.allowed.includes(number)) return;
+                handleSelect({ json: { ...data.json, quantitativeProbabilityChoice: { probability: number, riskLevel: quantitative.riskLevel, severity: quantitative.severity } }, keepEmpty: true } as any);
+                return;
+              }
               const nextProbability = setProbability(number);
               const payload: Partial<IUpsertRiskData> = {
                 probability: nextProbability,
@@ -220,12 +229,12 @@ const ProbabilityColumnContent: FC<
               handleSelect(payload);
             }}
             // Quantitativo: probability espelha riskLevel — não destacar como P selecionada.
-            selectedNumber={zeroExposureHold ? 6 : data?.isQuantity ? undefined : data?.probability}
+            selectedNumber={zeroExposureHold ? 6 : data?.isQuantity ? quantitative?.probability ?? undefined : data?.probability}
             disabledGtEqual={7}
             disabledNumbers={disabledNumbers}
             getDisabledReason={(number) =>
               zeroExposureHold ? ZERO_EXPOSURE_HOLD_REASON : data?.isQuantity
-                ? 'Resultado quantitativo: a probabilidade qualitativa não se aplica. Altere pela medição.'
+                ? quantitative?.reason || 'A probabilidade depende do resultado quantitativo; confira a medição e a severidade.'
                 : disabledNumbers.includes(number)
                   ? CURRENT_PROBABILITY_LOCKED_REASON
                   : undefined
@@ -240,6 +249,7 @@ const ProbabilityColumnContent: FC<
       </SFlex>
       <ZeroExposureProbabilitySuggestion risk={risk} row={data} onAdopt={()=>handleSelect({probability:1})} disabled={probabilityLockByPlan && allowedLockedProbability!==1} disabledReason={CURRENT_PROBABILITY_LOCKED_REASON}/>
       {zeroExposureHold && <SText fontSize={10} color="error.main" sx={{ maxWidth: 180 }}>{ZERO_EXPOSURE_HOLD_REASON}</SText>}
+      {data?.isQuantity && <SText fontSize={10} color="text.secondary" sx={{maxWidth:180}}>{quantitative?.probability && quantitative.probability <= 5 ? `P${quantitative.probability} — determinada pelo resultado quantitativo` : quantitative?.reason || 'Probabilidade quantitativa pendente de correspondência.'}</SText>}
       {probabilityCaption ? (
         <SText
           fontSize={10}

@@ -18,10 +18,12 @@ import { OccupationalRiskResultPill } from 'components/organisms/main/Tree/OrgTr
 
 function QuantitativeCollapsedEquation({
   presentation,
+  urgent,
   resultLabel,
   resultLevel,
   resultColor,
 }: {
+  urgent?: boolean;
   presentation?: QuantitativeCollapsedPresentation | null;
   resultLabel?: string | null;
   resultLevel?: number | null;
@@ -94,6 +96,7 @@ function QuantitativeCollapsedEquation({
         →
       </SText>
       <OccupationalRiskResultPill
+        urgent={urgent}
         label={resultLabel || '--'}
         level={resultLevel}
         resultColor={resultColor}
@@ -103,6 +106,7 @@ function QuantitativeCollapsedEquation({
 }
 
 export type MatrixEquationProps = {
+  urgent?: boolean;
   label: string;
   probability?: number | null;
   severity?: number | null;
@@ -124,6 +128,7 @@ export type MatrixEquationProps = {
 };
 
 export function MatrixEquation({
+  urgent,
   label,
   probability,
   severity,
@@ -205,6 +210,7 @@ export function MatrixEquation({
         </SText>
       ) : isQuantity && resultLevel ? (
         <QuantitativeCollapsedEquation
+          urgent={urgent}
           presentation={quantitativePresentation}
           resultLabel={resultLabel}
           resultLevel={resultLevel}

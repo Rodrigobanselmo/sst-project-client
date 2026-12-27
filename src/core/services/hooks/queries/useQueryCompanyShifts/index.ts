@@ -11,6 +11,8 @@ export type CompanyShift = {
   name: string;
   description?: string | null;
   durationMinutes?: number | null;
+  weeklyMinutes?: number | null;
+  isCompanyDefault?: boolean;
 };
 
 export const queryCompanyShifts = async (companyId: string) => {

@@ -24,8 +24,10 @@ export function Annex13Timeline({
   disabled,
   onSelect,
   label = 'Etapas da avaliação do Anexo 13',
+  steps = BENZENE_WIZARD_STEPS,
 }: {
   label?: string;
+  steps?: readonly {label:string}[];
   step: number;
   accessible: number;
   sections: Annex13Substep[][];
@@ -53,7 +55,7 @@ export function Annex13Timeline({
         activeStep={step}
         sx={{ minWidth: 560 }}
       >
-        {BENZENE_WIZARD_STEPS.map((item, index) => {
+        {steps.map((item, index) => {
           const pending = sections[index].filter(
             (s) => s.state === 'pending',
           ).length;
@@ -105,7 +107,9 @@ export function Annex13SubTimeline({
   active,
   disabled,
   onSelect,
+  stepLabel,
 }: {
+  stepLabel?: string;
   step: number;
   sections: Annex13Substep[];
   active: string;
@@ -115,7 +119,7 @@ export function Annex13SubTimeline({
   return (
     <Stack
       component="nav"
-      aria-label={`Subetapas de ${BENZENE_WIZARD_STEPS[step].label}`}
+      aria-label={`Subetapas de ${stepLabel || BENZENE_WIZARD_STEPS[step]?.label}`}
       spacing={3}
       sx={{
         borderLeft: '2px solid',

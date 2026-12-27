@@ -174,7 +174,7 @@ export function biologicalProfessionalTextSuggestion(risk: any, row: any, condit
   const basis = paragraphs.join(' ');
   const conclusion = chosen === 'NONE'
     ? 'Conclui-se pela não caracterização da insalubridade na atividade e nas condições avaliadas, pelos fundamentos técnicos descritos nesta avaliação.'
-    : 'Conclui-se pela caracterização da insalubridade em grau ' + (chosen === 'MAX' ? 'máximo (40%)' : 'médio (20%)') + ', para fins do respectivo adicional, na atividade e nas condições avaliadas.';
+    : 'Conclui-se pela caracterização da insalubridade em grau ' + (chosen === 'MAX' ? 'máximo (40%)' : 'médio (20%)') + ' na atividade e nas condições avaliadas.';
   if (basis.length > 8000) return empty('A fundamentação do enquadramento excede o espaço da sugestão. Redija uma síntese técnica preservando os fatos relevantes.');
   return { basis, conclusion, warning: '' };
 }
@@ -322,29 +322,29 @@ export function biologicalPreview(risk: any, row: any): BiologicalResult {
   const basis = 'Avaliação qualitativa das atividades e do contato caracterizados, conforme NR-15, Anexo 14. ' +
     (mode === 'TST' ? 'Habitualidade: aplicada a Súmula 47 do TST, segundo a qual a intermitência, isoladamente, não afasta a insalubridade. EPI: consideradas a Súmula 80 do TST (eliminação da insalubridade por proteção eficaz) e a Súmula 289 do TST (o simples fornecimento de EPI não basta), com avaliação específica de eliminação ou neutralização conforme NR-15, item 15.4. ' :
      mode === 'NR15_LITERAL' ? 'Na leitura estrita da NR-15 aplicada à avaliação, o requisito de permanência é atendido somente pela exposição Habitual/Permanente, sem extensão jurisprudencial da habitualidade. O critério para sanitários é avaliado separadamente. Controles e EPI exigem avaliação específica de eliminação ou neutralização (NR-15, item 15.4). ' :
-     mode === 'PROFESSIONAL' ? 'Posicionamento técnico próprio, com fundamentação e conclusão expressamente registradas pelo profissional. ' : 'Critério da conclusão ainda não confirmado pelo profissional; nenhuma súmula é aplicada automaticamente. ') +
+     mode === 'PROFESSIONAL' ? 'Posicionamento técnico próprio, com fundamentação e conclusão expressamente registradas pelo profissional. ' : 'A fundamentação da conclusão requer definição profissional da interpretação normativa e jurisprudencial pertinente. ') +
     'Esta análise não determina risco ocupacional, periculosidade, PPP ou eSocial.';
   const result = (status: BiologicalStatus, headline: string, pending: string[] = []): BiologicalResult => ({
     status,
     degree: null,
-    headline,
-    conclusion: headline + '.',
+    headline: status === 'REVIEW' ? 'Conclusão de insalubridade pendente de revisão profissional' : headline,
+    conclusion: (status === 'REVIEW' ? 'Conclusão de insalubridade pendente de revisão profissional. ' : '') + headline + '.',
     basis,
     pending,
     sources,
     operations: [],
   });
-  if (!biologicalCodes(risk).length) return result('REVIEW', 'Cadastro fora do escopo específico do Anexo 14; revisar a referência aplicável');
-  if (c && !validBiologicalActivities(a, risk)) return result('REVIEW', 'Contrato de avaliação inválido; revisar os dados sem completar informações');
-  if (!c) return result('INSUFFICIENT', 'Conclusão pendente de informações', ['Condições específicas do Anexo 14 ainda não registradas.']);
+  if (!biologicalCodes(risk).length) return result('REVIEW', 'O agente não apresenta correspondência com as hipóteses específicas do Anexo 14; a referência normativa requer revisão técnica');
+  if (c && !validBiologicalActivities(a, risk)) return result('REVIEW', 'Os elementos da avaliação apresentam inconsistências que impedem a conclusão e exigem revisão técnica');
+  if (!c) return result('INSUFFICIENT', 'Conclusão de insalubridade inconclusiva por insuficiência de informações', ['Não há elementos suficientes sobre as condições de exposição exigidas pelo Anexo 14.']);
   const selected = (a.activities || []).filter((s: any) => s.activityType === 'INSALUBRIDADE' && biologicalCodes(risk).includes(s.normativeCode));
   if (!selected.length || !a.realActivity?.trim())
-    return result('INSUFFICIENT', 'Conclusão pendente de informações', ['Informe a atividade real e a hipótese examinada; a seleção normativa não comprova exposição.']);
+    return result('INSUFFICIENT', 'Conclusão de insalubridade inconclusiva por insuficiência de informações', ['A atividade efetivamente exercida e sua correspondência com a hipótese normativa não estão suficientemente caracterizadas; a referência normativa, isoladamente, não comprova exposição.']);
   const operations: BiologicalResult['operations'] = selected.map((s: any) => {
     const h = biologicalEffectiveHypothesis(s.normativeCode, c, risk)!;
     const o = c.operations.find((o) => o.code === s.normativeCode);
     const entry = (status: BiologicalStatus, reason: string, degree: 'MED' | 'MAX' | null = null) => ({ code: h.code, title: h.title, status, reason, degree });
-    if (!o) return entry('INSUFFICIENT', 'Condições da atividade ainda não informadas.');
+    if (!o) return entry('INSUFFICIENT', 'As condições da atividade não estão suficientemente caracterizadas.');
     const sanitary = wasteCode(h.code) && o.kind === 'SANITARY';
     if (wasteCode(h.code) && !o.kind) return entry('INSUFFICIENT', 'Distinguir lixo urbano de limpeza e resíduos de sanitários.');
     const facts: [Answer | 'DISPUTED' | undefined, string][] = [
@@ -367,35 +367,35 @@ export function biologicalPreview(risk: any, row: any): BiologicalResult {
     if (sanitary && o.largeCirculation === 'DISPUTED')
       return entry(
         'REVIEW',
-        'Caracterização de grande circulação controvertida: ' + (biologicalCirculationBasis(c, o, a.realActivity) || 'registrar os fatos conhecidos e revisar profissionalmente, sem limiar numérico arbitrário.'),
+        'Caracterização de grande circulação controvertida: ' + (biologicalCirculationBasis(c, o, a.realActivity) || 'os fatos disponíveis exigem apreciação profissional, sem limiar numérico arbitrário.'),
       );
     const missing = facts.filter(([v]) => !v || v === 'UNKNOWN');
     if (missing.length) {
       const pending = missing.map(([, label]) => label);
-      if (!o.routine || o.routine === 'UNKNOWN') pending.push('habitualidade não informada: frequência e integração do contato à rotina');
-      return entry('INSUFFICIENT', 'Confirmar: ' + pending.join('; ') + '.');
+      if (!o.routine || o.routine === 'UNKNOWN') pending.push('habitualidade não caracterizada: frequência e integração do contato à rotina');
+      return entry('INSUFFICIENT', 'A conclusão depende da caracterização de: ' + pending.join('; ') + '.');
     }
-    if (!o.routine || o.routine === 'UNKNOWN') return entry('INSUFFICIENT', 'Informar a frequência e a integração do contato à rotina.');
-    if (!mode) return entry('REVIEW', 'Selecione o critério da conclusão: leitura estrita, jurisprudência ou posicionamento técnico próprio.');
+    if (!o.routine || o.routine === 'UNKNOWN') return entry('INSUFFICIENT', 'A frequência e a integração do contato à rotina não estão suficientemente caracterizadas.');
+    if (!mode) return entry('REVIEW', 'A conclusão depende de fundamentação profissional quanto à interpretação normativa e jurisprudencial aplicável.');
     if (o.neutralization === 'ESTABLISHED') {
       const evidence = biologicalEpiEvidence(row);
       if (!evidence.eligible) return entry('REVIEW', 'A neutralização por EPI ainda não pode ser reconhecida. ' + evidence.pending.join(' '));
-      if (o.neutralizationEpiSignature !== biologicalNeutralizationSignature(row, o)) return entry('REVIEW', 'Confirmar no enquadramento a análise técnica do conjunto atual de EPIs e sua suficiência para este contato; a confirmação está ausente ou corresponde a outro conjunto ou cenário.');
-      if (!o.neutralizationBasis?.trim()) return entry('REVIEW', 'Fundamentar tecnicamente por que o conjunto de EPIs é suficiente para neutralizar este contato.');
+      if (o.neutralizationEpiSignature !== biologicalNeutralizationSignature(row, o)) return entry('REVIEW', 'A comprovação técnica disponível não permite reconhecer a suficiência do conjunto atual de EPIs para o contato examinado.');
+      if (!o.neutralizationBasis?.trim()) return entry('REVIEW', 'Não há fundamentação técnica suficiente para demonstrar a neutralização deste contato pelo conjunto de EPIs.');
     }
     if (mode === 'PROFESSIONAL') {
-      if (sanitary && !c.professionalSanitaryInterpretation) return entry('REVIEW', 'Defina expressamente o critério da Súmula 448, II, para este posicionamento técnico e revise o texto.');
-      if (!c.professionalBasis?.trim() || !c.professionalConclusion?.trim() || !c.professionalResult) return entry('REVIEW', 'Registre a fundamentação, a conclusão e o resultado do posicionamento técnico próprio.');
-      if (biologicalProfessionalDiverges(risk, row, c.professionalResult) && !c.professionalDivergenceBasis?.trim()) return entry('REVIEW', 'Revise a coerência entre a avaliação do risco ocupacional e o posicionamento técnico e fundamente a divergência.');
+      if (sanitary && !c.professionalSanitaryInterpretation) return entry('REVIEW', 'O posicionamento técnico requer fundamentação expressa quanto à aplicação da Súmula 448, II, às condições examinadas.');
+      if (!c.professionalBasis?.trim() || !c.professionalConclusion?.trim() || !c.professionalResult) return entry('REVIEW', 'Os elementos disponíveis não contêm fundamentação, conclusão e resultado técnico suficientes para o posicionamento profissional.');
+      if (biologicalProfessionalDiverges(risk, row, c.professionalResult) && !c.professionalDivergenceBasis?.trim()) return entry('REVIEW', 'A divergência entre a avaliação do risco ocupacional e o posicionamento técnico carece de fundamentação profissional.');
       return entry(c.professionalResult === 'NONE' ? 'NOT_CHARACTERIZED' : 'CHARACTERIZED', c.professionalConclusion.trim() + ' Fundamentação técnica: ' + c.professionalBasis.trim() + (biologicalProfessionalDiverges(risk, row, c.professionalResult) ? ' Justificativa da divergência em relação à orientação do risco ocupacional: ' + c.professionalDivergenceBasis!.trim() : ''), c.professionalResult === 'NONE' ? null : c.professionalResult);
     }
     if (mode === 'NR15_LITERAL' && o.routine !== 'CONTINUOUS') return entry('NOT_CHARACTERIZED', 'A exposição caracterizada é ' + (o.routine === 'INTERMITTENT' ? 'habitual e intermitente' : 'ocasional') + '. Na leitura estrita da NR-15 adotada nesta avaliação, somente a exposição habitual e permanente atende ao requisito de contato permanente previsto no Anexo 14. Assim, a frequência caracterizada não sustenta o enquadramento da atividade por esse critério.');
     if (o.routine === 'EVENTUAL') return entry('REVIEW', 'Contato descrito como eventual exige análise profissional da rotina; não aplicado limite temporal da periculosidade.');
-    if (sanitary && !biologicalCirculationBasis(c, o, a.realActivity)) return entry('REVIEW', 'Grande circulação indicada sem caracterização suficiente; registrar a análise profissional, sem limiar numérico arbitrário.');
-    if (sanitary && !c.interpretation) return entry('INSUFFICIENT', 'Selecione explicitamente o critério da Súmula 448, II; registros antigos não recebem escolha automática.');
-    if (!o.neutralization) return entry('INSUFFICIENT', 'Informar a avaliação de eliminação ou neutralização, sem presumir eficácia do EPI.');
+    if (sanitary && !biologicalCirculationBasis(c, o, a.realActivity)) return entry('REVIEW', 'A grande circulação não está suficientemente caracterizada e depende de apreciação profissional, sem limiar numérico arbitrário.');
+    if (sanitary && !c.interpretation) return entry('INSUFFICIENT', 'A aplicação da Súmula 448, II, depende de fundamentação técnica específica para as condições examinadas.');
+    if (!o.neutralization) return entry('INSUFFICIENT', 'Não há avaliação suficiente da eliminação ou neutralização da insalubridade; a eficácia do EPI não pode ser presumida.');
     if (o.neutralization === 'CLAIMED' || (o.neutralization === 'ESTABLISHED' && !o.neutralizationBasis?.trim()))
-      return entry('REVIEW', 'Eliminação ou neutralização alegada requer avaliação técnica específica; não foi afastada automaticamente pela marcação de EPI.');
+      return entry('REVIEW', 'A alegação de eliminação ou neutralização requer comprovação técnica específica; a indicação de uso de EPI, isoladamente, não demonstra sua eficácia.');
     if (o.neutralization === 'ESTABLISHED')
       return entry(
         'NOT_CHARACTERIZED',
@@ -434,12 +434,12 @@ function aggregateBiologicalResults(operations: BiologicalResult['operations'], 
   const assessedDegree = degree || (operations.length && operations.every(o => biologicalHypothesis(o.code)?.degree === 'MAX') ? 'MAX' : operations.length && operations.every(o => biologicalHypothesis(o.code)?.degree === 'MED') ? 'MED' : null);
   const degreeText = assessedDegree === 'MAX' ? ' em grau máximo (40%)' : assessedDegree === 'MED' ? ' em grau médio (20%)' : '';
   const headline = status === 'CHARACTERIZED'
-    ? 'A atividade avaliada caracteriza insalubridade' + degreeText + ', para fins do respectivo adicional'
+    ? 'Insalubridade caracterizada' + degreeText
     : status === 'INSUFFICIENT'
-      ? 'A conclusão sobre o adicional de insalubridade permanece pendente de informações'
+      ? 'Conclusão de insalubridade inconclusiva por insuficiência de informações'
       : status === 'REVIEW'
-        ? 'A conclusão sobre o adicional de insalubridade depende de revisão profissional'
-        : 'A atividade avaliada não caracteriza insalubridade' + degreeText + ' pelo critério adotado';
+        ? 'Conclusão de insalubridade pendente de revisão profissional'
+        : 'Insalubridade não caracterizada nas condições avaliadas';
   return {
     status,
     degree: status === 'CHARACTERIZED' ? degree : null,
@@ -557,7 +557,7 @@ export function evaluateBiologicalAnnex14(risk:any,row:any):BiologicalResult {
  const result=biologicalPreview(risk,row);
  if(row?.activities?.biologicalConditions?.professionalReview && !biologicalReviewAccepted(risk,row) && ['CHARACTERIZED','NOT_CHARACTERIZED'].includes(result.status)) {
   const message='A avaliação de insalubridade permanece pendente de revisão profissional para as condições atuais de exposição.';
-  return {...result,status:'REVIEW',degree:null,headline:'Conclusão de insalubridade pendente de revisão profissional',conclusion:message,basis:result.basis,pending:[message],operations:result.operations.map(o=>({...o,status:'REVIEW' as const,degree:null,reason:message}))};
+  return {...result,status:'REVIEW',degree:null,headline:'Conclusão de insalubridade pendente de revisão profissional',conclusion:'Conclusão de insalubridade pendente de revisão profissional. '+message,basis:result.basis,pending:[message],operations:result.operations.map(o=>({...o,status:'REVIEW' as const,degree:null,reason:message}))};
  }
  return result;
 }

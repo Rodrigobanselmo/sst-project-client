@@ -1,4 +1,5 @@
 import React, { FC } from 'react';
+import { Box } from '@mui/material';
 import { useSnackbar } from 'notistack';
 
 import SFlex from 'components/atoms/SFlex';
@@ -35,9 +36,14 @@ export const SelectedNumber: FC<{ children?: any } & SelectedNumberProps> = ({
         return (
           <STooltip
             key={number}
-            title={tooltipTitle}
+            title={tooltipTitle ? <Box component="span" sx={{ whiteSpace: 'pre-line' }}>{tooltipTitle}</Box> : ''}
           >
             <STSFlex
+              aria-label={number === 6 && selectedNumber === 6 ? 'Interromper atividades — condição identificada' : undefined}
+              sx={number === 6 && selectedNumber === 6 ? theme => ({
+                backgroundColor: theme.palette.error.main,
+                '& .MuiTypography-root': { color: theme.palette.error.contrastText },
+              }) : undefined}
               selected={selectedNumber === number ? 1 : 0}
               onClick={() => {
                 if (isDisabled) {

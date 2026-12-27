@@ -1,3 +1,4 @@
+import { INVENTORY_RISK_PILL_LENGTH, INVENTORY_RISK_PILL_THICKNESS, inventoryRiskPillTextColor } from './inventory-risk-pill';
 import { inventoryScreenAlignmentSetting } from './risk-inventory.presentation';
 import { inventoryRecommendationsText } from './risk-inventory.presentation';
 import { riskScreenColors } from '../risks/risk-screen-colors';
@@ -6,7 +7,6 @@ import { riskTypeGlassColorKey } from 'components/atoms/STagRisk/risk-type-glass
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
   Box,
-  Chip,
   Table,
   TableBody,
   TableCell,
@@ -165,16 +165,6 @@ const residualDividerSx = {
   borderLeftColor: 'text.primary',
 };
 
-function textOn(color: string): string {
-  const hex = color.trim().replace('#', '');
-  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return '#1a1a1a';
-  const red = Number.parseInt(hex.slice(0, 2), 16);
-  const green = Number.parseInt(hex.slice(2, 4), 16);
-  const blue = Number.parseInt(hex.slice(4, 6), 16);
-  const luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
-  return luminance > 0.62 ? '#1a1a1a' : '#ffffff';
-}
-
 function textOrEmpty(value: string | number | null | undefined): string {
   if (value == null) return INVENTORY_EMPTY;
   const text = String(value).trim();
@@ -197,7 +187,7 @@ function VerticalText({
   linePx?: number;
   stackPx: number;
   align?: 'left' | 'center' | 'right' | 'justify';
-  contentAlignY?: 'bottom' | 'top';
+  contentAlignY?: 'bottom' | 'top' | 'center';
   textAlignment?: 'left' | 'center' | 'right' | 'justify';
 }) {
   return (
@@ -232,19 +222,19 @@ function VerticalText({
           overflowWrap: 'anywhere',
           wordBreak: 'break-word',
           lineHeight: 1.25,
-          display: contentAlignY === 'top' ? 'flex' : 'block',
+          display: contentAlignY === 'top' || contentAlignY === 'center' ? 'flex' : 'block',
           alignItems:
-            contentAlignY === 'top'
+            contentAlignY === 'top' || contentAlignY === 'center'
               ? align === 'left'
                 ? 'flex-start'
                 : 'center'
               : undefined,
-          justifyContent: contentAlignY === 'top' ? 'flex-end' : undefined,
+          justifyContent: contentAlignY === 'center' ? 'center' : contentAlignY === 'top' ? 'flex-end' : undefined,
           // After rotate(-90deg) the cross axis is the column width. flex-start is the same
           // edge the block header uses, so it lands on the left. center keeps the RO badge
           // in the middle. flex-end on the long axis still maps to the top of the row.
           textAlign: textAlignment ?? 'left',
-          ...(textAlignment ? { display: 'block' } : {}),
+          ...(textAlignment && contentAlignY !== 'center' ? { display: 'block' } : {}),
         }}
       >
         {tone ? (
@@ -274,15 +264,13 @@ function RiskPill({
   presentation,
   compact = false,
   stackPx,
-  align = 'center',
   contentAlignY = 'bottom',
   textAlignment,
 }: {
   presentation: RiskInventoryPresentation | null;
   compact?: boolean;
   stackPx: number;
-  align?: 'left' | 'center' | 'right' | 'justify';
-  contentAlignY?: 'bottom' | 'top';
+  contentAlignY?: 'bottom' | 'top' | 'center';
   textAlignment?: 'left' | 'center' | 'right' | 'justify';
 }) {
   const fullLabel = inventoryPresentationText(presentation);
@@ -292,45 +280,66 @@ function RiskPill({
     return <Typography sx={{ fontSize: 13 }}>{INVENTORY_EMPTY}</Typography>;
   }
 
-  if (compact) {
-    const bgcolor = color
-      ? color.startsWith('#')
-        ? color
-        : `#${color}`
-      : 'var(--risk-screen-band, #f5f5f5)';
-    return (
-      <VerticalText
-        text={label}
-        title={label}
-        stackPx={stackPx}
-        align={align}
-        contentAlignY={contentAlignY}
-        textAlignment={textAlignment}
-        tone={{ bgcolor, color: color ? textOn(color) : 'text.primary' }}
-      />
-    );
-  }
-
-  return (
-    <Chip
-      size="small"
-      label={label}
+  const background = color
+    ? color.startsWith('#') ? color : `#${color}`
+    : 'var(--risk-screen-band, #f5f5f5)';
+  const pill = (
+    <Box
+      component="span"
+      data-inventory-risk-pill="true"
+      title={fullLabel}
       sx={{
-        height: 'auto',
-        maxWidth: '100%',
-        '& .MuiChip-label': {
-          whiteSpace: 'normal',
-          py: 0.5,
-        },
-        bgcolor: color
-          ? color.startsWith('#')
-            ? color
-            : `#${color}`
-          : 'var(--risk-screen-band, #f5f5f5)',
-        color: color ? textOn(color) : 'text.primary',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        boxSizing: 'border-box',
+        width: `${INVENTORY_RISK_PILL_LENGTH}px`,
+        height: `${INVENTORY_RISK_PILL_THICKNESS}px`,
+        flexShrink: 0,
+        px: '12px',
+        py: '6px',
+        borderRadius: '20px',
+        bgcolor: background,
+        border: '1px solid',
+        borderColor: color && inventoryRiskPillTextColor(color) === '#ffffff' ? '#ffffff66' : '#00000026',
+        color: color ? inventoryRiskPillTextColor(color) : 'text.primary',
         fontWeight: 600,
+        fontSize: '13px',
+        lineHeight: '14px',
+        whiteSpace: 'normal',
+        overflowWrap: 'anywhere',
+        textAlign: textAlignment ?? 'center',
       }}
-    />
+    >
+      {label}
+    </Box>
+  );
+  if (!compact) return pill;
+  return (
+    <Box
+      component="span"
+      sx={{
+        position: 'relative',
+        display: 'inline-block',
+        width: `${Math.max(stackPx, INVENTORY_RISK_PILL_THICKNESS + 4)}px`,
+        height: `${INVENTORY_RISK_PILL_LENGTH + 4}px`,
+        verticalAlign: contentAlignY === 'top' ? 'top' : 'middle',
+      }}
+    >
+      <Box
+        component="span"
+        sx={{
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          display: 'inline-flex',
+          transform: `translate(-50%, -50%) ${INVENTORY_VERTICAL_ROTATION}`,
+          transformOrigin: 'center',
+        }}
+      >
+        {pill}
+      </Box>
+    </Box>
   );
 }
 
@@ -435,7 +444,7 @@ function InventoryRow({
         title={title}
         stackPx={layout(columnId).stackPx}
         align={columnId === 'type' ? 'left' : layout(columnId).align}
-        contentAlignY={columnId === 'type' ? 'top' : 'bottom'}
+        contentAlignY={cellPosition(columnId) === 'middle' ? 'center' : columnId === 'type' ? 'top' : 'bottom'}
         textAlignment={textAlignment(columnId)}
       />
     );
@@ -515,8 +524,7 @@ function InventoryRow({
           presentation={row.realRisk}
           compact={vertical('real')}
           stackPx={layout('real').stackPx}
-          align={layout('real').align}
-          contentAlignY="top"
+          contentAlignY={cellPosition('real') === 'middle' ? 'center' : 'top'}
           textAlignment={textAlignment('real')}
         />
       );
@@ -534,8 +542,7 @@ function InventoryRow({
         presentation={row.residual.presentation}
         compact={vertical('residual')}
         stackPx={layout('residual').stackPx}
-        align={layout('residual').align}
-        contentAlignY="top"
+        contentAlignY={cellPosition('residual') === 'middle' ? 'center' : 'top'}
         textAlignment={textAlignment('residual')}
       />
     );

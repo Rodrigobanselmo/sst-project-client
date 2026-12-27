@@ -1,3 +1,4 @@
+import { isQuantitativeOnlyAnnex11Assessment } from 'core/utils/annex13-diagnostic-scope';
 import { InsalubridadeDiagnosticHeader } from './InsalubridadeDiagnosticHeader';
 import { CoalAssessmentControls } from './CoalAssessmentControls';
 import { coalDiagnosticChoice } from 'core/utils/coal-diagnostic-choice';
@@ -7,7 +8,7 @@ import { annex13CoherenceAlert } from 'core/utils/annex13-coherence-alert';
 import { alpha } from '@mui/material/styles';
 import { Fragment, ReactNode, useState } from 'react';
 import { EsocialFormSection } from './EsocialFormSection';
-import { AssessmentJobCoverage } from './AssessmentJobCoverage';
+import { Annex13FinalConclusion } from './Annex13FinalConclusion';
 import { Alert, AlertTitle, Link, Stack, Typography } from '@mui/material';
 import { isBenzeneRisk } from 'core/utils/benzene-assessment';
 import { annex13ConclusionPresentation } from 'core/utils/annex13-conclusion-presentation';
@@ -43,7 +44,7 @@ export function Annex13Diagnostic({
       setError(e instanceof Error ? e.message : 'Não foi possível salvar o critério. Tente novamente.');
     } finally { setSaving(false); }
   };
-  if (isBenzeneRisk(risk) || !isAnnex13ActivityRisk(risk)) return null;
+  if (isBenzeneRisk(risk) || !isAnnex13ActivityRisk(risk) || isQuantitativeOnlyAnnex11Assessment(risk, row)) return null;
   const suggestion = zeroExposureProbabilitySuggestion(risk,displayedRow);
   const coherence = suggestion?.diverges ? {title:'Coerência entre comprovação e probabilidade',message:suggestion.warning} : annex13CoherenceAlert(risk, displayedRow);
   return (
@@ -91,7 +92,7 @@ export function Annex13Diagnostic({
             {coherence.message}
           </Alert>
         )}
-        coverage={<AssessmentJobCoverage row={row} workspaceId={workspaceId} />}
+        coverage={<Annex13FinalConclusion row={row} workspaceId={workspaceId} />}
       />
     </Stack>
   );

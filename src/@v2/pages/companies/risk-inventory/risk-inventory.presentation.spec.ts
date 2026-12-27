@@ -92,12 +92,13 @@ assert.equal(
     isQuantity: true,
     qualitativeProbability: null,
     persistedProbability: 2,
+    quantitativeProbability: { probability: 5, allowed: [5], riskLevel: 5, severity: 4, reason: 'Probabilidade determinada pelo resultado quantitativo.', origin: 'HIGHEST_COMPATIBLE' },
   }),
-  '—',
+  '5',
 );
 assert.equal(
   inventoryProbabilityHint({ isQuantity: true }),
-  'Avaliação quantitativa. A probabilidade da matriz não se aplica; o nível da medição está no Risco Real.',
+  'Probabilidade determinada pelo resultado quantitativo e pela severidade; a classificação quantitativa permanece preservada.',
 );
 assert.equal(inventoryProbabilityHint({ isQuantity: false }), null);
 
@@ -128,55 +129,49 @@ const tableSource = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), 'RiskInventoryTable.tsx'),
   'utf8',
 );
-assert.equal(tableSource.includes('EPIs do grupo'), false);
-assert.equal(tableSource.includes('expostos`'), false);
-assert.equal(tableSource.includes("inventoryDefaultColumnLabel('EPI')"), true);
-assert.equal(tableSource.includes('row.epis.map((epi) => formatInventoryEpis([epi]))'), true);
-assert.equal(tableSource.includes('row.realRisk'), true);
-assert.equal(tableSource.includes('row.residual.presentation'), true);
-assert.equal(tableSource.includes('inventoryPresentationText(presentation)'), true);
-assert.equal(tableSource.includes('inventoryPresentationColor(presentation)'), true);
-assert.equal(tableSource.includes('compact ? inventoryVerticalRiskText(presentation)'), true);
+assert.equal(sourceContains(tableSource, 'EPIs do grupo'), false);
+assert.equal(sourceContains(tableSource, 'expostos`'), false);
+assert.equal(sourceContains(tableSource, "inventoryDefaultColumnLabel('EPI')"), true);
+assert.equal(sourceContains(tableSource, 'row.epis.map((epi) => formatInventoryEpis([epi]))'), true);
+assert.equal(sourceContains(tableSource, 'row.realRisk'), true);
+assert.equal(sourceContains(tableSource, 'row.residual.presentation'), true);
+assert.equal(sourceContains(tableSource, 'inventoryPresentationText(presentation)'), true);
+assert.equal(sourceContains(tableSource, 'inventoryPresentationColor(presentation)'), true);
+assert.equal(sourceContains(tableSource, 'compact ? inventoryVerticalRiskText(presentation)'), true);
 assert.equal(INVENTORY_VERTICAL_READING, 'bottom-to-top');
 assert.equal(INVENTORY_VERTICAL_ROTATION, 'rotate(-90deg)');
-assert.equal(tableSource.includes('INVENTORY_VERTICAL_ROTATION'), true);
-assert.equal(tableSource.includes("whiteSpace: 'normal'"), true);
-assert.equal(tableSource.includes("whiteSpace: 'nowrap'"), true);
-assert.equal(tableSource.includes('linePx = INVENTORY_VERTICAL_LINE_PX'), true);
-assert.equal(tableSource.includes('height: linePx'), true);
-assert.equal(tableSource.includes('maxHeight: linePx'), true);
-assert.equal(tableSource.includes('width: linePx'), true);
-assert.equal(tableSource.includes('inventoryVerticalHeaderBoxPx'), true);
+assert.equal(sourceContains(tableSource, 'INVENTORY_VERTICAL_ROTATION'), true);
+assert.equal(sourceContains(tableSource, "whiteSpace: 'normal'"), true);
+assert.equal(sourceContains(tableSource, "whiteSpace: 'nowrap'"), true);
+assert.equal(sourceContains(tableSource, 'linePx = INVENTORY_VERTICAL_LINE_PX'), true);
+assert.equal(sourceContains(tableSource, 'height: linePx'), true);
+assert.equal(sourceContains(tableSource, 'maxHeight: linePx'), true);
+assert.equal(sourceContains(tableSource, 'width: linePx'), true);
+assert.equal(sourceContains(tableSource, 'inventoryVerticalHeaderBoxPx'), true);
 assert.equal(INVENTORY_VERTICAL_LINE_PX, 140);
 assert.equal(INVENTORY_VERTICAL_HEADER_LINE_PX, 104);
 assert.equal(INVENTORY_VERTICAL_HEADER_LINE_PX < INVENTORY_VERTICAL_LINE_PX, true);
-assert.equal(tableSource.includes('maxWidth: stackPx'), true);
-assert.equal(tableSource.includes('width: stackPx'), true);
-assert.equal(tableSource.includes("overflow: 'hidden'"), true);
+assert.equal(sourceContains(tableSource, 'maxWidth: stackPx'), true);
+assert.equal(sourceContains(tableSource, 'width: stackPx'), true);
+assert.equal(sourceContains(tableSource, "overflow: 'hidden'"), true);
 assert.equal(INVENTORY_VERTICAL_LINE_PX > 0 && INVENTORY_VERTICAL_LINE_PX < 200, true);
 assert.equal(INVENTORY_VERTICAL_STACK_PX > 0 && INVENTORY_VERTICAL_STACK_PX < INVENTORY_VERTICAL_LINE_PX, true);
-assert.equal(tableSource.includes('inventoryScreenColumnLayout'), true);
-assert.equal(tableSource.includes('<colgroup>'), true);
-assert.equal(tableSource.includes('inventoryWidthPercent('), true);
-assert.equal(tableSource.includes("slot.kind === 'optional'"), true);
-assert.equal(tableSource.includes('inventoryTableMinWidth'), true);
-assert.equal(tableSource.includes('totalWeight * INVENTORY_WIDTH_FLOOR_PX'), false);
-assert.equal(tableSource.includes("verticalAlign: 'middle'"), false);
-assert.equal(tableSource.includes('lineHeight: 1.15'), true);
-assert.equal(tableSource.includes('contentAlignY="top"'), true);
-assert.equal(tableSource.includes("align={headerAlign ?? (slot.id === 'type' ? 'left' : layout.align)}"), true);
-assert.equal(tableSource.includes("align={textAlignment(slot.id) ?? (slot.id === 'type' ? 'left' : layout(slot.id).align)}"), true);
-assert.equal(tableSource.includes("columnId === 'type' ? 'left'"), true);
-assert.equal(
-  tableSource.includes("alignItems:\n            contentAlignY === 'top' ? (align === 'left' ? 'flex-start' : 'center') : undefined"),
-  true,
-);
-assert.equal(tableSource.includes("justifyContent: contentAlignY === 'top' ? 'flex-end' : undefined"), true);
-assert.equal(tableSource.includes("verticalAlign: 'top'"), true);
-assert.equal(tableSource.includes("headerPosition?.toLowerCase() ?? 'bottom'"), true);
-assert.equal(tableSource.includes("display: 'inline-block'"), true);
-assert.equal(tableSource.includes('layout(slot.id).align'), true);
-assert.equal(tableSource.includes('minWidth: 1480'), false);
+assert.equal(sourceContains(tableSource, 'inventoryScreenColumnLayout'), true);
+assert.equal(sourceContains(tableSource, '<colgroup>'), true);
+assert.equal(sourceContains(tableSource, 'inventoryWidthPercent('), true);
+assert.equal(sourceContains(tableSource, "slot.kind === 'optional'"), true);
+assert.equal(sourceContains(tableSource, 'inventoryTableMinWidth'), true);
+assert.equal(sourceContains(tableSource, 'totalWeight * INVENTORY_WIDTH_FLOOR_PX'), false);
+assert.equal(sourceContains(tableSource, "verticalAlign: 'middle'"), false);
+assert.equal(sourceContains(tableSource, 'lineHeight: 1.15'), true);
+assert.equal(sourceContains(tableSource, "cellPosition(slot.id)"), true);
+assert.equal(sourceContains(tableSource, "contentAlignY === 'center'"), true);
+assert.equal(sourceContains(tableSource, "inventoryScreenAlignmentSetting"), true);
+assert.equal(sourceContains(tableSource, "verticalAlign: 'top'"), true);
+assert.equal(sourceContains(tableSource, "headerVerticalAlignment"), true);
+assert.equal(sourceContains(tableSource, "display: 'inline-block'"), true);
+assert.equal(sourceContains(tableSource, 'layout(slot.id).align'), true);
+assert.equal(sourceContains(tableSource, 'minWidth: 1480'), false);
 
 assert.equal(INVENTORY_CONFIGURABLE_COLUMNS.length, 13);
 assert.equal(inventoryScreenColumnLayout(null, 'severity').weight, 1);
@@ -285,20 +280,20 @@ assert.deepEqual(
     { id: 'residual', colSpan: 3, label: 'RISCO RESIDUAL' },
   ],
 );
-assert.equal(tableSource.includes('inventoryHeaderRuns'), true);
-assert.equal(tableSource.includes('resolveInventoryColumnOrder'), true);
-assert.equal(tableSource.includes("id: 'origin'"), true);
-assert.equal(tableSource.includes('inventoryOrderColumnVisible'), true);
-assert.equal(tableSource.includes('inventoryOriginText(unit)'), false);
-assert.equal(tableSource.includes('row.originText'), true);
-assert.equal(tableSource.includes('unit.originSliceLabel'), false);
-assert.equal(tableSource.includes('useState<ReadonlySet<string>>(() => new Set())'), true);
-assert.equal(tableSource.includes('expandedUnitIds.has(unit.id)'), true);
-assert.equal(tableSource.includes("rotate(-90deg)"), true);
-assert.equal(tableSource.includes('originHomogeneousGroupIds.join'), true);
-assert.equal(tableSource.includes('headerLabel(slot.id, slot.label)'), true);
-assert.equal(tableSource.includes("borderLeft: '2px solid'"), true);
-assert.equal(tableSource.includes("inventoryColumnFamily(key) === 'residual'"), true);
+assert.equal(sourceContains(tableSource, 'inventoryHeaderRuns'), true);
+assert.equal(sourceContains(tableSource, 'resolveInventoryColumnOrder'), true);
+assert.equal(sourceContains(tableSource, "id: 'origin'"), true);
+assert.equal(sourceContains(tableSource, 'inventoryOrderColumnVisible'), true);
+assert.equal(sourceContains(tableSource, 'inventoryOriginText(unit)'), false);
+assert.equal(sourceContains(tableSource, 'row.originText'), true);
+assert.equal(sourceContains(tableSource, 'unit.originSliceLabel'), false);
+assert.equal(sourceContains(tableSource, 'useState<ReadonlySet<string>>(() => new Set())'), true);
+assert.equal(sourceContains(tableSource, 'expandedUnitIds.has(unit.id)'), true);
+assert.equal(sourceContains(tableSource, "rotate(-90deg)"), true);
+assert.equal(sourceContains(tableSource, 'originHomogeneousGroupIds.join'), true);
+assert.equal(sourceContains(tableSource, 'headerLabel(slot.id, slot.label)'), true);
+assert.equal(sourceContains(tableSource, "borderLeft: '2px solid'"), true);
+assert.equal(sourceContains(tableSource, "inventoryColumnFamily(key) === 'residual'"), true);
 assert.equal(INVENTORY_CONFIGURABLE_COLUMNS.some((column) => column.key === 'ORIGIN'), false);
 assert.equal(INVENTORY_CONFIGURABLE_COLUMNS.some((column) => column.key === 'SEVERITY_RESIDUAL'), false);
 assert.equal(INVENTORY_DIALOG_COLUMNS[0].key, 'TYPE');
@@ -553,9 +548,9 @@ assert.equal(
   'VERTICAL',
 );
 assert.equal(inventoryColumnHeaderOrientation(null, 'TYPE'), 'VERTICAL');
-assert.equal(tableSource.includes('inventoryScreenColumnHeaderOrientation'), true);
-assert.equal(tableSource.includes('inventoryScreenColumnOrientation'), true);
-assert.equal(tableSource.includes('inventoryScreenColumnHeaderLabel'), true);
+assert.equal(sourceContains(tableSource, 'inventoryScreenColumnHeaderOrientation'), true);
+assert.equal(sourceContains(tableSource, 'inventoryScreenColumnOrientation'), true);
+assert.equal(sourceContains(tableSource, 'inventoryScreenColumnHeaderLabel'), true);
 const hazardDefault = inventoryDefaultColumnLabel('HAZARD');
 const damageDefault = inventoryDefaultColumnLabel('DAMAGE');
 assert.equal(hazardDefault, 'Perigo ou Fator de Risco Ocupacional (P/FRO)');
@@ -617,9 +612,9 @@ assert.equal(inventoryDefaultColumnLabel('ENGINEERING'), 'EPC/ENG.');
 assert.equal(inventoryDefaultColumnLabel('REAL_RISK'), 'RO');
 assert.equal(inventoryDefaultColumnLabel('PROBABILITY_RESIDUAL'), 'P');
 assert.equal(inventoryDefaultColumnLabel('RESIDUAL_RISK'), 'RO');
-assert.equal(tableSource.includes('inventoryDefaultColumnLabel'), true);
-assert.equal(tableSource.includes('Fator de risco'), false);
-assert.equal(tableSource.includes('headerLabel(slot.id, slot.label)'), true);
+assert.equal(sourceContains(tableSource, 'inventoryDefaultColumnLabel'), true);
+assert.equal(sourceContains(tableSource, 'Fator de risco'), false);
+assert.equal(sourceContains(tableSource, 'headerLabel(slot.id, slot.label)'), true);
 
 const dialogSource = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), 'RiskInventoryColumnsDialog.tsx'),
@@ -735,9 +730,9 @@ assert.equal(
   ),
   1000,
 );
-assert.equal(tableSource.includes('inventoryHeaderRuns'), true);
-assert.equal(tableSource.includes('technicalValues'), true);
-assert.equal(tableSource.includes("id: 'severity'"), true);
+assert.equal(sourceContains(tableSource, 'inventoryHeaderRuns'), true);
+assert.equal(sourceContains(tableSource, 'technicalValues'), true);
+assert.equal(sourceContains(tableSource, "id: 'severity'"), true);
 
 const symptomsCatalog = INVENTORY_EXTRA_COLUMNS.find((column) => column.key === 'symptoms');
 const symptomsTechnical = RISK_TECHNICAL_PHYSICAL_COLUMNS.find((column) => column.key === 'symptoms');
@@ -907,9 +902,9 @@ assert.equal(optionalDialogSource.includes('Largura'), true);
 assert.equal(optionalDialogSource.includes('inventoryOptionalColumnWidthWeight'), true);
 assert.equal(optionalDialogSource.includes('headerOrientation'), true);
 assert.equal(optionalDialogSource.includes('widthWeight: next'), true);
-assert.equal(tableSource.includes('inventoryOptionalColumnOrientation'), true);
-assert.equal(tableSource.includes('inventoryOptionalColumnHeaderOrientation'), true);
-assert.equal(tableSource.includes('column.headerVertical'), true);
+assert.equal(sourceContains(tableSource, 'inventoryOptionalColumnOrientation'), true);
+assert.equal(sourceContains(tableSource, 'inventoryOptionalColumnHeaderOrientation'), true);
+assert.equal(sourceContains(tableSource, 'column.headerVertical'), true);
 assert.equal(inventoryOptionalDefaultSetting('frequency').includeInDocx, false);
 assert.equal(inventoryOptionalDefaultSetting('frequency').visible, true);
 assert.equal(inventoryOptionalDefaultSetting('employeeCountGho').widthWeight, 2);
@@ -1152,7 +1147,7 @@ assert.equal(tableSourceForScreenOnly.includes('HeaderCellWithWordMark'), false)
 assert.equal(tableSourceForScreenOnly.includes('HEADER_WORD_MARK_SLOT_PX'), false);
 assert.equal(tableSourceForScreenOnly.includes('Coluna ativa no Word'), false);
 assert.equal(tableSourceForScreenOnly.includes('Coluna inativa no Word'), false);
-assert.equal(tableSourceForScreenOnly.includes("headerPosition?.toLowerCase() ?? 'bottom'"), true);
+assert.equal(tableSourceForScreenOnly.includes("headerVerticalAlignment"), true);
 
 console.log('risk-inventory.presentation.spec.ts OK');
 
@@ -1170,5 +1165,13 @@ for (const level of [1, 2, 3, 4, 5, 6]) {
 
 const alignedPreference = { version: 1 as const, columns: [{ key: 'TYPE' as const, orientation: 'VERTICAL' as const, alignment: 'CENTER' as const, headerAlignment: 'RIGHT' as const, verticalAlignment: 'BOTTOM' as const, headerVerticalAlignment: 'TOP' as const }] };
 assert.equal(inventoryScreenAlignmentSetting(alignedPreference, 'type')?.alignment, 'CENTER');
-assert.equal(inventoryScreenAlignmentSetting(null, 'type'), undefined);
+assert.equal(inventoryScreenAlignmentSetting(null, 'type')?.verticalAlignment, 'CENTER');
 assert.equal(inventoryNativeColumnSettings(alignedPreference).find((column) => column.key === 'TYPE')?.headerAlignment, 'RIGHT');
+
+assert.equal(inventoryProbabilityText({isQuantity:true,qualitativeProbability:null,persistedProbability:5,quantitativeProbability:{probability:null,allowed:[],riskLevel:5,severity:3,reason:'Sem correspondência',origin:'HIGHEST_COMPATIBLE'}}),'Sem correspondência');
+assert.equal(inventoryProbabilityText({isQuantity:true,qualitativeProbability:null,persistedProbability:6,quantitativeProbability:{probability:6,allowed:[],riskLevel:6,severity:4,reason:'Interromper',origin:'HIGHEST_COMPATIBLE'}}),'!');
+
+function sourceContains(source: string, expected: string) {
+  const normalized = (text: string) => text.replace(/\s+/g, '').replace(/,([)\]}])/g, '$1');
+  return normalized(source).includes(normalized(expected));
+}

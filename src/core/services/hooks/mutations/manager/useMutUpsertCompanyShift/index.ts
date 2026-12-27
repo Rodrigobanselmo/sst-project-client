@@ -16,6 +16,8 @@ export type UpsertCompanyShiftInput = {
   name: string;
   description?: string | null;
   durationMinutes?: number | null;
+  weeklyMinutes?: number | null;
+  isCompanyDefault?: boolean;
 };
 
 export function useMutUpsertCompanyShift() {
@@ -30,6 +32,7 @@ export function useMutUpsertCompanyShift() {
         name: input.name,
         description: input.description || null,
         durationMinutes: input.durationMinutes ?? null,
+        weeklyMinutes: input.weeklyMinutes ?? null,
       };
       const response = input.id
         ? await api.patch<CompanyShift>(`${path}/${input.id}`, body)
@@ -38,6 +41,7 @@ export function useMutUpsertCompanyShift() {
     },
     {
       onSuccess: () => {
+        queryClient.invalidateQueries(['annex11-journey']);
         queryClient.invalidateQueries([QueryEnum.COMPANY_SHIFTS]);
         queryClient.invalidateQueries([QueryEnum.COMPANY_SHIFT_JOURNEYS]);
         enqueueSnackbar('Turno salvo', { variant: 'success' });

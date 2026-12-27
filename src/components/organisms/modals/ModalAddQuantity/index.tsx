@@ -28,6 +28,7 @@ import { QuantityTypeEnum } from 'core/constants/maps/quantity-risks';
 
 import { HeatForm } from './components/HeatForm';
 import { NoiseForm } from './components/NoiseForm';
+import { Annex11MeasurementWizard } from './components/QuiForm/Annex11MeasurementWizard';
 import { QuiForm } from './components/QuiForm';
 import { RadiationForm } from './components/RadiationForm';
 import { VibrationForm } from './components/VibrationForm';
@@ -84,7 +85,7 @@ export const ModalAddQuantity = () => {
       keepMounted={false}
       onClose={onCloseUnsaved}
     >
-      <SModalPaper
+      {data.type === QuantityTypeEnum.QUI && String(data.risk?.appendix) === '11' ? <Annex11MeasurementWizard {...props} /> : <SModalPaper
         p={8}
         center
         component="form"
@@ -240,7 +241,7 @@ export const ModalAddQuantity = () => {
           onClose={onCloseUnsaved}
           buttons={buttons}
         />
-      </SModalPaper>
+      </SModalPaper>}
     </SModal>
   );
 };

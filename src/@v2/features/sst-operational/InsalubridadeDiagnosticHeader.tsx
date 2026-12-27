@@ -8,7 +8,7 @@ export function InsalubridadeDiagnosticHeader({
   onEdit,
   disabled,
 }: {
-  annex: 12 | 13 | 14;
+  annex: 11 | 12 | 13 | 14;
   preview?: boolean;
   title?: string;
   onEdit?: () => void;
@@ -27,7 +27,7 @@ export function InsalubridadeDiagnosticHeader({
             onClick={onEdit}
             disabled={disabled}
           >
-            Revisar avaliação
+            {annex === 11 ? 'Revisar avaliação quantitativa' : 'Revisar avaliação'}
           </SActionButton>
         )}
 

@@ -1,3 +1,4 @@
+import { chemicalRiskPresentation } from 'core/utils/chemical-risk-presentation';
 import { assessmentPeriodActions } from '@v2/features/sst-operational/assessment-period-actions';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { RiskLegalTags } from 'components/organisms/main/Tree/OrgTree/components/RiskLegalTags';
@@ -266,6 +267,20 @@ export const RiskToolGSEViewRowRiskBox: FC<
     ],
   );
 
+  const deleteRiskButton = !hide && hasData && data && !readOnly ? (
+    <STooltip withWrapper title={'Limpar dados'}>
+      <SIconButton
+        aria-label={`Excluir ${riskName} deste elemento`}
+        loading={deleteMutation.isLoading}
+        onClick={() => cleanData(data)}
+        size="small"
+        sx={{ flexShrink: 0 }}
+      >
+        <Icon component={SDeleteIcon} sx={{ fontSize: '1.2rem' }} />
+      </SIconButton>
+    </STooltip>
+  ) : null;
+
   const showCollapsedSummary =
     !expanded && !isRepresentAll && (!!severity || !!riskData?.probability);
 
@@ -338,6 +353,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
                       originName={headerTitle}
                     />
                   )}
+                {deleteRiskButton}
                 <STooltip
                   minLength={20}
                   placement="top"
@@ -433,6 +449,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
                         />
                       </Box>
                     )}
+                  {deleteRiskButton}
                   <STooltip
                     minLength={20}
                     placement="top"
@@ -478,6 +495,7 @@ export const RiskToolGSEViewRowRiskBox: FC<
               >
                 <MatrixEquation
                   label="Inerente"
+                  urgent={!!riskData?.isQuantity && inherentMatrix?.level === 6 && !!chemicalRiskPresentation(data, riskData?.json)?.urgent}
                   isQuantity={!!riskData?.isQuantity}
                   quantitativePresentation={quantitativePresentation}
                   probability={
@@ -541,17 +559,6 @@ export const RiskToolGSEViewRowRiskBox: FC<
                   }}
                 />
               )
-            )}
-            {!hide && hasData && data && !readOnly && (
-              <STooltip withWrapper title={'Limpar dados'}>
-                <SIconButton
-                  loading={deleteMutation.isLoading}
-                  onClick={() => cleanData(data)}
-                  size="small"
-                >
-                  <Icon component={SDeleteIcon} sx={{ fontSize: '1.2rem' }} />
-                </SIconButton>
-              </STooltip>
             )}
             <Box
               sx={{

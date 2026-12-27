@@ -1,3 +1,4 @@
+import { Annex13FinalConclusion } from './Annex13FinalConclusion';
 import { InsalubridadeDiagnosticHeader } from './InsalubridadeDiagnosticHeader';
 import { EsocialFormSection } from './EsocialFormSection';
 import { useState } from 'react';
@@ -35,38 +36,6 @@ export function BiologicalAnnex14Diagnostic({
 }) {
   const { companyId } = useGetCompanyId();
   const coverageWorkspaceId = workspaceId || row.workspaceId;
-  const coverage = useQuery<{ jobs: { id: string; name: string }[] }>(
-    [
-      'assessment-office-coverage',
-      companyId,
-      coverageWorkspaceId,
-      row.riskFactorGroupDataId,
-      row.id,
-    ],
-    async ({ signal }) =>
-      (
-        await api.get(
-          `${ApiRoutesEnum.RISK_DATA}/${companyId}/${row.riskFactorGroupDataId}/assessment/${row.id}/coverage`,
-          { params: { workspaceId: coverageWorkspaceId }, signal },
-        )
-      ).data,
-    {
-      enabled:
-        !preview &&
-        !!biologicalCodes(risk).length &&
-        !!companyId &&
-        !!coverageWorkspaceId &&
-        !!row.riskFactorGroupDataId &&
-        !!row.id,
-      staleTime: 0,
-    },
-  );
-  const jobs =
-    coverage.data?.jobs.filter(
-      (job) =>
-        !row.applicableJobs ||
-        row.applicableJobs.some((item: { id: string }) => item.id === job.id),
-    ) || [];
   const source = JSON.stringify([
     risk.id,
     row.id,
@@ -155,7 +124,7 @@ export function BiologicalAnnex14Diagnostic({
           onExposureChange={(exposure) => change({ exposure })}
         />
       )}
-      {(mode !== 'PROFESSIONAL' || showProfessionalConclusion) && (
+      {(!preview || mode !== 'PROFESSIONAL' || showProfessionalConclusion) && (
         <Stack spacing={3} sx={{ overflowWrap: 'anywhere' }}>
           <Typography
             variant="body2"
@@ -182,28 +151,14 @@ export function BiologicalAnnex14Diagnostic({
           )}
         </Stack>
       )}
-      {mode === 'PROFESSIONAL' &&
+      {preview && mode === 'PROFESSIONAL' &&
         !showProfessionalConclusion &&
         ['REVIEW', 'INSUFFICIENT'].includes(d.status) && (
           <Typography variant="body2" color="text.secondary" role="status">
             {d.pending.join(' ') || d.conclusion}
           </Typography>
         )}
-      {!preview && (
-        <Typography
-          variant="body2"
-          color="text.primary"
-          sx={{ whiteSpace: 'pre-wrap' }}
-        >
-          {coverage.isError
-            ? 'Não foi possível consultar os cargos abrangidos. Atualize a página para conferir a abrangência desta conclusão.'
-            : coverage.isLoading || !coverageWorkspaceId
-              ? 'Abrangência dos cargos ainda não confirmada.'
-              : jobs.length
-                ? `Esta conclusão aplica-se às condições da atividade descrita para os seguintes cargos abrangidos:\n${jobs.map((job) => `• ${job.name}`).join('\n')}`
-                : 'Ainda não há cargos abrangidos. A conclusão refere-se às condições da atividade descrita.'}
-        </Typography>
-      )}
+      {!preview && <Annex13FinalConclusion annex={14} row={row} workspaceId={workspaceId} />}
       <EsocialFormSection
         title="Base técnica e legal"
         expanded={basisExpanded}
@@ -236,10 +191,7 @@ export function BiologicalAnnex14Diagnostic({
             {d.basis}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {preview
-              ? 'Confirme o editor para aplicar os dados à avaliação.'
-              : 'Resultado derivado dos dados da avaliação; o laudo utiliza a mesma regra.'}{' '}
-            Restrito ao vínculo avaliado.
+            {preview ? 'Confirme o editor para aplicar os dados à avaliação.' : 'Escopo restrito às atividades, contatos e vínculos avaliados. Não se estende a condições de exposição não examinadas.'}
           </Typography>
           <Stack direction="row" flexWrap="wrap" gap={5}>
             {d.sources.map((url) => (

@@ -9,7 +9,7 @@ import {
 import { benzeneConclusionPresentation } from 'core/utils/benzene-conclusion-presentation';
 import { EsocialFormSection } from './EsocialFormSection';
 import { BenzenePreventionPgr } from './BenzenePreventionPgr';
-import { AssessmentJobCoverage } from './AssessmentJobCoverage';
+import { Annex13FinalConclusion } from './Annex13FinalConclusion';
 
 export function BenzeneDiagnostic({
   risk,
@@ -67,7 +67,7 @@ export function BenzeneDiagnostic({
           {paragraph}
         </Typography>
       ))}
-      <AssessmentJobCoverage row={row} workspaceId={workspaceId} />
+      <Annex13FinalConclusion row={row} workspaceId={workspaceId} />
       <EsocialFormSection
         title="Base técnica e legal"
         expanded={basisExpanded}

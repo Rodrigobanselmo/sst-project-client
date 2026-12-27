@@ -197,12 +197,12 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
     headline: zeroExposure
       ? evidenceValidated && !pending ? 'Regime de nenhuma exposição — atendimento demonstrado.' : 'Regime de nenhuma exposição — atendimento não demonstrado.'
       : pending
-      ? 'Conclusão de insalubridade pendente de revisão.'
+      ? 'Conclusão de insalubridade pendente de revisão profissional.'
       : notCharacterized
-        ? value.annex13Declaration?.coalPermanence?.mode === 'PROFESSIONAL' ? 'Não caracterizada a insalubridade pelo posicionamento técnico fundamentado.' : 'Não caracterizada a insalubridade pelo critério de permanência adotado.'
+        ? value.annex13Declaration?.coalPermanence?.mode === 'PROFESSIONAL' ? 'Não caracterizada a insalubridade pelo posicionamento técnico fundamentado.' : 'Não caracterizada a insalubridade por não atendimento ao requisito de permanência.'
       : degreeLabels.length === 1
         ? `Caracterizada a insalubridade em grau ${degreeLabels[0]}.`
-        : 'Conclusão de insalubridade pendente de definição do grau.',
+        : 'Conclusão de insalubridade pendente de revisão profissional — grau a definir.',
     explanation: zeroExposure
       ? `${realActivity ? `${realActivity}${/[.!?]$/.test(realActivity) ? '' : '.'} ` : ''}O Anexo 13 da NR-15 exige a hermetização do processo ou operação pelos melhores métodos praticáveis de engenharia e a proteção adequada do trabalhador, impedindo exposição ou contato com o carcinogênico por qualquer via. Este item não estabelece grau ou percentual de insalubridade. ${evidenceValidated && !pending ? 'As evidências técnicas examinadas demonstram o atendimento a essas exigências nas condições avaliadas. A comprovação deve ser revalidada em caso de alterações no cenário ou ao término da validade indicada na fundamentação.' : 'Os elementos disponíveis não demonstram o atendimento a essas exigências. A atividade deve permanecer interrompida até sua comprovação. A insuficiência de evidências não comprova, por si só, ausência de hermetização; quando esta não existe, a norma caracteriza situação de risco grave e iminente.'}`
       : narrative.explanation,
@@ -213,7 +213,7 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
     declarationReviewed,
     declaration: value?.annex13Declaration,
     condition: declarationReviewed
-      ? 'A identificação do agente neste cenário foi definida pela caracterização técnica declarada e revisada. O cadastro coletivo do agente permanece preservado.'
+      ? 'A identidade do agente nas condições examinadas está fundamentada na caracterização técnica específica desta avaliação.'
       : review?.condition || '',
     note: 'A correspondência com a hipótese normativa não comprova, por si só, a exposição ou a eficácia dos controles. A conclusão técnica depende das condições e evidências avaliadas para esta atividade.',
   };

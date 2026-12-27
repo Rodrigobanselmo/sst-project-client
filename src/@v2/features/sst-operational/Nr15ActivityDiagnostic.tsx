@@ -18,6 +18,7 @@ export function Nr15ActivityDiagnostic({
 }: any) {
   const enabled =
     isNr15ActivityRisk(risk) &&
+    !['11', '12'].includes(String(risk?.appendix)) &&
     !isAsbestosRisk(risk) &&
     !isManganeseRisk(risk) &&
     !isSilicaNormalizedRisk(risk) &&
@@ -55,7 +56,7 @@ export function Nr15ActivityDiagnostic({
           onClick={onReview}
           sx={{ alignSelf: 'flex-start' }}
         >
-          Revisar avaliação
+          {String(risk?.appendix) === '11' ? 'Revisar avaliação quantitativa' : 'Revisar avaliação'}
         </SActionButton>
       )}
       {query.isFetching ? (

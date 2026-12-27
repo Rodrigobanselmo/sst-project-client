@@ -51,16 +51,19 @@ export function formatInventoryEpis(epis: RiskInventoryEpi[] | null | undefined)
  */
 export function inventoryProbabilityText(row: Pick<
   RiskInventoryRow,
-  'isQuantity' | 'qualitativeProbability' | 'persistedProbability'
+  'isQuantity' | 'qualitativeProbability' | 'persistedProbability' | 'quantitativeProbability'
 >): string {
-  if (row.isQuantity) return INVENTORY_EMPTY;
+  if (row.isQuantity) {
+    const probability = row.quantitativeProbability?.probability;
+    return probability === 6 ? '!' : probability ? String(probability) : 'Sem correspondência';
+  }
   if (row.qualitativeProbability == null) return INVENTORY_EMPTY;
   return String(row.qualitativeProbability);
 }
 
-export function inventoryProbabilityHint(row: Pick<RiskInventoryRow, 'isQuantity'>): string | null {
+export function inventoryProbabilityHint(row: Pick<RiskInventoryRow, 'isQuantity' | 'quantitativeProbability'>): string | null {
   if (!row.isQuantity) return null;
-  return 'Avaliação quantitativa. A probabilidade da matriz não se aplica; o nível da medição está no Risco Real.';
+  return row.quantitativeProbability?.reason || 'Probabilidade determinada pelo resultado quantitativo e pela severidade; a classificação quantitativa permanece preservada.';
 }
 
 export function inventoryResidualProbabilityText(
@@ -691,6 +694,8 @@ export function reconcileInventoryColumnOrder(
 }
 
 /** The 13 native columns plus Origem, in the shape the system snapshot requires. */
+const CENTERED_INVENTORY_CONTENT = new Set<string>(['TYPE', 'SEVERITY', 'PROBABILITY', 'REAL_RISK', 'SEVERITY_RESIDUAL', 'PROBABILITY_RESIDUAL', 'RESIDUAL_RISK']);
+
 export function inventoryNativeColumnSettings(
   preference: RiskInventoryColumnsPreference | null | undefined,
 ): RiskInventoryColumnSetting[] {
@@ -700,6 +705,7 @@ export function inventoryNativeColumnSettings(
     const headerLabel = inventoryColumnDraftHeaderLabel(preference, column.key).trim();
     const widthWeight = inventoryColumnWidthWeight(preference, column.key);
     const setting = {
+      ...(CENTERED_INVENTORY_CONTENT.has(column.key) ? { verticalAlignment: 'CENTER' as const } : {}),
       ...preference?.columns.find((item) => item.key === column.key),
       key: column.key,
       orientation,
@@ -949,5 +955,6 @@ export function inventoryScreenAlignmentSetting(
   preference: RiskInventoryColumnsPreference | null | undefined,
   columnId: keyof typeof SCREEN_COLUMN_KEY,
 ) {
-  return preference?.columns.find((column) => column.key === SCREEN_COLUMN_KEY[columnId]);
+  const key = SCREEN_COLUMN_KEY[columnId];
+  return { ...(CENTERED_INVENTORY_CONTENT.has(key) ? { verticalAlignment: 'CENTER' as const } : {}), ...preference?.columns.find((column) => column.key === key) };
 }

@@ -66,7 +66,7 @@ export function benzeneConclusionPresentation(risk: any, row: any) {
       );
     }
   } else {
-    headline = 'Conclusão de insalubridade pendente de revisão.';
+    headline = 'Conclusão de insalubridade pendente de revisão profissional.';
     paragraphs.push(diagnostic.text);
   }
   const basis = 'Referência de enquadramento: NR-15, Anexo 13, seção “Hidrocarbonetos e outros compostos de carbono”. A conclusão limita-se às condições de exposição e aos controles avaliados para a atividade descrita. A análise de eliminação ou neutralização refere-se aos controles existentes e às evidências avaliadas.';

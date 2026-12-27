@@ -74,6 +74,7 @@ export const ProbabilityColumn: FC<
   planWorkspaceId,
   probabilityCountSource,
 }) => {
+  const quantitative = data?.isQuantity ? data?.quantitativeProbability : undefined;
   const dataSelect = {} as Partial<IUpsertRiskData>;
   const { onStackOpenModal } = useModal();
   const probabilityLockByPlan = isCurrentProbabilityLocked(
@@ -84,7 +85,7 @@ export const ProbabilityColumn: FC<
     ? data?.probabilityAfter
     : undefined;
   const disabledNumbers = data?.isQuantity
-    ? [1, 2, 3, 4, 5, 6]
+    ? [1, 2, 3, 4, 5, 6].filter(n => !quantitative?.allowed.includes(n))
     : probabilityLockByPlan
       ? [1, 2, 3, 4, 5, 6].filter((n) => n !== allowedLockedProbability)
       : [];
@@ -148,7 +149,12 @@ export const ProbabilityColumn: FC<
     <SFlex gap={0} direction="column">
       <SelectedNumber
         handleSelect={(number) => {
-          const nextProbability = setProbability(number);
+          if (data?.isQuantity) {
+                if (!quantitative?.allowed.includes(number)) return;
+                handleSelect({ json: { ...data.json, quantitativeProbabilityChoice: { probability: number, riskLevel: quantitative.riskLevel, severity: quantitative.severity } }, keepEmpty: true } as any);
+                return;
+              }
+              const nextProbability = setProbability(number);
           const payload: Partial<IUpsertRiskData> = {
             probability: nextProbability,
             ...dataSelect,
@@ -156,18 +162,19 @@ export const ProbabilityColumn: FC<
 
           handleSelect(payload);
         }}
-        selectedNumber={data?.isQuantity ? undefined : data?.probability}
+        selectedNumber={data?.isQuantity ? quantitative?.probability ?? undefined : data?.probability}
         disabledGtEqual={7}
         disabledNumbers={disabledNumbers}
         getDisabledReason={(number) =>
           data?.isQuantity
-            ? 'Resultado quantitativo: a probabilidade qualitativa não se aplica. Altere pela medição.'
+            ? quantitative?.reason || 'A probabilidade depende do resultado quantitativo; confira a medição e a severidade.'
             : disabledNumbers.includes(number)
               ? CURRENT_PROBABILITY_LOCKED_REASON
               : undefined
         }
         handleHelp={() => handleHelp && handleHelp(dataSelect)}
       />
+      {data?.isQuantity && <SText fontSize={10} color="text.secondary" sx={{maxWidth:180}}>{quantitative?.probability && quantitative.probability <= 5 ? `P${quantitative.probability} — determinada pelo resultado quantitativo` : quantitative?.reason || 'Probabilidade quantitativa pendente de correspondência.'}</SText>}
       {probabilityCaption ? (
         <SText
           fontSize={10}

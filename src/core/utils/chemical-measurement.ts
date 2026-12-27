@@ -1,3 +1,5 @@
+import {chemicalConversion,convertConcentration,conversionDescription} from './chemical-unit-conversion';
+import {validAnnex11Journey,annex11JourneyText} from './annex11-journey';
 /** Resultados químicos vinculados a um único limite do catálogo. Sem inferência entre fontes. */
 export type ChemicalCriterion = {
   id: string;
@@ -16,6 +18,7 @@ export type ChemicalResult = {
   evidence: string;
 };
 export type ChemicalMeasurement = {
+  annex11Journey?: unknown;
   chemicalMeasurementTimeline?: unknown;
   chemicalMeasurementVersion?: number;
   chemicalResults?: Record<string, ChemicalResult>;
@@ -93,7 +96,7 @@ export function chemicalCriteria(risk: any): ChemicalCriterion[] {
       const ceiling =
         defaultType === 'CEILING' ||
         (field === 'nr15lt'
-          ? /(?:^|[\s(])T(?:$|[\s)])/i.test(row.value)
+          ? /(?:^T\s*\d|\d\s*T(?:$|[\s)]))|\bTETO\b/i.test(row.value)
           : /(?:^|[\s(])C(?:$|[\s)])/i.test(row.value));
       const type = ceiling ? 'CEILING' : defaultType;
       const kind =
@@ -161,6 +164,7 @@ export function chemicalNumber(value: unknown): number | null {
   const match = value.trim().match(/^(?:[TC]\s*)?(\d+(?:[.,]\d+)?)(.*)$/i);
   if (!match) return null;
   const tail = match[2]
+    .replace(/\bTETO\b/gi, '')
     .replace(/(?:ppm|(?:m|μ|µ)g\/m[³3]|f\/cm[³3])/gi, '')
     .replace(/\([A-Z][A-Z ,/\-]*\)/gi, '')
     .replace(/^[\sTC]*$/i, '')
@@ -221,17 +225,39 @@ export function chemicalResultAtDate(
         (!r.effectiveFrom || r.effectiveFrom <= on) && r.effectiveThrough >= on,
     );
 }
+/** Resolve valores derivados sem alterar resultado informado ou histórico. Valores explícitos têm prioridade. */
+export function chemicalResolvedResult(risk:any, measurement:any, criterion:ChemicalCriterion) {
+ const direct=chemicalResultAtDate(measurement,criterion.id);
+ if(direct?.result)return {...direct,conversion:undefined as undefined|{description:string;sourceUrl:string;sourceCriterionId:string}};
+ const conversion=chemicalConversion(risk);
+ if(!conversion||!['UNSPECIFIED','VAPOR'].includes(criterion.fraction))return;
+ const candidates=chemicalCriteria(risk).filter(c=>c.type===criterion.type&&c.fraction===criterion.fraction&&c.id!==criterion.id).flatMap(c=>{
+  const row=chemicalResultAtDate(measurement,c.id);
+  if(!row?.result||!sameCriterion(row.result.criterion,c))return [];
+  const value=convertConcentration(row.result.value,c.unit,criterion.unit,conversion);
+  return value===undefined?[]:[{...row,result:{...row.result,criterion,value},conversion:{description:conversionDescription(conversion,row.result.value,c.unit,value,criterion.unit),sourceUrl:conversion.sourceUrl,sourceCriterionId:c.id}}];
+ });
+ // Resultados independentes discordantes não são escolhidos silenciosamente.
+ if(!candidates.length||new Set(candidates.map(c=>JSON.stringify([c.result.value,c.measuredOn,c.effectiveFrom,c.effectiveThrough]))).size!==1)return;
+ return candidates[0];
+}
 export function chemicalComparisons(
   risk: any,
   measurement: ChemicalMeasurement,
 ) {
   return chemicalCriteria(risk).map((criterion) => {
-    const result = chemicalResultAtDate(measurement, criterion.id)?.result;
+    const resolved = chemicalResolvedResult(risk, measurement, criterion);
+    const result = resolved?.result;
     const bounded =
       typeof result?.value === 'string' && result.value.trim().startsWith('<');
-    const value = resultNumber(result?.value),
-      limit = chemicalNumber(criterion.limit);
+    const value = resultNumber(result?.value);
+    const baseLimit = chemicalNumber(criterion.limit);
+    const journeyApplies = String(risk?.appendix) === '11' && criterion.field === 'nr15lt' && criterion.type === 'JOURNEY';
+    const journey = measurement.annex11Journey;
+    const journeyValid = !journeyApplies || !journey || validAnnex11Journey(journey);
+    const limit = baseLimit === null ? null : baseLimit * (journeyApplies && validAnnex11Journey(journey) ? journey.factor : 1);
     const valid =
+      journeyValid &&
       sameCriterion(result?.criterion, criterion) &&
       value !== null &&
       limit !== null &&
@@ -240,6 +266,8 @@ export function chemicalComparisons(
       (!bounded || value! <= limit!);
     return {
       criterion,
+      conversion: resolved?.conversion,
+      baseLimit,
       displayValue: result?.value || '',
       bounded,
       evidence: result?.evidence || '',
@@ -306,13 +334,31 @@ export function chemicalLegacyProjection(
   }
   return out;
 }
+/** Leitura do legado por valores, sem usar a classificação preventiva como conclusão legal. */
+export function annex11ConclusionMeasurement(risk: any, measurement: ChemicalMeasurement): ChemicalMeasurement {
+  if (String(risk?.appendix) !== '11' || measurement.chemicalMeasurementVersion === 1) return measurement;
+  const legacy = measurement as ChemicalMeasurement & Record<string, any>;
+  const criteria = chemicalCriteria(risk);
+  const chemicalResults: Record<string, ChemicalResult> = {};
+  for (const field of ['nr15lt', 'vmp']) {
+    const matches = criteria.filter(c => c.field === field);
+    if (matches.length !== 1) continue;
+    const criterion = matches[0];
+    const unit = (v: string) => v?.replace('³', '3').trim().toLowerCase();
+    if (legacy.unit && unit(legacy.unit) !== unit(criterion.unit)) continue;
+    if (legacy[field] && chemicalNumber(legacy[field]) !== chemicalNumber(criterion.limit)) continue;
+    if (typeof legacy[field + 'Value'] !== 'string') continue;
+    chemicalResults[criterion.id] = {criterion, value: legacy[field + 'Value'], evidence: ''};
+  }
+  return {...measurement, chemicalMeasurementVersion: 1, chemicalResults};
+}
 export function chemicalNr15Conclusion(
   risk: any,
   measurement: ChemicalMeasurement,
 ) {
-  const rows = chemicalComparisons(risk, measurement).filter(
-    (r) => r.criterion.field === 'nr15lt',
-  );
+  const isAnnex11 = String(risk?.appendix) === '11';
+  const comparisons = chemicalComparisons(risk, annex11ConclusionMeasurement(risk, measurement));
+  const rows = comparisons.filter((r) => r.criterion.field === 'nr15lt');
   const above = rows.some((r) => r.valid && r.exceeded);
   const complete = rows.length > 0 && rows.every((r) => r.valid);
   const status = above
@@ -320,24 +366,55 @@ export function chemicalNr15Conclusion(
     : complete
       ? 'NOT_EXCEEDED'
       : 'INCONCLUSIVE';
+  const vmp = String(risk?.appendix) === '11' ? comparisons.filter(r => r.criterion.field === 'vmp' && r.valid) : [];
+  const urgentRows = isAnnex11 ? comparisons.filter(r => r.valid && r.exceeded && (r.criterion.field === 'vmp' || r.criterion.type === 'CEILING')) : [];
+  const interruptionNotes = urgentRows.map(r =>
+    `Uma amostra apresentou concentração de ${r.displayValue} ${r.criterion.unit}, superior ${r.criterion.field === 'vmp' ? 'ao valor máximo permissível (VMP)' : 'ao valor teto'} de ${r.limit} ${r.criterion.unit} (${r.criterion.source}). Essa ultrapassagem exige a interrupção das atividades expostas. ${r.criterion.field === 'vmp' ? 'A interrupção pelo VMP não caracteriza, isoladamente, insalubridade pelo critério da média da jornada.' : 'A indicação de interrupção é independente da classificação preventiva.'}`,
+  );
+  // IPVS é comparado somente quando há valor numérico e unidade identificável.
+  const ipvsRaw = typeof risk?.ipvs === 'string' ? risk.ipvs.trim() : '';
+  const ipvsMatch = ipvsRaw.match(/^(\d+(?:[.,]\d+)?)(?:\s*(ppm|mg\/m[³3]))?$/i);
+  const unitKey = (unit: unknown) => typeof unit === 'string' ? unit.trim().toLowerCase().replace('³', '3') : '';
+  const ipvsLimit = ipvsMatch ? Number(ipvsMatch[1].replace(',', '.')) : 0;
+  const ipvsUnit = unitKey(risk?.json?.ipvs?.unit || ipvsMatch?.[2] || risk?.unit);
+  const ipvsComparisons = isAnnex11 && ipvsLimit > 0 && ipvsUnit
+    ? comparisons.filter(r => r.valid && unitKey(r.criterion.unit) === ipvsUnit).map(r => ({
+      displayValue: r.displayValue, unit: r.criterion.unit, value: r.value!, limit: ipvsLimit,
+      valid: !r.bounded || r.value! <= ipvsLimit,
+      equal: !r.bounded && r.value === ipvsLimit,
+      exceeded: !r.bounded && r.value! > ipvsLimit,
+    })) : [];
+  const ipvsRows = ipvsComparisons.filter(r => r.valid && r.exceeded);
+  const ipvsSeen = new Set<string>();
+  for (const r of ipvsRows) {
+    const key = `${r.displayValue}:${ipvsUnit}`;
+    if (ipvsSeen.has(key)) continue;
+    ipvsSeen.add(key);
+    interruptionNotes.push(`A concentração de ${r.displayValue} ${r.unit} ultrapassou o IPVS/IDLH de referência de ${ipvsLimit} ${r.unit}. É necessária a interrupção das atividades expostas. O IPVS não substitui o critério de insalubridade da NR-15.`);
+  }
+  const interruptionRequired = interruptionNotes.length > 0;
   const text = rows
     .map((r) =>
       r.valid
-        ? `${r.criterion.label} — fração ${fractionLabel(r.criterion.fraction)}: resultado ${r.displayValue} ${r.criterion.unit}; limite ${r.limit} ${r.criterion.unit}. ${r.exceeded ? 'Limite ultrapassado.' : 'Limite não ultrapassado.'}`
-        : `${r.criterion.label} — fração ${fractionLabel(r.criterion.fraction)}: falta resultado válido associado a este limite ou o cadastro foi alterado; resultados abaixo do limite de quantificação só permitem concluir quando esse limite analítico não supera o limite de exposição.`,
+        ? !isAnnex11 ? `${r.criterion.label} — fração ${fractionLabel(r.criterion.fraction)}: resultado ${r.displayValue} ${r.criterion.unit}; limite ${r.limit} ${r.criterion.unit}. ${r.exceeded ? 'Limite ultrapassado.' : 'Limite não ultrapassado.'}` : `${String(risk?.appendix) === '11' ? r.criterion.type === 'CEILING' ? 'A concentração pontual' : 'A concentração média ponderada no tempo da jornada' : `${r.criterion.label} — fração ${fractionLabel(r.criterion.fraction)}: resultado`} foi de ${r.displayValue} ${r.criterion.unit} e ${r.exceeded ? 'ultrapassou' : !r.bounded && r.value === r.limit ? 'atingiu' : 'não ultrapassou'} ${r.criterion.type === 'CEILING' ? `o valor teto para ${risk?.name || 'o agente avaliado'},` : `o limite de tolerância para ${risk?.name || 'o agente avaliado'},`} de ${r.limit} ${r.criterion.unit}${r.baseLimit!==r.limit ? ` (LT normativo: ${r.baseLimit} ${r.criterion.unit}; limite ajustado à jornada)` : ''}. ${!r.exceeded && !r.bounded && r.value === r.limit ? 'A igualdade não constitui ultrapassagem nem indica interrupção por esse critério.' : ''}`
+        : `${r.criterion.label} — fração ${fractionLabel(r.criterion.fraction)}: não há resultado válido que permita a comparação com o limite de exposição; resultados abaixo do limite de quantificação só permitem concluir quando esse limite analítico não supera o limite de exposição.`,
     )
     .join('\n');
   return {
     status,
     characterized: above,
+    interruptionRequired,
+    ipvsComparisons,
+    interruptionText: interruptionNotes.join('\n\n'),
     text:
+      (isAnnex11 ? annex11JourneyText(measurement.annex11Journey) + '\n\n' : '') +
       (text ||
-        'Não há limite da NR-15 aplicável identificado neste cadastro.') +
+        'Não foi identificado limite da NR-15 aplicável ao agente nas condições examinadas.') +
       '\n' +
       (status === 'INCONCLUSIVE'
         ? 'Conclusão quantitativa da NR-15 inconclusiva. Resultados de outras fontes não substituem o resultado exigido.'
         : above
           ? 'Há superação de limite da NR-15 no critério quantitativo examinado, sem neutralização demonstrada.'
-          : 'Não houve superação dos limites da NR-15 informados para este cenário; isso não significa ausência de perigo.'),
+          : !isAnnex11 ? 'Não houve superação dos limites da NR-15 informados para este cenário; isso não significa ausência de perigo.' : 'Não houve superação do LT da NR-15 pelo critério avaliado; não se caracteriza insalubridade por esse critério nas condições examinadas. Essa conclusão não significa ausência de perigo.'),
   };
 }

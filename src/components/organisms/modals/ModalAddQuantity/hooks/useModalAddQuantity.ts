@@ -1,3 +1,5 @@
+import {expandChemicalSample,sampleAffectsNr15Journey} from 'core/utils/chemical-sample';
+import {Annex11Journey,validAnnex11Journey} from 'core/utils/annex11-journey';
 import {
   currentChemicalRecords,
   measurementFingerprint,
@@ -13,7 +15,7 @@ import {
   resultNumber,
 } from 'core/utils/chemical-measurement';
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
@@ -32,6 +34,8 @@ import { isSstMutationCancelled } from '@v2/features/sst-operational/mutation-de
 import { submitQuantityCallback } from './quantity-submission';
 
 export const initialQuantityState = {
+  homogeneousGroupId: '',
+  annex11Journey: undefined as Annex11Journey|undefined,
   chemicalMeasurementTimeline: undefined as MeasurementTimeline | undefined,
   chemicalMeasurementVersion: undefined as number | undefined,
   chemicalResults: {} as Record<string, ChemicalResult>,
@@ -132,6 +136,8 @@ export const useModalAddQuantity = () => {
   const { registerModal, getModalData } = useRegisterModal();
   const { onCloseModal } = useModal();
   const initialDataRef = useRef(initialQuantityState);
+  const journeyRef = useRef<Annex11Journey|undefined>(undefined);
+  const initializedPayload = useRef<unknown>(undefined);
 
   const updateMutation = useMutUpdateCompany();
   const cepMutation = useMutationCEP();
@@ -187,8 +193,11 @@ export const useModalAddQuantity = () => {
     if (
       initialData &&
       Object.keys(initialData)?.length &&
-      !(initialData as any).passBack
+      !(initialData as any).passBack && initializedPayload.current !== initialData
     ) {
+      initializedPayload.current = initialData;
+      journeyRef.current = undefined;
+      setValue('chemicalSample', {groupId:'',value:'',evidence:''});
       setData((oldData) => {
         const newData = {
           ...oldData,
@@ -225,6 +234,8 @@ export const useModalAddQuantity = () => {
     onCloseModal(modalName, data);
     setMeasurementError('');
     setMeasurementChanges({});
+    initializedPayload.current = undefined;
+    journeyRef.current = undefined;
     setData(initialQuantityState);
     reset();
   };
@@ -248,13 +259,26 @@ export const useModalAddQuantity = () => {
 
     if (data.type == QuantityTypeEnum.QUI) {
       const registered = currentChemicalRecords(data.risk, data);
+      const sampleForm = (dataFrom as any).chemicalSample;
+      const unified = String(data.risk?.appendix) === '11';
+      const journey = journeyRef.current;
+      let sampleApplication:any;
+      let drafts = dataFrom.chemicalDraft || {};
+      if(unified) {
+        drafts = {};
+        if(sampleForm?.value?.trim()) {
+          sampleApplication={version:1,groupId:sampleForm.groupId,value:sampleForm.value,evidence:sampleForm.evidence||''};
+          try { drafts = expandChemicalSample(data.risk,sampleApplication); }
+          catch(e:any){setMeasurementError(e.message);return;}
+        }
+      }
       const chemicalResults: Record<string, ChemicalResult> =
         Object.fromEntries(
           Object.entries(registered).map(([id, row]) => [id, row.result]),
         );
       let entered = false;
       for (const criterion of chemicalCriteria(data.risk)) {
-        const draft = dataFrom.chemicalDraft?.[criterion.id];
+        const draft = drafts[criterion.id];
         if (
           draft?.value?.trim() &&
           (resultNumber(draft.value) === null || !criterion.unit)
@@ -284,7 +308,11 @@ export const useModalAddQuantity = () => {
           return;
         }
       }
-      if (!entered) {
+      const annex11=String(data.risk?.appendix)==='11' && chemicalCriteria(data.risk).some(c=>c.field==='nr15lt'&&c.type==='JOURNEY');
+      const adoptingJourney=annex11 && (!sampleApplication || sampleAffectsNr15Journey(data.risk,drafts));
+      if(adoptingJourney && !validAnnex11Journey(journey)){setMeasurementError('Cadastre uma jornada completa ou confirme o aceite para prosseguir sem correção.');return;}
+      const journeyChanged=adoptingJourney && (!initialDataRef.current.annex11Journey || initialDataRef.current.annex11Journey.contextFingerprint!==journey?.contextFingerprint || initialDataRef.current.annex11Journey.mode!==journey?.mode);
+      if (!entered && !journeyChanged) {
         setMeasurementError(
           'Informe o resultado que deseja registrar. Os dados atuais continuam vigentes enquanto a alteração não for salva.',
         );
@@ -315,10 +343,12 @@ export const useModalAddQuantity = () => {
         type: QuantityTypeEnum.QUI,
         chemicalMeasurementVersion: 1,
         chemicalResults,
+        ...(annex11?{annex11Journey:journey}:{}),
+        ...(unified?{chemicalSampleApplication:sampleApplication||null}:{}),
         chemicalResultChanges: measurementChanges,
         legacyChemicalMeasurement: legacy,
         unit: data.risk.unit || undefined,
-        ...chemicalLegacyProjection(data.risk, { chemicalResults }),
+        ...chemicalLegacyProjection(data.risk, { chemicalResults,annex11Journey:journey }),
       };
     }
 
@@ -445,6 +475,12 @@ export const useModalAddQuantity = () => {
     setMeasurementError('');
   };
 
+  const setJourney = useCallback((journey:Annex11Journey|undefined)=>{
+    journeyRef.current=journey;
+    setData(old=>JSON.stringify(old.annex11Journey)===JSON.stringify(journey)?old:{...old,annex11Journey:journey});
+    setMeasurementError('');
+  },[]);
+  const resetSample = () => {setMeasurementChanges({});setMeasurementError('');setValue('chemicalSample.value','');setValue('chemicalSample.evidence','');};
   return {
     measurementChanges,
     chooseMeasurementChange,
@@ -462,6 +498,9 @@ export const useModalAddQuantity = () => {
     handleSubmit,
     data,
     setData,
+    initialAnnex11Journey: initialDataRef.current.annex11Journey,
+    setJourney,
+    resetSample,
     modalName,
     setValue,
   };

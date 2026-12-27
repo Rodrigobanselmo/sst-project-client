@@ -169,11 +169,11 @@ export function asbestosConclusion(risk: any, row: any) {
   if (value !== null && !chrysotile)
     text += ` Concentração considerada na avaliação: ${String(scoped?.displayValue || value).replace('.', ',')} ${q?.unit || risk?.unit || '(unidade ausente)'}.`;
   if (current)
-    text += ` Variedade selecionada para o cenário: ${{ CHRYSOTILE: 'crisotila', AMPHIBOLE_OR_MIXTURE: 'anfibólios ou mistura', UNIDENTIFIED: 'variedade não identificada' }[assessment.fiberType as AsbestosAssessment['fiberType']]}.${assessment.evidence.trim() ? ' Referência técnica: ' + assessment.evidence.trim() : ''}`;
+    text += ` Variedade da fibra identificada na avaliação: ${{ CHRYSOTILE: 'crisotila', AMPHIBOLE_OR_MIXTURE: 'anfibólios ou mistura', UNIDENTIFIED: 'variedade não identificada' }[assessment.fiberType as AsbestosAssessment['fiberType']]}.${assessment.evidence.trim() ? ' Referência técnica: ' + assessment.evidence.trim() : ''}`;
   if (amphibole) status = 'NOT_APPLICABLE';
   const statusLabel = status === 'NOT_APPLICABLE'
-    ? 'Inconclusivo quanto à insalubridade — limite da crisotila não aplicável ao cenário de anfibólios ou mistura'
-    : status === 'INCONCLUSIVE' ? 'Inconclusivo quanto à insalubridade — dados ou identificação insuficientes'
+    ? 'Conclusão de insalubridade inconclusiva — limite da crisotila não aplicável ao cenário de anfibólios ou mistura'
+    : status === 'INCONCLUSIVE' ? 'Conclusão de insalubridade inconclusiva por insuficiência de informações — dados ou identificação insuficientes'
     : status === 'ABOVE_LIMIT' ? 'Insalubridade caracterizada — adicional em grau máximo (40%) pelo critério avaliado'
     : 'Insalubridade não caracterizada — não se aplica adicional pelo critério avaliado';
   return {

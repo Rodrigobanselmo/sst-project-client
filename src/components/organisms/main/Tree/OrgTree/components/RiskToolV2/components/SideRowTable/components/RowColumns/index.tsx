@@ -1,9 +1,12 @@
-import { SilicaNormalizedDiagnostic } from '@v2/features/sst-operational/SilicaNormalizedDiagnostic';
+import { isAsbestosRisk } from 'core/utils/asbestos-conclusion';
+import { isManganeseRisk } from 'core/utils/manganese-conclusion';
+import { Annex12ReportDiagnostic } from '@v2/features/sst-operational/Annex12ReportDiagnostic';
+import { initialQuantityState } from 'components/organisms/modals/ModalAddQuantity/hooks/useModalAddQuantity';
+import { isQuantity } from 'core/utils/helpers/isQuantity';
+import { chemicalRiskPresentation } from 'core/utils/chemical-risk-presentation';
 import { ManganeseCriteriaDialog } from '@v2/features/sst-operational/ManganeseCriteriaDialog';
-import { ManganeseDiagnostic } from '@v2/features/sst-operational/ManganeseDiagnostic';
 import { AsbestosCriteriaDialog } from '@v2/features/sst-operational/AsbestosCriteriaDialog';
 import {ChemicalMeasurementDiagnostic} from '@v2/features/sst-operational/ChemicalMeasurementDiagnostic';
-import {AsbestosDiagnostic} from '@v2/features/sst-operational/AsbestosDiagnostic';
 import {Nr15ActivityDiagnostic} from '@v2/features/sst-operational/Nr15ActivityDiagnostic';
 import { requiresZeroExposureHold } from 'core/utils/zero-exposure-hold';
 import { matrixRiskMap } from 'core/constants/maps/matriz-risk.constant';
@@ -117,6 +120,8 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
     resolvedLegacyBand: riskData?.resolvedLegacyBand,
   });
 
+  const chemicalPresentation = riskData?.isQuantity ? chemicalRiskPresentation(risk, riskData?.json) : null;
+
   const actualMatrixLevelAfter = resolveDisplayedResidualOccupationalRisk({
     currentRisk: actualMatrixLevel,
     hasRecommendations: (riskData?.recs ?? []).some(isActiveRecommendation),
@@ -132,6 +137,23 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
       riskData?.residualClassificationPresentationColor,
     residualLegacyBand: riskData?.residualLegacyBand,
   });
+
+  const onReviewQuantity = () => {
+    if (!risk) return;
+    onStackOpenModal(ModalEnum.QUANTITY_ADD, {
+      id: riskData?.id || '',
+      homogeneousGroupId: riskData?.homogeneousGroupId || probabilityCountSource?.homogeneousGroupId || probabilityCountSource?.hierarchyId || '',
+      ...(riskData?.json || {}),
+      risk,
+      type: isQuantity(risk),
+      onCreate: (value) => {
+        void handleSelect({
+          json: { ...(riskData?.json || {}), ...value },
+          probabilityAfter: undefined,
+        });
+      },
+    } as typeof initialQuantityState);
+  };
 
   const onEditDate = () => {
     if (readOnly) return;
@@ -309,6 +331,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
                   }
                 />
                 <OccupationalRiskResultPill
+                  urgent={actualMatrixLevel?.level === 6 && chemicalPresentation?.urgent}
                   label={actualMatrixLevel?.label || '--'}
                   level={actualMatrixLevel?.level}
                   resultColor={actualMatrixLevel?.color}
@@ -440,9 +463,9 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
             }
           />
           <Annex13Diagnostic onChange={readOnly || riskData.canEditOnThisEntity === false ? undefined : (patch: any) => handleSelect({ ...patch, keepEmpty: true })} workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined} risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onEdit={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })} />
-          <AsbestosDiagnostic risk={risk} row={riskData}
+          <Annex12ReportDiagnostic risk={risk} row={riskData} workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined}
             disabled={isLoading || readOnly || riskData.canEditOnThisEntity === false || !riskData.id}
-            onEdit={readOnly || riskData.canEditOnThisEntity === false || !riskData.id ? undefined : () => setAsbestosReviewOpen(true)} />
+            onEdit={readOnly || riskData.canEditOnThisEntity === false || !riskData.id ? undefined : isAsbestosRisk(risk) ? () => setAsbestosReviewOpen(true) : isManganeseRisk(risk) ? () => setManganeseReviewOpen(true) : onReviewQuantity} />
           {asbestosReviewOpen && <AsbestosCriteriaDialog open onClose={() => setAsbestosReviewOpen(false)} risk={risk} row={riskData}
             readOnly={readOnly || riskData.canEditOnThisEntity === false || !riskData.id}
             onSave={async assessment => {
@@ -451,12 +474,10 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
               if (!saved) throw new Error('Gravação não confirmada.');
             }} />}
 
-          <ManganeseDiagnostic risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading || !riskData.id} onEdit={readOnly || riskData.canEditOnThisEntity === false || !riskData.id ? undefined : () => setManganeseReviewOpen(true)}/>
           {manganeseReviewOpen && <ManganeseCriteriaDialog risk={risk} row={riskData} onClose={()=>setManganeseReviewOpen(false)} disabled={readOnly || riskData.canEditOnThisEntity === false} onSave={async (assessment:any)=>{let saved=false;await handleSelect({activities:{...riskData.activities,manganeseAssessment:assessment},keepEmpty:true} as any,undefined,()=>{saved=true;});if(!saved)throw new Error('Gravação não confirmada.');}}/>}
 
-          <SilicaNormalizedDiagnostic risk={risk} row={riskData}/>
-          <ChemicalMeasurementDiagnostic risk={risk} row={riskData} />
-          <Nr15ActivityDiagnostic companyId={getCompanyId(riskData)} workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined} risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onReview={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })}/>
+          <ChemicalMeasurementDiagnostic workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined} risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onEdit={readOnly || riskData.canEditOnThisEntity === false ? undefined : String(risk?.appendix) === '11' ? onReviewQuantity : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })}/>
+          <Nr15ActivityDiagnostic companyId={getCompanyId(riskData)} workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined} risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onReview={readOnly || riskData.canEditOnThisEntity === false ? undefined : String(risk?.appendix) === '11' ? onReviewQuantity : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })}/>
           <BenzeneDiagnostic workspaceId={planWorkspaceId || operationWorkspaceId || riskData.workspaceId || undefined} risk={risk} row={riskData} disabled={readOnly || riskData.canEditOnThisEntity === false || isLoading} onEdit={readOnly || riskData.canEditOnThisEntity === false ? undefined : () => onStackOpenModal(ModalEnum.ACTIVITY_ADD, { ...riskData.activities, risk, exposure:riskData.exposure, epis:riskData.epis || [], occupationalRiskData:riskData, onCreate:(activities:any, exposure?:string|null) => handleSelect({activities, ...(exposure !== undefined ? {exposure} : {}), keepEmpty:true} as any) })} />
           <RiskDeclarationPanel
             serviceEnabled={esocialServiceEnabled}
