@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
-import { Box } from '@mui/material';
-import SCheckBox from 'components/atoms/SCheckBox';
+import { Box, CheckboxProps, FormControlLabel } from '@mui/material';
+import { SCircularCheckbox } from '@v2/components/atoms/SCircularCheckbox/SCircularCheckbox';
 import SFlex from 'components/atoms/SFlex';
 import SText from 'components/atoms/SText';
 import { AutocompleteForm } from 'components/molecules/form/autocomplete';
@@ -15,6 +14,17 @@ import { isExamRiskQuantityApplicable } from 'core/utils/helpers/isExamRiskQuant
 import { intMask } from 'core/utils/masks/int.mask';
 
 import { IUseEditExam } from '../../hooks/useEditExams';
+
+const ExamCheckbox = ({
+  label,
+  ...props
+}: CheckboxProps & { label: string }) => (
+  <FormControlLabel
+    label={label}
+    control={<SCircularCheckbox {...props} />}
+    sx={{ '.MuiFormControlLabel-label': { color: 'text.main', fontSize: 14 } }}
+  />
+);
 
 export const ModalExamStep = ({
   examData,
@@ -30,39 +40,39 @@ export const ModalExamStep = ({
         sx={{ mb: 4 }}
       />
 
-      <SText color="text.label" fontSize={14} mb={-2}>
+      <SText color="text.main" fontSize={14} mb={2}>
         Periodicidade dos exames
       </SText>
-      <SFlex>
-        <SCheckBox
+      <SFlex flexWrap="wrap" gap={2}>
+        <ExamCheckbox
           label="Admissional"
           checked={examData.examRiskData.isAdmission}
           onChange={(e) => {
             onSelectCheck(e.target?.checked, 'isAdmission');
           }}
         />
-        <SCheckBox
+        <ExamCheckbox
           label="Periódico"
           checked={examData.examRiskData.isPeriodic}
           onChange={(e) => {
             onSelectCheck(e.target?.checked, 'isPeriodic');
           }}
         />
-        <SCheckBox
+        <ExamCheckbox
           label="Mudança"
           checked={examData.examRiskData.isChange}
           onChange={(e) => {
             onSelectCheck(e.target?.checked, 'isChange');
           }}
         />
-        <SCheckBox
+        <ExamCheckbox
           label="Retorno"
           checked={examData.examRiskData.isReturn}
           onChange={(e) => {
             onSelectCheck(e.target?.checked, 'isReturn');
           }}
         />
-        <SCheckBox
+        <ExamCheckbox
           label="Demissional"
           checked={examData.examRiskData.isDismissal}
           onChange={(e) => {
@@ -71,18 +81,18 @@ export const ModalExamStep = ({
         />
       </SFlex>
 
-      <SText color="text.label" fontSize={14} mb={-2} mt={5}>
+      <SText color="text.main" fontSize={14} mb={2} mt={5}>
         Sexo
       </SText>
-      <SFlex>
-        <SCheckBox
+      <SFlex flexWrap="wrap" gap={2}>
+        <ExamCheckbox
           label="Masculino"
           checked={examData.examRiskData.isMale}
           onChange={(e) => {
             onSelectCheck(e.target?.checked, 'isMale');
           }}
         />
-        <SCheckBox
+        <ExamCheckbox
           label="Feminino"
           checked={examData.examRiskData.isFemale}
           onChange={(e) => {
@@ -91,17 +101,17 @@ export const ModalExamStep = ({
         />
       </SFlex>
 
-      <SText color="text.label" fontSize={14} mb={3} mt={5}>
+      <SText color="text.main" fontSize={14} mb={3} mt={5}>
         Faixa etária
       </SText>
-      <SFlex minWidth={['100%', 600, 800]} flexWrap="wrap" gap={5}>
+      <SFlex width="100%" flexWrap="wrap" gap={5}>
         <Box flex={1} maxWidth={150}>
           <InputForm
             defaultValue={String(examData.examRiskData.fromAge || '')}
             label="De"
             setValue={setValue}
             fullWidth
-            labelPosition="center"
+            labelPosition="top"
             control={control}
             endAdornment="anos"
             name="fromAge"
@@ -114,7 +124,7 @@ export const ModalExamStep = ({
             fullWidth
             setValue={setValue}
             label="Até"
-            labelPosition="center"
+            labelPosition="top"
             control={control}
             endAdornment="anos"
             name="toAge"
@@ -123,7 +133,13 @@ export const ModalExamStep = ({
         </Box>
       </SFlex>
 
-      <SFlex gap={5} mt={10} align="center" flexWrap="wrap">
+      <SFlex
+        gap={5}
+        mt={10}
+        align="center"
+        flexWrap="wrap"
+        sx={{ width: '100%', maxWidth: 400 }}
+      >
         <Box flex={1}>
           <AutocompleteForm
             name="validityInMonths"
@@ -139,28 +155,9 @@ export const ModalExamStep = ({
             setValue={(v) => setValue('validityInMonths', String(v))}
             defaultValue={examData.examRiskData.validityInMonths || ''}
             mask={intMask.apply}
-            label="Peridiocidade (meses)"
+            label="Periodicidade (meses)"
             options={[3, 6, 9, 12, 18, 24]}
           />
-        </Box>
-        <Box flex={2}>
-          {/* <AutocompleteForm
-            name="lowValidityInMonths"
-            filterOptions={(x) => x}
-            control={control}
-            freeSolo
-            getOptionLabel={(option) => `${option} meses`}
-            inputProps={{
-              labelPosition: 'top',
-              placeholder: 'meses...',
-              name: 'lowValidityInMonths',
-            }}
-            setValue={(v) => setValue('lowValidityInMonths', String(v))}
-            defaultValue={examData.examRiskData.lowValidityInMonths || ''}
-            mask={intMask.apply}
-            label="Peridiocidade para comorbidades (meses)"
-            options={[3, 6, 9, 12, 18, 24]}
-          /> */}
         </Box>
       </SFlex>
       <AutocompleteForm
@@ -180,15 +177,15 @@ export const ModalExamStep = ({
         defaultValue={examData.examRiskData.considerBetweenDays || ''}
         mask={intMask.apply}
         label="Considerar (dias entre ocupacional)"
-        sx={{ width: [300], mt: 10 }}
+        sx={{ width: '100%', maxWidth: 400, mt: 10 }}
         options={[30, 60, 90, 120, 180, 240, 300]}
       />
 
-      <SText color="text.label" fontSize={14} mb={3} mt={5}>
+      <SText color="text.main" fontSize={14} mb={3} mt={5}>
         Grau de risco mínimo
       </SText>
       <SFlex gap={5} mt={2} maxWidth={400} flexWrap="wrap">
-        <Box flex={1} width={200}>
+        <Box flex={1} minWidth={160}>
           <SelectForm
             defaultValue={String(examData.examRiskData.minRiskDegree ?? 1)}
             label="Qualitativo"
@@ -196,7 +193,7 @@ export const ModalExamStep = ({
             placeholder="grau de risco..."
             name="minRiskDegree"
             setValue={setValue}
-            labelPosition="center"
+            labelPosition="top"
             size="small"
             options={Object.values(matrixRiskMap)
               .filter((m) => m.level > 0 && m.level < 6)
@@ -207,7 +204,7 @@ export const ModalExamStep = ({
           />
         </Box>
         {isExamRiskQuantityApplicable(examData.risk) ? (
-          <Box flex={1} maxWidth={200}>
+          <Box flex={1} minWidth={160}>
             <SelectForm
               fullWidth
               defaultValue={String(
@@ -218,7 +215,7 @@ export const ModalExamStep = ({
               setValue={setValue}
               placeholder="grau de risco..."
               name="minRiskDegreeQuantity"
-              labelPosition="center"
+              labelPosition="top"
               size="small"
               options={Object.values(matrixRiskMap)
                 .filter((m) => m.level > 0 && m.level < 6)
@@ -231,7 +228,7 @@ export const ModalExamStep = ({
         ) : (
           examData.risk?.id && (
             <Box flex={1} maxWidth={280}>
-              <SText color="text.label" fontSize={14} mb={1}>
+              <SText color="text.main" fontSize={14} mb={1}>
                 Quantitativo
               </SText>
               <SText fontSize={14} color="text.light">

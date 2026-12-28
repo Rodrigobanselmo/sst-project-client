@@ -33,7 +33,9 @@ export const headerRowColumnsMap: IColumnOptionsMap = {
     tooltip: 'Equipamento de proteção individual',
     filterKey: 'epis',
     filterValues: ['desc', 'asc', 'none'],
-    grid: 'minmax(100px, 1fr)',
+    // Six CA digits plus the remove/info actions and internal spacing.
+    // The four narrative columns share all remaining width equally.
+    grid: '144px',
   },
   [RowColumnsTypeEnum.EPC]: {
     label: 'EPC / ENG',
@@ -58,11 +60,11 @@ export const headerRowColumnsMap: IColumnOptionsMap = {
     grid: '144px',
   },
   [RowColumnsTypeEnum.RO]: {
-    label: 'Risco Ocupacional',
+    label: 'RO',
     filterKey: 'occupationalRisk',
     filterValues: ['desc', 'asc', 'none'],
-    tooltip: 'Grau de risco de exposição atual (Risco Ocupacional)',
-    grid: '120px',
+    tooltip: 'Nível do risco ocupacional',
+    grid: '56px',
   },
   [RowColumnsTypeEnum.EXAM]: {
     label: 'Exames',
@@ -87,11 +89,10 @@ export const headerRowColumnsMap: IColumnOptionsMap = {
       'Grau de exposição estimado após aplicação das recomendações (probabilidade)',
   },
   [RowColumnsTypeEnum.RO_AFTER]: {
-    label: 'Risco Residual',
+    label: 'RR',
     filterKey: 'residualRisk',
     filterValues: ['desc', 'asc', 'none'],
-    grid: '120px',
-    tooltip:
-      'Grau de risco de exposição após aplicação das recomendações (Risco Residual)',
+    grid: '56px',
+    tooltip: 'Nível do risco residual',
   },
 };

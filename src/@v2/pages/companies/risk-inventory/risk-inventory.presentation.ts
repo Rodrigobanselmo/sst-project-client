@@ -46,8 +46,7 @@ export function formatInventoryEpis(epis: RiskInventoryEpi[] | null | undefined)
 }
 
 /**
- * Qualitative P only. A quantitative evaluation must not show the RFD
- * probability integer as if it were the matrix axis.
+ * Identifies the quantitative origin without changing the compatible matrix probability.
  */
 export function inventoryProbabilityText(row: Pick<
   RiskInventoryRow,
@@ -55,7 +54,11 @@ export function inventoryProbabilityText(row: Pick<
 >): string {
   if (row.isQuantity) {
     const probability = row.quantitativeProbability?.probability;
-    return probability === 6 ? '!' : probability ? String(probability) : 'Sem correspondência';
+    return probability === 6
+      ? 'Critério quantitativo — Risco grave e iminente'
+      : probability
+        ? `Critério quantitativo — Probabilidade ${probability}`
+        : 'Critério quantitativo — Sem correspondência na matriz';
   }
   if (row.qualitativeProbability == null) return INVENTORY_EMPTY;
   return String(row.qualitativeProbability);
@@ -172,7 +175,7 @@ const INVENTORY_COLUMN_WIDTH_ROLE: Record<RiskInventoryColumnKey, InventoryColum
   HAZARD: 'text',
   DAMAGE: 'text',
   GENERATING_SOURCE: 'text',
-  EPI: 'text',
+  EPI: 'mark',
   ENGINEERING: 'text',
   ADMINISTRATIVE: 'text',
   SEVERITY: 'mark',
@@ -187,15 +190,15 @@ const INVENTORY_COLUMN_WIDTH_ROLE: Record<RiskInventoryColumnKey, InventoryColum
 export const INVENTORY_CANONICAL_WIDTH_WEIGHT: Record<RiskInventoryConfigurableColumnKey, number> = {
   TYPE: 2,
   HAZARD: 7,
-  DAMAGE: 14,
+  DAMAGE: 12,
   GENERATING_SOURCE: 7,
-  EPI: 5,
+  EPI: 1,
   ENGINEERING: 7,
   ADMINISTRATIVE: 7,
   SEVERITY: 1,
   PROBABILITY: 1,
   REAL_RISK: 2,
-  RECOMMENDATIONS: 8,
+  RECOMMENDATIONS: 10,
   PROBABILITY_RESIDUAL: 1,
   RESIDUAL_RISK: 2,
 };

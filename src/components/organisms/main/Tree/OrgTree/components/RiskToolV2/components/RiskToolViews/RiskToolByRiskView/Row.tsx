@@ -1,3 +1,4 @@
+import { useRegisterRiskExams, examOccurrenceKey, hasSpecificExams } from '../../../RiskExamsContext';
 import { RiskByRiskAiOccurrence } from '../../../risk-factors-ai/by-risk-occurrence/RiskByRiskAiScope';
 import { RiskFactorAiOccurrenceBoundary } from '../../../risk-factors-ai/RiskFactorsAiProvider';
 import type { IRiskData } from 'core/interfaces/api/IRiskData';
@@ -33,6 +34,14 @@ export const RiskToolByRiskRow = React.memo<RiskToolByRiskRowProps>(
     const expandCtx = useRiskRowsExpandOptional();
     const dnd = useRiskCatalogDndOptional();
     const { riskData, readOnly } = row;
+
+    useRegisterRiskExams({
+      revision: riskData,
+      key: examOccurrenceKey(riskData, risk?.id),
+      label: `${risk.name} · ${row.ghoName}`,
+      specific: hasSpecificExams(riskData),
+      content: () => <RiskToolSingleRiskRow examsOnly risk={risk} riskData={riskData} riskGroupId={riskGroupId} readOnly={readOnly} targetGho={row.gho} />,
+    });
 
     const scope = useMemo(
       () => ({ riskData, label: row.ghoName }),

@@ -1,8 +1,9 @@
+import {Annex11NeutralizationDialog,isAnnex11NeutralizationRisk} from '@v2/features/sst-operational/Annex11NeutralizationDialog';
 import { isExplosivesPericulosidadeRisk } from 'core/utils/explosives-storage';
 import { isElectricalPericulosidadeRisk } from 'core/utils/electricity-conditions';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { initialActivityState } from 'components/organisms/modals/ModalAddActivity/hooks/useModalAddActivity';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 
 import SFlex from 'components/atoms/SFlex';
 import { STagButton } from 'components/atoms/STagButton';
@@ -77,6 +78,8 @@ export const ProbabilityColumn: FC<
   const quantitative = data?.isQuantity ? data?.quantitativeProbability : undefined;
   const dataSelect = {} as Partial<IUpsertRiskData>;
   const { onStackOpenModal } = useModal();
+  const [neutralizationOpen,setNeutralizationOpen]=useState(false);
+  const annex11=isAnnex11NeutralizationRisk(risk,data);
   const probabilityLockByPlan = isCurrentProbabilityLocked(
     data,
     planWorkspaceId,
@@ -119,6 +122,7 @@ export const ProbabilityColumn: FC<
   };
 
   const onAddActivity = () => {
+    if(annex11){setNeutralizationOpen(true);return;}
     onStackOpenModal(ModalEnum.ACTIVITY_ADD, {
       ...(data?.activities ? data?.activities : {}),
       exposure: data?.exposure,
@@ -147,6 +151,7 @@ export const ProbabilityColumn: FC<
 
   return (
     <SFlex gap={0} direction="column">
+      {neutralizationOpen&&<Annex11NeutralizationDialog row={data} workspaceId={planWorkspaceId} onClose={()=>setNeutralizationOpen(false)} readOnly={data?.canEditOnThisEntity===false||!data?.id}/>}
       <SelectedNumber
         handleSelect={(number) => {
           if (data?.isQuantity) {
@@ -204,7 +209,7 @@ export const ProbabilityColumn: FC<
           bg={data?.isQuantity ? 'gray.500' : undefined}
         />
       )}
-      {hasActivity && (
+      {(annex11 || hasActivity) && (
         <SActionButton
           appearance="glass"
           size="small"

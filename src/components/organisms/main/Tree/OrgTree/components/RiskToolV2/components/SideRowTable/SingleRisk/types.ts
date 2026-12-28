@@ -6,6 +6,7 @@ export interface RiskToolSingleRiskRowProps {
   risk: IRiskFactors;
   riskData?: IRiskData;
   hide?: boolean;
+  examsOnly?: boolean;
   isRepresentAll?: boolean;
   riskGroupId?: string;
   readOnly?: boolean;

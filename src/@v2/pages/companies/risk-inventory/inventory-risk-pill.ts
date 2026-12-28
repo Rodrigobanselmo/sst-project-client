@@ -1,6 +1,6 @@
 /** Fixed screen footprint shared by real and residual risk badges. */
-export const INVENTORY_RISK_PILL_LENGTH = 160;
-export const INVENTORY_RISK_PILL_THICKNESS = 40;
+export const INVENTORY_RISK_PILL_LENGTH = 128;
+export const INVENTORY_RISK_PILL_THICKNESS = 32;
 
 /** Pick the higher WCAG contrast against the actual semantic background. */
 export function inventoryRiskPillTextColor(background: string): string {

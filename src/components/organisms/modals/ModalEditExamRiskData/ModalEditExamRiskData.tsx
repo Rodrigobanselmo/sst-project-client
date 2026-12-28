@@ -1,3 +1,4 @@
+import { roundedModalSurfaceSx } from 'components/molecules/SModal/rounded-modal.styles';
 import React from 'react';
 
 import SModal, {
@@ -19,7 +20,6 @@ export const ModalEditExamRiskData = () => {
     registerModal,
     handleSubmit,
     onCloseUnsaved,
-    examData,
     loading,
     isEdit,
   } = props;
@@ -41,15 +41,44 @@ export const ModalEditExamRiskData = () => {
       onClose={onCloseUnsaved}
     >
       <SModalPaper
+        sx={{
+          ...roundedModalSurfaceSx,
+          width: 'min(840px, calc(100vw - 32px))',
+          maxHeight: 'calc(100dvh - 32px)',
+          overflowY: 'auto',
+          color: 'text.main',
+          '& .MuiInputBase-root': { borderRadius: '999px', color: 'text.main' },
+          '& .MuiInputLabel-root, & .MuiFormLabel-root, & .MuiFormControlLabel-label':
+            { color: 'text.main' },
+          '& [data-field-label], & .MuiTypography-root[id$="-label"]': {
+            color: 'text.main',
+          },
+          '& .MuiSelect-select': {
+            borderRadius: '999px',
+            color: 'text.main',
+            backgroundColor: 'background.paper',
+          },
+          '& .MuiSelect-select span': { color: 'text.main' },
+          '& .MuiInputBase-root input.MuiSelect-nativeInput': {
+            opacity: 0,
+            borderRadius: 'inherit',
+          },
+          '& fieldset': { borderRadius: 'inherit' },
+          '& .MuiInputBase-input::placeholder': {
+            color: 'text.secondary',
+            opacity: 1,
+          },
+        }}
         p={8}
         center
         component="form"
         onSubmit={(handleSubmit as any)(onSubmit)}
       >
         <SModalHeader
-          tag={examData.id ? 'edit' : 'add'}
+          tag={isEdit ? 'edit' : 'add'}
+          tagSx={{ borderRadius: '999px' }}
           onClose={onCloseUnsaved}
-          title={'Adicionar Exame'}
+          title={isEdit ? 'Editar exame' : 'Adicionar exame'}
         />
 
         <ModalExamStep {...props} />

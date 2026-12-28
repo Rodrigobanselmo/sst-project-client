@@ -16,12 +16,27 @@ export const SelectedNumber: FC<{ children?: any } & SelectedNumberProps> = ({
   disabledReason,
   getDisabledReason,
   disabledNumbers,
+  informationalExclamation,
 }) => {
   const { enqueueSnackbar } = useSnackbar();
 
   return (
     <SFlex maxHeight={24} center>
       {[1, 2, 3, 4, 5, 6].map((number) => {
+        if (number === 6 && informationalExclamation) return (
+          <STooltip key="matrix-info" title={informationalExclamation} arrow enterTouchDelay={0}>
+            <STSFlex
+              role="button"
+              tabIndex={0}
+              aria-label="Sem correspondência na matriz — explicação"
+              data-testid="quantitative-matrix-info"
+              sx={theme=>({backgroundColor:theme.palette.warning.main, cursor:'help', '& .MuiTypography-root':{color:theme.palette.getContrastText(theme.palette.warning.main)}})}
+              onClick={()=>enqueueSnackbar(informationalExclamation,{variant:'info'})}
+              onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();enqueueSnackbar(informationalExclamation,{variant:'info'});}}}
+              center
+            ><STText>!</STText></STSFlex>
+          </STooltip>
+        );
         const isDisabledByThreshold = number >= disabledGtEqual;
         const isDisabledByList = disabledNumbers?.includes(number) || false;
         const isDisabled = isDisabledByThreshold || isDisabledByList;

@@ -1,3 +1,9 @@
+import { deleteConfirmedRisk } from '../../../../../confirmed-risk-deletion';
+import { SModalButtons } from 'components/molecules/SModal/components/SModalButtons';
+import {
+  RiskSpecificExamsIcon,
+  examOccurrenceKey,
+} from '../../../../../RiskExamsContext';
 import { chemicalRiskPresentation } from 'core/utils/chemical-risk-presentation';
 import { assessmentPeriodActions } from '@v2/features/sst-operational/assessment-period-actions';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -8,12 +14,21 @@ import { isActiveRecommendation } from 'components/organisms/main/Tree/OrgTree/c
 import { HistoryView } from '@v2/features/sst-operational/HistoryView';
 import { assessmentPeriodCivilDate } from '@v2/features/sst-operational/civil-date';
 import { useSstAccess } from '@v2/features/sst-operational/access';
-import React, { FC, useMemo, useState } from 'react';
+import React, { FC, useMemo, useState, useRef } from 'react';
 
 import HistoryIcon from '@mui/icons-material/History';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Box, ButtonBase, Icon, Tooltip } from '@mui/material';
+import {
+  Box,
+  ButtonBase,
+  Icon,
+  Tooltip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  Typography,
+} from '@mui/material';
 import { STag } from 'components/atoms/STag';
 import { ITagActionColors } from 'components/atoms/STag/types';
 import SFlex from 'components/atoms/SFlex';
@@ -25,7 +40,6 @@ import { useRouter } from 'next/router';
 
 import SDeleteIcon from 'assets/icons/SDeleteIcon';
 
-import { IRiskFactors } from 'core/interfaces/api/IRiskFactors';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { useModal } from 'core/hooks/useModal';
 import { useAppSelector } from 'core/hooks/useAppSelector';
@@ -87,6 +101,11 @@ export const RiskToolGSEViewRowRiskBox: FC<
   const selectedGhoId = useAppSelector((state) => state.gho.selected?.id);
   const [editHereOpen, setEditHereOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const deletionLock = useRef({ pending: false });
   const historyAccess = useSstAccess();
   const periodActions = assessmentPeriodActions(riskData?.assessmentPeriod);
   const historyLabel = periodActions.historyLabel;
@@ -109,12 +128,37 @@ export const RiskToolGSEViewRowRiskBox: FC<
   const showEditHere = (showEditHereAction || showOriginActions) && canEditHere;
   const showOpenOrigin = showOriginActions && !!originAction;
 
-  const cleanData = (risk: IRiskFactors) => {
-    if (readOnly || riskData?.canEditOnThisEntity === false) return;
-    if (hasData && riskData.homogeneousGroupId)
-      deleteMutation.mutate({
-        ids: [riskData.id],
-      });
+  const requestDelete = () => {
+    if (
+      readOnly ||
+      riskData?.canEditOnThisEntity === false ||
+      !hasData ||
+      !riskData?.homogeneousGroupId ||
+      deleteMutation.isLoading
+    )
+      return;
+    setDeleteTarget({ id: riskData.id, name: data.name });
+  };
+  const cancelDelete = () => {
+    if (!deletionLock.current.pending) setDeleteTarget(null);
+  };
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      const deleted = await deleteConfirmedRisk(
+        deleteTarget.id,
+        riskData?.id,
+        !readOnly &&
+          riskData?.canEditOnThisEntity !== false &&
+          !!hasData &&
+          !!riskData?.homogeneousGroupId,
+        deletionLock.current,
+        (id) => deleteMutation.mutateAsync({ ids: [id] }),
+      );
+      if (deleted) setDeleteTarget(null);
+    } catch {
+      // The mutation already presents its error. Keep the dialog open for retry/cancel.
+    }
   };
 
   const onEditDate = () => {
@@ -267,25 +311,71 @@ export const RiskToolGSEViewRowRiskBox: FC<
     ],
   );
 
-  const deleteRiskButton = !hide && hasData && data && !readOnly ? (
-    <STooltip withWrapper title={'Limpar dados'}>
-      <SIconButton
-        aria-label={`Excluir ${riskName} deste elemento`}
-        loading={deleteMutation.isLoading}
-        onClick={() => cleanData(data)}
-        size="small"
-        sx={{ flexShrink: 0 }}
-      >
-        <Icon component={SDeleteIcon} sx={{ fontSize: '1.2rem' }} />
-      </SIconButton>
-    </STooltip>
-  ) : null;
+  const deleteRiskButton =
+    !hide && hasData && data && !readOnly ? (
+      <STooltip withWrapper title={`Excluir ${riskName} deste elemento`}>
+        <SIconButton
+          aria-label={`Excluir ${riskName} deste elemento`}
+          loading={deleteMutation.isLoading}
+          onClick={(event) => {
+            event.stopPropagation();
+            requestDelete();
+          }}
+          size="small"
+          sx={{ flexShrink: 0 }}
+        >
+          <Icon component={SDeleteIcon} sx={{ fontSize: '1.2rem' }} />
+        </SIconButton>
+      </STooltip>
+    ) : null;
 
   const showCollapsedSummary =
     !expanded && !isRepresentAll && (!!severity || !!riskData?.probability);
 
   return (
     <>
+      <Dialog
+        open={!!deleteTarget}
+        onClose={cancelDelete}
+        aria-labelledby="risk-delete-confirmation-title"
+        aria-describedby="risk-delete-confirmation-description"
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: '28px' } }}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <DialogTitle
+          id="risk-delete-confirmation-title"
+          sx={{ color: 'text.primary', fontWeight: 400 }}
+        >
+          Excluir risco
+        </DialogTitle>
+        <DialogContent>
+          <Typography
+            id="risk-delete-confirmation-description"
+            color="text.primary"
+          >
+            Excluir <strong>{deleteTarget?.name}</strong> deste elemento?
+          </Typography>
+          <SModalButtons
+            buttons={[
+              {
+                text: 'Cancelar',
+                autoFocus: true,
+                onClick: cancelDelete,
+                disabled: deleteMutation.isLoading,
+              },
+              {
+                text: 'Excluir',
+                color: 'error',
+                onClick: confirmDelete,
+                disabled: deleteMutation.isLoading,
+              },
+            ]}
+            loading={deleteMutation.isLoading}
+          />
+        </DialogContent>
+      </Dialog>
       <STBoxItem
         inactive={riskData?.endDate ? 1 : 0}
         collapsed={expanded ? 0 : 1}
@@ -471,6 +561,9 @@ export const RiskToolGSEViewRowRiskBox: FC<
                         : 'Informações gerais'}
                     </SText>
                   </STooltip>
+                  <RiskSpecificExamsIcon
+                    occurrenceKey={examOccurrenceKey(riskData, data?.id)}
+                  />
                   {!isRepresentAll && <RiskLegalTags risk={data} />}
                 </Box>
               </>
@@ -495,7 +588,11 @@ export const RiskToolGSEViewRowRiskBox: FC<
               >
                 <MatrixEquation
                   label="Inerente"
-                  urgent={!!riskData?.isQuantity && inherentMatrix?.level === 6 && !!chemicalRiskPresentation(data, riskData?.json)?.urgent}
+                  urgent={
+                    !!riskData?.isQuantity &&
+                    inherentMatrix?.level === 6 &&
+                    !!chemicalRiskPresentation(data, riskData?.json)?.urgent
+                  }
                   isQuantity={!!riskData?.isQuantity}
                   quantitativePresentation={quantitativePresentation}
                   probability={

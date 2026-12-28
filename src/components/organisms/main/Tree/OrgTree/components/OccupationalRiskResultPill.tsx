@@ -13,6 +13,8 @@ export const OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH = 108;
 
 export type OccupationalRiskResultPillProps = {
   urgent?: boolean;
+  /** Compact vertical presentation for expanded risk-editor columns. */
+  vertical?: boolean;
   label?: string | null;
   level?: number | null;
   /** Hex CUSTOM do snapshot; quando presente, não usa cor SimpleSST do level. */
@@ -31,6 +33,7 @@ export const OccupationalRiskResultPill: FC<
   alignSelfStart = false,
   textColor,
   urgent = false,
+  vertical = false,
 }) => {
   const theme = useTheme();
   const presentation = useSystemRiskMatrixPresentation();
@@ -50,10 +53,11 @@ export const OccupationalRiskResultPill: FC<
       <Box
         sx={{
           display: 'flex',
-          flexDirection: 'column',
+          flexDirection: vertical ? 'row' : 'column',
           alignItems: 'center',
           alignSelf: alignSelfStart ? 'start' : undefined,
-          width: OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
+          width: vertical ? 48 : OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
+          justifySelf: vertical ? 'center' : undefined,
           gap: 1,
         }}
       >
@@ -63,8 +67,11 @@ export const OccupationalRiskResultPill: FC<
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: '100%',
-            minHeight: 32,
+            width: vertical ? 32 : '100%',
+            minHeight: vertical ? 176 : 32,
+            writingMode: vertical ? 'vertical-rl' : undefined,
+            transform: vertical ? 'rotate(180deg)' : undefined,
+            whiteSpace: vertical ? 'nowrap' : undefined,
             px: 2,
             py: 1,
             borderRadius: '999px',
@@ -82,7 +89,10 @@ export const OccupationalRiskResultPill: FC<
         <Box
           component="span"
           sx={{
-            color: 'text.primary',
+            color: 'text.main',
+            writingMode: vertical ? 'vertical-rl' : undefined,
+            transform: vertical ? 'rotate(180deg)' : undefined,
+            whiteSpace: vertical ? 'nowrap' : undefined,
             lineHeight: 1,
             fontSize: 10,
             fontWeight: 600,
@@ -101,12 +111,18 @@ export const OccupationalRiskResultPill: FC<
         alignItems: 'center',
         justifyContent: 'center',
         alignSelf: alignSelfStart ? 'start' : undefined,
-        minWidth: OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
-        width: OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
-        height: 24,
-        maxHeight: 24,
+        minWidth: vertical ? 24 : OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
+        width: vertical ? 24 : OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH,
+        height: vertical ? 'auto' : 24,
+        minHeight: vertical
+          ? OCCUPATIONAL_RISK_RESULT_PILL_MIN_WIDTH
+          : undefined,
+        maxHeight: vertical ? 'none' : 24,
+        justifySelf: vertical ? 'center' : undefined,
+        writingMode: vertical ? 'vertical-rl' : undefined,
+        transform: vertical ? 'rotate(180deg)' : undefined,
         px: 1,
-        py: 0,
+        py: vertical ? 4 : 0,
         borderRadius: '999px',
         backgroundColor: chip.bgcolor,
         color: textColor ?? chip.color,

@@ -1,4 +1,5 @@
 export interface SelectedNumberProps {
+  informationalExclamation?: string;
   handleHelp?: () => void;
   handleSelect?: (number: number) => void;
   selectedNumber?: number;

@@ -1,4 +1,13 @@
-import { INVENTORY_RISK_PILL_LENGTH, INVENTORY_RISK_PILL_THICKNESS, inventoryRiskPillTextColor } from './inventory-risk-pill';
+import {
+  inventoryEpiCode,
+  inventoryEpiLegend,
+} from './inventory-epi-reference';
+import { probabilityContentIsVertical } from './probability-content-orientation';
+import {
+  INVENTORY_RISK_PILL_LENGTH,
+  INVENTORY_RISK_PILL_THICKNESS,
+  inventoryRiskPillTextColor,
+} from './inventory-risk-pill';
 import { inventoryScreenAlignmentSetting } from './risk-inventory.presentation';
 import { inventoryRecommendationsText } from './risk-inventory.presentation';
 import { riskScreenColors } from '../risks/risk-screen-colors';
@@ -29,7 +38,6 @@ import {
 } from '@v2/services/security/risk-inventory/risk-inventory.types';
 
 import {
-  formatInventoryEpis,
   inventoryDefaultColumnLabel,
   inventoryExposedEmployeeText,
   inventoryExtraColumnHeaderOrientation,
@@ -222,19 +230,29 @@ function VerticalText({
           overflowWrap: 'anywhere',
           wordBreak: 'break-word',
           lineHeight: 1.25,
-          display: contentAlignY === 'top' || contentAlignY === 'center' ? 'flex' : 'block',
+          display:
+            contentAlignY === 'top' || contentAlignY === 'center'
+              ? 'flex'
+              : 'block',
           alignItems:
             contentAlignY === 'top' || contentAlignY === 'center'
               ? align === 'left'
                 ? 'flex-start'
                 : 'center'
               : undefined,
-          justifyContent: contentAlignY === 'center' ? 'center' : contentAlignY === 'top' ? 'flex-end' : undefined,
+          justifyContent:
+            contentAlignY === 'center'
+              ? 'center'
+              : contentAlignY === 'top'
+                ? 'flex-end'
+                : undefined,
           // After rotate(-90deg) the cross axis is the column width. flex-start is the same
           // edge the block header uses, so it lands on the left. center keeps the RO badge
           // in the middle. flex-end on the long axis still maps to the top of the row.
           textAlign: textAlignment ?? 'left',
-          ...(textAlignment && contentAlignY !== 'center' ? { display: 'block' } : {}),
+          ...(textAlignment && contentAlignY !== 'center'
+            ? { display: 'block' }
+            : {}),
         }}
       >
         {tone ? (
@@ -281,7 +299,9 @@ function RiskPill({
   }
 
   const background = color
-    ? color.startsWith('#') ? color : `#${color}`
+    ? color.startsWith('#')
+      ? color
+      : `#${color}`
     : 'var(--risk-screen-band, #f5f5f5)';
   const pill = (
     <Box
@@ -301,7 +321,10 @@ function RiskPill({
         borderRadius: '20px',
         bgcolor: background,
         border: '1px solid',
-        borderColor: color && inventoryRiskPillTextColor(color) === '#ffffff' ? '#ffffff66' : '#00000026',
+        borderColor:
+          color && inventoryRiskPillTextColor(color) === '#ffffff'
+            ? '#ffffff66'
+            : '#00000026',
         color: color ? inventoryRiskPillTextColor(color) : 'text.primary',
         fontWeight: 600,
         fontSize: '13px',
@@ -436,15 +459,54 @@ function InventoryRow({
     text: string,
     extraTitle?: string | null,
   ) => {
-    if (!vertical(columnId)) return text;
+    const probabilityColumn =
+      columnId === 'probability' || columnId === 'pAfter';
+    const textException =
+      probabilityColumn && probabilityContentIsVertical(text, false);
+    if (
+      !(probabilityColumn
+        ? probabilityContentIsVertical(text, vertical(columnId))
+        : vertical(columnId))
+    )
+      return text;
     const title = [text, extraTitle].filter(Boolean).join('\n');
+    if (textException) {
+      return (
+        <Box
+          component="span"
+          title={title}
+          sx={{
+            position: 'absolute',
+            inset: '4px 2px',
+            writingMode: 'vertical-rl',
+            textOrientation: 'mixed',
+            transform: 'rotate(180deg)',
+            whiteSpace: 'normal',
+            overflowWrap: 'anywhere',
+            lineHeight: 1.15,
+            fontSize: 12,
+            textAlign: 'center',
+            alignContent: 'center',
+            overflow: 'hidden',
+          }}
+        >
+          {text}
+        </Box>
+      );
+    }
     return (
       <VerticalText
         text={text}
         title={title}
         stackPx={layout(columnId).stackPx}
         align={columnId === 'type' ? 'left' : layout(columnId).align}
-        contentAlignY={cellPosition(columnId) === 'middle' ? 'center' : columnId === 'type' ? 'top' : 'bottom'}
+        contentAlignY={
+          cellPosition(columnId) === 'middle'
+            ? 'center'
+            : columnId === 'type'
+              ? 'top'
+              : 'bottom'
+        }
         textAlignment={textAlignment(columnId)}
       />
     );
@@ -502,11 +564,41 @@ function InventoryRow({
       return renderText('damage', textOrEmpty(row.damage));
     if (columnId === 'source')
       return renderItems('source', row.generatingSources);
-    if (columnId === 'epi')
-      return renderItems(
-        'epi',
-        row.epis.map((epi) => formatInventoryEpis([epi])),
+    if (columnId === 'epi') {
+      const codes = [...new Set(row.epis.map(inventoryEpiCode))];
+      if (!codes.length) return INVENTORY_EMPTY;
+      return (
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '6px',
+          }}
+        >
+          {codes.map((code) => (
+            <Box
+              key={code}
+              component="span"
+              sx={
+                vertical('epi')
+                  ? {
+                      writingMode: 'vertical-rl',
+                      textOrientation: 'mixed',
+                      transform: 'rotate(180deg)',
+                      whiteSpace: 'normal',
+                      maxHeight: '140px',
+                      overflowWrap: 'anywhere',
+                    }
+                  : { overflowWrap: 'anywhere' }
+              }
+            >
+              {code}
+            </Box>
+          ))}
+        </Box>
       );
+    }
     if (columnId === 'epc') return renderItems('epc', row.engineeringMeasures);
     if (columnId === 'adm')
       return renderItems('adm', row.administrativeMeasures);
@@ -615,6 +707,9 @@ function InventoryRow({
             sx={{
               ...cellSx,
               ...pad(slot.id),
+              ...(slot.id === 'probability' || slot.id === 'pAfter'
+                ? { position: 'relative' }
+                : {}),
               ...(slot.id === 'hazard' ? { fontWeight: 600 } : {}),
               ...(slot.id === 'severity' ||
               slot.id === 'probability' ||
@@ -856,317 +951,344 @@ export function RiskInventoryTable({
                     Nenhum fator de risco neste grupo.
                   </Typography>
                 ) : (
-                  <TableContainer
-                    sx={{ maxHeight: 'calc(100vh - 280px)', overflow: 'auto' }}
-                  >
-                    <Table
-                      stickyHeader
-                      size="small"
+                  <>
+                    <TableContainer
                       sx={{
-                        tableLayout: 'fixed',
-                        bgcolor: 'transparent',
-                        width: '100%',
-                        minWidth: tableMinWidth,
-                        '& .MuiTableBody-root, & .MuiTableBody-root .MuiTableRow-root, & .MuiTableBody-root .MuiTableCell-root':
-                          {
-                            bgcolor: 'transparent',
-                          },
+                        maxHeight: 'calc(100vh - 280px)',
+                        overflow: 'auto',
                       }}
                     >
-                      <colgroup>
-                        {slots.map((slot) => (
-                          <col
-                            key={
-                              slot.kind === 'native'
-                                ? slot.id
-                                : slot.kind === 'optional'
-                                  ? slot.optional.key
-                                  : slot.extra.key
-                            }
-                            style={{
-                              width: `${inventoryWidthPercent(
-                                slot.kind === 'native'
-                                  ? slot.weight
-                                  : slot.kind === 'optional'
-                                    ? slot.optional.weight
-                                    : slot.extra.weight,
-                                totalWeight,
-                              )}%`,
-                            }}
-                          />
-                        ))}
-                      </colgroup>
-                      <TableHead>
-                        <TableRow>
-                          {headerGroups.map((group, index) => (
-                            <TableCell
-                              key={`${group.family}-${index}`}
-                              colSpan={group.colSpan}
-                              align={
-                                group.family === 'occupation'
-                                  ? 'left'
-                                  : 'center'
-                              }
-                              sx={{
-                                top: 0,
-                                zIndex: 4,
-                                height: INVENTORY_GROUP_HEADER_PX,
-                                py: 0,
-                                boxSizing: 'border-box',
-                                fontWeight: 700,
-                                fontSize: 11,
-                                lineHeight: 1.2,
-                                whiteSpace: 'nowrap',
-                                bgcolor: 'background.default',
-                                ...(group.family === 'residual'
-                                  ? residualDividerSx
-                                  : {}),
-                              }}
-                            >
-                              {group.label}
-                            </TableCell>
-                          ))}
-                        </TableRow>
-                        <TableRow
-                          sx={{
-                            '& > .MuiTableCell-root': {
-                              borderBottom: '2px solid',
-                              borderBottomColor: 'text.primary',
+                      <Table
+                        stickyHeader
+                        size="small"
+                        sx={{
+                          tableLayout: 'fixed',
+                          bgcolor: 'transparent',
+                          width: '100%',
+                          minWidth: tableMinWidth,
+                          '& .MuiTableBody-root, & .MuiTableBody-root .MuiTableRow-root, & .MuiTableBody-root .MuiTableCell-root':
+                            {
+                              bgcolor: 'transparent',
                             },
-                          }}
-                        >
-                          {slots.map((slot) => {
-                            const screenOnly =
-                              slot.kind === 'native'
-                                ? slot.screenOnly
-                                : slot.kind === 'optional'
-                                  ? slot.optional.screenOnly
-                                  : slot.extra.screenOnly;
-                            const wrapHeader = (node: ReactNode) =>
-                              screenOnly ? (
-                                <Tooltip title={INVENTORY_SCREEN_ONLY_HINT}>
-                                  <Box
-                                    component="span"
+                        }}
+                      >
+                        <colgroup>
+                          {slots.map((slot) => (
+                            <col
+                              key={
+                                slot.kind === 'native'
+                                  ? slot.id
+                                  : slot.kind === 'optional'
+                                    ? slot.optional.key
+                                    : slot.extra.key
+                              }
+                              style={{
+                                width: `${inventoryWidthPercent(
+                                  slot.kind === 'native'
+                                    ? slot.weight
+                                    : slot.kind === 'optional'
+                                      ? slot.optional.weight
+                                      : slot.extra.weight,
+                                  totalWeight,
+                                )}%`,
+                              }}
+                            />
+                          ))}
+                        </colgroup>
+                        <TableHead>
+                          <TableRow>
+                            {headerGroups.map((group, index) => (
+                              <TableCell
+                                key={`${group.family}-${index}`}
+                                colSpan={group.colSpan}
+                                align={
+                                  group.family === 'occupation'
+                                    ? 'left'
+                                    : 'center'
+                                }
+                                sx={{
+                                  top: 0,
+                                  zIndex: 4,
+                                  height: INVENTORY_GROUP_HEADER_PX,
+                                  py: 0,
+                                  boxSizing: 'border-box',
+                                  fontWeight: 700,
+                                  fontSize: 11,
+                                  lineHeight: 1.2,
+                                  whiteSpace: 'nowrap',
+                                  bgcolor: 'background.default',
+                                  ...(group.family === 'residual'
+                                    ? residualDividerSx
+                                    : {}),
+                                }}
+                              >
+                                {group.label}
+                              </TableCell>
+                            ))}
+                          </TableRow>
+                          <TableRow
+                            sx={{
+                              '& > .MuiTableCell-root': {
+                                borderBottom: '2px solid',
+                                borderBottomColor: 'text.primary',
+                              },
+                            }}
+                          >
+                            {slots.map((slot) => {
+                              const screenOnly =
+                                slot.kind === 'native'
+                                  ? slot.screenOnly
+                                  : slot.kind === 'optional'
+                                    ? slot.optional.screenOnly
+                                    : slot.extra.screenOnly;
+                              const wrapHeader = (node: ReactNode) =>
+                                screenOnly ? (
+                                  <Tooltip title={INVENTORY_SCREEN_ONLY_HINT}>
+                                    <Box
+                                      component="span"
+                                      sx={{
+                                        display: 'inline-block',
+                                        maxWidth: '100%',
+                                      }}
+                                    >
+                                      {node}
+                                    </Box>
+                                  </Tooltip>
+                                ) : (
+                                  node
+                                );
+
+                              if (slot.kind === 'extra') {
+                                const column = slot.extra;
+                                return (
+                                  <TableCell
+                                    key={column.key}
+                                    align={column.align}
+                                    title={
+                                      screenOnly
+                                        ? INVENTORY_SCREEN_ONLY_HINT
+                                        : undefined
+                                    }
+                                    aria-label={
+                                      screenOnly
+                                        ? `${column.label}. ${INVENTORY_SCREEN_ONLY_HINT}`
+                                        : column.label
+                                    }
                                     sx={{
-                                      display: 'inline-block',
-                                      maxWidth: '100%',
+                                      top: INVENTORY_GROUP_HEADER_PX,
+                                      zIndex: 3,
+                                      verticalAlign: 'bottom',
+                                      ...(column.align === 'center'
+                                        ? { px: 0.5 }
+                                        : {}),
+                                      fontWeight: 700,
+                                      fontSize: 12,
+                                      bgcolor: 'background.default',
+                                      ...(column.headerVertical
+                                        ? {}
+                                        : {
+                                            lineHeight: 1.15,
+                                            whiteSpace: 'nowrap',
+                                          }),
+                                      ...(slot.dividerBefore
+                                        ? residualDividerSx
+                                        : {}),
+                                      ...(screenOnly ? screenOnlySx : {}),
                                     }}
                                   >
-                                    {node}
-                                  </Box>
-                                </Tooltip>
-                              ) : (
-                                node
-                              );
-
-                            if (slot.kind === 'extra') {
-                              const column = slot.extra;
-                              return (
-                                <TableCell
-                                  key={column.key}
-                                  align={column.align}
-                                  title={
-                                    screenOnly
-                                      ? INVENTORY_SCREEN_ONLY_HINT
-                                      : undefined
-                                  }
-                                  aria-label={
-                                    screenOnly
-                                      ? `${column.label}. ${INVENTORY_SCREEN_ONLY_HINT}`
-                                      : column.label
-                                  }
-                                  sx={{
-                                    top: INVENTORY_GROUP_HEADER_PX,
-                                    zIndex: 3,
-                                    verticalAlign: 'bottom',
-                                    ...(column.align === 'center'
-                                      ? { px: 0.5 }
-                                      : {}),
-                                    fontWeight: 700,
-                                    fontSize: 12,
-                                    bgcolor: 'background.default',
-                                    ...(column.headerVertical
-                                      ? {}
-                                      : {
-                                          lineHeight: 1.15,
-                                          whiteSpace: 'nowrap',
-                                        }),
-                                    ...(slot.dividerBefore
-                                      ? residualDividerSx
-                                      : {}),
-                                    ...(screenOnly ? screenOnlySx : {}),
-                                  }}
-                                >
-                                  {wrapHeader(
-                                    column.headerVertical ? (
-                                      <VerticalText
-                                        text={column.label}
-                                        linePx={inventoryVerticalHeaderBoxPx(
-                                          column.label,
-                                        )}
-                                        stackPx={column.stackPx}
-                                        align={column.align}
-                                      />
-                                    ) : (
-                                      column.label
-                                    ),
-                                  )}
-                                </TableCell>
-                              );
-                            }
-                            if (slot.kind === 'optional') {
-                              const column = slot.optional;
-                              return (
-                                <TableCell
-                                  key={column.key}
-                                  align={column.align}
-                                  title={
-                                    screenOnly
-                                      ? INVENTORY_SCREEN_ONLY_HINT
-                                      : undefined
-                                  }
-                                  aria-label={
-                                    screenOnly
-                                      ? `${column.label}. ${INVENTORY_SCREEN_ONLY_HINT}`
-                                      : column.label
-                                  }
-                                  sx={{
-                                    top: INVENTORY_GROUP_HEADER_PX,
-                                    zIndex: 3,
-                                    verticalAlign: 'bottom',
-                                    fontWeight: 700,
-                                    fontSize: 12,
-                                    bgcolor: 'background.default',
-                                    ...(column.headerVertical
-                                      ? {}
-                                      : {
-                                          lineHeight: 1.15,
-                                          whiteSpace: 'nowrap',
-                                        }),
-                                    ...(slot.dividerBefore
-                                      ? residualDividerSx
-                                      : {}),
-                                    ...(screenOnly ? screenOnlySx : {}),
-                                  }}
-                                >
-                                  {wrapHeader(
-                                    column.headerVertical ? (
-                                      <VerticalText
-                                        text={column.label}
-                                        linePx={inventoryVerticalHeaderBoxPx(
-                                          column.label,
-                                        )}
-                                        stackPx={column.stackPx}
-                                        align={column.align}
-                                      />
-                                    ) : (
-                                      column.label
-                                    ),
-                                  )}
-                                </TableCell>
-                              );
-                            }
-                            const layout = columnLayout(
-                              columnPreference,
-                              slot.id,
-                            );
-                            const title = headerLabel(slot.id, slot.label);
-                            const isHeaderVertical = headerVertical(slot.id);
-                            const alignmentSetting =
-                              inventoryScreenAlignmentSetting(
+                                    {wrapHeader(
+                                      column.headerVertical ? (
+                                        <VerticalText
+                                          text={column.label}
+                                          linePx={inventoryVerticalHeaderBoxPx(
+                                            column.label,
+                                          )}
+                                          stackPx={column.stackPx}
+                                          align={column.align}
+                                        />
+                                      ) : (
+                                        column.label
+                                      ),
+                                    )}
+                                  </TableCell>
+                                );
+                              }
+                              if (slot.kind === 'optional') {
+                                const column = slot.optional;
+                                return (
+                                  <TableCell
+                                    key={column.key}
+                                    align={column.align}
+                                    title={
+                                      screenOnly
+                                        ? INVENTORY_SCREEN_ONLY_HINT
+                                        : undefined
+                                    }
+                                    aria-label={
+                                      screenOnly
+                                        ? `${column.label}. ${INVENTORY_SCREEN_ONLY_HINT}`
+                                        : column.label
+                                    }
+                                    sx={{
+                                      top: INVENTORY_GROUP_HEADER_PX,
+                                      zIndex: 3,
+                                      verticalAlign: 'bottom',
+                                      fontWeight: 700,
+                                      fontSize: 12,
+                                      bgcolor: 'background.default',
+                                      ...(column.headerVertical
+                                        ? {}
+                                        : {
+                                            lineHeight: 1.15,
+                                            whiteSpace: 'nowrap',
+                                          }),
+                                      ...(slot.dividerBefore
+                                        ? residualDividerSx
+                                        : {}),
+                                      ...(screenOnly ? screenOnlySx : {}),
+                                    }}
+                                  >
+                                    {wrapHeader(
+                                      column.headerVertical ? (
+                                        <VerticalText
+                                          text={column.label}
+                                          linePx={inventoryVerticalHeaderBoxPx(
+                                            column.label,
+                                          )}
+                                          stackPx={column.stackPx}
+                                          align={column.align}
+                                        />
+                                      ) : (
+                                        column.label
+                                      ),
+                                    )}
+                                  </TableCell>
+                                );
+                              }
+                              const layout = columnLayout(
                                 columnPreference,
                                 slot.id,
                               );
-                            const headerAlign =
-                              alignmentSetting?.headerAlignment?.toLowerCase() as
-                                | 'left'
-                                | 'center'
-                                | 'right'
-                                | 'justify'
-                                | undefined;
-                            const headerPosition =
-                              alignmentSetting?.headerVerticalAlignment;
+                              const title = headerLabel(slot.id, slot.label);
+                              const isHeaderVertical = headerVertical(slot.id);
+                              const alignmentSetting =
+                                inventoryScreenAlignmentSetting(
+                                  columnPreference,
+                                  slot.id,
+                                );
+                              const headerAlign =
+                                alignmentSetting?.headerAlignment?.toLowerCase() as
+                                  | 'left'
+                                  | 'center'
+                                  | 'right'
+                                  | 'justify'
+                                  | undefined;
+                              const headerPosition =
+                                alignmentSetting?.headerVerticalAlignment;
 
-                            return (
-                              <TableCell
-                                key={slot.id}
-                                align={
-                                  headerAlign ??
-                                  (slot.id === 'type' ? 'left' : layout.align)
-                                }
-                                title={
-                                  screenOnly
-                                    ? INVENTORY_SCREEN_ONLY_HINT
-                                    : undefined
-                                }
-                                aria-label={
-                                  screenOnly
-                                    ? `${title}. ${INVENTORY_SCREEN_ONLY_HINT}`
-                                    : title
-                                }
-                                sx={{
-                                  top: INVENTORY_GROUP_HEADER_PX,
-                                  zIndex: 3,
-                                  verticalAlign:
-                                    headerPosition === 'CENTER'
-                                      ? 'middle'
-                                      : (headerPosition?.toLowerCase() ??
-                                        'bottom'),
-                                  ...(layout.role === 'text'
-                                    ? {}
-                                    : { px: 0.5 }),
-                                  fontWeight: 700,
-                                  fontSize: 12,
-                                  ...(isHeaderVertical
-                                    ? {}
-                                    : { lineHeight: 1.15 }),
-                                  bgcolor: 'background.default',
-                                  ...(isHeaderVertical || layout.role === 'text'
-                                    ? {}
-                                    : { whiteSpace: 'nowrap' }),
-                                  ...(slot.dividerBefore
-                                    ? residualDividerSx
-                                    : {}),
-                                  ...(screenOnly ? screenOnlySx : {}),
-                                }}
-                              >
-                                {wrapHeader(
-                                  isHeaderVertical ? (
-                                    <VerticalText
-                                      text={title}
-                                      linePx={inventoryVerticalHeaderBoxPx(
-                                        title,
-                                      )}
-                                      stackPx={layout.stackPx}
-                                      textAlignment={headerAlign}
-                                      align={
-                                        headerAlign ??
-                                        (slot.id === 'type'
-                                          ? 'left'
-                                          : layout.align)
-                                      }
-                                    />
-                                  ) : (
-                                    title
-                                  ),
-                                )}
-                              </TableCell>
-                            );
-                          })}
-                        </TableRow>
-                      </TableHead>
-                      <TableBody>
-                        {unit.rows.map((row) => (
-                          <InventoryRow
-                            key={`${unit.id}-${row.riskFactorId}-${row.originHomogeneousGroupIds.join(',')}`}
-                            row={row}
-                            slots={slots}
-                            columnPreference={columnPreference}
-                          />
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </TableContainer>
+                              return (
+                                <TableCell
+                                  key={slot.id}
+                                  align={
+                                    headerAlign ??
+                                    (slot.id === 'type' ? 'left' : layout.align)
+                                  }
+                                  title={
+                                    screenOnly
+                                      ? INVENTORY_SCREEN_ONLY_HINT
+                                      : undefined
+                                  }
+                                  aria-label={
+                                    screenOnly
+                                      ? `${title}. ${INVENTORY_SCREEN_ONLY_HINT}`
+                                      : title
+                                  }
+                                  sx={{
+                                    top: INVENTORY_GROUP_HEADER_PX,
+                                    zIndex: 3,
+                                    verticalAlign:
+                                      headerPosition === 'CENTER'
+                                        ? 'middle'
+                                        : (headerPosition?.toLowerCase() ??
+                                          'bottom'),
+                                    ...(layout.role === 'text'
+                                      ? {}
+                                      : { px: 0.5 }),
+                                    fontWeight: 700,
+                                    fontSize: 12,
+                                    ...(isHeaderVertical
+                                      ? {}
+                                      : { lineHeight: 1.15 }),
+                                    bgcolor: 'background.default',
+                                    ...(isHeaderVertical ||
+                                    layout.role === 'text'
+                                      ? {}
+                                      : { whiteSpace: 'nowrap' }),
+                                    ...(slot.dividerBefore
+                                      ? residualDividerSx
+                                      : {}),
+                                    ...(screenOnly ? screenOnlySx : {}),
+                                  }}
+                                >
+                                  {wrapHeader(
+                                    isHeaderVertical ? (
+                                      <VerticalText
+                                        text={title}
+                                        linePx={inventoryVerticalHeaderBoxPx(
+                                          title,
+                                        )}
+                                        stackPx={layout.stackPx}
+                                        textAlignment={headerAlign}
+                                        align={
+                                          headerAlign ??
+                                          (slot.id === 'type'
+                                            ? 'left'
+                                            : layout.align)
+                                        }
+                                      />
+                                    ) : (
+                                      title
+                                    ),
+                                  )}
+                                </TableCell>
+                              );
+                            })}
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {unit.rows.map((row) => (
+                            <InventoryRow
+                              key={`${unit.id}-${row.riskFactorId}-${row.originHomogeneousGroupIds.join(',')}`}
+                              row={row}
+                              slots={slots}
+                              columnPreference={columnPreference}
+                            />
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                    {slots.some(
+                      (slot) => slot.kind === 'native' && slot.id === 'epi',
+                    ) &&
+                      inventoryEpiLegend(unit.rows.flatMap((row) => row.epis))
+                        .length > 0 && (
+                        <Box sx={{ mt: 6, px: 2 }}>
+                          <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                            Legenda dos CAs
+                          </Typography>
+                          {inventoryEpiLegend(
+                            unit.rows.flatMap((row) => row.epis),
+                          ).map((entry) => (
+                            <Typography
+                              key={entry}
+                              sx={{ fontSize: 13, overflowWrap: 'anywhere' }}
+                            >
+                              {entry}
+                            </Typography>
+                          ))}
+                        </Box>
+                      )}
+                  </>
                 )}
               </>
             ) : null}

@@ -1,5 +1,4 @@
 import { GeneralInformationActionOutlet } from '../../GeneralInformationActions';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { FC } from 'react';
 
 import SFlex from 'components/atoms/SFlex';
@@ -44,6 +43,9 @@ export const RiskToolColumns: FC<
       }}
     >
       {columns.map((column) => {
+        const compact =
+          column.filterKey === 'occupationalRisk' ||
+          column.filterKey === 'residualRisk';
         const isFilterSelected = selectedGhoFilter.key === column.filterKey;
         const isSortable =
           column.filterKey &&
@@ -59,6 +61,7 @@ export const RiskToolColumns: FC<
               center
               sx={{
                 position: 'relative',
+                ...(compact ? { px: 2, gap: 1 } : {}),
                 ...(isSortable
                   ? {
                       '&:hover': {
@@ -85,9 +88,14 @@ export const RiskToolColumns: FC<
               >
                 {column.label}
               </SText>
-              <GeneralInformationActionOutlet column={column.filterKey} />
+              {!compact && (
+                <GeneralInformationActionOutlet column={column.filterKey} />
+              )}
               {isSortable && (
                 <StyledSArrowUpFilterIcon
+                  sx={
+                    compact ? { fontSize: 16, flexShrink: 0, ml: 1 } : undefined
+                  }
                   filter={isFilterSelected ? selectedGhoFilter.value || '' : ''}
                 />
               )}

@@ -31,7 +31,9 @@ export const EpiSelect: FC<{ children?: any } & IEpiSelectProps> = ({
   ...props
 }) => {
   const [search, setSearch] = useState('');
-  const { data, isLoading } = useQueryEpis(0, { ca: search }, 5);
+  const term = search.trim();
+  const query = !term ? {} : /^\d+$/.test(term) ? { ca: term } : { equipment: term };
+  const { data, isLoading } = useQueryEpis(0, query, 20);
   const { onStackOpenModal } = useModal();
 
   const handleSearchChange = useDebouncedCallback((value: string) => {
@@ -71,7 +73,7 @@ export const EpiSelect: FC<{ children?: any } & IEpiSelectProps> = ({
     const name = inputSelect?.value || '';
 
     onStackOpenModal<Partial<typeof initialAddEpiState>>(ModalEnum.EPI_ADD, {
-      ca: name,
+      ...(/^\d+$/.test(name.trim()) ? { ca: name.trim() } : { description: name.trim() }),
     });
   };
 
@@ -93,7 +95,8 @@ export const EpiSelect: FC<{ children?: any } & IEpiSelectProps> = ({
         if (!query) return true;
         const ca = String(epi.ca || '').toLowerCase();
         const equipment = String(epi.equipment || '').toLowerCase();
-        return ca.includes(query) || equipment.includes(query);
+        const description = String(epi.description || '').toLowerCase();
+        return ca.includes(query) || equipment.includes(query) || description.includes(query);
       })
       .map(mapEpi);
     if (!pinned.length) return queried;
@@ -119,9 +122,9 @@ export const EpiSelect: FC<{ children?: any } & IEpiSelectProps> = ({
       additionalButton={handleAddEpi}
       tooltipTitle={`${epiLength} epis selecionados`}
       text={text ? text : epiLength === '0' ? '' : epiLength}
-      keys={['ca']}
+      keys={['ca', 'equipment', 'description']}
       onClose={onCloseMenu}
-      placeholder="pesquisar por CA"
+      placeholder="Pesquisar por CA ou descrição do EPI"
       large={large}
       handleSelectMenu={handleSelectEpi}
       selected={selected || []}

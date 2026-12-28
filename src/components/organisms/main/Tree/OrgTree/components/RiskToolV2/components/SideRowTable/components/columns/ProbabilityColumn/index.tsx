@@ -1,3 +1,5 @@
+import { quantitativeMatrixInfo } from 'core/utils/quantitative-matrix-info';
+import {Annex11NeutralizationDialog,isAnnex11NeutralizationRisk} from '@v2/features/sst-operational/Annex11NeutralizationDialog';
 import { chemicalRiskPresentation } from 'core/utils/chemical-risk-presentation';
 import { ManganeseCriteriaDialog } from '@v2/features/sst-operational/ManganeseCriteriaDialog';
 import { isManganeseRisk } from 'core/utils/manganese-conclusion';
@@ -101,8 +103,11 @@ const ProbabilityColumnContent: FC<
 }) => {
   const chemicalPresentation = data?.isQuantity ? chemicalRiskPresentation(risk, data?.json) : null;
   const quantitative = data?.isQuantity ? data?.quantitativeProbability : undefined;
+  const matrixInfo = quantitativeMatrixInfo(quantitative, data?.ro);
   const dataSelect = {} as Partial<IUpsertRiskData>;
   const { onStackOpenModal } = useModal();
+  const [neutralizationOpen,setNeutralizationOpen]=useState(false);
+  const annex11=isAnnex11NeutralizationRisk(risk,data);
   const [asbestosCriteriaOpen, setAsbestosCriteriaOpen] = useState(false);
   const asbestos = isAsbestosRisk(risk);
   const manganese = isManganeseRisk(risk);
@@ -155,6 +160,7 @@ const ProbabilityColumnContent: FC<
   };
 
   const onAddActivity = () => {
+    if(annex11){setNeutralizationOpen(true);return;}
     if (manganese) {
       setManganeseCriteriaOpen(true);
       return;
@@ -191,6 +197,7 @@ const ProbabilityColumnContent: FC<
 
   return (
     <SFlex gap={0} direction="column">
+      {neutralizationOpen&&<Annex11NeutralizationDialog row={data} workspaceId={planWorkspaceId} onClose={()=>setNeutralizationOpen(false)} readOnly={readOnly || data?.canEditOnThisEntity===false||!data?.id}/>}
       {manganese && manganeseCriteriaOpen && <ManganeseCriteriaDialog risk={risk} row={data}
         onClose={() => setManganeseCriteriaOpen(false)}
         disabled={readOnly || data?.canEditOnThisEntity === false || !data?.id}
@@ -214,6 +221,7 @@ const ProbabilityColumnContent: FC<
       >
         <Box sx={{ width: 120, flexShrink: 0 }}>
           <SelectedNumber
+            informationalExclamation={!zeroExposureHold ? matrixInfo : undefined}
             handleSelect={(number) => {
               if (data?.isQuantity) {
                 if (!quantitative?.allowed.includes(number)) return;
@@ -249,7 +257,7 @@ const ProbabilityColumnContent: FC<
       </SFlex>
       <ZeroExposureProbabilitySuggestion risk={risk} row={data} onAdopt={()=>handleSelect({probability:1})} disabled={probabilityLockByPlan && allowedLockedProbability!==1} disabledReason={CURRENT_PROBABILITY_LOCKED_REASON}/>
       {zeroExposureHold && <SText fontSize={10} color="error.main" sx={{ maxWidth: 180 }}>{ZERO_EXPOSURE_HOLD_REASON}</SText>}
-      {data?.isQuantity && <SText fontSize={10} color="text.secondary" sx={{maxWidth:180}}>{quantitative?.probability && quantitative.probability <= 5 ? `P${quantitative.probability} — determinada pelo resultado quantitativo` : quantitative?.reason || 'Probabilidade quantitativa pendente de correspondência.'}</SText>}
+      {data?.isQuantity && <SText fontSize={10} color="text.secondary" sx={{maxWidth:180}}>{matrixInfo ? 'Sem correspondência na matriz' : quantitative?.probability && quantitative.probability <= 5 ? `P${quantitative.probability} — determinada pelo resultado quantitativo` : quantitative?.reason || 'Probabilidade quantitativa pendente de correspondência.'}</SText>}
       {probabilityCaption ? (
         <SText
           fontSize={10}
@@ -286,7 +294,7 @@ const ProbabilityColumnContent: FC<
           {data?.isQuantity ? 'Quantitativo' : 'Medição'}
         </SActionButton>
       )}
-      {(asbestos || manganese || hasActivity) && (
+      {(annex11 || asbestos || manganese || hasActivity) && (
         <SActionButton
           appearance="glass"
           size="small"

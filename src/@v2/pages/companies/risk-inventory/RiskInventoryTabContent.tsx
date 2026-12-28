@@ -1,3 +1,6 @@
+import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import { toolbarSearchFieldSx } from 'configs/theme/toolbar-glass';
+import { filterRiskInventoryUnits } from './risk-inventory-search';
 import ViewHeadlineOutlinedIcon from '@mui/icons-material/ViewHeadlineOutlined';
 import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
 import ViewColumnOutlinedIcon from '@mui/icons-material/ViewColumnOutlined';
@@ -10,6 +13,8 @@ import { useId, useState } from 'react';
 
 import {
   Alert,
+  InputAdornment,
+  TextField,
   Box,
   CircularProgress,
   Typography,
@@ -49,6 +54,7 @@ function RiskInventoryContent({
 }: RiskInventoryTabContentProps) {
   const { companyId } = useGetCompanyId();
   const columnsMenuId = useId();
+  const [search, setSearch] = useState('');
   const [columnsAnchor, setColumnsAnchor] = useState<HTMLElement | null>(null);
   const [headerOpen, setHeaderOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
@@ -93,13 +99,44 @@ function RiskInventoryContent({
     );
   }
 
+  const filteredUnits = filterRiskInventoryUnits(data?.units ?? [], search);
+
   return (
     <Box sx={{ px: 2, pb: 3, pt: 1 }}>
-      <SToolbarBar sx={{ width: '100%', mb: 1.5 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ mr: 'auto' }}>
-          Visão somente leitura do inventário atual. A composição segue o
-          inventário do PGR por GSE.
-        </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
+        Visão somente leitura do inventário atual. A composição segue o
+        inventário do PGR por GSE.
+      </Typography>
+      <SToolbarBar
+        sx={{ width: '100%', mb: 1.5 }}
+        searchSx={{
+          maxWidth: { xs: '100%', md: 640 },
+          minWidth: { xs: '100%', sm: 300 },
+        }}
+        search={
+          <TextField
+            fullWidth
+            size="small"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Pesquisar GSE, setor, cargo ou elemento caracterizado"
+            inputProps={{
+              'aria-label':
+                'Pesquisar GSE, setor, cargo ou elemento caracterizado',
+            }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchOutlinedIcon
+                    sx={{ color: 'text.secondary', fontSize: 20 }}
+                  />
+                </InputAdornment>
+              ),
+            }}
+            sx={toolbarSearchFieldSx}
+          />
+        }
+      >
         <Box
           sx={{
             display: 'flex',
@@ -190,15 +227,17 @@ function RiskInventoryContent({
           </Menu>
         </Box>
       </SToolbarBar>
-      {data?.units.length ? (
+      {filteredUnits.length ? (
         <RiskInventoryTable
-          units={data.units}
-          columnPreference={data.columnPreference}
+          units={filteredUnits}
+          columnPreference={data?.columnPreference}
         />
       ) : (
         <STableEmpty>
           <Typography fontSize={13}>
-            Nenhum risco de inventário neste estabelecimento.
+            {search.trim() && data?.units.length
+              ? 'Nenhum grupo encontrado para esta busca.'
+              : 'Nenhum risco de inventário neste estabelecimento.'}
           </Typography>
         </STableEmpty>
       )}

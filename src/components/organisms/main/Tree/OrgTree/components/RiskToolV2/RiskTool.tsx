@@ -1,3 +1,4 @@
+import { RiskExamsProvider } from './RiskExamsContext';
 import { parseRiskLinkageView } from 'core/constants/risk-linkage-navigation.constants';
 import { HierarchyRiskLevelProvider } from './components/HierarchyRiskLevel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -544,7 +545,7 @@ export const RiskToolV2 = ({
       }
     >
       <HierarchyRiskLevelProvider>
-        <RiskCatalogDndProvider>
+        <RiskExamsProvider><RiskCatalogDndProvider>
           <RiskToolWideViewProvider>
             <RiskToolWideFrame
               selectExpanded={!!selectExpanded}
@@ -730,7 +731,7 @@ export const RiskToolV2 = ({
               </STTableContainer>
             </RiskToolWideFrame>
           </RiskToolWideViewProvider>
-        </RiskCatalogDndProvider>
+        </RiskCatalogDndProvider></RiskExamsProvider>
       </HierarchyRiskLevelProvider>
     </Box>
   );

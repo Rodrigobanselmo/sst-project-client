@@ -1,3 +1,4 @@
+import { useRegisterRiskExams, examOccurrenceKey, hasSpecificExams } from '../../../../RiskExamsContext';
 import { isAsbestosRisk } from 'core/utils/asbestos-conclusion';
 import { isManganeseRisk } from 'core/utils/manganese-conclusion';
 import { Annex12ReportDiagnostic } from '@v2/features/sst-operational/Annex12ReportDiagnostic';
@@ -63,6 +64,7 @@ import { EsocialFormSection } from '@v2/features/sst-operational/EsocialFormSect
 
 export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
   recordHeading,
+  examsOnly,
   handleSelect,
   handleRemove,
   riskData,
@@ -238,6 +240,22 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
       </SFlex>
     ) : null;
 
+  const examPanel = () => <Box sx={readOnly || riskData?.canEditOnThisEntity === false ? { pointerEvents: 'none' } : undefined}>
+    <ExamColumn readOnly={readOnly || riskData?.canEditOnThisEntity === false} handleSelect={handleSelect} handleEdit={handleEditExams} handleRemove={handleRemove} data={riskData} risk={risk} hideStandard={isRepresentAll} />
+  </Box>;
+  useRegisterRiskExams({
+    fallback: true,
+    key: examOccurrenceKey(riskData, risk?.id),
+    label: risk?.name || 'Informações gerais',
+    specific: hasSpecificExams(riskData),
+    revision: riskData,
+    content: examPanel,
+  }, !examsOnly && !!risk?.id && !hide);
+
+  if (examsOnly) return <Box sx={readOnly || riskData?.canEditOnThisEntity === false ? { pointerEvents: 'none' } : undefined}>
+    <ExamColumn readOnly={readOnly || riskData?.canEditOnThisEntity === false} handleSelect={handleSelect} handleEdit={handleEditExams} handleRemove={handleRemove} data={riskData} risk={risk} hideStandard={isRepresentAll} />
+  </Box>;
+
   return (
     <Box
       sx={{
@@ -331,6 +349,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
                   }
                 />
                 <OccupationalRiskResultPill
+                  vertical
                   urgent={actualMatrixLevel?.level === 6 && chemicalPresentation?.urgent}
                   label={actualMatrixLevel?.label || '--'}
                   level={actualMatrixLevel?.level}
@@ -344,14 +363,6 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
                 <div />
               </>
             )}
-            <ExamColumn
-              handleSelect={handleSelect}
-              handleEdit={handleEditExams}
-              handleRemove={handleRemove}
-              data={riskData}
-              risk={risk}
-              hideStandard={isRepresentAll}
-            />
             <RecColumn
               handleSelect={handleSelect}
               handleRemove={handleRemove}
@@ -368,6 +379,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
                   data={riskData}
                 />
                 <OccupationalRiskResultPill
+                  vertical
                   label={actualMatrixLevelAfter?.label || '--'}
                   level={actualMatrixLevelAfter?.level}
                   resultColor={actualMatrixLevelAfter?.color}

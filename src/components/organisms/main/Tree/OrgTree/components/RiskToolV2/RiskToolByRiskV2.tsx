@@ -1,3 +1,4 @@
+import { RiskExamsProvider } from './RiskExamsContext';
 import { RiskByRiskAiScope } from './risk-factors-ai/by-risk-occurrence/RiskByRiskAiScope';
 import React, { ReactNode } from 'react';
 
@@ -39,7 +40,7 @@ export const RiskToolByRiskV2 = ({
     riskGroupId={riskGroupId}
     viewData={viewData}
   >
-    <RiskCatalogDndProvider>
+    <RiskExamsProvider><RiskCatalogDndProvider>
       <RiskToolWideViewProvider>
         <RiskToolWideFrame selectExpanded={!!selectExpanded}>
           {topButtons}
@@ -64,7 +65,7 @@ export const RiskToolByRiskV2 = ({
           </STTableContainer>
         </RiskToolWideFrame>
       </RiskToolWideViewProvider>
-    </RiskCatalogDndProvider>
+    </RiskCatalogDndProvider></RiskExamsProvider>
   </RiskByRiskAiScope>
 );
 

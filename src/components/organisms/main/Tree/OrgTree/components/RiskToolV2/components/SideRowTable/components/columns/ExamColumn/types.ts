@@ -11,6 +11,7 @@ export interface EpiColumnProps {
   data?: IRiskDataRow;
   risk?: IRiskFactors | null;
   after?: boolean;
+  readOnly?: boolean;
   hideStandard?: boolean;
   onlyEpi?: boolean;
 }

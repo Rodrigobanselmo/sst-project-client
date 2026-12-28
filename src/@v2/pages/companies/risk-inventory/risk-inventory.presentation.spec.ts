@@ -94,7 +94,7 @@ assert.equal(
     persistedProbability: 2,
     quantitativeProbability: { probability: 5, allowed: [5], riskLevel: 5, severity: 4, reason: 'Probabilidade determinada pelo resultado quantitativo.', origin: 'HIGHEST_COMPATIBLE' },
   }),
-  '5',
+  'Critério quantitativo — Probabilidade 5',
 );
 assert.equal(
   inventoryProbabilityHint({ isQuantity: true }),
@@ -132,7 +132,7 @@ const tableSource = readFileSync(
 assert.equal(sourceContains(tableSource, 'EPIs do grupo'), false);
 assert.equal(sourceContains(tableSource, 'expostos`'), false);
 assert.equal(sourceContains(tableSource, "inventoryDefaultColumnLabel('EPI')"), true);
-assert.equal(sourceContains(tableSource, 'row.epis.map((epi) => formatInventoryEpis([epi]))'), true);
+assert.equal(sourceContains(tableSource, 'row.epis.map(inventoryEpiCode)'), true);
 assert.equal(sourceContains(tableSource, 'row.realRisk'), true);
 assert.equal(sourceContains(tableSource, 'row.residual.presentation'), true);
 assert.equal(sourceContains(tableSource, 'inventoryPresentationText(presentation)'), true);
@@ -179,18 +179,18 @@ assert.equal(inventoryScreenColumnLayout(null, 'probability').weight, 1);
 assert.equal(inventoryScreenColumnLayout(null, 'real').weight, 2);
 assert.equal(inventoryScreenColumnLayout(null, 'residual').weight, 2);
 assert.equal(inventoryScreenColumnLayout(null, 'hazard').weight, 7);
-assert.equal(inventoryScreenColumnLayout(null, 'damage').weight, 14);
+assert.equal(inventoryScreenColumnLayout(null, 'damage').weight, 12);
 assert.equal(inventoryScreenColumnLayout(null, 'type').weight, 2);
-assert.equal(inventoryScreenColumnLayout(null, 'epi').weight, 5);
-assert.equal(inventoryScreenColumnLayout(null, 'recs').weight, 8);
-assert.equal(inventoryColumnWidthWeight(null, 'DAMAGE'), inventoryColumnWidthWeight(null, 'HAZARD') * 2);
+assert.equal(inventoryScreenColumnLayout(null, 'epi').weight, 1);
+assert.equal(inventoryScreenColumnLayout(null, 'recs').weight, 10);
+assert.equal(inventoryColumnWidthWeight(null, 'DAMAGE') + inventoryColumnWidthWeight(null, 'RECOMMENDATIONS'), 22);
 assert.equal(inventoryColumnWidthWeight(null, 'REAL_RISK'), inventoryColumnWidthWeight(null, 'SEVERITY') * 2);
 assert.equal(inventoryColumnWidthWeight(null, 'REAL_RISK'), inventoryColumnWidthWeight(null, 'PROBABILITY') * 2);
 const canonicalTotal = INVENTORY_CONFIGURABLE_COLUMNS.reduce(
   (sum, column) => sum + inventoryColumnWidthWeight(null, column.key),
   0,
 );
-assert.equal(canonicalTotal, 64);
+assert.equal(canonicalTotal, 60);
 assert.equal(inventoryTableMinWidth(INVENTORY_CONFIGURABLE_COLUMNS.map((column) => inventoryColumnWidthWeight(null, column.key))), canonicalTotal * INVENTORY_WIDTH_FLOOR_PX);
 const scaledCanonical = INVENTORY_CONFIGURABLE_COLUMNS.map((column) => inventoryColumnWidthWeight(null, column.key) * 10);
 assert.equal(
@@ -201,7 +201,7 @@ assert.equal(inventoryTableMinWidth([1, 2, 7]), inventoryTableMinWidth([10, 20, 
 const raised = INVENTORY_CONFIGURABLE_COLUMNS.map((column, index) =>
   inventoryColumnWidthWeight(null, column.key) + (index === 0 ? 39 : 0),
 );
-assert.equal(raised.reduce((sum, weight) => sum + weight, 0), 103);
+assert.equal(raised.reduce((sum, weight) => sum + weight, 0), 99);
 assert.equal(
   inventoryTableMinWidth(raised),
   inventoryTableMinWidth(INVENTORY_CONFIGURABLE_COLUMNS.map((column) => inventoryColumnWidthWeight(null, column.key))),
@@ -216,18 +216,14 @@ const scaledPercents = widthPercents([10, 20, 70]);
 assert.equal(compactPercents.reduce((sum, percent) => sum + percent, 0), 100);
 assert.equal(scaledPercents.reduce((sum, percent) => sum + percent, 0), 100);
 compactPercents.forEach((percent, index) => assert.equal(percent, scaledPercents[index]));
-assert.equal(widthPercents(scaledCanonical).reduce((sum, percent) => sum + percent, 0), 100);
+assert.ok(Math.abs(widthPercents(scaledCanonical).reduce((sum, percent) => sum + percent, 0) - 100) < 1e-10);
 assert.equal(
   inventoryWidthPercent(inventoryColumnWidthWeight(null, 'DAMAGE'), canonicalTotal),
-  inventoryWidthPercent(inventoryColumnWidthWeight(null, 'HAZARD'), canonicalTotal) * 2,
+  inventoryWidthPercent(12, canonicalTotal),
 );
-assert.equal(
-  INVENTORY_CONFIGURABLE_COLUMNS.reduce(
-    (sum, column) => sum + inventoryWidthPercent(inventoryColumnWidthWeight(null, column.key), canonicalTotal),
-    0,
-  ),
-  100,
-);
+assert.ok(Math.abs(INVENTORY_CONFIGURABLE_COLUMNS.reduce(
+  (sum, column) => sum + inventoryWidthPercent(inventoryColumnWidthWeight(null, column.key), canonicalTotal), 0,
+) - 100) < 1e-10);
 assert.equal(
   inventoryColumnWidthWeight(
     { version: 1, columns: [{ key: 'DAMAGE', orientation: 'VERTICAL', headerOrientation: 'HORIZONTAL', widthWeight: 28 }] },
@@ -1168,10 +1164,19 @@ assert.equal(inventoryScreenAlignmentSetting(alignedPreference, 'type')?.alignme
 assert.equal(inventoryScreenAlignmentSetting(null, 'type')?.verticalAlignment, 'CENTER');
 assert.equal(inventoryNativeColumnSettings(alignedPreference).find((column) => column.key === 'TYPE')?.headerAlignment, 'RIGHT');
 
-assert.equal(inventoryProbabilityText({isQuantity:true,qualitativeProbability:null,persistedProbability:5,quantitativeProbability:{probability:null,allowed:[],riskLevel:5,severity:3,reason:'Sem correspondência',origin:'HIGHEST_COMPATIBLE'}}),'Sem correspondência');
-assert.equal(inventoryProbabilityText({isQuantity:true,qualitativeProbability:null,persistedProbability:6,quantitativeProbability:{probability:6,allowed:[],riskLevel:6,severity:4,reason:'Interromper',origin:'HIGHEST_COMPATIBLE'}}),'!');
+assert.equal(inventoryProbabilityText({isQuantity:true,qualitativeProbability:null,persistedProbability:5,quantitativeProbability:{probability:null,allowed:[],riskLevel:5,severity:3,reason:'Sem correspondência',origin:'HIGHEST_COMPATIBLE'}}),'Critério quantitativo — Sem correspondência na matriz');
+assert.equal(inventoryProbabilityText({isQuantity:true,qualitativeProbability:null,persistedProbability:6,quantitativeProbability:{probability:6,allowed:[],riskLevel:6,severity:4,reason:'Interromper',origin:'HIGHEST_COMPATIBLE'}}),'Critério quantitativo — Risco grave e iminente');
 
 function sourceContains(source: string, expected: string) {
   const normalized = (text: string) => text.replace(/\s+/g, '').replace(/,([)\]}])/g, '$1');
   return normalized(source).includes(normalized(expected));
 }
+
+for (const probability of [1, 2, 3, 4, 5]) {
+  assert.equal(inventoryProbabilityText({
+    isQuantity: true, qualitativeProbability: null, persistedProbability: 2,
+    quantitativeProbability: { probability, allowed: [probability], riskLevel: 5, severity: 4, reason: 'Critério preservado', origin: 'HIGHEST_COMPATIBLE' },
+  }), `Critério quantitativo — Probabilidade ${probability}`);
+}
+
+assert.equal(inventoryColumnWidthWeight({version:1,columns:[{key:'EPI',orientation:'VERTICAL',widthWeight:5}]},'EPI'),5);

@@ -1,5 +1,7 @@
 import { neutralRiskTagSx } from '../../../../risk-tool-neutral-tag.styles';
-import { RiskColumnAddButton } from '../RiskColumnAddButton';
+import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
+import AddIcon from '@mui/icons-material/Add';
+import SText from 'components/atoms/SText';
 import React, { FC } from 'react';
 
 import { Box } from '@mui/material';
@@ -20,6 +22,7 @@ export const ExamColumn: FC<{ children?: any } & EpiColumnProps> = ({
   handleEdit,
   risk,
   hideStandard,
+  readOnly = false,
 }) => {
   const onAddExamsStandard = () => {
     handleSelect({ standardExams: !data?.standardExams }, {} as any);
@@ -30,19 +33,23 @@ export const ExamColumn: FC<{ children?: any } & EpiColumnProps> = ({
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
         <ExamSelect
           asyncLoad
-          disabled={!risk?.id}
+          disabled={readOnly || !risk?.id}
           riskType={risk?.type}
           risk={risk ?? undefined}
           text={'adicionar'}
           renderButton={({ onClick }) => (
-            <RiskColumnAddButton
-              onClick={onClick}
-              disabled={!risk?.id}
-              label="Adicionar exame"
-            />
+            <Box onClick={onClick} sx={{ display: 'inline-flex' }}>
+              <SActionButton
+                appearance="command"
+                startIcon={<AddIcon />}
+                disabled={readOnly || !risk?.id}
+              >
+                Adicionar exame
+              </SActionButton>
+            </Box>
           )}
           tooltipTitle=""
           multiple={false}
@@ -58,6 +65,11 @@ export const ExamColumn: FC<{ children?: any } & EpiColumnProps> = ({
         />
       </Box>
 
+      {!data?.exams?.length && (
+        <SText color="text.secondary" fontSize={14} sx={{ mt: 4 }}>
+          Nenhum exame vinculado a este risco.
+        </SText>
+      )}
       {data?.exams
         ?.filter((exam) => !!exam && typeof exam.id === 'string' && !!exam.id)
         ?.map((exam) => {
@@ -67,14 +79,18 @@ export const ExamColumn: FC<{ children?: any } & EpiColumnProps> = ({
             <Box key={exam.id}>
               <SelectedTableItem
                 // isExpired={isExpired}
-                handleEdit={() => handleEdit(exam)}
+                handleEdit={readOnly ? undefined : () => handleEdit(exam)}
                 name={`${exam.name || 'Exame'}`}
                 tooltip={`${exam.name || 'Exame'}`}
-                handleRemove={() => {
-                  handleRemove({
-                    exams: [exam.examsRiskData || exam],
-                  });
-                }}
+                handleRemove={
+                  readOnly
+                    ? undefined
+                    : () => {
+                        handleRemove({
+                          exams: [exam.examsRiskData || exam],
+                        });
+                      }
+                }
               />
               <ExamIncompatibilityAlert
                 exam={exam}
@@ -103,6 +119,7 @@ export const ExamColumn: FC<{ children?: any } & EpiColumnProps> = ({
               );
             })}
           <STagButton
+            disabled={readOnly}
             onClick={onAddExamsStandard}
             textProps={{
               sx: {

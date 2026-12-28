@@ -1,0 +1,7 @@
+import {strict as assert} from 'node:assert';
+import {test} from 'node:test';
+import {quantitativeMatrixInfo} from './quantitative-matrix-info.ts';
+test('explica S3/Muito Alto sem atribuir probabilidade e sem mutar o estado',()=>{const state={probability:null,allowed:[],severity:3,riskLevel:5},before=JSON.stringify(state);const text=quantitativeMatrixInfo(state,'Muito Alto')!;assert.match(text,/“Muito Alto”/);assert.match(text,/severidade 3/);assert.match(text,/nenhuma probabilidade de 1 a 5/);assert.match(text,/não representa P6 nem risco grave e iminente/);assert.equal(JSON.stringify(state),before);});
+test('não substitui a exclamação vermelha de interrupção',()=>assert.equal(quantitativeMatrixInfo({probability:6,allowed:[],severity:3,riskLevel:6}),undefined));
+test('não aparece nos casos compatíveis ou pendentes de limite/severidade',()=>{for(const state of [undefined,{probability:null,allowed:[],severity:0,riskLevel:5},{probability:null,allowed:[],severity:3,riskLevel:0},{probability:4,allowed:[3,4],severity:3,riskLevel:3}])assert.equal(quantitativeMatrixInfo(state),undefined);});
+test('texto se adapta a outra severidade/classificação sem inventar fonte ou superação de limite',()=>{const text=quantitativeMatrixInfo({probability:null,allowed:[],severity:4,riskLevel:1},'Muito Baixo')!;assert.match(text,/Muito Baixo/);assert.match(text,/severidade 4/);assert.doesNotMatch(text,/ultrapass|ACGIH|NR-15/);});

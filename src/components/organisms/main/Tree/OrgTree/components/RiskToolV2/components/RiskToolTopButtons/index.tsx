@@ -1,3 +1,4 @@
+import { RiskExamsToolbarButton } from '../../RiskExamsContext';
 import { RiskCommandMenu } from 'components/organisms/main/CompanyFlow/RiskCommandBar';
 import React, { FC } from 'react';
 import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
@@ -307,6 +308,7 @@ export function RiskToolActions({
           {additions}
         </SFlex>
       </RiskCommandMenu>
+      <RiskExamsToolbarButton />
       {importAction}
     </SFlex>
   ) : (
@@ -316,6 +318,7 @@ export function RiskToolActions({
       gap={4}
       sx={{ ml: 'auto', maxWidth: '100%', justifyContent: 'flex-end' }}
     >
+      <RiskExamsToolbarButton />
       {importAction}
       {additions}
     </SFlex>

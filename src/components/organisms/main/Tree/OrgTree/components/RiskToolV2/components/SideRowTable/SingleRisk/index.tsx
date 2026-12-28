@@ -39,6 +39,7 @@ export const RiskToolSingleRiskRow: FC<
   risk,
   riskData,
   hide,
+  examsOnly,
   riskGroupId,
   isRepresentAll,
   readOnly = false,
@@ -259,6 +260,7 @@ export const RiskToolSingleRiskRow: FC<
       <RowColumns
         data-risk-data-id={riskData?.id || undefined}
         isLoading={upsertRiskData.isLoading}
+        examsOnly={examsOnly}
         hide={hide}
         handleSelect={handleSelect}
         handleHelp={handleHelp}

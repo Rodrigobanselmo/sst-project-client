@@ -20,6 +20,7 @@ export interface RowColumnsProps extends BoxProps {
   handleEditExams: (exam: IExam) => Promise<void>;
   handleHelp: (data: Partial<IUpsertRiskData>) => Promise<void>;
   recordHeading?: ReactNode;
+  examsOnly?: boolean;
   isSelected?: boolean;
   hide?: boolean;
   isLoading?: boolean;

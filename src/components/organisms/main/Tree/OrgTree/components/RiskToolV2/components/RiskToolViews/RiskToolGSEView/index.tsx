@@ -1,3 +1,5 @@
+import { RiskExamRegistration, examOccurrenceKey, hasSpecificExams } from '../../../RiskExamsContext';
+import { RiskToolSingleRiskRow } from '../../SideRowTable/SingleRisk';
 import { RiskColumnDivider } from '../../RiskToolHeader/RiskColumnDivider';
 import { riskGroupCategory } from 'components/organisms/modals/ModalAddCharacterization/components/ModalAiAnalysisContent/risk-group-category.util';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -238,6 +240,10 @@ export const RiskToolGSEView: FC<{ children?: any } & RiskToolGSEViewProps> = ({
 
   return (
     <>
+      {groupedRows.direct.map(([riskData, risk]) => <RiskExamRegistration key={riskData?.id || risk.id} entry={{
+        key: examOccurrenceKey(riskData, risk.id), label: risk.representAll ? 'Informações gerais do conjunto' : risk.name, revision: riskData, specific: hasSpecificExams(riskData),
+        content: () => <RiskToolSingleRiskRow examsOnly risk={risk} riskData={riskData} riskGroupId={riskGroupId} isRepresentAll={!!risk.representAll} />,
+      }} />)}
       {groupByRiskType && (
         <AiRiskTypeGroups
           categoryPills
