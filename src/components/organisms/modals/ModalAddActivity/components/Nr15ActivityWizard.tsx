@@ -1,3 +1,6 @@
+import {isAnnex9Risk} from 'core/utils/annex9-assessment';
+import {Annex9AssessmentControls} from '@v2/features/sst-operational/Annex9AssessmentControls';
+import {Annex9Conclusion} from '@v2/features/sst-operational/Annex9Diagnostic';
 import { isAnnex10Risk } from 'core/utils/annex10-assessment';
 import { Annex10AssessmentControls } from '@v2/features/sst-operational/Annex10AssessmentControls';
 import { Annex10Conclusion } from '@v2/features/sst-operational/Annex10Diagnostic';
@@ -41,7 +44,7 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
     value.nr15ActivityReview.context === preview.context;
   const hasActivity =
     (!!value.realActivity?.trim() && value.realActivity.length <= 8000) ||
-    (isAnnex10Risk(props.data.risk) &&
+    ((isAnnex10Risk(props.data.risk) || isAnnex9Risk(props.data.risk)) &&
       !!preview?.presentation?.characterization?.some(
         (item: any) => item.label === 'Processos de trabalho e atividades',
       ));
@@ -56,9 +59,13 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
     ['1', '2', '3', '5', '8', '11', '12'].includes(
       preview?.annex || props.data.risk.appendix || '',
     );
-  const annex10 = isAnnex10Risk(props.data.risk);
+  const cold = isAnnex9Risk(props.data.risk);
+  const assessmentKey = cold ? 'annex9Assessment' : 'annex10Assessment';
+  const AssessmentControls = cold ? Annex9AssessmentControls : Annex10AssessmentControls;
+  const Conclusion = cold ? Annex9Conclusion : Annex10Conclusion;
+  const annex10 = cold || isAnnex10Risk(props.data.risk);
   const hypotheticalAnnex10 =
-    annex10 && value.annex10Assessment?.hypothetical === true;
+    annex10 && value[assessmentKey]?.hypothetical === true;
   const selected = annex10 || quantitative || !hasOptions || !!choices.length;
   const done = (v: unknown): 'complete' | 'pending' =>
     v ? 'complete' : 'pending';
@@ -133,8 +140,8 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
               depth: 1,
               title: 'Atendimento à hipótese normativa',
               state: done(
-                value.annex10Assessment?.condition &&
-                  value.annex10Assessment.condition !== 'UNKNOWN',
+                value[assessmentKey]?.condition &&
+                  value[assessmentKey].condition !== 'UNKNOWN',
               ),
               help: 'Necessário para concluir o enquadramento: indique se a hipótese normativa é atendida. A opção pendente mantém a conclusão pendente de avaliação.',
             },
@@ -145,7 +152,7 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
               title: 'Neutralização',
               state: done(
                 !!preview &&
-                  value.annex10Assessment &&
+                  value[assessmentKey] &&
                   !preview?.presentation?.neutralizationPending?.length,
               ),
               help: 'Avalie os controles e indique se a neutralização foi demonstrada. Reconhecer neutralização por EPI exige conferir o conjunto e suas declarações.',
@@ -390,7 +397,7 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
                     <ScenarioEvidence data={props.data} />
                   )}
                   {annex10 && (
-                    <Annex10AssessmentControls
+                    <AssessmentControls
                       section={
                         current.id === 'conditions'
                           ? 'overview'
@@ -403,10 +410,10 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
                       presentation={preview?.presentation}
                       loadingCharacterization={query.isFetching}
                       characterization={preview?.presentation?.characterization}
-                      value={value.annex10Assessment}
+                      value={value[assessmentKey]}
                       disabled={props.loading}
                       onChange={(next) => {
-                        props.setValue('annex10Assessment', next, {
+                        props.setValue(assessmentKey, next, {
                           shouldDirty: true,
                         });
                         props.setValue(
@@ -442,7 +449,7 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
                     permanecem bloqueados.
                   </Alert>
                 ) : annex10 ? (
-                  <Annex10Conclusion result={preview?.presentation} />
+                  <Conclusion result={preview?.presentation} />
                 ) : (
                   <Typography
                     color="text.primary"
