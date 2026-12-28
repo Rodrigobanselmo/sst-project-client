@@ -31,8 +31,10 @@ export function EsocialFormSection({
   children,
   expanded,
   onChange,
+  emphasize = false,
 }: {
   title: string;
+  emphasize?: boolean;
   headerAction?: ReactNode;
   children: ReactNode;
   expanded?: boolean;
@@ -54,7 +56,7 @@ export function EsocialFormSection({
         },
         '& .MuiAccordionSummary-expandIconWrapper': {
           mr: 3,
-          color: 'text.primary',
+          color: emphasize ? 'primary.main' : 'text.primary',
           transform: 'rotate(0deg)',
         },
         '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
@@ -62,7 +64,7 @@ export function EsocialFormSection({
         },
       }}
     >
-      <Typography variant="body2" color="text.primary" fontWeight={700}>
+      <Typography variant="body2" color={emphasize ? "primary.main" : "text.primary"} fontWeight={700}>
         {title}
       </Typography>
     </AccordionSummary>

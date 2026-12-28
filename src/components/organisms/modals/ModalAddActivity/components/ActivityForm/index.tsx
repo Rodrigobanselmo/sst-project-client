@@ -1,3 +1,4 @@
+import { isAnnex10Risk } from 'core/utils/annex10-assessment';
 import { AiSuggestionSteps } from './AiSuggestionSteps';
 import { isAnnex1Risk } from 'core/utils/annex1-review';
 import { RealActivitySuggestion } from './RealActivitySuggestion';
@@ -444,7 +445,7 @@ export const ActivityForm = (
             setValue={setValue}
             label="Atividade real"
             control={control}
-            placeholder="Descreva o trabalho executado, as instalações e as condições de exposição."
+            placeholder={isAnnex10Risk(data.risk) ? "Descreva objetivamente o trabalho executado. Não é necessário antecipar o enquadramento." : "Descreva o trabalho executado, as instalações e as condições de exposição."}
             name="realActivity"
             size="small"
             inputProps={{ maxLength: 8000 }}

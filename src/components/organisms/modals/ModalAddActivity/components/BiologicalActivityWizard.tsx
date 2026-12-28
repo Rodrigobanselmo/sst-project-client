@@ -336,7 +336,7 @@ export function BiologicalActivityWizard(props: IUseModalActivity) {
               color="text.primary"
               sx={{ fontSize: '1.1rem', fontWeight: 600, outline: 'none' }}
             >
-              {activeSection.title}
+              {`${activeSection.number || `${step + 1}.${sections[step].indexOf(activeSection) + 1}`} `}{activeSection.title}
             </Typography>
             <Typography
               variant="body2"

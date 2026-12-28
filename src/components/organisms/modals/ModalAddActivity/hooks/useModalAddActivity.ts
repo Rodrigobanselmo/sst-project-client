@@ -55,6 +55,7 @@ import { useMutUpdateCompany } from 'core/services/hooks/mutations/manager/compa
 import { heatSchema } from '../../../../../core/utils/schemas/heat.schema';
 
 export const initialActivityState = {
+  annex10Assessment: undefined as import('core/utils/annex10-assessment').Annex10Assessment | undefined,
   nr15ActivityReview: undefined as import('core/utils/nr15-activity-review').Nr15ActivityReview | undefined,
   risk: {
     stel: '',
@@ -104,6 +105,7 @@ export const initialActivityState = {
 };
 
 interface ISubmit {
+  annex10Assessment?: import('core/utils/annex10-assessment').Annex10Assessment;
   nr15ActivityReview?: import('core/utils/nr15-activity-review').Nr15ActivityReview;
   radiationReview?: import('core/utils/radiation-review').RadiationReview;
   annex6Review?: import('core/utils/annex6-review').Annex6Review;
@@ -247,6 +249,7 @@ export const useModalAddActivity = () => {
         setValue('annex1Review', initialDataRef.current.annex1Review);
         setValue('annex2Review', initialDataRef.current.annex2Review);
         setValue('annex3Review', initialDataRef.current.annex3Review);
+        setValue('annex10Assessment', initialDataRef.current.annex10Assessment);
         setValue('nr15ActivityReview', initialDataRef.current.nr15ActivityReview);
         setValue('radiationReview', initialDataRef.current.radiationReview);
         setValue('annex6Review', initialDataRef.current.annex6Review);
@@ -339,6 +342,7 @@ export const useModalAddActivity = () => {
     const declarationError = annex13DeclarationError(dataFrom);
     if (declarationError) { setError('realActivity', {type:'validate',message:declarationError}); return; }
     const submit = {
+      annex10Assessment: dataFrom.annex10Assessment,
       nr15ActivityReview: dataFrom.nr15ActivityReview,
       annex13Declaration: dataFrom.annex13Declaration,
       benzeneAssessment: dataFrom.benzeneAssessment,

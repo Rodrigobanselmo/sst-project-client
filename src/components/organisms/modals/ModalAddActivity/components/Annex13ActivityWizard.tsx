@@ -185,7 +185,7 @@ export function Annex13ActivityWizard(props: IUseModalActivity) {
           </Box>
           <Box component="section" aria-labelledby="annex13-step-heading" sx={{minWidth:0,flex:1,width:'100%',pb:6}}>
             <Typography variant="caption" color="text.secondary">{current.label} · {activeSection.id === 'exposure' ? 'Disponível' : activeSection.state === 'info' ? 'Consulta' : activeSection.state === 'optional' ? 'Opcional' : activeSection.state === 'complete' ? 'Concluída' : 'Ação necessária'}</Typography>
-            <Typography ref={heading} component="h2" tabIndex={-1} id="annex13-step-heading" color="text.primary" sx={{fontSize:'1.1rem',fontWeight:600,mt:2,outline:'none'}}>{activeSection.title}</Typography>
+            <Typography ref={heading} component="h2" tabIndex={-1} id="annex13-step-heading" color="text.primary" sx={{fontSize:'1.1rem',fontWeight:600,mt:2,outline:'none'}}>{`${activeSection.number || `${step + 1}.${sections[step].indexOf(activeSection) + 1}`} `}{activeSection.title}</Typography>
             <Typography variant="body2" color="text.secondary" sx={{mt:2,mb:5}}>{activeSection.help}</Typography>
             {notice && <Alert severity="warning" sx={{mb:4}}>{notice}</Alert>}
             {props.submitError && <Alert severity="error" sx={{mb:4}}>{props.submitError}</Alert>}

@@ -1,3 +1,5 @@
+import {isAnnex10Risk} from 'core/utils/annex10-assessment';
+import {Annex10Diagnostic} from './Annex10Diagnostic';
 import { isSilicaNormalizedRisk } from 'core/utils/silica-normalized-conclusion';
 import { isManganeseRisk } from 'core/utils/manganese-conclusion';
 import { isAsbestosRisk } from 'core/utils/asbestos-conclusion';
@@ -33,9 +35,10 @@ export function Nr15ActivityDiagnostic({
     workspaceId || row.workspaceId,
     row,
     row.activities,
-    enabled,
+    enabled && !isAnnex10Risk(risk),
   );
   if (!enabled) return null;
+  if(isAnnex10Risk(risk))return <Annex10Diagnostic risk={risk} row={row} companyId={companyId || row.companyId} workspaceId={workspaceId || row.workspaceId} onReview={onReview} disabled={disabled}/>;
   const review = row.activities?.nr15ActivityReview;
   const pending =
     review !== undefined &&

@@ -11,6 +11,9 @@ import { api } from 'core/services/apiClient';
 import { QueryEnum } from '../../../../enums/query.enums';
 
 export interface IQueryEpi {
+  coverage?: string;
+  excludeCoverage?: string;
+  bodyParts?: string;
   ca?: string;
   equipment?: string;
   situationOfficial?: string;
@@ -34,7 +37,9 @@ export interface IQueryEpi {
   order?: 'asc' | 'desc';
 }
 
-function cleanEpiQuery(query: IQueryEpi): Record<string, string | boolean | number> {
+function cleanEpiQuery(
+  query: IQueryEpi,
+): Record<string, string | boolean | number> {
   const cleaned: Record<string, string | boolean | number> = {};
   Object.entries(query).forEach(([key, value]) => {
     if (typeof value === 'boolean') {
@@ -88,4 +93,15 @@ export function useQueryEpis(
   };
 
   return { ...result, data: response.data, count: response.count };
+}
+
+export function useEpiFilterOptions() {
+  return useQuery<{
+    coverage: { id: string; label: string }[];
+    bodyParts: { id: string; label: string }[];
+  }>(
+    ['epi-filter-options'],
+    async () => (await api.get(`${ApiRoutesEnum.EPI}/filter-options`)).data,
+    { staleTime: 1000 * 60 * 60, retry: false },
+  );
 }

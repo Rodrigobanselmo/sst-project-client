@@ -2,7 +2,7 @@ import { annex13DeclarationReviewed } from 'core/utils/annex13-declaration';
 import { coalPermanenceAssessment, isCoalAnnex13Operation, isCoalTstOccasionalNegative } from 'core/utils/coal-permanence';
 import { isZeroExposureRegime, zeroExposureEvidenceError, zeroExposureEvidenceReviewContext } from 'core/utils/zero-exposure-hold';
 import { annex13ConclusionPresentation } from 'core/utils/annex13-conclusion-presentation';
-export type Annex13Substep = { id: string; title: string; state: 'complete' | 'pending' | 'info' | 'optional'; help: string; statusLabel?: string };
+export type Annex13Substep = { number?: string; depth?: number; id: string; title: string; state: 'complete' | 'pending' | 'info' | 'optional'; help: string; statusLabel?: string };
 /** Status follows existing evidence and adoption, never a click/visit or an absent optional control. */
 export function annex13Substeps(risk: any, row: any, value: any, dirty: boolean): Annex13Substep[][] {
   const exposure = row?.exposure;

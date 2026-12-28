@@ -1,4 +1,4 @@
-import {useEffect,useRef} from 'react';
+import { useEffect, useRef } from 'react';
 import { wizardCurrentStepSx } from './wizard-current-step';
 import {
   Box,
@@ -27,21 +27,37 @@ export function Annex13Timeline({
   steps = BENZENE_WIZARD_STEPS,
 }: {
   label?: string;
-  steps?: readonly {label:string}[];
+  steps?: readonly { label: string }[];
   step: number;
   accessible: number;
   sections: Annex13Substep[][];
   disabled?: boolean;
   onSelect: (step: number) => void;
 }) {
-  const nav=useRef<HTMLDivElement>(null);
-  useEffect(()=>{
-    const reveal=()=>{const node=nav.current;const active=node?.querySelector<HTMLElement>('[aria-current="step"]');if(!node||!active)return;const container=node.getBoundingClientRect(),item=active.getBoundingClientRect();node.scrollTo({left:node.scrollLeft+item.left-container.left-(node.clientWidth-item.width)/2});};
+  const nav = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const reveal = () => {
+      const node = nav.current;
+      const active = node?.querySelector<HTMLElement>('[aria-current="step"]');
+      if (!node || !active) return;
+      const container = node.getBoundingClientRect(),
+        item = active.getBoundingClientRect();
+      node.scrollTo({
+        left:
+          node.scrollLeft +
+          item.left -
+          container.left -
+          (node.clientWidth - item.width) / 2,
+      });
+    };
     reveal();
-    const observer=typeof ResizeObserver==='undefined'?undefined:new ResizeObserver(reveal);
-    if(nav.current)observer?.observe(nav.current);
-    return ()=>observer?.disconnect();
-  },[step]);
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(reveal);
+    if (nav.current) observer?.observe(nav.current);
+    return () => observer?.disconnect();
+  }, [step]);
   return (
     <Box
       component="nav"
@@ -108,7 +124,9 @@ export function Annex13SubTimeline({
   disabled,
   onSelect,
   stepLabel,
+  hierarchicalNumbers = true,
 }: {
+  hierarchicalNumbers?: boolean;
   stepLabel?: string;
   step: number;
   sections: Annex13Substep[];
@@ -146,10 +164,13 @@ export function Annex13SubTimeline({
             completed={item.state === 'complete' || item.id === 'exposure'}
           >
             <StepButton
-              sx={wizardCurrentStepSx}
+              sx={[
+                wizardCurrentStepSx,
+                ...(hierarchicalNumbers && item.depth ? [{ ml: 2 }] : []),
+              ]}
               disabled={disabled}
               onClick={() => onSelect(item.id)}
-              aria-label={`${step + 1}.${index + 1} ${item.title} — ${item.statusLabel || (item.id === 'exposure' ? 'Disponível' : item.id === 'references' ? 'Consulta (opcional)' : status[item.state])}`}
+              aria-label={`${item.number || `${step + 1}.${index + 1}`} ${item.title} — ${item.statusLabel || (item.id === 'exposure' ? 'Disponível' : item.id === 'references' ? 'Consulta (opcional)' : status[item.state])}`}
               aria-current={active === item.id ? 'step' : undefined}
               optional={
                 <Typography
@@ -168,12 +189,64 @@ export function Annex13SubTimeline({
               }
             >
               <StepLabel
-                StepIconComponent={item.state === 'optional' || (item.id === 'references' && item.state === 'info') ? () => (
-                  <Box component="span" aria-hidden="true" title="Etapa opcional — não bloqueia o avanço"
-                    sx={{width: 22, height: 22, borderRadius: '50%', border: '1px dashed', borderColor: 'text.secondary', color: 'text.secondary', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', flexShrink: 0}}>
-                    –
-                  </Box>
-                ) : undefined}
+                StepIconComponent={
+                  hierarchicalNumbers
+                    ? () => (
+                        <Box
+                          component="span"
+                          aria-hidden="true"
+                          sx={{
+                            minWidth: 44,
+                            height: 28,
+                            px: 1,
+                            borderRadius: 14,
+                            border: '1px solid',
+                            borderStyle:
+                              item.state === 'optional' ? 'dashed' : 'solid',
+                            borderColor:
+                              active === item.id || item.state === 'complete'
+                                ? 'primary.main'
+                                : 'text.secondary',
+                            color:
+                              active === item.id || item.state === 'complete'
+                                ? 'primary.main'
+                                : 'text.secondary',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '0.7rem',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {item.number || `${step + 1}.${index + 1}`}
+                        </Box>
+                      )
+                    : item.state === 'optional' ||
+                        (item.id === 'references' && item.state === 'info')
+                      ? () => (
+                          <Box
+                            component="span"
+                            aria-hidden="true"
+                            title="Etapa opcional — não bloqueia o avanço"
+                            sx={{
+                              width: 22,
+                              height: 22,
+                              borderRadius: '50%',
+                              border: '1px dashed',
+                              borderColor: 'text.secondary',
+                              color: 'text.secondary',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '0.85rem',
+                              flexShrink: 0,
+                            }}
+                          >
+                            –
+                          </Box>
+                        )
+                      : undefined
+                }
                 sx={{
                   '& .MuiStepLabel-label': {
                     fontSize: '0.78rem',
@@ -182,7 +255,8 @@ export function Annex13SubTimeline({
                   },
                 }}
               >
-                {step + 1}.{index + 1} {item.title}
+                {!hierarchicalNumbers && `${step + 1}.${index + 1} `}
+                {item.title}
               </StepLabel>
             </StepButton>
           </Step>

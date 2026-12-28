@@ -1,3 +1,6 @@
+import { isAnnex10Risk } from 'core/utils/annex10-assessment';
+import { Annex10AssessmentControls } from '@v2/features/sst-operational/Annex10AssessmentControls';
+import { Annex10Conclusion } from '@v2/features/sst-operational/Annex10Diagnostic';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Box, FormControlLabel, Stack, Typography } from '@mui/material';
 import { useRouter } from 'next/router';
@@ -37,15 +40,26 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
     value.nr15ActivityReview?.accepted === true &&
     value.nr15ActivityReview.context === preview.context;
   const hasActivity =
-    !!value.realActivity?.trim() && value.realActivity.length <= 8000;
+    (!!value.realActivity?.trim() && value.realActivity.length <= 8000) ||
+    (isAnnex10Risk(props.data.risk) &&
+      !!preview?.presentation?.characterization?.some(
+        (item: any) => item.label === 'Processos de trabalho e atividades',
+      ));
   const choices = (value.activities || []).filter(
     (a: any) => a.activityType === 'INSALUBRIDADE',
   );
   const hasOptions = (props.data.risk.activities || []).some(
     (a: any) => a.activityType === 'INSALUBRIDADE',
   );
-  const quantitative = !!row.isQuantity || ['1','2','3','5','8','11','12'].includes(preview?.annex || props.data.risk.appendix || '');
-  const selected = quantitative || !hasOptions || !!choices.length;
+  const quantitative =
+    !!row.isQuantity ||
+    ['1', '2', '3', '5', '8', '11', '12'].includes(
+      preview?.annex || props.data.risk.appendix || '',
+    );
+  const annex10 = isAnnex10Risk(props.data.risk);
+  const hypotheticalAnnex10 =
+    annex10 && value.annex10Assessment?.hypothetical === true;
+  const selected = annex10 || quantitative || !hasOptions || !!choices.length;
   const done = (v: unknown): 'complete' | 'pending' =>
     v ? 'complete' : 'pending';
   const sections: Annex13Substep[][] = [
@@ -67,10 +81,19 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
       {
         id: 'selection',
         title: 'Selecionar hipótese',
-        state: quantitative || !hasOptions ? (choices.length ? 'complete' : 'optional') : done(selected),
-        help: quantitative ? 'Referências complementares opcionais. A conclusão depende das medições e da metodologia do anexo, não da escolha de uma operação qualitativa.' : hasOptions
-          ? 'Selecione a referência aplicável.'
-          : 'O enquadramento depende das condições e evidências do anexo; não há seleção de operação neste catálogo.',
+        state:
+          quantitative || !hasOptions
+            ? choices.length
+              ? 'complete'
+              : 'optional'
+            : done(selected),
+        help: annex10
+          ? 'A referência normativa pode ser consultada sem seleção obrigatória. O enquadramento depende das condições e da inspeção examinadas na próxima etapa.'
+          : quantitative
+            ? 'Referências complementares opcionais. A conclusão depende das medições e da metodologia do anexo, não da escolha de uma operação qualitativa.'
+            : hasOptions
+              ? 'Selecione a referência aplicável.'
+              : 'O enquadramento depende das condições e evidências do anexo; não há seleção de operação neste catálogo.',
       },
       {
         id: 'hypothesis-ai',
@@ -89,12 +112,52 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
       {
         id: 'conditions',
         title: 'Condições e evidências',
-        state: preview?.pending ? 'pending' : 'optional',
+        number: annex10 ? '3.1' : undefined,
+        state: annex10 ? 'info' : preview?.pending ? 'pending' : 'optional',
+        statusLabel: annex10 ? 'Disponível' : undefined,
         help: 'Consulte os dados registrados na caracterização. Medições e controles continuam nos seus campos próprios.',
       },
+      ...(annex10
+        ? ([
+            {
+              id: 'conditions-complement',
+              number: '3.1.1',
+              depth: 1,
+              title: 'Complementação da fundamentação',
+              state: 'optional',
+              help: 'Referência de inspeção e complementação opcionais. Aproveite a caracterização existente e acrescente apenas o necessário.',
+            },
+            {
+              id: 'conditions-hypothesis',
+              number: '3.1.2',
+              depth: 1,
+              title: 'Atendimento à hipótese normativa',
+              state: done(
+                value.annex10Assessment?.condition &&
+                  value.annex10Assessment.condition !== 'UNKNOWN',
+              ),
+              help: 'Necessário para concluir o enquadramento: indique se a hipótese normativa é atendida. A opção pendente mantém a conclusão pendente de avaliação.',
+            },
+            {
+              id: 'conditions-neutralization',
+              number: '3.1.3',
+              depth: 1,
+              title: 'Neutralização',
+              state: done(
+                !!preview &&
+                  value.annex10Assessment &&
+                  !preview?.presentation?.neutralizationPending?.length,
+              ),
+              help: 'Avalie os controles e indique se a neutralização foi demonstrada. Reconhecer neutralização por EPI exige conferir o conjunto e suas declarações.',
+            },
+          ] as Annex13Substep[])
+        : []),
       {
         id: 'consent',
-        title: 'Confirmação profissional',
+        number: annex10 ? '3.2' : undefined,
+        title: hypotheticalAnnex10
+          ? 'Revisão do cenário'
+          : 'Confirmação profissional',
         state: done(accepted),
         help: 'Revise o resultado técnico, inclusive suas pendências. Alterações no cenário exigem novo aceite.',
       },
@@ -221,7 +284,7 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
         flexDirection: 'column',
         overflow: 'hidden',
         color: 'text.primary',
-        '& .MuiFormControlLabel-label': {color:'text.primary'},
+        '& .MuiFormControlLabel-label': { color: 'text.primary' },
       }}
       onSubmit={(e) => {
         e.preventDefault();
@@ -260,6 +323,7 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
         >
           <Box sx={{ width: { xs: '100%', md: 220 }, flexShrink: 0 }}>
             <Annex13SubTimeline
+              hierarchicalNumbers
               step={step}
               sections={sections[step]}
               active={current.id}
@@ -275,6 +339,7 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
               tabIndex={-1}
               sx={{ fontSize: '1.1rem', fontWeight: 400, outline: 'none' }}
             >
+              {`${current.number || `${step + 1}.${sections[step].indexOf(current) + 1}`} `}
               {current.title}
             </Typography>
             <Typography
@@ -317,37 +382,92 @@ export function Nr15ActivityWizard(props: IUseModalActivity) {
                 ))}
               </Stack>
             )}
-            {step === 2 && current.id === 'conditions' && (
-              <Stack spacing={5}>
-                <ScenarioEvidence data={props.data} />
-                <Typography color="text.primary" sx={{ whiteSpace: 'pre-wrap' }}>
-                  {row.isQuantity
-                    ? 'Avaliação quantitativa: confira as medições e a metodologia no campo de avaliação quantitativa da caracterização. A conclusão abaixo utiliza essas mesmas evidências.'
-                    : 'Avaliação qualitativa: confira a atividade selecionada e as condições de exposição.'}
-                </Typography>
-              </Stack>
-            )}
+            {step === 2 &&
+              (current.id === 'conditions' ||
+                (annex10 && current.id.startsWith('conditions-'))) && (
+                <Stack spacing={5}>
+                  {current.id === 'conditions' && (
+                    <ScenarioEvidence data={props.data} />
+                  )}
+                  {annex10 && (
+                    <Annex10AssessmentControls
+                      section={
+                        current.id === 'conditions'
+                          ? 'overview'
+                          : current.id === 'conditions-complement'
+                            ? 'complement'
+                            : current.id === 'conditions-hypothesis'
+                              ? 'hypothesis'
+                              : 'neutralization'
+                      }
+                      presentation={preview?.presentation}
+                      loadingCharacterization={query.isFetching}
+                      characterization={preview?.presentation?.characterization}
+                      value={value.annex10Assessment}
+                      disabled={props.loading}
+                      onChange={(next) => {
+                        props.setValue('annex10Assessment', next, {
+                          shouldDirty: true,
+                        });
+                        props.setValue(
+                          'nr15ActivityReview',
+                          { version: 1, accepted: false, context: '' },
+                          { shouldDirty: true },
+                        );
+                      }}
+                    />
+                  )}
+                  <Typography
+                    color="text.primary"
+                    sx={{ whiteSpace: 'pre-wrap' }}
+                  >
+                    {annex10
+                      ? 'Confira a caracterização existente, indique o atendimento ao critério e confirme sua avaliação. Complemente apenas o necessário.'
+                      : row.isQuantity
+                        ? 'Avaliação quantitativa: confira as medições e a metodologia no campo de avaliação quantitativa da caracterização. A conclusão abaixo utiliza essas mesmas evidências.'
+                        : 'Avaliação qualitativa: confira a atividade selecionada e as condições de exposição.'}
+                  </Typography>
+                </Stack>
+              )}
             {((step === 2 && current.id === 'consent') ||
               (step === 3 && current.id === 'conclusion')) && (
               <Stack spacing={5}>
                 {query.isFetching ? (
-                  <Typography color="text.primary">Conferindo avaliação…</Typography>
+                  <Typography color="text.primary">
+                    Conferindo avaliação…
+                  </Typography>
                 ) : query.isError ? (
                   <Alert severity="error">
                     Não foi possível conferir a prévia. O aceite e o salvamento
                     permanecem bloqueados.
                   </Alert>
+                ) : annex10 ? (
+                  <Annex10Conclusion result={preview?.presentation} />
                 ) : (
-                  <Typography color="text.primary" sx={{ whiteSpace: 'pre-wrap' }}>
+                  <Typography
+                    color="text.primary"
+                    sx={{ whiteSpace: 'pre-wrap' }}
+                  >
                     {preview?.text}
                   </Typography>
                 )}
                 {step === 2 && (
                   <FormControlLabel
-                    label="Revisei a avaliação e sua fundamentação para o cenário atual, inclusive as pendências indicadas."
+                    label={
+                      annex10
+                        ? 'Confirmo que revisei a caracterização e que as informações registradas fundamentam minha avaliação quanto ao critério apresentado do Anexo 10.'
+                        : 'Revisei a avaliação e sua fundamentação para o cenário atual, inclusive as pendências indicadas.'
+                    }
                     control={
                       <SCircularCheckbox
-                        disabled={!preview || query.isFetching || query.isError}
+                        disabled={
+                          !preview ||
+                          query.isFetching ||
+                          query.isError ||
+                          (annex10 &&
+                            !!preview?.presentation?.neutralizationPending
+                              ?.length)
+                        }
                         checked={accepted}
                         onChange={(_, checked) =>
                           props.setValue(

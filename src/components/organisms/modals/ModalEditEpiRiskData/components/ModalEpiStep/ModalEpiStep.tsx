@@ -21,7 +21,17 @@ export const ModalEpiStep = ({
   setValue,
 }: IUseEditEpi) => {
   return (
-    <SFlex gap={8} direction="column" mt={8}>
+    <SFlex gap={8} direction="column" mt={8} sx={(theme) => ({
+      '& .MuiInputBase-root .MuiInputBase-input.Mui-disabled': {
+        color: `${theme.palette.text.primary} !important`,
+        WebkitTextFillColor: `${theme.palette.text.primary} !important`,
+        opacity: '1 !important',
+      },
+      '& .MuiInputBase-root.Mui-error .MuiInputBase-input.Mui-disabled': {
+        color: `${theme.palette.error.main} !important`,
+        WebkitTextFillColor: `${theme.palette.error.main} !important`,
+      },
+    })}>
       <SText color="text.label" fontSize={14}>
         Dados
       </SText>

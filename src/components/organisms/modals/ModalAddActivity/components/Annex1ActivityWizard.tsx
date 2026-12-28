@@ -389,7 +389,7 @@ export function Annex1ActivityWizard(props: IUseModalActivity) {
               color="text.primary"
               sx={{ fontWeight: 400, fontSize: '1.1rem', outline: 'none' }}
             >
-              {active.title}
+              {`${active.number || `${step + 1}.${sections[step].indexOf(active) + 1}`} `}{active.title}
             </Typography>
             <Typography
               color="text.secondary"

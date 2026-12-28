@@ -389,7 +389,7 @@ export function Annex11MeasurementWizard(props: IUseModalQuantity) {
                 tabIndex={-1}
                 sx={{ fontSize: '1.1rem', fontWeight: 600, outline: 'none' }}
               >
-                {active?.title}
+                {active && `${active.number || `${step + 1}.${(sections[step] || []).indexOf(active) + 1}`} ${active.title}`}
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 {active?.help}

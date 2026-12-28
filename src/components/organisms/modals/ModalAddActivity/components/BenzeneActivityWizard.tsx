@@ -478,7 +478,7 @@ export function BenzeneActivityWizard(props: IUseModalActivity) {
               tabIndex={-1}
               sx={{ fontSize: '1.1rem', fontWeight: 400, outline: 'none' }}
             >
-              {current.title}
+              {`${current.number || `${step + 1}.${sections[step].indexOf(current) + 1}`} `}{current.title}
             </Typography>
             <Typography
               variant="body2"

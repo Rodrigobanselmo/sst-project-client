@@ -11,8 +11,10 @@ export function useNr15ActivityPreview(
   const draft = {
     realActivity: value?.realActivity || '',
     activities: value?.activities || [],
+    ...(value?.annex10Assessment !== undefined && {annex10Assessment:value.annex10Assessment}),
   };
   return useQuery<{
+    presentation?: any;
     text: string;
     context: string;
     hasInsalubridade: boolean;
