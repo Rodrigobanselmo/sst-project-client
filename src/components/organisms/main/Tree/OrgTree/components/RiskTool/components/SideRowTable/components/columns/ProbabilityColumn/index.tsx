@@ -80,6 +80,7 @@ export const ProbabilityColumn: FC<
   const { onStackOpenModal } = useModal();
   const [neutralizationOpen,setNeutralizationOpen]=useState(false);
   const annex11=isAnnex11NeutralizationRisk(risk,data);
+  const annex12=String(risk?.appendix)==='12';
   const probabilityLockByPlan = isCurrentProbabilityLocked(
     data,
     planWorkspaceId,
@@ -122,7 +123,7 @@ export const ProbabilityColumn: FC<
   };
 
   const onAddActivity = () => {
-    if(annex11){setNeutralizationOpen(true);return;}
+    if(annex11 || annex12){setNeutralizationOpen(true);return;}
     onStackOpenModal(ModalEnum.ACTIVITY_ADD, {
       ...(data?.activities ? data?.activities : {}),
       exposure: data?.exposure,
@@ -151,7 +152,7 @@ export const ProbabilityColumn: FC<
 
   return (
     <SFlex gap={0} direction="column">
-      {neutralizationOpen&&<Annex11NeutralizationDialog row={data} workspaceId={planWorkspaceId} onClose={()=>setNeutralizationOpen(false)} readOnly={data?.canEditOnThisEntity===false||!data?.id}/>}
+      {neutralizationOpen&&<Annex11NeutralizationDialog annex={annex12?12:11} row={data} workspaceId={planWorkspaceId} onClose={()=>setNeutralizationOpen(false)} readOnly={data?.canEditOnThisEntity===false||!data?.id}/>}
       <SelectedNumber
         handleSelect={(number) => {
           if (data?.isQuantity) {
@@ -209,7 +210,7 @@ export const ProbabilityColumn: FC<
           bg={data?.isQuantity ? 'gray.500' : undefined}
         />
       )}
-      {(annex11 || hasActivity) && (
+      {(annex11 || annex12 || hasActivity) && (
         <SActionButton
           appearance="glass"
           size="small"

@@ -49,7 +49,7 @@ export const ModalEditEpiData = () => {
         <SModalHeader
           tag={epiData.id ? 'edit' : 'add'}
           onClose={onCloseUnsaved}
-          title={'Adicionar EPI'}
+          title={isEdit ? 'Editar EPI' : 'Adicionar EPI'}
         />
 
         <ModalEpiStep {...props} />

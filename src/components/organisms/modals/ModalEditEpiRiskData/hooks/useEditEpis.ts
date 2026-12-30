@@ -50,6 +50,7 @@ export const useEditEpis = () => {
 
   const { preventUnwantedChanges } = usePreventAction();
 
+  const [saving, setSaving] = useState(false);
   const [epiData, setEpiData] = useState({
     ...initialEpiDataState,
   });
@@ -121,11 +122,10 @@ export const useEditEpis = () => {
       },
     };
 
-    if (epiData.onSubmit) {
-      epiData.onSubmit(submitData);
-    }
-
+    if (saving) return;
+    setSaving(true);
     try {
+      await epiData.onSubmit?.(submitData);
       // if (!submitData.id) {
       //   delete submitData.id;
       //   await createMutation
@@ -145,7 +145,14 @@ export const useEditEpis = () => {
         });
         reset();
       }
-    } catch (error) {}
+    } catch (error) {
+      enqueueSnackbar(
+        'Não foi possível salvar o EPI. Confira os dados e tente novamente.',
+        { variant: 'error' },
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   const onSelectCheck = (isChecked: boolean, type: keyof IEpiRiskData) => {
@@ -178,7 +185,7 @@ export const useEditEpis = () => {
     onClose,
     epiData,
     onSubmit,
-    loading: false,
+    loading: saving,
     control,
     handleSubmit,
     setEpiData,

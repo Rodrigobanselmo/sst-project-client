@@ -1,3 +1,5 @@
+import { isPhysicalQuantitativeNr15Risk, quantitativeNr15ReviewDraft } from 'core/utils/nr15-editor-scope';
+import {isAnnex8Risk} from 'core/utils/annex8-assessment';
 import {isNr15ActivityRisk} from 'core/utils/nr15-activity-review';
 import { isRadiationReviewRisk, radiationReviewAccepted } from 'core/utils/radiation-review';
 import { isAnnex6Risk, annex6ReviewAccepted } from 'core/utils/annex6-review';
@@ -55,6 +57,10 @@ import { useMutUpdateCompany } from 'core/services/hooks/mutations/manager/compa
 import { heatSchema } from '../../../../../core/utils/schemas/heat.schema';
 
 export const initialActivityState = {
+  assessmentScope: undefined as 'NR15' | undefined,
+  onOpenQuantity: undefined as (() => void) | undefined,
+  annex7Assessment: undefined as import('core/utils/annex7-assessment').Annex7Assessment | undefined,
+  annex8Assessment: undefined as import('core/utils/annex8-assessment').Annex8Assessment | undefined,
   annex9Assessment: undefined as import('core/utils/annex9-assessment').Annex9Assessment | undefined,
   annex10Assessment: undefined as import('core/utils/annex10-assessment').Annex10Assessment | undefined,
   nr15ActivityReview: undefined as import('core/utils/nr15-activity-review').Nr15ActivityReview | undefined,
@@ -106,6 +112,8 @@ export const initialActivityState = {
 };
 
 interface ISubmit {
+  annex7Assessment?: import('core/utils/annex7-assessment').Annex7Assessment;
+  annex8Assessment?: import('core/utils/annex8-assessment').Annex8Assessment;
   annex9Assessment?: import('core/utils/annex9-assessment').Annex9Assessment;
   annex10Assessment?: import('core/utils/annex10-assessment').Annex10Assessment;
   nr15ActivityReview?: import('core/utils/nr15-activity-review').Nr15ActivityReview;
@@ -251,6 +259,8 @@ export const useModalAddActivity = () => {
         setValue('annex1Review', initialDataRef.current.annex1Review);
         setValue('annex2Review', initialDataRef.current.annex2Review);
         setValue('annex3Review', initialDataRef.current.annex3Review);
+        setValue('annex7Assessment', initialDataRef.current.annex7Assessment);
+        setValue('annex8Assessment', initialDataRef.current.annex8Assessment);
         setValue('annex9Assessment', initialDataRef.current.annex9Assessment);
         setValue('annex10Assessment', initialDataRef.current.annex10Assessment);
         setValue('nr15ActivityReview', initialDataRef.current.nr15ActivityReview);
@@ -281,10 +291,12 @@ export const useModalAddActivity = () => {
     reset();
   };
 
+  const assessmentEditor = (isNr15ActivityRisk(data.risk) || data.risk?.id === '576dbd4f-314f-4d33-b6db-8937661d3fff' || biologicalCodes(data.risk).length || isAnnex1Risk(data.risk) || isAnnex2Risk(data.risk) || isAnnex3Risk(data.risk) || isAnnex4Risk(data.risk) || isAnnex5Risk(data.risk) || isAnnex6Risk(data.risk) || isRadiationReviewRisk(data.risk));
+
   const onCloseUnsaved = () => {
     if (saving) return;
     // Preparing a compatible biological draft is not a user edit.
-    if ((isNr15ActivityRisk(data.risk) || data.risk?.id === '576dbd4f-314f-4d33-b6db-8937661d3fff' || biologicalCodes(data.risk).length || isAnnex1Risk(data.risk) || isAnnex2Risk(data.risk) || isAnnex3Risk(data.risk) || isAnnex4Risk(data.risk) || isAnnex5Risk(data.risk) || isAnnex6Risk(data.risk) || isRadiationReviewRisk(data.risk)) && !isDirty) {
+    if (assessmentEditor && !isDirty) {
       onClose();
       return;
     }
@@ -304,7 +316,22 @@ export const useModalAddActivity = () => {
     if (saving) return;
     setSubmitError('');
     dataFrom = prepareActivityDraftForSave(dataFrom, data.risk, data.occupationalRiskData, data.exposure);
+    if (isPhysicalQuantitativeNr15Risk(data.risk) &&
+        (data.assessmentScope === 'NR15' || !isRadiationReviewRisk(data.risk))) {
+      // No activity editing in this flow. Keep the complete saved NR-16/NR-15 payload.
+      const next = quantitativeNr15ReviewDraft(data.occupationalRiskData?.activities || { realActivity: initialDataRef.current.realActivity, activities: initialDataRef.current.activities }, dataFrom.nr15ActivityReview);
+      if (!next.nr15ActivityReview?.accepted) {
+        setSubmitError('Revise e confirme a avaliação quantitativa antes de salvar.'); return;
+      }
+      setSaving(true);
+      const result = await persistActivityDraft(() => data.onCreate?.(next), () => reset(dataFrom));
+      setSaving(false);
+      if (!result.ok) setSubmitError('Não foi possível salvar a avaliação. A revisão foi mantida para você tentar novamente.');
+      return;
+    }
+
     if (
+      !isAnnex8Risk(data.risk) &&
       dataFrom.activities?.some((a) => a.optionalReferenceId) &&
       !dataFrom.realActivity?.trim()
     ) {
@@ -345,6 +372,8 @@ export const useModalAddActivity = () => {
     const declarationError = annex13DeclarationError(dataFrom);
     if (declarationError) { setError('realActivity', {type:'validate',message:declarationError}); return; }
     const submit = {
+      annex7Assessment: dataFrom.annex7Assessment,
+      annex8Assessment: dataFrom.annex8Assessment,
       annex9Assessment: dataFrom.annex9Assessment,
       annex10Assessment: dataFrom.annex10Assessment,
       nr15ActivityReview: dataFrom.nr15ActivityReview,
@@ -424,7 +453,9 @@ export const useModalAddActivity = () => {
           ? biologicalExposureFromActivities(next)
           : undefined,
       ),
-      onClose,
+      assessmentEditor
+        ? () => reset(dataFrom)
+        : onClose,
     );
     setSaving(false);
     if (!result.ok) {

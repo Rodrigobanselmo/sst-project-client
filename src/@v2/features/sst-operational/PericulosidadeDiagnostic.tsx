@@ -1,3 +1,8 @@
+import {
+  PericulosidadePresentation,
+  periculosidadeActivityPresentation,
+  withPericulosidadeCoverage,
+} from 'core/utils/periculosidade-presentation';
 import { Sumula364Tooltip } from './Sumula364Tooltip';
 import { CltLiteralTooltip } from './CltLiteralTooltip';
 import {
@@ -9,12 +14,8 @@ import { selectedTrafficAgentActivity } from 'core/utils/traffic-agent-condition
 import { Link } from '@mui/material';
 import { selectedMotorcycleActivity } from 'core/utils/motorcycle-conditions';
 import { periculosidadeConclusionEmphasis } from 'core/utils/periculosidade-conclusion-emphasis';
-import {
-  selectedRobberyOperations,
-  ROBBERY_PUBLIC_SOURCE,
-} from 'core/utils/robbery-conditions';
+import { selectedRobberyOperations } from 'core/utils/robbery-conditions';
 import { selectedFlammablesOperations } from 'core/utils/flammables-conditions';
-import { FLAMMABLES_PUBLIC_SOURCE as FLAMMABLES_SOURCE } from 'core/utils/flammables-conditions';
 import { selectedExplosivesOperations } from 'core/utils/explosives-operations';
 import { isExplosivesLoadingActivity } from 'core/utils/explosives-loading';
 import { isExplosivesPrimingActivity } from 'core/utils/explosives-priming';
@@ -49,6 +50,7 @@ import { EsocialFormSection } from './EsocialFormSection';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 
 type Diagnostic = {
+  presentation?: PericulosidadePresentation;
   automaticActivityConclusion?: string | null;
   conclusionCustomized?: boolean;
   status:
@@ -124,21 +126,9 @@ function emphasizeConclusion(text: string) {
     </>
   );
 }
-// The summary reflects the assessment status, never a fragment of its explanation.
-function conclusionParagraphs(text: string, diagnostic: Diagnostic) {
-  const headline = diagnostic.conclusionCustomized
-    ? 'Conclusão personalizada pelo profissional.'
-    : diagnostic.status === 'PROFESSIONAL_OPINION'
-      ? 'Posicionamento técnico próprio registrado.'
-      : diagnostic.status === 'ACTIVITY_CHARACTERIZED' ||
-          diagnostic.status === 'FAVORABLE_REPORT'
-        ? 'Caracterizada a periculosidade.'
-        : diagnostic.status === 'ACTIVITY_NOT_CHARACTERIZED'
-          ? 'Não caracterizada a periculosidade.'
-          : 'Conclusão de periculosidade pendente.';
-  const explanation = text;
+function conclusionPresentation(p: PericulosidadePresentation) {
   return (
-    <Stack spacing={3} sx={{ overflowWrap: 'anywhere' }}>
+    <Stack spacing={6} sx={{ overflowWrap: 'anywhere' }}>
       <Typography
         variant="body2"
         component="p"
@@ -148,20 +138,75 @@ function conclusionParagraphs(text: string, diagnostic: Diagnostic) {
               ? theme.palette.primary.main
               : theme.palette.text.primary,
           fontWeight: 700,
-          whiteSpace: 'pre-wrap',
         })}
       >
-        {headline}
+        {p.headline}
       </Typography>
-      {explanation && (
+      {p.paragraphs.map((text, index) => (
         <Typography
+          key={index}
           variant="body2"
-          color="text.primary"
+          component="p"
           sx={{ whiteSpace: 'pre-wrap' }}
         >
-          {explanation}
+          {text}
         </Typography>
+      ))}
+      <Typography
+        variant="body2"
+        component="h4"
+        sx={(theme) => ({
+          color:
+            theme.palette.mode === 'dark'
+              ? theme.palette.primary.main
+              : theme.palette.text.primary,
+          fontWeight: 700,
+        })}
+      >
+        Conclusão Final
+      </Typography>
+      <Typography variant="body2" component="p">
+        {p.finalIntroduction}
+      </Typography>
+      {!!p.jobs.length && (
+        <Box component="ul" sx={{ m: 0, pl: 10 }}>
+          {p.jobs.map((job) => (
+            <Typography component="li" variant="body2" key={job.id}>
+              {job.sector ? `${job.name} (${job.sector})` : job.name}
+            </Typography>
+          ))}
+        </Box>
       )}
+    </Stack>
+  );
+}
+function presentationReferences(
+  paragraphs: string[],
+  sources: PericulosidadePresentation['sources'],
+) {
+  return (
+    <Stack spacing={6}>
+      {paragraphs.map((text, index) => (
+        <Typography
+          key={index}
+          component="p"
+          variant="body2"
+          sx={{ whiteSpace: 'pre-wrap' }}
+        >
+          {text}
+        </Typography>
+      ))}
+      {sources.map((source) => (
+        <Link
+          key={source.url}
+          href={source.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          sx={{ fontSize: 13 }}
+        >
+          {source.label}
+        </Link>
+      ))}
     </Stack>
   );
 }
@@ -310,13 +355,9 @@ export function PericulosidadeDiagnostic({
         !row.applicableJobs ||
         row.applicableJobs.some((item) => item.id === job.id),
     ) || [];
-  const scopedConclusion = data?.activityConclusion
-    ? `${data.activityConclusion}\n\n${
-        jobs.length
-          ? `Esta conclusão aplica-se às condições da atividade descrita para os seguintes cargos abrangidos:\n${jobs.map((job) => `• ${job.name}`).join('\n')}`
-          : 'Ainda não há cargos abrangidos. A conclusão refere-se às condições da atividade descrita.'
-      }`
-    : data?.conclusion;
+  const presentation = data?.presentation
+    ? withPericulosidadeCoverage(data.presentation, jobs)
+    : undefined;
   const quietFieldSx = {
     '&&&& .MuiInputBase-root': {
       backgroundColor: 'transparent',
@@ -373,7 +414,7 @@ export function PericulosidadeDiagnostic({
   );
   return (
     <EsocialFormSection
-      title="Diagnóstico de periculosidade"
+      title="Diagnóstico de periculosidade — NR-16"
       expanded={expanded}
       onChange={setExpanded}
     >
@@ -403,7 +444,6 @@ export function PericulosidadeDiagnostic({
                   flexWrap="wrap"
                   spacing={4}
                 >
-
                   {supportsInterpretation && (
                     <RadioGroup
                       row
@@ -460,7 +500,19 @@ export function PericulosidadeDiagnostic({
                         }) => (
                           <Tooltip
                             key={value}
-                            title={value === 'CLT_193_LITERAL' ? <CltLiteralTooltip /> : (value === 'TST_364' && !normativeFrequency) || value === 'SUMULA_NOT_REQUIRED' ? <Sumula364Tooltip note={unavailable ? sumulaTooltip : undefined} /> : ''}
+                            title={
+                              value === 'CLT_193_LITERAL' ? (
+                                <CltLiteralTooltip />
+                              ) : (value === 'TST_364' &&
+                                  !normativeFrequency) ||
+                                value === 'SUMULA_NOT_REQUIRED' ? (
+                                <Sumula364Tooltip
+                                  note={unavailable ? sumulaTooltip : undefined}
+                                />
+                              ) : (
+                                ''
+                              )
+                            }
                             arrow
                           >
                             <Box
@@ -523,7 +575,7 @@ export function PericulosidadeDiagnostic({
                         ? 'Critério: CLT e NR-16, com a interpretação da Súmula 364.'
                         : 'Critério: leitura literal do art. 193 da CLT e da NR-16. Apenas exposição habitual/permanente atende ao requisito de frequência neste modo.'}{' '}
                   A escolha pertence somente a esta avaliação. O registro de
-                  usuário e data aparece na base técnica.
+                  usuário e data aparece em Dados da avaliação — consulta.
                 </Typography>
               )}
               {mode === 'PROFESSIONAL' && (
@@ -656,19 +708,38 @@ export function PericulosidadeDiagnostic({
                     </SActionButton>
                   </Stack>
                 </Stack>
+              ) : presentation ? (
+                conclusionPresentation(presentation)
               ) : (
-                conclusionParagraphs(
-                  scopedConclusion ||
-                    'Os elementos técnicos disponíveis ainda não permitem emitir a conclusão da avaliação.',
-                  data,
-                )
+                <Typography variant="body2">
+                  Os elementos técnicos disponíveis ainda não permitem emitir a
+                  conclusão da avaliação.
+                </Typography>
               )}
             </EsocialFormSection>
-            <EsocialFormSection
-              title="Base técnica e legal"
-              expanded={basisExpanded}
-              onChange={setBasisExpanded}
-            >
+            {presentation && (
+              <>
+                <EsocialFormSection
+                  title="Base técnica e legal"
+                  expanded={basisExpanded}
+                  onChange={setBasisExpanded}
+                >
+                  {presentationReferences(
+                    presentation.basisParagraphs,
+                    presentation.sources,
+                  )}
+                </EsocialFormSection>
+                {!!presentation.complementarySources.length && (
+                  <EsocialFormSection title="Referências técnicas complementares">
+                    {presentationReferences(
+                      presentation.complementaryParagraphs,
+                      presentation.complementarySources,
+                    )}
+                  </EsocialFormSection>
+                )}
+              </>
+            )}
+            <EsocialFormSection title="Dados da avaliação — consulta">
               <Stack spacing={6}>
                 <Typography variant="body2" color="text.secondary">
                   Diagnóstico com a exposição selecionada na tela e as
@@ -748,267 +819,6 @@ export function PericulosidadeDiagnostic({
                     'Fundamentação registrada pelo profissional',
                     data.interpretation.professionalBasis,
                   )}
-                {electrical && (
-                  <Box>
-                    <Typography variant="body2">
-                      Base técnica e legal — NR-16, Anexo IV
-                    </Typography>
-                    {[
-                      [
-                        'NR-16 — hipóteses, exclusões e frequência',
-                        '/biblioteca/nr16-texto-oficial-2025.pdf#page=13',
-                      ],
-                      [
-                        'NR-16 — atividades do SEP',
-                        '/biblioteca/nr16-texto-oficial-2025.pdf#page=14',
-                      ],
-                      [
-                        'NR-16 — Quadro I: atividades e áreas do SEP',
-                        '/biblioteca/nr16-texto-oficial-2025.pdf#page=15',
-                      ],
-                      [
-                        'NR-16 — Quadro I: continuação do treinamento',
-                        '/biblioteca/nr16-texto-oficial-2025.pdf#page=16',
-                      ],
-                      [
-                        'NR-10 — definições de alta e baixa tensão',
-                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=11',
-                      ],
-                      [
-                        'NR-10 — definição de extra-baixa tensão',
-                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=12',
-                      ],
-                      [
-                        'NR-10 — medidas de proteção coletiva (10.2.8)',
-                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=2',
-                      ],
-                      [
-                        'NR-10 — desenergização e liberação',
-                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=5',
-                      ],
-                      [
-                        'NR-10 — definições de proximidade e SEP',
-                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=13',
-                      ],
-                      [
-                        'NR-10 — zonas e distâncias',
-                        '/biblioteca/nr10-texto-oficial-2019.pdf#page=14',
-                      ],
-                    ].map(([label, url]) => (
-                      <Box
-                        key={url}
-                        component="a"
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        sx={{
-                          display: 'block',
-                          color: 'text.primary',
-                          textDecoration: 'underline',
-                          fontSize: 13,
-                        }}
-                      >
-                        {label}
-                      </Box>
-                    ))}
-                    <Typography variant="body2">
-                      NR-10: redação de 2019 vigente até 31/05/2027. A nova
-                      redação tem vigência em 01/06/2027 e não foi antecipada
-                      neste diagnóstico. O item 3 do Anexo IV equipara a
-                      exposição intermitente à permanente; a Súmula 364 não é
-                      necessária para essa equiparação.
-                    </Typography>
-                  </Box>
-                )}
-                {radiation && (
-                  <Stack spacing={3} sx={{ mt: 6 }}>
-                    <Typography variant="subtitle2" color="text.primary">
-                      Base técnica e legal — NR-16, Anexo (*)
-                    </Typography>
-                    <Typography variant="body2">
-                      O enquadramento depende da atividade, da fonte e da área
-                      de risco confirmadas. Para raios X móveis de diagnóstico
-                      médico, distinguir o operador de quem apenas permanece na
-                      área (Nota Explicativa e Tema 10). Períodos anteriores a
-                      07/04/2003 exigem análise específica (OJ 345 e Tema 248).
-                    </Typography>
-                    {[18, 19, 20, 21, 22].map((page) => (
-                      <Link
-                        key={page}
-                        href={
-                          '/biblioteca/nr16-texto-oficial-2025.pdf#page=' + page
-                        }
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        NR-16, Anexo (*) — página física {page}
-                      </Link>
-                    ))}
-                    <Link
-                      href="/biblioteca/tst-tema-10-raios-x-moveis.pdf#page=1"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      TST, Tema 10 — página física 1
-                    </Link>
-                    <Link
-                      href="/biblioteca/tst-tema-248-radiacoes.pdf#page=1"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      TST, Tema 248 — página física 1
-                    </Link>
-                  </Stack>
-                )}
-                {trafficAgent && (
-                  <Alert severity="info">
-                    Anexo VI: analisar exposição a acidentes ou violências
-                    independentemente do local (item 3.2.1), inclusive em
-                    atividades internas. A condição profissional segue o CTB;
-                    outras relações jurídicas dependem dos termos previstos em
-                    lei (item 2.2).{' '}
-                    <Link
-                      href="/biblioteca/nr16-texto-oficial-2025.pdf#page=17"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      NR-16, página física 17
-                    </Link>{' '}
-                    <Link
-                      href="/biblioteca/nr16-texto-oficial-2025.pdf#page=18"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Página física 18
-                    </Link>
-                  </Alert>
-                )}
-                {motorcycle && (
-                  <Stack spacing={3} sx={{ mt: 6 }}>
-                    <Typography variant="subtitle2" color="text.primary">
-                      Base técnica e legal — NR-16, Anexo V
-                    </Typography>
-                    <Link
-                      href="/biblioteca/nr16-texto-oficial-2025.pdf#page=16"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      NR-16 — campo de aplicação e exclusões, página física 16
-                    </Link>
-                    <Link
-                      href="/biblioteca/nr16-texto-oficial-2025.pdf#page=17"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      NR-16 — exclusões e laudo, página física 17
-                    </Link>
-                    <Typography variant="caption">
-                      Redação da Portaria MTE 2.021/2025, vigente desde
-                      03/04/2026. A versão de 2014, anulada, não é aplicada. As
-                      exclusões decorrem dos itens 2.3 e 3.2; controles e
-                      probabilidade residual não as substituem. O item 4.1 exige
-                      laudo do profissional habilitado.
-                    </Typography>
-                  </Stack>
-                )}
-                {robbery && (
-                  <Box>
-                    <Typography variant="body2">
-                      Base técnica e legal — NR-16, Anexo III
-                    </Typography>
-                    <Box
-                      component="a"
-                      href={ROBBERY_PUBLIC_SOURCE}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      sx={{
-                        display: 'block',
-                        color: 'text.primary',
-                        textDecoration: 'underline',
-                        fontSize: 13,
-                      }}
-                    >
-                      Atividades e condições dos itens 1–3 — página física 12
-                    </Box>
-                    <Typography variant="body2">
-                      O item 2(a) mantém referência à Lei 7.102/1983, revogada
-                      pela Lei 14.967/2024. Verificar documentação e autorização
-                      no regime vigente.
-                    </Typography>
-                    <Box
-                      component="a"
-                      href="https://www.gov.br/pf/pt-br/assuntos/seguranca-privada/legislacao-normas-e-orientacoes/leis"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Polícia Federal — legislação de segurança privada
-                    </Box>
-                  </Box>
-                )}
-                {flammables && (
-                  <Box>
-                    <Typography variant="body2" color="text.primary">
-                      Base técnica e legal — NR-16, Anexo II
-                    </Typography>
-                    {[
-                      ['Parte geral: itens 16.6–16.8', 2],
-                      ['Atividades e definições', 4],
-                      ['Áreas de risco', 7],
-                      ['Exceções e Quadro I', 9],
-                    ].map(([label, page]) => (
-                      <Box
-                        key={label}
-                        component="a"
-                        href={`${FLAMMABLES_SOURCE}#page=${page}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        sx={{
-                          display: 'block',
-                          color: 'text.primary',
-                          textDecoration: 'underline',
-                          fontSize: 13,
-                        }}
-                      >
-                        {label} — página física {page}
-                      </Box>
-                    ))}
-                  </Box>
-                )}
-                {data.professionalReferences && (
-                  <Box>
-                    <Typography variant="body2" color="text.primary">
-                      Referências técnicas complementares — uso opcional
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Apoio ao debate e a mecanismos específicos; não comprovam
-                      os fatos desta avaliação nem equivalem a norma ou consenso
-                      sobre adicional.
-                    </Typography>
-                    <Box
-                      component="a"
-                      href={data.professionalReferences.note.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      sx={{
-                        color: 'text.primary',
-                        textDecoration: 'underline',
-                        fontSize: 13,
-                      }}
-                    >
-                      Consultar síntese técnica e referências
-                    </Box>
-                  </Box>
-                )}
-                {data.technicalBasis &&
-                  value(
-                    'Fundamentação técnica composta pelo sistema',
-                    data.technicalBasis,
-                  )}
-                {data.conditions?.basis &&
-                  value(
-                    'Observações complementares informadas',
-                    data.conditions.basis,
-                  )}
                 {data.pending?.length
                   ? value('Condições a esclarecer', data.pending.join('\n'))
                   : null}
@@ -1019,7 +829,7 @@ export function PericulosidadeDiagnostic({
                   )}
                 {value(
                   'Atividade real salva',
-                  data.realActivity || 'Não informada',
+                  periculosidadeActivityPresentation(data.realActivity || 'Não informada'),
                 )}
                 {value(
                   'Atividades normativas vinculadas',

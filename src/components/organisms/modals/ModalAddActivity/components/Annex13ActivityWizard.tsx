@@ -1,3 +1,4 @@
+import { assessmentFinalButtons } from '@v2/features/sst-operational/assessment-final-buttons';
 import { Annex13Timeline, Annex13SubTimeline } from './Annex13Timeline';
 import { annex13Substeps, annex13OpeningTarget } from './annex13-substeps';
 import { Annex13DeclarationForm } from './Annex13DeclarationForm';
@@ -218,7 +219,11 @@ export function Annex13ActivityWizard(props: IUseModalActivity) {
       </Box>
       <SModalButtons
         loading={props.loading}
-        buttons={buttons}
+        buttons={
+          step === 3
+            ? assessmentFinalButtons(buttons, props.onCloseUnsaved, props.loading)
+            : buttons
+        }
         onClose={props.onCloseUnsaved}
         sx={{ flexShrink: 0 }}
       />

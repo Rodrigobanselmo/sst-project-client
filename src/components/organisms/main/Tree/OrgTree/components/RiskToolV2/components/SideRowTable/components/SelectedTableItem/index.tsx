@@ -286,8 +286,8 @@ export const SelectedTableItem: FC<
                 </SIconButton>
               </STooltip>
             )}
+            {catalogueOrigin && <CatalogueOriginAction {...catalogueOrigin} />}
             {(trailingAction ||
-              catalogueOrigin ||
               (typePresentation === 'footer-icon' &&
                 (planTooltipStatus ?? planStatus)) ||
               (typePresentation === 'footer-icon' &&
@@ -333,9 +333,6 @@ export const SelectedTableItem: FC<
                     </STooltip>
                   )}
                 {trailingAction}
-                {catalogueOrigin && (
-                  <CatalogueOriginAction {...catalogueOrigin} />
-                )}
               </Box>
             )}
           </>

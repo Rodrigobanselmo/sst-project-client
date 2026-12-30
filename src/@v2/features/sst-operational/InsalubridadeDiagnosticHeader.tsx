@@ -8,7 +8,7 @@ export function InsalubridadeDiagnosticHeader({
   onEdit,
   disabled,
 }: {
-  annex: 9 | 10 | 11 | 12 | 13 | 14;
+  annex: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
   preview?: boolean;
   title?: string;
   onEdit?: () => void;
@@ -22,15 +22,12 @@ export function InsalubridadeDiagnosticHeader({
       </Typography>
       <Stack direction="row" alignItems="center" flexWrap="wrap" gap={4}>
         {!preview && onEdit && (
-          <SActionButton
-            glassRelief
-            onClick={onEdit}
-            disabled={disabled}
-          >
-            {annex === 11 ? 'Revisar avaliação quantitativa' : 'Revisar avaliação'}
+          <SActionButton glassRelief onClick={onEdit} disabled={disabled}>
+            {annex === 11
+              ? 'Revisar avaliação quantitativa'
+              : 'Revisar avaliação'}
           </SActionButton>
         )}
-
       </Stack>
     </Stack>
   );

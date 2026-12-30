@@ -162,12 +162,15 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
   );
   const classification = resolveDisplayedOccupationalRisk({ ...row, severity: risk.severity ?? row?.evaluatedSeverity })?.label;
   const coal = coalPermanenceAssessment(value, row?.exposure, risk);
-  if (coal?.state === 'PENDING') reasons.push(coal.message);
+  // The technical limitation already belongs to the narrative; do not repeat
+  // the operational validation message in the professional conclusion.
+  const coalLimitationInNarrative = coal?.state === 'PENDING' && coal.narrative !== coal.message;
+  if (coal?.state === 'PENDING' && !coalLimitationInNarrative) reasons.push(coal.message);
   const notCharacterized = coal?.state === 'NOT_CHARACTERIZED';
   const exposureNarrative = annex13ExposureNarrative(row?.exposure, classification, coal?.narrative);
   const scenarioParts = annex13ScenarioParts(realActivity);
   const controlsNarrative = annex13ControlsNarrative(row, scenarioParts.controls);
-  const pending = reasons.length > 0;
+  const pending = reasons.length > 0 || coalLimitationInNarrative;
   if (zeroExposure && evidenceValidated) {
     const evidence = value.annex13Declaration.zeroExposureEvidence;
     const date = (iso: string) => iso.slice(0,10).split('-').reverse().join('/');
@@ -189,6 +192,8 @@ export function annex13ConclusionPresentation(risk: any, row: any) {
     notCharacterized,
     coal && 'conclusion' in coal ? coal.conclusion : undefined,
   );
+  if (coalLimitationInNarrative)
+    narrative.explanation = narrative.explanation.replace(/ A conclusão depende do esclarecimento das condições indicadas abaixo\.$/, '');
   return {
     pending,
     coalBasis: coal ? coalPermanenceBasis(value) : null,

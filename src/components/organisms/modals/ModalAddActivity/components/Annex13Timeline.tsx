@@ -1,3 +1,4 @@
+import CheckIcon from '@mui/icons-material/Check';
 import { useEffect, useRef } from 'react';
 import { wizardCurrentStepSx } from './wizard-current-step';
 import {
@@ -107,7 +108,7 @@ export function Annex13Timeline({
                     },
                   }}
                 >
-                  {item.label}
+                  {index + 1}. {item.label}
                 </StepLabel>
               </StepButton>
             </Step>
@@ -189,64 +190,49 @@ export function Annex13SubTimeline({
               }
             >
               <StepLabel
-                StepIconComponent={
-                  hierarchicalNumbers
-                    ? () => (
-                        <Box
-                          component="span"
-                          aria-hidden="true"
-                          sx={{
-                            minWidth: 44,
-                            height: 28,
-                            px: 1,
-                            borderRadius: 14,
-                            border: '1px solid',
-                            borderStyle:
-                              item.state === 'optional' ? 'dashed' : 'solid',
-                            borderColor:
-                              active === item.id || item.state === 'complete'
-                                ? 'primary.main'
-                                : 'text.secondary',
-                            color:
-                              active === item.id || item.state === 'complete'
-                                ? 'primary.main'
-                                : 'text.secondary',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '0.7rem',
-                            fontWeight: 600,
-                          }}
-                        >
-                          {item.number || `${step + 1}.${index + 1}`}
-                        </Box>
-                      )
-                    : item.state === 'optional' ||
-                        (item.id === 'references' && item.state === 'info')
-                      ? () => (
-                          <Box
-                            component="span"
-                            aria-hidden="true"
-                            title="Etapa opcional — não bloqueia o avanço"
-                            sx={{
-                              width: 22,
-                              height: 22,
-                              borderRadius: '50%',
-                              border: '1px dashed',
-                              borderColor: 'text.secondary',
-                              color: 'text.secondary',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: '0.85rem',
-                              flexShrink: 0,
-                            }}
-                          >
-                            –
-                          </Box>
-                        )
-                      : undefined
-                }
+                StepIconComponent={() => {
+                  const complete = item.state === 'complete';
+                  const optional =
+                    item.state === 'optional' ||
+                    (item.id === 'references' && item.state === 'info');
+                  const highlighted = complete || active === item.id;
+                  return (
+                    <Box
+                      component="span"
+                      aria-hidden="true"
+                      data-step-marker
+                      data-step-status={item.state}
+                      sx={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: '50%',
+                        flexShrink: 0,
+                        border: '1px solid',
+                        borderStyle: optional && !complete ? 'dashed' : 'solid',
+                        borderColor: highlighted
+                          ? 'primary.main'
+                          : 'text.secondary',
+                        bgcolor: highlighted ? 'primary.main' : 'transparent',
+                        color: highlighted
+                          ? 'primary.contrastText'
+                          : 'text.secondary',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.7rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {complete ? (
+                        <CheckIcon sx={{ fontSize: 18 }} />
+                      ) : optional ? (
+                        '–'
+                      ) : (
+                        index + 1
+                      )}
+                    </Box>
+                  );
+                }}
                 sx={{
                   '& .MuiStepLabel-label': {
                     fontSize: '0.78rem',
@@ -255,7 +241,7 @@ export function Annex13SubTimeline({
                   },
                 }}
               >
-                {!hierarchicalNumbers && `${step + 1}.${index + 1} `}
+                {`${item.number || `${step + 1}.${index + 1}`} `}
                 {item.title}
               </StepLabel>
             </StepButton>

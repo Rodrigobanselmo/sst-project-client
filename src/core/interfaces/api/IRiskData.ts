@@ -70,6 +70,7 @@ export type PericulosidadeInterpretation = {
 };
 
 export type IRiskDataActivities = {
+  annex7Assessment?: import('core/utils/annex7-assessment').Annex7Assessment;
   annex9Assessment?: import('core/utils/annex9-assessment').Annex9Assessment;
   annex10Assessment?: import('core/utils/annex10-assessment').Annex10Assessment;
   nr15ActivityReview?: import('core/utils/nr15-activity-review').Nr15ActivityReview;

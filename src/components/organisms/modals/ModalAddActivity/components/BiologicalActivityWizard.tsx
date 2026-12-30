@@ -1,3 +1,4 @@
+import { assessmentFinalButtons } from '@v2/features/sst-operational/assessment-final-buttons';
 import { SCircularCheckbox } from '@v2/components/atoms/SCircularCheckbox/SCircularCheckbox';
 import { FormControlLabel } from '@mui/material';
 import { Annex13Timeline, Annex13SubTimeline } from './Annex13Timeline';
@@ -610,7 +611,11 @@ export function BiologicalActivityWizard(props: IUseModalActivity) {
       </Box>
       <SModalButtons
         loading={props.loading}
-        buttons={buttons}
+        buttons={
+          step === 3
+            ? assessmentFinalButtons(buttons, props.onCloseUnsaved, props.loading)
+            : buttons
+        }
         onClose={props.onCloseUnsaved}
         sx={{ flexShrink: 0 }}
       />

@@ -25,11 +25,14 @@ export function coalPermanenceShapeError(policy: any): string | undefined {
 export function coalPermanenceAssessment(value: any, exposure: unknown, risk?: any) {
   if (!isCoalAnnex13Operation(value,risk)) return null;
   const policy = value?.annex13Declaration?.coalPermanence;
-  const pending = (message: string) => ({ state: 'PENDING' as const, message, narrative: message });
+  const pending = (message: string, narrative = message) => ({ state: 'PENDING' as const, message, narrative });
   if (!policy) return pending('Defina expressamente o critério de permanência do carvão: leitura estrita da NR-15, Súmula 47 do TST ou posicionamento técnico próprio fundamentado.');
   if (coalPermanenceShapeError(policy)) return pending('Revise o critério de permanência do carvão.');
   if (!['HP','HI','O'].includes(String(exposure)) || policy.exposure !== exposure)
-    return pending('A frequência de exposição mudou ou não foi caracterizada. Revise novamente a permanência do trabalho e o aceite técnico.');
+    return pending(
+      'A frequência de exposição mudou ou não foi caracterizada. Revise novamente a permanência do trabalho e o aceite técnico.',
+      'Os elementos relativos à frequência de exposição são insuficientes ou divergentes, impedindo concluir sobre o atendimento ao requisito de trabalho permanente da hipótese normativa examinada.',
+    );
   if ((value.activities || []).filter((a: any) => a.activityType === 'INSALUBRIDADE').some((a: any) => !coalChoice(a,risk)))
     return pending('Analise separadamente as hipóteses de carvão e as demais operações para delimitar o requisito de permanência.');
   if (policy.mode === 'PROFESSIONAL') {

@@ -158,18 +158,17 @@ export function asbestosConclusion(risk: any, row: any) {
     !['f/cm3', 'f/ml', 'fibras/cm3'].includes(unit)
   ) {
     text =
-      'Conclusão inconclusiva quanto ao Anexo 12: faltam medição válida de fibras respiráveis e/ou unidade compatível com f/cm³. O valor deve ser representativo da exposição e obtido conforme os itens 12.1 e 13–13.3. Não converter massa em contagem de fibras nem usar a probabilidade da matriz como medição.';
+      'Conclusão inconclusiva quanto ao Anexo 12: faltam medição válida de fibras respiráveis e/ou unidade compatível com f/cm³. O valor deve ser representativo da exposição e obtido conforme os itens 12.1 e 13–13.3. Concentrações em massa e classificações de probabilidade não equivalem à contagem de fibras e não suprem essa lacuna técnica.';
   } else if (value > 2) {
     status = 'ABOVE_LIMIT';
-    text = `Para o cenário de crisotila, a concentração de fibras respiráveis, ${String(scoped?.displayValue || value).replace('.', ',')} f/cm³, supera o limite de 2,0 f/cm³ do Anexo 12. Demonstradas a identidade da crisotila e a validade técnica da avaliação, essa superação caracteriza insalubridade em grau máximo (40%) pelo critério quantitativo, sem neutralização demonstrada nesta conclusão. O simples vínculo ou marcação de eficácia de EPI não comprova a eliminação da exposição.`;
+    text = `Para o cenário de crisotila, a concentração de fibras respiráveis, ${String(scoped?.displayValue || value).replace('.', ',')} f/cm³, supera o limite de 2,0 f/cm³ do Anexo 12. Demonstradas a identidade da crisotila e a validade técnica da avaliação, essa superação caracteriza insalubridade em grau máximo (40%) pelo critério quantitativo, sem neutralização demonstrada nesta conclusão.`;
   } else {
     status = 'NOT_EXCEEDED';
     text = `Para o cenário de crisotila, a concentração de fibras respiráveis, ${String(scoped?.displayValue || value).replace('.', ',')} f/cm³, é igual ou inferior ao limite de 2,0 f/cm³ do Anexo 12. Não se caracteriza insalubridade nem se aplica o adicional por este agente e critério quantitativo no cenário examinado. Esta conclusão se restringe ao critério avaliado e não abrange outros agentes ou condições de trabalho. Isso não declara ausência de perigo nem autoriza o uso do amianto.`;
   }
   if (value !== null && !chrysotile)
     text += ` Concentração considerada na avaliação: ${String(scoped?.displayValue || value).replace('.', ',')} ${q?.unit || risk?.unit || '(unidade ausente)'}.`;
-  if (current)
-    text += ` Variedade da fibra identificada na avaliação: ${{ CHRYSOTILE: 'crisotila', AMPHIBOLE_OR_MIXTURE: 'anfibólios ou mistura', UNIDENTIFIED: 'variedade não identificada' }[assessment.fiberType as AsbestosAssessment['fiberType']]}.${assessment.evidence.trim() ? ' Referência técnica: ' + assessment.evidence.trim() : ''}`;
+
   if (amphibole) status = 'NOT_APPLICABLE';
   const statusLabel = status === 'NOT_APPLICABLE'
     ? 'Conclusão de insalubridade inconclusiva — limite da crisotila não aplicável ao cenário de anfibólios ou mistura'
@@ -180,7 +179,8 @@ export function asbestosConclusion(risk: any, row: any) {
     status,
     statusLabel,
     characterized: status === 'ABOVE_LIMIT',
-    text: text + '\n\nA seleção da variedade da fibra não constitui comprovação de sua identidade. A conclusão pericial depende de evidência técnica idônea da caracterização do material e, quando aplicável, de avaliação quantitativa representativa e método compatível. A indicação de uma referência documental, isoladamente, não comprova seu conteúdo nem sua adequação ao cenário.' + '\n\n' + ASBESTOS_LEGAL_NOTE,
+    text: text + '\n\nA identificação da variedade da fibra requer caracterização técnica do material. A análise pericial deve considerar a correspondência entre essa caracterização e as condições de exposição examinadas e, quando aplicável, a representatividade da avaliação quantitativa e a adequação do método empregado. A referência bibliográfica, por si só, não comprova a identidade da fibra nem as condições de exposição.' + '\n\n' + ASBESTOS_LEGAL_NOTE,
+    basisText: current && assessment.evidence.trim() ? 'Referência técnica da caracterização do material: ' + assessment.evidence.trim() : '',
     sources: ASBESTOS_SOURCES,
   };
 }

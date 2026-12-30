@@ -1,3 +1,6 @@
+import { emptyAnnex5Assessment, Annex5RadiologicalAssessment } from 'core/utils/annex5-radiological-assessment';
+import { VibrationMeasurementTimeline, hasVibrationMeasurement, vibrationMeasurementFingerprint } from 'core/utils/vibration-measurement-history';
+import { RadiationMeasurementTimeline, hasRadiationMeasurement, radiationMeasurementFingerprint, radiationMeasurementChanges } from 'core/utils/radiation-measurement-history';
 import {expandChemicalSample,sampleAffectsNr15Journey} from 'core/utils/chemical-sample';
 import {Annex11Journey,validAnnex11Journey} from 'core/utils/annex11-journey';
 import {
@@ -35,6 +38,9 @@ import { submitQuantityCallback } from './quantity-submission';
 
 export const initialQuantityState = {
   homogeneousGroupId: '',
+  vibrationMeasurementTimeline: undefined as VibrationMeasurementTimeline | undefined,
+  radiologicalAssessment: undefined as Annex5RadiologicalAssessment | undefined,
+  radiationMeasurementTimeline: undefined as RadiationMeasurementTimeline | undefined,
   annex11Journey: undefined as Annex11Journey|undefined,
   chemicalMeasurementTimeline: undefined as MeasurementTimeline | undefined,
   chemicalMeasurementVersion: undefined as number | undefined,
@@ -90,6 +96,7 @@ export const initialQuantityState = {
 };
 
 interface ISubmit {
+  radiologicalAssessment?: Annex5RadiologicalAssessment;
   chemicalDraft?: Record<string, { value?: string; evidence?: string }>;
   measuredOn?: string;
   selectedMeasurement?: string;
@@ -145,6 +152,8 @@ export const useModalAddQuantity = () => {
   const { preventUnwantedChanges } = usePreventAction();
 
   const [measurementError, setMeasurementError] = useState('');
+  const [vibrationIntent, setVibrationIntent] = useState<'' | 'CORRECTION' | 'NEW_MEASUREMENT'>('');
+  const [radiationIntent, setRadiationIntent] = useState<'' | 'CORRECTION' | 'NEW_MEASUREMENT'>('');
   const [measurementChanges, setMeasurementChanges] = useState<
     Record<string, MeasurementChange>
   >({});
@@ -197,12 +206,15 @@ export const useModalAddQuantity = () => {
     ) {
       initializedPayload.current = initialData;
       journeyRef.current = undefined;
+      setVibrationIntent('');
+      setRadiationIntent('');
       setValue('chemicalSample', {groupId:'',value:'',evidence:''});
       setData((oldData) => {
         const newData = {
           ...oldData,
           ...initialData,
         };
+        if (newData.type === QuantityTypeEnum.RADIATION) setValue('radiologicalAssessment', newData.radiologicalAssessment || emptyAnnex5Assessment());
         for (const key of [
           'measuredOn',
           'selectedMeasurement',
@@ -233,6 +245,8 @@ export const useModalAddQuantity = () => {
   const onClose = (data?: any) => {
     onCloseModal(modalName, data);
     setMeasurementError('');
+    setVibrationIntent('');
+    setRadiationIntent('');
     setMeasurementChanges({});
     initializedPayload.current = undefined;
     journeyRef.current = undefined;
@@ -244,8 +258,8 @@ export const useModalAddQuantity = () => {
     const values = getValues();
     if (
       preventUnwantedChanges(
-        { ...data, ...values, measurementChanges },
-        { ...initialDataRef.current, measurementChanges: {} },
+        { ...data, ...values, measurementChanges, radiationIntent },
+        { ...initialDataRef.current, ...(data.type === QuantityTypeEnum.RADIATION ? {radiologicalAssessment: initialDataRef.current.radiologicalAssessment || emptyAnnex5Assessment()} : {}), measurementChanges: {}, radiationIntent: '' },
         onClose,
       )
     )
@@ -447,11 +461,32 @@ export const useModalAddQuantity = () => {
         ? ''
         : dataFrom.selectedMeasurement || '';
     submit.selectionReason = dataFrom.selectionReason || '';
+    if (data.type === QuantityTypeEnum.RADIATION) {
+      submit.radiologicalAssessment = dataFrom.radiologicalAssessment;
+      // Preserve the legacy exclusive selection only as history; it no longer determines the conclusion.
+      submit.selectedMeasurement = data.selectedMeasurement || '';
+      if (!hasRadiationMeasurement(submit)) { setMeasurementError('Informe ao menos um resultado de dose.'); return; }
+      if (hasRadiationMeasurement(data) && radiationMeasurementChanges(data, submit).length > 0) {
+        if (!radiationIntent) { setMeasurementError('Escolha corrigir o registro atual ou adicionar nova medição mantendo o histórico.'); return; }
+        submit.radiationMeasurementChange = { intent: radiationIntent, expectedCurrent: radiationMeasurementFingerprint(data) };
+      }
+    }
+    if ([QuantityTypeEnum.VL, QuantityTypeEnum.VFB].includes(data.type as QuantityTypeEnum)) {
+      if (!hasVibrationMeasurement(submit)) { setMeasurementError('Informe ao menos um resultado de vibração.'); return; }
+      if (hasVibrationMeasurement(data)) {
+        if (!vibrationIntent) { setMeasurementError('Escolha substituir o registro atual ou adicionar nova medição mantendo o histórico.'); return; }
+        submit.vibrationMeasurementChange = { intent: vibrationIntent, expectedCurrent: vibrationMeasurementFingerprint(data) };
+      }
+    }
+    try {
     await submitQuantityCallback({
       save: () => data.onCreate?.(submit),
       close: onClose,
       isCancelled: isSstMutationCancelled,
     });
+    } catch (error: any) {
+      setMeasurementError(error?.response?.data?.message || error?.message || 'Não foi possível salvar a medição. Tente novamente.');
+    }
   };
 
   const chooseMeasurementChange = (
@@ -482,6 +517,10 @@ export const useModalAddQuantity = () => {
   },[]);
   const resetSample = () => {setMeasurementChanges({});setMeasurementError('');setValue('chemicalSample.value','');setValue('chemicalSample.evidence','');};
   return {
+    vibrationIntent,
+    radiationIntent,
+    setRadiationIntent,
+    setVibrationIntent,
     measurementChanges,
     chooseMeasurementChange,
     clearMeasurementError: () => setMeasurementError(''),

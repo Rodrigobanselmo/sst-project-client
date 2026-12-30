@@ -321,8 +321,8 @@ export function biologicalPreview(risk: any, row: any): BiologicalResult {
   if (Array.isArray(c?.operations) && c.operations.some(o => wasteCode(o.code) && o.kind === 'SANITARY') && (mode === 'PROFESSIONAL' ? c?.professionalSanitaryInterpretation : c?.interpretation) === 'TST_448_II') sources.push(BIOLOGICAL_SOURCES.sumula448);
   const basis = 'Avaliação qualitativa das atividades e do contato caracterizados, conforme NR-15, Anexo 14. ' +
     (mode === 'TST' ? 'Habitualidade: aplicada a Súmula 47 do TST, segundo a qual a intermitência, isoladamente, não afasta a insalubridade. EPI: consideradas a Súmula 80 do TST (eliminação da insalubridade por proteção eficaz) e a Súmula 289 do TST (o simples fornecimento de EPI não basta), com avaliação específica de eliminação ou neutralização conforme NR-15, item 15.4. ' :
-     mode === 'NR15_LITERAL' ? 'Na leitura estrita da NR-15 aplicada à avaliação, o requisito de permanência é atendido somente pela exposição Habitual/Permanente, sem extensão jurisprudencial da habitualidade. O critério para sanitários é avaliado separadamente. Controles e EPI exigem avaliação específica de eliminação ou neutralização (NR-15, item 15.4). ' :
-     mode === 'PROFESSIONAL' ? 'Posicionamento técnico próprio, com fundamentação e conclusão expressamente registradas pelo profissional. ' : 'A fundamentação da conclusão requer definição profissional da interpretação normativa e jurisprudencial pertinente. ') +
+     mode === 'NR15_LITERAL' ? 'Fundamento interpretativo: leitura estrita do requisito de contato permanente previsto no Anexo 14 da NR-15, sem extensão jurisprudencial. A aplicação desse critério ao contato examinado consta da análise acima; o enquadramento de sanitários tem apreciação própria. Controles e EPI exigem avaliação específica de eliminação ou neutralização (NR-15, item 15.4). ' :
+     mode === 'PROFESSIONAL' ? 'O posicionamento técnico considera a atividade, o contato e as condições de exposição examinadas, conforme a fundamentação específica deste parecer. ' : 'A fundamentação da conclusão requer definição profissional da interpretação normativa e jurisprudencial pertinente. ') +
     'Esta análise não determina risco ocupacional, periculosidade, PPP ou eSocial.';
   const result = (status: BiologicalStatus, headline: string, pending: string[] = []): BiologicalResult => ({
     status,
@@ -403,7 +403,7 @@ export function biologicalPreview(risk: any, row: any): BiologicalResult {
           (h.degree === 'MAX' ? 'máximo' : 'médio') +
           ' com neutralização por conjunto de EPIs com CA válido e critérios de eficácia atendidos, cuja suficiência foi tecnicamente confirmada para o contato avaliado: ' +
           (o.neutralizationBasis || '').trim().replace(/[.!?]+$/, '') +
-          '. Reavaliar se as condições mudarem.',
+          '. A neutralização permanece condicionada à manutenção das condições de proteção examinadas.',
       );
     const frequency = o.routine === 'INTERMITTENT' && mode === 'TST'
       ? 'Considerando a exposição habitual e intermitente caracterizada e a Súmula 47 do TST, a intermitência, por si só, não afasta o adicional quando presentes as demais condições de insalubridade. '

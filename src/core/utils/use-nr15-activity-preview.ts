@@ -11,6 +11,8 @@ export function useNr15ActivityPreview(
   const draft = {
     realActivity: value?.realActivity || '',
     activities: value?.activities || [],
+    ...(value?.annex7Assessment !== undefined && {annex7Assessment:value.annex7Assessment}),
+    ...(value?.annex8Assessment !== undefined && {annex8Assessment:value.annex8Assessment}),
     ...(value?.annex9Assessment !== undefined && {annex9Assessment:value.annex9Assessment}),
     ...(value?.annex10Assessment !== undefined && {annex10Assessment:value.annex10Assessment}),
   };

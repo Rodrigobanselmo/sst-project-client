@@ -92,7 +92,7 @@ export function Annex10Conclusion({
       )}
       {result.jobs?.length ? <Typography component="ul" variant="body2" color="text.primary" sx={{m:0,pl:10,listStyleType:'disc','& li':{display:'list-item'}}}>
         {result.jobs.map((j:any)=><li key={j.id}>{j.name}{j.sector ? ` (${j.sector})` : ''}</li>)}
-      </Typography> : <Typography variant="body2" color="text.primary">Ainda não há cargos abrangidos. A conclusão refere-se às condições da atividade descrita.</Typography>}
+      </Typography> : !result.finalIntroduction ? <Typography variant="body2" color="text.primary">Ainda não há cargos abrangidos. A conclusão refere-se às condições da atividade descrita.</Typography> : null}
       <EsocialFormSection title="Base técnica e legal" expanded={expanded} onChange={setExpanded}>
         <Stack spacing={4}>
           {result.basisParagraphs?.map((t: string, i: number) => (

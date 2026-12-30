@@ -47,6 +47,8 @@ export function nr15ActivityReviewContext(risk: any, row: any) {
       version: 1,
       riskId: risk?.id || row?.riskId,
       realActivity: a.realActivity || '',
+      ...(a.annex7Assessment !== undefined && {annex7Assessment:a.annex7Assessment}),
+      ...(a.annex8Assessment !== undefined && {annex8Assessment:a.annex8Assessment}),
       ...(a.annex9Assessment !== undefined && {annex9Assessment: a.annex9Assessment}),
       ...(a.annex10Assessment !== undefined && {annex10Assessment: a.annex10Assessment}),
       activities: a.activities || [],

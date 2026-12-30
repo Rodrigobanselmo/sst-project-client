@@ -1,3 +1,5 @@
+import { assessmentFinalButtons } from '@v2/features/sst-operational/assessment-final-buttons';
+import { assessmentOpeningTarget } from '@v2/features/sst-operational/assessment-opening-target';
 import { Annex13Timeline, Annex13SubTimeline } from './Annex13Timeline';
 import { Annex13Substep } from './annex13-substeps';
 import { SCircularCheckbox } from '@v2/components/atoms/SCircularCheckbox/SCircularCheckbox';
@@ -314,6 +316,20 @@ export function BenzeneActivityWizard(props: IUseModalActivity) {
       },
     ],
   ];
+  const openingChosen = useRef(false);
+  useEffect(() => {
+    if (
+      openingChosen.current ||
+      !Array.isArray(value.activities) ||
+      typeof value.realActivity !== 'string'
+    )
+      return;
+    openingChosen.current = true;
+    const target = assessmentOpeningTarget(sections);
+    setStep(target.step);
+    setVisited(target.step);
+    setActive((previous) => ({ ...previous, [target.step]: target.id }));
+  }, [sections, value.activities, value.realActivity]);
   const current =
     sections[step].find((x) => x.id === active[step]) || sections[step][0];
   const select = (id: string) => setActive((p) => ({ ...p, [step]: id }));
@@ -420,7 +436,7 @@ export function BenzeneActivityWizard(props: IUseModalActivity) {
         flexDirection: 'column',
         overflow: 'hidden',
         color: 'text.primary',
-        '& .MuiFormControlLabel-label': {color:'text.primary'},
+        '& .MuiFormControlLabel-label': { color: 'text.primary' },
       }}
       onSubmit={(e) => {
         e.preventDefault();
@@ -478,7 +494,8 @@ export function BenzeneActivityWizard(props: IUseModalActivity) {
               tabIndex={-1}
               sx={{ fontSize: '1.1rem', fontWeight: 400, outline: 'none' }}
             >
-              {`${current.number || `${step + 1}.${sections[step].indexOf(current) + 1}`} `}{current.title}
+              {`${current.number || `${step + 1}.${sections[step].indexOf(current) + 1}`} `}
+              {current.title}
             </Typography>
             <Typography
               variant="body2"
@@ -541,7 +558,10 @@ export function BenzeneActivityWizard(props: IUseModalActivity) {
             </Box>
             {step === 2 && current.id === 'consent' && (
               <Stack spacing={5}>
-                <Typography color="text.primary" sx={{ whiteSpace: 'pre-wrap' }}>
+                <Typography
+                  color="text.primary"
+                  sx={{ whiteSpace: 'pre-wrap' }}
+                >
                   {technical.text}
                 </Typography>
                 <FormControlLabel
@@ -571,9 +591,15 @@ export function BenzeneActivityWizard(props: IUseModalActivity) {
             )}
             {step === 3 && current.id === 'conclusion' && (
               <Stack spacing={5}>
-                <Typography color="text.primary" fontWeight={700}>{conclusion.headline}</Typography>
+                <Typography color="text.primary" fontWeight={700}>
+                  {conclusion.headline}
+                </Typography>
                 {conclusion.paragraphs.map((text, i) => (
-                  <Typography color="text.primary" key={i} sx={{ whiteSpace: 'pre-wrap' }}>
+                  <Typography
+                    color="text.primary"
+                    key={i}
+                    sx={{ whiteSpace: 'pre-wrap' }}
+                  >
                     {text}
                   </Typography>
                 ))}
@@ -598,7 +624,15 @@ export function BenzeneActivityWizard(props: IUseModalActivity) {
         </Stack>
       </Box>
       <SModalButtons
-        buttons={buttons}
+        buttons={
+          step === 3
+            ? assessmentFinalButtons(
+                buttons,
+                props.onCloseUnsaved,
+                props.loading,
+              )
+            : buttons
+        }
         loading={props.loading}
         onClose={props.onCloseUnsaved}
         sx={{ flexShrink: 0 }}

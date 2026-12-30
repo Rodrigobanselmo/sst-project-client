@@ -1,3 +1,4 @@
+import { annex13Bibliography } from 'core/utils/annex13-bibliography';
 import { isQuantitativeOnlyAnnex11Assessment } from 'core/utils/annex13-diagnostic-scope';
 import { InsalubridadeDiagnosticHeader } from './InsalubridadeDiagnosticHeader';
 import { CoalAssessmentControls } from './CoalAssessmentControls';
@@ -13,7 +14,6 @@ import { Alert, AlertTitle, Link, Stack, Typography } from '@mui/material';
 import { isBenzeneRisk } from 'core/utils/benzene-assessment';
 import { annex13ConclusionPresentation } from 'core/utils/annex13-conclusion-presentation';
 import { isAnnex13ActivityRisk } from 'components/organisms/modals/ModalAddActivity/components/annex13-wizard-flow';
-import { activityPresentation } from 'components/organisms/modals/ModalAddActivity/components/ActivityForm/activity-presentation';
 
 export function Annex13Diagnostic({
   risk,
@@ -111,6 +111,7 @@ export function Annex13Conclusion({
   advisory?: ReactNode;
 }) {
   const result = annex13ConclusionPresentation(risk, row);
+  const bibliography = annex13Bibliography(result);
   const [basisExpanded, setBasisExpanded] = useState(false);
   return (
     <Stack spacing={6} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
@@ -185,57 +186,8 @@ export function Annex13Conclusion({
         onChange={setBasisExpanded}
       >
         <Stack spacing={6}>
-          {result.coalBasis && <Stack spacing={3}>
-            <Typography variant="body2" color="text.primary">{result.coalBasis.text}</Typography>
-            {result.coalBasis.sources.map(source => <Link key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" variant="caption">{source.label}</Link>)}
-          </Stack>}
-          {result.references.map((activity: any, i: number) => {
-            const item = activityPresentation(activity);
-            const degree = (
-              { MIN: '10%', MED: '20%', MAX: '40%' } as Record<string, string>
-            )[activity.grauInsalubridade];
-            return (
-              <Stack
-                key={i}
-                spacing={3}
-                sx={{
-                  p: 6,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  borderRadius: '16px',
-                }}
-              >
-                <Typography variant="caption" color="text.secondary">
-                  {item.reference}
-                </Typography>
-                <Typography
-                  variant="body2"
-                  color="text.primary"
-                  fontWeight={600}
-                >
-                  {item.label}
-                </Typography>
-                {item.detail && (
-                  <Typography variant="body2" color="text.primary">
-                    {item.detail}
-                  </Typography>
-                )}
-                {degree && (
-                  <Typography variant="body2" color="text.primary">
-                    Grau de referência da atividade: {degree}
-                  </Typography>
-                )}
-              </Stack>
-            );
-          })}
-          <Link
-            href={result.zeroExposure ? '/biblioteca/nr15-texto-oficial-2025.pdf#page=102' : '/biblioteca/nr15-texto-oficial-2025.pdf#page=98'}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="caption"
-          >
-            {result.zeroExposure ? 'NR-15 · Anexo 13 · Substâncias cancerígenas · página 102' : 'NR-15 · Anexo 13 · início na página 98'}
-          </Link>
+          {bibliography.paragraphs.map((text, index) => <Typography key={index} variant="body2" color="text.primary">{text}</Typography>)}
+          {bibliography.sources.map(source => <Link key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" variant="caption">{source.label}</Link>)}
         </Stack>
       </EsocialFormSection>
     </Stack>

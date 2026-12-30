@@ -1,3 +1,7 @@
+import { isPhysicalQuantitativeNr15Risk, requestsNr15Editor } from 'core/utils/nr15-editor-scope';
+import { Nr15QuantitativeWizard } from './components/Nr15QuantitativeWizard';
+import {isAnnex8Risk} from 'core/utils/annex8-assessment';
+import {Annex8ActivityWizard} from './components/Annex8ActivityWizard';
 import {isNr15ActivityRisk} from 'core/utils/nr15-activity-review';
 import {Nr15ActivityWizard} from './components/Nr15ActivityWizard';
 import {isRadiationReviewRisk} from 'core/utils/radiation-review';
@@ -62,7 +66,7 @@ export const ModalAddActivity = () => {
       keepMounted={false}
       onClose={onCloseUnsaved}
     >
-      {isBenzeneRisk(data.risk) ? (
+      {requestsNr15Editor(data) && isPhysicalQuantitativeNr15Risk(data.risk) ? (<Nr15QuantitativeWizard {...props} />) : isAnnex8Risk(data.risk) ? (<Annex8ActivityWizard {...props}/>) : isBenzeneRisk(data.risk) ? (
         <BenzeneActivityWizard {...props} />
       ) : isAnnex13ActivityRisk(data.risk) ? (
         <Annex13ActivityWizard {...props} />
@@ -72,7 +76,7 @@ export const ModalAddActivity = () => {
         <Annex1ActivityWizard {...props} />
       ) : isElectricalPericulosidadeRisk(data.risk) ? (
         <ElectricityActivityWizard {...props} />
-      ) : isNr15ActivityRisk(data.risk) ? (<Nr15ActivityWizard {...props}/>) : (
+      ) : isNr15ActivityRisk(data.risk) ? (isPhysicalQuantitativeNr15Risk(data.risk) ? <Nr15QuantitativeWizard {...props} /> : <Nr15ActivityWizard {...props}/>) : (
         <SModalPaper
           p={8}
           center

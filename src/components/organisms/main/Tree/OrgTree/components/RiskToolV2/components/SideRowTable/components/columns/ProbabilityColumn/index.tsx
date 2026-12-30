@@ -1,3 +1,5 @@
+import { RadiationAssessmentScopeDialog } from '@v2/features/sst-operational/RadiationAssessmentScopeDialog';
+import { isRadiationReviewRisk } from 'core/utils/radiation-review';
 import { quantitativeMatrixInfo } from 'core/utils/quantitative-matrix-info';
 import {Annex11NeutralizationDialog,isAnnex11NeutralizationRisk} from '@v2/features/sst-operational/Annex11NeutralizationDialog';
 import { chemicalRiskPresentation } from 'core/utils/chemical-risk-presentation';
@@ -107,7 +109,10 @@ const ProbabilityColumnContent: FC<
   const dataSelect = {} as Partial<IUpsertRiskData>;
   const { onStackOpenModal } = useModal();
   const [neutralizationOpen,setNeutralizationOpen]=useState(false);
+  const [radiationScopeOpen, setRadiationScopeOpen] = useState(false);
+  const dualRadiationAssessment = risk?.type === 'FIS' && String(risk?.appendix) === '5' && isRadiationReviewRisk(risk);
   const annex11=isAnnex11NeutralizationRisk(risk,data);
+  const annex12=String(risk?.appendix)==='12';
   const [asbestosCriteriaOpen, setAsbestosCriteriaOpen] = useState(false);
   const asbestos = isAsbestosRisk(risk);
   const manganese = isManganeseRisk(risk);
@@ -159,8 +164,9 @@ const ProbabilityColumnContent: FC<
     } as typeof initialQuantityState);
   };
 
-  const onAddActivity = () => {
-    if(annex11){setNeutralizationOpen(true);return;}
+  const onAddActivity = (scope?: 'NR15' | 'NR16') => {
+    if (dualRadiationAssessment && !scope) { setRadiationScopeOpen(true); return; }
+    if(annex11 || (annex12 && !manganese && !asbestos)){setNeutralizationOpen(true);return;}
     if (manganese) {
       setManganeseCriteriaOpen(true);
       return;
@@ -174,10 +180,13 @@ const ProbabilityColumnContent: FC<
       exposure: data?.exposure,
       epis: data?.epis || [],
       occupationalRiskData: data,
+      onOpenQuantity: onAddQuantity,
+      ...(scope === 'NR15' ? { assessmentScope: 'NR15' } : {}),
       risk,
       onCreate: (value, exposure?: string | null) =>
         handleSelect({
           activities: value,
+          ...(scope === 'NR15' ? { keepEmpty: true } : {}),
           ...(exposure !== undefined ? { exposure } : {}),
         } as any),
     } as Partial<typeof initialActivityState>);
@@ -197,8 +206,9 @@ const ProbabilityColumnContent: FC<
 
   return (
     <SFlex gap={0} direction="column">
-      {neutralizationOpen&&<Annex11NeutralizationDialog row={data} workspaceId={planWorkspaceId} onClose={()=>setNeutralizationOpen(false)} readOnly={readOnly || data?.canEditOnThisEntity===false||!data?.id}/>}
-      {manganese && manganeseCriteriaOpen && <ManganeseCriteriaDialog risk={risk} row={data}
+      {radiationScopeOpen && <RadiationAssessmentScopeDialog onClose={() => setRadiationScopeOpen(false)} onChoose={scope => { setRadiationScopeOpen(false); onAddActivity(scope); }} />}
+      {neutralizationOpen&&<Annex11NeutralizationDialog annex={annex12?12:11} row={data} workspaceId={planWorkspaceId} onClose={()=>setNeutralizationOpen(false)} readOnly={readOnly || data?.canEditOnThisEntity===false||!data?.id}/>}
+      {manganese && manganeseCriteriaOpen && <ManganeseCriteriaDialog workspaceId={planWorkspaceId} risk={risk} row={data}
         onClose={() => setManganeseCriteriaOpen(false)}
         disabled={readOnly || data?.canEditOnThisEntity === false || !data?.id}
         onSave={async (assessment:any) => {
@@ -206,7 +216,7 @@ const ProbabilityColumnContent: FC<
           await handleSelect({activities:{...data?.activities,manganeseAssessment:assessment},keepEmpty:true} as Partial<IUpsertRiskData>, undefined, () => { saved = true; });
           if (!saved) throw new Error('Gravação não confirmada.');
         }} />}
-      {asbestos && asbestosCriteriaOpen && <AsbestosCriteriaDialog open onClose={() => setAsbestosCriteriaOpen(false)} risk={risk} row={data}
+      {asbestos && asbestosCriteriaOpen && <AsbestosCriteriaDialog workspaceId={planWorkspaceId} open onClose={() => setAsbestosCriteriaOpen(false)} risk={risk} row={data}
         readOnly={readOnly || data?.canEditOnThisEntity === false || !data?.id}
         onSave={async assessment => {
           let saved = false;
@@ -294,11 +304,11 @@ const ProbabilityColumnContent: FC<
           {data?.isQuantity ? 'Quantitativo' : 'Medição'}
         </SActionButton>
       )}
-      {(annex11 || asbestos || manganese || hasActivity) && (
+      {(annex11 || annex12 || asbestos || manganese || hasActivity) && (
         <SActionButton
           appearance="glass"
           size="small"
-          onClick={onAddActivity}
+          onClick={() => onAddActivity()}
           aria-label="Enquadramento"
           title={
             (asbestos || manganese) ? 'Consultar critérios quantitativos e fundamentação do Anexo 12' : selectedActivity

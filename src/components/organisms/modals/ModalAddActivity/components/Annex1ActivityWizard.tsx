@@ -1,3 +1,5 @@
+import { periculosidadeActivityPresentation } from 'core/utils/periculosidade-presentation';
+import { assessmentFinalButtons } from '@v2/features/sst-operational/assessment-final-buttons';
 import { isRadiationReviewRisk, radiationReviewContext, radiationReviewAccepted, radiationConditionsForReview } from 'core/utils/radiation-review';
 import { RADIATION_BASIS_TEMPLATE } from 'core/utils/radiation-conditions';
 import { Sumula364Tooltip } from '@v2/features/sst-operational/Sumula364Tooltip';
@@ -542,7 +544,7 @@ export function Annex1ActivityWizard(props: IUseModalActivity) {
             {step === 3 && active.id === 'conclusion' && (
               <Stack spacing={6}>
                 <Typography color="text.primary" sx={{ whiteSpace: 'pre-wrap' }}>
-                  {value.realActivity}
+                  {periculosidadeActivityPresentation(value.realActivity || '')}
                 </Typography>
                 <Typography color="text.primary" sx={{ whiteSpace: 'pre-wrap' }}>
                   {preview?.conclusion}
@@ -588,7 +590,11 @@ export function Annex1ActivityWizard(props: IUseModalActivity) {
       </Box>
       <SModalButtons
         loading={props.loading}
-        buttons={buttons}
+        buttons={
+          step === 3
+            ? assessmentFinalButtons(buttons, props.onCloseUnsaved, props.loading)
+            : buttons
+        }
         onClose={props.onCloseUnsaved}
         sx={{ flexShrink: 0 }}
       />

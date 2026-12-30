@@ -1,3 +1,4 @@
+import type { Theme } from '@mui/material/styles';
 import { hierarchyEditorFieldsSx } from 'configs/theme/hierarchy-editor-fields';
 import { SModalHeader } from '@v2/components/organisms/SModal/components/SModalHeader/SModalHeader';
 import {
@@ -91,6 +92,26 @@ export const ModalAddQuantity = () => {
         component="form"
         sx={{
           ...hierarchyEditorFieldsSx,
+          ...(data.type === QuantityTypeEnum.RADIATION ? {
+            color: 'text.primary',
+            '&& [data-field-label]': { color: 'text.secondary' },
+            '&& .MuiInputLabel-root:not(.Mui-error)': { color: 'text.secondary' },
+            '&& .MuiFormHelperText-root:not(.Mui-error)': { color: 'text.secondary' },
+            '&& .MuiFormHelperText-root.Mui-error, && .MuiInputLabel-root.Mui-error': { color: (theme: Theme) => theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.dark },
+            '&& .MuiInputBase-input:not(.Mui-disabled)': { color: 'text.primary' },
+            '&& .MuiInputBase-input::placeholder': { color: 'text.secondary', opacity: 1 },
+            '&& .MuiInputAdornment-root': { color: 'text.secondary' },
+            '&& .MuiAlert-root': {
+              color: 'text.primary',
+              backgroundColor: 'action.hover',
+              border: '1px solid',
+              borderColor: 'divider',
+            },
+            '&& .MuiAlert-message, && .MuiAlert-message .MuiTypography-root': { color: 'text.primary' },
+            '&& .MuiAlert-standardInfo .MuiAlert-icon': { color: (theme: Theme) => theme.palette.mode === 'dark' ? theme.palette.info.light : theme.palette.info.dark },
+            '&& .MuiAlert-standardWarning .MuiAlert-icon': { color: (theme: Theme) => theme.palette.mode === 'dark' ? theme.palette.warning.light : theme.palette.warning.dark },
+            '&& .MuiAlert-standardError .MuiAlert-icon': { color: (theme: Theme) => theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.dark },
+          } : {}),
           borderRadius: '24px',
           '& .MuiAlert-root': { borderRadius: '24px' },
           maxWidth: ['95%', '95%', 1300],
@@ -184,7 +205,7 @@ export const ModalAddQuantity = () => {
                 />
               )}
             />
-            {data.type !== QuantityTypeEnum.QUI && (
+            {![QuantityTypeEnum.QUI, QuantityTypeEnum.RADIATION].includes(data.type as QuantityTypeEnum) && (
               <Controller
                 name="selectedMeasurement"
                 control={props.control}
@@ -221,7 +242,7 @@ export const ModalAddQuantity = () => {
                 <TextField
                   {...field}
                   label={
-                    data.type === QuantityTypeEnum.QUI
+                    [QuantityTypeEnum.QUI, QuantityTypeEnum.RADIATION].includes(data.type as QuantityTypeEnum)
                       ? 'Observações gerais da avaliação'
                       : 'Fundamento da medição selecionada'
                   }
