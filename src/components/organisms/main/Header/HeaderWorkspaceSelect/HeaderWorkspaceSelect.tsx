@@ -49,7 +49,9 @@ export function HeaderWorkspaceSelect(): JSX.Element | null {
   const tabWorkspaceId = query.tabWorkspaceId as string | undefined;
   const workspaceRouteId = query.workspaceId as string | undefined;
 
-  const isHoMonitoringPage = pathname === HO_MONITORING_PATHNAME;
+  const isHoMonitoringPage =
+    pathname === HO_MONITORING_PATHNAME ||
+    pathname.startsWith(`${HO_MONITORING_PATHNAME}/`);
   const isDocumentsListPage = pathname === DOCUMENTS_LIST_PATHNAME;
   const isPgrModelBuilderPage = isCompanyModelsPathname(pathname);
   const isActionPlanPage =

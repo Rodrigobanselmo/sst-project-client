@@ -223,7 +223,10 @@ export const COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS: CompanyWorkspaceContextualN
       id: 'ho-monitoring',
       label: 'Monitoramento de HO',
       group: 'management',
-      matchPathnames: [HO_MONITORING_PATHNAME],
+      matchPathnames: [
+        HO_MONITORING_PATHNAME,
+        `${HO_MONITORING_PATHNAME}/avaliacoes-de-campo`,
+      ],
       getHref: ({ companyId, tabWorkspaceId }) =>
         withOptionalWorkspace(
           RoutesEnum.HO_MONITORING.replace(':companyId', companyId),

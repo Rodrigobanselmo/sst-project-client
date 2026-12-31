@@ -1,3 +1,4 @@
+import { heatScenarioContext } from 'core/utils/heat-measurement-history';
 import {Annex11NeutralizationDialog,isAnnex11NeutralizationRisk} from '@v2/features/sst-operational/Annex11NeutralizationDialog';
 import { isExplosivesPericulosidadeRisk } from 'core/utils/explosives-storage';
 import { isElectricalPericulosidadeRisk } from 'core/utils/electricity-conditions';
@@ -116,6 +117,7 @@ export const ProbabilityColumn: FC<
       id: data?.id || '',
       ...(data?.json ? data?.json : {}),
       risk,
+      heatScenarioContextCurrent: heatScenarioContext(data),
       type: hasQuality,
       onCreate: (value) =>
         handleSelect({ json: value, probabilityAfter: undefined }),

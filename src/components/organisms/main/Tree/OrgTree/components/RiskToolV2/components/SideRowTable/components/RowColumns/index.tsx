@@ -1,3 +1,4 @@
+import { heatScenarioContext } from 'core/utils/heat-measurement-history';
 import { InsalubridadeDiagnosticSection } from '@v2/features/sst-operational/InsalubridadeDiagnosticSection';
 import { Annex11NeutralizationDialog } from '@v2/features/sst-operational/Annex11NeutralizationDialog';
 import { useRegisterRiskExams, examOccurrenceKey, hasSpecificExams } from '../../../../RiskExamsContext';
@@ -150,6 +151,7 @@ export const RowColumns: FC<{ children?: any } & RowColumnsProps> = ({
       homogeneousGroupId: riskData?.homogeneousGroupId || probabilityCountSource?.homogeneousGroupId || probabilityCountSource?.hierarchyId || '',
       ...(riskData?.json || {}),
       risk,
+      heatScenarioContextCurrent: heatScenarioContext(riskData),
       type: isQuantity(risk),
       onCreate: (value) => {
         return handleSelect({

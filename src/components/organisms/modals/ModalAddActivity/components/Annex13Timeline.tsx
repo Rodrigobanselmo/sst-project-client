@@ -21,6 +21,7 @@ const status = {
 export function Annex13Timeline({
   step,
   accessible,
+  completion,
   sections,
   disabled,
   onSelect,
@@ -31,6 +32,7 @@ export function Annex13Timeline({
   steps?: readonly { label: string }[];
   step: number;
   accessible: number;
+  completion?: readonly boolean[];
   sections: Annex13Substep[][];
   disabled?: boolean;
   onSelect: (step: number) => void;
@@ -77,7 +79,7 @@ export function Annex13Timeline({
             (s) => s.state === 'pending',
           ).length;
           const complete =
-            sections[index].some((s) => s.state === 'complete') && !pending;
+            !pending && (completion?.[index] ?? sections[index].some((s) => s.state === 'complete'));
           return (
             <Step
               key={item.label}

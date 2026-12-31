@@ -1,3 +1,9 @@
+import { manualHeatTimes } from 'core/utils/heat-manual-times';
+import type { JobEdit, Adoption, Withdrawal } from '@v2/pages/companies/ho-monitoring/ho-heat-records';
+import { heatNameHistory, type IndependentHeatSheet } from '@v2/pages/companies/ho-monitoring/ho-heat-records';
+import { heatAssessmentForSave } from '../components/HeatForm/heat-wizard-flow';
+import { HeatAssessment, emptyHeatAssessment, calculateHeat, heatSequenceError } from 'core/utils/heat-assessment';
+import { hasHeatMeasurement, heatMeasurement, heatMeasurementChanges, heatMeasurementFingerprint } from 'core/utils/heat-measurement-history';
 import { emptyAnnex5Assessment, Annex5RadiologicalAssessment } from 'core/utils/annex5-radiological-assessment';
 import { VibrationMeasurementTimeline, hasVibrationMeasurement, vibrationMeasurementFingerprint } from 'core/utils/vibration-measurement-history';
 import { RadiationMeasurementTimeline, hasRadiationMeasurement, radiationMeasurementFingerprint, radiationMeasurementChanges } from 'core/utils/radiation-measurement-history';
@@ -37,6 +43,26 @@ import { isSstMutationCancelled } from '@v2/features/sst-operational/mutation-de
 import { submitQuantityCallback } from './quantity-submission';
 
 export const initialQuantityState = {
+  heatSavedAt: '',
+  heatIndependent: false,
+  heatNewFieldSheet: false,
+  heatCollective: false,
+  heatSharedReason: '',
+  heatTimeReasons: {} as Record<string,string>,
+  heatTimeConfirmations: [] as { userId?: number; confirmedAt: string; index: number | null; rows: { id: string; from: number | null; count: number }[] }[],
+  heatActors: {} as Record<number,string>,
+  heatNameHistory: [] as {revision: number; name: string; actor: string; createdAt: string}[],
+  heatBindingIds: [] as string[], heatAdoptions: [] as Adoption[], heatWithdrawals: [] as Withdrawal[], heatJobEdits: [] as JobEdit[], heatSheetId: '',
+  heatCompanyId: '',
+  heatWorkspaceId: '',
+  heatBindingLabel: undefined as string | undefined,
+  heatFieldOperation: undefined as 'NEW_MEASUREMENT' | 'CORRECTION' | 'VIEW' | undefined,
+  heatFieldSourceName: undefined as string | undefined,
+  heatOriginalMeasurement: undefined as any,
+  heatScenarioContext: undefined as string | undefined,
+  heatScenarioContextCurrent: undefined as string | undefined,
+  heatAssessment: undefined as HeatAssessment | undefined,
+  heatMeasurementTimeline: undefined as any,
   homogeneousGroupId: '',
   vibrationMeasurementTimeline: undefined as VibrationMeasurementTimeline | undefined,
   radiologicalAssessment: undefined as Annex5RadiologicalAssessment | undefined,
@@ -92,7 +118,7 @@ export const initialQuantityState = {
   selectionReason: '',
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onCreate: (value: any) => {},
+  onCreate: (value: any, metadata?: { name: string; riskDataIds: string[]; adoptions:Adoption[];withdrawals:Withdrawal[];jobEdits:JobEdit[] }): unknown => undefined,
 };
 
 interface ISubmit {
@@ -143,6 +169,8 @@ export const useModalAddQuantity = () => {
   const { registerModal, getModalData } = useRegisterModal();
   const { onCloseModal } = useModal();
   const initialDataRef = useRef(initialQuantityState);
+  const heatOriginalMeasurementRef = useRef(initialQuantityState);
+  const heatSaveRef = useRef<'stay' | 'close' | 'review' | null>(null);
   const journeyRef = useRef<Annex11Journey|undefined>(undefined);
   const initializedPayload = useRef<unknown>(undefined);
 
@@ -153,6 +181,7 @@ export const useModalAddQuantity = () => {
 
   const [measurementError, setMeasurementError] = useState('');
   const [vibrationIntent, setVibrationIntent] = useState<'' | 'CORRECTION' | 'NEW_MEASUREMENT'>('');
+  const [heatIntent, setHeatIntent] = useState<'' | 'CORRECTION' | 'NEW_MEASUREMENT'>('');
   const [radiationIntent, setRadiationIntent] = useState<'' | 'CORRECTION' | 'NEW_MEASUREMENT'>('');
   const [measurementChanges, setMeasurementChanges] = useState<
     Record<string, MeasurementChange>
@@ -208,12 +237,17 @@ export const useModalAddQuantity = () => {
       journeyRef.current = undefined;
       setVibrationIntent('');
       setRadiationIntent('');
+      setHeatIntent(initialData.heatFieldOperation === 'VIEW' ? '' : initialData.heatFieldOperation || '');
       setValue('chemicalSample', {groupId:'',value:'',evidence:''});
       setData((oldData) => {
         const newData = {
-          ...oldData,
+          ...(initialData.type === QuantityTypeEnum.HEAT ? initialQuantityState : oldData),
           ...initialData,
         };
+        if(newData.type===QuantityTypeEnum.HEAT)heatOriginalMeasurementRef.current={...(newData.heatOriginalMeasurement || newData)};
+        if(newData.type===QuantityTypeEnum.HEAT && newData.heatFieldOperation !== 'VIEW' && newData.heatAssessment && newData.heatScenarioContextCurrent && newData.heatScenarioContextCurrent!==newData.heatScenarioContext)newData.heatAssessment={...newData.heatAssessment,reviewed:false};
+        if (newData.type === QuantityTypeEnum.HEAT && !newData.ibtug && !newData.heatAssessment) newData.heatAssessment=emptyHeatAssessment(true, 'DIRECT');
+        if (newData.type === QuantityTypeEnum.HEAT && newData.heatAssessment) setValue('clothesType',0);
         if (newData.type === QuantityTypeEnum.RADIATION) setValue('radiologicalAssessment', newData.radiologicalAssessment || emptyAnnex5Assessment());
         for (const key of [
           'measuredOn',
@@ -255,7 +289,17 @@ export const useModalAddQuantity = () => {
   };
 
   const onCloseUnsaved = () => {
+    if (heatSaveRef.current) return;
+    if (data.heatFieldOperation === 'VIEW') { onClose(); return; }
     const values = getValues();
+    if (data.heatFieldOperation) {
+      const candidate = data.heatAssessment
+        ? { ...data, measuredOn: values.measuredOn || '', selectionReason: values.selectionReason || '' }
+        : { ...data, ...values };
+      const comparable = (value: typeof data) => ({...heatMeasurement(value), confirmations:value.heatTimeConfirmations, ...(data.heatIndependent ? {name: value.heatFieldSourceName, binding: value.heatBindingIds, adoptions:value.heatAdoptions,withdrawals:value.heatWithdrawals,jobEdits:value.heatJobEdits} : {})});
+      if (!preventUnwantedChanges(comparable(candidate), comparable(initialDataRef.current), onClose)) onClose();
+      return;
+    }
     if (
       preventUnwantedChanges(
         { ...data, ...values, measurementChanges, radiationIntent },
@@ -268,7 +312,18 @@ export const useModalAddQuantity = () => {
   };
 
   const onSubmit: SubmitHandler<ISubmit> = async (dataFrom) => {
+    if (data.heatFieldOperation === 'VIEW') return;
+    const ordinary = heatSaveRef.current === 'stay' || heatSaveRef.current === 'close';
+    const stay = heatSaveRef.current === 'stay';
+    if (ordinary && (data.heatWithdrawals.length || data.heatJobEdits.length || data.heatAdoptions.length)) {
+      setMeasurementError('Confirme as decisões de adoção em Revisão ou desfaça as seleções antes de salvar.');
+      return;
+    }
     setMeasurementError('');
+    if (data.heatIndependent && !data.heatFieldSourceName?.trim()) {
+      setMeasurementError('Informe o nome da ficha em Coleta → Identificação.');
+      return;
+    }
     let submit = {} as any;
 
     if (data.type == QuantityTypeEnum.QUI) {
@@ -461,6 +516,33 @@ export const useModalAddQuantity = () => {
         ? ''
         : dataFrom.selectedMeasurement || '';
     submit.selectionReason = dataFrom.selectionReason || '';
+    if (data.type === QuantityTypeEnum.HEAT) {
+      submit.heatScenarioContext=data.heatScenarioContext;
+      if (data.heatAssessment) {
+        const orderError = heatSequenceError(data.heatAssessment);
+        if (orderError) { setMeasurementError('1.3 Estabilização e medições — ' + orderError); return; }
+        const result=calculateHeat(data.heatAssessment);
+        submit.heatAssessment=data.heatAssessment;
+        if (reasonError) { setMeasurementError('1.3 Estabilização e medições — ' + reasonError); return; }
+        if (manualTimes.length) submit.heatTimeReasons = collective
+          ? { mode: 'COLLECTIVE', ids: manualTimes.map(item => item.id), reason: data.heatSharedReason.trim() }
+          : manualTimes.map(({id}) => ({id, reason:data.heatTimeReasons[id].trim()}));
+        if (data.heatTimeConfirmations.length) submit.heatTimeConfirmations = data.heatTimeConfirmations;
+        submit.heatScenarioContext=data.heatScenarioContextCurrent||data.heatScenarioContext;
+        submit.selectedMeasurement='';
+        submit.ibtug=result.raw===null?'':String(result.raw);
+        submit.mw=result.metabolism===null?'':String(result.metabolism);
+        submit.clothesType=result.adjustment??'';
+        submit.isAcclimatized=data.heatAssessment.acclimatization==='YES';
+        if (ordinary) submit.heatAssessment = heatAssessmentForSave(
+          data.heatAssessment, heatIntent === 'NEW_MEASUREMENT' ? undefined : heatOriginalMeasurementRef.current, submit,
+        );
+      }
+      if(hasHeatMeasurement(heatOriginalMeasurementRef.current) && (heatIntent === 'NEW_MEASUREMENT' || heatMeasurementChanges(heatOriginalMeasurementRef.current,submit).length)) {
+        if(!heatIntent){setMeasurementError('Escolha corrigir a medição atual ou adicionar uma nova medição.');return;}
+        submit.heatMeasurementChange={intent:heatIntent,expectedCurrent:heatMeasurementFingerprint(heatOriginalMeasurementRef.current)};
+      }
+    }
     if (data.type === QuantityTypeEnum.RADIATION) {
       submit.radiologicalAssessment = dataFrom.radiologicalAssessment;
       // Preserve the legacy exclusive selection only as history; it no longer determines the conclusion.
@@ -479,11 +561,45 @@ export const useModalAddQuantity = () => {
       }
     }
     try {
-    await submitQuantityCallback({
-      save: () => data.onCreate?.(submit),
-      close: onClose,
-      isCancelled: isSstMutationCancelled,
-    });
+      await submitQuantityCallback({
+        save: async () => {
+          const saved = await data.onCreate?.(submit, data.heatIndependent ? {
+            name: data.heatFieldSourceName!.trim(), riskDataIds: data.heatBindingIds,
+            withdrawals: data.heatWithdrawals, jobEdits: data.heatJobEdits,
+            adoptions: ordinary ? [] : data.heatAdoptions,
+          } : undefined) as {quantity: any; sheet?: IndependentHeatSheet} | undefined;
+          if (!stay) return;
+          const quantity = saved?.quantity;
+          if (!quantity || (!data.heatIndependent && heatMeasurementChanges(submit, quantity).length))
+            throw Error('A gravação foi enviada, mas não foi possível conferir a versão salva. Reabra a ficha antes de continuar.');
+          heatOriginalMeasurementRef.current = quantity;
+          setHeatIntent('CORRECTION');
+          const patch = {
+            heatOriginalMeasurement: quantity,
+            heatMeasurementTimeline: quantity.heatMeasurementTimeline,
+            heatCollective: false,
+            heatSharedReason: '',
+            heatTimeReasons: {},
+            heatTimeConfirmations: [],
+            heatActors: saved?.sheet ? Object.fromEntries(saved.sheet.revisions.map(r => [r.actor?.id, r.actor?.name])) : data.heatActors,
+            heatFieldOperation: 'CORRECTION' as const,
+            heatNewFieldSheet: false,
+            heatSavedAt: new Date().toLocaleTimeString('pt-BR'),
+            heatNameHistory: heatNameHistory(saved?.sheet),
+            heatFieldSourceName: saved?.sheet?.name ?? data.heatFieldSourceName,
+          };
+          initialDataRef.current = { ...data, ...quantity, ...patch };
+          setData(old => ({ ...old, ...patch,
+            heatTimeConfirmations: old.heatTimeConfirmations.slice(data.heatTimeConfirmations.length),
+            ibtug: quantity.ibtug, mw: quantity.mw, clothesType: quantity.clothesType,
+            isAcclimatized: quantity.isAcclimatized, heatScenarioContext: quantity.heatScenarioContext,
+            measuredOn: quantity.measuredOn, selectionReason: quantity.selectionReason,
+            heatAssessment: old.heatAssessment === data.heatAssessment ? quantity.heatAssessment : old.heatAssessment,
+          }));
+        },
+        close: () => { if (!stay) onClose(); },
+        isCancelled: isSstMutationCancelled,
+      });
     } catch (error: any) {
       setMeasurementError(error?.response?.data?.message || error?.message || 'Não foi possível salvar a medição. Tente novamente.');
     }
@@ -516,7 +632,24 @@ export const useModalAddQuantity = () => {
     setMeasurementError('');
   },[]);
   const resetSample = () => {setMeasurementChanges({});setMeasurementError('');setValue('chemicalSample.value','');setValue('chemicalSample.evidence','');};
+  const manualTimes = heatIntent === 'NEW_MEASUREMENT' ? [] : manualHeatTimes(
+    heatOriginalMeasurementRef.current?.heatAssessment?.situations, data.heatAssessment?.situations, data.heatTimeConfirmations,
+  );
+  const collective = manualTimes.length > 1 && data.heatCollective;
+  const missingReason = manualTimes.find(item => !data.heatTimeReasons[item.id]?.trim?.());
+  const reasonError = collective
+    ? (data.heatSharedReason.trim() ? '' : 'Informe a justificativa coletiva dos horários alterados.')
+    : missingReason ? 'Justifique a alteração manual de horário da situação ' + (missingReason.index + 1) + '.' : '';
+  const submitHeat = async (mode: 'stay' | 'close' | 'review') => {
+    if (heatSaveRef.current || data.heatFieldOperation === 'VIEW') return;
+    heatSaveRef.current = mode;
+    try { await handleSubmit(onSubmit)(); }
+    finally { heatSaveRef.current = null; }
+  };
   return {
+    manualTimes, reasonError, collective,
+    heatHasExisting: hasHeatMeasurement(heatOriginalMeasurementRef.current),
+    heatIntent, setHeatIntent,
     vibrationIntent,
     radiationIntent,
     setRadiationIntent,
@@ -531,6 +664,7 @@ export const useModalAddQuantity = () => {
     onCloseUnsaved,
     onClose,
     onSubmit,
+    submitHeat,
     loading: isSubmitting || updateMutation.isLoading,
     loadingCep: cepMutation.isLoading,
     control,

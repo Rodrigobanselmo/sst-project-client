@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import { emptyHeatAssessment } from 'core/utils/heat-assessment';
+import { heatAssessmentForSave, heatStepCompletion, heatDraftAssessment, heatFieldTarget, heatWizardSections, HEAT_WIZARD_STEPS } from './heat-wizard-flow';
+const assessment=emptyHeatAssessment();
+assessment.situations[0].readings=['25','25','25','25','26'];
+const before=JSON.stringify(assessment);
+const sections=heatWizardSections(assessment);
+assert.deepEqual(HEAT_WIZARD_STEPS.map(step=>step.label),['Coleta','Contexto técnico','Resultados','Revisão']);
+assert.equal(sections.length,4);
+assert.equal(heatWizardSections(assessment, '  ')[0][0].state, 'pending');
+assert.equal(heatWizardSections(assessment, 'Coleta')[0][0].state, 'complete');
+assert.equal(heatWizardSections(assessment, 'Coleta', false)[0][0].state, 'pending');
+assert.equal(heatWizardSections(undefined, 'Histórico')[0][0].state, 'info');
+assert.equal(new Set(sections.flat().map(section=>section.id)).size,sections.flat().length);
+assert.equal(sections[3].find(section=>section.id==='binding')?.state,'optional');
+assert.equal(sections[3].find(section=>section.id==='consent')?.state,'optional');
+assert(sections[2].every(section=>section.state==='info'));
+assert.deepEqual(heatFieldTarget('situations.0.readings.4'),{step:0,section:'readings'});
+assert.deepEqual(heatFieldTarget('situations.0.minutes'),{step:0,section:'planning'});
+assert.deepEqual(heatFieldTarget('situations.0.task'),{step:0,section:'activities'});
+assert.deepEqual(heatFieldTarget('calibration'),{step:1,section:'equipment'});
+assert.deepEqual(heatFieldTarget('routine'),{step:1,section:'environment'});
+assert.deepEqual(heatFieldTarget('measuredOn'),{step:0,section:'identification'});
+assert.equal(JSON.stringify(assessment),before,'Navigation/status must not modify readings or review');
+const reviewed={...assessment,reviewed:true};
+assert.equal(heatDraftAssessment(reviewed).reviewed,false);
+assert.equal(reviewed.reviewed,true,'Saving a draft must not mutate the editor data or prior version');
+assert.deepEqual(heatDraftAssessment(reviewed).situations,assessment.situations);
+assert.equal(heatWizardSections().length,4,'Legacy results must remain navigable without inventing a structured sheet');
+const complete = emptyHeatAssessment();
+Object.assign(complete, {environment:'CLOSED', routine:'DAILY', clothing:'UNIFORM', acclimatization:'YES', representative:true, stabilized:true, instrument:'A', calibration:'B'});
+Object.assign(complete.situations[0], {time:'10:00', task:'Teste', location:'A', activityId:'55', minutes:'60', readings:['25','25','25','25','26']});
+const linked = heatWizardSections(complete, 'Ficha', true, {hasBinding:true});
+assert.deepEqual(heatStepCompletion(linked), [true,true,true,false]);
+assert.equal(linked[3][2].state, 'complete');
+complete.reviewed = true;
+const marked = heatWizardSections(complete, 'Ficha', true, {hasDate:true, reviewPending:true});
+assert.equal(marked[3][3].state, 'pending');
+assert.equal(heatStepCompletion(marked)[3], false);
+const done = heatWizardSections(complete, 'Ficha', true, {hasDate:true});
+assert.deepEqual(heatStepCompletion(done), [true,true,true,true]);
+assert.equal(done[3][2].state,'optional');
+assert.equal(done[3][4].state,'info');
+assert.equal(heatWizardSections(complete,'Ficha',true,{historyViewed:true})[3][4].state,'complete');
+complete.situations[0].time = '';
+assert.deepEqual(heatStepCompletion(heatWizardSections(complete,'Ficha',true,{hasDate:true})), [false,true,false,false]);
+assert.deepEqual(heatStepCompletion(heatWizardSections()),[false,false,false,false]);
+console.log('Heat wizard: stages, optional links, pending destinations and immutable draft preparation passed');
+
+const saved = { heatAssessment: reviewed, heatReviewAudit: { actorId: 7 }, measuredOn:'2026-11-18' };
+assert(heatAssessmentForSave(reviewed, saved, {...saved, name:'Outro nome', riskDataIds:['gse']}).reviewed);
+assert(!heatAssessmentForSave(reviewed, undefined, saved).reviewed);
+assert(!heatAssessmentForSave(reviewed, {...saved,heatReviewAudit:null}, saved).reviewed);
+assert(!heatAssessmentForSave(reviewed, saved, {...saved,measuredOn:''}).reviewed);
+assert(!heatAssessmentForSave({...reviewed,instrument:'Outro'}, saved, saved).reviewed);
+assert(!heatAssessmentForSave(reviewed, saved, {...saved,heatScenarioContext:'alterado'}).reviewed);
+
+import {heatPlanning,requiresHeatPlan} from './heat-wizard-flow';
+const planRows=(values:string[])=>values.map((minutes,i)=>({...assessment.situations[0],id:String(i),minutes,location:'Local '+i}));
+for(const values of [['60'],['30','30'],['20','40'],['15','20','25'],['19,5','40,5']]){
+ const plan=heatPlanning(planRows(values));
+ assert.equal(plan.issue,'');
+ assert.equal(requiresHeatPlan(0,'readings',false,plan.issue),false);
+}
+for(const values of [[''],['45'],['20','20','25'],['0','60'],['-1','61'],['60',''],['x']]){
+ const plan=heatPlanning(planRows(values));
+ assert(plan.issue);
+ assert(requiresHeatPlan(0,'readings',false,plan.issue));
+ assert(requiresHeatPlan(1,'equipment',false,plan.issue));
+ assert(!requiresHeatPlan(0,'identification',false,plan.issue));
+ assert(!requiresHeatPlan(3,'history',true,plan.issue));
+}
+assert.equal(heatPlanning(planRows(['20',''])).suggestion(1),'40');
+assert.equal(heatPlanning(planRows(['25','20',''])).suggestion(2),'15');
+assert(heatPlanning([{...planRows(['60'])[0],location:' '}]).issue);
+
+const variableSheet = emptyHeatAssessment();
+const series = variableSheet.situations[0];
+Object.assign(series, {
+  mode: 'VARIABLE', solar: 'NO', interval: 1, minutes: '60',
+  time: '12:05', endTime: '13:04', location: 'Teste',
+  samples: Array.from({length:60},()=>({tbn:'22',tg:'28',tbs:''})),
+});
+const readingsStatus = () => heatWizardSections(variableSheet)[0].find(s=>s.id==='readings')!;
+assert.equal(readingsStatus().state,'pending');
+assert.match(readingsStatus().statusLabel ?? '', /representatividade da série/);
+series.variableConfirmed = true;
+assert.equal(readingsStatus().state,'complete');
+assert.equal(readingsStatus().statusLabel,'Preenchido');
+series.samples![0].tg = '';
+assert.equal(readingsStatus().state,'pending');
+assert.match(readingsStatus().statusLabel ?? '', /sensores/);
+
+import { reconcileHeatChecks } from './heat-wizard-flow';
+const checked = {...assessment, stabilized:true, representative:true};
+function checks(patch: Partial<typeof checked>, row: Partial<typeof checked.situations[number]> = {}) {
+  const next = reconcileHeatChecks(checked, {...checked, situations:[{...checked.situations[0], ...row}], ...patch});
+  return [next.stabilized, next.representative];
+}
+assert.deepEqual(checks({instrument:'novo'}), [false,true]);
+assert.deepEqual(checks({calibration:'nova'}), [false,true]);
+assert.deepEqual(checks({}, {readings:['26','25','25','25','26']}), [false,true]);
+assert.deepEqual(checks({}, {activityId:'outra'}), [true,false]);
+assert.deepEqual(checks({}, {task:'nova tarefa'}), [true,false]);
+assert.deepEqual(checks({}, {time:'13:05'}), [false,false]);
+assert.deepEqual(checks({}, {minutes:'45'}), [false,false]);
+assert.deepEqual(checks({hood:!checked.hood}), [true,true]);
+assert.deepEqual(checks({stabilized:false}), [false,true]);
+assert.deepEqual(checks({representative:false}), [true,false]);
+assert.deepEqual(checks({}), [true,true]);

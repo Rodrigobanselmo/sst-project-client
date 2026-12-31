@@ -42,7 +42,8 @@ export type EntityCategoryPickerProps = {
   companyId: string;
   active: ViewsDataEnum;
   onChoose: (type: ViewsDataEnum, entity: Entity, applied?: () => void) => void;
-  onAdd: (type: ViewsDataEnum) => void;
+  standaloneWorkspaceId?: string;
+  onAdd?: (type: ViewsDataEnum) => void;
   /** Compose category commands into the entity view's existing toolbar. */
   renderToolbar?: (commands: ReactNode) => ReactNode;
 };
@@ -55,10 +56,14 @@ export function EntityCategoryPicker({
   active,
   onChoose,
   onAdd,
+  standaloneWorkspaceId,
   renderToolbar,
 }: EntityCategoryPickerProps) {
-  const selected = useAppSelector((state) => state.gho.selected);
-  const { workspaceId } = useTabWorkspaceId();
+  const selected = useAppSelector((state) =>
+    standaloneWorkspaceId ? null : state.gho.selected,
+  );
+  const { workspaceId: tabWorkspaceId } = useTabWorkspaceId();
+  const workspaceId = standaloneWorkspaceId || tabWorkspaceId;
   const { onStackOpenModal } = useModal();
   const [employee, setEmployee] = useState<IEmployee | null>(null);
   const [employeeSelection, setEmployeeSelection] = useState<{
@@ -169,7 +174,7 @@ export function EntityCategoryPicker({
         handleSelect={(entity: Entity) => choose(type, entity)}
         {...(getFilter({ viewDataType: type }) as any)}
         renderButton={renderButton}
-        additionalButton={() => onAdd(type)}
+        additionalButton={onAdd ? () => onAdd(type) : undefined}
       />
     );
   };

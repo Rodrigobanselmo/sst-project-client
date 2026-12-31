@@ -1,3 +1,4 @@
+import { heatScenarioContext } from 'core/utils/heat-measurement-history';
 import { RadiationAssessmentScopeDialog } from '@v2/features/sst-operational/RadiationAssessmentScopeDialog';
 import { isRadiationReviewRisk } from 'core/utils/radiation-review';
 import { quantitativeMatrixInfo } from 'core/utils/quantitative-matrix-info';
@@ -155,6 +156,7 @@ const ProbabilityColumnContent: FC<
       homogeneousGroupId: data?.homogeneousGroupId || probabilityCountSource?.homogeneousGroupId || probabilityCountSource?.hierarchyId || '',
       ...(data?.json ? data?.json : {}),
       risk,
+      heatScenarioContextCurrent: heatScenarioContext(data),
       type: hasQuality,
       onCreate: (value) =>
         handleSelect({

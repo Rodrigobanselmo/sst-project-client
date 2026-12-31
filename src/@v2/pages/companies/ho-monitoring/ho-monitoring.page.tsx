@@ -270,7 +270,9 @@ function Campaigns({
                 gap={8}
               >
                 <Box>
-                  <Typography color="text.primary" fontWeight={600}>{item.name}</Typography>
+                  <Typography color="text.primary" fontWeight={600}>
+                    {item.name}
+                  </Typography>
                   <Typography color="text.secondary">
                     {item.exposureIds.length} exposições · Rascunho local
                   </Typography>
@@ -321,7 +323,11 @@ function Campaigns({
             sx={{ maxWidth: 520 }}
           />
           <Box component="fieldset" sx={{ m: 0, p: 0, border: 0 }}>
-            <Typography color="text.primary" component="legend" fontWeight={600}>
+            <Typography
+              color="text.primary"
+              component="legend"
+              fontWeight={600}
+            >
               Níveis de risco a incluir
             </Typography>
             <FormGroup row>
@@ -330,7 +336,10 @@ function Campaigns({
                   key={level}
                   label={matrixRiskMap[level].label}
                   control={
-                    <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
+                    <Checkbox
+                      icon={<RadioButtonUncheckedIcon />}
+                      checkedIcon={<CheckCircleIcon />}
+                      indeterminateIcon={<RemoveCircleOutlineIcon />}
                       checked={draft.levels.includes(level)}
                       onChange={(_, checked) => changeLevel(level, checked)}
                     />
@@ -443,7 +452,10 @@ function Campaigns({
                     return (
                       <TableRow key={`${factor.id}:${exposure.id}`}>
                         <TableCell padding="checkbox">
-                          <Checkbox icon={<RadioButtonUncheckedIcon />} checkedIcon={<CheckCircleIcon />} indeterminateIcon={<RemoveCircleOutlineIcon />}
+                          <Checkbox
+                            icon={<RadioButtonUncheckedIcon />}
+                            checkedIcon={<CheckCircleIcon />}
+                            indeterminateIcon={<RemoveCircleOutlineIcon />}
                             inputProps={{
                               'aria-label': `Incluir ${factor.name} — ${exposure.origin || 'origem sem descrição'}`,
                             }}

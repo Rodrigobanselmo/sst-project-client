@@ -1,3 +1,4 @@
+import { readHoFieldPath } from 'core/constants/ho-field-navigation';
 import { NAVIGATION_MODES_ENABLED } from 'core/constants/navigation-modes';
 import {
   COMPANY_WORKSPACE_CONTEXTUAL_NAV_ITEMS,
@@ -714,17 +715,82 @@ export const useLocation = (navigation: {
       return segments;
     };
 
-    if (pathname === '/dashboard/empresas/[companyId]/monitoramento-ho') {
+    if (
+      pathname.startsWith('/dashboard/empresas/[companyId]/monitoramento-ho')
+    ) {
+      const isFieldAssessments = pathname.includes('/avaliacoes-de-campo');
+      const fieldPath = readHoFieldPath(query.fieldPath);
+      const fieldRoot = `/dashboard/empresas/${companyId}/monitoramento-ho/avaliacoes-de-campo`;
+      const workspaceQuery = query.tabWorkspaceId
+        ? `?tabWorkspaceId=${encodeURIComponent(String(query.tabWorkspaceId))}`
+        : '';
       const href = `/dashboard/empresas/${companyId}/monitoramento-ho${query.tabWorkspaceId ? `?tabWorkspaceId=${encodeURIComponent(String(query.tabWorkspaceId))}` : ''}`;
       return insertAfterCompany(
-        routesPath.filter((route) => route.value !== 'monitoramento-ho'),
+        routesPath.filter(
+          (route) =>
+            ![
+              'monitoramento-ho',
+              'avaliacoes-de-campo',
+              'equipamentos',
+              'inventario',
+              'fisicos',
+              'quimicos',
+              'ruido',
+              'calor',
+              'vibracoes',
+              '[...fieldPath]',
+            ].includes(route.value),
+        ),
         [
           {
             name: 'Monitoramento de HO',
             value: 'monitoramento-ho',
             action: () => href,
           },
-          { name: 'Campanhas', value: 'ho-campaigns', action: () => href },
+          ...(pathname.includes('/equipamentos')
+            ? ['Equipamentos', 'Inventário'].map((name, i) => ({
+                name,
+                value: i ? 'ho-inventory' : 'ho-equipment',
+                action: () =>
+                  fieldRoot.replace(
+                    'avaliacoes-de-campo',
+                    'equipamentos/inventario',
+                  ) + workspaceQuery,
+              }))
+            : [
+                {
+                  name: isFieldAssessments
+                    ? 'Avaliações de campo'
+                    : 'Campanhas',
+                  value: isFieldAssessments
+                    ? 'ho-field-assessments'
+                    : 'ho-campaigns',
+                  action: () =>
+                    isFieldAssessments
+                      ? `/dashboard/empresas/${companyId}/monitoramento-ho/avaliacoes-de-campo${query.tabWorkspaceId ? `?tabWorkspaceId=${encodeURIComponent(String(query.tabWorkspaceId))}` : ''}`
+                      : href,
+                },
+              ]),
+          ...(fieldPath.group
+            ? [
+                {
+                  name: fieldPath.group.label,
+                  value: fieldPath.group.id,
+                  action: () =>
+                    `${fieldRoot}/${fieldPath.group!.id}${workspaceQuery}`,
+                },
+              ]
+            : []),
+          ...(fieldPath.agent
+            ? [
+                {
+                  name: fieldPath.agent.label,
+                  value: fieldPath.agent.id,
+                  action: () =>
+                    `${fieldRoot}/fisicos/${fieldPath.agent!.id}${workspaceQuery}`,
+                },
+              ]
+            : []),
         ],
       );
     }
@@ -1195,6 +1261,7 @@ export const useLocation = (navigation: {
     companyId,
     company.isClinic,
     pathname,
+    query.fieldPath,
     query.alertGroup,
     query.event,
     query.absenteeismsTab,

@@ -1,3 +1,8 @@
+import {
+  HO_FIELD_GROUPS,
+  HO_FIELD_PHYSICAL_AGENTS,
+  readHoFieldPath,
+} from 'core/constants/ho-field-navigation';
 import { NAVIGATION_MODES_ENABLED } from 'core/constants/navigation-modes';
 import { HorizontalNavigationRow } from './HorizontalNavigationRow';
 import { getNavigationCategoryOptions } from './navigation-category-options';
@@ -44,6 +49,7 @@ import { Box, GlobalStyles, Tooltip, Portal } from '@mui/material';
 import ViewCarouselOutlined from '@mui/icons-material/ViewCarouselOutlined';
 import GridViewOutlined from '@mui/icons-material/GridViewOutlined';
 import BusinessRounded from '@mui/icons-material/BusinessRounded';
+import InventoryOutlined from '@mui/icons-material/Inventory2Outlined';
 import MonitorHeartOutlined from '@mui/icons-material/MonitorHeartOutlined';
 import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
 import {
@@ -361,7 +367,7 @@ function LegacyCompanyWorkspaceContextualNav({
               sx={{
                 display: 'flex',
                 // Alertas is the second card on wider layouts and the second row on mobile.
-                ml: { xs: 8, sm: 'calc(50% + 12px)' },
+                ml: { xs: 8, sm: 'calc(33.33% + 12px)' },
                 mt: 2,
                 '& nav[aria-label="Tipos de alertas"] > div': {
                   minWidth: 0,
@@ -522,14 +528,23 @@ function LegacyCompanyWorkspaceContextualNav({
     );
   }
   if (activeId === 'ho-monitoring') {
-    const href = `/dashboard/empresas/${effectiveCompanyId}/monitoramento-ho${tabWorkspaceId ? `?tabWorkspaceId=${encodeURIComponent(tabWorkspaceId)}` : ''}`;
+    const root = `/dashboard/empresas/${effectiveCompanyId}/monitoramento-ho`;
+    const workspaceQuery = tabWorkspaceId
+      ? `?tabWorkspaceId=${encodeURIComponent(tabWorkspaceId)}`
+      : '';
+    const href = `${root}${workspaceQuery}`;
+    const equipment = router.pathname.includes('/equipamentos');
+    const inventory = root + '/equipamentos/inventario' + workspaceQuery;
+    const isFieldAssessments = router.pathname.includes('/avaliacoes-de-campo');
+    const fieldPath = readHoFieldPath(router.query.fieldPath);
+    const fieldRoot = `${root}/avaliacoes-de-campo`;
     return (
       <Box
         component="nav"
         aria-label="Níveis de navegação da empresa"
         sx={{
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           flexWrap: 'wrap',
           gap: 6,
           width: '100%',
@@ -541,27 +556,192 @@ function LegacyCompanyWorkspaceContextualNav({
           data-navigation-legacy-continuation="true"
           sx={{
             minWidth: 0,
+            flex: '1 1 680px',
+            mt: 10,
+            maxWidth: '100%',
             ...navigationContinuationSx,
+            '&::before': {
+              ...navigationContinuationSx['&::before'],
+              top: 'var(--company-navigation-node-center, 30px)',
+            },
+            '&::after': {
+              content: '""',
+              position: 'absolute',
+              pointerEvents: 'none',
+              left: '26px',
+              top: 'var(--company-navigation-node-center, 30px)',
+              width: '12px',
+              height: { xs: '14px', md: '9px' },
+              borderLeft: '1px solid',
+              borderBottom: '1px solid',
+              borderColor: getCompanyNavigationColor,
+            },
           }}
         >
-          <NavigationGroupTitle>
+          <NavigationGroupTitle sx={{ lineHeight: '16px' }}>
             Páginas de Monitoramento de HO
           </NavigationGroupTitle>
           <GridNavigationSelector
             id="ho-monitoring-page"
             title="Páginas de Monitoramento de HO"
             presentation="cards"
-            activeId="campaigns"
+            activeId={
+              equipment
+                ? 'equipment'
+                : isFieldAssessments
+                  ? 'field-assessments'
+                  : 'campaigns'
+            }
             items={[
               {
                 id: 'campaigns',
                 label: 'Campanhas',
                 icon: MonitorHeartOutlined,
                 href,
-                shallow: true,
+              },
+              {
+                id: 'field-assessments',
+                label: 'Avaliações de campo',
+                icon: FactCheckOutlined,
+                href: `${root}/avaliacoes-de-campo${workspaceQuery}`,
+              },
+              {
+                id: 'equipment',
+                label: 'Equipamentos',
+                icon: InventoryOutlined,
+                href: inventory,
               },
             ]}
           />
+          {equipment && (
+            <Box
+              sx={{
+                display: 'flex',
+                ml: { xs: 8, sm: 'calc(66.67% + 12px)' },
+                minWidth: 0,
+              }}
+            >
+              <Box
+                data-navigation-branch-line="true"
+                aria-hidden
+                sx={navigationBranchLineSx}
+              />
+              <Box
+                data-navigation-branch-content="true"
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  pl: 6,
+                  mt: 6,
+                  borderLeft: '1px solid',
+                  borderColor: getCompanyNavigationColor,
+                }}
+              >
+                <NavigationGroupTitle>Equipamentos</NavigationGroupTitle>{' '}
+                <GridNavigationSelector
+                  id="ho-equipment"
+                  title="Equipamentos"
+                  presentation="cards"
+                  activeId="inventory"
+                  items={[
+                    {
+                      id: 'inventory',
+                      label: 'Inventário',
+                      icon: InventoryOutlined,
+                      href: inventory,
+                    },
+                  ]}
+                />
+              </Box>
+            </Box>
+          )}
+          {isFieldAssessments && (
+            <Box
+              sx={{
+                display: 'flex',
+                ml: { xs: 8, sm: 'calc(33.33% + 12px)' },
+                minWidth: 0,
+              }}
+            >
+              <Box
+                data-navigation-branch-line="true"
+                aria-hidden
+                sx={navigationBranchLineSx}
+              />
+              <Box
+                data-navigation-branch-content="true"
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  pl: 6,
+                  mt: 6,
+                  borderLeft: '1px solid',
+                  borderColor: getCompanyNavigationColor,
+                }}
+              >
+                <NavigationGroupTitle>Grupos de agentes</NavigationGroupTitle>
+                <GridNavigationSelector
+                  id="ho-field-groups"
+                  title="Grupos de agentes"
+                  presentation="cards"
+                  activeId={fieldPath.group?.id || null}
+                  items={HO_FIELD_GROUPS.map((item) => ({
+                    ...item,
+                    icon: FactCheckOutlined,
+                    href: `${fieldRoot}/${item.id}${workspaceQuery}`,
+                  }))}
+                />
+                {fieldPath.group?.id === 'fisicos' && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      ml: { xs: 2, sm: 8 },
+                      minWidth: 0,
+                    }}
+                  >
+                    <Box
+                      data-navigation-branch-line="true"
+                      aria-hidden
+                      sx={navigationBranchLineSx}
+                    />
+                    <Box
+                      data-navigation-branch-content="true"
+                      sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        pl: 6,
+                        mt: 6,
+                        borderLeft: '1px solid',
+                        borderColor: getCompanyNavigationColor,
+                        '& [data-compact-navigation-layout="true"]': {
+                          minWidth: 0,
+                          gridTemplateColumns: {
+                            xs: 'minmax(0, 1fr)',
+                            sm: 'repeat(3, minmax(0, 1fr))',
+                          },
+                        },
+                      }}
+                    >
+                      <NavigationGroupTitle>
+                        Avaliações de agentes físicos
+                      </NavigationGroupTitle>
+                      <GridNavigationSelector
+                        id="ho-field-physical-agents"
+                        title="Avaliações de agentes físicos"
+                        presentation="cards"
+                        activeId={fieldPath.agent?.id || null}
+                        items={HO_FIELD_PHYSICAL_AGENTS.map((item) => ({
+                          ...item,
+                          icon: MonitorHeartOutlined,
+                          href: `${fieldRoot}/fisicos/${item.id}${workspaceQuery}`,
+                        }))}
+                      />
+                    </Box>
+                  </Box>
+                )}
+              </Box>
+            </Box>
+          )}
         </Box>
       </Box>
     );
