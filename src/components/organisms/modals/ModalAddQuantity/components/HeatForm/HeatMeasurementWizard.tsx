@@ -36,8 +36,8 @@ import { HeatForm } from './index';
 import { HeatFieldSheet, HeatFieldSection } from './HeatFieldSheet';
 import {
   heatFieldTarget,
-  heatPlanning,
-  requiresHeatPlan,
+  heatNavigationIssues,
+  heatWarningsBefore,
   heatStepCompletion,
   heatWizardSections,
   HEAT_WIZARD_STEPS,
@@ -139,11 +139,12 @@ export function HeatMeasurementWizard(props: IUseModalQuantity) {
   const result = data.heatAssessment
     ? calculateHeat(data.heatAssessment)
     : null;
-  const canReview =
-    !!data.heatAssessment?.reviewed &&
+  const reviewAllowed =
+    sections[0][0].state === 'complete' &&
     !!result &&
     (result.nr15.outOfScope ||
       (result.valid && !result.nr15.scopeMissing.length && !!measuredOn));
+  const canReview = reviewAllowed && !!data.heatAssessment?.reviewed;
   const positions = sections.flatMap((items, index) =>
     items.map((item, sub) => ({
       step: index,
@@ -154,10 +155,29 @@ export function HeatMeasurementWizard(props: IUseModalQuantity) {
   const position = positions.findIndex(
     (item) => item.step === step && item.section === section,
   );
-  const planIssue =
-    data.heatAssessment && heatPlanning(data.heatAssessment.situations).issue;
-  const blocked = (index: number, id: string) =>
-    requiresHeatPlan(index, id, readOnly, planIssue);
+  const issues = heatNavigationIssues(sections, result, data.heatAssessment);
+  const acknowledged = useRef(new Set<string>());
+  const [destination, setDestination] = useState<number | null>(null);
+  const issueKeys = JSON.stringify(issues.map((issue) => issue.key));
+  useEffect(() => {
+    const active = new Set<string>(JSON.parse(issueKeys));
+    for (const key of acknowledged.current)
+      if (!active.has(key)) acknowledged.current.delete(key);
+  }, [issueKeys]);
+  const warningsFor = (to: number) => {
+    const target = positions[to];
+    if (!target) return [];
+    return heatWarningsBefore(
+      issues,
+      acknowledged.current,
+      position,
+      to,
+      target.step,
+      sections[target.step].findIndex((item) => item.id === target.section),
+      readOnly,
+    );
+  };
+  const warnings = destination === null ? [] : warningsFor(destination);
   const initializedPlan = useRef(false);
   useEffect(() => {
     if (
@@ -194,22 +214,22 @@ export function HeatMeasurementWizard(props: IUseModalQuantity) {
       };
     });
   }, [section, readOnly, data.heatAssessment, props.setData]);
-  const select = (index: number, id = sections[index][0].id) => {
-    if (blocked(index, id)) {
-      setStep(0);
-      setSection('planning');
-      setFocusField('');
-      scroll.current?.scrollTo({ top: 0 });
-      return;
-    }
+  const navigate = (index: number, id: string) => {
+    setDestination(null);
     setStep(index);
     if (id === 'history') setHistoryViewed(true);
     setSection(id);
     setFocusField('');
   };
+  const select = (index: number, id = sections[index][0].id) => {
+    const to = positions.findIndex(
+      (item) => item.step === index && item.section === id,
+    );
+    if (warningsFor(to).length) return setDestination(to);
+    navigate(index, id);
+  };
   const locate = (field: string) => {
     const target = heatFieldTarget(field);
-    if (blocked(target.step, target.section)) return select(0, 'planning');
     setStep(target.step);
     setSection(target.section);
     setFocusField(field);
@@ -306,25 +326,18 @@ export function HeatMeasurementWizard(props: IUseModalQuantity) {
     const target = positions[position + offset];
     const back = offset === -1;
     const Icon = back ? ArrowBack : ArrowForward;
-    const locked =
-      !back &&
-      section === 'planning' &&
-      !!target &&
-      blocked(target.step, target.section);
-    const label = locked
-      ? 'Conclua o planejamento. ' + planIssue
-      : target
-        ? `${back ? 'Voltar' : 'Avançar'} para ${target.label}`
-        : back
-          ? 'Início da ficha'
-          : 'Fim da ficha';
+    const label = target
+      ? `${back ? 'Voltar' : 'Avançar'} para ${target.label}`
+      : back
+        ? 'Início da ficha'
+        : 'Fim da ficha';
     return (
       <Tooltip title={label} placement="top" arrow>
         <Box component="span" sx={{ display: 'inline-flex' }}>
           <SActionButton
             appearance="glass"
             aria-label={label}
-            disabled={locked || !target || props.loading}
+            disabled={!target || props.loading}
             onClick={() => target && select(target.step, target.section)}
             sx={{ minWidth: 36, width: 36, height: 36, p: 0 }}
           >
@@ -339,6 +352,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity) {
       <HeatFieldSheet
         {...props}
         section={panel}
+        reviewAllowed={reviewAllowed}
         onLocate={locate}
         summaryView={readOnly ? summaryView : undefined}
       />
@@ -941,6 +955,60 @@ export function HeatMeasurementWizard(props: IUseModalQuantity) {
           {navigationArrow(1)}
         </Stack>
       </Stack>
+      {destination !== null && warnings.length > 0 && (
+        <Dialog
+          open
+          fullWidth
+          maxWidth="sm"
+          aria-labelledby="heat-warning-title"
+          onClose={() => setDestination(null)}
+        >
+          <DialogTitle id="heat-warning-title">
+            {warnings.length === 1
+              ? 'Uma seção com pendências'
+              : warnings.length + ' seções com pendências'}
+          </DialogTitle>
+          <DialogContent>
+            <Typography>
+              Você pode salvar um rascunho e consultar resultados preliminares.
+              Avançar mantém as pendências em aberto.
+            </Typography>
+            {warnings.map((issue) => (
+              <Box key={issue.id} sx={{ mt: 3 }}>
+                <Typography fontWeight={700}>
+                  {issue.step + 1}.{issue.index + 1} {issue.title}
+                </Typography>
+                {issue.reasons.map((reason) => (
+                  <Typography key={reason} variant="body2">
+                    {reason}
+                  </Typography>
+                ))}
+              </Box>
+            ))}
+          </DialogContent>
+          <SModalButtons
+            sx={{ m: 0, p: 4 }}
+            buttons={[
+              {
+                text: 'Resolver pendências',
+                appearance: 'brand-heavy',
+                onClick: () => navigate(warnings[0].step, warnings[0].id),
+              },
+              {
+                text: 'Avançar mesmo assim',
+                appearance: 'brand-light',
+                onClick: () => {
+                  warnings.forEach((issue) =>
+                    acknowledged.current.add(issue.key),
+                  );
+                  const target = positions[destination];
+                  navigate(target.step, target.section);
+                },
+              },
+            ]}
+          />
+        </Dialog>
+      )}
       {single && pendingSave && (
         <Dialog
           open

@@ -55,20 +55,15 @@ assert(!heatAssessmentForSave(reviewed, saved, {...saved,measuredOn:''}).reviewe
 assert(!heatAssessmentForSave({...reviewed,instrument:'Outro'}, saved, saved).reviewed);
 assert(!heatAssessmentForSave(reviewed, saved, {...saved,heatScenarioContext:'alterado'}).reviewed);
 
-import {heatPlanning,requiresHeatPlan} from './heat-wizard-flow';
+import {heatPlanning,heatNavigationIssues,heatWarningsBefore} from './heat-wizard-flow';
 const planRows=(values:string[])=>values.map((minutes,i)=>({...assessment.situations[0],id:String(i),minutes,location:'Local '+i}));
 for(const values of [['60'],['30','30'],['20','40'],['15','20','25'],['19,5','40,5']]){
  const plan=heatPlanning(planRows(values));
  assert.equal(plan.issue,'');
- assert.equal(requiresHeatPlan(0,'readings',false,plan.issue),false);
 }
 for(const values of [[''],['45'],['20','20','25'],['0','60'],['-1','61'],['60',''],['x']]){
  const plan=heatPlanning(planRows(values));
  assert(plan.issue);
- assert(requiresHeatPlan(0,'readings',false,plan.issue));
- assert(requiresHeatPlan(1,'equipment',false,plan.issue));
- assert(!requiresHeatPlan(0,'identification',false,plan.issue));
- assert(!requiresHeatPlan(3,'history',true,plan.issue));
 }
 assert.equal(heatPlanning(planRows(['20',''])).suggestion(1),'40');
 assert.equal(heatPlanning(planRows(['25','20',''])).suggestion(2),'15');
@@ -108,3 +103,23 @@ assert.deepEqual(checks({hood:!checked.hood}), [true,true]);
 assert.deepEqual(checks({stabilized:false}), [false,true]);
 assert.deepEqual(checks({representative:false}), [true,false]);
 assert.deepEqual(checks({}), [true,true]);
+
+import { calculateHeat } from 'core/utils/heat-assessment';
+const draft = {...complete, reviewed:false, instrument:'', calibration:'', situations:[{...complete.situations[0],time:'10:00'}]};
+const checkDraft = () => heatWizardSections(draft, 'Ficha');
+const warnings = () => heatNavigationIssues(checkDraft(),calculateHeat(draft),draft);
+const seen = new Set<string>();
+const forward = () => heatWarningsBefore(warnings(),seen,4,8,2,0,false);
+assert.equal(checkDraft()[2][0].statusLabel,'Resultado preliminar');
+assert.equal(checkDraft()[3][1].state,'optional');
+assert.deepEqual(forward().map(w=>w.id),['equipment']);
+assert.equal(heatWarningsBefore(warnings(),seen,8,4,1,0,false).length,0);
+assert.equal(heatWarningsBefore(warnings(),seen,4,8,2,0,true).length,0);
+forward().forEach(w=>seen.add(w.key));
+assert.equal(forward().length,0);
+draft.instrument='Medidor';
+assert.equal(forward().length,1);
+draft.calibration='Certificado';
+assert.equal(forward().length,0);
+draft.situations[0].minutes='20';
+assert(heatWarningsBefore(warnings(),seen,1,2,0,2,false).some(w=>w.id==='planning'));

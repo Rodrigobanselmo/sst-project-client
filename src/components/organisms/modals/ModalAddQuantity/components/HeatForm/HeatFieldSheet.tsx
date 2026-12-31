@@ -1080,6 +1080,7 @@ export type HeatFieldSection =
 export function HeatFieldSheet(
   props: IUseModalQuantity & {
     section?: HeatFieldSection;
+    reviewAllowed?: boolean;
     summaryView?: boolean;
     onLocate?: (field: string) => void;
   },
@@ -2265,14 +2266,25 @@ export function HeatFieldSheet(
             <Typography variant="h6">Memória de cálculo</Typography>
           )}
           <Typography>
-            Tempo: {f(result.minutes)} min · IBUTG sem ajuste: {f(result.raw)}{' '}
-            °C · Metabolismo médio: {f(result.metabolism)} W · Ajuste NHO 06:{' '}
-            {f(result.adjustment)} °C
+            Tempo: {f(result.minutes)} min · IBUTG ponderado sem ajuste por
+            vestimenta:{' '}
+            {result.raw == null ? (
+              '— °C'
+            ) : (
+              <Box
+                component="strong"
+                sx={{ color: 'primary.main', fontWeight: 700 }}
+              >
+                {f(result.raw)} °C
+              </Box>
+            )}{' '}
+            · Metabolismo médio: {f(result.metabolism)} W · Ajuste por
+            vestimenta (NHO 06): {f(result.adjustment)} °C
           </Typography>
           {!result.valid && (
             <Alert severity="warning">
-              Prévia incompleta. Os números calculáveis não substituem a
-              resolução das pendências.
+              Prévia incompleta. Para concluir a avaliação, resolva as
+              pendências indicadas {props.section ? 'no item 4.1' : 'abaixo'}.
             </Alert>
           )}
         </>
@@ -2416,8 +2428,10 @@ export function HeatFieldSheet(
             control={
               <SCircularCheckbox
                 disabled={
-                  !result.nr15.outOfScope &&
-                  (!result.valid || !!result.nr15.scopeMissing.length)
+                  !a.reviewed &&
+                  (props.reviewAllowed === false ||
+                    (!result.nr15.outOfScope &&
+                      (!result.valid || !!result.nr15.scopeMissing.length)))
                 }
                 checked={a.reviewed}
                 onChange={(e) =>

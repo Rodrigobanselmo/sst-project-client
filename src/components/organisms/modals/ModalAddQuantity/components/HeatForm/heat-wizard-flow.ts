@@ -71,17 +71,41 @@ export function heatPlanning(rows: HeatAssessment['situations']) {
   return { issue, suggestion };
 }
 
-export function requiresHeatPlan(
-  index: number,
-  id: string,
-  readOnly: boolean,
-  issue?: string,
+export function heatNavigationIssues(
+  sections: Annex13Substep[][],
+  result: ReturnType<typeof calculateHeat> | null,
+  assessment?: HeatAssessment,
 ) {
-  return (
-    !readOnly &&
-    !!issue &&
-    (index > 0 || !['identification', 'planning'].includes(id))
+  return sections.slice(0, 2).flatMap((items, step) =>
+    items.flatMap((item, index) => {
+      if (item.state !== 'pending') return [];
+      const reasons = (result?.missing || [])
+        .filter(issue => heatFieldTarget(issue.field).section === item.id)
+        .map(issue => issue.message);
+      if (item.id === 'environment') reasons.push(...(result?.nr15.scopeMissing || []));
+      if (item.id === 'clothing' && assessment?.acclimatization === 'UNKNOWN')
+        reasons.push('Informe a aclimatização para a comparação preventiva.');
+      if (!reasons.length && item.statusLabel) reasons.push(item.statusLabel);
+      return [{
+        step, index, id: item.id, title: item.title,
+        reasons: [...new Set(reasons)],
+        key: JSON.stringify([item.id, ...reasons.sort()]),
+      }];
+    }),
   );
+}
+
+export function heatWarningsBefore(
+  issues: ReturnType<typeof heatNavigationIssues>,
+  acknowledged: Set<string>,
+  from: number, to: number, destinationStep: number, destinationIndex: number,
+  readOnly: boolean,
+) {
+  if (readOnly || to <= from) return [];
+  return issues.filter(issue =>
+    (issue.step < destinationStep ||
+      (issue.step === destinationStep && issue.index < destinationIndex)) &&
+    !acknowledged.has(issue.key));
 }
 
 export function heatWizardSections(
@@ -112,12 +136,13 @@ export function heatWizardSections(
     (result?.nr15.outOfScope || (ready && hasDate));
   const calculated = (
     available: boolean,
+    partial = false,
   ): Pick<Annex13Substep, 'state' | 'statusLabel'> =>
     available
       ? { state: 'complete', statusLabel: 'Disponível' }
       : {
           state: 'info',
-          statusLabel: assessment ? 'Aguardando dados' : 'Consulta',
+          statusLabel: partial ? 'Resultado preliminar' : assessment ? 'Aguardando dados' : 'Consulta',
         };
   const compared = (band?: string) =>
     !!band && !['INCONCLUSIVE', 'ACCLIMATIZATION_REQUIRED'].includes(band);
@@ -213,7 +238,7 @@ export function heatWizardSections(
       {
         id: 'calculation',
         title: 'Memória de cálculo',
-        ...calculated(result?.value != null && result.metabolism != null),
+        ...calculated(ready && result?.value != null && result.metabolism != null, result?.raw != null || result?.metabolism != null),
         help: '',
       },
       {
