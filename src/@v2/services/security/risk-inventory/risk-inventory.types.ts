@@ -49,6 +49,7 @@ export type RiskInventoryRow = {
   administrativeMeasures: string[];
   severity: number | null;
   isQuantity: boolean;
+  quantitativeProbabilityText?: string;
   quantitativeProbability?: { probability: number | null; allowed: number[]; riskLevel: number; severity: number; reason: string; origin: string };
   qualitativeProbability: number | null;
   persistedProbability: number | null;

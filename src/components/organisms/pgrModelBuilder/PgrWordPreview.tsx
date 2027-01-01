@@ -19,10 +19,7 @@ function PrintedPage({
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
+        setVisible(entry.isIntersecting);
       },
       { rootMargin: '400px' },
     );
@@ -70,11 +67,11 @@ function PrintedPage({
         Página {number} de {document.numPages}
       </Typography>
       <Box sx={{ aspectRatio: pageRatio, bgcolor: '#fff', boxShadow: 2 }}>
-        <canvas
+        {visible && <canvas
           ref={canvas}
           aria-label={`Página ${number} de ${document.numPages} — ${label}`}
           style={{ display: 'block', width: '100%', height: '100%' }}
-        />
+        />}
       </Box>
     </Box>
   );
@@ -102,7 +99,7 @@ export function PrintedPdfPreview({
   label,
   adaptiveSpread = false,
 }: {
-  preview: Pick<PgrModelPreview, 'pdfBase64' | 'digest'>;
+  preview: Pick<PgrModelPreview, 'pdfBase64' | 'digest' | 'pdfFile'>;
   label: string;
   adaptiveSpread?: boolean;
 }) {
@@ -116,12 +113,13 @@ export function PrintedPdfPreview({
     setDocument(undefined);
     setError(false);
     import('pdfjs-dist')
-      .then((pdfjs) => {
+      .then(async (pdfjs) => {
+        const binary = await preview.pdfFile?.arrayBuffer();
         if (cancelled) return;
         pdfjs.GlobalWorkerOptions.workerSrc =
           '/vendor/pdfjs/pdf.worker-4.10.38.min.mjs';
         task = pdfjs.getDocument({
-          data: Uint8Array.from(atob(preview.pdfBase64), (char) =>
+          data: binary ? new Uint8Array(binary) : Uint8Array.from(atob(preview.pdfBase64), (char) =>
             char.charCodeAt(0),
           ),
           isEvalSupported: false,

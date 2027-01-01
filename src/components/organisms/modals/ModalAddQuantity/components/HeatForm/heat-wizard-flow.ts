@@ -82,7 +82,8 @@ export function heatNavigationIssues(
       const reasons = (result?.missing || [])
         .filter(issue => heatFieldTarget(issue.field).section === item.id)
         .map(issue => issue.message);
-      if (item.id === 'environment') reasons.push(...(result?.nr15.scopeMissing || []));
+      if (item.id === 'environment' || item.id === 'clothing')
+        reasons.push(...(result?.nr15.scopeMissing || []).filter(m => m.includes('vestimenta') === (item.id === 'clothing')));
       if (item.id === 'clothing' && assessment?.acclimatization === 'UNKNOWN')
         reasons.push('Informe a aclimatização para a comparação preventiva.');
       if (!reasons.length && item.statusLabel) reasons.push(item.statusLabel);
@@ -108,19 +109,28 @@ export function heatWarningsBefore(
     !acknowledged.has(issue.key));
 }
 
+export function heatComparisonKey(a?: HeatAssessment, result?: ReturnType<typeof calculateHeat>) {
+  if (!a) return null;
+  return JSON.stringify([
+    result ?? calculateHeat(a), a.acclimatization, a.routine,
+    a.measurementUncertainty?.trim(), !!a.uncertaintySource?.trim(),
+  ]);
+}
+
 export function heatWizardSections(
   assessment?: HeatAssessment,
   sheetName?: string,
   dateValid = true,
-  { hasBinding = false, hasDate = false, historyViewed = false, reviewPending = false } = {},
+  { hasBinding = false, hasDate = false, historyViewed = false, comparisonViewed = false, reviewPending = false } = {},
+  savedResult?: ReturnType<typeof calculateHeat>,
 ): Annex13Substep[][] {
-  const result = assessment ? calculateHeat(assessment) : null;
+  const result = assessment ? savedResult ?? calculateHeat(assessment) : null;
   const planIssue = assessment && heatPlanning(assessment.situations).issue;
   const pending = (id: string) =>
     !!result?.missing.some(
       (item) => heatFieldTarget(item.field).section === id,
     ) ||
-    (id === 'environment' && !!result?.nr15.scopeMissing.length);
+    ((id === 'environment' || id === 'clothing') && !!result?.nr15.scopeMissing.some(m => m.includes('vestimenta') === (id === 'clothing')));
   const readingIssue = result?.missing.find(
     (item) => heatFieldTarget(item.field).section === 'readings',
   )?.message;
@@ -265,18 +275,25 @@ export function heatWizardSections(
         ...calculated(compared(result?.nho06.band)),
         help: 'NHO 06, 3ª edição. Confira o teto de cada situação térmica.',
       },
+      {
+        id: 'comparison',
+        title: 'Comparação dos critérios',
+        state: comparisonViewed ? 'complete' : 'info',
+        statusLabel: comparisonViewed ? 'Consultado' : 'Informativo',
+        help: 'Compare as margens até os limites de exposição.',
+      },
     ],
     [
       {
         id: 'pending',
-        title: 'Pendências da ficha',
-        state: !result ? 'info' : ready ? 'complete' : 'pending',
+        title: 'Pendências e pontos de atenção',
+        state: !result ? 'info' : ready && assessment?.acclimatization !== 'UNKNOWN' ? 'complete' : 'pending',
         statusLabel: !result
           ? 'Consulta'
-          : ready
+          : ready && assessment?.acclimatization !== 'UNKNOWN'
             ? 'Sem pendências'
-            : 'Não impede salvar',
-        help: 'Selecione uma pendência para ir ao campo correspondente.',
+            : 'Verificar pendências',
+        help: '',
       },
       {
         id: 'consent',
@@ -287,7 +304,7 @@ export function heatWizardSections(
       },
       {
         id: 'binding',
-        title: 'Vínculos da coleta',
+        title: 'Vínculos e abrangência da coleta',
         state: hasBinding ? 'complete' : 'optional',
         statusLabel: hasBinding ? 'Vinculada' : 'Opcional',
         help: 'Vincular a ficha não transfere o resultado para a avaliação de risco.',
@@ -315,7 +332,7 @@ export function heatStepCompletion(sections: Annex13Substep[][]) {
     return summary
       ? summary.state === 'complete' &&
           !items.some((item) => item.state === 'pending')
-      : items.every((item) => item.state === 'complete');
+      : items.every((item) => item.id === 'comparison' || item.state === 'complete');
   });
 }
 export function heatDraftAssessment(assessment: HeatAssessment) {
@@ -329,6 +346,8 @@ export function heatAssessmentForSave(
   measurement: any,
 ) {
   if (!previous?.heatReviewAudit || !previous.heatAssessment?.reviewed)
+    return heatDraftAssessment(assessment);
+  if (calculateHeat(assessment).nr15.reviewPending || (assessment.clothing === 'POLYOLEFIN' && previous.heatAssessment.nr15ReviewEdition !== 2017))
     return heatDraftAssessment(assessment);
   const candidate = { ...assessment, reviewed: true };
   const changes = heatMeasurementChanges(previous, {
@@ -358,4 +377,49 @@ export function reconcileHeatChecks(previous: HeatAssessment, next: HeatAssessme
       previous.instrument === next.instrument && previous.calibration === next.calibration,
     representative: next.representative && !periodChanged && !changed(tasks),
   };
+}
+
+export function heatSaveBehavior(
+  mode: 'stay' | 'close' | 'review' | null,
+  independent: boolean,
+) {
+  const review = mode === 'review';
+  return {
+    stay: mode === 'stay' || (independent && review),
+    review,
+    // Apply only after the server confirms the reviewed version.
+    afterSuccess: review
+      ? { heatAdoptions: [], heatWithdrawals: [], heatJobEdits: [] }
+      : {},
+  };
+}
+
+export function heatAdvanceAction(hasNext: boolean, review: boolean, reviewOnly: boolean) {
+  if (!hasNext || (!review && reviewOnly)) return null;
+  return review
+    ? { mode: 'review' as const, text: 'Salvar avaliação revisada e avançar' }
+    : { mode: 'stay' as const, text: 'Salvar e avançar' };
+}
+
+// Only overlay the open form. Draft payloads must never grant professional approval.
+export function heatDraftSession<A, P, T>(form: {
+  heatAssessment: A;
+  professionalReview: P;
+  heatTechnicalAction: T;
+  heatProfessionalNotes: string;
+}) {
+  const { heatAssessment, professionalReview, heatTechnicalAction, heatProfessionalNotes } = form;
+  return { heatAssessment, professionalReview, heatTechnicalAction, heatProfessionalNotes };
+}
+
+export function heatApplicationBasis(assessment: HeatAssessment | undefined, measuredOn: string) {
+  return JSON.stringify([
+    assessment && { ...assessment, reviewed: undefined, nr15ReviewEdition: undefined },
+    measuredOn,
+  ]);
+}
+
+export function heatApplicationReady(legal: boolean, technical: boolean, measuredOn: string,
+  result?: ReturnType<typeof calculateHeat>) {
+  return !!(legal && technical && measuredOn && result?.valid && !result.nr15.scopeMissing.length);
 }

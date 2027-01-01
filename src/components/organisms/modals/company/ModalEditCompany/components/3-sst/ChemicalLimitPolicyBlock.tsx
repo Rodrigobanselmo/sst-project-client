@@ -23,16 +23,16 @@ export function ChemicalLimitPolicyBlock({companyId,saveRef}:{companyId:string;s
   finally{setSaving(false);}
  },[companyId,data,draft]);
  return <Box sx={{mb:12}}>
-  <Typography component="h3" sx={{fontWeight:400,color:'text.primary',mb:4}}>Limites de exposição para HO e PGR — agentes químicos</Typography>
+  <Typography component="h3" sx={{fontWeight:700,color:'text.primary',mb:4}}>Limites de exposição para HO e PGR — agentes químicos</Typography>
   <FormControl disabled={!data||saving} fullWidth>
    <RadioGroup aria-label="Critério de limites de exposição para HO e PGR" value={draft??data?.mode??'MOST_RESTRICTIVE'} onChange={e=>setDraft(e.target.value as Mode)}>
     {options.map(option=><Box key={option.value} sx={{display:'flex',alignItems:'center',gap:2}}>
       <FormControlLabel value={option.value} control={<Radio/>} label={option.label} sx={{color:'text.primary'}}/>
-      <Tooltip title={option.help} arrow enterTouchDelay={0}><Box component="span" tabIndex={0} aria-label={`Sobre ${option.label}`} sx={{display:'inline-flex',color:'text.secondary'}}><InfoOutlinedIcon fontSize="small"/></Box></Tooltip>
+      <Tooltip title={option.help} arrow enterTouchDelay={0}><Box component="span" tabIndex={0} aria-label={`Sobre ${option.label}`} sx={{display:'inline-flex',color:'text.primary'}}><InfoOutlinedIcon fontSize="small"/></Box></Tooltip>
     </Box>)}
    </RadioGroup>
   </FormControl>
-  <Typography variant="body2" color="text.secondary" sx={{mt:3}}>A escolha orienta a classificação preventiva dos agentes químicos. As medições e os históricos são preservados; a caracterização da insalubridade segue os critérios próprios da NR-15.</Typography>
+  <Typography variant="body2" color="text.primary" sx={{mt:3}}>A escolha orienta a classificação preventiva dos agentes químicos. As medições e os históricos são preservados; a caracterização da insalubridade segue os critérios próprios da NR-15.</Typography>
   {error&&<Alert severity="error" sx={{mt:4}}>{error}</Alert>}
  </Box>;
 }

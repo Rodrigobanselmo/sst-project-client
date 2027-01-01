@@ -11,6 +11,7 @@ import { SelectedNumberProps } from './types';
 export const SelectedNumber: FC<{ children?: any } & SelectedNumberProps> = ({
   handleSelect,
   selectedNumber,
+  selectedTooltip,
   disabledGtEqual = 7,
   handleHelp,
   disabledReason,
@@ -51,7 +52,8 @@ export const SelectedNumber: FC<{ children?: any } & SelectedNumberProps> = ({
         return (
           <STooltip
             key={number}
-            title={tooltipTitle ? <Box component="span" sx={{ whiteSpace: 'pre-line' }}>{tooltipTitle}</Box> : ''}
+            arrow
+            title={number === selectedNumber && selectedTooltip ? selectedTooltip : tooltipTitle ? <Box component="span" sx={{ whiteSpace: 'pre-line' }}>{tooltipTitle}</Box> : ''}
           >
             <STSFlex
               aria-label={number === 6 && selectedNumber === 6 ? 'Interromper atividades — condição identificada' : undefined}
@@ -59,6 +61,7 @@ export const SelectedNumber: FC<{ children?: any } & SelectedNumberProps> = ({
                 backgroundColor: theme.palette.error.main,
                 '& .MuiTypography-root': { color: theme.palette.error.contrastText },
               }) : undefined}
+              tabIndex={selectedTooltip && number === selectedNumber ? 0 : undefined}
               selected={selectedNumber === number ? 1 : 0}
               onClick={() => {
                 if (isDisabled) {

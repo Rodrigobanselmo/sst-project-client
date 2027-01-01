@@ -1,3 +1,7 @@
+import { HeatValidity } from 'components/organisms/modals/ModalAddQuantity/components/HeatForm/HeatValidity';
+import { hasHeatMeasurement } from 'core/utils/heat-measurement-history';
+import { heatPeriod, heatScheduled } from 'core/utils/heat-validity';
+import { heatCoverage } from './heat-coverage';
 import { useQuery } from 'react-query';
 import { api } from 'core/services/apiClient';
 import {
@@ -8,13 +12,14 @@ import {
   restorationOptions,
   type Withdrawal,
   type Transfer,
-  planHeatAdoption,
+  planHeatAdoption, heatApplicationChange,
   type Adoption,
   type HeatSource,
 } from './ho-heat-records';
 import { useState } from 'react';
 import {
   Alert,
+  Switch,
   Tooltip,
   Autocomplete,
   Box,
@@ -61,8 +66,11 @@ type Props = {
   onJobEdits?: (items: JobEdit[]) => void;
   withdrawals: Withdrawal[];
   onWithdrawals: (items: Withdrawal[]) => void;
+  collectionVersions?: number[];
   revision?: number;
   review?: boolean;
+  directApplication?: boolean;
+  confirmInSummary?: boolean;
   eligible?: boolean;
   adoptions: Adoption[];
   onAdoptions: (items: Adoption[]) => void;
@@ -104,14 +112,18 @@ export function HeatBindingPicker({
   onJobEdits,
   withdrawals,
   onWithdrawals,
+  collectionVersions,
   revision,
   review,
+  directApplication,
+  confirmInSummary,
   eligible,
   adoptions,
   onAdoptions,
   onChange,
 }: Props) {
   const sources = useHeatSources(companyId, workspaceId);
+  const switchLabel = confirmInSummary ? 'Aplicar resultados à empresa (confirmar em 4.4)' : 'Aplicar resultados à empresa';
   const [reviewId, setReviewId] = useState('');
   const [candidate, setCandidate] = useState<{
     job: HeatJob;
@@ -354,6 +366,34 @@ export function HeatBindingPicker({
       setBusy(false);
     }
   }
+  const coverage = heatCoverage(selectedRows, sheetId, revision, adoptions);
+  // Read saved decisions from the original rows, before edits and transfers.
+  const saved = heatCoverage(
+    options.filter((row) => value.includes(row.id)),
+    sheetId,
+    revision,
+    [],
+  );
+  const pendingJobs = new Set(adoptions.flatMap((item) => item.jobIds)).size;
+  const readyCoverage =
+    saved.complete &&
+    coverage.complete &&
+    !sources.isError &&
+    !sources.isFetching &&
+    value.every((id) => lookup(id));
+  const count = (n: number) => (
+    <Box component="strong" sx={{ color: 'primary.main' }}>
+      {n}
+    </Box>
+  );
+  const pendingRemoved = options.filter(
+    (row) =>
+      sheetId &&
+      row.json?.fieldOrigin?.id === sheetId &&
+      row.json.heatAssessment?.reviewed &&
+      !value.includes(row.id) &&
+      !withdrawn(row.id),
+  );
   if (!companyId || !workspaceId)
     return (
       <Alert severity="warning">
@@ -362,6 +402,72 @@ export function HeatBindingPicker({
     );
   return (
     <Stack spacing={5}>
+      {review && (
+        <>
+          <Stack
+            spacing={2}
+            sx={{ bgcolor: 'action.hover', borderRadius: 2, p: 5 }}
+            role="status"
+          >
+            <Typography fontWeight={700}>Abrangência da coleta</Typography>
+            {!value.length ? (
+              <Typography variant="body2">
+                Coleta independente. É possível salvar a ficha sem vinculá-la a
+                uma avaliação de risco.
+              </Typography>
+            ) : readyCoverage ? (
+              <>
+                <Box display="flex" justifyContent="space-between">
+                  Elementos vinculados {count(value.length)}
+                </Box>
+                <Box display="flex" justifyContent="space-between">
+                  Cargos abrangidos {count(saved.total)}
+                </Box>
+                {pendingJobs > 0 && pendingJobs < saved.total && (
+                  <Box display="flex" justifyContent="space-between">
+                    Cargos que receberão o resultado {count(pendingJobs)}
+                  </Box>
+                )}
+                <Typography variant="body2">
+                  {!saved.total
+                    ? 'Nenhum cargo identificado nos elementos vinculados.'
+                    : withdrawals.length || jobEdits.length
+                      ? 'Confira abaixo as alterações de cargos e vínculos antes de salvar.'
+                      : pendingJobs
+                        ? directApplication ? 'Confira a seleção e clique em “Aplicar resultados à empresa”.' : 'A seleção será aplicada ao salvar a avaliação revisada em 4.4.'
+                        : saved.covered === saved.total
+                          ? 'O resultado foi aplicado para todos os cargos abrangidos.'
+                          : saved.covered
+                            ? 'O resultado foi aplicado para parte dos cargos abrangidos.'
+                            : eligible
+                              ? saved.total === 1
+                                ? 'O cargo está vinculado à coleta. Para aplicar o resultado, confirme abaixo se a medição representa o trabalho desse cargo.'
+                                : 'Para aplicar o resultado, confirme abaixo se a coleta representa o trabalho dos cargos abrangidos.'
+                              : confirmInSummary
+                                ? 'Selecione os resultados abaixo e confirme a revisão profissional em 4.4.'
+                                : 'A aplicação depende da conclusão da medição e da revisão profissional.'}
+                </Typography>
+              </>
+            ) : (
+              <Typography>
+                {sources.isFetching
+                  ? 'Conferindo cargos…'
+                  : 'Não foi possível confirmar a abrangência completa.'}
+              </Typography>
+            )}
+          </Stack>
+          <Typography variant="body2">
+            <strong>Vincular</strong> associa a ficha à avaliação de risco.{' '}
+            <strong>Aplicar resultados à empresa</strong> envia a medição à entidade vinculada e abrange seus cargos.
+          </Typography>
+          {!!value.length && (
+            <Typography variant="body2">
+              Antes de aplicar, confira se a coleta representa as atividades, os
+              tempos de permanência e as condições térmicas de cada cargo.
+            </Typography>
+          )}
+        </>
+      )}
       {withdrawals.map((w) => (
         <Stack key={w.id} spacing={2}>
           <Typography>
@@ -384,20 +490,15 @@ export function HeatBindingPicker({
           </Box>
         </Stack>
       ))}
-      {options.some(
-        (row) =>
-          sheetId &&
-          row.json?.fieldOrigin?.id === sheetId &&
-          row.json.heatAssessment?.reviewed &&
-          !value.includes(row.id) &&
-          !withdrawn(row.id),
-      ) && (
+      {!!pendingRemoved.length && (
         <Alert severity="warning">
-          Ao salvar, os resultados adotados nos vínculos removidos ficarão
+          Ao salvar, os resultados aplicados nos vínculos removidos ficarão
           pendentes de revisão.
         </Alert>
       )}
-      {!value.length && <HeatBindingName bindingLabel="Sem vínculo" />}
+      {!review && !value.length && (
+        <HeatBindingName bindingLabel="Sem vínculo" />
+      )}
       {value.some((id) =>
         lookup(id)?.overlapIds?.some((other) => value.includes(other)),
       ) && (
@@ -410,11 +511,9 @@ export function HeatBindingPicker({
         const row = lookup(id);
         const current = row?.json;
         const own = !!sheetId && current?.fieldOrigin?.id === sheetId;
-        const adopted =
-          own &&
-          current.fieldOrigin.revision === revision &&
-          current.heatAssessment?.reviewed &&
-          current.heatScenarioContext === row?.heatScenarioContextCurrent;
+        const originalGroup = saved.byId.get(id);
+        const group = coverage.byId.get(id);
+        const adopted = group?.adopted;
         const editingJobs = jobEdits.some((edit) => edit.id === id);
         const receiving = transfers.some((t) => t.id === id);
         const visibleJobs = selectedRows.find((source) => source.id === id)
@@ -422,7 +521,7 @@ export function HeatBindingPicker({
         const marked = adoptions.some((item) => item.id === id);
         const plan =
           row &&
-          planHeatAdoption(row, selectedRows, sheetId, revision, adoptions);
+          planHeatAdoption(row, selectedRows, sheetId, revision, adoptions, true);
         const undo = (removeLink = false) => {
           // Keep independent confirmations. Never widen a partial consent silently.
           const remaining = removeLink
@@ -438,6 +537,7 @@ export function HeatBindingPicker({
               sheetId,
               revision,
               retained,
+              item.entityScope,
             );
             if (
               item.updatedAt === decision.updatedAt &&
@@ -453,8 +553,75 @@ export function HeatBindingPicker({
           onAdoptions(retained);
         };
         return (
-          <Stack key={id} spacing={2}>
+          <Stack
+            key={id}
+            spacing={2}
+            sx={
+              review
+                ? {
+                    borderBottom: 1,
+                    borderColor: 'divider',
+                    pb: 4,
+                    overflowWrap: 'anywhere',
+                  }
+                : undefined
+            }
+          >
             <HeatBindingName bindingLabel={label(id)} />
+            {review && current?.heatMeasurementTimeline && (
+              <Typography variant="body2">
+                {heatScheduled(current.heatMeasurementTimeline) ? 'Programada' : 'Última medição'} · {heatPeriod(current.heatMeasurementTimeline)}
+              </Typography>
+            )}
+            {review &&
+              group &&
+              row?.coverageJobs &&
+              (group.jobs.length ? (
+                <Box component="details">
+                  <Box component="summary" sx={{ cursor: 'pointer' }}>
+                    Cargos abrangidos · {count(group.jobs.length)}
+                    {adopted &&
+                      !editingJobs &&
+                      !receiving &&
+                      group.included.size > 0 &&
+                      (group.included.size === group.jobs.length
+                        ? ' · Aplicação integral'
+                        : ' · Aplicação parcial')}
+                    {marked &&
+                      (plan?.decision.partial
+                        ? ' · Aplicação parcial prevista'
+                        : ' · Aplicação integral prevista')}
+                  </Box>
+                  {group.jobs.map((job) => (
+                    <Box
+                      key={job.id}
+                      display="flex"
+                      justifyContent="space-between"
+                      gap={3}
+                      py={1}
+                    >
+                      <Typography variant="body2">{jobNames([job])}</Typography>
+                      <Typography variant="body2">
+                        {group.included.has(job.id)
+                          ? originalGroup?.included.has(job.id)
+                            ? 'Resultado aplicado'
+                            : 'Aplicação ao salvar'
+                          : originalGroup?.included.has(job.id)
+                            ? 'Retirada ao salvar'
+                            : plan?.excluded.some((j) => j.id === job.id)
+                              ? 'Abrangido por outra aplicação'
+                              : adopted || marked
+                                ? 'Fora desta aplicação'
+                                : 'Resultado ainda não aplicado'}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+              ) : (
+                <Typography variant="body2">
+                  Sem cargos identificados.
+                </Typography>
+              ))}
             <Box
               sx={{
                 display: 'flex',
@@ -467,19 +634,23 @@ export function HeatBindingPicker({
                 {withdrawn(id)
                   ? 'Retirada ao salvar'
                   : marked
-                    ? 'Adoção selecionada'
+                    ? directApplication ? 'Aplicação selecionada · aguardando envio' : confirmInSummary ? 'Aplicação selecionada · aguardando confirmação no item 4.4' : 'Aplicação selecionada · confirme ao salvar'
                     : adopted
-                      ? 'Resultado adotado'
+                      ? heatScheduled(current?.heatMeasurementTimeline) ? 'Aplicação programada' : 'Resultado aplicado'
+                      : own && current.fieldOrigin.pendingRevision && collectionVersions?.includes(current.fieldOrigin.revision)
+                        ? 'Resultado anterior vigente · revisão pendente de aplicação'
                       : own
-                        ? 'Revisão necessária'
-                        : 'Sem adoção desta ficha'}
+                        ? directApplication ? 'Outra medição está aplicada' : confirmInSummary ? 'Outra versão está aplicada' : 'Revisão necessária'
+                        : review
+                          ? 'Resultado ainda não aplicado'
+                          : 'Sem aplicação desta ficha'}
               </Typography>
               {adopted && review && !withdrawn(id) && row?.updatedAt && (
                 <SActionButton
                   disabled={busy || receiving || editingJobs}
                   onClick={() => startWithdrawal(row, false)}
                 >
-                  Desfazer adoção
+                  Desfazer aplicação dos resultados
                 </SActionButton>
               )}
               {!withdrawn(id) && (
@@ -551,52 +722,95 @@ export function HeatBindingPicker({
               !adopted &&
               !withdrawn(id) &&
               plan &&
-              eligible &&
+              (confirmInSummary || eligible) &&
               row?.updatedAt &&
-              (marked ? (
-                <Box>
-                  <Typography variant="body2">
-                    {plan.decision.partial
-                      ? 'Adoção parcial'
-                      : 'Adoção integral'}{' '}
-                    ao salvar: {jobNames(plan.included)}
-                  </Typography>
-                  <SActionButton onClick={() => undo()}>
-                    Desmarcar adoção
-                  </SActionButton>
-                </Box>
-              ) : !plan.included.length ? (
+              (!marked && !plan.decision.entityScope && !plan.included.length ? (
                 <Typography role="status" variant="body2">
                   {plan.excluded.length
-                    ? 'Adoção bloqueada. Todos os cargos já estão contemplados por esta medição.'
-                    : 'Nenhum cargo identificado para adoção.'}
+                    ? 'Aplicação bloqueada. Todos os cargos já estão contemplados por esta medição.'
+                    : 'Nenhum cargo identificado para aplicação.'}
                 </Typography>
-              ) : plan.excluded.length ? (
-                <Box>
-                  <SActionButton onClick={() => setPartial(plan)}>
-                    Revisar adoção parcial
-                  </SActionButton>
-                </Box>
               ) : (
-                <Box component="label" sx={{ cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={false}
-                    onChange={() => onAdoptions([...adoptions, plan.decision])}
-                  />{' '}
-                  Confirmo que a coleta representa estes cargos e quero adotar o
-                  resultado ao salvar: {jobNames(plan.included)}.
-                  {current?.heatMeasurementTimeline || current?.ibtug
-                    ? ' O resultado atual ficará no histórico.'
-                    : ''}
-                </Box>
+                <Stack
+                  spacing={1}
+                  sx={{ bgcolor: 'action.hover', borderRadius: 2, p: 3 }}
+                >
+                  <Box
+                    display="flex"
+                    alignItems="center"
+                    gap={2}
+                    flexWrap="wrap"
+                  >
+                    <Switch
+                      sx={{
+                        '& .MuiSwitch-thumb': {
+                          boxSizing: 'border-box',
+                          border: '2px solid',
+                          borderColor: 'common.white',
+                        },
+                        '& .MuiSwitch-switchBase:not(.Mui-checked) .MuiSwitch-thumb':
+                          {
+                            bgcolor: 'grey.600',
+                          },
+                      }}
+                      checked={marked}
+                      disabled={busy}
+                      color="primary"
+                      inputProps={{
+                        role: 'switch',
+                        'aria-label':
+                          switchLabel + ' — ' +
+                          label(id),
+                        'aria-describedby': 'heat-adoption-' + id,
+                      }}
+                      onChange={(_, checked) => {
+                        if (!checked) undo();
+                        else if (plan.excluded.length) setPartial(plan);
+                        else onAdoptions([...adoptions, plan.decision]);
+                      }}
+                    />
+                    <Typography fontWeight={700}>
+                      {switchLabel}
+                    </Typography>
+                    <Typography
+                      fontWeight={700}
+                      color={marked ? 'primary.main' : 'text.secondary'}
+                    >
+                      {marked ? 'Ligado' : 'Desligado'}
+                    </Typography>
+                  </Box>
+                  <Typography id={'heat-adoption-' + id} variant="body2">
+                    {plan.excluded.length
+                      ? 'A aplicação parcial exige a confirmação dos cargos na janela de revisão.'
+                      : confirmInSummary ? 'Ao ligar, seleciono este elemento e seus cargos para confirmação em 4.4.' : 'Ao ligar, confirmo a aplicação para esta entidade e os cargos que ela abrange.'}{' '}
+                    {jobNames(plan.included)}
+                    {current?.heatMeasurementTimeline || current?.ibtug
+                      ? ' Confira a vigência antes de confirmar.'
+                      : ''}
+                  </Typography>
+                  {marked && hasHeatMeasurement(current) && (
+                    <HeatValidity application value={adoptions.find(a => a.id === id)!}
+                      start={current.heatMeasurementTimeline?.effectiveFrom} disabled={busy}
+                      onChange={change => onAdoptions(adoptions.map(item => item.id === id
+                        ? heatApplicationChange(item, change) : item))} />
+                  )}
+                  <Typography variant="body2">
+                    Desligar mantém o vínculo e cancela apenas a seleção de
+                    aplicação.
+                  </Typography>
+                </Stack>
               ))}
           </Stack>
         );
       })}
-      {review && !!value.length && !eligible && (
+      {review && !!value.length && !eligible && !confirmInSummary && (
         <Typography variant="body2">
-          Para adotar, complete a medição, a data e a revisão profissional.
+          Para aplicar, complete a medição, a data e a revisão profissional.
+        </Typography>
+      )}
+      {review && (
+        <Typography component="h3" variant="body1" fontWeight={700}>
+          Adicionar novos vínculos
         </Typography>
       )}
       <Box
@@ -686,6 +900,58 @@ export function HeatBindingPicker({
         <Alert severity="error">
           {error || 'Não foi possível carregar os vínculos.'}
         </Alert>
+      )}
+      {review && (
+        <Stack spacing={2}>
+          <Typography fontWeight={700} color="primary.main">
+            Impacto das alterações
+          </Typography>
+          {!adoptions.length &&
+          !withdrawals.length &&
+          !jobEdits.length &&
+          !pendingRemoved.length ? (
+            <Typography>
+              Nenhuma nova aplicação, retirada ou edição de cargos selecionada.
+            </Typography>
+          ) : (
+            <>
+              {!!adoptions.length && (
+                <Typography>
+                  Avaliações que receberão o resultado ·{' '}
+                  {count(adoptions.length)}
+                  {readyCoverage && (
+                    <>
+                      {' '}
+                      · Resultados anteriores afetados ·{' '}
+                      {count(coverage.replacements)}
+                    </>
+                  )}
+                </Typography>
+              )}
+              {!!jobEdits.length && (
+                <Typography>
+                  Inclusões de cargos ·{' '}
+                  {count(jobEdits.filter((e) => e.include).length)} · Exclusões
+                  · {count(jobEdits.filter((e) => !e.include).length)}
+                </Typography>
+              )}
+              <Typography>
+                Aplicações a desfazer · {count(withdrawals.length)} · Cargos
+                mantidos por outro vínculo ·{' '}
+                {count(new Set(transfers.map((t) => t.jobId)).size)}
+              </Typography>
+              {!!pendingRemoved.length && (
+                <Typography>
+                  Resultados que ficarão pendentes de revisão ·{' '}
+                  {pendingRemoved.map((row) => label(row.id)).join(' · ')}
+                </Typography>
+              )}
+            </>
+          )}
+          <Typography variant="body2">
+            {directApplication ? 'O envio mantém a revisão oficial e preserva o rascunho.' : 'Confira as alterações em 4.4 antes de salvar a avaliação revisada.'}
+          </Typography>
+        </Stack>
       )}
       <Dialog
         open={!!reviewId}
@@ -809,7 +1075,7 @@ export function HeatBindingPicker({
                                 }}
                               >
                                 {last
-                                  ? 'Desfazer adoção'
+                                  ? 'Desfazer aplicação dos resultados'
                                   : has
                                     ? 'Excluir'
                                     : 'Incluir'}
@@ -860,7 +1126,7 @@ export function HeatBindingPicker({
         <DialogTitle id="keep-heat-job">
           {step
             ? 'Manter a medição para o cargo de ' + step.job.name + '?'
-            : 'Desfazer a adoção?'}
+            : 'Desfazer a aplicação dos resultados?'}
         </DialogTitle>
         {prompt && (
           <DialogContent>
@@ -932,7 +1198,7 @@ export function HeatBindingPicker({
               )}
               {!!adoptions.length && (
                 <Alert severity="warning">
-                  Depois da retirada, confirme novamente as adoções ainda não
+                  Depois da retirada, confirme novamente as aplicações ainda não
                   salvas.
                 </Alert>
               )}
@@ -954,7 +1220,7 @@ export function HeatBindingPicker({
                 ]
               : []),
             {
-              text: step ? 'Sim, manter' : 'Desfazer adoção',
+              text: step ? 'Sim, manter' : 'Desfazer aplicação dos resultados',
               appearance: 'brand-heavy',
               disabled: !!step && step.targets.length > 1 && !prompt?.target,
               onClick: () => answer(!!step),
@@ -969,7 +1235,7 @@ export function HeatBindingPicker({
         maxWidth="sm"
         aria-labelledby="partial-confirm"
       >
-        <DialogTitle id="partial-confirm">Confirmar adoção parcial</DialogTitle>
+        <DialogTitle id="partial-confirm">Confirmar aplicação parcial</DialogTitle>
         {partial && (
           <DialogContent>
             <Stack spacing={5}>
@@ -982,7 +1248,7 @@ export function HeatBindingPicker({
               </Typography>
               <Typography>
                 Confirma que a coleta representa os cargos que receberão o
-                resultado? A adoção será aplicada ao salvar a avaliação. O
+                resultado? Os resultados serão aplicados ao salvar a avaliação. O
                 resultado anterior ficará no histórico.
               </Typography>
             </Stack>
@@ -994,7 +1260,7 @@ export function HeatBindingPicker({
           buttons={[
             { text: 'Cancelar', onClick: () => setPartial(null) },
             {
-              text: 'Confirmar adoção parcial',
+              text: 'Confirmar aplicação parcial',
               appearance: 'brand-heavy',
               onClick: () => {
                 if (partial) onAdoptions([...adoptions, partial.decision]);
@@ -1035,7 +1301,7 @@ export function HeatBindingPicker({
             ))}
           <Typography variant="body2">
             A confirmação inclui o fator na origem imediatamente. Salve a ficha
-            para associar a coleta. O resultado não será adotado
+            para associar a coleta. O resultado não será aplicado
             automaticamente.
           </Typography>
         </DialogContent>

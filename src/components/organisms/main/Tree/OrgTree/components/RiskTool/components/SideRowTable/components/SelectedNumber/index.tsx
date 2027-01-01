@@ -10,6 +10,7 @@ import { SelectedNumberProps } from './types';
 export const SelectedNumber: FC<{ children?: any } & SelectedNumberProps> = ({
   handleSelect,
   selectedNumber,
+  selectedTooltip,
   disabledGtEqual = 7,
   handleHelp,
   disabledReason,
@@ -35,9 +36,11 @@ export const SelectedNumber: FC<{ children?: any } & SelectedNumberProps> = ({
         return (
           <STooltip
             key={number}
-            title={tooltipTitle}
+            arrow
+            title={number === selectedNumber && selectedTooltip ? selectedTooltip : tooltipTitle}
           >
             <STSFlex
+              tabIndex={selectedTooltip && number === selectedNumber ? 0 : undefined}
               selected={selectedNumber === number ? 1 : 0}
               onClick={() => {
                 if (isDisabled) {

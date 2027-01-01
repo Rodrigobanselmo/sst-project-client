@@ -50,6 +50,7 @@ import SModal, {
   SModalButtons,
 } from 'components/molecules/SModal';
 import { IDocumentModel } from 'core/interfaces/api/IDocumentModel';
+import { modelFile, ModelFileError } from './modelFile';
 import { api } from 'core/services/apiClient';
 import { useQuery } from 'react-query';
 import { useRouter } from 'next/router';
@@ -62,6 +63,16 @@ import {
   decodeModelDocx,
 } from './pgr-model-builder.types';
 import { PgrWordPreview } from './PgrWordPreview';
+function PreviewProgress({ label }: { label: string }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return <>{label} · {seconds} s</>;
+}
+
 export function PgrModelBuilderPage() {
   const router = useRouter();
   const { isMaster, isValidPermissions } = useAccess();
@@ -234,6 +245,14 @@ export function PgrModelBuilderPage() {
   const [partsError, setPartsError] = useState('');
   const supported = !!selectedModelId || !!catalog.data?.length;
   const settled = JSON.stringify(choices) === JSON.stringify(debounced);
+  const [progress, setProgress] = useState('Preparando o modelo…');
+  const [downloading, setDownloading] = useState(false);
+  async function loadFile(body: object): Promise<PgrModelPreview> {
+    const path = `/pgr-model-builder/${companyId}/saved-models/${selectedModelId}/file/`;
+    const { file, digest, previewNotices } = await modelFile(path + 'pdf', body, setProgress);
+    return { digest, previewNotices, pdfFile: file, wordRequest: { url: path + 'word', body },
+      pdfBase64: '', docxBase64: '', sourceId: Number(selectedModelId), sourceName: selectedModel?.name || '', choices: debounced };
+  }
   const preview = useQuery(
     [
       'pgr-model-builder-preview',
@@ -246,7 +265,9 @@ export function PgrModelBuilderPage() {
       parts,
     ],
     async () =>
-      selectedModelId
+      selectedModelId && workspaceId
+        ? loadFile({ workspaceId, modelScope, parts })
+        : selectedModelId
         ? (
             await api.get<PgrModelPreview>(
               `/pgr-model-builder/${companyId}/saved-models/${selectedModelId}/preview`,
@@ -382,9 +403,13 @@ export function PgrModelBuilderPage() {
       setSaving(false);
     }
   }
-  function download() {
+  async function download() {
     if (!ready || !displayedPreview) return;
-    const blob = new Blob([decodeModelDocx(displayedPreview)], {
+    setDownloading(true);
+    try {
+    const request = displayedPreview.wordRequest;
+    const source = request ? (await modelFile(request.url, request.body)).file : decodeModelDocx(displayedPreview);
+    const blob = new Blob([source], {
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     });
     const url = URL.createObjectURL(blob);
@@ -393,6 +418,9 @@ export function PgrModelBuilderPage() {
     link.download = `modelo-${selectedType.toLowerCase()}.docx`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      enqueueSnackbar(e instanceof ModelFileError ? e.message : 'Falha ao baixar o Word.', { variant: 'error' });
+    } finally { setDownloading(false); }
   }
   if (modelScope === 'system' && !isMaster)
     return (
@@ -558,10 +586,10 @@ export function PgrModelBuilderPage() {
                 {!preview.isError && <CircularProgress size={24} />}
                 <SText>
                   {preview.isError
-                    ? ((preview.error as { response?: { data?: { code?: string; message?: string } } })?.response?.data?.code === 'DOCUMENT_APPLICATION_NOT_READY'
+                    ? preview.error instanceof ModelFileError ? preview.error.message : ((preview.error as { response?: { data?: { code?: string; message?: string } } })?.response?.data?.code === 'DOCUMENT_APPLICATION_NOT_READY'
                         ? (preview.error as { response: { data: { message: string } } }).response.data.message
                         : 'Não foi possível preparar a prévia do documento. Tente novamente.')
-                    : 'Montando as páginas do modelo…'}
+                    : selectedModelId && workspaceId ? <PreviewProgress label={progress} /> : 'Montando as páginas do modelo…'}
                 </SText>
                 {preview.isError && (
                   <SActionButton onClick={() => preview.refetch()}>
@@ -675,10 +703,10 @@ export function PgrModelBuilderPage() {
               <SActionButton
                 appearance="command"
                 startIcon={<SiMicrosoftword size={18} aria-hidden="true" />}
-                disabled={!ready}
+                disabled={!ready || downloading}
                 onClick={download}
               >
-                Baixar simulado
+                {downloading ? 'Preparando Word…' : 'Baixar simulado'}
               </SActionButton>
               <SActionButton
                 appearance="command"
@@ -755,7 +783,7 @@ export function PgrModelBuilderPage() {
                     setPartsError('');
                     try {
                       if (currentSimulation) {
-                        const result = await api.post<PgrModelPreview>(
+                        const result = workspaceId ? { data: await loadFile({ workspaceId, modelScope, simulation: currentSimulation.input, parts: partsDraft }) } : await api.post<PgrModelPreview>(
                           `/pgr-model-builder/${companyId}/saved-models/${selectedModelId}/simulate`,
                           {
                             workspaceId,
@@ -801,7 +829,7 @@ export function PgrModelBuilderPage() {
             initial={currentSimulation?.input}
             onClose={() => setSimulationOpen(false)}
             onApply={async (input) => {
-              const result = await api.post<PgrModelPreview>(
+              const result = workspaceId ? { data: await loadFile({ workspaceId, modelScope, simulation: input, parts }) } : await api.post<PgrModelPreview>(
                 `/pgr-model-builder/${companyId}/saved-models/${selectedModelId}/simulate`,
                 { workspaceId, modelScope, simulation: input, parts },
                 { timeout: 120000 },

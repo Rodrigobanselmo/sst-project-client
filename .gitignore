@@ -45,3 +45,5 @@ yarn-error.log*
 .diag-tmp/
 /test-results/
 /playwright-report/
+
+/public/__local-demo-media/

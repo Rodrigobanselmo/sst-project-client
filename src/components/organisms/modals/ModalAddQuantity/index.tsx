@@ -102,7 +102,13 @@ export const ModalAddQuantity = () => {
       onClose={onCloseUnsaved}
     >
       {data.type === QuantityTypeEnum.HEAT ? (
-        <HeatMeasurementWizard {...props} />
+        data.heatSelection ? (
+          <SModalPaper center p={8} sx={{width:'min(1040px, calc(100vw - 24px))', maxHeight:'90dvh', overflowY:'auto', borderRadius:'24px'}}>
+            <SModalHeader onClose={onCloseUnsaved} title={data.heatFieldSourceName || 'Medições da ficha'} />
+            {data.heatSelection()}
+            <SModalButtons onClose={onCloseUnsaved} buttons={[{text:'Fechar', onClick:onCloseUnsaved}]} />
+          </SModalPaper>
+        ) : <HeatMeasurementWizard key={data.heatFieldOperation} {...props} />
       ) : data.type === QuantityTypeEnum.QUI &&
         String(data.risk?.appendix) === '11' ? (
         <Annex11MeasurementWizard {...props} />

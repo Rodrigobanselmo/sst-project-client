@@ -38,7 +38,15 @@ export function HeatEquipmentPicker({
       loading={isLoading}
       value={options.find((x) => identify(x) === instrument) || null}
       getOptionLabel={(x) =>
-        x.serie + ' · ' + x.marca + ' ' + x.modelo + ' · ' + x.estado
+        x.serie +
+        ' · ' +
+        x.marca +
+        ' ' +
+        x.modelo +
+        ' · ' +
+        (x.estado === 'Não informado'
+          ? 'Estado operacional não informado'
+          : x.estado)
       }
       getOptionDisabled={(x) => /defeito|fora de uso/i.test(x.estado)}
       onChange={(_, x) => {

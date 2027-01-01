@@ -1,8 +1,12 @@
+import { heatEngineChanged } from 'core/utils/heat-engine-change';
+import { heatChangeError, type HeatChange } from 'core/utils/heat-validity';
 import { manualHeatTimes } from 'core/utils/heat-manual-times';
 import type { JobEdit, Adoption, Withdrawal } from '@v2/pages/companies/ho-monitoring/ho-heat-records';
-import { heatNameHistory, type IndependentHeatSheet } from '@v2/pages/companies/ho-monitoring/ho-heat-records';
-import { heatAssessmentForSave } from '../components/HeatForm/heat-wizard-flow';
-import { HeatAssessment, emptyHeatAssessment, calculateHeat, heatSequenceError } from 'core/utils/heat-assessment';
+import { api } from 'core/services/apiClient';
+import { queryClient } from 'core/services/queryClient';
+import { officialHeatApplication, type IndependentHeatSheet } from '@v2/pages/companies/ho-monitoring/ho-heat-records';
+import { heatAssessmentForSave, heatSaveBehavior, heatDraftSession } from '../components/HeatForm/heat-wizard-flow';
+import { HEAT_ENGINE_VERSION, HeatAssessment, emptyHeatAssessment, calculateHeat, heatNumber, heatSequenceError } from 'core/utils/heat-assessment';
 import { hasHeatMeasurement, heatMeasurement, heatMeasurementChanges, heatMeasurementFingerprint } from 'core/utils/heat-measurement-history';
 import { emptyAnnex5Assessment, Annex5RadiologicalAssessment } from 'core/utils/annex5-radiological-assessment';
 import { VibrationMeasurementTimeline, hasVibrationMeasurement, vibrationMeasurementFingerprint } from 'core/utils/vibration-measurement-history';
@@ -25,7 +29,7 @@ import {
 } from 'core/utils/chemical-measurement';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
 
@@ -44,23 +48,38 @@ import { submitQuantityCallback } from './quantity-submission';
 
 export const initialQuantityState = {
   heatSavedAt: '',
+  heatSavedReview: false,
   heatIndependent: false,
+  heatSelection: undefined as undefined | (() => import('react').ReactNode),
+  heatOpenRevision: undefined as undefined | ((id: number) => void),
+  heatOlderNotice: '', heatRevisionIds: [] as number[],
+  heatOtherDays: [] as string[],
+  fieldOrigin: undefined as { revision?: number; id?: string; workspaceId?: string } | undefined,
+  heatTechnicalAction: 'KEEP' as 'KEEP' | 'CONFIRM' | 'CLEAR',
+  heatProfessionalNotes: '',
+  heatCollectors: [] as {id:number;name:string}[],
+  professionalReview: undefined as {notes:string; audit?:{actorId:number; reviewedAt:string}|null; notesAudit?:{actorId:number; reviewedAt:string}|null} | undefined,
   heatNewFieldSheet: false,
+  heatDraft: false,
+  heatDiscardDraft: undefined as undefined | ((newMeasurement: boolean) => Promise<void>),
   heatCollective: false,
   heatSharedReason: '',
   heatTimeReasons: {} as Record<string,string>,
   heatTimeConfirmations: [] as { userId?: number; confirmedAt: string; index: number | null; rows: { id: string; from: number | null; count: number }[] }[],
   heatActors: {} as Record<number,string>,
-  heatNameHistory: [] as {revision: number; name: string; actor: string; createdAt: string}[],
+  heatRevisions: [] as IndependentHeatSheet['revisions'],
   heatBindingIds: [] as string[], heatAdoptions: [] as Adoption[], heatWithdrawals: [] as Withdrawal[], heatJobEdits: [] as JobEdit[], heatSheetId: '',
   heatCompanyId: '',
   heatWorkspaceId: '',
   heatBindingLabel: undefined as string | undefined,
+  heatOpenHistory: false,
   heatFieldOperation: undefined as 'NEW_MEASUREMENT' | 'CORRECTION' | 'VIEW' | undefined,
   heatFieldSourceName: undefined as string | undefined,
+  heatEngineChanged: false,
   heatOriginalMeasurement: undefined as any,
   heatScenarioContext: undefined as string | undefined,
   heatScenarioContextCurrent: undefined as string | undefined,
+  heatResult: undefined as ReturnType<typeof calculateHeat> | undefined,
   heatAssessment: undefined as HeatAssessment | undefined,
   heatMeasurementTimeline: undefined as any,
   homogeneousGroupId: '',
@@ -118,7 +137,7 @@ export const initialQuantityState = {
   selectionReason: '',
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onCreate: (value: any, metadata?: { name: string; riskDataIds: string[]; adoptions:Adoption[];withdrawals:Withdrawal[];jobEdits:JobEdit[] }): unknown => undefined,
+  onCreate: (value: any, metadata?: { saveMode: 'DRAFT' | 'REVIEW'; name: string; riskDataIds: string[]; pendingAdoptions?:Adoption[];adoptions:Adoption[];withdrawals:Withdrawal[];jobEdits:JobEdit[] }): unknown => undefined,
 };
 
 interface ISubmit {
@@ -170,7 +189,7 @@ export const useModalAddQuantity = () => {
   const { onCloseModal } = useModal();
   const initialDataRef = useRef(initialQuantityState);
   const heatOriginalMeasurementRef = useRef(initialQuantityState);
-  const heatSaveRef = useRef<'stay' | 'close' | 'review' | null>(null);
+  const heatSaveRef = useRef<'stay' | 'close' | 'review' | 'apply' | null>(null);
   const journeyRef = useRef<Annex11Journey|undefined>(undefined);
   const initializedPayload = useRef<unknown>(undefined);
 
@@ -181,6 +200,7 @@ export const useModalAddQuantity = () => {
 
   const [measurementError, setMeasurementError] = useState('');
   const [vibrationIntent, setVibrationIntent] = useState<'' | 'CORRECTION' | 'NEW_MEASUREMENT'>('');
+  const [heatPeriodChange,setHeatPeriodChange] = useState<HeatChange>({});
   const [heatIntent, setHeatIntent] = useState<'' | 'CORRECTION' | 'NEW_MEASUREMENT'>('');
   const [radiationIntent, setRadiationIntent] = useState<'' | 'CORRECTION' | 'NEW_MEASUREMENT'>('');
   const [measurementChanges, setMeasurementChanges] = useState<
@@ -237,15 +257,30 @@ export const useModalAddQuantity = () => {
       journeyRef.current = undefined;
       setVibrationIntent('');
       setRadiationIntent('');
-      setHeatIntent(initialData.heatFieldOperation === 'VIEW' ? '' : initialData.heatFieldOperation || '');
+      setHeatPeriodChange({});
+      const linked = initialData.type === QuantityTypeEnum.HEAT && !initialData.heatIndependent && !!initialData.fieldOrigin?.id;
+      const operation = linked ? 'VIEW' : initialData.heatFieldOperation;
+      setHeatIntent(operation === 'VIEW' ? '' : operation || '');
       setValue('chemicalSample', {groupId:'',value:'',evidence:''});
       setData((oldData) => {
         const newData = {
           ...(initialData.type === QuantityTypeEnum.HEAT ? initialQuantityState : oldData),
           ...initialData,
+          heatFieldOperation: operation,
         };
+        if(newData.heatIndependent) newData.heatProfessionalNotes = newData.professionalReview?.notes ?? "";
         if(newData.type===QuantityTypeEnum.HEAT)heatOriginalMeasurementRef.current={...(newData.heatOriginalMeasurement || newData)};
+        if (newData.heatIndependent && operation === 'CORRECTION' && newData.heatAssessment &&
+            heatEngineChanged(heatOriginalMeasurementRef.current)) {
+          newData.heatEngineChanged = true;
+          newData.heatAssessment = { ...newData.heatAssessment, reviewed: false };
+          if (newData.professionalReview) newData.professionalReview = { ...newData.professionalReview, audit: null };
+          if (!newData.heatDraft) newData.heatAdoptions = [];
+        }
         if(newData.type===QuantityTypeEnum.HEAT && newData.heatFieldOperation !== 'VIEW' && newData.heatAssessment && newData.heatScenarioContextCurrent && newData.heatScenarioContextCurrent!==newData.heatScenarioContext)newData.heatAssessment={...newData.heatAssessment,reviewed:false};
+        if (newData.type === QuantityTypeEnum.HEAT && newData.heatAssessment?.reviewed &&
+            newData.heatFieldOperation !== 'VIEW' && (calculateHeat(newData.heatAssessment).nr15.reviewPending || newData.heatAssessment.clothing === 'SHORT'))
+          newData.heatAssessment = { ...newData.heatAssessment, reviewed: false };
         if (newData.type === QuantityTypeEnum.HEAT && !newData.ibtug && !newData.heatAssessment) newData.heatAssessment=emptyHeatAssessment(true, 'DIRECT');
         if (newData.type === QuantityTypeEnum.HEAT && newData.heatAssessment) setValue('clothesType',0);
         if (newData.type === QuantityTypeEnum.RADIATION) setValue('radiologicalAssessment', newData.radiologicalAssessment || emptyAnnex5Assessment());
@@ -288,16 +323,18 @@ export const useModalAddQuantity = () => {
     reset();
   };
 
-  const onCloseUnsaved = () => {
+  const onCloseUnsaved = () => leaveQuantity(onClose);
+  const openHeatRevision = (id: number) => leaveQuantity(() => data.heatOpenRevision?.(id));
+  const leaveQuantity = (leave: () => void) => {
     if (heatSaveRef.current) return;
-    if (data.heatFieldOperation === 'VIEW') { onClose(); return; }
+    if (data.heatFieldOperation === 'VIEW') { leave(); return; }
     const values = getValues();
     if (data.heatFieldOperation) {
       const candidate = data.heatAssessment
         ? { ...data, measuredOn: values.measuredOn || '', selectionReason: values.selectionReason || '' }
         : { ...data, ...values };
-      const comparable = (value: typeof data) => ({...heatMeasurement(value), confirmations:value.heatTimeConfirmations, ...(data.heatIndependent ? {name: value.heatFieldSourceName, binding: value.heatBindingIds, adoptions:value.heatAdoptions,withdrawals:value.heatWithdrawals,jobEdits:value.heatJobEdits} : {})});
-      if (!preventUnwantedChanges(comparable(candidate), comparable(initialDataRef.current), onClose)) onClose();
+      const comparable = (value: typeof data) => ({...heatMeasurement(value), confirmations:value.heatTimeConfirmations, ...(data.heatIndependent ? {collectorIds:value.heatCollectors.map(p=>p.id),notes:value.heatProfessionalNotes,technicalAction:value.heatTechnicalAction,name: value.heatFieldSourceName, binding: value.heatBindingIds, adoptions:value.heatAdoptions,withdrawals:value.heatWithdrawals,jobEdits:value.heatJobEdits} : {})});
+      if (!preventUnwantedChanges(comparable(candidate), comparable(initialDataRef.current), leave)) leave();
       return;
     }
     if (
@@ -311,12 +348,42 @@ export const useModalAddQuantity = () => {
     onClose();
   };
 
-  const onSubmit: SubmitHandler<ISubmit> = async (dataFrom) => {
+  const onSubmit = async (dataFrom: ISubmit) => {
     if (data.heatFieldOperation === 'VIEW') return;
-    const ordinary = heatSaveRef.current === 'stay' || heatSaveRef.current === 'close';
-    const stay = heatSaveRef.current === 'stay';
-    if (ordinary && (data.heatWithdrawals.length || data.heatJobEdits.length || data.heatAdoptions.length)) {
-      setMeasurementError('Confirme as decisões de adoção em Revisão ou desfaça as seleções antes de salvar.');
+    if (heatSaveRef.current === 'apply') {
+      const body = officialHeatApplication(data, dataFrom.measuredOn || '', dataFrom.selectionReason || '');
+      if (!body) {
+        setMeasurementError('A medição mudou. Confira a revisão oficial antes de aplicar.');
+        return;
+      }
+      if (body.adoptions.some(item => item.intent && heatChangeError(item))) {
+        setMeasurementError('Confira a vigência e a justificativa de cada vínculo no item 4.3.');
+        return;
+      }
+      const { heatCompanyId: company, heatWorkspaceId: workspace, heatSheetId: id } = data;
+      setMeasurementError('');
+      try {
+        return await submitQuantityCallback({
+          save: async () => {
+            await api.post(`v2/companies/${company}/workspaces/${workspace}/ho-field-assessments/${id}/link`, body);
+            await Promise.all(['ho-independent-heat','ho-heat-assessments'].map(key =>
+              queryClient.invalidateQueries([key, company, workspace])));
+          },
+          close: () => onClose(),
+          isCancelled: isSstMutationCancelled,
+        });
+      } catch (error: any) {
+        setMeasurementError(error?.response?.data?.message || 'Não foi possível aplicar a revisão. Confira os vínculos.');
+        return;
+      }
+    }
+    const { stay, review, afterSuccess } = heatSaveBehavior(heatSaveRef.current, !!data.heatIndependent);
+    const ordinary = !review;
+    if (review && data.heatAdoptions.some(item => item.intent && heatChangeError(item))) {
+      setMeasurementError('Confira a vigência e a justificativa de cada vínculo no item 4.3.'); return;
+    }
+    if (ordinary && (data.heatWithdrawals.length || data.heatJobEdits.length)) {
+      setMeasurementError('Confirme as decisões de aplicação em Revisão ou desfaça as seleções antes de salvar.');
       return;
     }
     setMeasurementError('');
@@ -511,6 +578,11 @@ export const useModalAddQuantity = () => {
       };
 
     submit.measuredOn = dataFrom.measuredOn || '';
+    if (data.heatIndependent && !data.heatNewFieldSheet && heatIntent === 'NEW_MEASUREMENT' &&
+        !submit.measuredOn) {
+      setMeasurementError('Informe a data da coleta em 1.1.');
+      return;
+    }
     submit.selectedMeasurement =
       data.type === QuantityTypeEnum.QUI
         ? ''
@@ -519,6 +591,12 @@ export const useModalAddQuantity = () => {
     if (data.type === QuantityTypeEnum.HEAT) {
       submit.heatScenarioContext=data.heatScenarioContext;
       if (data.heatAssessment) {
+        const { measurementUncertainty, uncertaintySource } = data.heatAssessment;
+        if ((measurementUncertainty?.trim() || uncertaintySource?.trim()) &&
+            ((heatNumber(measurementUncertainty) ?? 0) <= 0 || !uncertaintySource?.trim())) {
+          setMeasurementError('Em Equipamentos, informe a incerteza positiva do IBUTG e sua fonte ou deixe ambos em branco.');
+          return;
+        }
         const orderError = heatSequenceError(data.heatAssessment);
         if (orderError) { setMeasurementError('1.3 Estabilização e medições — ' + orderError); return; }
         const result=calculateHeat(data.heatAssessment);
@@ -534,13 +612,23 @@ export const useModalAddQuantity = () => {
         submit.mw=result.metabolism===null?'':String(result.metabolism);
         submit.clothesType=result.adjustment??'';
         submit.isAcclimatized=data.heatAssessment.acclimatization==='YES';
-        if (ordinary) submit.heatAssessment = heatAssessmentForSave(
+        if(data.heatIndependent) {
+
+          submit.collectorIds=data.heatCollectors.map(p=>p.id);
+          submit.professionalReview={action:data.heatTechnicalAction,notes:data.heatProfessionalNotes};
+        }
+        if (ordinary && (!data.heatIndependent || data.heatAssessment.reviewed)) submit.heatAssessment = heatAssessmentForSave(
           data.heatAssessment, heatIntent === 'NEW_MEASUREMENT' ? undefined : heatOriginalMeasurementRef.current, submit,
         );
       }
-      if(hasHeatMeasurement(heatOriginalMeasurementRef.current) && (heatIntent === 'NEW_MEASUREMENT' || heatMeasurementChanges(heatOriginalMeasurementRef.current,submit).length)) {
+      if (ordinary && data.heatEngineChanged && submit.heatAssessment) submit.heatAssessment = {...submit.heatAssessment, reviewed:false};
+      if(hasHeatMeasurement(heatOriginalMeasurementRef.current) && (data.heatEngineChanged || heatIntent === 'NEW_MEASUREMENT' || heatMeasurementChanges(heatOriginalMeasurementRef.current,submit).length)) {
         if(!heatIntent){setMeasurementError('Escolha corrigir a medição atual ou adicionar uma nova medição.');return;}
-        submit.heatMeasurementChange={intent:heatIntent,expectedCurrent:heatMeasurementFingerprint(heatOriginalMeasurementRef.current)};
+        if (!data.heatIndependent) {
+          const error = heatChangeError({...heatPeriodChange,intent:heatIntent},heatOriginalMeasurementRef.current?.heatMeasurementTimeline?.effectiveFrom);
+          if(error){setMeasurementError(error);return;}
+        }
+        submit.heatMeasurementChange={...heatPeriodChange,...(data.heatEngineChanged && review && {reviewedEngine:HEAT_ENGINE_VERSION}),intent:heatIntent,expectedCurrent:heatMeasurementFingerprint(heatOriginalMeasurementRef.current)};
       }
     }
     if (data.type === QuantityTypeEnum.RADIATION) {
@@ -561,11 +649,13 @@ export const useModalAddQuantity = () => {
       }
     }
     try {
-      await submitQuantityCallback({
+      return await submitQuantityCallback({
         save: async () => {
           const saved = await data.onCreate?.(submit, data.heatIndependent ? {
+            saveMode: review ? 'REVIEW' : 'DRAFT',
             name: data.heatFieldSourceName!.trim(), riskDataIds: data.heatBindingIds,
             withdrawals: data.heatWithdrawals, jobEdits: data.heatJobEdits,
+            pendingAdoptions: ordinary ? data.heatAdoptions : [],
             adoptions: ordinary ? [] : data.heatAdoptions,
           } : undefined) as {quantity: any; sheet?: IndependentHeatSheet} | undefined;
           if (!stay) return;
@@ -573,20 +663,31 @@ export const useModalAddQuantity = () => {
           if (!quantity || (!data.heatIndependent && heatMeasurementChanges(submit, quantity).length))
             throw Error('A gravação foi enviada, mas não foi possível conferir a versão salva. Reabra a ficha antes de continuar.');
           heatOriginalMeasurementRef.current = quantity;
-          setHeatIntent('CORRECTION');
+          setHeatPeriodChange({});
+          const drafting = ordinary && data.heatIndependent;
+          const repeating = drafting && !data.heatNewFieldSheet && heatIntent === 'NEW_MEASUREMENT';
+          setHeatIntent(repeating ? 'NEW_MEASUREMENT' : data.heatIndependent ? 'CORRECTION' : '');
           const patch = {
-            heatOriginalMeasurement: quantity,
-            heatMeasurementTimeline: quantity.heatMeasurementTimeline,
+            heatDraft: drafting,
+            heatEngineChanged: drafting && data.heatEngineChanged,
+            heatOriginalMeasurement: drafting ? data.heatOriginalMeasurement : quantity,
+            heatCollectors: quantity.heatCollectors ?? [],
+            professionalReview: quantity.professionalReview,
+            heatTechnicalAction: 'KEEP' as const,
+            heatProfessionalNotes: quantity.professionalReview?.notes ?? '',
+            heatMeasurementTimeline: drafting ? data.heatMeasurementTimeline : quantity.heatMeasurementTimeline,
             heatCollective: false,
             heatSharedReason: '',
             heatTimeReasons: {},
             heatTimeConfirmations: [],
             heatActors: saved?.sheet ? Object.fromEntries(saved.sheet.revisions.map(r => [r.actor?.id, r.actor?.name])) : data.heatActors,
-            heatFieldOperation: 'CORRECTION' as const,
+            heatFieldOperation: repeating ? 'NEW_MEASUREMENT' as const : 'CORRECTION' as const,
             heatNewFieldSheet: false,
-            heatSavedAt: new Date().toLocaleTimeString('pt-BR'),
-            heatNameHistory: heatNameHistory(saved?.sheet),
-            heatFieldSourceName: saved?.sheet?.name ?? data.heatFieldSourceName,
+            ...afterSuccess,
+            heatSavedReview: review,
+            heatSavedAt: new Date().toLocaleString('pt-BR'),
+            heatRevisions: saved?.sheet?.revisions ?? [],
+            heatFieldSourceName: quantity.draftName ?? saved?.sheet?.name ?? data.heatFieldSourceName,
           };
           initialDataRef.current = { ...data, ...quantity, ...patch };
           setData(old => ({ ...old, ...patch,
@@ -594,7 +695,9 @@ export const useModalAddQuantity = () => {
             ibtug: quantity.ibtug, mw: quantity.mw, clothesType: quantity.clothesType,
             isAcclimatized: quantity.isAcclimatized, heatScenarioContext: quantity.heatScenarioContext,
             measuredOn: quantity.measuredOn, selectionReason: quantity.selectionReason,
-            heatAssessment: old.heatAssessment === data.heatAssessment ? quantity.heatAssessment : old.heatAssessment,
+            ...(drafting ? heatDraftSession(old) : {
+              heatAssessment: old.heatAssessment === data.heatAssessment ? quantity.heatAssessment : old.heatAssessment,
+            }),
           }));
         },
         close: () => { if (!stay) onClose(); },
@@ -633,23 +736,27 @@ export const useModalAddQuantity = () => {
   },[]);
   const resetSample = () => {setMeasurementChanges({});setMeasurementError('');setValue('chemicalSample.value','');setValue('chemicalSample.evidence','');};
   const manualTimes = heatIntent === 'NEW_MEASUREMENT' ? [] : manualHeatTimes(
-    heatOriginalMeasurementRef.current?.heatAssessment?.situations, data.heatAssessment?.situations, data.heatTimeConfirmations,
+    (data.heatDraft ? initialDataRef.current : heatOriginalMeasurementRef.current)?.heatAssessment?.situations, data.heatAssessment?.situations, data.heatTimeConfirmations,
   );
   const collective = manualTimes.length > 1 && data.heatCollective;
   const missingReason = manualTimes.find(item => !data.heatTimeReasons[item.id]?.trim?.());
   const reasonError = collective
     ? (data.heatSharedReason.trim() ? '' : 'Informe a justificativa coletiva dos horários alterados.')
     : missingReason ? 'Justifique a alteração manual de horário da situação ' + (missingReason.index + 1) + '.' : '';
-  const submitHeat = async (mode: 'stay' | 'close' | 'review') => {
+  const submitHeat = async (mode: 'stay' | 'close' | 'review' | 'apply') => {
     if (heatSaveRef.current || data.heatFieldOperation === 'VIEW') return;
     heatSaveRef.current = mode;
-    try { await handleSubmit(onSubmit)(); }
+    let saved = false;
+    try {
+      await handleSubmit(async values => { saved = (await onSubmit(values)) === 'SAVED'; })();
+      return saved;
+    }
     finally { heatSaveRef.current = null; }
   };
   return {
     manualTimes, reasonError, collective,
     heatHasExisting: hasHeatMeasurement(heatOriginalMeasurementRef.current),
-    heatIntent, setHeatIntent,
+    heatIntent, setHeatIntent, heatPeriodChange, setHeatPeriodChange,
     vibrationIntent,
     radiationIntent,
     setRadiationIntent,
@@ -662,6 +769,7 @@ export const useModalAddQuantity = () => {
     measurementError,
     registerModal,
     onCloseUnsaved,
+    openHeatRevision,
     onClose,
     onSubmit,
     submitHeat,

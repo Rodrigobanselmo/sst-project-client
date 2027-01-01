@@ -1,6 +1,7 @@
 export interface SelectedNumberProps {
   handleHelp?: () => void;
   handleSelect?: (number: number) => void;
+  selectedTooltip?: React.ReactNode;
   selectedNumber?: number;
   disabledGtEqual?: number;
   disabledReason?: string;

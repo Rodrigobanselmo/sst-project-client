@@ -1,4 +1,5 @@
-import { TextField, MenuItem } from '@mui/material';
+import { HeatValidity } from './HeatValidity';
+
 import { HeatFieldSheet } from './HeatFieldSheet';
 import { emptyHeatAssessment } from 'core/utils/heat-assessment';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
@@ -23,9 +24,11 @@ export const HeatForm = (props: IUseModalQuantity) => {
   if (data.heatAssessment) return <HeatFieldSheet {...props} />;
   return (
     <SFlex width={['100%', 600, 800]} direction="column" mt={8}>
-      {props.heatHasExisting&&!data.heatFieldOperation&&<TextField select label="Como deseja salvar esta atualização?" value={props.heatIntent} onChange={e=>props.setHeatIntent(e.target.value as typeof props.heatIntent)}>
-        <MenuItem value="">Escolha ao alterar a medição</MenuItem><MenuItem value="CORRECTION">Corrigir a medição atual</MenuItem><MenuItem value="NEW_MEASUREMENT">Adicionar nova medição mantendo a anterior</MenuItem>
-      </TextField>}
+      {props.heatHasExisting && !data.heatIndependent && data.heatFieldOperation !== 'VIEW' && (
+          <HeatValidity value={{...props.heatPeriodChange,intent:props.heatIntent || undefined}}
+            start={data.heatOriginalMeasurement?.heatMeasurementTimeline?.effectiveFrom}
+            onChange={v=>{props.setHeatIntent(v.intent || '');props.setHeatPeriodChange(v);}} />
+        )}
       <Alert severity="info">Resultado anterior preservado. A ficha de campo permite calcular e revisar separadamente NR-15, NR-9 e NHO 06. A conversão não inventa leituras para o resultado existente.</Alert>
       <SActionButton appearance="brand-light" onClick={()=>{setValue('clothesType',0);setData(old=>({...old,heatAssessment:emptyHeatAssessment(true, 'DIRECT')}));}}>Preparar ficha de campo a partir de novas leituras</SActionButton>
       <SText mb={4} color="text.label" fontSize={14}>

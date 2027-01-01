@@ -50,9 +50,10 @@ export function formatInventoryEpis(epis: RiskInventoryEpi[] | null | undefined)
  */
 export function inventoryProbabilityText(row: Pick<
   RiskInventoryRow,
-  'isQuantity' | 'qualitativeProbability' | 'persistedProbability' | 'quantitativeProbability'
+  'isQuantity' | 'qualitativeProbability' | 'persistedProbability' | 'quantitativeProbability' | 'quantitativeProbabilityText'
 >): string {
   if (row.isQuantity) {
+    if (row.quantitativeProbabilityText) return row.quantitativeProbabilityText;
     const probability = row.quantitativeProbability?.probability;
     return probability === 6
       ? 'Critério quantitativo — Risco grave e iminente'

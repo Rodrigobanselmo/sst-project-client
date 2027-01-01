@@ -1,3 +1,6 @@
+import { heatRevisionNotice } from 'core/utils/heat-revision-notice';
+import { heatProbabilityTip } from 'components/organisms/modals/ModalAddQuantity/components/HeatForm/HeatProbabilityTip';
+import STooltip from 'components/atoms/STooltip';
 import { heatScenarioContext } from 'core/utils/heat-measurement-history';
 import { RadiationAssessmentScopeDialog } from '@v2/features/sst-operational/RadiationAssessmentScopeDialog';
 import { isRadiationReviewRisk } from 'core/utils/radiation-review';
@@ -106,6 +109,8 @@ const ProbabilityColumnContent: FC<
 }) => {
   const chemicalPresentation = data?.isQuantity ? chemicalRiskPresentation(risk, data?.json) : null;
   const quantitative = data?.isQuantity ? data?.quantitativeProbability : undefined;
+  const revisionNotice = heatRevisionNotice(data?.json);
+  const heatTip = heatProbabilityTip(data?.json, quantitative);
   const matrixInfo = quantitativeMatrixInfo(quantitative, data?.ro);
   const dataSelect = {} as Partial<IUpsertRiskData>;
   const { onStackOpenModal } = useModal();
@@ -233,6 +238,7 @@ const ProbabilityColumnContent: FC<
       >
         <Box sx={{ width: 120, flexShrink: 0 }}>
           <SelectedNumber
+            selectedTooltip={heatTip}
             informationalExclamation={!zeroExposureHold ? matrixInfo : undefined}
             handleSelect={(number) => {
               if (data?.isQuantity) {
@@ -269,7 +275,17 @@ const ProbabilityColumnContent: FC<
       </SFlex>
       <ZeroExposureProbabilitySuggestion risk={risk} row={data} onAdopt={()=>handleSelect({probability:1})} disabled={probabilityLockByPlan && allowedLockedProbability!==1} disabledReason={CURRENT_PROBABILITY_LOCKED_REASON}/>
       {zeroExposureHold && <SText fontSize={10} color="error.main" sx={{ maxWidth: 180 }}>{ZERO_EXPOSURE_HOLD_REASON}</SText>}
-      {data?.isQuantity && <SText fontSize={10} color="text.secondary" sx={{maxWidth:180}}>{matrixInfo ? 'Sem correspondência na matriz' : quantitative?.probability && quantitative.probability <= 5 ? `P${quantitative.probability} — determinada pelo resultado quantitativo` : quantitative?.reason || 'Probabilidade quantitativa pendente de correspondência.'}</SText>}
+      {data?.isQuantity && data.quantitativeMeasurement?.split(' · ').map((reading) => (
+        <SText key={reading} fontSize={12} sx={{ maxWidth: '100%', overflowWrap: 'anywhere', whiteSpace: 'normal', fontWeight: 600 }}>
+          {reading}
+        </SText>
+      ))}
+      {revisionNotice && (
+        <SText fontSize={11} color="text.primary" sx={{ maxWidth: 180, whiteSpace: 'normal', fontWeight: 600 }}>
+          {revisionNotice}
+        </SText>
+      )}
+      {data?.isQuantity && <STooltip arrow title={heatTip}><span tabIndex={heatTip ? 0 : undefined} style={{cursor: heatTip ? "help" : undefined}}><SText fontSize={10} color="text.secondary" sx={{maxWidth:180}}>{matrixInfo ? 'Sem correspondência na matriz' : quantitative?.probability && quantitative.probability <= 5 ? `P${quantitative.probability} — determinada pelo resultado quantitativo` : quantitative?.reason || 'Probabilidade quantitativa pendente de correspondência.'}</SText></span></STooltip>}
       {probabilityCaption ? (
         <SText
           fontSize={10}

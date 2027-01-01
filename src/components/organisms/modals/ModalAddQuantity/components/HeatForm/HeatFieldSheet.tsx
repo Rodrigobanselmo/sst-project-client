@@ -1,3 +1,10 @@
+import { heatPeriod } from 'core/utils/heat-validity';
+import { HeatComparison } from './HeatComparison';
+import {changeLabel,changeValue} from './heat-history';
+import { HeatNhoResult } from './HeatNhoResult';
+import { HeatNr9Result } from './HeatNr9Result';
+import { HeatNr15Result } from './HeatNr15Result';
+import { HeatCalculation } from './HeatCalculation';
 import { HeatEquipmentPicker } from '@v2/pages/companies/ho-monitoring/HeatEquipmentPicker';
 import { HeatActivitySuggestion } from './HeatActivitySuggestion';
 import { heatReuse } from './heat-reuse';
@@ -34,7 +41,7 @@ import {
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { SCircularCheckbox } from '@v2/components/atoms/SCircularCheckbox/SCircularCheckbox';
 import {
-  calculateHeat,
+  calculateHeat, savedHeatForHygiene,
   heatReadingSchedule,
   heatCollectionPeriod,
   withHeatEnd,
@@ -48,7 +55,6 @@ import {
   HeatAssessment,
   HEAT_CLOTHING,
 } from 'core/utils/heat-assessment';
-import { HEAT_ACTIVITIES } from 'core/utils/heat-tables';
 import type { IUseModalQuantity } from '../../hooks/useModalAddQuantity';
 
 const f = (n: number | null | undefined) =>
@@ -1050,18 +1056,6 @@ function SensorReadings({
   );
 }
 
-const labels: Record<string, string> = {
-  CHARACTERIZED: 'Insalubridade caracterizada — grau médio (20%)',
-  NOT_CHARACTERIZED: 'Insalubridade não caracterizada pelo critério avaliado',
-  OUT_OF_SCOPE: 'Fora do âmbito do Anexo 3',
-  PENDING: 'Pendente de revisão profissional',
-  INCONCLUSIVE: 'Inconclusivo — informações insuficientes',
-  ACCEPTABLE: 'Condição aceitável pelo critério examinado',
-  ACTION_EXCEEDED: 'Nível de ação ultrapassado',
-  UNCERTAINTY: 'Região de incerteza',
-  LIMIT_EXCEEDED: 'Limite de exposição ultrapassado',
-  ACCLIMATIZATION_REQUIRED: 'Falta definir a aclimatização',
-};
 export type HeatFieldSection =
   | 'planning'
   | 'readings'
@@ -1074,12 +1068,14 @@ export type HeatFieldSection =
   | 'nr15'
   | 'nr9'
   | 'nho06'
+  | 'comparison'
   | 'pending'
   | 'consent'
   | 'history';
 export function HeatFieldSheet(
   props: IUseModalQuantity & {
     section?: HeatFieldSection;
+    comparisonDate?: string;
     reviewAllowed?: boolean;
     summaryView?: boolean;
     onLocate?: (field: string) => void;
@@ -1089,7 +1085,11 @@ export function HeatFieldSheet(
     !props.section || sections.includes(props.section);
   const { data, setData, setValue, heatIntent, setHeatIntent } = props;
   const a = data.heatAssessment!;
-  const result = calculateHeat(a);
+  const result = (data.heatFieldOperation === 'VIEW' && savedHeatForHygiene(data)) || calculateHeat(a);
+  const hasUncertainty = !!(a.measurementUncertainty?.trim() || a.uncertaintySource?.trim());
+  const technicalReviewed = data.heatIndependent
+    ? data.heatTechnicalAction === 'KEEP' && !!data.professionalReview?.audit
+    : a.reviewed;
   const plan = heatPlanning(a.situations);
   const { user } = useAuth();
   const update = (
@@ -1156,90 +1156,6 @@ export function HeatFieldSheet(
       }),
     }));
     setValue('clothesType', 0);
-  };
-  const changeLabel = (field: string) => {
-    const labels: Record<string, string> = {
-      ibtug: 'IBUTG sem ajuste',
-      mw: 'Metabolismo médio',
-      clothesType: 'Ajuste de roupa',
-      isAcclimatized: 'Aclimatização',
-      measuredOn: 'Data da medição',
-      selectedMeasurement: 'Resultado selecionado',
-      selectionReason: 'Observações',
-      environment: 'Ambiente',
-      artificialSource: 'Fonte artificial',
-      routine: 'Rotina',
-      acclimatization: 'Aclimatização',
-      clothing: 'Vestimenta',
-      hood: 'Capuz',
-      instrument: 'Medidor',
-      calibration: 'Calibração',
-      representative: 'Representatividade',
-      stabilized: 'Procedimento das leituras',
-      reviewed: 'Revisão profissional',
-      location: 'Local',
-      task: 'Atividade real',
-      activityId: 'Atividade análoga',
-      minutes: 'Permanência',
-      time: 'Início',
-      endTime: 'Fim',
-      nextDay: 'Início no dia seguinte',
-      solar: 'Carga solar direta',
-      sensors: 'Sensores',
-      mode: 'Modo de leitura',
-      directValue: 'IBUTG do equipamento',
-      declared: 'Estabilização declarada',
-      samples: 'Amostras em intervalos fixos',
-      interval: 'Intervalo de amostragem',
-      variableConfirmed: 'Análise das variações',
-      tbn: 'Bulbo úmido natural',
-      tg: 'Globo',
-      tbs: 'Bulbo seco',
-      periodRationale: 'Justificativa da representatividade do período',
-      stabilizationMinutes: 'Tempo de estabilização (min)',
-      version: 'Versão',
-    };
-    const parts = field.split('.');
-    if (parts[0] === 'heatAssessment') parts.shift();
-    return parts
-      .map((v: string, i: number) =>
-        v === 'situations'
-          ? 'Situação'
-          : v === 'readings'
-            ? 'Leitura'
-            : /^\d+$/.test(v)
-              ? String(Number(v) + 1)
-              : labels[v] || v,
-      )
-      .join(' / ');
-  };
-  const changeValue = (field: string, value: any) => {
-    if (value === null || value === undefined || value === '')
-      return 'não informado';
-    if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
-    if (field.endsWith('activityId'))
-      return (
-        HEAT_ACTIVITIES.find((v) => v.id === value)?.label || String(value)
-      );
-    if (field.endsWith('clothing'))
-      return HEAT_CLOTHING.find((v) => v.id === value)?.label || String(value);
-    return (
-      (
-        {
-          YES: 'Sim',
-          NO: 'Não',
-          UNKNOWN: 'A definir',
-          CLOSED: 'Fechado',
-          SIMPLE: 'Simplificado · Série de IBUTGs',
-          DIRECT: 'Simplificado · IBUTG representativo',
-          VARIABLE: 'Variações térmicas significativas',
-          DETAILED: 'Detalhado',
-          OPEN: 'A céu aberto',
-          DAILY: 'Rotina diária',
-          NON_ROUTINE: 'Eventual / não rotineira',
-        } as Record<string, string>
-      )[value] || String(value)
-    );
   };
   const period = heatCollectionPeriod(a.situations);
   const move = (index: number, offset: number) => {
@@ -1436,6 +1352,28 @@ export function HeatFieldSheet(
                 onChange={(e) => update({ calibration: e.target.value })}
                 helperText="Verifique se a calibração era adequada na data da coleta."
               />
+              {(a.acclimatization === 'NO' || hasUncertainty) && (
+                <>
+                  <TextField
+                    label="Incerteza expandida do IBUTG médio (± °C) · opcional"
+                    value={a.measurementUncertainty ?? ''}
+                    inputProps={{ inputMode: 'decimal', maxLength: 32 }}
+                    error={hasUncertainty && (heatNumber(a.measurementUncertainty) ?? 0) <= 0}
+                    onChange={(e) => update({ measurementUncertainty: e.target.value || undefined })}
+                    helperText="Para não aclimatizados, use a incerteza da avaliação completa. A incerteza de calibração isolada não é suficiente."
+                  />
+                  {hasUncertainty && (
+                    <TextField
+                      label="Fonte da incerteza de medição"
+                      value={a.uncertaintySource ?? ''}
+                      inputProps={{ maxLength: 1000 }}
+                      error={!a.uncertaintySource?.trim()}
+                      onChange={(e) => update({ uncertaintySource: e.target.value || undefined })}
+                      helperText="Identifique a memória de cálculo ou o relatório técnico."
+                    />
+                  )}
+                </>
+              )}
             </>
           )}
         </Box>
@@ -2009,7 +1947,10 @@ export function HeatFieldSheet(
                   <Typography variant="body2">
                     Local: {s.location || 'Ainda não identificado'} ·{' '}
                     {heatCount(s)} {heatCount(s) === 1 ? 'leitura' : 'leituras'}{' '}
-                    · IBUTG: {f(result.situations[i].mean)} °C
+                    ·{' '}
+                    <Box component="strong" color="primary.main" fontWeight={700}>
+                      IBUTG: {result.situations[i].mean == null ? 'Pendente' : f(result.situations[i].mean) + ' °C'}
+                    </Box>
                   </Typography>
                 )}
                 {show('readings') && s.mode === 'DIRECT' && (
@@ -2265,22 +2206,7 @@ export function HeatFieldSheet(
           {!props.section && (
             <Typography variant="h6">Memória de cálculo</Typography>
           )}
-          <Typography>
-            Tempo: {f(result.minutes)} min · IBUTG ponderado sem ajuste por
-            vestimenta:{' '}
-            {result.raw == null ? (
-              '— °C'
-            ) : (
-              <Box
-                component="strong"
-                sx={{ color: 'primary.main', fontWeight: 700 }}
-              >
-                {f(result.raw)} °C
-              </Box>
-            )}{' '}
-            · Metabolismo médio: {f(result.metabolism)} W · Ajuste por
-            vestimenta (NHO 06): {f(result.adjustment)} °C
-          </Typography>
+          <HeatCalculation a={a} result={result} />
           {!result.valid && (
             <Alert severity="warning">
               Prévia incompleta. Para concluir a avaliação, resolva as
@@ -2299,97 +2225,24 @@ export function HeatFieldSheet(
             gap: 10,
           }}
         >
-          {show('nr15') && (
-            <Stack spacing={4}>
-              {!props.section && (
-                <Typography variant="h6">NR-15 — Anexo 3</Typography>
-              )}
-              <Typography>{labels[result.nr15.status]}</Typography>
-              <Typography>
-                IBUTG ajustado: {f(result.nr15.value)} °C · Limite:{' '}
-                {f(result.nr15.limit)} °C
-              </Typography>
-              <Typography variant="body2">
-                Apoio metodológico: NHO 06, 3ª ed. A igualdade não constitui
-                ultrapassagem.
-              </Typography>
-            </Stack>
-          )}
+          {show('nr15') && <HeatNr15Result a={a} result={result} />}
           {show('nr9') && (
-            <Stack spacing={4}>
-              {!props.section && (
-                <Typography variant="h6">NR-9 — prevenção</Typography>
-              )}
-              <Typography>
-                {result.valid ? labels[result.nr9.band] : 'Prévia incompleta'}
-              </Typography>
-              <Typography>
-                IBUTG ajustado: {f(result.nr9.value)} °C · Nível de ação:{' '}
-                {f(result.nr9.action)} °C · Limite: {f(result.nr9.limit)} °C
-              </Typography>
-              {result.nr9.actionPending && (
-                <Typography variant="body2">
-                  O metabolismo médio está fora do domínio da tabela de nível de
-                  ação; essa comparação preventiva requer apreciação específica.
-                </Typography>
-              )}
-              {result.nr9.clothingPending && (
-                <Alert severity="warning">
-                  A roupa não tem incremento próprio no Quadro 4 da NR-9. É
-                  necessário esclarecimento técnico para esse critério.
-                </Alert>
-              )}
-              {result.adjustment !== result.nr9.adjustment && (
-                <Typography variant="body2">
-                  Diferença de vestimenta: a NR-9 mantém seu Quadro 4; a
-                  avaliação NHO usa a terceira edição.
-                </Typography>
-              )}
-            </Stack>
+            <HeatNr9Result
+              a={a}
+              result={result}
+              technicalReviewed={technicalReviewed}
+            />
           )}
           {show('nho06') && (
-            <Stack spacing={4}>
-              {!props.section && (
-                <Typography variant="h6">NHO 06 — 3ª edição</Typography>
-              )}
-              <Typography>
-                {result.valid ? labels[result.nho06.band] : 'Prévia incompleta'}
-              </Typography>
-              <Typography>
-                IBUTG ajustado: {f(result.value)} °C · Limite:{' '}
-                {f(result.nho06.limit)} °C
-              </Typography>
-              {a.acclimatization === 'YES' && (
-                <Typography>
-                  Região de incerteza:{' '}
-                  {result.nho06.uncertainty?.map(f).join(' a ') || '—'} °C
-                </Typography>
-              )}
-              <Typography>
-                {result.nho06.ceilingExceeded
-                  ? 'Teto ultrapassado em situação térmica.'
-                  : 'Nenhuma ultrapassagem de teto demonstrada nas faixas calculáveis.'}
-              </Typography>
-              {result.nho06.ceilingPending && (
-                <Typography variant="body2">
-                  Há metabolismo de situação fora do domínio da tabela de teto;
-                  esse ponto requer apreciação específica.
-                </Typography>
-              )}
-            </Stack>
+            <HeatNhoResult
+              a={a}
+              result={result}
+              technicalReviewed={technicalReviewed}
+            />
           )}
         </Box>
       )}
-      {show('nho06') && (
-        <Stack spacing={3}>
-          {result.nho06.ceiling.map((c, i) => (
-            <Typography key={c.id} variant="body2">
-              Situação {i + 1}: IBUTG ajustado {f(c.value)} °C · teto{' '}
-              {f(c.limit)} °C{c.relation === 'ABOVE' ? ' — ultrapassado' : ''}
-            </Typography>
-          ))}
-        </Stack>
-      )}
+      {props.section === 'comparison' && <HeatComparison data={data} measuredOn={props.comparisonDate} a={a} r={result} />}
       {show('pending') &&
         (result.missing.length > 0 || result.nr15.scopeMissing.length > 0) && (
           <Alert severity="warning">
@@ -2440,6 +2293,7 @@ export function HeatFieldSheet(
                     heatAssessment: {
                       ...old.heatAssessment!,
                       reviewed: e.target.checked,
+                      nr15ReviewEdition: e.target.checked && a.clothing === 'POLYOLEFIN' ? 2017 : undefined,
                     },
                   }))
                 }
@@ -2532,7 +2386,7 @@ export function HeatFieldSheet(
                 .map((h: any, i: number) => (
                   <Box key={i} sx={{ py: 4 }}>
                     <Typography variant="body2">
-                      {h.replacedAt} · revisão {h.revision}
+                      {h.replacedAt} · revisão {h.revision} · {heatPeriod(h)} {h.reason && ' · ' + h.reason}
                     </Typography>
                     {kind === 'CORRECTION' ? (
                       h.changes.map((c: any, j: number) => (

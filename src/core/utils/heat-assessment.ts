@@ -1,16 +1,16 @@
 import { HEAT_ACTIVITIES, HEAT_TABLES } from './heat-tables';
 
-export const HEAT_ENGINE_VERSION = 'NHO06-2025/1';
+export const HEAT_ENGINE_VERSION = 'HEAT/4-NR9-NR15-2017-NHO06-2025';
 export const HEAT_CLOTHING = [
-  { id: 'SHORT', label: 'Calça e camisa de manga curta', nho: -1, nr9: null },
-  { id: 'UNIFORM', label: 'Calça e camisa de manga longa', nho: 0, nr9: 0 },
-  { id: 'COVERALL', label: 'Macacão de tecido simples', nho: 0, nr9: 0 },
-  { id: 'SMS', label: 'Macacão de polipropileno SMS', nho: 0.5, nr9: 0.5 },
-  { id: 'POLYOLEFIN', label: 'Macacão de poliolefina', nho: 1, nr9: 2 },
-  { id: 'DOUBLE', label: 'Vestimenta de tecido duplo', nho: 3, nr9: 3 },
-  { id: 'APRON', label: 'Avental longo de manga longa impermeável ao vapor', nho: 4, nr9: 4 },
-  { id: 'VAPOR', label: 'Macacão impermeável ao vapor', nho: 10, nr9: 10 },
-  { id: 'VAPOR_OVER', label: 'Macacão impermeável ao vapor sobre a roupa de trabalho', nho: 12, nr9: 12 },
+  { id: 'SHORT', label: 'Calça e camisa de manga curta', nho: -1, nr9: null, nr15: null },
+  { id: 'UNIFORM', label: 'Calça e camisa de manga longa', nho: 0, nr9: 0, nr15: 0 },
+  { id: 'COVERALL', label: 'Macacão de tecido simples', nho: 0, nr9: 0, nr15: 0 },
+  { id: 'SMS', label: 'Macacão de polipropileno SMS', nho: 0.5, nr9: 0.5, nr15: 0.5 },
+  { id: 'POLYOLEFIN', label: 'Macacão de poliolefina', nho: 1, nr9: 2, nr15: 2 },
+  { id: 'DOUBLE', label: 'Vestimenta de tecido duplo', nho: 3, nr9: 3, nr15: 3 },
+  { id: 'APRON', label: 'Avental longo de manga longa impermeável ao vapor', nho: 4, nr9: 4, nr15: 4 },
+  { id: 'VAPOR', label: 'Macacão impermeável ao vapor', nho: 10, nr9: 10, nr15: 10 },
+  { id: 'VAPOR_OVER', label: 'Macacão impermeável ao vapor sobre a roupa de trabalho', nho: 12, nr9: 12, nr15: 12 },
 ] as const;
 export type SensorRow = { tbn: string; tg: string; tbs: string };
 export type HeatSituation = {
@@ -195,9 +195,12 @@ export type HeatAssessment = {
   hood: boolean;
   instrument: string;
   calibration: string;
+  measurementUncertainty?: string;
+  uncertaintySource?: string;
   representative: boolean;
   stabilized: boolean;
   reviewed: boolean;
+  nr15ReviewEdition?: 2017;
   situations: HeatSituation[];
 };
 export function emptyHeatAssessment(field = false, initialMode: 'DIRECT' | 'SIMPLE' = 'SIMPLE'): HeatAssessment {
@@ -230,7 +233,7 @@ export function validHeatAssessment(a: any): a is HeatAssessment {
     object(a) &&
     a.version === 1 &&
     Object.keys(a).every((k) =>
-      ['version', 'environment', 'artificialSource', 'routine', 'acclimatization', 'clothing', 'hood', 'instrument', 'calibration', 'representative', 'stabilized', 'reviewed', 'situations'].includes(
+      ['version', 'environment', 'artificialSource', 'routine', 'acclimatization', 'clothing', 'hood', 'instrument', 'calibration', 'measurementUncertainty', 'uncertaintySource', 'representative', 'stabilized', 'reviewed', 'nr15ReviewEdition', 'situations'].includes(
         k,
       ),
     ) &&
@@ -238,11 +241,14 @@ export function validHeatAssessment(a: any): a is HeatAssessment {
     ['YES', 'NO', 'UNKNOWN'].includes(a.artificialSource) &&
     ['DAILY', 'NON_ROUTINE', 'UNKNOWN'].includes(a.routine) &&
     ['YES', 'NO', 'UNKNOWN'].includes(a.acclimatization) &&
+    (a.nr15ReviewEdition === undefined || a.nr15ReviewEdition === 2017) &&
     text(a.clothing, 50) &&
     (a.clothing === '' || HEAT_CLOTHING.some((c) => c.id === a.clothing)) &&
     ['hood', 'representative', 'stabilized', 'reviewed'].every((k) => typeof a[k] === 'boolean') &&
     text(a.instrument, 500) &&
     text(a.calibration, 1000) &&
+    (a.measurementUncertainty === undefined || text(a.measurementUncertainty, 32)) &&
+    (a.uncertaintySource === undefined || text(a.uncertaintySource, 1000)) &&
     Array.isArray(a.situations) &&
     a.situations.length > 0 &&
     a.situations.length <= 100 &&
@@ -349,6 +355,8 @@ export function calculateHeat(a: HeatAssessment) {
   if (metabolismReady && !limit) need('situations', 'O metabolismo médio está fora do domínio das tabelas; é necessária avaliação técnica específica, sem extrapolar o limite.');
   const adjustment = clothes ? clothes.nho + (a.hood ? 1 : 0) : null;
   const nr9Adjustment = clothes && clothes.nr9 !== null ? clothes.nr9 + (a.hood ? 1 : 0) : null;
+  const nr15Adjustment = clothes && clothes.nr15 !== null ? clothes.nr15 + (a.hood ? 1 : 0) : null;
+  const nr15Value = raw !== null && nr15Adjustment !== null ? raw + nr15Adjustment : null;
   const value = raw !== null && adjustment !== null ? raw + adjustment : null;
   const nr9Value = raw !== null && nr9Adjustment !== null ? raw + nr9Adjustment : null;
   const valid = missing.length === 0;
@@ -358,25 +366,29 @@ export function calculateHeat(a: HeatAssessment) {
   if (a.routine === 'UNKNOWN') scopeMissing.push('Defina se a situação integra a rotina diária ou se é eventual/não rotineira.');
   const excluded = (a.environment === 'OPEN' && a.artificialSource === 'NO') || a.routine === 'NON_ROUTINE';
   if (excluded) scopeMissing.length = 0;
-  const relation = value !== null && limit ? compare(value, limit[1]) : null;
+  if (!excluded && clothes?.nr15 === null)
+    scopeMissing.push('A vestimenta de manga curta não tem incremento no Quadro 2 da NHO 06 de 2017. O ajuste exige avaliação técnica específica.');
+  const relation = nr15Value !== null && limit ? compare(nr15Value, limit[1]) : null;
+  const reviewPending = !excluded && a.reviewed && clothes?.id === 'POLYOLEFIN' && a.nr15ReviewEdition !== 2017;
   const nr15Status = excluded
     ? a.reviewed
       ? 'OUT_OF_SCOPE'
       : 'PENDING'
-    : scopeMissing.length || !valid || !limit || value === null
+    : scopeMissing.length || !valid || !limit || nr15Value === null
       ? 'INCONCLUSIVE'
-      : !a.reviewed
+      : !a.reviewed || reviewPending
         ? 'PENDING'
         : relation === 'ABOVE'
           ? 'CHARACTERIZED'
           : 'NOT_CHARACTERIZED';
   const ceiling = situations.map((s) => {
-    // Tabela 3 começa em 240 W: não extrapolar valores ausentes abaixo/acima do domínio.
-    const row = s.metabolism !== null ? heatLookup(HEAT_TABLES.ceiling, s.metabolism) : null;
+    // Tabela 3: a primeira linha abrange M ≤ 240 W.
+    const row = s.metabolism !== null ? heatLookup(HEAT_TABLES.ceiling, Math.max(240, s.metabolism)) : null;
     const point = s.mean === null ? null : s.peak ?? s.mean;
     const corrected = point !== null && adjustment !== null ? point + adjustment : null;
-    return { id: s.id, value: corrected, limit: row?.[1] ?? null, relation: corrected !== null && row ? compare(corrected, row[1]) : null };
+    return { id: s.id, reference: row?.[0] ?? null, value: corrected, limit: row?.[1] ?? null, relation: corrected !== null && row ? compare(corrected, row[1]) : null };
   });
+  const nhoAccl = a.routine === 'NON_ROUTINE' ? 'NO' : a.acclimatization;
   const band = (v: number | null, accl: string) => {
     if (v === null || !limit) return 'INCONCLUSIVE';
     if (accl === 'UNKNOWN') return 'ACCLIMATIZATION_REQUIRED';
@@ -404,7 +416,7 @@ export function calculateHeat(a: HeatAssessment) {
     metabolism,
     adjustment,
     value,
-    nr15: { status: nr15Status, outOfScope: excluded, scopeMissing, value, limit: limit?.[1] ?? null, limitMetabolism: limit?.[0] ?? null, relation },
+    nr15: { status: nr15Status, outOfScope: excluded, scopeMissing, reviewPending, edition: 2017, adjustment: nr15Adjustment, value: nr15Value, limit: limit?.[1] ?? null, limitMetabolism: limit?.[0] ?? null, relation },
     nr9: {
       value: nr9Value,
       adjustment: nr9Adjustment,
@@ -415,14 +427,113 @@ export function calculateHeat(a: HeatAssessment) {
       clothingPending: !!clothes && clothes.nr9 === null,
     },
     nho06: {
+      edition: 2025,
+      adjustment,
       value,
       action: action?.[1] ?? null,
-      limit: a.acclimatization === 'NO' ? (action?.[1] ?? null) : a.acclimatization === 'YES' ? (limit?.[1] ?? null) : null,
+      limit: nhoAccl === 'NO' ? (action?.[1] ?? null) : nhoAccl === 'YES' ? (limit?.[1] ?? null) : null,
       uncertainty: uncertainty ? [uncertainty[1], uncertainty[2]] : null,
-      band: band(value, a.acclimatization),
+      band: band(value, nhoAccl),
       ceiling,
       ceilingExceeded: ceiling.some((c) => c.relation === 'ABOVE'),
-      ceilingPending: ceiling.some((c) => c.limit === null),
+      ceilingPending: ceiling.some((c) => c.relation === null),
     },
   };
+}
+
+/** Only a complete preventive comparison can supply the PGR. */
+export function heatPgrValues(result: ReturnType<typeof calculateHeat>) {
+  const { value, limit, band } = result.nr9;
+  if (!result.valid || value == null || limit == null || !Number.isFinite(value) || !Number.isFinite(limit) ||
+      band === 'INCONCLUSIVE' || band === 'ACCLIMATIZATION_REQUIRED') return null;
+  return { value, limit };
+}
+
+// Internal preventive policy. The NR-9 comparison and NR-15 conclusion remain independent.
+export function heatOccupationalRisk(a: HeatAssessment, r = calculateHeat(a)) {
+  if (r.nho06.ceilingExceeded) return heatGrade(6, 'Valor teto da NHO 06 ultrapassado em situação térmica, independentemente da média.');
+  const pgr = heatPgrValues(r);
+  if (!pgr) return heatGrade(0, 'Complete a avaliação preventiva da NR-9.');
+  return preventiveGrade(a, pgr, a.acclimatization === 'YES', r.nr9.band, r.nho06.uncertainty, 'NR-9');
+}
+
+const heatGrade = (level: 0|1|2|3|4|5|6, reason: string) => ({
+    level, reason, label: ['Pendente', 'Muito baixo', 'Baixo', 'Moderado', 'Alto', 'Muito alto', 'Interromper atividades'][level],
+  });
+
+export function preventiveGrade(
+  a: HeatAssessment, pgr: {value:number;limit:number}, acclimatized:boolean,
+  band:string, uncertainty:number[] | null, source:'NR-9'|'NHO 06'|'NR-15',
+) {
+  const relation = compare(pgr.value, pgr.limit);
+  if (relation === 'ABOVE') return heatGrade(5, 'O IBUTG ultrapassou o limite da ' + source + '.');
+  if (relation === 'EQUAL') return heatGrade(4, 'O IBUTG igualou o limite da ' + source + ', sem ultrapassá-lo.');
+  const margin = pgr.limit - pgr.value;
+  const hasU = !!(a.measurementUncertainty?.trim() || a.uncertaintySource?.trim());
+  const u = heatNumber(a.measurementUncertainty);
+  if (hasU && (u === null || u <= 0 || !a.uncertaintySource?.trim()))
+    return heatGrade(0, 'Informe a incerteza expandida positiva do IBUTG e sua fonte.');
+
+  // Internal preventive bands. Compare before rounding, independently of legal conclusions.
+  let grade: ReturnType<typeof heatGrade>;
+  if (compare(margin, 0.5) !== 'ABOVE')
+    grade = heatGrade(4, 'O IBUTG está a até 0,5 °C abaixo do limite da ' + source + '.');
+  else if (acclimatized) {
+    if (uncertainty && compare(pgr.value, uncertainty[0]) !== 'BELOW')
+      grade = heatGrade(3, 'O IBUTG atingiu a região de incerteza da Tabela 4 da NHO 06.');
+    else if (band === 'ACCEPTABLE')
+      grade = heatGrade(1, 'O IBUTG não ultrapassou o nível de ação.');
+    else grade = heatGrade(2, 'Nível de ação ultrapassado, abaixo da região de incerteza.');
+  } else if (compare(margin, 1) !== 'ABOVE')
+    grade = heatGrade(3, 'Margem superior a 0,5 °C e de até 1 °C.');
+  else if (compare(margin, 2) !== 'ABOVE')
+    grade = heatGrade(2, 'Margem superior a 1 °C e de até 2 °C.');
+  else grade = heatGrade(1, 'Margem superior a 2 °C.');
+
+  if (hasU && u !== null && compare(pgr.value + u, pgr.limit) !== 'BELOW') {
+    const note = 'O intervalo de medição alcança ou ultrapassa o limite.';
+    return grade.level < 3 ? heatGrade(3, note) : { ...grade, reason: grade.reason + ' ' + note };
+  }
+  return hasU ? grade : { ...grade, reason: grade.reason + ' Incerteza de medição não documentada.' };
+}
+
+// Historical measurements without a frozen PGR decision retain the original grading.
+export function historicalHeatRisk(a: HeatAssessment, r: ReturnType<typeof calculateHeat>) {
+  // Revision risk is independent of the PGR decision applied to each destination.
+  const frozen = (r as typeof r & {
+    revisionRisk?: ReturnType<typeof heatOccupationalRisk> & { engine: string };
+  }).revisionRisk;
+  if (frozen && frozen.engine === r.version && Number.isInteger(frozen.level) &&
+      frozen.level >= 0 && frozen.level <= 6 && typeof frozen.label === 'string' &&
+      typeof frozen.reason === 'string' && frozen.label.trim() && frozen.reason.trim()) {
+    return { level: frozen.level, label: frozen.label, reason: frozen.reason };
+  }
+  if (r.version === HEAT_ENGINE_VERSION || r.nho06.ceilingExceeded) return heatOccupationalRisk(a, r);
+  const pgr = heatPgrValues(r);
+  if (!pgr || compare(pgr.value, pgr.limit) !== 'BELOW') return heatOccupationalRisk(a, r);
+  const acclimatized = a.acclimatization === 'YES';
+  const band = r.nr9.band;
+  const uncertainty = r.nho06.uncertainty;
+  if (acclimatized) {
+    if (band === 'ACCEPTABLE') return heatGrade(1, 'O IBUTG não ultrapassou o nível de ação.');
+    if (uncertainty && compare(pgr.value, uncertainty[0]) !== 'BELOW')
+      return heatGrade(3, 'O IBUTG preventivo atingiu a região de incerteza da Tabela 4 da NHO 06.');
+    return heatGrade(2, 'Nível de ação ultrapassado, abaixo da região de incerteza.');
+  }
+  const u = heatNumber(a.measurementUncertainty);
+  if (!a.measurementUncertainty?.trim() && !a.uncertaintySource?.trim())
+    return heatGrade(2, 'Abaixo do limite. Sem incerteza de medição documentada, a margem não foi confirmada.');
+  if (u === null || u <= 0 || !a.uncertaintySource?.trim())
+    return heatGrade(0, 'Informe a incerteza expandida positiva do IBUTG e sua fonte.');
+  return compare(pgr.value + u, pgr.limit) === 'BELOW'
+    ? heatGrade(1, 'O intervalo de medição permanece abaixo do limite.')
+    : heatGrade(3, 'A média está abaixo do limite, mas o intervalo de medição alcança ou ultrapassa o limite.');
+}
+
+// Read-only hygiene views retain the original calculation. Editing always uses live inputs.
+export function savedHeatForHygiene(data: { heatResult?: ReturnType<typeof calculateHeat> }) {
+  const r = data.heatResult;
+  return r?.version && r.nr9 && r.nr15 && r.nho06 && Array.isArray(r.missing) &&
+    Array.isArray(r.situations) && Array.isArray(r.nr15.scopeMissing) && Array.isArray(r.nho06.ceiling)
+    ? r : undefined;
 }

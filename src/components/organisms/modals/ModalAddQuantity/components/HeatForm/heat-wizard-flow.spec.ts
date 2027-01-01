@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { emptyHeatAssessment } from 'core/utils/heat-assessment';
-import { heatAssessmentForSave, heatStepCompletion, heatDraftAssessment, heatFieldTarget, heatWizardSections, HEAT_WIZARD_STEPS } from './heat-wizard-flow';
+import { heatApplicationBasis, heatApplicationReady, heatDraftSession, heatComparisonKey, heatAdvanceAction, heatSaveBehavior, heatAssessmentForSave, heatStepCompletion, heatDraftAssessment, heatFieldTarget, heatWizardSections, HEAT_WIZARD_STEPS } from './heat-wizard-flow';
 const assessment=emptyHeatAssessment();
 assessment.situations[0].readings=['25','25','25','25','26'];
 const before=JSON.stringify(assessment);
@@ -33,6 +33,17 @@ Object.assign(complete.situations[0], {time:'10:00', task:'Teste', location:'A',
 const linked = heatWizardSections(complete, 'Ficha', true, {hasBinding:true});
 assert.deepEqual(heatStepCompletion(linked), [true,true,true,false]);
 assert.equal(linked[3][2].state, 'complete');
+const viewedKey = heatComparisonKey(complete);
+const comparison = () => heatWizardSections(complete, 'Ficha', true, {
+  comparisonViewed: viewedKey === heatComparisonKey(complete),
+})[2].find(item => item.id === 'comparison')!;
+assert.equal(linked[2].find(item => item.id === 'comparison')!.statusLabel, 'Informativo');
+assert.equal(comparison().state, 'complete');
+assert.equal(comparison().statusLabel, 'Consultado');
+const changed = JSON.parse(JSON.stringify(complete));
+changed.situations[0].readings.fill('30');
+assert.notEqual(heatComparisonKey(changed), viewedKey);
+assert.notEqual(heatComparisonKey({...complete, measurementUncertainty:'0,5', uncertaintySource:'Certificado'}), viewedKey);
 complete.reviewed = true;
 const marked = heatWizardSections(complete, 'Ficha', true, {hasDate:true, reviewPending:true});
 assert.equal(marked[3][3].state, 'pending');
@@ -123,3 +134,42 @@ draft.calibration='Certificado';
 assert.equal(forward().length,0);
 draft.situations[0].minutes='20';
 assert(heatWarningsBefore(warnings(),seen,1,2,0,2,false).some(w=>w.id==='planning'));
+
+const reviewedSave = heatSaveBehavior('review', true);
+assert.equal(reviewedSave.stay, true);
+assert.equal(reviewedSave.review, true);
+assert.deepEqual(reviewedSave.afterSuccess, {heatAdoptions:[],heatWithdrawals:[],heatJobEdits:[]});
+assert.deepEqual(heatSaveBehavior('stay', true), {stay:true,review:false,afterSuccess:{}});
+assert.deepEqual(heatSaveBehavior('close', true), {stay:false,review:false,afterSuccess:{}});
+assert.equal(heatSaveBehavior('review', false).stay, false);
+
+assert.equal(heatAdvanceAction(false,false,false),null);
+assert.equal(heatAdvanceAction(true,false,true),null);
+assert.equal(heatAdvanceAction(true,false,false)?.mode,'stay');
+assert.equal(heatAdvanceAction(true,true,true)?.mode,'review');
+assert.equal(heatAdvanceAction(true,true,false)?.mode,'review');
+
+for (const action of ['CONFIRM', 'KEEP', 'CLEAR']) {
+  const form = {
+    heatAssessment: { reviewed: action !== 'CLEAR' },
+    professionalReview: action === 'KEEP' ? { audit: { actorId: 1 } } : undefined,
+    heatTechnicalAction: action,
+    heatProfessionalNotes: 'Teste',
+  };
+  const draft = { heatAssessment: { reviewed: false }, professionalReview: undefined };
+  assert.deepEqual({ ...draft, ...heatDraftSession(form) }, form);
+  assert.equal(draft.heatAssessment.reviewed, false);
+}
+
+const collectionDay = '2026-06-18';
+const selectedBasis = heatApplicationBasis(complete, collectionDay);
+assert.equal(heatApplicationBasis({...complete, reviewed: false, nr15ReviewEdition: undefined}, collectionDay), selectedBasis);
+assert.notEqual(heatApplicationBasis({...complete, instrument: 'outro instrumento'}, collectionDay), selectedBasis);
+assert.notEqual(heatApplicationBasis(complete, '2026-11-18'), selectedBasis);
+const calculated = calculateHeat(complete);
+const readyResult = {...calculated, valid:true, nr15:{...calculated.nr15, scopeMissing:[]}};
+for (const legal of [false,true]) for (const technical of [false,true]) {
+  assert.equal(heatApplicationReady(legal, technical, collectionDay, readyResult), legal && technical);
+}
+assert.equal(heatApplicationReady(true,true,'',readyResult),false);
+assert.equal(heatApplicationReady(true,true,collectionDay,{...readyResult,valid:false}),false);

@@ -1,6 +1,9 @@
+import { useRouter } from 'next/router';
+import { HeatCollectionChoices } from './HeatCollectionChoices';
+import { HeatSimulator } from './HeatSimulator';
 import { HeatBindingPicker, useHeatSources } from './HeatBindingPicker';
 import { ModalAutomateSubOffice } from 'components/organisms/modals/ModalAutomateSubOffice';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useQuery } from 'react-query';
 import {
@@ -21,9 +24,7 @@ import {
 } from '@mui/material';
 import AddOutlined from '@mui/icons-material/AddOutlined';
 import RefreshOutlined from '@mui/icons-material/RefreshOutlined';
-import LinkOutlined from '@mui/icons-material/LinkOutlined';
-import EditOutlined from '@mui/icons-material/EditOutlined';
-import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
+import { HeatListRow, HeatListFilters } from './HeatListRow';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { STableSearch } from '@v2/components/organisms/STable/addons/addons-table/STableSearch/STableSearch';
 import { outlinedMaterialTableSx } from '@v2/components/organisms/STable/common/outlined-table.styles';
@@ -44,10 +45,16 @@ import {
   bindingIds,
   HeatSource,
   heatCollections,
+  canEditCollection,
+  collectionVersions,
+  latestHeatCollection,
+  compareHeatDays,
+  linkedHeatCollection,
+  latestHeatRevision,
   heatCollectionStatus,
   independentHeatSource,
-  heatNameHistory,
   heatSheetWriter,
+  nextHeatCollection,
   IndependentHeatSheet,
   heatBindingName,
 } from './ho-heat-records';
@@ -61,11 +68,6 @@ const ModalAddQuantity = dynamic(
 );
 const date = (value?: string) =>
   value ? value.split('-').reverse().join('/') : 'Não informada';
-const number = (value: unknown) =>
-  value === '' || value == null
-    ? '—'
-    : Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 4 });
-
 export function HoHeatMonitoring({
   companyId,
   workspaceId,
@@ -78,6 +80,8 @@ export function HoHeatMonitoring({
   const [editingLink, setEditingLink] = useState<IndependentHeatSheet | null>(
     null,
   );
+  const [linkTarget, setLinkTarget] = useState<HeatCollection | null>(null);
+  const [linkChoices, setLinkChoices] = useState<HeatCollection[]>([]);
   const [linkSaving, setLinkSaving] = useState(false);
   const [linkError, setLinkError] = useState('');
   const fieldEndpoint = `v2/companies/${companyId}/workspaces/${workspaceId}/ho-field-assessments`;
@@ -97,7 +101,7 @@ export function HoHeatMonitoring({
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [limit, setLimit] = useState(10);
-  const { onStackOpenModal } = useModal();
+  const { onStackOpenModal, onOpenOrReplaceModal } = useModal();
   const mutation = useMutUpsertRiskData();
   const query = useHeatSources(companyId, workspaceId);
   const bindingNames = useMemo(
@@ -122,11 +126,52 @@ export function HoHeatMonitoring({
       ]),
     [query.data, sheetsQuery.data],
   );
-  const filtered = records.filter((record) =>
-    `${record.source.name} ${bindingName(record.source)} ${date(record.quantity.measuredOn)} ${heatCollectionStatus(record)}`
-      .toLocaleLowerCase('pt-BR')
-      .includes(search.toLocaleLowerCase('pt-BR')),
+  const grouped = useMemo(() => {
+    const groups = new Map<HeatSource, HeatCollection[]>();
+    for (const item of records) {
+      if (!groups.has(item.source)) groups.set(item.source, []);
+      groups.get(item.source)!.push(item);
+    }
+    return groups;
+  }, [records]);
+  const [view, setView] = useState('Atuais');
+  const [status, setStatus] = useState('');
+  const sources = useMemo(
+    () => new Map(query.data?.map((row) => [row.id, row])),
+    [query.data],
   );
+  const indexed = useMemo(
+    () =>
+      records.map((record) => ({
+        record,
+        state: heatCollectionStatus(record),
+      })),
+    [records],
+  );
+  const matches = indexed.filter(({ record, state }) =>
+    [
+      record.source.name,
+      bindingName(record.source),
+      date(record.quantity.measuredOn),
+      state,
+      ...(record.quantity.heatCollectors ?? []).map(
+        (p: { name: string }) => p.name,
+      ),
+    ]
+      .join(' ')
+      .toLocaleLowerCase('pt-BR')
+      .includes(search.trim().toLocaleLowerCase('pt-BR')),
+  );
+  const scoped = matches.filter(
+    ({ record }) => view === 'Todas' || latestHeatCollection(record) === (view === 'Atuais'),
+  );
+  const visible = scoped.filter((row) => !status || row.state === status);
+  // Paginate sheets after filtering measurements. Keep the newest matching row as the summary.
+  const shown = new Map<HeatSource, typeof visible[number]>();
+  for (const row of visible) {
+    if (!shown.has(row.record.source)) shown.set(row.record.source, row);
+  }
+  const filtered = Array.from(shown.values()).sort((a, b) => compareHeatDays(a.record, b.record));
   const currentPage = Math.min(
     page,
     Math.max(0, Math.ceil(filtered.length / limit) - 1),
@@ -135,9 +180,58 @@ export function HoHeatMonitoring({
     source: HeatSource,
     operation: 'NEW_MEASUREMENT' | 'CORRECTION' | 'VIEW',
     record?: HeatCollection,
+    history = false,
+    replace = false,
   ) => {
-    const quantity =
-      operation === 'NEW_MEASUREMENT'
+    const choices = grouped.get(source) ?? heatCollections([source]);
+    if (operation === 'NEW_MEASUREMENT' && !replace && !source.json?.heatDrafts?.new) {
+      const edits = choices.filter(item => canEditCollection(item) &&
+        source.json?.heatDrafts?.[item.collectionRevision ?? 'current']);
+      if (edits.length) {
+        onStackOpenModal(ModalEnum.QUANTITY_ADD, {
+          type: 'HEAT', heatFieldOperation: 'VIEW', heatFieldSourceName: source.name,
+          heatSelection: () => <Stack spacing={4} my={5}>
+            <Typography component="h2" color="text.primary" fontWeight={600}>
+              Há uma edição em andamento nesta ficha
+            </Typography>
+            {edits.map(item => (
+              <SActionButton key={item.id} appearance="brand-light"
+                onClick={() => open(source, 'CORRECTION', item, false, true)}>
+                Retomar edição de {date(item.quantity.measuredOn)} · Rev. {item.corrections.length + 1}
+              </SActionButton>
+            ))}
+            <SActionButton appearance="glass"
+              onClick={() => open(source, 'NEW_MEASUREMENT', undefined, false, true)}>
+              Iniciar outra medição e manter o rascunho
+            </SActionButton>
+          </Stack>,
+        });
+        return;
+      }
+    }
+    if (!record && choices.length > 1 && operation !== 'NEW_MEASUREMENT' && !history) {
+      onStackOpenModal(ModalEnum.QUANTITY_ADD, {
+        type: 'HEAT', heatFieldOperation: 'VIEW', heatFieldSourceName: source.name,
+        heatSelection: () => <Stack spacing={4} my={5}>
+          <Typography component="h2" color="text.primary" fontWeight={600}>
+            {operation === 'CORRECTION' ? 'Selecione a medição para corrigir' : 'Selecione a medição para consultar'}
+          </Typography>
+          {operation === 'CORRECTION' && choices.some(item => !canEditCollection(item)) && <Typography color="text.secondary">Registros antigos sem ficha estruturada estão disponíveis apenas para consulta.</Typography>}
+          <HeatCollectionChoices records={choices} correcting={operation === 'CORRECTION'}
+            choose={item => open(source, canEditCollection(item) ? operation : 'VIEW', item, false, true)} />
+        </Stack>,
+      });
+      return;
+    }
+    if (!record && operation !== 'NEW_MEASUREMENT') record = choices[0];
+    if (record && !canEditCollection(record)) operation = 'VIEW';
+    const slot = operation === 'NEW_MEASUREMENT' ? 'new' : String(record?.collectionRevision ?? 'current');
+    const draft = operation === 'VIEW' ? undefined : source.json?.heatDrafts?.[slot];
+    const base = record?.quantity ?? source.json;
+    const quantity = draft ?? (
+      operation === 'NEW_MEASUREMENT' && source.fieldSheet?.revision
+        ? nextHeatCollection(source.json)
+        : operation === 'NEW_MEASUREMENT'
         ? {
             type: 'HEAT',
             ibtug: '',
@@ -149,7 +243,8 @@ export function HoHeatMonitoring({
             selectedMeasurement: '',
             heatAssessment: emptyHeatAssessment(true, 'DIRECT'),
           }
-        : record?.quantity || source.json || {};
+        : record?.quantity || source.json || {});
+    let lastSheet = source.fieldSheet;
     const saveSheet =
       source.fieldSheet &&
       heatSheetWriter(
@@ -157,39 +252,75 @@ export function HoHeatMonitoring({
         fieldEndpoint,
         async (url, body) =>
           (await api.post<IndependentHeatSheet>(url, body)).data,
+        record?.collectionRevision,
       );
-    onStackOpenModal(ModalEnum.QUANTITY_ADD, {
+    const latest = choices[0]?.quantity.measuredOn;
+    const head = record && latestHeatRevision(choices, record);
+    (replace ? onOpenOrReplaceModal : onStackOpenModal)(ModalEnum.QUANTITY_ADD, {
       ...quantity,
+      heatDraft: !!quantity.draftOnly,
+      heatDiscardDraft: source.fieldSheet && operation !== 'VIEW' ? async (newMeasurement: boolean) => {
+        if (!lastSheet || lastSheet.quantity.draftOnly) return;
+        const sheet = (await api.post<IndependentHeatSheet>(fieldEndpoint + '/' + lastSheet.id + '/discard-draft', {
+          revision: lastSheet.revision, newMeasurement, collectionRevision: record?.collectionRevision,
+        })).data;
+        const restored = independentHeatSource(sheet);
+        const official = heatCollections([restored]).find(item =>
+          record?.collectionRevision == null ? item.current : item.collectionRevision === record.collectionRevision);
+        void sheetsQuery.refetch();
+        if (!official) throw Error('Medição indisponível');
+        open(restored, 'VIEW', official, false, true);
+      } : undefined,
+      heatMeasurementTimeline: draft && slot !== 'new' ? base.heatMeasurementTimeline : quantity.heatMeasurementTimeline,
+      heatOpenRevision: head ? (id: number) => {
+        const selected = linkedHeatCollection(choices, source.fieldSheet!.id, String(id));
+        if (selected) open(source, selected.snapshotOnly ? 'VIEW' : 'CORRECTION', selected, false, true);
+      } : undefined,
+      heatRevisionIds: head ? collectionVersions(head.quantity.heatMeasurementTimeline).reverse() : [],
+      heatOtherDays: choices.filter(item => item !== record).map(item => item.quantity.measuredOn).filter(Boolean),
+      heatOlderNotice: record && (record.latestByDate === false || !choices.includes(record))
+        ? (latest && latest > quantity.measuredOn
+          ? 'Há medições mais recentes nesta ficha. A última coleta é de ' + date(latest) + '.'
+          : record.snapshotOnly ? '' : 'Você está consultando uma coleta anterior desta ficha.') : '',
       id: source.id,
       homogeneousGroupId: source.homogeneousGroupId,
       heatFieldOperation: operation,
-      heatFieldSourceName: source.name,
+      heatOpenHistory: history,
+      heatFieldSourceName: draft?.draftName ?? source.name,
       heatBindingLabel: bindingName(source),
       heatIndependent: !!source.fieldSheet,
       heatNewFieldSheet: source.fieldSheet?.revision === 0,
-      heatNameHistory: heatNameHistory(source.fieldSheet),
+      heatRevisions: source.fieldSheet?.revisions ?? [],
       heatActors: Object.fromEntries(
         (source.fieldSheet?.revisions || []).map((r) => [
           r.actor?.id,
           r.actor?.name,
         ]),
       ),
-      heatBindingIds: bindingIds(source.fieldSheet),
+      heatBindingIds: quantity.draftBindingIds ?? bindingIds(source.fieldSheet),
       heatSheetId: source.fieldSheet?.id,
-      heatAdoptions: [],
+      heatAdoptions:
+        (operation === 'CORRECTION' || !!draft) &&
+        source.fieldSheet &&
+        user?.id &&
+        String(quantity.adoptionDraft?.actorId) === String(user.id)
+          ? quantity.adoptionDraft.items
+          : [],
       heatWithdrawals: [],
       heatJobEdits: [],
       heatCompanyId: companyId,
       heatWorkspaceId: workspaceId,
-      heatOriginalMeasurement: source.json,
+      heatOriginalMeasurement: record?.current === false ? base : source.json,
       heatScenarioContextCurrent: source.heatScenarioContextCurrent,
       risk: source.riskFactor,
       type: 'HEAT',
       onCreate: async (
         value: any,
         metadata?: {
+          saveMode: 'DRAFT' | 'REVIEW';
           name: string;
           riskDataIds: string[];
+          pendingAdoptions?: Adoption[];
           adoptions: Adoption[];
           withdrawals: Withdrawal[];
           jobEdits: JobEdit[];
@@ -199,8 +330,12 @@ export function HoHeatMonitoring({
           throw new Error('A consulta não permite salvar alterações.');
         if (saveSheet) {
           const sheet = await saveSheet(value, metadata);
+          lastSheet = sheet;
           await Promise.all([sheetsQuery.refetch(), query.refetch()]);
-          return { quantity: sheet.quantity, sheet };
+          const selected = metadata?.saveMode === 'DRAFT' && sheet.quantity.heatDrafts?.[value.heatMeasurementChange?.intent === 'NEW_MEASUREMENT' ? 'new' : String(record?.collectionRevision ?? 'current')] || (record?.collectionRevision == null
+            ? sheet.quantity : sheet.quantity.fieldUpdates?.[record.collectionRevision]);
+          if (!selected) throw Error('Não foi possível conferir a medição salva. Reabra a ficha.');
+          return { quantity: selected, sheet };
         }
         await mutation.mutateAsync({
           id: source.id,
@@ -219,6 +354,24 @@ export function HoHeatMonitoring({
     });
   };
 
+  const { query: route } = useRouter();
+  const requested = typeof route.editarFicha === 'string' ? route.editarFicha : '';
+  const opened = useRef('');
+  const revision = route.revisaoMedicao;
+  const linked = requested && (revision === undefined
+    ? records.find(record => record.current && record.source.fieldSheet?.id === requested)
+    : linkedHeatCollection(records, requested, String(revision)));
+  const newest = route.ultimaRevisao === '1';
+  const target = linked && newest ? latestHeatRevision(records, linked) : linked;
+  const ready = requested && route.tabWorkspaceId === workspaceId && sheetsQuery.isSuccess && query.isSuccess &&
+    !query.isFetching && !sheetsQuery.isFetching;
+  useEffect(() => {
+    const key = requested + '/' + revision + '/' + newest;
+    if (!ready || !target || opened.current === key) return;
+    opened.current = key;
+    open(target.source, revision !== undefined && !newest ? 'VIEW' : canEditCollection(target) ? 'CORRECTION' : 'VIEW', revision === undefined ? undefined : target);
+  }, [ready, requested, revision, newest, target, open]);
+
   const openNew = () =>
     open(
       independentHeatSource({
@@ -233,6 +386,9 @@ export function HoHeatMonitoring({
       'NEW_MEASUREMENT',
     );
   const editLink = (sheet: IndependentHeatSheet) => {
+    const options = records.filter(item => item.source.fieldSheet === sheet && canEditCollection(item));
+    setLinkChoices(options);
+    setLinkTarget(options.length === 1 ? options[0] : null);
     setEditingLink(sheet);
     setSelected(bindingIds(sheet));
     setAdoptions([]);
@@ -241,12 +397,13 @@ export function HoHeatMonitoring({
     setLinkError('');
   };
   const saveLink = async () => {
-    if (!editingLink) return;
+    if (!editingLink || !linkTarget) return;
     setLinkSaving(true);
     setLinkError('');
     try {
       await api.post(`${fieldEndpoint}/${editingLink.id}/link`, {
         revision: editingLink.revision,
+        collectionRevision: linkTarget.collectionRevision,
         name: sheetName.trim(),
         simulation: editingLink.simulation,
         riskDataIds: selected,
@@ -292,6 +449,7 @@ export function HoHeatMonitoring({
         >
           Adicionar avaliação de campo
         </SActionButton>
+        <HeatSimulator companyId={companyId} toolbar />
         <SActionButton
           appearance="command"
           startIcon={<RefreshOutlined />}
@@ -301,6 +459,9 @@ export function HoHeatMonitoring({
           Atualizar
         </SActionButton>
       </STableSearch>
+      {ready && !target && (
+        <Alert severity="warning">A ficha ou a revisão vinculada não está disponível neste estabelecimento.</Alert>
+      )}
       {(query.isError || sheetsQuery.isError) && (
         <Alert severity="error">
           Não foi possível consultar as fichas. Use Atualizar para tentar
@@ -315,22 +476,30 @@ export function HoHeatMonitoring({
         !query.isError &&
         !sheetsQuery.isError && (
           <>
+            <HeatListFilters
+              view={view}
+              status={status}
+              matches={matches}
+              scoped={scoped}
+              change={(next, filter) => {
+                setView(next);
+                setStatus(filter);
+                setPage(0);
+              }}
+            />
             <TableContainer sx={outlinedMaterialTableSx}>
               <Table
                 aria-label="Avaliações de campo de calor"
-                sx={{ minWidth: 1000 }}
+                sx={{ minWidth: 940 }}
               >
                 <TableHead>
                   <TableRow>
                     {[
-                      'Identificação da ficha',
-                      'Vínculos',
+                      'Identificação da avaliação',
                       'Data da coleta',
-                      'IBUTG sem ajuste (°C)',
-                      'Metabolismo (W)',
+                      'IBTG considerado',
+                      'Metabolismo',
                       'Situação',
-                      'Última edição por',
-                      'Correções',
                       'Ações',
                     ].map((label) => (
                       <TableCell key={label}>{label}</TableCell>
@@ -340,75 +509,27 @@ export function HoHeatMonitoring({
                 <TableBody>
                   {filtered
                     .slice(currentPage * limit, (currentPage + 1) * limit)
-                    .map((record) => (
-                      <TableRow key={record.id}>
-                        <TableCell sx={{ minWidth: 240 }}>
-                          {record.source.name}
-                        </TableCell>
-                        <TableCell sx={{ minWidth: 180 }}>
-                          {bindingName(record.source)}
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                          {date(record.quantity.measuredOn)}
-                        </TableCell>
-                        <TableCell>{number(record.quantity.ibtug)}</TableCell>
-                        <TableCell>{number(record.quantity.mw)}</TableCell>
-                        <TableCell>{heatCollectionStatus(record)}</TableCell>
-                        <TableCell>
-                          {record.source.fieldSheet?.revisions.at(-1)?.actor
-                            .name ||
-                            (record.actorId == null
-                              ? 'Não identificado'
-                              : String(record.actorId) === String(user?.id)
-                                ? user?.name || `Usuário ${record.actorId}`
-                                : `Usuário ${record.actorId}`)}
-                        </TableCell>
-                        <TableCell>{record.corrections.length}</TableCell>
-                        <TableCell>
-                          <Stack direction="row" spacing={3}>
-                            <SActionButton
-                              appearance="command"
-                              startIcon={<VisibilityOutlined />}
-                              onClick={() =>
-                                open(record.source, 'VIEW', record)
-                              }
-                            >
-                              Abrir ficha
-                            </SActionButton>
-                            {record.source.fieldSheet && (
-                              <SActionButton
-                                appearance="command"
-                                startIcon={<LinkOutlined />}
-                                onClick={() =>
-                                  editLink(record.source.fieldSheet!)
-                                }
-                              >
-                                {record.source.fieldSheet.riskDataId
-                                  ? 'Revisar vínculos'
-                                  : 'Vincular'}
-                              </SActionButton>
-                            )}
-                            {record.current && (
-                              <SActionButton
-                                appearance="command"
-                                startIcon={<EditOutlined />}
-                                onClick={() =>
-                                  open(record.source, 'CORRECTION', record)
-                                }
-                              >
-                                Corrigir
-                              </SActionButton>
-                            )}
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
+                    .map(({ record, state }) => (
+                      <HeatListRow
+                        key={record.id}
+                        record={record}
+                        collections={grouped.get(record.source)!}
+                        status={state}
+                        sources={sources}
+                        user={user}
+                        binding={bindingName(record.source)}
+                        open={(mode, history, selected) =>
+                          open(record.source, mode, selected ?? (history ? record : undefined), history)
+                        }
+                        editLink={editLink}
+                      />
                     ))}
                   {!filtered.length && (
                     <TableRow>
-                      <TableCell colSpan={9}>
-                        {search
-                          ? 'Nenhuma ficha corresponde à pesquisa.'
-                          : 'Nenhuma avaliação de campo lançada. Use Adicionar avaliação de campo para iniciar.'}
+                      <TableCell colSpan={6}>
+                        {!records.length
+                          ? 'Nenhuma avaliação de campo lançada. Use Adicionar avaliação de campo para iniciar.'
+                          : 'Nenhuma avaliação corresponde aos filtros atuais.'}
                       </TableCell>
                     </TableRow>
                   )}
@@ -476,7 +597,14 @@ export function HoHeatMonitoring({
               </Typography>
             }
           />
-          <Stack spacing={10}>
+          {!linkTarget ? <Stack spacing={4} my={5}>
+            <Typography component="h2" color="text.primary" fontWeight={600}>Selecione a medição para revisar os vínculos e aplicar o resultado</Typography>
+            <HeatCollectionChoices records={linkChoices} choose={setLinkTarget} linking />
+          </Stack> : <Stack spacing={10}>
+            <Box>
+              <Typography fontWeight={600}>Medição {linkChoices.length - linkChoices.indexOf(linkTarget)} · {date(linkTarget.quantity.measuredOn)} · Rev. {linkTarget.corrections.length + 1}</Typography>
+              {linkTarget.latestByDate === false && <Alert severity="warning" sx={{mt:2}}>Há outra medição nesta ficha. A aplicação usará a coleta selecionada acima.</Alert>}
+            </Box>
             <TextField
               label="Identificação da ficha"
               fullWidth
@@ -510,18 +638,16 @@ export function HoHeatMonitoring({
                 sheetName={sheetName}
                 withdrawals={withdrawals}
                 onWithdrawals={setWithdrawals}
-                revision={
-                  editingLink?.quantity?.heatMeasurementTimeline?.revision
-                }
+                collectionVersions={collectionVersions(linkTarget.quantity.heatMeasurementTimeline)}
+                revision={linkTarget.quantity.heatMeasurementTimeline?.revision}
                 review
-                eligible={
-                  !!(
-                    editingLink?.quantity?.heatAssessment?.reviewed &&
-                    editingLink.quantity.measuredOn &&
-                    editingLink.quantity.heatResult?.valid &&
-                    !editingLink.quantity.heatResult.nr15.scopeMissing.length
-                  )
-                }
+                eligible={!!(
+                  linkTarget.quantity.heatAssessment?.reviewed &&
+                  linkTarget.quantity.heatReviewAudit?.actorId &&
+                  linkTarget.quantity.measuredOn &&
+                  linkTarget.quantity.heatResult?.valid &&
+                  !linkTarget.quantity.heatResult.nr15.scopeMissing?.length
+                )}
                 adoptions={adoptions}
                 onAdoptions={setAdoptions}
               />
@@ -562,7 +688,7 @@ export function HoHeatMonitoring({
                     )}
                     {entry.snapshot.withdrawn?.map(
                       (id: string) =>
-                        ' · Adoção desfeita em ' + (bindingNames.get(id) || id),
+                        ' · Aplicação desfeita em ' + (bindingNames.get(id) || id),
                     )}
                     {entry.snapshot.restored?.map(
                       (item: any) =>
@@ -574,7 +700,7 @@ export function HoHeatMonitoring({
                         (bindingNames.get(item.from) || item.from),
                     )}
                     {entry.snapshot.adoptions?.length
-                      ? ' · Adoção em ' +
+                      ? ' · Aplicação em ' +
                         entry.snapshot.adoptions
                           .map((id: string) => {
                             const scope = entry.snapshot.adoptionScopes?.find(
@@ -598,13 +724,13 @@ export function HoHeatMonitoring({
                 ))}
               </Box>
             )}
-          </Stack>
+          </Stack>}
           <SModalButtons
             loading={linkSaving}
             onClose={() => {
               setEditingLink(null);
             }}
-            buttons={[
+            buttons={!linkTarget ? [{text:'Fechar', onClick: () => setEditingLink(null)}] : [
               { text: 'Cancelar', disabled: linkSaving },
               {
                 text: 'Salvar',

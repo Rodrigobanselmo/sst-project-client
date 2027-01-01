@@ -29,6 +29,8 @@ export type PgrModelPreview = {
   sourceName: string;
   docxBase64: string;
   pdfBase64: string;
+  pdfFile?: Blob;
+  wordRequest?: { url: string; body: object };
   choices: PgrModelChoices;
 };
 export function decodeModelDocx(preview: PgrModelPreview) {

@@ -46,6 +46,12 @@ export function Nr15QuantitativeWizard(props: IUseModalActivity) {
     !query.isError &&
     value.nr15ActivityReview?.accepted === true &&
     value.nr15ActivityReview.context === preview.context;
+  const heat = String(props.data.risk.appendix) === '3';
+  const heatComplete = heat && !!preview && !query.isFetching && !query.isError && preview.pending === false;
+  const fieldTasks = heat && !value.realActivity?.trim()
+    ? Array.from(new Set<string>((row.json?.heatAssessment?.situations || [])
+        .map((item: { task?: string }) => item.task?.trim()).filter(Boolean))).join('; ')
+    : '';
   const sections: Annex13Substep[][] = [
     [
       {
@@ -66,14 +72,18 @@ export function Nr15QuantitativeWizard(props: IUseModalActivity) {
         id: 'consent',
         title: 'Confirmação profissional',
         state: accepted ? 'complete' : 'pending',
-        help: 'A revisão deve considerar as pendências técnicas; o aceite não supre medições ou evidências ausentes.',
+        help: heatComplete
+          ? accepted
+            ? 'Confirmação profissional efetuada para esta avaliação.'
+            : 'A avaliação quantitativa já tem resultado. Falta a confirmação profissional do enquadramento para avançar à revisão final.'
+          : 'A revisão deve considerar as pendências técnicas; o aceite não supre medições ou evidências ausentes.',
       },
     ],
     [
       {
         id: 'conclusion',
         title: 'Resultado e fundamentação',
-        state: accepted && !preview?.pending ? 'complete' : 'pending',
+        state: accepted && !preview?.pending ? 'complete' : heatComplete ? 'info' : 'pending',
         help: 'Mesma conclusão técnica utilizada em Diagnósticos e preparada para o Word.',
       },
     ],
@@ -247,6 +257,12 @@ export function Nr15QuantitativeWizard(props: IUseModalActivity) {
             <Typography variant="body2" color="text.secondary">
               {current.help}
             </Typography>
+            {fieldTasks && step < 2 && (
+              <Typography variant="body2" color="text.primary" sx={{ lineHeight: 1.5 }}>
+                A descrição da atividade vem da ficha de calor, no campo <strong>“Atividade real observada”</strong>.
+                {step === 0 && <Box component="span" sx={{ display: 'block', mt: 2 }}>{fieldTasks}</Box>}
+              </Typography>
+            )}
             {step > 0 && !!radiological?.pending.length && <Alert severity="warning">
               <Typography>Informações indispensáveis à avaliação radiológica</Typography>
               <Typography variant="body2">Complete em Quantitativo → Contexto e comparação de todas as doses. A confirmação profissional não substitui estes elementos.</Typography>
@@ -272,7 +288,9 @@ export function Nr15QuantitativeWizard(props: IUseModalActivity) {
             )}
             {step === 1 && current.id === 'consent' && (
               <FormControlLabel
-                label="Revisei a avaliação quantitativa e sua fundamentação, inclusive as pendências técnicas indicadas."
+                label={heatComplete
+                  ? 'Revisei a avaliação quantitativa de calor e confirmo a fundamentação do enquadramento.'
+                  : 'Revisei a avaliação quantitativa e sua fundamentação, inclusive as pendências técnicas indicadas.'}
                 control={
                   <SCircularCheckbox
                     checked={accepted}

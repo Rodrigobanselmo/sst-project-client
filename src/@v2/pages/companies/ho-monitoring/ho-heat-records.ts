@@ -1,4 +1,4 @@
-import { calculateHeat } from 'core/utils/heat-assessment';
+import { calculateHeat, emptySensorRow, type HeatAssessment } from 'core/utils/heat-assessment';
 import { hasHeatMeasurement } from 'core/utils/heat-measurement-history';
 
 export interface IndependentHeatSheet {
@@ -25,6 +25,24 @@ export interface IndependentHeatSheet {
   }>;
 }
 // Bind the optimistic lock to this editor, never to a background list refresh.
+export function nextHeatCollection(previous: {heatAssessment: HeatAssessment; heatCollectors?: {id:number;name:string}[]; selectionReason?: string}) {
+  const a = previous.heatAssessment;
+  return {
+    type: 'HEAT', measuredOn: '', ibtug: '', mw: '', selectedMeasurement: '',
+    selectionReason: previous.selectionReason ?? '',
+    heatCollectors: previous.heatCollectors?.map(person => ({...person})) ?? [],
+    heatAssessment: {
+      ...a, reviewed: false, representative: false, stabilized: false,
+      situations: a.situations.map(s => ({
+        ...s, directValue: '', declared: false, variableConfirmed: false,
+        readings: s.readings.map(() => ''),
+        sensors: s.sensors?.map(() => emptySensorRow()),
+        samples: s.samples?.map(() => emptySensorRow()),
+      })),
+    },
+  };
+}
+
 export function heatSheetWriter(
   sheet: IndependentHeatSheet,
   endpoint: string,
@@ -32,12 +50,14 @@ export function heatSheetWriter(
     url: string,
     body: Record<string, unknown>,
   ) => Promise<IndependentHeatSheet>,
+  collectionRevision?: number,
 ) {
   return async (
     quantity: unknown,
     metadata?: {
       name: string;
       riskDataIds: string[];
+      pendingAdoptions?: Adoption[];
       adoptions: Adoption[];
       withdrawals: Withdrawal[];
       jobEdits: JobEdit[];
@@ -48,6 +68,7 @@ export function heatSheetWriter(
       ? await post(`${endpoint}/${sheet.id}/correction`, {
           ...body,
           revision: sheet.revision,
+          ...(collectionRevision != null && { collectionRevision }),
         })
       : await post(endpoint, { ...body, id: sheet.id, simulation: false });
     if (
@@ -62,20 +83,6 @@ export function heatSheetWriter(
     sheet = saved;
     return saved;
   };
-}
-
-export function heatNameHistory(sheet?: IndependentHeatSheet) {
-  return (sheet?.revisions || [])
-    .filter(
-      (entry, index, entries) =>
-        index === 0 || entry.snapshot.name !== entries[index - 1].snapshot.name,
-    )
-    .map(({ revision, snapshot, actor, createdAt }) => ({
-      revision,
-      name: snapshot.name,
-      actor: actor.name,
-      createdAt,
-    }));
 }
 
 export function independentHeatSource(sheet: IndependentHeatSheet): HeatSource {
@@ -176,7 +183,9 @@ export function restorationOptions(
     return targets.length ? [{ job, targets }] : [];
   });
 }
-export type Adoption = {
+export type Adoption = import('core/utils/heat-validity').HeatChange & {
+  preserveScope?: boolean;
+  entityScope?: boolean;
   id: string;
   updatedAt: string;
   jobIds: string[];
@@ -193,6 +202,7 @@ export function planHeatAdoption(
   sheetId: string | undefined,
   revision: number | undefined,
   decisions: Adoption[],
+  entityScope = false,
 ) {
   const taken = new Set<string>();
   for (const source of selected) {
@@ -215,7 +225,7 @@ export function planHeatAdoption(
   const included: HeatJob[] = [],
     excluded: HeatJob[] = [];
   for (const job of row.coverageJobs || []) {
-    (taken.has(job.id) || job.peers?.some((peer) => taken.has(peer))
+    (!entityScope && (taken.has(job.id) || job.peers?.some((peer) => taken.has(peer)))
       ? excluded
       : included
     ).push(job);
@@ -229,6 +239,7 @@ export function planHeatAdoption(
       jobIds: included.map((job) => job.id),
       excludedIds: excluded.map((job) => job.id),
       partial: !!excluded.length,
+      ...(entityScope && {entityScope:true}),
     },
   };
 }
@@ -242,6 +253,7 @@ export function bindingIds(sheet?: IndependentHeatSheet): string[] {
   ];
 }
 export interface HeatSource {
+  originType?: string;
   homogeneousGroup?: { type?: string | null };
   updatedAt?: string;
   overlapIds?: string[];
@@ -262,7 +274,11 @@ export interface HeatCollection {
   id: string;
   source: HeatSource;
   quantity: any;
+  // The root and each closed collection have independent editable versions.
+  collectionRevision?: number;
+  snapshotOnly?: boolean;
   current: boolean;
+  latestByDate?: boolean;
   corrections: any[];
   actorId: number | null;
   recordedAt: string | null;
@@ -283,26 +299,15 @@ export function heatCollections(sources: HeatSource[]): HeatCollection[] {
           corrections = [];
           continue;
         }
+        const key = source.fieldSheet && entry.measurement?.heatAssessment ? entry.revision : undefined;
+        const quantity = (key != null && source.json.fieldUpdates?.[key]) || archivedHeatQuantity(entry, corrections);
         collections.push({
           id: `${source.id}:${entry.revision}`,
-          source,
-          quantity: {
-            ...entry.measurement,
-            type: 'HEAT',
-            heatResult: entry.engineResult,
-            heatReviewAudit: entry.reviewAudit,
-            heatMeasurementTimeline: {
-              version: 1,
-              revision: entry.revision,
-              history: corrections,
-              recordedAt: entry.recordedAt,
-              actorId: entry.actorId,
-            },
-          },
+          source, quantity, collectionRevision: key,
           current: false,
-          corrections,
-          actorId: entry.actorId,
-          recordedAt: entry.recordedAt,
+          corrections: quantity.heatMeasurementTimeline.history,
+          actorId: quantity.heatMeasurementTimeline.actorId,
+          recordedAt: quantity.heatMeasurementTimeline.recordedAt,
         });
         corrections = [];
       }
@@ -317,12 +322,23 @@ export function heatCollections(sources: HeatSource[]): HeatCollection[] {
         actorId: timeline?.actorId ?? null,
         recordedAt: timeline?.recordedAt ?? null,
       });
-    return collections.reverse();
+    // ISO dates sort chronologically. Preserve newest insertion first on ties.
+    const ordered = collections.reverse().sort(compareHeatDays);
+    if (source.fieldSheet) ordered.forEach((item, i) => { item.latestByDate = i === 0; });
+    return ordered;
   });
 }
 
+export function compareHeatDays(a: HeatCollection, b: HeatCollection) {
+  return (b.quantity.measuredOn || '').localeCompare(a.quantity.measuredOn || '');
+}
+
+export function latestHeatCollection(record: HeatCollection) {
+  return record.latestByDate ?? record.current;
+}
+
 export function heatCollectionStatus(record: HeatCollection) {
-  if (!record.current) return 'Coleta anterior';
+  if (!latestHeatCollection(record)) return 'Coleta anterior';
   if (
     record.quantity.heatAssessment?.reviewed &&
     record.source.heatScenarioContextCurrent &&
@@ -330,18 +346,198 @@ export function heatCollectionStatus(record: HeatCollection) {
       record.source.heatScenarioContextCurrent
   )
     return 'Revisão pendente';
+  const legal = !!(
+    record.quantity.heatAssessment?.reviewed && record.quantity.heatReviewAudit
+  );
+  const sheet = record.source.fieldSheet;
+  const technical = !!(sheet && record.quantity.professionalReview?.audit);
+  if (legal && (!sheet || technical)) return 'Revisada';
   if (
-    record.quantity.heatAssessment?.reviewed &&
-    record.quantity.heatReviewAudit
+    sheet &&
+    sheet.revisions.some(
+      ({ snapshot }) =>
+        (!technical && snapshot.quantity?.professionalReview?.audit) ||
+        (!legal && snapshot.quantity?.heatReviewAudit),
+    )
   )
-    return 'Revisada';
+    return 'Revisão pendente';
+  if (legal || technical) return 'Parcialmente revisada';
   const { heatAssessment, measuredOn } = record.quantity;
   if (!heatAssessment) return 'Resultado anterior';
   if (record.corrections.some((entry) => entry.reviewAudit))
     return 'Revisão pendente';
-  const result = calculateHeat(heatAssessment);
+  const result = record.quantity.heatResult ?? calculateHeat(heatAssessment);
+  if (!result.nr15?.scopeMissing) return 'Revisão pendente';
   return result.nr15.outOfScope ||
     (result.valid && !result.nr15.scopeMissing.length && measuredOn)
     ? 'Aguardando revisão'
     : 'Em preenchimento';
+}
+
+// The origin stores the global measurement revision, not the sheet edit counter.
+export function linkedHeatCollection(records: HeatCollection[], sheetId: string, revision: string) {
+  if (!/^[1-9]\d*$/.test(revision)) return;
+  const wanted = Number(revision);
+  for (const record of records) {
+    if (record.source.fieldSheet?.id !== sheetId) continue;
+    if (record.quantity.heatMeasurementTimeline?.revision === wanted) return record;
+    const index = record.corrections.findIndex(entry => entry.revision === wanted);
+    if (index < 0) continue;
+    const entry = record.corrections[index];
+    const corrections = record.corrections.slice(0, index);
+    return {
+      ...record, current: false, snapshotOnly: true, corrections, id: sheetId + ':revision:' + revision,
+      quantity: archivedHeatQuantity(entry, corrections),
+      actorId: entry.actorId, recordedAt: entry.recordedAt,
+    };
+  }
+}
+
+function archivedHeatQuantity(entry: any, corrections: any[]) {
+  return {
+    ...entry.measurement,
+    type: 'HEAT',
+    heatCollectors: entry.collectors ?? [],
+    professionalReview: entry.professionalReview,
+    heatResult: entry.engineResult,
+    heatReviewAudit: entry.reviewAudit,
+    heatMeasurementTimeline: {
+      version: 1,
+      revision: entry.revision,
+      effectiveFrom: entry.effectiveFrom, effectiveThrough: entry.effectiveThrough,
+      history: corrections,
+      recordedAt: entry.recordedAt,
+      actorId: entry.actorId,
+    },
+  };
+}
+
+
+export function canEditCollection(record: HeatCollection) {
+  return !record.snapshotOnly && (record.current || record.collectionRevision != null);
+}
+
+export function collectionVersions(timeline: any): number[] {
+  if (!timeline?.revision) return [];
+  const versions = [timeline.revision];
+  for (const item of [...(timeline.history ?? [])].reverse()) {
+    if (item.change === 'NEW_MEASUREMENT') break;
+    versions.push(item.revision);
+  }
+  return versions;
+}
+
+export function historyQuantity(snapshot: any, key?: number) {
+  const root = snapshot?.quantity;
+  if (!root || key == null) return root ?? {};
+  if (root.fieldUpdates?.[key]) return root.fieldUpdates[key];
+  const history = root.heatMeasurementTimeline?.history ?? [];
+  const entry = history.find((item: any) => item.change === 'NEW_MEASUREMENT' && item.revision === key);
+  return entry ? archivedHeatQuantity(entry, []) : {};
+}
+
+export function correctionTargets(rows: HeatSource[], sheetId: string, timeline: any, changed: boolean) {
+  const versions = collectionVersions(timeline);
+  return rows.flatMap(row => {
+    const origin = row.json?.fieldOrigin;
+    if (!sheetId || origin?.id !== sheetId || !versions.includes(origin.revision) ||
+        !(origin.pending || row.json?.heatAssessment?.reviewed) ||
+        (!changed && !origin.pending && origin.revision === timeline.revision)) return [];
+    const jobIds: string[] = (origin.jobs ?? []).map((job: HeatJob) => job.id);
+    const available = row.coverageJobs ?? [];
+    const excludedIds = available.filter(job => !jobIds.includes(job.id)).map(job => job.id);
+    const valid = row.updatedAt && Array.isArray(origin.jobs) &&
+      (origin.entityScope || jobIds.length) && jobIds.every(id => available.some(job => job.id === id));
+    const decision: Adoption | undefined = valid ? {
+      id: row.id, updatedAt: row.updatedAt!, jobIds, excludedIds,
+      partial: !!excludedIds.length, entityScope: !!origin.entityScope,
+      intent: 'CORRECTION', preserveScope: true,
+      reason: 'Atualização do resultado após revisão da mesma medição de calor',
+    } : undefined;
+    return [{ row, decision }];
+  });
+}
+
+// Resolve the head of the selected collection, even after a date correction.
+export function latestHeatRevision(records: HeatCollection[], selected: HeatCollection) {
+  const sheetId = selected.source.fieldSheet?.id;
+  const revision = selected.quantity.heatMeasurementTimeline?.revision;
+  if (!sheetId || !revision) return;
+  return records.find(item => item.source.fieldSheet?.id === sheetId &&
+    collectionVersions(item.quantity.heatMeasurementTimeline).includes(revision));
+}
+
+export function heatRevisionUsers(rows: HeatSource[], sheetId: string, today: string) {
+  const groups = new Map<number, HeatSource[]>();
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const q = row.json;
+    if (!sheetId || seen.has(row.id) || q?.type !== 'HEAT') continue;
+    const timeline = q.heatMeasurementTimeline;
+    const previous = timeline?.effectiveFrom > today
+      ? timeline.history?.slice().reverse().find((entry: any) =>
+          entry.change === 'NEW_MEASUREMENT' && entry.effectiveThrough >= today &&
+          (!entry.effectiveFrom || entry.effectiveFrom <= today))
+      : null;
+    const origin = previous === null ? q.fieldOrigin : previous?.fieldOrigin;
+    const measurement = previous === null ? q : previous?.measurement;
+    if (origin?.id !== sheetId || origin.pending || !measurement?.heatAssessment?.reviewed ||
+        !Number.isSafeInteger(origin.revision)) continue;
+    seen.add(row.id);
+    const group = groups.get(origin.revision) ?? [];
+    group.push(row);
+    groups.set(origin.revision, group);
+  }
+  return groups;
+}
+
+// Resolve the official collection from the editor's locked snapshot, never a
+// newer list response. The link endpoint accepts no measurement or draft.
+export function officialHeatTarget(data: {
+  heatScenarioContext?: string; heatScenarioContextCurrent?: string;
+  heatIndependent?: boolean; heatFieldOperation?: string; heatEngineChanged?: boolean;
+  heatSheetId: string; heatRevisions: IndependentHeatSheet['revisions'];
+  heatMeasurementTimeline?: {revision?:number}; heatAssessment?: HeatAssessment;
+  heatProfessionalNotes: string; heatCollectors: {id:number}[];
+  heatTimeConfirmations: unknown[]; heatBindingIds: string[];
+  heatAdoptions: Adoption[]; heatWithdrawals: Withdrawal[]; heatJobEdits: JobEdit[];
+}, measuredOn: string, note: string) {
+  if (!data.heatIndependent || data.heatFieldOperation !== 'CORRECTION' ||
+      data.heatEngineChanged || data.heatTimeConfirmations.length) return;
+  const last = data.heatRevisions.reduce<typeof data.heatRevisions[number] | undefined>(
+    (latest, row) => !latest || row.revision > latest.revision ? row : latest, undefined);
+  const sheet = last?.snapshot as IndependentHeatSheet | undefined;
+  const version = data.heatMeasurementTimeline?.revision;
+  if (!version || !last || !sheet?.quantity || sheet.id !== data.heatSheetId ||
+      sheet.revision !== last.revision || sheet.quantity.draftOnly) return;
+  const record = heatCollections([independentHeatSource(sheet)]).find(
+    item => item.quantity.heatMeasurementTimeline?.revision === version);
+  const q = record?.quantity;
+  if (!record || !q?.heatReviewAudit?.actorId || !q.professionalReview?.audit?.actorId ||
+      (data.heatScenarioContextCurrent || data.heatScenarioContext || '') !== (q.heatScenarioContext || '') ||
+      !q.heatAssessment?.reviewed || !measuredOn || measuredOn !== q.measuredOn ||
+      note !== (q.selectionReason ?? '') || data.heatProfessionalNotes !== (q.professionalReview.notes ?? '') ||
+      JSON.stringify(data.heatCollectors.map(c => c.id)) !== JSON.stringify((q.heatCollectors ?? []).map((c:{id:number}) => c.id))) return;
+  const basis = (a?: HeatAssessment) => JSON.stringify({...a, reviewed: undefined});
+  if (basis(data.heatAssessment) !== basis(q.heatAssessment)) return;
+  return {
+    revision: last.revision, name: sheet.name, simulation: sheet.simulation,
+    ...(record.collectionRevision != null && {collectionRevision: record.collectionRevision}),
+    riskDataIds: data.heatBindingIds, adoptions: data.heatAdoptions,
+    withdrawals: data.heatWithdrawals, jobEdits: data.heatJobEdits,
+  };
+}
+
+export function officialHeatApplication(data: Parameters<typeof officialHeatTarget>[0], measuredOn: string, note: string) {
+  return data.heatAdoptions.length ? officialHeatTarget(data, measuredOn, note) : undefined;
+}
+
+export const replacementReason = 'Substituição do resultado vigente';
+export function heatApplicationChange(item: Adoption, change: import('core/utils/heat-validity').HeatChange): Adoption {
+  const reason = change.reason?.trim() ? change.reason : undefined;
+  return {
+    ...item, ...change,
+    previousEndOn: change.intent === 'NEW_MEASUREMENT' ? change.previousEndOn : undefined,
+    reason: change.intent === 'CORRECTION' ? reason ?? replacementReason : reason,
+  };
 }

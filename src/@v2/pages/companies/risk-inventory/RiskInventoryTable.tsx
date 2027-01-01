@@ -470,6 +470,22 @@ function InventoryRow({
     )
       return text;
     const title = [text, extraTitle].filter(Boolean).join('\n');
+    if (textException && columnId === 'probability' && row.quantitativeProbabilityText?.includes(' · ')) {
+      // Keep the measurement in flow so the row can grow with multiple readings.
+      const [classification, ...measurements] = text.split(' · ');
+      return (
+        <Box component="span" title={title} sx={{
+          display: 'inline-block', writingMode: 'vertical-rl', transform: 'rotate(180deg)',
+          whiteSpace: 'normal', overflowWrap: 'anywhere', lineHeight: 1.2,
+          fontSize: 12, textAlign: 'center', maxInlineSize: Math.max(320, measurements.join(' · ').length * 4),
+        }}>
+          {classification}
+          <Box component="span" sx={{ display: 'block', fontWeight: 600 }}>
+            {measurements.join(' · ')}
+          </Box>
+        </Box>
+      );
+    }
     if (textException) {
       return (
         <Box
@@ -845,6 +861,7 @@ export function RiskInventoryTable({
   const visibleKeys = logicalOrder.filter((key) =>
     inventoryOrderColumnVisible(columnPreference, key),
   );
+  const hasReadings = units.some(unit => unit.rows.some(row => row.quantitativeProbabilityText?.includes(' · ')));
   const slots: InventorySlot[] = visibleKeys.flatMap(
     (key, index): InventorySlot[] => {
       const previous =
@@ -859,7 +876,8 @@ export function RiskInventoryTable({
             id: native.id,
             label: native.label,
             dividerBefore,
-            weight: columnLayout(columnPreference, native.id).weight,
+            weight: Math.max(native.id === 'probability' && hasReadings ? 4 : 0,
+              columnLayout(columnPreference, native.id).weight),
             screenOnly: inventoryOrderColumnScreenOnly(columnPreference, key),
           },
         ];

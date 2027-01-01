@@ -1180,3 +1180,7 @@ for (const probability of [1, 2, 3, 4, 5]) {
 }
 
 assert.equal(inventoryColumnWidthWeight({version:1,columns:[{key:'EPI',orientation:'VERTICAL',widthWeight:5}]},'EPI'),5);
+
+const measuredP = 'Critério quantitativo — Probabilidade 2 · IBUTG 24,1377 °C';
+assert.equal(inventoryProbabilityText({ isQuantity: true, qualitativeProbability: null, persistedProbability: 5, quantitativeProbabilityText: measuredP }), measuredP);
+assert.equal(inventoryProbabilityText({ isQuantity: false, qualitativeProbability: 3, persistedProbability: 3, quantitativeProbabilityText: measuredP }), '3');
