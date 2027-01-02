@@ -1,6 +1,7 @@
 import { HEAT_ACTIVITIES, HEAT_TABLES } from './heat-tables';
 
-export const HEAT_ENGINE_VERSION = 'HEAT/4-NR9-NR15-2017-NHO06-2025';
+export const HEAT_V4 = 'HEAT/4-NR9-NR15-2017-NHO06-2025';
+export const HEAT_ENGINE_VERSION = 'HEAT/5-NR9-NR15-2017-NHO06-2025';
 export const HEAT_CLOTHING = [
   { id: 'SHORT', label: 'Calça e camisa de manga curta', nho: -1, nr9: null, nr15: null },
   { id: 'UNIFORM', label: 'Calça e camisa de manga longa', nho: 0, nr9: 0, nr15: 0 },
@@ -394,7 +395,7 @@ export function calculateHeat(a: HeatAssessment) {
     if (accl === 'UNKNOWN') return 'ACCLIMATIZATION_REQUIRED';
     if (accl === 'NO') return !action ? 'INCONCLUSIVE' : compare(v, action[1]) === 'ABOVE' ? 'LIMIT_EXCEEDED' : 'ACCEPTABLE';
     if (compare(v, limit[1]) === 'ABOVE') return 'LIMIT_EXCEEDED';
-    if (uncertainty && v > uncertainty[1] + 1e-9) return 'UNCERTAINTY';
+    if (uncertainty && compare(v, uncertainty[1]) === 'ABOVE') return 'UNCERTAINTY';
     if (!action) return 'INCONCLUSIVE';
     return compare(v, action[1]) === 'ABOVE' ? 'ACTION_EXCEEDED' : 'ACCEPTABLE';
   };
@@ -454,7 +455,7 @@ export function heatOccupationalRisk(a: HeatAssessment, r = calculateHeat(a)) {
   if (r.nho06.ceilingExceeded) return heatGrade(6, 'Valor teto da NHO 06 ultrapassado em situação térmica, independentemente da média.');
   const pgr = heatPgrValues(r);
   if (!pgr) return heatGrade(0, 'Complete a avaliação preventiva da NR-9.');
-  return preventiveGrade(a, pgr, a.acclimatization === 'YES', r.nr9.band, r.nho06.uncertainty, 'NR-9');
+  return preventiveGrade(a, pgr, a.acclimatization === 'YES', r.nr9.band, r.nho06.uncertainty, 'NR-9', r.version);
 }
 
 const heatGrade = (level: 0|1|2|3|4|5|6, reason: string) => ({
@@ -464,6 +465,7 @@ const heatGrade = (level: 0|1|2|3|4|5|6, reason: string) => ({
 export function preventiveGrade(
   a: HeatAssessment, pgr: {value:number;limit:number}, acclimatized:boolean,
   band:string, uncertainty:number[] | null, source:'NR-9'|'NHO 06'|'NR-15',
+  engine: string = HEAT_ENGINE_VERSION,
 ) {
   const relation = compare(pgr.value, pgr.limit);
   if (relation === 'ABOVE') return heatGrade(5, 'O IBUTG ultrapassou o limite da ' + source + '.');
@@ -479,10 +481,14 @@ export function preventiveGrade(
   if (compare(margin, 0.5) !== 'ABOVE')
     grade = heatGrade(4, 'O IBUTG está a até 0,5 °C abaixo do limite da ' + source + '.');
   else if (acclimatized) {
-    if (uncertainty && compare(pgr.value, uncertainty[0]) !== 'BELOW')
+    // Quadro 3 includes the lower endpoint in ACTION_EXCEEDED. Replay v4 as recorded.
+    const lower = uncertainty ? compare(pgr.value, uncertainty[0]) : null;
+    if (lower === 'ABOVE' || (lower === 'EQUAL' && engine === HEAT_V4))
       grade = heatGrade(3, 'O IBUTG atingiu a região de incerteza da Tabela 4 da NHO 06.');
     else if (band === 'ACCEPTABLE')
       grade = heatGrade(1, 'O IBUTG não ultrapassou o nível de ação.');
+    else if (lower === 'EQUAL')
+      grade = heatGrade(2, 'Nível de ação ultrapassado. O IBUTG igualou o limite inferior, sem entrar na região de incerteza da Tabela 4 da NHO 06.');
     else grade = heatGrade(2, 'Nível de ação ultrapassado, abaixo da região de incerteza.');
   } else if (compare(margin, 1) !== 'ABOVE')
     grade = heatGrade(3, 'Margem superior a 0,5 °C e de até 1 °C.');
@@ -508,7 +514,7 @@ export function historicalHeatRisk(a: HeatAssessment, r: ReturnType<typeof calcu
       typeof frozen.reason === 'string' && frozen.label.trim() && frozen.reason.trim()) {
     return { level: frozen.level, label: frozen.label, reason: frozen.reason };
   }
-  if (r.version === HEAT_ENGINE_VERSION || r.nho06.ceilingExceeded) return heatOccupationalRisk(a, r);
+  if (r.version === HEAT_ENGINE_VERSION || r.version === HEAT_V4 || r.nho06.ceilingExceeded) return heatOccupationalRisk(a, r);
   const pgr = heatPgrValues(r);
   if (!pgr || compare(pgr.value, pgr.limit) !== 'BELOW') return heatOccupationalRisk(a, r);
   const acclimatized = a.acclimatization === 'YES';

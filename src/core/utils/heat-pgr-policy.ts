@@ -80,7 +80,7 @@ export function resolveHeatPolicy(
       candidates.push(p);
       // The legal limit has no action level. Preserve the preventive NR-9 floor.
       if (base && p.margin < base.margin - epsilon) {
-        const grade = preventiveGrade(a, p, a.acclimatization === 'YES', r.nr9.band, r.nho06.uncertainty, 'NR-15');
+        const grade = preventiveGrade(a, p, a.acclimatization === 'YES', r.nr9.band, r.nho06.uncertainty, 'NR-15', r.version);
         if (!grade.level) pending.push(grade.reason);
         else if (grade.level > risk.level) {
           risk = grade;
@@ -111,6 +111,7 @@ export function resolveHeatPolicy(
         c.band,
         c.uncertainty,
         'NHO 06',
+        r.version,
       );
       if (!grade.level) pending.push(grade.reason);
       else if (

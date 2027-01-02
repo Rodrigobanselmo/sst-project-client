@@ -12,7 +12,9 @@ export function HeatEquipmentPicker({
   workspace,
   instrument,
   onPick,
+  onDismiss,
 }: {
+  onDismiss?: () => void;
   company: string;
   workspace: string;
   instrument: string;
@@ -34,9 +36,15 @@ export function HeatEquipmentPicker({
   return (
     <Autocomplete
       sx={{ gridColumn: '1 / -1' }}
+      openOnFocus={!!onDismiss}
+      onClose={onDismiss}
       options={options}
       loading={isLoading}
-      value={options.find((x) => identify(x) === instrument) || null}
+      value={
+        onDismiss
+          ? null
+          : options.find((x) => identify(x) === instrument) || null
+      }
       getOptionLabel={(x) =>
         x.serie +
         ' · ' +
@@ -51,7 +59,7 @@ export function HeatEquipmentPicker({
       getOptionDisabled={(x) => /defeito|fora de uso/i.test(x.estado)}
       onChange={(_, x) => {
         if (!x) {
-          onPick('', '');
+          if (!onDismiss) onPick('', '');
           return;
         }
         onPick(
@@ -71,6 +79,7 @@ export function HeatEquipmentPicker({
       renderInput={(params) => (
         <TextField
           {...params}
+          autoFocus={!!onDismiss}
           label="Buscar medidor pelo número de série"
           helperText={
             isError

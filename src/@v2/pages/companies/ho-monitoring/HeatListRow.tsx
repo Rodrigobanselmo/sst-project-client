@@ -1,3 +1,6 @@
+import { ThemeProvider } from '@mui/material/styles';
+import { heatChevronColor, heatTechnicalColor, heatContrastTheme } from 'components/organisms/modals/ModalAddQuantity/components/HeatForm/heat-technical-color';
+import { activeHeatDraft } from './ho-heat-records';
 import { heatPeriod, heatScheduled } from 'core/utils/heat-validity';
 import { HeatCollectionChoices } from './HeatCollectionChoices';
 import { useState } from 'react';
@@ -161,7 +164,7 @@ function Results({
           },
           '& td:nth-of-type(-n+2)': {
             whiteSpace: 'nowrap',
-            color: 'primary.main',
+            color: heatTechnicalColor,
             fontWeight: 700,
           },
         }}
@@ -363,7 +366,7 @@ export function HeatListRow({
         : 'Revisão técnica confirmada · NR-15 sem adoção'
       : null;
   return (
-    <>
+    <ThemeProvider theme={heatContrastTheme}>
       <TableRow>
         <TableCell sx={{ minWidth: 228, width: '34%' }}>
           <Box
@@ -390,7 +393,7 @@ export function HeatListRow({
             <ChevronRight
               sx={{
                 transform: expanded ? 'rotate(90deg)' : 'none',
-                color: 'primary.main',
+                color: heatChevronColor,
               }}
             />
             <Box component="span">
@@ -427,7 +430,7 @@ export function HeatListRow({
             <Typography variant="body2">{heatScheduled(q.heatMeasurementTimeline) && 'Programada · '}{heatPeriod(q.heatMeasurementTimeline)}</Typography>}
         </TableCell>
         <TableCell>
-          <Box color="primary.main" fontWeight={700} whiteSpace="nowrap">
+          <Box sx={{ color: heatTechnicalColor }} fontWeight={700} whiteSpace="nowrap">
             {fmt(main?.nr15?.value)}
           </Box>
           {main?.nr15?.value == null && heatNumber(q.ibtug) != null && (
@@ -440,7 +443,7 @@ export function HeatListRow({
             !main.nr15.scopeMissing?.length && (
               <Typography variant="caption" display="block" whiteSpace="nowrap">
                 Limite NR-15 ·{' '}
-                <Box component="strong" color="primary.main">
+                <Box component="strong" sx={{ color: heatTechnicalColor }}>
                   {fmt(main.nr15.limit)}
                 </Box>
               </Typography>
@@ -486,7 +489,7 @@ export function HeatListRow({
                 startIcon={<EditOutlined />}
                 onClick={() => open('CORRECTION')}
               >
-                {sheet?.quantity.draftOnly || Object.keys(sheet?.quantity.heatDrafts ?? {}).some(k=>k !== 'new') ? 'Continuar rascunho' : 'Corrigir'}
+                {sheet?.quantity.draftOnly || collections.some(item=>!!activeHeatDraft(item)) ? 'Continuar rascunho' : 'Corrigir'}
               </SActionButton>
             )}
             {showActions && sheet && !sheet.quantity.draftOnly && (
@@ -524,6 +527,6 @@ export function HeatListRow({
           </TableCell>
         </TableRow>
       )}
-    </>
+    </ThemeProvider>
   );
 }

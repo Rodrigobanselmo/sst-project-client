@@ -23,6 +23,7 @@ import {
 } from './civil-date';
 
 type SstDateFieldProps = Omit<TextFieldProps, 'value' | 'onChange' | 'type'> & {
+  compactCalendar?: boolean;
   value: string;
   onChange: (value: string) => void;
   onValidityChange: (valid: boolean) => void;
@@ -48,6 +49,7 @@ export function useSstDateValidity() {
 
 /** The existing MUI calendar, with a fixed Brazilian display and an ISO contract. */
 export function SstDateField({
+  compactCalendar = false,
   value,
   onChange,
   onValidityChange,
@@ -108,78 +110,101 @@ export function SstDateField({
   const selectedDateLabel = selectedDate
     ?.locale('pt-br')
     .format('dddd, DD/MM/YYYY');
-  return (
-    <>
-      <TextField
-        {...fieldProps}
-        label={label}
-        value={text}
-        type="text"
-        fullWidth={fullWidth}
-        disabled={disabled}
-        placeholder="DD/MM/AAAA"
-        error={!!error || invalid}
-        helperText={
-          invalid ? (
-            'Informe uma data válida no formato DD/MM/AAAA.'
-          ) : selectedDateLabel ? (
-            <>
-              {selectedDateLabel}
-              {helperText && (
-                <>
-                  <br />
-                  {helperText}
-                </>
-              )}
-            </>
-          ) : (
-            helperText
-          )
-        }
-        FormHelperTextProps={{
-          ...fieldProps.FormHelperTextProps,
-          sx: {
-            color: !!error || invalid ? 'error.main' : 'text.secondary',
-            ...fieldProps.FormHelperTextProps?.sx,
-          },
-        }}
-        InputLabelProps={{ shrink: true, ...fieldProps.InputLabelProps }}
-        inputProps={{
-          ...fieldProps.inputProps,
-          inputMode: 'numeric',
-          maxLength: 10,
-        }}
-        InputProps={{
-          ...fieldProps.InputProps,
-          endAdornment: (
-            <InputAdornment position="end">
-              {text && !disabled && (
-                <IconButton
-                  type="button"
-                  size="small"
-                  aria-label={`Limpar ${String(label)}`}
-                  onClick={() => publish('')}
-                >
-                  <Close fontSize="small" />
-                </IconButton>
-              )}
+  const calendarButton = (
+    <IconButton
+      type="button"
+      size="small"
+      disabled={disabled}
+      aria-label={`Abrir calendário: ${String(label)}`}
+      aria-haspopup="dialog"
+      aria-expanded={!!anchor}
+      aria-controls={anchor ? calendarId : undefined}
+      onClick={(event) => setAnchor(event.currentTarget)}
+    >
+      <CalendarMonthOutlined fontSize="small" />
+    </IconButton>
+  );
+  const editor = (
+    <TextField
+      {...fieldProps}
+      label={label}
+      value={text}
+      type="text"
+      fullWidth={fullWidth}
+      disabled={disabled}
+      placeholder="DD/MM/AAAA"
+      error={!!error || invalid}
+      helperText={
+        invalid ? (
+          'Informe uma data válida no formato DD/MM/AAAA.'
+        ) : selectedDateLabel && !compactCalendar ? (
+          <>
+            {selectedDateLabel}
+            {helperText && (
+              <>
+                <br />
+                {helperText}
+              </>
+            )}
+          </>
+        ) : (
+          helperText
+        )
+      }
+      FormHelperTextProps={{
+        ...fieldProps.FormHelperTextProps,
+        sx: {
+          color: !!error || invalid ? 'error.main' : 'text.secondary',
+          ...fieldProps.FormHelperTextProps?.sx,
+        },
+      }}
+      InputLabelProps={{ shrink: true, ...fieldProps.InputLabelProps }}
+      inputProps={{
+        ...fieldProps.inputProps,
+        inputMode: 'numeric',
+        maxLength: 10,
+      }}
+      InputProps={{
+        ...fieldProps.InputProps,
+        endAdornment: (
+          <InputAdornment position="end">
+            {text && !disabled && (
               <IconButton
                 type="button"
                 size="small"
-                disabled={disabled}
-                aria-label={`Abrir calendário: ${String(label)}`}
-                aria-haspopup="dialog"
-                aria-expanded={!!anchor}
-                aria-controls={anchor ? calendarId : undefined}
-                onClick={(event) => setAnchor(event.currentTarget)}
+                aria-label={`Limpar ${String(label)}`}
+                onClick={() => publish('')}
               >
-                <CalendarMonthOutlined fontSize="small" />
+                <Close fontSize="small" />
               </IconButton>
-            </InputAdornment>
-          ),
-        }}
-        onChange={(event) => publish(event.target.value)}
-      />
+            )}
+            {!compactCalendar && calendarButton}
+          </InputAdornment>
+        ),
+      }}
+      onChange={(event) => publish(event.target.value)}
+    />
+  );
+  return (
+    <>
+      {compactCalendar ? (
+        <Box
+          sx={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 14 }}
+        >
+          <Box
+            component="span"
+            sx={{ color: invalid ? 'error.main' : 'text.primary' }}
+          >
+            {invalid
+              ? 'Data inválida'
+              : selectedDate?.locale('pt-br').format('DD/MM/YYYY — dddd') ||
+                'Sem data'}
+          </Box>
+          {!disabled && calendarButton}
+        </Box>
+      ) : (
+        editor
+      )}
       <Popover
         open={!!anchor}
         anchorEl={anchor}
@@ -194,6 +219,7 @@ export function SstDateField({
           aria-label={calendarLabel}
           sx={{ color: 'text.primary' }}
         >
+          {compactCalendar && <Box sx={{ px: 6, pt: 6 }}>{editor}</Box>}
           <LocalizationProvider
             localeText={
               ptBR.components.MuiLocalizationProvider.defaultProps.localeText

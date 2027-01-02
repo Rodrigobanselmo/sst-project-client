@@ -18,7 +18,49 @@ const status = {
   info: 'Consulta',
   optional: 'Opcional',
 };
+function TimelineMarker({ state, highlighted, optional, children }: {
+  state: Annex13Substep['state'];
+  highlighted: boolean;
+  optional?: boolean;
+  children: React.ReactNode;
+}) {
+  const complete = state === 'complete';
+  return (
+    <Box
+      component="span"
+      aria-hidden="true"
+      data-step-marker
+      data-step-status={state}
+      sx={{
+        width: 24,
+        height: 24,
+        borderRadius: '50%',
+        flexShrink: 0,
+        border: '1px solid',
+        borderStyle: optional && !complete ? 'dashed' : 'solid',
+        borderColor: highlighted
+          ? 'primary.main'
+          : 'text.secondary',
+        bgcolor: highlighted ? 'primary.main' : 'transparent',
+        color: highlighted
+          ? 'primary.contrastText'
+          : 'text.secondary',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: '0.7rem',
+        fontWeight: 600,
+      }}
+    >
+      {children}
+    </Box>
+  );
+}
+
 export function Annex13Timeline({
+  compact = false,
+  matchSubstepMarkers = false,
+  renderStepStatus,
   step,
   accessible,
   completion,
@@ -28,6 +70,9 @@ export function Annex13Timeline({
   label = 'Etapas da avaliação do Anexo 13',
   steps = BENZENE_WIZARD_STEPS,
 }: {
+  compact?: boolean;
+  matchSubstepMarkers?: boolean;
+  renderStepStatus?: (index: number, complete: boolean) => React.ReactNode;
   label?: string;
   steps?: readonly { label: string }[];
   step: number;
@@ -66,13 +111,21 @@ export function Annex13Timeline({
       component="nav"
       ref={nav}
       aria-label={label}
-      sx={{ overflowX: 'auto', py: 4, flexShrink: 0 }}
+      sx={{ overflowX: compact ? 'hidden' : 'auto', px: compact ? 3 : 0, py: compact ? 2 : 4, flexShrink: 0 }}
     >
       <Stepper
         nonLinear
-        alternativeLabel
+        alternativeLabel={!compact}
         activeStep={step}
-        sx={{ minWidth: 560 }}
+        sx={compact ? {
+          display: { xs: 'grid', md: 'flex' },
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: 2,
+          '& .MuiStepConnector-root': { display: { xs: 'none', md: 'block' } },
+          '& .MuiStep-root': { minWidth: 0, px: 1 },
+          '& .MuiStepButton-root': { m: 0, p: 1, justifyContent: 'flex-start' },
+          '& .MuiStepLabel-labelContainer': { textAlign: 'left', overflowWrap: 'anywhere' },
+        } : { minWidth: 560 }}
       >
         {steps.map((item, index) => {
           const pending = sections[index].filter(
@@ -91,7 +144,7 @@ export function Annex13Timeline({
                 aria-label={`Etapa ${index + 1}: ${item.label}`}
                 aria-current={index === step ? 'step' : undefined}
                 onClick={() => onSelect(index)}
-                optional={
+                optional={renderStepStatus ? undefined :
                   <Typography variant="caption" color="text.secondary">
                     {pending
                       ? `${pending} ${pending === 1 ? 'pendência' : 'pendências'}`
@@ -102,6 +155,14 @@ export function Annex13Timeline({
                 }
               >
                 <StepLabel
+                  StepIconComponent={matchSubstepMarkers ? () => (
+                    <TimelineMarker
+                      state={complete ? 'complete' : pending ? 'pending' : 'info'}
+                      highlighted={complete || index === step}
+                    >
+                      {complete ? <CheckIcon sx={{ fontSize: 18 }} /> : index + 1}
+                    </TimelineMarker>
+                  ) : undefined}
                   sx={{
                     '& .MuiStepLabel-label': {
                       fontSize: '0.8rem',
@@ -113,6 +174,7 @@ export function Annex13Timeline({
                   {index + 1}. {item.label}
                 </StepLabel>
               </StepButton>
+              {renderStepStatus && <Box sx={{ ml: '34px' }}>{renderStepStatus(index, complete)}</Box>}
             </Step>
           );
         })}
@@ -121,6 +183,7 @@ export function Annex13Timeline({
   );
 }
 export function Annex13SubTimeline({
+  renderDetails,
   step,
   sections,
   active,
@@ -128,8 +191,13 @@ export function Annex13SubTimeline({
   onSelect,
   stepLabel,
   hierarchicalNumbers = true,
+  summary,
+  renderItemStatus,
 }: {
+  renderDetails?: (id: string) => React.ReactNode;
   hierarchicalNumbers?: boolean;
+  summary?: React.ReactNode;
+  renderItemStatus?: (item: Annex13Substep) => React.ReactNode;
   stepLabel?: string;
   step: number;
   sections: Annex13Substep[];
@@ -150,12 +218,12 @@ export function Annex13SubTimeline({
         minWidth: 0,
       }}
     >
-      <Typography variant="caption" color="text.secondary">
+      {summary ?? <Typography variant="caption" color="text.secondary">
         Etapa {step + 1} ·{' '}
         {sections.filter((s) => s.state === 'pending').length
           ? `${sections.filter((s) => s.state === 'pending').length} ${sections.filter((s) => s.state === 'pending').length === 1 ? 'pendência' : 'pendências'}`
           : 'Sem pendências'}
-      </Typography>
+      </Typography>}
       <Stepper
         nonLinear
         orientation="vertical"
@@ -175,7 +243,7 @@ export function Annex13SubTimeline({
               onClick={() => onSelect(item.id)}
               aria-label={`${item.number || `${step + 1}.${index + 1}`} ${item.title} — ${item.statusLabel || (item.id === 'exposure' ? 'Disponível' : item.id === 'references' ? 'Consulta (opcional)' : status[item.state])}`}
               aria-current={active === item.id ? 'step' : undefined}
-              optional={
+              optional={renderItemStatus ? undefined :
                 <Typography
                   variant="caption"
                   color={
@@ -199,40 +267,19 @@ export function Annex13SubTimeline({
                     (item.id === 'references' && item.state === 'info');
                   const highlighted = complete || active === item.id;
                   return (
-                    <Box
-                      component="span"
-                      aria-hidden="true"
-                      data-step-marker
-                      data-step-status={item.state}
-                      sx={{
-                        width: 24,
-                        height: 24,
-                        borderRadius: '50%',
-                        flexShrink: 0,
-                        border: '1px solid',
-                        borderStyle: optional && !complete ? 'dashed' : 'solid',
-                        borderColor: highlighted
-                          ? 'primary.main'
-                          : 'text.secondary',
-                        bgcolor: highlighted ? 'primary.main' : 'transparent',
-                        color: highlighted
-                          ? 'primary.contrastText'
-                          : 'text.secondary',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '0.7rem',
-                        fontWeight: 600,
-                      }}
-                    >
+                    <TimelineMarker state={item.state} highlighted={highlighted} optional={optional}>
                       {complete ? (
                         <CheckIcon sx={{ fontSize: 18 }} />
+                      ) : renderItemStatus && item.state === 'info' ? (
+                        'i'
+                      ) : renderItemStatus && item.state === 'pending' ? (
+                        '!'
                       ) : optional ? (
                         '–'
                       ) : (
                         index + 1
                       )}
-                    </Box>
+                    </TimelineMarker>
                   );
                 }}
                 sx={{
@@ -247,6 +294,8 @@ export function Annex13SubTimeline({
                 {item.title}
               </StepLabel>
             </StepButton>
+            {renderItemStatus && <Box sx={{ ml: '32px', position: 'relative' }}>{renderItemStatus(item)}</Box>}
+            {renderDetails?.(item.id)}
           </Step>
         ))}
       </Stepper>

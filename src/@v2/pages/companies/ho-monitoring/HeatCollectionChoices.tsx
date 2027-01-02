@@ -1,3 +1,5 @@
+import { heatChevronColor } from 'components/organisms/modals/ModalAddQuantity/components/HeatForm/heat-technical-color';
+import { activeHeatDraft } from './ho-heat-records';
 import { useState, type ReactNode } from 'react';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import { Box, Stack, Typography } from '@mui/material';
@@ -59,7 +61,7 @@ export function HeatCollectionChoices({
             >
               Medição {records.length - index} · {localDate(q.measuredOn)} ·
               {q.draftOnly ? 'Rascunho' : 'Rev. ' + (item.corrections.length + 1)}
-              {item.source.json?.heatDrafts?.[item.collectionRevision ?? 'current'] && ' · Rascunho em edição'}
+              {activeHeatDraft(item) && ' · Rascunho em edição'}
             </Typography>
             <Typography component="span" color="text.primary" variant="body2">
               {value != null && value !== ''
@@ -84,7 +86,7 @@ export function HeatCollectionChoices({
                 aria-expanded={visible}
                 aria-label={`${visible ? 'Recolher' : 'Expandir'} medição ${records.length - index} de ${localDate(q.measuredOn)}`}
                 onClick={() => setExpanded(prev => ({ ...prev, [item.id]: !prev[item.id] }))}
-                sx={{ display: 'flex', cursor: 'pointer', p: 2, bgcolor: 'transparent', border: 0, color: 'primary.main' }}
+                sx={{ display: 'flex', cursor: 'pointer', p: 2, bgcolor: 'transparent', border: 0, color: heatChevronColor }}
               >
                 <ChevronRight sx={{ transform: visible ? 'rotate(90deg)' : 'none' }} />
               </Box>

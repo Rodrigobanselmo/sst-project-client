@@ -1,4 +1,5 @@
 import { HeatPolicyBlock, type SaveHeatPolicy } from './HeatPolicyBlock';
+import { ImpactPolicyBlock, type SaveImpactPolicy } from './ImpactPolicyBlock';
 import { ChemicalLimitPolicyBlock, SaveChemicalLimitPolicy } from './ChemicalLimitPolicyBlock';
 import {
   EsocialDeadlineContextBlock,
@@ -74,6 +75,7 @@ export const SSTModalCompanyStep = (props: IUseAddCompany) => {
   const { companyData, setCompanyData, loading, isEdit } = props;
 
   const saveHeatPolicyRef = useRef<SaveHeatPolicy>(null);
+  const saveImpactPolicyRef = useRef<SaveImpactPolicy>(null);
   const saveChemicalLimitPolicyRef = useRef<SaveChemicalLimitPolicy>(null);
   const saveDeadlineRef = useRef<SaveDeadlineContext>(null);
   const savePrivacyRef = useRef<SaveFrpsPrivacy>(null);
@@ -94,6 +96,7 @@ export const SSTModalCompanyStep = (props: IUseAddCompany) => {
           await saveDeadlineRef.current?.();
           await saveChemicalLimitPolicyRef.current?.();
           await saveHeatPolicyRef.current?.();
+          await saveImpactPolicyRef.current?.();
         } catch {
           return;
         }
@@ -246,6 +249,7 @@ export const SSTModalCompanyStep = (props: IUseAddCompany) => {
           <SstSection title="Segurança e higiene ocupacional">
             <ChemicalLimitPolicyBlock companyId={companyData.id} saveRef={saveChemicalLimitPolicyRef}/>
             <HeatPolicyBlock key={companyData.id} companyId={companyData.id} saveRef={saveHeatPolicyRef} />
+            <ImpactPolicyBlock key={'impact'+companyData.id} companyId={companyData.id} saveRef={saveImpactPolicyRef} />
             <ProfessionalResponsibleTable
               glassAddButton
               companyId={companyData.id}

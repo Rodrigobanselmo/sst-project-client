@@ -33,7 +33,7 @@ export function heatFieldTarget(field: string): {
     return { step: 1, section: 'clothing' };
   if (['representative', 'stabilized'].includes(field))
     return { step: 1, section: 'procedure' };
-  if (['measuredOn', 'selectionReason'].includes(field))
+  if (['measuredOn', 'selectionReason', 'heatCollectors'].includes(field))
     return { step: 0, section: 'identification' };
   return { step: 1, section: 'environment' };
 }
@@ -117,11 +117,13 @@ export function heatComparisonKey(a?: HeatAssessment, result?: ReturnType<typeof
   ]);
 }
 
+export const collectorMessage = 'Identifique ao menos um profissional da coleta no item 1.1.3 para oficializar a medição.';
+
 export function heatWizardSections(
   assessment?: HeatAssessment,
   sheetName?: string,
   dateValid = true,
-  { hasBinding = false, hasDate = false, historyViewed = false, comparisonViewed = false, reviewPending = false } = {},
+  { collectorMissing = false, hasBinding = false, hasDate = false, historyViewed = false, comparisonViewed = false, reviewPending = false } = {},
   savedResult?: ReturnType<typeof calculateHeat>,
 ): Annex13Substep[][] {
   const result = assessment ? savedResult ?? calculateHeat(assessment) : null;
@@ -154,6 +156,9 @@ export function heatWizardSections(
           state: 'info',
           statusLabel: partial ? 'Resultado preliminar' : assessment ? 'Aguardando dados' : 'Consulta',
         };
+  const confirmations = result?.missing.filter(({ field }) =>
+    field === 'stabilized' || field === 'representative',
+  ).length ?? 0;
   const compared = (band?: string) =>
     !!band && !['INCONCLUSIVE', 'ACCLIMATIZATION_REQUIRED'].includes(band);
   const section = (
@@ -178,11 +183,11 @@ export function heatWizardSections(
       {
         id: 'identification',
         title: 'Identificação da ficha',
-        state: !assessment ? 'info' : identified ? 'complete' : 'pending',
+        state: !assessment ? 'info' : identified && !collectorMissing ? 'complete' : 'pending',
         statusLabel: !assessment
           ? 'Resultado anterior — consulta'
           : identified
-            ? 'Preenchido'
+            ? collectorMissing ? collectorMessage : 'Preenchido'
             : !sheetName?.trim()
               ? 'Informe o nome da ficha'
               : 'Verifique a data da coleta',
@@ -261,19 +266,36 @@ export function heatWizardSections(
                 !result.nr15.scopeMissing.length &&
                 !!result.nr15.relation)),
         ),
-        help: 'Critério legal do Anexo 3 da NR-15.',
+        ...(result?.nr15.outOfScope
+          ? { statusLabel: 'Fora do escopo quantitativo' }
+          : result?.valid && !result.nr15.scopeMissing.length && result.nr15.relation
+            ? { statusLabel: 'Resultado quantitativo disponível' }
+            : {}),
+        help: '',
       },
       {
         id: 'nr9',
         title: 'Resultado preventivo NR-9',
         ...calculated(compared(result?.nr9.band)),
+        ...(result && result.nr9.value != null && result.nr9.limit != null &&
+          (!result.valid || !compared(result.nr9.band)) ? {
+            statusLabel: 'Resultado preliminar' + (confirmations && confirmations === result.missing.length
+              ? confirmations === 1 ? ' · 1 confirmação pendente' : ' · 2 confirmações pendentes'
+              : ''),
+          } : {}),
         help: '',
       },
       {
         id: 'nho06',
         title: 'Resultado NHO 06',
         ...calculated(compared(result?.nho06.band)),
-        help: 'NHO 06, 3ª edição. Confira o teto de cada situação térmica.',
+        ...(result && result.nho06.value != null && result.nho06.limit != null &&
+          (!result.valid || result.nho06.ceilingPending || !compared(result.nho06.band)) ? {
+            statusLabel: 'Resultado preliminar' + (confirmations && confirmations === result.missing.length
+              ? confirmations === 1 ? ' · 1 confirmação pendente' : ' · 2 confirmações pendentes'
+              : ''),
+          } : {}),
+        help: '',
       },
       {
         id: 'comparison',
@@ -287,10 +309,10 @@ export function heatWizardSections(
       {
         id: 'pending',
         title: 'Pendências e pontos de atenção',
-        state: !result ? 'info' : ready && assessment?.acclimatization !== 'UNKNOWN' ? 'complete' : 'pending',
+        state: !result ? 'info' : ready && !collectorMissing && assessment?.acclimatization !== 'UNKNOWN' ? 'complete' : 'pending',
         statusLabel: !result
           ? 'Consulta'
-          : ready && assessment?.acclimatization !== 'UNKNOWN'
+          : ready && !collectorMissing && assessment?.acclimatization !== 'UNKNOWN'
             ? 'Sem pendências'
             : 'Verificar pendências',
         help: '',
@@ -361,11 +383,11 @@ export function heatAssessmentForSave(
 // A change to the thermal readings alone does not change the exposure window.
 export function reconcileHeatChecks(previous: HeatAssessment, next: HeatAssessment): HeatAssessment {
   const window = (a: HeatAssessment) => a.situations.map(s => [
-    s.id, s.location, s.minutes, s.time, !!s.nextDay, s.endTime, s.interval ?? 1, heatCount(s),
+    s.id, s.location, s.minutes, s.time, !!s.nextDay, s.endTime, s.interval ?? 1, heatCount(s), s.periodRationale,
   ]);
   const readings = (a: HeatAssessment) => a.situations.map(s => [
     s.mode, s.declared, s.variableConfirmed, s.directValue, s.samples, s.sensors,
-    s.readings, s.solar, s.stabilizationMinutes, s.periodRationale,
+    s.readings, s.solar, s.stabilizationMinutes,
   ]);
   const tasks = (a: HeatAssessment) => a.situations.map(s => [s.task, s.activityId]);
   const changed = (project: (a: HeatAssessment) => unknown) =>
@@ -375,7 +397,7 @@ export function reconcileHeatChecks(previous: HeatAssessment, next: HeatAssessme
     ...next,
     stabilized: next.stabilized && !periodChanged && !changed(readings) &&
       previous.instrument === next.instrument && previous.calibration === next.calibration,
-    representative: next.representative && !periodChanged && !changed(tasks),
+    representative: next.representative && !periodChanged && !changed(tasks) && previous.routine === next.routine,
   };
 }
 

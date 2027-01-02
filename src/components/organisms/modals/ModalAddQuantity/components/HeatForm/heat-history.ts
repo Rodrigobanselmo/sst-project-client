@@ -1,3 +1,4 @@
+import { measurementLabel } from './heat-revision-labels';
 import { HEAT_ACTIVITIES } from 'core/utils/heat-tables';
 import { HEAT_CLOTHING, heatNumber } from 'core/utils/heat-assessment';
 import { heatMeasurementChanges } from 'core/utils/heat-measurement-history';
@@ -131,7 +132,7 @@ function engineHistory(snapshot: any, old: any, current: any, action: string) {
   const after = audit?.toEngine ?? current.heatResult?.version;
   if (!before || !after || before === after || !from || !to || from === to) return null;
   return {
-    date: localDate(current.measuredOn),
+    date: measurementLabel(current.measuredOn),
     heading: 'Rev. ' + from + ' → Rev. ' + to,
     versions: [['Motor de cálculo', before, after]] as Diff[],
     reason: audit?.engine?.reason ?? 'O motivo da mudança não foi registrado nesta revisão.',
@@ -162,11 +163,13 @@ export function historyEvents(revisions: Revisions) {
       const add = (label: string, b: string, a: string) => {
         if (b !== a) changes.push([label, b, a]);
       };
+      const application: string[] = [], professional: string[] = [];
+      if (s.draftSave || s.draftDiscarded) groups.add('Rascunhos');
       if (s.draftDiscarded) {
         const title = s.draftSlot === 'new' ? 'Rascunho de nova medição descartado' : 'Rascunho descartado';
         mark('Coleta', title);
         details.push('Revisão oficial e vínculos preservados.');
-        return {entry, groups, engine: undefined, preview: 'Medição mantida · ' + localDate(q.measuredOn),
+        return {entry, groups, application, professional, context:details, engine: undefined, preview: measurementLabel(q.measuredOn) + ' · Mantida',
           title, details, changes, compare: false, prior: undefined, current: undefined};
       }
       if (s.draftSave) {
@@ -178,11 +181,26 @@ export function historyEvents(revisions: Revisions) {
         }
         mark('Coleta', 'Rascunho salvo');
         details.push('Sem criação de revisão oficial ou aplicação de resultados.', 'Execução · ' + collectors(draft));
-        return {entry, groups, engine: undefined, preview: 'Data da coleta · ' + localDate(draft.measuredOn),
+        return {entry, groups, application, professional, context:details, engine: undefined, preview: measurementLabel(draft.measuredOn),
           title: 'Rascunho salvo', details, changes, compare: false, prior: undefined, current: undefined};
       }
-      if (s.collectionRevision != null) details.push('Medição de ' + localDate(q.measuredOn) + ' · Revisão de origem ' + s.collectionRevision);
-      if (entry.action === 'NEW_MEASUREMENT') collect('Nova medição');
+      // The audit sequence includes drafts and links. Only the measurement timeline
+      // identifies a transition to an official revision.
+      const from = old.heatMeasurementTimeline?.revision;
+      const to = q.heatMeasurementTimeline?.revision;
+      const firstOfficial = to === 1 && s.collectionRevision == null && (
+        (entry.action === 'CREATE' && entry.revision === 1 && !prev) ||
+        (entry.action === 'CORRECTION' && (from === 0 || (from == null && old.draftOnly === true)))
+      );
+      const corrected = entry.action === 'CORRECTION' && Number.isInteger(from) &&
+        from > 0 && Number.isInteger(to) && to > from;
+      if (firstOfficial) {
+        groups.add('Oficializações');
+        groups.add('Coleta');
+      }
+      if (corrected) groups.add('Correções');
+      if (s.collectionRevision != null) details.push(measurementLabel(q.measuredOn) + ' · Revisão de origem ' + s.collectionRevision);
+      if (entry.action === 'NEW_MEASUREMENT') { groups.add('Novas medições'); collect('Nova medição'); }
       if (!prev) {
         collect(
           entry.action === 'CREATE'
@@ -191,7 +209,7 @@ export function historyEvents(revisions: Revisions) {
         );
         details.push(
           s.name,
-          'Data da coleta · ' + localDate(q.measuredOn),
+          measurementLabel(q.measuredOn),
           'Execução · ' + collectors(q),
         );
       } else {
@@ -204,6 +222,7 @@ export function historyEvents(revisions: Revisions) {
           add('Execução da coleta', collectors(old), collectors(q));
         }
       }
+      const linkStart = details.length;
       const before = bindings(prev),
         after = bindings(s);
       const plus = after.filter((id) => !before.includes(id)).length,
@@ -268,6 +287,8 @@ export function historyEvents(revisions: Revisions) {
               ', sem aplicação aos cargos nesta versão.',
           );
       }
+      application.push(...details.slice(linkStart));
+      const reviewStart = details.length;
       for (const [label, a, b] of [
         ['Conclusão da NR-15', q.heatReviewAudit, old.heatReviewAudit],
         [
@@ -300,6 +321,8 @@ export function historyEvents(revisions: Revisions) {
           q.professionalReview?.notes || '—',
         );
       }
+      professional.push(...details.slice(reviewStart));
+      const contextStart = details.length;
       const timeline = q.heatMeasurementTimeline;
       const times = (timeline?.timeAdjustments ?? []).slice(
         old.heatMeasurementTimeline?.timeAdjustments?.length ?? 0,
@@ -343,9 +366,13 @@ export function historyEvents(revisions: Revisions) {
           const b = changeValue(c.field, c.before),
             a = changeValue(c.field, c.after);
           if (b === a) continue;
-          collect('Correção da coleta');
+          if (entry.action !== 'NEW_MEASUREMENT') collect(corrected ? 'Correção da coleta' : 'Alterações da coleta');
           add(changeLabel(c.field), b, a);
         }
+      if (entry.action !== 'NEW_MEASUREMENT' && !firstOfficial &&
+          (s.adoptionScopes?.some((scope:any) => scope.intent === 'CORRECTION') ||
+           (times.length && entry.action === 'CORRECTION' && !prev?.draftSave)))
+        groups.add('Correções');
       const fields = changes
         .slice(start)
         .map(([label]) =>
@@ -355,7 +382,10 @@ export function historyEvents(revisions: Revisions) {
           ),
         );
       const summary = [...new Set(fields)];
-      if (!titles.size) {
+      const heading = firstOfficial
+        ? 'Primeira oficialização da medição · Revisão 1'
+        : corrected ? 'Correção da medição · Revisão ' + to : undefined;
+      if (!titles.size && !heading) {
         mark(
           entry.action === 'LINK' ? 'Vínculos e aplicações' : 'Coleta',
           'Atualização da ficha',
@@ -369,8 +399,10 @@ export function historyEvents(revisions: Revisions) {
         preview: engine?.rows.length ? engine.rows.map(([label,b,a]) => label + ' · ' + b + ' → ' + a).slice(0,2).join(' · ') : summary.length
           ? summary.slice(0, 3).join(' · ') + (summary.length > 3 ? ' …' : '')
           : details[0] || changes[0]?.[0],
-        title: [...titles].join(' · '),
+        title: heading ? heading + (s.adoptions?.length ? ' · Aplicação dos resultados' : '') : [...titles].join(' · '),
         details,
+        application, professional,
+        context: [...(heading ? [...titles] : []), ...details.slice(0,linkStart), ...details.slice(contextStart)],
         changes,
         compare: changes.length > start || times.length > 0,
         prior: old.heatResult,
@@ -378,4 +410,16 @@ export function historyEvents(revisions: Revisions) {
       };
     })
     .reverse();
+}
+
+export function historyRuns(events: ReturnType<typeof historyEvents>) {
+  const runs: (typeof events)[] = [];
+  for (const event of events) {
+    const last = runs[runs.length - 1];
+    if (event.entry.snapshot.draftSave && last?.[0].entry.snapshot.draftSave &&
+        event.entry.snapshot.draftSlot === last[0].entry.snapshot.draftSlot)
+      last.push(event);
+    else runs.push([event]);
+  }
+  return runs;
 }

@@ -1,3 +1,4 @@
+import {ImpactMonitoring} from './ImpactMonitoring';
 import { Alert, Stack, Typography } from '@mui/material';
 import { useRouter } from 'next/router';
 import { SContainer } from 'components/atoms/SContainer';
@@ -80,7 +81,8 @@ export function HoFieldAssessmentsPage() {
                     workspaceId={workspaceId}
                   />
                 )}
-                {agent && agent.id !== 'calor' && (
+                {agent?.id==='ruido'&& <ImpactMonitoring key={companyId+workspaceId} company={companyId} workspace={workspaceId}/>}
+                {agent && agent.id !== 'calor' && agent.id !== 'ruido' && (
                   <Typography>
                     A ficha de campo de {agent.label.toLocaleLowerCase('pt-BR')}{' '}
                     ainda não está disponível.

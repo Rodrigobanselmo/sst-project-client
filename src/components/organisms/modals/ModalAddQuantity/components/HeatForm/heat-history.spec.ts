@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { changeValue, historyEvents, type Revisions } from './heat-history';
+import { changeValue, historyEvents, historyRuns, type Revisions } from './heat-history';
 const event = (
   revision: number,
   quantity: any,
@@ -90,3 +90,26 @@ const draftLog = historyEvents([event(1,first),event(2,{...first,heatDrafts:{cur
 assert.equal(draftLog[0].title,'Rascunho salvo');
 assert.match(draftLog[0].preview,/18\/11\/2026/);
 assert.equal(historyEvents([event(1,first),event(2,first,{draftDiscarded:true,draftSlot:'current'})])[0].title,'Rascunho descartado');
+
+assert(correction.groups.has('Correções'));
+assert(applied.application.some(t=>t.includes('Mecânico')));
+assert(review.professional.some(t=>t.includes('Confirmação')));
+assert.equal(draftLog[0].groups.has('Rascunhos'),true);
+const draftEntry=(n:number,slot='current')=>event(n,first,{draftSave:true,draftSlot:slot});
+const logs=historyEvents([event(1,first),draftEntry(2),draftEntry(3),draftEntry(4,'new'),{...event(5,next),action:'NEW_MEASUREMENT'},draftEntry(6)]);
+assert.deepEqual(historyRuns(logs).map(run=>run.map(e=>e.entry.revision)),[[6],[5],[4],[3,2],[1]]);
+assert(logs[1].groups.has('Novas medições'));
+assert(!logs[1].groups.has('Correções'));
+assert.deepEqual(historyRuns(logs).flat(),logs);
+
+const unissued = event(1, {...first, draftOnly:true, heatMeasurementTimeline:{revision:0}}, {draftSave:true});
+const issued = event(2, {...next, heatMeasurementTimeline:{revision:1}});
+const savedHistory = JSON.stringify([unissued, issued]);
+const [official] = historyEvents([unissued, issued]);
+assert.equal(official.title, 'Primeira oficialização da medição · Revisão 1');
+assert(official.groups.has('Oficializações') && !official.groups.has('Correções'));
+assert(official.changes.some(([label]) => label.includes('Leitura')));
+assert.equal(JSON.stringify([unissued, issued]), savedHistory);
+assert.equal(historyEvents([issued])[0].groups.has('Oficializações'), false);
+assert.equal(historyEvents([issued, {...issued, revision:3, action:'LINK'}])[0].groups.has('Oficializações'), false);
+assert.equal(engineCorrection.title, 'Correção da medição · Revisão 15');

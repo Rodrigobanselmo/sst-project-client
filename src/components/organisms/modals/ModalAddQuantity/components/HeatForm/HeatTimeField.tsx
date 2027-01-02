@@ -105,8 +105,13 @@ function Wheel({
 
 export function HeatTimeField({
   onTime,
+  inlineLabel,
   ...field
-}: TextFieldProps & { value: string; onTime: (value: string) => void }) {
+}: TextFieldProps & {
+  inlineLabel?: string;
+  value: string;
+  onTime: (value: string) => void;
+}) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const wheels = useRef<HTMLDivElement>(null);
   const initial = /^([01]\d|2[0-3]):[0-5]\d$/.test(field.value)
@@ -125,38 +130,48 @@ export function HeatTimeField({
       close();
     }
   };
+  const clock = (
+    <IconButton
+      type="button"
+      aria-label={
+        'Escolher horário de ' +
+        (field.id?.endsWith('.time') ? 'início' : 'fim')
+      }
+      aria-haspopup="dialog"
+      aria-expanded={!!anchor}
+      onClick={(e) => setAnchor(e.currentTarget)}
+    >
+      <AccessTime fontSize="small" />
+    </IconButton>
+  );
   return (
     <>
-      <TextField
-        {...field}
-        inputProps={{ maxLength: 5, inputMode: 'numeric' }}
-        onChange={(e) => {
-          const value = e.target.value;
-          onTime(
-            /^\d{3,4}$/.test(value)
-              ? value.slice(0, 2) + ':' + value.slice(2)
-              : value,
-          );
-        }}
-        InputProps={{
-          endAdornment: (
-            <InputAdornment position="end">
-              <IconButton
-                type="button"
-                aria-label={
-                  'Escolher horário de ' +
-                  (field.id?.endsWith('.time') ? 'início' : 'fim')
-                }
-                aria-haspopup="dialog"
-                aria-expanded={!!anchor}
-                onClick={(e) => setAnchor(e.currentTarget)}
-              >
-                <AccessTime fontSize="small" />
-              </IconButton>
-            </InputAdornment>
-          ),
-        }}
-      />
+      {inlineLabel ? (
+        <Stack direction="row" alignItems="center" spacing={1} id={field.id}>
+          <Typography variant="body2">
+            {inlineLabel} · {field.value || 'Não informado'}
+          </Typography>
+          {!field.disabled && clock}
+        </Stack>
+      ) : (
+        <TextField
+          {...field}
+          inputProps={{ maxLength: 5, inputMode: 'numeric' }}
+          onChange={(e) => {
+            const value = e.target.value;
+            onTime(
+              /^\d{3,4}$/.test(value)
+                ? value.slice(0, 2) + ':' + value.slice(2)
+                : value,
+            );
+          }}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">{clock}</InputAdornment>
+            ),
+          }}
+        />
+      )}
       <Popover
         open={!!anchor}
         anchorEl={anchor}

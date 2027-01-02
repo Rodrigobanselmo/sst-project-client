@@ -101,10 +101,14 @@ for (const mode of ['DIRECT', 'SIMPLE', 'VARIABLE', 'DETAILED'] as const) {
   Object.assign(a.situations[0], {mode, task:'Manutenção', minutes:'60', time:'12:00', declared:true,
     variableConfirmed:true, directValue:'25', readings:Array(5).fill('25'), sensors:Array(5).fill(sensor), samples:Array(60).fill(sensor)});
   const original = JSON.stringify(a);
-  const draft = nextHeatCollection({heatAssessment:a, heatCollectors:[{id:1,name:'Coletor'}]});
+  const previous = {heatAssessment:a, heatCollectors:[{id:1,name:'Coletor'}], selectionReason:'Observação anterior'};
+  const draft = nextHeatCollection(previous);
   const s = draft.heatAssessment.situations[0];
   assert.equal(draft.measuredOn,'');
-  assert.equal(draft.heatCollectors[0].id,1);
+  assert.deepEqual(draft.heatCollectors, []);
+  assert.equal(draft.selectionReason, '');
+  assert.equal(previous.heatCollectors[0].id, 1);
+  assert.equal(previous.selectionReason, 'Observação anterior');
   assert.equal(draft.heatAssessment.instrument,a.instrument);
   assert.equal(s.task,'Manutenção');
   assert.equal(s.time,'12:00');
@@ -273,3 +277,40 @@ assert.equal(historyLinks[1].snapshot.quantity.measuredOn, '2026-11-19');
 assert.equal(originalAudit.snapshot.name, 'Nome na aplicação');
 assert.equal(originalAudit.snapshot.quantity.selectionReason, 'Primeiro envio');
 assert.equal(applicationRevisions('multi', auditEvents, reapplied).length, 1);
+
+// A saved draft sits between the official measurement and its correction.
+{
+  const measurement = {ibtug:'23',measuredOn:'2027-01-01',heatAssessment:{reviewed:true}};
+  const identity = {revision:1,recordedAt:'2027-01-01T12:00:00Z',actorId:7};
+  const review = {audit:{actorId:8},notes:'Original',notesAudit:{actorId:9}};
+  const team = [{id:10,name:'Equipe original'}];
+  const original = {...measurement, type:'HEAT',professionalReview:review,heatCollectors:team,
+    heatMeasurementTimeline:{version:1,...identity,history:[]},
+    heatDrafts:{current:{professionalReview:{notes:'Rascunho'}}}};
+  const resolve = (prior = {}, archive = {}, metadata = {}, previousNumber = 3) => {
+    const entry = {...identity,change:'CORRECTION',measurement,replacedAt:'2027-01-02T12:00:00Z',
+      reviewAudit:{actorId:7},...archive};
+    const quantity = {...measurement,type:'HEAT',ibtug:'25',professionalReview:{notes:'Atual'},
+      heatCollectors:[{id:15,name:'Outra equipe'}],heatMeasurementTimeline:{version:1,revision:2,history:[entry]}};
+    const sheet = {id:'legacy',name:'Teste',simulation:true,revision:4,riskDataId:null,quantity,
+      revisions:[
+        {revision:previousNumber,action:'CORRECTION',snapshot:{id:'legacy',draftSave:true,quantity:{...original,...prior},...metadata}},
+        {revision:4,action:'CORRECTION',snapshot:{id:'legacy',quantity}},
+      ]};
+    const frozen = JSON.stringify(sheet);
+    const archived = linkedHeatCollection(heatCollections([independentHeatSource(sheet as any)]),'legacy','1')!.quantity;
+    assert.equal(JSON.stringify(sheet),frozen);
+    return archived;
+  };
+  assert.deepEqual(resolve().professionalReview,review);
+  assert.deepEqual(resolve().heatCollectors,team);
+  assert.deepEqual(resolve().heatReviewAudit,{actorId:7});
+  assert.equal(resolve({}, {professionalReview:null}).professionalReview,null);
+  assert.deepEqual(resolve({}, {collectors:[]}).heatCollectors,[]);
+  assert.equal(resolve({professionalReview:null}).professionalReview,null);
+  for (const uncertain of [resolve({draftOnly:true}),resolve({ibtug:'25'}),resolve({}, {actorId:42}),
+    resolve({}, {recordedAt:null}),resolve({}, {}, {id:'other'}),resolve({}, {}, {},2)]) {
+    assert.equal(uncertain.professionalReview,undefined);
+    assert.deepEqual(uncertain.heatCollectors,[]);
+  }
+}

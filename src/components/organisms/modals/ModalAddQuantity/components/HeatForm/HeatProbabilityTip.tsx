@@ -3,6 +3,7 @@ import type { IRiskData } from 'core/interfaces/api/IRiskData';
 import { chemicalMeasurementToday } from 'core/utils/chemical-measurement';
 import {
   HEAT_ENGINE_VERSION,
+  HEAT_V4,
   historicalHeatRisk,
   heatPgrValues,
   validHeatAssessment,
@@ -73,9 +74,8 @@ export function heatProbabilityTip(
   const pair = decision
     ? decision.candidates?.find((x) => x.source === source)
     : heatPgrValues(r);
-  const current =
-    (decision?.reclassification?.method ?? decision?.engine ?? r.version) ===
-    HEAT_ENGINE_VERSION;
+  const method = decision?.reclassification?.method ?? decision?.engine ?? r.version;
+  const current = method === HEAT_ENGINE_VERSION || method === HEAT_V4;
   const accl =
     a.acclimatization === 'YES' &&
     !(source === 'NHO 06' && a.routine === 'NON_ROUTINE');
@@ -83,9 +83,15 @@ export function heatProbabilityTip(
   const rows = [
     accl ? 'Até o nível de ação' : 'Mais de 2 °C abaixo do limite',
     accl
-      ? 'Acima do nível de ação, antes da região de incerteza'
+      ? method === HEAT_V4
+        ? 'Acima do nível de ação, antes do limite inferior da região de incerteza'
+        : 'Acima do nível de ação, até o limite inferior da região de incerteza, inclusive'
       : 'Mais de 1 até 2 °C abaixo',
-    accl ? 'Na região de incerteza da NHO 06' : 'Mais de 0,5 até 1 °C abaixo',
+    accl
+      ? method === HEAT_V4
+        ? 'A partir do limite inferior da região de incerteza (regra histórica)'
+        : 'Na região de incerteza da NHO 06'
+      : 'Mais de 0,5 até 1 °C abaixo',
     'De 0 a 0,5 °C abaixo, incluindo igualdade',
     'Acima do limite',
     'Valor teto ultrapassado',

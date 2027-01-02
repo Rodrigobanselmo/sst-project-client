@@ -1,3 +1,4 @@
+import {ImpactSpecs} from '@v2/pages/companies/ho-monitoring/ImpactSpecs';
 import { api } from 'core/services/apiClient';
 import {
   br,
@@ -60,6 +61,7 @@ const labels = {
 const types = [
   'Bomba',
   'Dosímetro',
+  'Medidor de nível sonoro',
   'Calibrador de vazão',
   'Calibrador acústico',
   'Medidor de vibração',
@@ -442,6 +444,7 @@ function Inventory({ url }: { url: string }) {
                   </TextField>
                 );
               })}
+               {['Dosímetro','Medidor de nível sonoro'].includes(draft.tipo)&&<ImpactSpecs value={draft} change={patch=>edit({...draft,...patch})}/>}
               <Typography>Vencimento em {expires(draft)}</Typography>
             </Box>
             {(error || conflict) && (

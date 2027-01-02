@@ -5,8 +5,10 @@ import {
   uniqueReference,
   type Responses,
 } from './heat-activity-guide';
-import { Slider, TextField, MenuItem } from '@mui/material';
+import Close from '@mui/icons-material/Close';
+import { Tooltip, Slider, TextField, MenuItem } from '@mui/material';
 import React from 'react';
+import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import { Box, Stack, Typography } from '@mui/material';
 import { SActionButton } from '@v2/components/atoms/SActionButton/SActionButton';
 import { HEAT_ACTIVITIES } from 'core/utils/heat-tables';
@@ -15,7 +17,14 @@ const lookup = (id: string) => HEAT_ACTIVITIES.find((a) => a.id === id);
 
 type Props = { onApply: (id: string) => void };
 export function HeatActivitySuggestion(
-  props: Props & { fieldId: string; selected: string },
+  props: Props & {
+    fieldId: string;
+    selected: string;
+    inline?: {
+      base: number;
+      editable: boolean;
+    };
+  },
 ) {
   const [open, setOpen] = React.useState<{
     custom?: boolean;
@@ -37,15 +46,48 @@ export function HeatActivitySuggestion(
   const visible = filtered
     ? HEAT_ACTIVITIES.filter((a) => filtered.ids.includes(a.id))
     : HEAT_ACTIVITIES;
+  const { inline } = props;
+  const selected = lookup(props.selected);
   const selector = (
     <>
       {' '}
       <TextField
         id={props.fieldId}
         select
-        label="Atividade análoga — taxa metabólica"
+        variant={inline ? 'standard' : 'outlined'}
+        label={inline ? undefined : 'Atividade análoga — taxa metabólica'}
+        InputProps={inline ? { disableUnderline: true } : undefined}
+        sx={
+          inline
+            ? {
+                maxWidth: '100%',
+                '& .MuiInputBase-root': {
+                  typography: 'body2',
+                  bgcolor: 'transparent',
+                },
+                '& .MuiSelect-select': {
+                  pl: 0,
+                  whiteSpace: 'normal',
+                  height: 'auto',
+                },
+                '& .MuiSelect-select:focus': {
+                  bgcolor: 'transparent',
+                  textDecoration: 'underline',
+                },
+                '&:hover .MuiSelect-icon, &:focus-within .MuiSelect-icon': {
+                  color: 'primary.main',
+                },
+              }
+            : undefined
+        }
         SelectProps={{
+          displayEmpty: !!inline,
+          inputProps: inline
+            ? { 'aria-label': 'Atividade análoga' }
+            : undefined,
           renderValue: (id) => {
+            if (inline)
+              return selected?.label || 'Selecione a atividade análoga';
             const activity = HEAT_ACTIVITIES.find((v) => v.id === id);
             return (
               <Box sx={{ whiteSpace: 'normal', pr: 5 }}>
@@ -80,13 +122,63 @@ export function HeatActivitySuggestion(
       </TextField>
     </>
   );
+  const content = inline ? (
+    <Stack
+      data-heat-target={inline.base + 2}
+      direction="row"
+      alignItems="center"
+      flexWrap="wrap"
+      gap={3}
+    >
+      <Box sx={{ minWidth: 0, maxWidth: '100%' }}>
+        {inline.editable ? (
+          selector
+        ) : (
+          <Typography variant="body2">
+            {selected?.label || 'Atividade análoga não informada'}
+          </Typography>
+        )}
+      </Box>
+      <Stack direction="row" alignItems="center" gap={1}>
+        <Typography
+          component="span"
+          sx={{ typography: 'body2', fontWeight: 700 }}
+        >
+          {selected ? selected.watts + ' W' : 'Taxa metabólica pendente'}
+        </Typography>
+        <Tooltip
+          arrow
+          title="A taxa metabólica em watts (W) vem da tabela e é definida automaticamente pela atividade análoga escolhida."
+        >
+          <InfoOutlined
+            tabIndex={0}
+            aria-label="Origem da taxa metabólica"
+            sx={{ fontSize: 17, color: 'text.secondary' }}
+          />
+        </Tooltip>
+      </Stack>
+      {inline.editable && !open && (
+        <SActionButton
+          type="button"
+          appearance="command"
+          size="small"
+          onClick={() => setOpen({})}
+        >
+          Ajudar a escolher
+        </SActionButton>
+      )}
+    </Stack>
+  ) : (
+    selector
+  );
+  if (inline && !open) return content;
   if (!open)
     return (
       <>
         {selector}
         <Box sx={{ gridColumn: '1 / -1' }}>
           <SActionButton type="button" onClick={() => setOpen({})}>
-            Ajudar a escolher a taxa metabólica
+            Ajudar a escolher a atividade análoga
           </SActionButton>
         </Box>
       </>
@@ -94,7 +186,7 @@ export function HeatActivitySuggestion(
   return (
     <>
       {' '}
-      {selector}
+      {content}
       <Stack
         spacing={3}
         sx={{
@@ -116,13 +208,40 @@ export function HeatActivitySuggestion(
           <Typography fontWeight={700}>
             {custom ? 'Situação diferente da tabela' : 'Modo guiado'}
           </Typography>
-          <SActionButton
-            type="button"
-            size="small"
-            onClick={() => setOpen({ custom: !custom })}
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={2}
+            sx={{ ml: 'auto' }}
           >
-            {custom ? 'Voltar ao modo guiado' : 'Minha situação é diferente'}
-          </SActionButton>
+            <SActionButton
+              type="button"
+              size="small"
+              onClick={() => setOpen({ custom: !custom })}
+            >
+              {custom ? 'Voltar ao modo guiado' : 'Minha situação é diferente'}
+            </SActionButton>
+            <Tooltip title="Fechar ajuda">
+              <SActionButton
+                type="button"
+                appearance="command"
+                aria-label="Fechar ajuda"
+                sx={{
+                  width: 32,
+                  minWidth: 32,
+                  p: 0,
+                  height: 32,
+                  flexShrink: 0,
+                }}
+                onClick={() => {
+                  setOpen(null);
+                  setValues({});
+                }}
+              >
+                <Close fontSize="small" />
+              </SActionButton>
+            </Tooltip>
+          </Stack>
         </Box>
         <Typography variant="body2">
           {custom
@@ -336,24 +455,6 @@ export function HeatActivitySuggestion(
             </>
           )}
         </Stack>
-        <Box
-          sx={{
-            display: 'flex',
-            gap: 2,
-            flexWrap: 'wrap',
-            alignItems: 'flex-start',
-          }}
-        >
-          <SActionButton
-            type="button"
-            onClick={() => {
-              setOpen(null);
-              setValues({});
-            }}
-          >
-            Fechar ajuda
-          </SActionButton>
-        </Box>
       </Stack>
     </>
   );

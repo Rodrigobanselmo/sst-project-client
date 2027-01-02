@@ -1,6 +1,29 @@
-import { hasHeatMeasurement } from 'core/utils/heat-measurement-history';
+import { ThemeProvider } from '@mui/material/styles';
+import { heatContrastTheme, heatTechnicalColor } from './heat-technical-color';
+import { applicationSelection } from '@v2/pages/companies/ho-monitoring/HeatApplicationSummary';
+import { collectionStyles, resultStyles, reviewStyles, technicalStyles } from './heat-collection-styles';
+import { heatMeasurementChanges } from 'core/utils/heat-measurement-history';
+import { heatImpactLinks, HeatReadingPosition, rememberHeatView, restoreHeatView } from './heat-reading-position';
+import { canSaveHeatDraft, heatDraftReviewLabels, heatEditChanges } from './heat-edit-state';
+import { Explain } from './HeatResultComparison';
+import { bindingParts } from '@v2/pages/companies/ho-monitoring/HeatBindingReview';
+import { heatPendingPart, heatShortcuts, HeatShortcut } from './heat-navigation';
+import { HeatNavigationStatus } from './HeatNavigationStatus';
+import { checklist, reviewNotices, newCollectionHint } from './heat-review';
+import { HeatComparison } from './HeatComparison';
+import { comparisonParts } from './HeatCriteriaPanel';
+import { HeatNhoResult, nhoParts } from './HeatNhoResult';
+import { HeatNr9Result, nr9Parts } from './HeatNr9Result';
+import { HeatNr15Result, nr15Parts } from './HeatNr15Result';
+import { HeatCalculation, calculationParts } from './HeatCalculation';
+import { HeatCollectionGuide } from './HeatCollectionGuide';
+import { HeatIdentificationLines } from './HeatIdentificationLines';
+import { heatApplicationIssues, applicationIssueCount } from './heat-application-issues';
+import { HeatApplicationIssues } from './HeatApplicationIssues';
 import { heatEngineComparison } from 'core/utils/heat-engine-change';
-import { Modal } from '@mui/material';
+import ChevronRight from '@mui/icons-material/ChevronRight';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import { ButtonBase, Modal } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import type { ApplicationSnapshot } from '@v2/pages/companies/ho-monitoring/heat-application-history';
 import { HeatApplicationHistory, CollectionHistoryButton } from '@v2/pages/companies/ho-monitoring/HeatApplicationHistory';
@@ -11,13 +34,13 @@ import { collectionVersions, heatRevisionUsers, officialHeatTarget } from '@v2/p
 import { useRouter } from 'next/router';
 import { useGetCompanyId } from 'core/hooks/useGetCompanyId';
 import { HO_MONITORING_PATHNAME } from 'core/constants/company-primary-navigation.constants';
-import { heatChangeError, heatDate, heatPeriod, heatScheduled } from 'core/utils/heat-validity';
+import { heatDate, heatPeriod, heatScheduled } from 'core/utils/heat-validity';
 import { HeatValidity } from './HeatValidity';
 import { HeatHistory } from './HeatHistory';
 import { HeatCollectors } from './HeatCollectors';
 import { HeatFinalReview } from './HeatFinalReview';
-import { HeatProfessionalReview } from './HeatProfessionalReview';
-import { HeatReview } from './HeatReview';
+import { HeatProfessionalReview, professionalParts } from './HeatProfessionalReview';
+import { HeatReview, reviewParts } from './HeatReview';
 import {
   useHeatSources,
   HeatBindingName,
@@ -61,6 +84,7 @@ import {
   heatWarningsBefore,
   heatStepCompletion,
   heatComparisonKey,
+  collectorMessage,
   heatWizardSections,
   HEAT_WIZARD_STEPS,
 } from './heat-wizard-flow';
@@ -77,7 +101,7 @@ function IdentificationHeading({
   return (
     <Typography
       component="h3"
-      sx={{ fontSize: 16, fontWeight: 700, lineHeight: 1.4 }}
+      sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}
     >
       {title}
       {hint && (
@@ -132,11 +156,13 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
     heading = useRef<HTMLHeadingElement>(null);
   const { datesValid, dateFieldValidity } = useSstDateValidity();
   const measuredOn = useWatch({ control, name: 'measuredOn' }) || '';
+  const resetting = useRef(false);
   const decisionBasis = heatApplicationBasis(data.heatAssessment, measuredOn);
   const priorDecisionBasis = useRef(decisionBasis);
   useEffect(() => {
     if (priorDecisionBasis.current === decisionBasis) return;
     priorDecisionBasis.current = decisionBasis;
+    if (resetting.current) return;
     if (
       data.heatAssessment === data.heatOriginalMeasurement?.heatAssessment &&
       measuredOn === data.heatOriginalMeasurement?.measuredOn
@@ -166,6 +192,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
   useEffect(() => {
     if (previousBasis.current === basis) return;
     previousBasis.current = basis;
+    if (resetting.current) return;
     if (
       !readOnly &&
       data.heatIndependent &&
@@ -177,6 +204,13 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
       }));
     }
   }, [basis]);
+  useEffect(()=>{resetting.current=false;});
+  const independentEdit = !!data.heatIndependent && !readOnly;
+  const dirty = independentEdit && props.heatChanged(measuredOn,collectionNote);
+  const draftChanges = independentEdit && props.heatChanged(measuredOn,collectionNote,false);
+  const newCollection = data.heatNewFieldSheet || data.heatFieldOperation==='NEW_MEASUREMENT';
+  const canDraft = canSaveHeatDraft(data, draftChanges);
+  const emptySheet = independentEdit && data.heatNewFieldSheet && !data.heatDraft && !canDraft;
   const technical =
     data.heatIndependent &&
     (data.heatTechnicalAction === 'CONFIRM' ||
@@ -198,6 +232,32 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
     data.heatJobEdits.length ||
     data.heatAdoptions.length
   );
+  const unchanged = independentEdit && !newCollection && !!originRevision &&
+    !data.heatDraft && !data.heatEngineChanged && !dirty && !pendingDecisions &&
+    !reviewPending && data.heatTechnicalAction==='KEEP' &&
+    !!original?.heatAssessment?.reviewed===!!data.heatAssessment?.reviewed;
+  const official = unchanged && !!(technical || data.heatAssessment?.reviewed);
+  // Compare against the session baseline even if automatic invalidation
+  // still makes the draft look different after the last value is restored.
+  useEffect(() => {
+    if (!independentEdit || !dirty || newCollection || !originRevision || !original) return;
+    if (!props.canRestoreHeat(measuredOn, collectionNote)) return;
+    resetting.current = true;
+    props.resetHeatEdits();
+  }, [data, dirty, measuredOn, collectionNote]);
+  const impactFields = dirty && original?.heatAssessment && !newCollection
+    ? heatMeasurementChanges(original, { ...original, heatAssessment: data.heatAssessment, measuredOn })
+        .map(change => change.field) : [];
+  if (dirty && !newCollection && (pendingDecisions || (data.heatOfficialBindings &&
+      JSON.stringify(data.heatOfficialBindings) !== JSON.stringify(data.heatBindingIds))))
+    impactFields.push('heatBindingIds');
+  const impacts = heatImpactLinks(impactFields);
+  const adjustmentChanged = impactFields.some(field => ['heatAssessment.clothing', 'heatAssessment.hood'].includes(field));
+  if (dirty && (data.heatTechnicalAction === 'CLEAR' ||
+    (original?.heatAssessment?.reviewed && !data.heatAssessment?.reviewed)))
+    impacts.push({step: 3, id: 'consent', label: '4.2 Confirmações profissionais'});
+  const changes = independentEdit && !newCollection && (dirty || data.heatDraft)
+    ? heatEditChanges(data, measuredOn, collectionNote) : [];
   const savedResult = readOnly ? savedHeatForHygiene(data) : undefined;
   const result = data.heatAssessment
     ? savedResult ?? calculateHeat(data.heatAssessment)
@@ -210,6 +270,13 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
   }, [section, comparisonKey, viewedKey]);
   const directApplication = !data.heatWithdrawals.length && !data.heatJobEdits.length &&
     !!officialHeatTarget(data, measuredOn, collectionNote);
+  const repeat = data.heatIndependent && !data.heatNewFieldSheet && data.heatFieldOperation === 'NEW_MEASUREMENT';
+  const createsOfficial = data.heatDraft || data.heatEngineChanged || !originRevision || repeat || reviewPending ||
+    JSON.stringify(data.heatAssessment) !== JSON.stringify(original?.heatAssessment) || measuredOn !== original?.measuredOn ||
+    collectionNote !== (original?.selectionReason ?? '');
+  const collectorMissing = independentEdit &&
+    (createsOfficial || !!original?.heatCollectors?.length) &&
+    !data.heatCollectors.some(p => Number.isSafeInteger(p.id) && p.id > 0 && p.name?.trim());
   const sections = heatWizardSections(
     data.heatAssessment,
     editingName
@@ -219,6 +286,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
         : data.heatFieldSourceName || data.risk?.name || 'Coleta de calor',
     datesValid,
     {
+      collectorMissing,
       hasDate: !!measuredOn,
       hasBinding: data.heatIndependent
         ? !!data.heatBindingIds.length
@@ -259,7 +327,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
     };
     sections[3][3] = {
       ...sections[3][3],
-      statusLabel: pendingDecisions ? 'Alterações a salvar' : statusLabel,
+      statusLabel: official ? 'Sem alterações pendentes' : pendingDecisions || dirty ? 'Alterações a salvar' : statusLabel,
       state:
         pending || pendingDecisions
           ? 'pending'
@@ -268,17 +336,48 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
             : 'info',
     };
   }
-  const current =
-    sections[step].find((item) => item.id === section) || sections[step][0];
   const reviewAllowed =
     sections[0][0].state === 'complete' &&
     !!result &&
     (result.nr15.outOfScope ||
       (result.valid && !result.nr15.scopeMissing.length && !!measuredOn));
-  if (directApplication && section === 'binding') {
-    sections[3][1] = { ...sections[3][1], state: 'complete', statusLabel: 'Revisão oficial confirmada' };
-    sections[3][3] = { ...sections[3][3], state: 'complete', statusLabel: 'Revisão oficial concluída' };
+  const editingDraft = independentEdit && data.heatDraft && !newCollection && !!originRevision;
+  if (editingDraft) {
+    const [, professional, , summary] = sections[3];
+    const labels = heatDraftReviewLabels(
+      professional.statusLabel, dirty, pendingDecisions, reviewPending,
+    );
+    professional.statusLabel = labels.professional;
+    summary.statusLabel = labels.summary;
   }
+  const history = data.heatMeasurementTimeline?.history ?? [];
+  const collectionRevision = data.heatIndependent
+    ? history.slice(history.map((entry: any) => entry.change).lastIndexOf('NEW_MEASUREMENT') + 1).length + 1
+    : data.heatMeasurementTimeline?.revision;
+  const officialRevision = repeat || !originRevision ? undefined : collectionRevision;
+  const priorVersions = collectionVersions(data.heatMeasurementTimeline).reverse().slice(0, -1);
+  const revisionCount = !repeat && data.heatIndependent && originRevision
+    ? Math.max(data.heatRevisionIds?.length ?? 0, collectionRevision) : 0;
+  const destinations = useHeatSources(repeat || revisionCount || data.heatAdoptions.length ? data.heatCompanyId : '', data.heatWorkspaceId);
+  const applicationIssues = readOnly ? [] : heatApplicationIssues(
+    data.heatAdoptions, destinations.data, destinations.isError,
+  );
+  const applicationError = applicationIssues.length ? applicationIssueCount(applicationIssues.length) : '';
+  if (applicationError) {
+    const [overview, , binding, summary] = sections[3];
+    if (overview.state !== 'pending') overview.statusLabel = 'Ver aplicações pendentes';
+    binding.state = 'pending';
+    binding.statusLabel = 'Conferir aplicações';
+    summary.state = 'pending';
+    summary.statusLabel = 'Aplicação bloqueada';
+  }
+  if (collectorMissing) {
+    for (const item of [sections[3][1], sections[3][3]]) {
+      item.state = 'pending';
+      item.statusLabel = 'Verifique o item 1.1.3';
+    }
+  }
+  const current = sections[step].find(item => item.id === section) || sections[step][0];
   const canReview = reviewAllowed && !!data.heatAssessment?.reviewed;
   const canSubmitReview =
     (canReview || (technical && technicalAllowed)) &&
@@ -298,6 +397,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
   const issues = heatNavigationIssues(sections, result ?? null, data.heatAssessment);
   const acknowledged = useRef(new Set<string>());
   const [destination, setDestination] = useState<number | null>(null);
+  const shortcut = useRef<HeatShortcut | undefined>(undefined);
   const issueKeys = JSON.stringify(issues.map((issue) => issue.key));
   useEffect(() => {
     const active = new Set<string>(JSON.parse(issueKeys));
@@ -354,27 +454,132 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
       };
     });
   }, [section, readOnly, data.heatAssessment, props.setData]);
-  const navigate = (index: number, id: string) => {
+  const [editingNotes, setEditingNotes] = useState(false);
+  const [selectedPart, setDetail] = useState<string | number>('');
+  const [expanded, setExpanded] = useState(true);
+  const planning = section === 'planning' && !!data.heatAssessment;
+  const readings = section === 'readings' && !!data.heatAssessment;
+  const activities = section === 'activities' && !!data.heatAssessment;
+  const equipment = section === 'equipment' && !!data.heatAssessment;
+  const environment = section === 'environment' && !!data.heatAssessment;
+  const clothing = section === 'clothing' && !!data.heatAssessment;
+  const procedure = section === 'procedure' && !!data.heatAssessment;
+  const calculation = section === 'calculation' && !!data.heatAssessment;
+  const nr15 = section === 'nr15' && !!data.heatAssessment;
+  const nr9 = section === 'nr9' && !!data.heatAssessment;
+  const nho = section === 'nho06' && !!data.heatAssessment;
+  const PreventiveResult = nho ? HeatNhoResult : HeatNr9Result;
+  const comparing = section === 'comparison' && !!data.heatAssessment;
+  const reviewing = section === 'pending' && !!data.heatAssessment;
+  const professional = section === 'consent' && !!data.heatIndependent && !!data.heatAssessment;
+  const initialBindings = useRef(data.heatBindingIds);
+  const bindingReview = section === 'binding' && data.heatIndependent && !readOnly && !!result && !!data.heatAssessment;
+  const finalReview = section === 'summary' && data.heatIndependent && !!result;
+  const historyPanel = section === 'history' && data.heatIndependent;
+  const parts = historyPanel ? [
+    '4.5.1 Identificação e rastreabilidade',
+    '4.5.2 Linha do tempo',
+    '4.5.3 Alterações e impactos técnicos',
+    '4.5.4 Entenda as correções e o histórico',
+  ] : finalReview ? [
+    '4.4.1 Síntese da coleta',
+    '4.4.2 Resultados por finalidade',
+    '4.4.3 Confirmações profissionais',
+    '4.4.4 Abrangência e aplicação dos resultados',
+    ...(readOnly ? [] : ['4.4.5 O que acontecerá ao salvar']),
+  ] : bindingReview ? bindingParts : professional ? professionalParts : reviewing ? reviewParts : comparing ? comparisonParts : nho ? nhoParts : nr9 ? nr9Parts : nr15 ? nr15Parts : calculation ? calculationParts(data.heatAssessment!) : procedure ? [
+    '2.4.1 Verificações automáticas',
+    '2.4.2 Procedimento de medição',
+    '2.4.3 Representatividade dos 60 minutos',
+  ] : clothing ? [
+    '2.3.1 Vestimenta',
+    '2.3.2 Utilização de capuz',
+    '2.3.3 Aclimatização',
+  ] : environment ? [
+    '2.2.1 Tipo de ambiente',
+    '2.2.2 Fonte artificial de calor',
+    '2.2.3 Condição da exposição',
+  ] : equipment ? [
+    '2.1.1 Medidor',
+    '2.1.2 Certificado de calibração',
+    '2.1.3 Incerteza do IBUTG médio',
+  ] : activities ? data.heatAssessment!.situations.flatMap((_, i) => {
+    const prefix = '1.4.' + (i + 1);
+    return [
+      prefix + ' Situação ' + (i + 1),
+      prefix + '.1 Atividade real observada',
+      prefix + '.2 Atividade análoga e taxa metabólica',
+    ];
+  }) : readings ? data.heatAssessment!.situations.flatMap((s, i) => {
+    const prefix = '1.3.' + (i + 1);
+    return [prefix + ' Situação ' + (i + 1), prefix + '.1 Configuração', prefix + '.2 Estabilização preliminar',
+      prefix + '.3 Horários das leituras', prefix + '.4 Leituras', prefix + '.5 ' + (s.mode === 'DETAILED' ? 'Estabilidade dos sensores' :
+        s.mode === 'VARIABLE' ? 'Amostragem' : 'Declaração de estabilidade')];
+  }) : planning
+    ? data.heatAssessment!.situations.map((_, i) => 'Situação ' + (i + 1))
+    : ['Vínculos', 'Data da coleta', ...(data.heatIndependent ? ['Profissionais da coleta'] : []), 'Observações da coleta'];
+  const connected = (section === 'identification' || planning || readings || activities || equipment || environment || clothing || procedure || calculation || nr15 || nr9 || nho || comparing || reviewing || professional || bindingReview || finalReview || historyPanel) && expanded;
+  const detail = typeof selectedPart === 'number' ? parts[selectedPart - 1] || '' : selectedPart;
+  const activeRoute = parts.indexOf(detail) + 1;
+  const showPart = (name: string) => !detail || detail === name;
+  const [trail, setTrail] = useState<HeatReadingPosition[]>([]);
+  const previous = trail[trail.length - 1];
+  type Travel = 'normal' | 'jump' | 'return';
+  const queuedTravel = useRef<Travel>('normal');
+  const restoring = useRef<HeatReadingPosition | null>(null);
+  const [jump, setJump] = useState(0);
+  const navigate = (index: number, id: string, target?: HeatShortcut, travel: Travel = 'jump') => {
     setDestination(null);
+    const back = travel === 'return' ? previous : undefined;
+    if (back) {
+      restoring.current = back;
+      setTrail(trail.slice(0, -1));
+    } else if (travel === 'jump' && scroll.current &&
+      (id !== section || (target?.part ?? 0) !== activeRoute || target?.field)) {
+      const number = (step + 1) + '.' + (sections[step].indexOf(current) + 1);
+      setTrail([...trail.slice(-19), {
+        step, section, detail, expanded, label: detail || number + ' ' + current.title,
+        ...rememberHeatView(scroll.current),
+      }]);
+    } else if (travel === 'normal') setTrail([]);
+    setJump(value => travel === 'normal' ? 0 : value + 1);
+    setDetail(back?.detail ?? target?.part ?? '');
+    setExpanded(back?.expanded ?? true);
     setStep(index);
     if (id === 'history') setHistoryViewed(true);
     setSection(id);
-    setFocusField('');
+    setFocusField(target?.field ?? '');
   };
-  const select = (index: number, id = sections[index][0].id) => {
+  const select = (index: number, id = sections[index][0].id, target?: HeatShortcut, travel: Travel = target ? 'jump' : 'normal') => {
+    shortcut.current = target;
+    queuedTravel.current = travel;
     const to = positions.findIndex(
       (item) => item.step === index && item.section === id,
     );
     if (warningsFor(to).length) return setDestination(to);
-    navigate(index, id);
+    navigate(index, id, target, travel);
   };
+  const reviewApplication = (id: string) => navigate(3, 'binding', {
+    step: 3, id: 'binding', part: 3, field: 'application-' + id, label: bindingParts[2],
+  });
+  const applicationPanel = applicationIssues.length ? (
+    <HeatApplicationIssues issues={applicationIssues} onReview={reviewApplication} />
+  ) : null;
+  const follow = (index: number, id: string) => select(index, id, undefined, 'jump');
   const locate = (field: string) => {
     const target = heatFieldTarget(field);
-    setStep(target.step);
-    setSection(target.section);
-    setFocusField(field);
+    navigate(target.step, target.section, {step: target.step, id: target.section,
+      label: field, field, part: heatPendingPart(field)});
   };
   useEffect(() => {
+    const root = scroll.current;
+    const saved = restoring.current;
+    restoring.current = null;
+    if (saved && root) {
+      restoreHeatView(root, saved);
+      const frame = requestAnimationFrame(() => { root.scrollTop = saved.top; });
+      return () => cancelAnimationFrame(frame);
+    }
     scroll.current?.scrollTo({ top: 0 });
     if (focusField) {
       const el = document.getElementById('heat-' + focusField);
@@ -385,13 +590,27 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
     } else if (data.heatNewFieldSheet && section === 'identification') {
       document.getElementById('heat-sheet-name')?.focus();
     } else heading.current?.focus();
-  }, [step, section, focusField]);
+    if (!jump || !root) return;
+    const panel = root.querySelector<HTMLElement>('section');
+    const destinationNode = (focusField && document.getElementById('heat-' + focusField)) ||
+      panel?.querySelector<HTMLElement>(`[data-heat-target="${activeRoute}"]`) ||
+      panel?.querySelector<HTMLElement>('[data-heat-target]') || panel;
+    if (!destinationNode) return;
+    destinationNode.setAttribute('data-heat-arrival', '');
+    if (panel && (!focusField || !document.getElementById('heat-' + focusField)) && panel.getBoundingClientRect().top >= root.getBoundingClientRect().bottom)
+      panel.scrollIntoView({ block: 'start' });
+    const clear = () => destinationNode.removeAttribute('data-heat-arrival');
+    const timer = window.setTimeout(clear, 2200);
+    return () => { clear(); window.clearTimeout(timer); };
+  }, [step, section, focusField, jump]);
   type SaveRequest = { mode: 'stay' | 'close' | 'review'; advance: boolean };
   const [pendingSave, setPendingSave] = useState<SaveRequest | null>(null);
   const single =
     props.manualTimes.length === 1 ? props.manualTimes[0] : undefined;
   const next = positions[position + 1];
   const submitSave = async ({ mode, advance }: SaveRequest) => {
+    if (mode === 'review' && collectorMissing) return locate('heatCollectors');
+    if (mode === 'review' && applicationError) return reviewApplication(applicationIssues[0].id);
     const saved = await props.submitHeat(mode);
     if (saved && advance && next) select(next.step, next.section);
   };
@@ -402,25 +621,38 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
   const timingError =
     (data.heatAssessment && heatSequenceError(data.heatAssessment)) ||
     (!single && props.reasonError);
+  // Reuse the review panel's findings without adding any new blocking conditions.
+  const alerts = result && data.heatAssessment
+    ? reviewNotices(data.heatAssessment, result, measuredOn).alerts : [];
+  const checks = result && data.heatAssessment
+    ? checklist(sections, result, data.heatAssessment, !readOnly && timingError ? String(timingError) : undefined, collectorMissing) : [];
+  const shortcuts = heatShortcuts(sections, checks, alerts, datesValid, applicationIssues);
+  const navigationStatus = (index: number, itemId?: string, complete?: boolean) => {
+    const group = sections[index];
+    const item = group.find(entry => entry.id === itemId);
+    const matches = (target: HeatShortcut) => !itemId || target.id === itemId;
+    const pending = shortcuts[index].pending.filter(matches);
+    const technicalAlerts = shortcuts[index].alerts.filter(matches);
+    const context = item?.title ?? (complete === undefined ? 'Resumo · ' : '') + HEAT_WIZARD_STEPS[index].label;
+    const status = item
+      ? item.state === 'pending' && item.statusLabel === 'Necessário para concluir' ? undefined
+        : item.state === 'optional' && item.statusLabel !== 'Opcional' ? 'Opcional · ' + item.statusLabel
+        : item.statusLabel
+      : complete === undefined ? 'Etapa ' + (index + 1) + (pending.length ? '' : ' · Sem pendências')
+        : pending.length ? undefined : complete ? 'Concluída' : 'Consulta';
+    return <HeatNavigationStatus context={context} status={status} pending={pending} alerts={technicalAlerts}
+      disabled={props.loading} open={target => select(target.step, target.id, target)} />;
+  };
   const requiresFinalReview = !!(
     data.heatWithdrawals.length || data.heatJobEdits.length
   );
   const saveDisabled =
-    props.loading || !datesValid || requiresFinalReview || !!timingError;
+    !canDraft || props.loading || !datesValid || requiresFinalReview || !!timingError;
   const save = () => {
     if (reviewPending && !data.heatIndependent) return select(3, 'summary');
     if (!saveDisabled && !readOnly)
       requestSave(data.heatFieldOperation ? 'stay' : 'close');
   };
-  const repeat = data.heatIndependent && !data.heatNewFieldSheet && data.heatFieldOperation === 'NEW_MEASUREMENT';
-  const history = data.heatMeasurementTimeline?.history ?? [];
-  const collectionRevision = data.heatIndependent
-    ? history.slice(history.map((entry: any) => entry.change).lastIndexOf('NEW_MEASUREMENT') + 1).length + 1
-    : data.heatMeasurementTimeline?.revision;
-  const priorVersions = collectionVersions(data.heatMeasurementTimeline).reverse().slice(0, -1);
-  const revisionCount = !repeat && data.heatIndependent && originRevision
-    ? Math.max(data.heatRevisionIds?.length ?? 0, collectionRevision) : 0;
-  const destinations = useHeatSources(revisionCount ? data.heatCompanyId : '', data.heatWorkspaceId);
   const [shownRevision, setShownRevision] = useState<{ number: number; id: number } | null>(null);
   const usersByRevision = heatRevisionUsers(destinations.data ?? [], data.heatSheetId, chemicalMeasurementToday());
   const shownUsers = shownRevision ? usersByRevision.get(shownRevision.id) ?? [] : [];
@@ -434,7 +666,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
   }, [collectionRevision, revisionCount]);
   const earlierRevision = readOnly && revisionCount > collectionRevision;
   const showLatest = earlierRevision || (linkedId && revisionNotice);
-  const title = repeat ? 'Nova medição de calor' : readOnly
+  const title = official ? 'Avaliação de calor' : repeat ? 'Nova medição de calor' : readOnly
     ? 'Consultar ficha de calor'
     : data.heatFieldOperation === 'CORRECTION'
       ? 'Corrigir coleta de calor'
@@ -444,8 +676,8 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
   const reviewAction =
     step === 3 &&
     ((section === 'consent' && !data.heatIndependent) || section === 'summary');
-  const finalReview = section === 'summary' && data.heatIndependent && !!result;
   const reviewOnly = reviewPending || (finalReview && pendingDecisions);
+  const showDraftActions = (canDraft || emptySheet) && (data.heatIndependent || !reviewOnly);
   const advanceAction = heatAdvanceAction(
     !!data.heatFieldOperation && !!next,
     finalReview,
@@ -466,24 +698,15 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
   const [confirmRevision, setConfirmRevision] = useState(false);
   const nextOfficial = repeat || !originRevision ? 1 : collectionRevision + 1;
   const applyOnly = directApplication && !!data.heatAdoptions.length;
-  const applicationError = data.heatAdoptions.map(item => {
-    const row = destinations.data?.find(source => source.id === item.id);
-    if (!row) return 'Aguarde a consulta dos vínculos ou atualize a ficha.';
-    if (hasHeatMeasurement(row.json) && !item.intent) return 'Escolha substituir a medição atual ou adicionar uma nova medição.';
-    return item.intent ? heatChangeError(item, row.json?.heatMeasurementTimeline?.effectiveFrom) : '';
-  }).find(Boolean);
   const applyBlocked = props.loading || !datesValid || !!timingError || !applyOnly ||
     !!applicationError;
-  const createsOfficial = data.heatDraft || data.heatEngineChanged || !originRevision || repeat || reviewPending ||
-    JSON.stringify(data.heatAssessment) !== JSON.stringify(original?.heatAssessment) || measuredOn !== original?.measuredOn ||
-    collectionNote !== (original?.selectionReason ?? '');
   const reviewDisabled =
-    props.loading || !datesValid || !canSubmitReview || !!timingError;
+    props.loading || !datesValid || collectorMissing || !canSubmitReview || !!timingError || !!applicationError;
   const directReview = data.heatIndependent && section === 'binding';
-  const sendHere = directReview && directApplication;
+  const sendHere = directReview && directApplication && applyOnly;
   const gotoReview = !sendHere && (directReview || (reviewPending && section !== 'summary'));
   const buttons: IModalButton[] = [];
-  if (readOnly) {
+  if (readOnly || unchanged) {
     buttons.push({
       text: 'Fechar',
       appearance: 'glass',
@@ -497,6 +720,13 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
       onClick: () => { if (editUrl) window.open(editUrl, '_blank', 'noopener,noreferrer'); },
     });
   } else {
+    if (dirty) buttons.push({
+      text:'Desfazer alterações', appearance:'glass', disabled:props.loading,
+      onClick:()=>{resetting.current=true;setEditingName(false);props.resetHeatEdits();},
+    });
+    if (!dirty && independentEdit && !canDraft) buttons.push({
+      text:'Fechar',appearance:'glass',disabled:props.loading,onClick:props.onCloseUnsaved,
+    });
     if (data.heatDraft && data.heatDiscardDraft && (repeat || originRevision))
       buttons.push({
         text: 'Descartar rascunho', appearance: 'glass',
@@ -516,7 +746,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
         disabled: props.loading,
         onClick: () => select(3, 'summary'),
       });
-    if (data.heatIndependent || !reviewOnly)
+    if (showDraftActions)
       buttons.push({
         id: 'heat-save-close',
         text: 'Salvar e fechar',
@@ -527,7 +757,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
         onClick: () => requestSave('close'),
         disabled: saveDisabled,
       });
-    if ((data.heatIndependent || !reviewOnly) && data.heatFieldOperation)
+    if (showDraftActions && data.heatFieldOperation)
       buttons.push({
         text: data.heatIndependent ? 'Salvar rascunho' : 'Salvar',
         appearance: reviewAction || gotoReview || sendHere ? 'glass' : 'brand-heavy',
@@ -541,7 +771,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
         disabled: applyOnly ? applyBlocked : reviewDisabled,
         onClick: () => applyOnly ? props.submitHeat('apply') : data.heatIndependent && createsOfficial ? setConfirmRevision(true) : requestSave('review'),
       });
-    if (!directReview && advanceAction && !(data.heatIndependent && advanceAction.mode === 'review'))
+    if (!data.heatIndependent && !directReview && advanceAction)
       buttons.push({
         text: advanceAction.text,
         appearance: 'brand-light',
@@ -563,7 +793,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
       <Tooltip title={label} placement="top" arrow>
         <Box component="span" sx={{ display: 'inline-flex' }}>
           <SActionButton
-            appearance="glass"
+            appearance={back ? 'brand-light' : 'glass'}
             aria-label={label}
             disabled={!target || props.loading}
             onClick={() => target && select(target.step, target.section)}
@@ -580,6 +810,16 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
       <HeatFieldSheet
         {...props}
         section={panel}
+        procedureRoute={procedure ? activeRoute : undefined}
+        clothingRoute={clothing ? activeRoute : undefined}
+        environmentRoute={environment ? activeRoute : undefined}
+        equipmentRoute={equipment ? activeRoute : undefined}
+        activityRoute={activities ? activeRoute : undefined}
+        readingRoute={readings ? activeRoute : undefined}
+        readingDate={datesValid && measuredOn ? measuredOn.split('-').reverse().join('/') : 'Data da coleta pendente em 1.1'}
+        planningRoute={activeRoute}
+        planningExpanded={expanded}
+        showAllSituations={() => { setDetail(''); setExpanded(true); }}
         comparisonDate={measuredOn}
         reviewAllowed={reviewAllowed}
         onLocate={locate}
@@ -620,6 +860,10 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
             : undefined
         }
         review={section === 'binding'}
+        context43={bindingReview && result && data.heatAssessment ? {
+          applicationIssues, route:activeRoute, measuredOn, revision: officialRevision,
+          initialIds:initialBindings.current, officialIds:data.heatOfficialBindings, navigate, assessment:data.heatAssessment,result
+        }:undefined}
         confirmInSummary={!directApplication}
         directApplication={directApplication}
         eligible={
@@ -645,20 +889,23 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
   const panel = (
     <>
       <Stack
-        spacing={10}
+        spacing={6}
         sx={{ display: section === 'identification' ? 'flex' : 'none' }}
       >
-        <Stack spacing={4}>
-          <IdentificationHeading
-            title="1.1.2 Data da coleta"
+        <Stack data-heat-target="2" spacing={4} sx={{ display: showPart('Data da coleta') ? 'flex' : 'none' }}>
+          {!detail && <IdentificationHeading
+            title="Data da coleta"
             hint={repeat ? 'obrigatória para nova medição' : 'opcional para salvar'}
-          />
+          />}
+          {!measuredOn && !readOnly && detail === 'Data da coleta' && <Typography variant="caption">{repeat ? 'Obrigatória para nova medição' : 'Opcional para salvar'}</Typography>}
           <Controller
             name="measuredOn"
             control={control}
             defaultValue={data.measuredOn}
             render={({ field }) => (
               <SstDateField
+                compactCalendar
+                disabled={readOnly}
                 label="Data da coleta"
                 InputLabelProps={{ sx: { display: 'none' } }}
                 InputProps={{ notched: false }}
@@ -686,42 +933,67 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
               Já existe uma medição nesta ficha em {heatDate(measuredOn)}. Você pode salvar outra coleta na mesma data.
             </Alert>
           )}
-          {!repeat && <Typography variant="caption">
+          {!measuredOn && connected && !detail && !readOnly && <Typography variant="caption" sx={{ display: { xs: 'none', md: 'block' } }}>
+            {repeat ? 'Obrigatória para nova medição' : 'Opcional para salvar'}
+          </Typography>}
+          {!measuredOn && !readOnly && !repeat && <Typography variant="caption">
             A data pode ser exigida para aplicar o resultado.
           </Typography>}
         </Stack>
         {data.heatIndependent && (
-          <Stack spacing={4}>
-            <IdentificationHeading
-              title="1.1.3 Profissionais que realizaram a coleta"
-              hint="opcional"
-            />
+          <Stack data-heat-target="3" spacing={4} sx={{ display: showPart('Profissionais da coleta') ? 'flex' : 'none' }}>
+            {!detail && <IdentificationHeading
+              title="Profissionais que realizaram a coleta"
+              hint={readOnly ? undefined : 'obrigatório para oficializar'}
+            />}
+            {!readOnly && (
+              <Typography variant="body2">
+                Selecione ao menos uma pessoa que realizou a coleta para oficializar a medição.
+                Você pode salvar o rascunho sem essa identificação.
+              </Typography>
+            )}
             {readOnly ? (
               <Typography>
                 {data.heatCollectors.map((p) => p.name).join(' · ') ||
-                  'Não identificado'}
+                  'Não identificado nesta versão da ficha.'}
               </Typography>
             ) : (
               <HeatCollectors data={data} setData={props.setData} />
             )}
           </Stack>
         )}
-        <Stack spacing={4}>
-          <IdentificationHeading
-            title={
-              data.heatIndependent
-                ? '1.1.4 Observações da coleta'
-                : '1.1.3 Observações da coleta'
-            }
-            hint="opcional"
-          />
+        <Stack data-heat-target={parts.length} spacing={4} sx={{ display: showPart('Observações da coleta') ? 'flex' : 'none' }}>
+          {!detail && <IdentificationHeading
+            title="Observações da coleta" hint="opcional" />}
           <Controller
             name="selectionReason"
             control={control}
             defaultValue={data.selectionReason}
-            render={({ field }) => (
+            render={({ field }) => !editingNotes || readOnly ? (
+              <Typography component="div" sx={{ fontSize: 14, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                {field.value?.trim() ? field.value : 'Sem observações'}
+                {!readOnly && (
+                  <Tooltip title="Editar observações da coleta" arrow>
+                    <SActionButton
+                      type="button"
+                      appearance="command"
+                      aria-label="Editar observações da coleta"
+                      onClick={() => setEditingNotes(true)}
+                      sx={{ minWidth: 32, width: 32, height: 32, p: 0, ml: 2, verticalAlign: 'middle' }}
+                    >
+                      <EditOutlined sx={{ fontSize: 16 }} />
+                    </SActionButton>
+                  </Tooltip>
+                )}
+              </Typography>
+            ) : (
               <TextField
                 {...field}
+                autoFocus
+                onBlur={() => {
+                  field.onBlur();
+                  setEditingNotes(false);
+                }}
                 onChange={(event) => {
                   field.onChange(event);
                   if (data.heatAssessment?.reviewed)
@@ -771,24 +1043,43 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
           data.heatIndependent &&
           result &&
           data.heatAssessment ? (
-            <HeatProfessionalReview
+            <HeatProfessionalReview currentRevision={createsOfficial ? officialRevision : undefined} markHeatDecision={props.markHeatDecision} route={activeRoute} measuredOn={measuredOn}
               data={data}
               setData={props.setData}
               result={result}
-              select={select}
+              select={follow}
               technical={technical}
               technicalAllowed={technicalAllowed}
               legalAllowed={reviewAllowed}
               legalPending={legalPending}
               readOnly={readOnly}
             />
+          ) : comparing && result && data.heatAssessment ? (
+            <HeatComparison data={data} measuredOn={measuredOn} a={data.heatAssessment}
+              r={result} route={activeRoute} navigate={(index,id)=>{
+                navigate(index,id);
+                if (id === 'equipment') setDetail('2.1.3 Incerteza do IBUTG médio');
+              }} />
+          ) : (nr9 || nho) && result && data.heatAssessment ? (
+            <PreventiveResult key={activeRoute} a={data.heatAssessment} result={result}
+              route={activeRoute} navigate={navigate}
+              technicalReviewed={data.heatIndependent
+                ? data.heatTechnicalAction === 'KEEP' && !!data.professionalReview?.audit
+                : data.heatAssessment.reviewed} />
+          ) : nr15 && result && data.heatAssessment ? (
+            <HeatNr15Result key={activeRoute} a={data.heatAssessment} result={result}
+              route={activeRoute} navigate={navigate} readOnly={readOnly} />
+          ) : calculation && result && data.heatAssessment ? (
+            <HeatCalculation key={activeRoute} a={data.heatAssessment} result={result}
+              route={activeRoute} preliminary={current.state !== 'complete' || !!timingError}
+              navigate={navigate} />
           ) : section === 'pending' && result && data.heatAssessment ? (
-            <HeatReview
+            <HeatReview collectorMissing={collectorMissing} applicationPanel={applicationPanel} key={activeRoute} route={activeRoute} measuredOn={measuredOn}
               sections={sections}
               a={data.heatAssessment}
               result={result}
               readOnly={readOnly}
-              select={select}
+              select={follow}
               locate={locate}
               timingError={
                 !readOnly && timingError ? String(timingError) : undefined
@@ -796,7 +1087,10 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
               needsDate={!measuredOn && !result.nr15.outOfScope}
             />
           ) : section === 'history' && data.heatIndependent ? (
-            <HeatHistory revisions={data.heatRevisions} />
+            <HeatHistory revisions={data.heatRevisions} route={activeRoute}
+              measuredOn={measuredOn} responsible={data.heatCollectors.map(p => p.name).join(' · ')}
+              revision={revisionCount ? officialRevision : undefined}
+              uses={revisionCount && destinations.data && !destinations.isError ? usersByRevision.get(originRevision)?.length ?? 0 : undefined} />
           ) : (
             fieldPanel(section as HeatFieldSection)
           )}
@@ -821,9 +1115,9 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
       {section === 'binding' && (
         <Stack spacing={5}>
           {bindingField}
-          {!directApplication && !!data.heatAdoptions.length && (
+          {!applicationError && !directApplication && !!data.heatAdoptions.length && (
             <Typography>
-              Confirme a aplicação dos resultados em “Salvar avaliação revisada”.
+              {applicationSelection(data.heatAdoptions.length)} · Confirme em “Salvar avaliação revisada”.
             </Typography>
           )}
           {(readOnly || !data.heatIndependent) && current.help && (
@@ -833,6 +1127,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
       )}
       {finalReview && result ? (
         <HeatFinalReview
+          markHeatDecision={props.markHeatDecision}
           setData={props.setData}
           data={data}
           result={result}
@@ -840,13 +1135,16 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
           technical={technical}
           legalPending={legalPending}
           readOnly={readOnly}
-          select={select}
-          reviewOnly={reviewOnly}
+          select={follow}
+          route={activeRoute}
+          currentRevision={officialRevision}
+          newRevision={!applyOnly && createsOfficial ? nextOfficial : undefined}
+          applicationPanel={applicationPanel}
           technicalAllowed={technicalAllowed}
           legalAllowed={reviewAllowed}
           applyOnly={applyOnly}
-          canSubmitReview={applyOnly || canSubmitReview}
-          blocked={!datesValid || !!timingError}
+          unchanged={unchanged}
+          blocked={applyOnly ? applyBlocked : reviewDisabled}
         />
       ) : (
         section === 'summary' && (
@@ -931,6 +1229,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
     </>
   );
   return (
+    <ThemeProvider theme={heatContrastTheme}>
     <SModalPaper
       p={8}
       center
@@ -950,6 +1249,26 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
           {
             color: 'text.primary',
           },
+        '&& [data-identification] [data-heat-binding-name]': { fontSize: 14 },
+        // Vertical step buttons extend into the scroll clip. Draw around their content.
+        '&& nav button:focus-visible:not(.MuiStepButton-vertical), && nav .MuiStepButton-vertical:focus-visible::after': {
+          outline: '2px solid',
+          outlineColor: heatTechnicalColor,
+          outlineOffset: '2px',
+        },
+        '&& nav button': { scrollMarginBlock: '6px' },
+        '&& nav button:focus-visible:not(.MuiButton-root)': { borderRadius: '4px' },
+        '&& nav .MuiStepButton-vertical:focus-visible::after': {
+          content: '""',
+          position: 'absolute',
+          inset: '4px 8px',
+          pointerEvents: 'none',
+          borderRadius: '4px',
+        },
+        '&& nav .MuiStepButton-root[aria-current] .MuiStepLabel-label, && nav .MuiStep-root:has([aria-current] > [data-heat-link]) > .MuiStepButton-root .MuiStepLabel-label, && [aria-current="step"] > [data-heat-link]': {
+          color: heatTechnicalColor,
+          textDecorationColor: (theme) => theme.palette.primary.main,
+        },
         '&& nav .MuiStepLabel-label': { fontWeight: 700 },
         '&& nav .MuiTypography-caption': { fontSize: 12, fontWeight: 400 },
         '&& h6': { fontSize: 15, fontWeight: 700 },
@@ -970,30 +1289,44 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
         save();
       }}
     >
-      <Box sx={{ '& > .MuiBox-root': { mb: 6 } }}>
+      <Box sx={{ overflowY: 'auto', overflowX: 'hidden', maxHeight: '40dvh', flexShrink: 0,
+        overflowWrap: 'anywhere', '& > .MuiBox-root': { mb: 3 },
+        '& > .MuiAlert-root': { py: 0, px: 4, alignItems: 'center', mb: 2 },
+        '& > .MuiAlert-root .MuiAlert-icon, & > .MuiAlert-root .MuiAlert-message': { py: 2 },
+      }}>
         <SModalHeader
           onClose={props.onCloseUnsaved}
           title={
-            <Stack spacing={4} sx={{ pr: 18, minWidth: 0, width: '100%' }}>
-              <Stack
-                direction="row"
-                spacing={5}
-                flexWrap="wrap"
-                alignItems="center"
-              >
-                <Typography
-                  component="h1"
-                  sx={{ fontSize: { xs: 18, sm: 22 }, fontWeight: 400, pr: 12 }}
-                >
-                  {title} · {data.heatFieldSourceName || data.risk?.name || 'Calor'} · Medição {measuredOn ? heatDate(measuredOn) : 'sem data'}
-                  {!repeat && !!originRevision && ' · Rev. ' + collectionRevision}
-                  {data.heatDraft && !repeat && !!originRevision
-                    ? ' · Rascunho de edição'
-                    : (data.heatDraft || (data.heatIndependent && !originRevision && !repeat)) && ' · Rascunho'}
+            <Stack spacing={1} sx={{ pr: 18, minWidth: 0, width: '100%' }}>
+              <Typography component="h1" sx={{ fontSize: '1.125rem', fontWeight: 600, lineHeight: 1.3 }}>
+                {title} · {data.heatFieldSourceName || data.risk?.name || 'Calor'}
+              </Typography>
+              <Stack direction="row" flexWrap="wrap" alignItems="center" columnGap={5} rowGap={1}>
+                <Typography variant="body2">
+                  Medição {measuredOn ? heatDate(measuredOn) : 'sem data'}
+                  {editingDraft && ' · Rascunho de edição'}
+                  {!editingDraft && !repeat && !!originRevision && ' · Rev. ' + collectionRevision}
+                  {official && ' · Oficializada'}
+                  {dirty && ' · Alterações não salvas'}
+                  {!editingDraft && !dirty && !repeat && (data.heatDraft || (data.heatIndependent && !originRevision)) && ' · Rascunho'}
                   {repeat && (data.heatDraft ? ' · Rascunho de nova medição' : ' · Nova coleta ainda não salva')}
                   {!data.heatIndependent && data.heatMeasurementTimeline && (heatScheduled(data.heatMeasurementTimeline) ? ' · Programada · ' : ' · ') + heatPeriod(data.heatMeasurementTimeline)}
                 </Typography>
-                {!!data.heatSavedAt && (
+                {editingDraft && (
+                  <Typography variant="body2">
+                    Revisão oficial {collectionRevision}
+                    {original?.professionalReview?.audit?.actorId && original?.heatReviewAudit?.actorId && original?.heatAssessment?.reviewed
+                      ? ' · Revisão técnica confirmada e conclusão da NR-15 adotada'
+                      : ''}
+                  </Typography>
+                )}
+                {!!changes.length && <Box sx={{maxWidth:'100%', overflowWrap:'anywhere',color:'text.primary','& summary, & summary::marker':{color:'text.primary'}}}>
+                  <Explain title="O que mudou em relação à revisão oficial?">
+                    {changes.map((text,index)=><Typography key={index} variant="body2">{text}</Typography>)}
+                  </Explain>
+                </Box>}
+                {unchanged && <Typography variant="body2" role="status">Sem alterações pendentes</Typography>}
+                {!dirty && !unchanged && !!data.heatSavedAt && (
                   <Typography
                     role="status"
                     variant="caption"
@@ -1009,7 +1342,6 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
             </Stack>
           }
         />
-      </Box>
       {showLatest && (
         <Alert severity="warning" sx={{ mb: 3, alignItems: 'center', flexShrink: 0,
           '& .MuiAlert-message': { width: '100%', py: 1 } }}>
@@ -1040,27 +1372,26 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
         </Modal>
       )}
       {!props.applicationView && revisionCount > 0 && (
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} sx={{ mb: 3, flexShrink: 0 }}>
-          <Stack direction={{ xs: 'row', sm: 'column' }} alignItems="center" spacing={1}>
-            <Box component="strong">Revisões</Box>
+        <Stack direction="row" alignItems="center" flexWrap="wrap" gap={3} sx={{ mb: 3 }}>
+          <Box component="strong" sx={{ fontSize: 13 }}>Revisões</Box>
+          <Box sx={{ order: 1, ml: { sm: 'auto' } }}>
             <CollectionHistoryButton inspect={inspect} companyId={data.heatCompanyId} workspaceId={data.heatWorkspaceId}
               sheetId={data.heatSheetId} revisions={data.heatRevisions} users={usersByRevision}
               rows={destinations.isError ? undefined : destinations.data}
               versions={[...priorVersions, originRevision, ...(data.heatRevisionIds ?? []).slice(collectionRevision)]} />
-          </Stack>
-        <Stack direction="row" alignItems="center" spacing={2} role="list"
-          aria-label="Revisões desta medição" sx={{ minWidth: 0, overflowX: 'auto', whiteSpace: 'nowrap' }}>
+          </Box>
+        <Stack direction="row" alignItems="center" gap={5} role="list"
+          aria-label="Revisões desta medição" sx={{ minWidth: 0, flexWrap: 'wrap', rowGap: 2 }}>
           {Array.from({ length: revisionCount }, (_, i) => i + 1).map(number => {
             const active = number === collectionRevision;
             const versionId = active ? originRevision : priorVersions[number - 1] ?? data.heatRevisionIds?.[number - 1];
             const url = !active && versionId ? revisionUrl(versionId) : undefined;
             const count = usersByRevision.get(versionId)?.length ?? 0;
-            const label = count === 1 ? '1 vínculo' : count + ' vínculos';
-            const compact = active ? label : count + ' V';
+            const label = count === 1 ? '1 vínculo em uso' : count + ' vínculos em uso';
             return (
               <Stack key={number} role="listitem" aria-current={active ? 'step' : undefined}
-                ref={active ? activeRevisionRef : undefined} alignItems="center" spacing={1}
-                sx={{ flexShrink: 0, minWidth: 52, color: 'text.primary', fontSize: 13 }}>
+                ref={active ? activeRevisionRef : undefined} direction="row" alignItems="center" flexWrap="wrap" gap={2}
+                sx={{ maxWidth: '100%', minWidth: 52, color: 'text.primary', fontSize: 13 }}>
                 {url ? (
                   <SActionButton type="button" appearance="glass"
                     aria-label={(number === revisionCount ? 'Abrir revisão ' : 'Consultar revisão ') + number}
@@ -1072,21 +1403,21 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
                 ) : (
                   <Box sx={{ px: 3, py: 1, border: '1px solid', borderRadius: 4,
                     borderColor: active ? 'primary.main' : 'divider', fontWeight: 700 }}>
-                    {number}{active && ' · Você está aqui'}{number === revisionCount && ' · Mais recente'}
+                    {number}{active && number !== revisionCount && ' · Você está aqui'}{number === revisionCount && ' · Mais recente'}
                   </Box>
                 )}
                 {destinations.isError || !destinations.data ? (
                   <Box component="span">{destinations.isError ? 'Indisponível' : '…'}</Box>
                 ) : (
-                  <Tooltip arrow title={label + ' em uso na revisão ' + number}>
+                  <Tooltip arrow title={label + ' na revisão ' + number}>
                     {count ? (
                   <SActionButton type="button" appearance="brand-light" aria-haspopup="dialog"
                     aria-label={label + ' na revisão ' + number}
                     sx={{ minWidth: 0, minHeight: 24, height: 24, px: active ? 6 : 2, py: 0, lineHeight: 1.25, fontSize: 12 }}
                     onClick={() => setShownRevision({ number, id: versionId })}>
-                    {compact}
+                    {label}
                   </SActionButton>
-                    ) : <Box component="span" tabIndex={0} sx={{ fontSize: 12, color: 'text.secondary' }}>{compact}</Box>}
+                    ) : <Box component="span" tabIndex={0} sx={{ fontSize: 12, color: 'text.secondary' }}>{label}</Box>}
                   </Tooltip>
                 )}
               </Stack>
@@ -1132,7 +1463,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
           <strong>O novo cálculo alterou o resultado técnico</strong>
           <div>{comparison.context} {comparison.reason}</div>
           {comparison.rows.length > 0 && (
-            <Box sx={{maxHeight: '20vh', overflow: 'auto', my: 1,
+            <Box sx={{maxHeight: '20vh', overflowY: 'auto', overflowX: 'hidden', overflowWrap: 'anywhere', my: 1,
               '& table': {width:'100%', textAlign:'left', borderCollapse:'collapse'},
               '& th, & td': {py: 0.5, pr: 2, borderBottom: 1, borderColor:'divider', color:'text.primary'}}}>
               <table aria-label="Alterações do cálculo com os dados originais da coleta">
@@ -1147,7 +1478,11 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
         </Alert>
       )}
       {data.heatOlderNotice && <Alert severity="warning" sx={{mb: 3}}>{data.heatOlderNotice}</Alert>}
+      </Box>
       <Annex13Timeline
+        compact
+        matchSubstepMarkers
+        renderStepStatus={(index, complete) => navigationStatus(index, undefined, complete)}
         label="Etapas da ficha de calor"
         steps={HEAT_WIZARD_STEPS}
         step={step}
@@ -1157,37 +1492,112 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
         disabled={props.loading}
         onSelect={(index) => select(index)}
       />
+      {(previous || impacts.length > 0) && (
+        <Stack direction="row" alignItems="center" flexWrap="wrap" gap={3}
+          sx={{ mt: 2, flexShrink: 0, maxHeight: '18dvh', overflowY: 'auto', overflowX: 'hidden' }}>
+          {previous && <SActionButton type="button" appearance="command" startIcon={<ArrowBack />}
+            disabled={props.loading} sx={{ maxWidth: '100%', whiteSpace: 'normal', textAlign: 'left' }}
+            onClick={() => select(previous.step, previous.section, undefined, 'return')}>
+            Voltar para {previous.label}
+          </SActionButton>}
+          {impacts.length > 0 && <Box component="details" sx={{ color: 'text.primary', fontSize: 13 }}>
+            <Box component="summary" sx={{ cursor: 'pointer', fontWeight: 600, color: 'text.primary' }}>
+              {adjustmentChanged ? 'Vestimenta ou capuz alterado · Conferir ajustes e resultados' : 'Conferir possíveis impactos das alterações'} ({impacts.length})
+            </Box>
+            {impacts.some(link => link.id === 'consent') && (
+              <Typography variant="body2">Confira em 4.2 quais confirmações profissionais precisam ser revistas.</Typography>
+            )}
+            <Stack direction="row" flexWrap="wrap" gap={3}>
+              {impacts.map(link => <SActionButton key={link.id} type="button" appearance="command"
+                disabled={props.loading} onClick={() => follow(link.step, link.id)}>
+                {link.label} →
+              </SActionButton>)}
+            </Stack>
+          </Box>}
+        </Stack>
+      )}
       <Box
         ref={scroll}
         inert={props.loading}
-        sx={{ overflowY: 'auto', minHeight: 0, mt: 6, pr: 2 }}
+        sx={{ '& [data-heat-arrival]': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: '-2px', borderRadius: 1 },
+          overflowY: 'auto', overflowX: 'hidden', overscrollBehaviorX: 'none', minWidth: 0, minHeight: 0, mt: 3, pr: 2, overflowWrap: 'anywhere' }}
       >
         <Stack
           direction={{ xs: 'column', md: 'row' }}
-          spacing={10}
+          gap={10}
           alignItems="flex-start"
+          sx={connected ? (theme) => ({
+            position: 'relative',
+            [theme.breakpoints.up('md')]: {
+              columnGap: `clamp(72px, 9vw, ${Math.min(156, 96 + parts.length * 6)}px)`,
+              '& [data-heat-target] > h3': { display: 'none' },
+              '& [data-heat-target] > h3 + *': { mt: '0 !important' },
+              ...Object.fromEntries([0, ...parts.map((_, i) => i + 1)].map(i => {
+                const origin = i ? `[data-heat-origin="${i}"]` : 'nav .MuiStepButton-root[aria-current]';
+                return [`&:has(:is(${origin}, [data-heat-target="${i}"]):is(:hover, :focus-within)) path[data-route="${i}"]`,
+                  { opacity: 1, strokeWidth: 1.6 }];
+              })),
+            },
+          }) : undefined}
         >
           <Box sx={{ width: { xs: '100%', md: 240 }, flexShrink: 0 }}>
             <Annex13SubTimeline
               step={step}
               stepLabel={HEAT_WIZARD_STEPS[step].label}
               sections={sections[step]}
-              active={section}
+              summary={navigationStatus(step)}
+              renderItemStatus={item => navigationStatus(step, item.id)}
+              active={detail || section}
+              renderDetails={(id) => (id === 'identification' || planning || readings || activities || equipment || environment || clothing || procedure || calculation || nr15 || nr9 || nho || comparing || reviewing || professional || bindingReview || finalReview || historyPanel) && section === id && (
+                <Stack sx={{ ml: '30px', mt: 3 }}>
+                  <ButtonBase
+                    disabled={props.loading}
+                    aria-expanded={expanded}
+                    onClick={() => { setExpanded(!expanded); setDetail(''); }}
+                    sx={{ alignSelf: 'flex-start', fontSize: 12, color: 'text.secondary', py: 2 }}
+                  >
+                    {expanded ? <ExpandMore fontSize="small" /> : <ChevronRight fontSize="small" />}
+                    Subitens
+                  </ButtonBase>
+                  {expanded && parts.map((name, index) => (
+                    <ButtonBase
+                      key={name}
+                      disabled={props.loading}
+                      data-heat-origin={index + 1}
+                      aria-current={detail === name ? 'step' : undefined}
+                      onClick={() => {
+                        setDetail(name);
+                        scroll.current?.scrollTo({ top: 0 });
+                      }}
+                      sx={{
+                        justifyContent: 'flex-start', textAlign: 'left', py: 3, pl: 4,
+                        fontSize: 13, fontWeight: detail === name ? 700 : 400,
+                        borderLeft: '2px solid', borderColor: detail === name ? 'primary.main' : 'divider',
+                        '&:hover, &:focus-visible': { bgcolor: 'action.hover' },
+                      }}
+                    >
+                      <span data-heat-link={index + 1}>{readings || activities || equipment || environment || clothing || procedure || calculation || nr15 || nr9 || nho || comparing || reviewing || professional || bindingReview || finalReview || historyPanel ? name : (planning ? '1.2' : '1.1') + '.' + (index + 1) + ' ' + name}</span>
+                    </ButtonBase>
+                  ))}
+                </Stack>
+              )}
               disabled={props.loading}
               onSelect={(id) => select(step, id)}
             />
           </Box>
           <Stack
             component="section"
-            aria-label={current.title}
-            spacing={8}
-            sx={{ minWidth: 0, flex: 1, width: '100%', pb: 8, pt: 4 }}
+            aria-label={detail || current.title}
+            data-identification={section === 'identification' || undefined}
+            spacing={6}
+            sx={{ minWidth: 0, flex: 1, width: '100%', pb: 8, pt: 4, ...(step === 0 ? collectionStyles : step === 1 ? technicalStyles : step === 2 ? resultStyles : reviewStyles) }}
           >
             <Typography
               ref={heading}
               component="h2"
               tabIndex={-1}
               sx={{
+                display: section === 'identification' || planning || readings || activities || equipment || environment || clothing || procedure || calculation || nr15 || nr9 || nho || comparing || reviewing || professional || bindingReview || finalReview || historyPanel ? 'none' : undefined,
                 fontSize: 18,
                 fontWeight: 700,
                 outline: 'none',
@@ -1207,8 +1617,9 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
                 </Typography>
               )}
             </Typography>
-            {section === 'identification' &&
-              (data.heatNewFieldSheet || editingName ? (
+            {section === 'identification' && !detail &&
+              <Box data-heat-target="0">
+              {data.heatNewFieldSheet || editingName ? (
                 <TextField
                   id="heat-sheet-name"
                   label="Nome da ficha"
@@ -1246,14 +1657,15 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
                   }}
                   sx={{
                     '& input': {
-                      color: 'primary.border',
+                      color: (theme) => theme.palette.mode === 'dark' ? 'primary.main' : 'text.primary',
                       fontWeight: 700,
-                      fontSize: 18,
+                      fontSize: 14,
                     },
                   }}
                 />
               ) : (
                 <Typography
+                  title={data.heatIndependent && !readOnly ? 'Editar nome da ficha' : undefined}
                   data-heat-sheet-name
                   component={data.heatIndependent && !readOnly ? 'button' : 'p'}
                   type={
@@ -1279,10 +1691,9 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
                     textAlign: 'left',
                     cursor:
                       data.heatIndependent && !readOnly ? 'pointer' : 'default',
-                    color: 'primary.border',
+                    color: (theme) => theme.palette.mode === 'dark' ? 'primary.main' : 'text.primary',
                     fontWeight: 700,
-                    fontSize: 18,
-                    mt: '-8px',
+                    fontSize: 14,
                   }}
                 >
                   {data.heatFieldSourceName ||
@@ -1300,19 +1711,19 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
                     />
                   )}
                 </Typography>
-              ))}
+              )}</Box>}
             {section === 'identification' && (
-              <Stack spacing={4}>
-                <IdentificationHeading
-                  title="1.1.1 Vínculos"
+              <Stack data-heat-target="1" spacing={4} sx={{ display: showPart('Vínculos') ? 'flex' : 'none' }}>
+                {!detail && <IdentificationHeading
+                  title="Vínculos"
                   hint={
                     data.heatIndependent && !readOnly ? 'opcionais' : undefined
                   }
-                />
+                />}
                 {bindingField}
               </Stack>
             )}
-            {current.help &&
+            {current.help && !planning && !readings && !activities && !equipment && !environment && !clothing && !procedure && !calculation && !nr15 && !nr9 && !nho && !comparing && !reviewing && !professional &&
               section !== 'identification' &&
               section !== 'binding' &&
               (section !== 'pending' ||
@@ -1326,6 +1737,8 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
                 (s) => s.mode === 'DETAILED' || s.mode === 'VARIABLE',
               ) && (
                 <SActionButton
+                  appearance="command"
+                  startIcon={summaryView ? <ChevronRight /> : <ExpandMore />}
                   aria-pressed={summaryView}
                   onClick={() => setSummaryView(!summaryView)}
                 >
@@ -1362,7 +1775,12 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
             ) : (
               panel
             )}
+            {step === 0 && (
+              <HeatCollectionGuide key={section + detail} section={section} detail={detail}
+                route={activeRoute} assessment={data.heatAssessment} independent={!!data.heatIndependent} />
+            )}
           </Stack>
+          {connected && <HeatIdentificationLines key={activeRoute} activeRoute={activeRoute} />}
         </Stack>
       </Box>
       {discardState !== 'closed' && (
@@ -1398,18 +1816,21 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
           ]} />
         </Dialog>
       )}
-      {finalReview && !readOnly && (
+      {finalReview && !readOnly && !unchanged && !applicationError && (
         <Alert severity="info" sx={{ color: 'text.primary' }}>
           {applyOnly ? <strong>Será aplicada a Rev. {collectionRevision} desta medição. O histórico de aplicações será atualizado sem criar outra revisão.{data.heatDraft && ' O rascunho será mantido.'}</strong> : createsOfficial ? <strong>“Salvar avaliação revisada” criará a revisão oficial {nextOfficial} desta medição.</strong>
             : <strong>Sem alterações na medição, a revisão oficial {collectionRevision} será mantida.</strong>}
-          {' '}Para continuar depois, use “Salvar rascunho” ou “Salvar e fechar”. O rascunho não cria revisão nem aplica resultados.
+          {canDraft && ' Para continuar depois, use “Salvar rascunho” ou “Salvar e fechar”. O rascunho não cria revisão nem aplica resultados.'}
           {reviewPending && ' Ao fechar, as marcações ainda não formalizadas serão perdidas.'}
         </Alert>
       )}
       {repeat && (
         <Typography variant="body2" color="text.primary">
-          Dados da coleta anterior reaproveitados. Revise as condições, informe a nova data e preencha as leituras de IBUTG.
-          O resultado anterior continua aplicado até a confirmação da nova medição.
+          {newCollectionHint({
+            date: measuredOn,
+            readingsPending: checks.some(item => item.id === 'readings' && item.problems.length > 0),
+            applied: !destinations.isError && !!destinations.data && usersByRevision.size > 0,
+          })}
         </Typography>
       )}
       {linkedId && !revisionNotice && (
@@ -1420,6 +1841,14 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
       {readOnly && data.heatAssessment && !savedResult && (
         <Alert severity="info">
           Resultado original incompleto. Os valores exibidos foram recalculados para consulta.
+        </Alert>
+      )}
+      {collectorMissing && (professional || finalReview) && (
+        <Alert severity="warning">
+          {collectorMessage}{' '}
+          <SActionButton type="button" appearance="glass" onClick={() => locate('heatCollectors')}>
+            Ir para 1.1.3
+          </SActionButton>
         </Alert>
       )}
       {!readOnly &&
@@ -1433,20 +1862,33 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
       {!sendHere && reviewPending && section !== 'summary' && (
         <Typography variant="body2" role="status">
           Revisão marcada e ainda não salva. Confira os vínculos em 4.3 e use
-          “Salvar avaliação revisada” em 4.4. Para salvar como rascunho,
-          use “Salvar rascunho”. As marcações ficam nesta sessão.
+          “Salvar avaliação revisada” em 4.4. As marcações ficam nesta sessão até a confirmação.
         </Typography>
       )}
-      {sendHere && (
+      {emptySheet && (
+        <Typography role="status" variant="body2" color="text.primary">
+          Preencha pelo menos uma informação para salvar o rascunho.
+        </Typography>
+      )}
+      {applicationError && (finalReview || directReview) && (
+        <Stack direction="row" alignItems="center" gap={2} flexWrap="wrap" role="status">
+          <Typography variant="body2" color="text.primary">
+            {applicationError} · {applicationIssues[0].message}
+          </Typography>
+          <SActionButton type="button" appearance="command" onClick={() => reviewApplication(applicationIssues[0].id)}>
+            <ArrowForward fontSize="small" /> Conferir em 4.3.3
+          </SActionButton>
+        </Stack>
+      )}
+      {sendHere && !applicationError && (
         <Typography variant="body2" role="status">
-          {applyOnly && applicationError ? applicationError :
-            'Envio direto da Rev. ' + collectionRevision + ' · ' + heatDate(measuredOn) + '. A revisão profissional já foi confirmada.'}
+          {applicationSelection(data.heatAdoptions.length)} · {'Envio direto da Rev. ' + collectionRevision + ' · ' + heatDate(measuredOn) + '. A revisão profissional já foi confirmada.'}
         </Typography>
       )}
-      {!sendHere && pendingDecisions && section !== 'summary' && (
+      {!sendHere && !applicationError && pendingDecisions && section !== 'summary' && (
         <Typography variant="caption">
           {requiresFinalReview || reviewPending
-            ? 'Confira as alterações no item 4.4 para salvar a avaliação revisada.'
+            ? 'Confira as alterações propostas no item 4.4 antes de salvar a avaliação revisada.'
             : 'Avance diretamente para 4.4 para confirmar a aplicação aos cargos.'}
         </Typography>
       )}
@@ -1457,8 +1899,8 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
       )}
       {!datesValid && (
         <Alert severity="error" sx={{ mt: 4 }}>
-          Corrija a data incompleta ou inválida em Coleta → Identificação, ou
-          deixe-a em branco para salvar a ficha.
+          {applicationError ? 'Confira as datas da coleta e de vigência em 4.3.3.' :
+            'Corrija a data incompleta ou inválida em Coleta → Identificação, ou deixe-a em branco para salvar a ficha.'}
         </Alert>
       )}
       <Stack
@@ -1533,7 +1975,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
                     acknowledged.current.add(issue.key),
                   );
                   const target = positions[destination];
-                  navigate(target.step, target.section);
+                  navigate(target.step, target.section, shortcut.current, queuedTravel.current);
                 },
               },
             ]}
@@ -1612,6 +2054,7 @@ export function HeatMeasurementWizard(props: IUseModalQuantity & { applicationVi
         </Dialog>
       )}
     </SModalPaper>
+    </ThemeProvider>
   );
 }
 

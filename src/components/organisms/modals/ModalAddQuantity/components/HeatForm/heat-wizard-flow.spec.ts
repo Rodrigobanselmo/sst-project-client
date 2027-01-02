@@ -173,3 +173,28 @@ for (const legal of [false,true]) for (const technical of [false,true]) {
 }
 assert.equal(heatApplicationReady(true,true,'',readyResult),false);
 assert.equal(heatApplicationReady(true,true,collectionDay,{...readyResult,valid:false}),false);
+
+import { procedureSummary } from './heat-procedure';
+assert.deepEqual(checks({ routine: 'DAILY' }), [true, false]);
+assert.deepEqual(checks({}, { periodRationale: 'Novo intervalo' }), [false, false]);
+assert.deepEqual(checks({}, { location: 'Outro local' }), [false, false]);
+assert.deepEqual(checks({ acclimatization: 'YES' }), [true, true]);
+const conference = {
+  ...complete, reviewed: false, situations: [{...complete.situations[0], time:'10:00', minutes:'60'}], artificialSource: 'YES' as const,
+  calibration: 'Calibração em 16/11/2026 · Vencimento em 16/11/2027',
+  representative: false, stabilized: false,
+};
+const originalConference = JSON.stringify(conference);
+const summaryAt = (date: string) => procedureSummary(conference, calculateHeat(conference), date);
+assert.equal(summaryAt('2026-06-18').heading, '6 itens verificados · 1 alerta técnico · 2 confirmações pendentes');
+assert.match(summaryAt('2026-11-18').heading, /0 alertas/);
+assert.deepEqual(summaryAt('2026-11-18').rows.map(row => heatFieldTarget(row.field).section),
+  ['planning','readings','activities','equipment','environment','clothing']);
+assert.equal(JSON.stringify(conference), originalConference);
+
+const manual = { ...conference, calibration: 'Certificado sem datas' };
+const manualSummary = procedureSummary(manual, calculateHeat(manual), '2026-06-18');
+assert.match(manualSummary.heading, /0 alertas técnicos/);
+assert.equal(manualSummary.rows[3].alert, false);
+assert.equal(manualSummary.rows[3].informational, true);
+assert.match(manualSummary.rows[3].details[0], /^Informação complementar/);

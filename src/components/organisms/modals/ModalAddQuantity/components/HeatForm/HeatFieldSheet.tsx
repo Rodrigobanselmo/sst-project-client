@@ -1,3 +1,19 @@
+import { heatTechnicalColor } from './heat-technical-color';
+import { Explain, HeatHint } from './HeatExplanation';
+import { HeatProcedurePanel } from './HeatProcedurePanel';
+import { HeatClothingPanel } from './HeatClothingPanel';
+import { HeatUncertaintyGuide } from './HeatUncertaintyGuide';
+import WarningAmber from '@mui/icons-material/WarningAmber';
+import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
+import { calibrationSummary, meterIdentity } from './heat-calibration';
+import { pasteReadings, nextReadingCell } from 'core/utils/heat-reading-grid';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import AddPlanIcon from '@mui/icons-material/Add';
+import EditPlanIcon from '@mui/icons-material/EditOutlined';
+import DeletePlanIcon from '@mui/icons-material/DeleteOutline';
+import CheckPlanIcon from '@mui/icons-material/Check';
+import InfoPlanIcon from '@mui/icons-material/InfoOutlined';
 import { heatPeriod } from 'core/utils/heat-validity';
 import { HeatComparison } from './HeatComparison';
 import {changeLabel,changeValue} from './heat-history';
@@ -19,7 +35,6 @@ import { useAuth } from 'core/contexts/AuthContext';
 import { HeatTimePreview } from './HeatTimePreview';
 import { HeatTimeField } from './HeatTimeField';
 import React from 'react';
-import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import {
   Alert,
   Box,
@@ -59,6 +74,20 @@ import type { IUseModalQuantity } from '../../hooks/useModalAddQuantity';
 
 const f = (n: number | null | undefined) =>
   n == null ? '—' : n.toLocaleString('pt-BR', { maximumFractionDigits: 4 });
+function thermalSituationCount(count: number) {
+  if (count === 1) return 'Uma situação térmica';
+  const units = [
+    'zero', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito',
+    'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis',
+    'dezessete', 'dezoito', 'dezenove',
+  ];
+  const tens = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta',
+    'setenta', 'oitenta', 'noventa', 'cem'];
+  const words = count > 100 ? String(count) : units[count] ??
+    (tens[Math.floor(count / 10)] + (count % 10 ? ' e ' + units[count % 10] : ''));
+  return words.charAt(0).toUpperCase() + words.slice(1) + ' situações térmicas';
+}
+
 const heatRange = (readings: string[]) => {
   const values = readings.map(heatNumber);
   if (values.some((v) => v === null)) return null;
@@ -130,53 +159,7 @@ function variablePatch(
   };
 }
 
-function HeatHint({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactElement;
-}) {
-  const [open, setOpen] = React.useState(false);
-  return (
-    <Tooltip
-      describeChild
-      arrow
-      placement="top"
-      leaveDelay={250}
-      open={open}
-      onOpen={() => setOpen(true)}
-      onClose={() => setOpen(false)}
-      PopperProps={{ disablePortal: true }}
-      title={children}
-    >
-      <Box
-        component="button"
-        type="button"
-        aria-label={label}
-        aria-expanded={open}
-        onClick={() => setOpen(true)}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape' && open) {
-            e.stopPropagation();
-            setOpen(false);
-          }
-        }}
-        sx={{
-          display: 'inline-flex',
-          verticalAlign: 'middle',
-          color: 'info.main',
-          cursor: 'help',
-          border: 0,
-          bgcolor: 'transparent',
-          p: 0,
-        }}
-      >
-        <InfoOutlined fontSize="small" />
-      </Box>
-    </Tooltip>
-  );
-}
+
 
 function HeatHeading({
   hint,
@@ -211,22 +194,113 @@ function HeatHeading({
   );
 }
 
+function ReadingEdit({label, active, toggle}: {label:string; active:boolean; toggle:()=>void}) {
+  const title = (active ? 'Concluir edição de ' : 'Editar ') + label;
+  return <Tooltip title={title}><SActionButton type="button" appearance="command" size="small"
+    aria-label={title} onClick={toggle} sx={{width:32,minWidth:32,height:32,p:0}}>
+    {active ? <CheckPlanIcon fontSize="small"/> : <EditPlanIcon sx={{fontSize:16}}/>}
+  </SActionButton></Tooltip>;
+}
+
+function ReadingChoice({
+  inline, editable, displayValue, ...props
+}: React.ComponentProps<typeof TextField> & {
+  inline: boolean;
+  editable: boolean;
+  displayValue: string;
+  label: string;
+}) {
+  if (!inline) return <TextField {...props} />;
+  if (!editable) return <Typography variant="body2">{displayValue}</Typography>;
+  return (
+    <TextField
+      {...props}
+      variant="standard"
+      label={undefined}
+      helperText={undefined}
+      InputProps={{ disableUnderline: true }}
+      SelectProps={{
+        inputProps: { 'aria-label': props.label },
+        renderValue: () => displayValue,
+      }}
+      sx={{
+        maxWidth: '100%',
+        '& .MuiInputBase-root': { typography: 'body2', bgcolor: 'transparent' },
+        '& .MuiSelect-select': { py: 2, pl: 0 },
+        '& .MuiSelect-select:focus': { bgcolor: 'transparent', textDecoration: 'underline' },
+        '&:hover .MuiSelect-icon, &:focus-within .MuiSelect-icon': { color: 'primary.main' },
+      }}
+    />
+  );
+}
+
+function ReadingField({label, value, children, editable, inline}: {
+  label:string; value:React.ReactNode; children:React.ReactNode; editable:boolean; inline:boolean;
+}) {
+  const [active,setActive] = React.useState(false);
+  if (!inline) return <>{children}</>;
+  return <Stack direction="row" alignItems="center" spacing={1}>
+    {active && editable ? children : <Typography variant="body2">{value}</Typography>}
+    {editable && <ReadingEdit label={label} active={active} toggle={()=>setActive(!active)}/>}
+  </Stack>;
+}
+
 function SensorReadings({
   s,
   index,
   total,
   summaryView,
   change,
+  route,
+  base = 0,
+  editable = true,
 }: {
   s: HeatSituation;
   index: number;
   total: number;
   summaryView?: boolean;
+  route?: number;
+  base?: number;
+  editable?: boolean;
   change: (patch: Partial<HeatSituation>) => void;
 }) {
   const [collapsed, setCompact] = React.useState(false);
   const compact = summaryView ?? collapsed;
-  if (s.solar !== 'YES' && s.solar !== 'NO') return null;
+  const cells = React.useRef<(HTMLInputElement | null)[]>([]);
+  const original = React.useRef('');
+  const [pasteError, setPasteError] = React.useState('');
+  const focusAdded = React.useRef(false);
+  React.useEffect(() => {
+    if (focusAdded.current) {
+      focusAdded.current = false;
+      cells.current
+        .slice()
+        .reverse()
+        .find((cell) => !!cell)
+        ?.closest('tr')
+        ?.querySelector('input')
+        ?.focus();
+    }
+  });
+  const target = (offset: number) =>
+    route === undefined ? undefined : base + offset;
+  const visible = (offset: number) =>
+    !route || route === base || route === base + offset;
+  if (s.solar !== 'YES' && s.solar !== 'NO')
+    return route === undefined ? null : (
+      <>
+        {visible(4) && (
+          <Typography data-heat-target={target(4)}>
+            Defina a carga solar em Configuração para exibir as leituras.
+          </Typography>
+        )}
+        {visible(5) && (
+          <Typography data-heat-target={target(5)}>
+            Aguardando leituras.
+          </Typography>
+        )}
+      </>
+    );
   const variable = s.mode === 'VARIABLE';
   const rows = variable ? s.samples! : s.sensors!;
   const plan = heatSamplingPlan(s, total);
@@ -242,7 +316,7 @@ function SensorReadings({
     total === 1 &&
     heatNumber(s.minutes) === 60 &&
     rows.length >= 60;
-  const highlight = { color: 'primary.main', fontWeight: 700 };
+  const highlight = { color: heatTechnicalColor, fontWeight: 700 };
   const difficulty = heatStabilityAdvice(s);
   const solar = s.solar === 'YES';
   const names = { tbn: 'Tbn', tg: 'Tg', tbs: 'Tbs' };
@@ -256,191 +330,340 @@ function SensorReadings({
           weights[key] + ' × ' + (numeric ? f(mean) : names[key]),
       )
       .join(' + ');
+  const keys = result.averages.map(({ key }) => key);
+  const removable = editable && !variable && rows.length > 5;
   const labels = { tbn: 'Bulbo úmido natural', tg: 'Globo', tbs: 'Bulbo seco' };
   return (
-    <Stack spacing={5} id={'heat-situations.' + index + '.sensors'}>
-      <Stack direction="row" alignItems="center" spacing={3}>
-        <Typography fontWeight={700}>
-          {variable
-            ? 'Amostragem em intervalos fixos'
-            : 'Estabilização documentada'}{' '}
-          · {rows.length} leituras
-        </Typography>
-        {summaryView === undefined && (
-          <SActionButton
-            aria-pressed={compact}
-            onClick={() => setCompact(!compact)}
-          >
-            {compact ? 'Ver detalhes' : 'Resumir leituras'}
-          </SActionButton>
-        )}
-      </Stack>
-      {variable ? (
-        <Stack spacing={3} id={`heat-situations.${index}.samples`}>
-          <Typography variant="body2">
-            Use esta estratégia quando a exposição apresentar variações
-            significativas. A NHO 06 (item 8.2) prevê ao menos 20 medições
-            consecutivas em intervalos fixos nos 60 minutos mais desfavoráveis.
-            Prefira registro eletrônico sequencial. As leituras de estabilização
-            ficam separadas.
-          </Typography>
-
-          {(total === 1 || plan.step !== 1) && (
-            <TextField
-              select
-              label="Intervalo praticado em campo"
-              value={plan.step}
-              disabled={filled}
-              helperText={
-                filled
-                  ? 'O intervalo é preservado para manter os horários das leituras preenchidas.'
-                  : ''
-              }
-              onChange={(e) => {
-                const interval = Number(e.target.value) as 1 | 2 | 3;
-                change({
-                  interval,
-                  samples: Array.from(
-                    { length: 60 / interval },
-                    emptySensorRow,
-                  ),
-                });
-              }}
-            >
-              {[1, 2, 3].map((n) => (
-                <MenuItem key={n} value={n}>
-                  {n} min
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-          {plan.target > 0 && rows.length !== plan.target && (
-            <SActionButton
-              disabled={rows
-                .slice(plan.target)
-                .some((r) => Object.values(r).some((v) => v.trim()))}
-              onClick={() =>
-                edit(
-                  Array.from(
-                    { length: plan.target },
-                    (_, k) => rows[k] ?? emptySensorRow(),
-                  ),
-                )
-              }
-            >
-              Adequar campos vazios ao plano
-            </SActionButton>
-          )}
-        </Stack>
-      ) : (
-        <Typography variant="body2">
-          Registre uma linha por minuto. Nas últimas cinco leituras, cada sensor
-          deve variar no máximo 0,4 °C.
-        </Typography>
-      )}
-      {!variable && result.mean !== null && (
-        <Alert severity="success" role="status">
-          Estabilização comprovada. O cálculo do IBUTG usa somente as leituras
-          da {rows.length - 4}ª à {rows.length}ª.
-          {rows.length > 5 && ' As anteriores ficam disponíveis para consulta.'}
-        </Alert>
-      )}
-      {!compact && (
-        <>
-          {rows.map((r, j) => (
-            <Box
-              key={j}
-              sx={{
-                ...(!variable &&
-                  result.mean !== null &&
-                  j >= rows.length - 5 && {
-                    bgcolor: 'action.selected',
-                    borderLeft: 3,
-                    borderColor: 'primary.main',
-                    pl: 2,
-                    borderRadius: 1,
-                  }),
-                display: 'grid',
-                gridTemplateColumns: {
-                  xs: 'repeat(' + result.averages.length + ',minmax(0,1fr))',
-                  sm:
-                    '90px repeat(' +
-                    result.averages.length +
-                    ',minmax(0,1fr)) 90px',
-                },
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              <Typography
-                variant="body2"
-                sx={{
-                  gridColumn: { xs: '1 / -1', sm: 'auto' },
-                  fontVariantNumeric: 'tabular-nums',
-                  fontWeight: 600,
-                }}
-              >
-                <strong>{j + 1}ª leitura</strong>
-                <br />
-                {schedule.at(j)}
-              </Typography>
-              {result.averages.map(({ key }) => (
-                <TextField
-                  key={key}
-                  label={names[key] + ' (°C)'}
-                  value={r[key]}
-                  inputProps={{
-                    inputMode: 'decimal',
-                    maxLength: 30,
-                    'aria-label':
-                      labels[key] + ', leitura ' + (j + 1) + ' (°C)',
-                  }}
-                  onChange={(e) =>
-                    edit(
-                      rows.map((item, k) =>
-                        j === k ? { ...item, [key]: e.target.value } : item,
-                      ),
-                    )
-                  }
-                />
-              ))}
-              <Typography
-                variant="body2"
-                sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' } }}
-              >
-                IBUTG
-                <br />
-                <strong>{f(heatPoint(s, r))} °C</strong>
-              </Typography>
-            </Box>
-          ))}
-          <Stack direction="row" spacing={3}>
-            {!atLimit &&
+    <Stack spacing={4} id={'heat-situations.' + index + '.sensors'}>
+      {visible(4) && (
+        <Stack spacing={2} data-heat-target={target(4)}>
+          <Stack direction="row" alignItems="center" flexWrap="wrap" gap={3}>
+            {editable &&
+              !compact &&
+              !atLimit &&
               (variable || result.incomplete || result.mean !== null) && (
                 <SActionButton
+                  type="button"
+                  appearance="command"
+                  size="small"
+                  startIcon={<AddPlanIcon />}
                   disabled={
                     rows.length >= 120 ||
                     (variable && rows.length >= plan.target)
                   }
                   onClick={() => {
-                    setCompact(false);
+                    focusAdded.current = true;
+                    setPasteError('');
                     edit([...rows, emptySensorRow()]);
                   }}
                 >
                   Adicionar leitura
                 </SActionButton>
               )}
-            {!variable && rows.length > 5 && (
+            <Tooltip
+              title={
+                variable
+                  ? 'Amostragem em intervalos fixos'
+                  : 'Registre uma linha por minuto. Nas últimas cinco leituras, cada sensor deve variar no máximo 0,4 °C.'
+              }
+            >
+              <Typography variant="body2" tabIndex={0}>
+                {rows.length} leituras{' '}
+                <InfoPlanIcon sx={{ fontSize: 15, verticalAlign: 'middle' }} />
+              </Typography>
+            </Tooltip>
+            <Box sx={{ flex: 1 }} />
+            {summaryView === undefined && (
               <SActionButton
-                onClick={() => change({ sensors: rows.slice(0, -1) })}
+                type="button"
+                size="small"
+                appearance="command"
+                endIcon={compact ? <ExpandMore /> : <ExpandLess />}
+                aria-expanded={!compact}
+                onClick={() => {
+                  setPasteError('');
+                  setCompact(!compact);
+                }}
               >
-                Remover última leitura
+                {compact ? 'Expandir' : 'Resumir'}
               </SActionButton>
             )}
           </Stack>
-        </>
-      )}
-      {compact && rows.length <= 10 && (
+          {variable ? (
+            <Stack spacing={3} id={`heat-situations.${index}.samples`}>
+              <Typography variant="body2">
+                Use esta estratégia quando a exposição apresentar variações
+                significativas. A NHO 06 (item 8.2) prevê ao menos 20 medições
+                consecutivas em intervalos fixos nos 60 minutos mais
+                desfavoráveis. Prefira registro eletrônico sequencial. As
+                leituras de estabilização ficam separadas.
+              </Typography>
+
+              {(total === 1 || plan.step !== 1) && (
+                <TextField
+                  select
+                  label="Intervalo praticado em campo"
+                  value={plan.step}
+                  disabled={filled}
+                  helperText={
+                    filled
+                      ? 'O intervalo é preservado para manter os horários das leituras preenchidas.'
+                      : ''
+                  }
+                  onChange={(e) => {
+                    const interval = Number(e.target.value) as 1 | 2 | 3;
+                    change({
+                      interval,
+                      samples: Array.from(
+                        { length: 60 / interval },
+                        emptySensorRow,
+                      ),
+                    });
+                  }}
+                >
+                  {[1, 2, 3].map((n) => (
+                    <MenuItem key={n} value={n}>
+                      {n} min
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+              {plan.target > 0 && rows.length !== plan.target && (
+                <SActionButton
+                  disabled={rows
+                    .slice(plan.target)
+                    .some((r) => Object.values(r).some((v) => v.trim()))}
+                  onClick={() =>
+                    edit(
+                      Array.from(
+                        { length: plan.target },
+                        (_, k) => rows[k] ?? emptySensorRow(),
+                      ),
+                    )
+                  }
+                >
+                  Adequar campos vazios ao plano
+                </SActionButton>
+              )}
+            </Stack>
+          ) : null}
+          {!compact && (
+            <>
+              {pasteError && (
+                <Alert severity="error" onClose={() => setPasteError('')}>
+                  {pasteError}
+                </Alert>
+              )}
+              <TableContainer>
+                <Table
+                  data-readings=""
+                  size="small"
+                  aria-label={'Leituras da situação ' + (index + 1)}
+                  sx={{
+                    fontVariantNumeric: 'tabular-nums',
+                    '& th, & td': {
+                      fontSize: 13,
+                      py: 1,
+                      px: 2,
+                      height: 34,
+                      whiteSpace: 'nowrap',
+                    },
+                    '& th': { fontWeight: 700 },
+                  }}
+                >
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Leitura</TableCell>
+                      <TableCell>Horário</TableCell>
+                      {result.averages.map(({ key }) => (
+                        <TableCell align="right" key={key}>
+                          <Tooltip title={labels[key]}>
+                            <span tabIndex={0}>{names[key]} (°C)</span>
+                          </Tooltip>
+                        </TableCell>
+                      ))}
+                      <TableCell align="right">IBUTG (°C)</TableCell>
+                      {removable && <TableCell aria-label="Ações" width={40} />}
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {rows.map((r, j) => {
+                      const point = heatPoint(s, r);
+                      return (
+                        <TableRow key={j} hover>
+                          <TableCell data-label="Leitura">{j + 1}ª</TableCell>
+                          <TableCell data-label="Horário" sx={{ color: 'text.secondary' }}>
+                            {schedule.at(j)}
+                          </TableCell>
+                          {result.averages.map(({ key }, col) => {
+                            const position = j * keys.length + col;
+                            const updateCell = (value: string) =>
+                              edit(
+                                rows.map((item, k) =>
+                                  k === j ? { ...item, [key]: value } : item,
+                                ),
+                              );
+                            return (
+                              <TableCell key={key} data-label={names[key]+" (°C)"} align="right">
+                                {editable ? (
+                                  <Box
+                                    component="input"
+                                    ref={(el: HTMLInputElement | null) => {
+                                      cells.current[position] = el;
+                                    }}
+                                    aria-label={
+                                      labels[key] +
+                                      ', leitura ' +
+                                      (j + 1) +
+                                      ' (°C)'
+                                    }
+                                    inputMode="decimal"
+                                    maxLength={30}
+                                    value={r[key]}
+                                    placeholder="—"
+                                    autoComplete="off"
+                                    aria-invalid={
+                                      !!r[key] && heatNumber(r[key]) === null
+                                    }
+                                    sx={{
+                                      width: '100%',
+                                      minWidth: 62,
+                                      boxSizing: 'border-box',
+                                      height: 30,
+                                      p: 0,
+                                      font: 'inherit',
+                                      color: 'inherit',
+                                      textAlign: 'right',
+                                      border: 0,
+                                      bgcolor: 'transparent',
+                                      borderRadius: '3px',
+                                      '&:hover': { bgcolor: 'action.hover' },
+                                      '&:focus': {
+                                        outline: '1px solid',
+                                        outlineColor: 'primary.main',
+                                        bgcolor: 'action.selected',
+                                      },
+                                      '&[aria-invalid=true]': {
+                                        color: 'error.main',
+                                      },
+                                    }}
+                                    onFocus={(
+                                      event: React.FocusEvent<HTMLInputElement>,
+                                    ) => {
+                                      original.current = r[key];
+                                      event.currentTarget.select();
+                                    }}
+                                    onChange={(
+                                      event: React.ChangeEvent<HTMLInputElement>,
+                                    ) => {
+                                      setPasteError('');
+                                      updateCell(
+                                        event.target.value.replace('.', ','),
+                                      );
+                                    }}
+                                    onPaste={(
+                                      event: React.ClipboardEvent<HTMLInputElement>,
+                                    ) => {
+                                      event.preventDefault();
+                                      const block = pasteReadings(
+                                        rows,
+                                        keys,
+                                        j,
+                                        col,
+                                        event.clipboardData.getData(
+                                          'text/plain',
+                                        ),
+                                      );
+                                      if (!block.rows) {
+                                        setPasteError(block.error);
+                                        return;
+                                      }
+                                      setPasteError('');
+                                      original.current = block.rows[j][key];
+                                      edit(block.rows);
+                                    }}
+                                    onKeyDown={(
+                                      event: React.KeyboardEvent<HTMLInputElement>,
+                                    ) => {
+                                      if (event.nativeEvent.isComposing) return;
+                                      if (event.key === 'Escape') {
+                                        event.stopPropagation();
+                                        event.preventDefault();
+                                        setPasteError('');
+                                        if (original.current !== r[key])
+                                          updateCell(original.current);
+                                        event.currentTarget.blur();
+                                        return;
+                                      }
+                                      const next = nextReadingCell(
+                                        position,
+                                        keys.length,
+                                        rows.length,
+                                        event.key,
+                                        event.shiftKey,
+                                      );
+                                      if (next !== null) {
+                                        event.preventDefault();
+                                        cells.current[next]?.focus();
+                                      } else if (event.key === 'Enter') {
+                                        event.preventDefault();
+                                        event.currentTarget.blur();
+                                      }
+                                    }}
+                                  />
+                                ) : (
+                                  r[key] || '—'
+                                )}
+                              </TableCell>
+                            );
+                          })}
+                          <TableCell align="right" data-label="IBUTG (°C)">
+                            <strong>
+                              {point === null
+                                ? '—'
+                                : point.toLocaleString('pt-BR', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                  })}
+                            </strong>
+                          </TableCell>
+                          {removable && (
+                            <TableCell align="right">
+                              {j === rows.length - 1 && (
+                                <Tooltip title="Remover última leitura">
+                                  <SActionButton
+                                    type="button"
+                                    aria-label="Remover última leitura"
+                                    appearance="command"
+                                    size="small"
+                                    sx={{ width: 30, minWidth: 30, p: 0 }}
+                                    onClick={() => {
+                                      setPasteError('');
+                                      change({ sensors: rows.slice(0, -1) });
+                                    }}
+                                  >
+                                    <DeletePlanIcon fontSize="small" />
+                                  </SActionButton>
+                                </Tooltip>
+                              )}
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+              {editable && (
+                <Typography variant="caption" color="text.secondary">
+                  Tab avança para o próximo sensor · Enter desce uma linha · Esc
+                  desfaz a digitação · Cole do Excel apenas as temperaturas, sem
+                  cabeçalhos.
+                </Typography>
+              )}
+            </>
+          )}
+          {compact && rows.length <= 10 && (
         <Typography variant="body2">
           IBUTG por {schedule.startError ? 'leitura' : 'horário'} (°C) ·{' '}
           {rows
@@ -453,7 +676,13 @@ function SensorReadings({
             .join(' · ')}
         </Typography>
       )}
+      </Stack>)}
+      {visible(5) && <Stack spacing={2} data-heat-target={target(5)}>
+      {!variable && result.mean !== null && <Tooltip title={'O cálculo usa as leituras da '+(rows.length-4)+'ª à '+rows.length+'ª.'}>
+        <Typography variant="body2" tabIndex={0} fontWeight={700} color="text.primary"><Box component="span" sx={{color:"success.main"}}>✓</Box> Estabilização comprovada · IBUTG {f(result.mean)} °C</Typography>
+      </Tooltip>}
       {variable ? (
+
         <Stack spacing={3}>
           {compact && rows.length > 10 && (
             <Typography variant="body2">
@@ -469,7 +698,7 @@ function SensorReadings({
             <Box
               component="span"
               sx={{
-                color: plan.mean === null ? 'inherit' : 'primary.main',
+                color: plan.mean === null ? 'inherit' : heatTechnicalColor,
                 whiteSpace: 'nowrap',
               }}
             >
@@ -479,7 +708,7 @@ function SensorReadings({
             <Box
               component="span"
               sx={{
-                color: plan.peak === null ? 'inherit' : 'primary.main',
+                color: plan.peak === null ? 'inherit' : heatTechnicalColor,
                 whiteSpace: 'nowrap',
               }}
             >
@@ -1052,6 +1281,7 @@ function SensorReadings({
           </Box>
         </>
       )}
+      </Stack>}
     </Stack>
   );
 }
@@ -1075,6 +1305,16 @@ export type HeatFieldSection =
 export function HeatFieldSheet(
   props: IUseModalQuantity & {
     section?: HeatFieldSection;
+    procedureRoute?: number;
+    clothingRoute?: number;
+    environmentRoute?: number;
+    equipmentRoute?: number;
+    activityRoute?: number;
+    readingRoute?: number;
+    readingDate?: string;
+    planningRoute?: number;
+    planningExpanded?: boolean;
+    showAllSituations?: () => void;
     comparisonDate?: string;
     reviewAllowed?: boolean;
     summaryView?: boolean;
@@ -1087,10 +1327,38 @@ export function HeatFieldSheet(
   const a = data.heatAssessment!;
   const result = (data.heatFieldOperation === 'VIEW' && savedHeatForHygiene(data)) || calculateHeat(a);
   const hasUncertainty = !!(a.measurementUncertainty?.trim() || a.uncertaintySource?.trim());
+  const [searchMeter, setSearchMeter] = React.useState(false);
+  const compactMeter = props.section === 'equipment';
+  const meterRoute = props.equipmentRoute;
+  const meter = meterIdentity(a.instrument);
+  const summary = calibrationSummary(a.calibration, props.comparisonDate);
+  const StatusIcon = summary.status === 'warning' ? WarningAmber : summary.status === 'success' ? CheckCircleOutline : InfoPlanIcon;
+  const statusLabel = summary.status === 'warning' ? 'Datas incompatíveis' : summary.status === 'success' ? 'Datas compatíveis' : 'Dados insuficientes para comparar as datas';
+  const manualMeter = (field: 'instrument' | 'calibration') => {
+    const instrument = field === 'instrument';
+    const label = instrument ? 'Medidor — identificação, modelo e série' : 'Certificado e condição de calibração';
+    const value = instrument && compactMeter && !meterRoute ? meter.identification : a[field].trim();
+    const serial = instrument ? value.match(/ · (Série .+)$/) : null;
+    const dates = !instrument && value.indexOf(' · Calibração em ');
+    const display = serial ? <>{value.slice(0, serial.index)} · <strong>{serial[1]}</strong></>
+      : dates && dates > 0 ? <>{value.slice(0, dates)}<br />{value.slice(dates + 3)}</>
+      : value || (instrument ? 'Identificar medidor' : 'Certificado não informado');
+    return <ReadingField inline={compactMeter} editable={canEditPlan} value={display}
+      label={instrument ? 'identificação manual do medidor' : 'certificado de calibração'}>
+      <TextField fullWidth multiline={compactMeter} autoFocus={compactMeter}
+        id={'heat-' + field} label={label} value={a[field]}
+        onChange={(e) => update({ [field]: e.target.value })}
+        helperText={instrument ? undefined : 'Verifique se a calibração era adequada na data da coleta.'} />
+    </ReadingField>;
+  };
   const technicalReviewed = data.heatIndependent
     ? data.heatTechnicalAction === 'KEEP' && !!data.professionalReview?.audit
     : a.reviewed;
   const plan = heatPlanning(a.situations);
+  const [editingPlan, setEditingPlan] = React.useState('');
+  const planning = props.section === 'planning';
+  const collecting = planning || props.section === 'readings' || props.section === 'activities';
+  const canEditPlan = data.heatFieldOperation !== 'VIEW';
   const { user } = useAuth();
   const update = (
     patch: Partial<HeatAssessment>,
@@ -1157,6 +1425,37 @@ export function HeatFieldSheet(
     }));
     setValue('clothesType', 0);
   };
+  const addSituation = () => {
+    props.showAllSituations?.();
+    update({
+      situations: [
+        ...a.situations,
+        {
+          id: crypto.randomUUID(),
+          location: '',
+          task: '',
+          activityId: '',
+          minutes: '',
+          time: '',
+          endTime: '',
+          mode: 'DIRECT',
+          readings: ['', '', '', '', ''],
+        },
+      ],
+    });
+  };
+  const removeSituation = (i: number) => {
+    props.showAllSituations?.();
+    update({
+      situations: a.situations
+        .filter((_, j) => j !== i)
+        .map((r) =>
+          a.situations.length === 2 && !r.minutes.trim()
+            ? { ...r, minutes: '60' }
+            : r,
+        ),
+    });
+  };
   const period = heatCollectionPeriod(a.situations);
   const move = (index: number, offset: number) => {
     const situations = [...a.situations];
@@ -1217,6 +1516,31 @@ export function HeatFieldSheet(
       },
       confirmed ? index : undefined,
     );
+  const compactEnvironment = props.section === 'environment';
+  const technicalPanel = compactEnvironment || compactMeter || props.section === 'clothing' || props.section === 'procedure';
+  const environmentRoute = props.environmentRoute;
+  const environmentFields = [
+    ['environment', 'Tipo de ambiente', 'Considere o local da exposição. A incidência de sol é avaliada separadamente em cada situação térmica.', [
+      ['UNKNOWN', 'A definir'], ['CLOSED', 'Fechado'], ['OPEN', 'A céu aberto'],
+    ]],
+    ['artificialSource', 'Fonte artificial de calor', 'Verifique se fornos, caldeiras ou outros equipamentos contribuem para a exposição. O sol é uma fonte natural.', [
+      ['UNKNOWN', 'A definir'], ['YES', 'Presente'], ['NO', 'Ausente'],
+    ]],
+    ['routine', 'Condição da exposição', 'Considere a rotina do trabalhador. A opção eventual se aplica a situações eventuais ou não rotineiras sem exposição diária.', [
+      ['UNKNOWN', 'A definir'], ['DAILY', 'Integra a rotina diária'],
+      ['NON_ROUTINE', 'Eventual / não rotineira, sem exposição diária'],
+    ]],
+  ] as const;
+  const environmentSummary = [
+    { UNKNOWN: 'Ambiente a definir', CLOSED: 'Ambiente fechado', OPEN: 'Ambiente a céu aberto' }[a.environment],
+    { UNKNOWN: 'Fonte artificial a definir', YES: 'Com fonte artificial de calor', NO: 'Sem fonte artificial de calor' }[a.artificialSource],
+    { UNKNOWN: 'Rotina a definir', DAILY: 'Exposição diária', NON_ROUTINE: 'Exposição eventual ou não rotineira, sem exposição diária' }[a.routine],
+  ].join(' · ');
+  const environmentNotice = [
+    a.environment === 'OPEN' && a.artificialSource === 'NO' && 'A céu aberto sem fonte artificial de calor, o Anexo 3 da NR-15 não se aplica.',
+    a.routine === 'NON_ROUTINE' && 'O item 2.4.1 do Anexo 3 da NR-15 exclui essa situação da avaliação quantitativa.',
+    environmentFields.some(([field]) => a[field] === 'UNKNOWN') && 'Há condições a definir. Confira os dados antes de concluir a análise.',
+  ].filter(Boolean).join(' ');
   const select = (
     field:
       | 'environment'
@@ -1227,20 +1551,23 @@ export function HeatFieldSheet(
     label: string,
     options: readonly (readonly [string, string])[],
   ) => (
-    <TextField
+    <ReadingChoice
+      inline={compactEnvironment}
+      editable={canEditPlan}
+      displayValue={options.find(([id]) => id === a[field])?.[1] ?? 'A definir'}
       select
       id={'heat-' + field}
       label={label}
       value={a[field]}
       onChange={(e) => update({ [field]: e.target.value })}
-      fullWidth
+      fullWidth={!compactEnvironment}
     >
       {options.map(([id, name]) => (
         <MenuItem key={id} value={id}>
           {name}
         </MenuItem>
       ))}
-    </TextField>
+    </ReadingChoice>
   );
   const check = (
     field: 'hood' | 'representative' | 'stabilized',
@@ -1248,10 +1575,14 @@ export function HeatFieldSheet(
   ) => (
     <FormControlLabel
       id={'heat-' + field}
+      disabled={!canEditPlan}
       control={
         <SCircularCheckbox
           checked={a[field]}
-          onChange={(e) => update({ [field]: e.target.checked })}
+          onChange={(e) => {
+            props.markHeatDecision();
+            update({ [field]: e.target.checked });
+          }}
         />
       }
       label={label}
@@ -1269,13 +1600,13 @@ export function HeatFieldSheet(
   };
   return (
     <Stack
-      spacing={10}
+      spacing={collecting ? 6 : 10}
       sx={{
         width: '100%',
         minWidth: 0,
-        py: 4,
+        py: collecting || technicalPanel ? 0 : 4,
         color: 'text.primary',
-        '& .MuiTypography-root': { color: 'text.primary' },
+        ...(!collecting && !technicalPanel && { '& .MuiTypography-root': { color: 'text.primary' } }),
         '& .MuiFormControlLabel-label': { color: 'text.primary' },
         '& .MuiFormHelperText-root': { color: 'text.secondary' },
       }}
@@ -1288,29 +1619,51 @@ export function HeatFieldSheet(
             gap: 8,
           }}
         >
-          {show('environment') && (
-            <>
-              {select('environment', 'Ambiente', [
-                ['UNKNOWN', 'A definir'],
-                ['CLOSED', 'Fechado'],
-                ['OPEN', 'A céu aberto'],
-              ])}
-              {select('artificialSource', 'Fonte artificial de calor', [
-                ['UNKNOWN', 'A definir'],
-                ['YES', 'Presente'],
-                ['NO', 'Ausente'],
-              ])}
-              {select('routine', 'Condição da exposição', [
-                ['UNKNOWN', 'A definir'],
-                ['DAILY', 'Integra a rotina diária'],
-                [
-                  'NON_ROUTINE',
-                  'Eventual / não rotineira, sem exposição diária',
-                ],
-              ])}
-            </>
-          )}
-          {show('clothing') && (
+          {show('environment') && (compactEnvironment ? (
+            <Stack spacing={6} sx={{ gridColumn: '1 / -1', minWidth: 0 }}>
+              {!environmentRoute && (
+                <Typography data-heat-target="0" variant="body1" sx={{ fontWeight: 700 }}>
+                  {environmentSummary}
+                  {environmentNotice && (
+                    <Tooltip arrow title={environmentNotice}>
+                      <WarningAmber color="warning" tabIndex={0} aria-label={environmentNotice}
+                        sx={{ ml: 2, verticalAlign: 'middle', fontSize: 20 }} />
+                    </Tooltip>
+                  )}
+                </Typography>
+              )}
+              {environmentFields.map(([field, label, hint, options], index) =>
+                (!environmentRoute || environmentRoute === index + 1) && (
+                  <Stack key={field} data-heat-target={index + 1}>
+                    <Typography component="h3" variant="body2">{label}</Typography>
+                    <Stack direction="row" alignItems="center" flexWrap="wrap" gap={2}>
+                      {select(field, label, options)}
+                      <HeatHint label={label}>{hint}</HeatHint>
+                    </Stack>
+                  </Stack>
+                )
+              )}
+              <Explain title="Como as condições do ambiente influenciam a avaliação?" context={[environmentSummary, environmentNotice].filter(Boolean).join(' · ')}>
+                <Typography variant="body2">
+                  <strong>Prevenção.</strong> A <a href="/biblioteca/nr09-texto-oficial-2026.pdf#page=15" target="_blank" rel="noopener noreferrer">NR-9, Anexo III, item 3.2</a> orienta a avaliar as fontes de calor, as tarefas e a organização do trabalho.
+                  Mesmo a céu aberto, o calor do sol pode exigir medidas preventivas. Se a avaliação preliminar for insuficiente para decidir sobre essas medidas, é necessária a <a href="/biblioteca/nr09-texto-oficial-2026.pdf#page=16" target="_blank" rel="noopener noreferrer">avaliação quantitativa (item 3.2.1.1)</a>.
+                </Typography>
+                <Typography variant="body2">
+                  <strong>Insalubridade.</strong> O <a href="/biblioteca/nr15-texto-oficial-2025.pdf#page=5" target="_blank" rel="noopener noreferrer">Anexo 3 da NR-15, itens 1.1.1 e 2.3 a 2.4.1</a> abrange ambientes fechados ou com fonte artificial de calor. A céu aberto sem essa fonte, o anexo não se aplica.
+                  Para caracterizar insalubridade por esse critério, o IBUTG médio deve ultrapassar o limite correspondente à taxa metabólica média nos 60 minutos consecutivos mais críticos.
+                </Typography>
+                <Typography variant="body2">
+                  <strong>Rotina.</strong> A avaliação quantitativa do Anexo 3 desconsidera situações eventuais ou não rotineiras sem exposição diária. Essa exclusão mantém a necessidade de avaliar os riscos para fins de prevenção.
+                </Typography>
+              </Explain>
+            </Stack>
+          ) : environmentFields.map(([field, label, , options]) => (
+            <React.Fragment key={field}>{select(field, field === 'environment' ? 'Ambiente' : label, options)}</React.Fragment>
+          )))}
+          {props.section === 'clothing' ? (
+            <HeatClothingPanel assessment={a} route={props.clothingRoute} editable={canEditPlan}
+              update={update} Choice={ReadingChoice} />
+          ) : show('clothing') && (
             <>
               {select('acclimatization', 'Aclimatização', [
                 ['UNKNOWN', 'A definir'],
@@ -1328,32 +1681,65 @@ export function HeatFieldSheet(
             </>
           )}
           {show('equipment') && (
-            <>
-              {data.heatCompanyId && data.heatWorkspaceId && (
-                <HeatEquipmentPicker
-                  company={data.heatCompanyId}
-                  workspace={data.heatWorkspaceId}
-                  instrument={a.instrument}
-                  onPick={(instrument, calibration) =>
-                    update({ instrument, calibration, reviewed: false })
-                  }
-                />
+            <Stack spacing={6} sx={{ gridColumn: '1 / -1', minWidth: 0, overflowWrap: 'anywhere' }}>
+              {compactMeter && !meterRoute && (
+                <Typography data-heat-target="0" variant="body1" color="text.primary" sx={{ fontWeight: 700 }}>
+                  {meter.category} · {summary.collection ? 'Coleta em ' + summary.collection : 'Data da coleta pendente'} —{' '}
+                  {summary.calibration ? 'Calibração em ' + summary.calibration : 'Data da calibração não identificada'}
+                  <Tooltip arrow title={statusLabel + '. ' + summary.message}>
+                    <Box component="span" tabIndex={0} role="img" aria-label={statusLabel}
+                      sx={{ display: 'inline-flex', verticalAlign: 'middle', ml: 2, cursor: 'help' }}>
+                      <StatusIcon fontSize="small" color={summary.status} />
+                    </Box>
+                  </Tooltip>
+                </Typography>
               )}
-              <TextField
-                id="heat-instrument"
-                label="Medidor — identificação, modelo e série"
-                value={a.instrument}
-                onChange={(e) => update({ instrument: e.target.value })}
-              />
-              <TextField
-                id="heat-calibration"
-                label="Certificado e condição de calibração"
-                value={a.calibration}
-                onChange={(e) => update({ calibration: e.target.value })}
-                helperText="Verifique se a calibração era adequada na data da coleta."
-              />
-              {(a.acclimatization === 'NO' || hasUncertainty) && (
-                <>
+              {(!meterRoute || meterRoute === 1) && (
+                <Stack data-heat-target="1" spacing={2}>
+                  {data.heatCompanyId && data.heatWorkspaceId && canEditPlan && (!compactMeter || searchMeter) ? (
+                    <HeatEquipmentPicker
+                      company={data.heatCompanyId}
+                      workspace={data.heatWorkspaceId}
+                      instrument={a.instrument}
+                      onDismiss={compactMeter ? () => setSearchMeter(false) : undefined}
+                      onPick={(instrument, calibration) => update({ instrument, calibration, reviewed: false })}
+                    />
+                  ) : null}
+                  {(!compactMeter || !searchMeter) && (
+                    <Stack direction="row" alignItems="center">
+                      {manualMeter('instrument')}
+                      {compactMeter && canEditPlan && data.heatCompanyId && data.heatWorkspaceId && (
+                        <Tooltip arrow title="Buscar medidor pelo número de série. A seleção substitui a identificação e o certificado.">
+                          <SActionButton type="button" appearance="command" aria-label="Buscar medidor pelo número de série" onClick={() => setSearchMeter(true)}
+                            sx={{ color: 'text.primary', width: 34, minWidth: 34, height: 34, p: 0, flexShrink: 0 }}>
+                            <ExpandMore />
+                          </SActionButton>
+                        </Tooltip>
+                      )}
+                    </Stack>
+                  )}
+                </Stack>
+              )}
+              {(!meterRoute || meterRoute === 2) && (
+                <Box data-heat-target="2">{manualMeter('calibration')}</Box>
+              )}
+              {compactMeter && meterRoute !== 3 && /^SIMULAÇÃO/i.test(a.calibration.trim()) && (
+                <Typography variant="caption">Dados de teste sem validade técnica.</Typography>
+              )}
+              {compactMeter && meterRoute !== 3 && summary.status !== 'success' && a.calibration.trim() && (
+                <Alert severity={summary.status}>{summary.message}</Alert>
+              )}
+              {(!meterRoute || meterRoute === 3) && (compactMeter || a.acclimatization === 'NO' || hasUncertainty) && (
+                <Stack data-heat-target="3" spacing={3}>
+                  {compactMeter && <HeatUncertaintyGuide />}
+                  {(!compactMeter || hasUncertainty) && (
+                  <ReadingField inline={compactMeter} editable={canEditPlan} label="incerteza expandida do IBUTG médio"
+                    value={<>
+                      {a.measurementUncertainty?.trim() ? 'Incerteza expandida documentada — ± ' + a.measurementUncertainty + ' °C' : 'Incerteza expandida não informada'}
+                      <Box component="span" sx={{ ml: 2 }}><HeatHint label="Orientação sobre a incerteza expandida">Para não aclimatizados, use a incerteza da avaliação completa. A incerteza de calibração isolada não é suficiente.</HeatHint></Box>
+                      {hasUncertainty && <><br />Fonte — {a.uncertaintySource?.trim() || 'Não informada'}</>}
+                    </>}>
+                    <Stack spacing={4} sx={{ flex: 1 }}>
                   <TextField
                     label="Incerteza expandida do IBUTG médio (± °C) · opcional"
                     value={a.measurementUncertainty ?? ''}
@@ -1372,9 +1758,12 @@ export function HeatFieldSheet(
                       helperText="Identifique a memória de cálculo ou o relatório técnico."
                     />
                   )}
-                </>
+                    </Stack>
+                  </ReadingField>
+                  )}
+                </Stack>
               )}
-            </>
+            </Stack>
           )}
         </Box>
       )}
@@ -1387,7 +1776,7 @@ export function HeatFieldSheet(
           )}
           {show('readings') && (
             <>
-              <Typography variant="body2">
+              {!props.readingRoute && <Typography variant="body2" data-heat-target={props.section==='readings'?0:undefined}>
                 Período da coleta ·{' '}
                 <strong>
                   {period.period ||
@@ -1395,7 +1784,8 @@ export function HeatFieldSheet(
                       ? 'Confira os horários das situações'
                       : 'Informe o início de cada situação')}
                 </strong>
-              </Typography>
+                {props.readingDate && ' · '+props.readingDate}
+              </Typography>}
               {props.manualTimes.length > 1 &&
                 data.heatFieldOperation !== 'VIEW' && (
                   <Stack spacing={3}>
@@ -1529,24 +1919,205 @@ export function HeatFieldSheet(
               })}
             </>
           )}
-          {props.section === 'planning' && (
-            <Stack spacing={2}>
-              <Typography fontWeight={700}>
-                {a.situations.length}{' '}
-                {a.situations.length === 1
-                  ? 'situação térmica'
-                  : 'situações térmicas'}{' '}
-                · {f(result.minutes)} de 60 min
-              </Typography>
-              <Typography variant="body2">
-                <span role="status">
-                  {plan.issue || 'Distribuição completa.'}
-                </span>{' '}
-                O tempo de permanência é independente do tempo de estabilização.
-              </Typography>
+          {planning && (
+            <Stack spacing={3}>
+              <Stack data-heat-target="0" direction="row" flexWrap="wrap" alignItems="center" gap={3} role="status">
+                <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+                  {a.situations.length} {a.situations.length === 1 ? 'situação térmica' : 'situações térmicas'} · {f(result.minutes)} de 60 min
+                </Typography>
+                {!plan.issue && <CheckPlanIcon aria-label="Planejamento completo" sx={{ color: 'success.main', fontSize: 18 }} />}
+                <HeatHint label="Orientações de planejamento">Distribua os 60 minutos consecutivos mais desfavoráveis entre as situações térmicas. O tempo de permanência é independente do tempo de estabilização.</HeatHint>
+              </Stack>
+              {plan.issue && <Alert severity="warning">{plan.issue}</Alert>}
+              {canEditPlan && (
+                <SActionButton type="button" appearance="command" size="small" startIcon={<AddPlanIcon />}
+                  aria-label="Adicionar situação térmica" sx={{ alignSelf: 'flex-start' }}
+                  disabled={a.situations.length >= 100} onClick={addSituation}>
+                  Adicionar situação
+                </SActionButton>
+              )}
             </Stack>
           )}
+          {props.section === 'activities' && !props.activityRoute && (
+            <Typography data-heat-target={0} sx={{ fontSize: 15, fontWeight: 700 }}>
+              {thermalSituationCount(a.situations.length)} · Permanência total — {f(result.minutes)} de 60 min
+            </Typography>
+          )}
           {a.situations.map((s, i) => {
+            if (props.section === 'activities') {
+              const base = i * 3 + 1;
+              const route = props.activityRoute || 0;
+              if (route && (route < base || route > base + 2)) return null;
+              const showPart = (offset: number) => !route || route === base || route === base + offset;
+              const prefix = `heat-situations.${i}.`;
+              return (
+                <Stack key={s.id} spacing={5} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                  <Typography data-heat-target={base} variant="body2" color="text.primary">
+                    {s.location.trim() || 'Local pendente no item 1.2'} ·{' '}
+                    <Box component="strong" id={prefix + 'minutes'} sx={{ whiteSpace: 'normal' }}>
+                      {s.minutes.trim() ? 'Permanência — ' + s.minutes.trim() + ' min' : 'Permanência não informada'}
+                      <Box component="span" sx={{ ml: 2 }}><HeatHint label="Onde alterar a permanência">Permanência definida no item 1.2 — Planejamento da coleta.</HeatHint></Box>
+                    </Box>
+                  </Typography>
+                  {showPart(1) && (
+                    <Box data-heat-target={base + 1} sx={{ '& p': { whiteSpace: 'pre-wrap', minWidth: 0 } }}>
+                      <ReadingField inline editable={canEditPlan} label="atividade real observada"
+                        value={s.task.trim() ? s.task : 'Atividade real observada não informada'}>
+                        <TextField id={prefix + 'task'} label="Atividade real observada"
+                          autoFocus fullWidth multiline minRows={2} value={s.task}
+                          onChange={(e) => row(i, { task: e.target.value })} />
+                      </ReadingField>
+                    </Box>
+                  )}
+                  {showPart(2) && (
+                    <HeatActivitySuggestion
+                      key={JSON.stringify([user?.id, user?.companyId, s.id, s.task, s.activityId, s.location, s.minutes, route])}
+                      inline={{ base, editable: canEditPlan }}
+                      fieldId={prefix + 'activityId'} selected={s.activityId}
+                      onApply={(activityId) => row(i, { activityId })}
+                    />
+                  )}
+                </Stack>
+              );
+            }
+            if (planning) {
+              if (props.planningRoute && props.planningRoute !== i + 1)
+                return null;
+              const number = i + 1;
+              const remaining = plan.suggestion(i);
+              const field = (key: 'location' | 'minutes') => {
+                const id = `heat-situations.${i}.${key}`;
+                const label =
+                  key === 'minutes'
+                    ? 'Permanência (min)'
+                    : 'Local / condição térmica';
+                const action = `Editar ${label.toLowerCase()} da situação ${number}`;
+                if (canEditPlan && editingPlan === s.id + key) {
+                  return (
+                    <TextField
+                      autoFocus
+                      required
+                      fullWidth
+                      id={id}
+                      label={label}
+                      value={s[key]}
+                      inputProps={
+                        key === 'minutes'
+                          ? { inputMode: 'decimal', maxLength: 30 }
+                          : undefined
+                      }
+                      onChange={(e) => row(i, { [key]: e.target.value })}
+                      onBlur={() => setEditingPlan('')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          setEditingPlan('');
+                        }
+                      }}
+                    />
+                  );
+                }
+                return (
+                  <Box sx={{ fontSize: 14, overflowWrap: 'anywhere' }}>
+                    {key === 'minutes'
+                      ? s.minutes.trim()
+                        ? `Permanência · ${s.minutes} min`
+                        : 'Informar permanência'
+                      : s.location.trim() ||
+                        'Informar local / condição térmica'}
+                    {canEditPlan && (
+                      <Tooltip title={action} arrow>
+                        <SActionButton
+                          id={id}
+                          type="button"
+                          appearance="command"
+                          aria-label={action}
+                          sx={{
+                            ml: 2,
+                            width: 32,
+                            minWidth: 32,
+                            height: 32,
+                            p: 0,
+                          }}
+                          // Keep the previous editor in place until this click lands.
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => setEditingPlan(s.id + key)}
+                        >
+                          <EditPlanIcon sx={{ fontSize: 16 }} />
+                        </SActionButton>
+                      </Tooltip>
+                    )}
+                  </Box>
+                );
+              };
+              return (
+                <Stack key={s.id} spacing={2}>
+                  <Typography
+                    sx={{
+                      fontSize: 14,
+                      fontWeight: 600,
+                      display: {
+                        xs: 'block',
+                        md: props.planningExpanded ? 'none' : 'block',
+                      },
+                    }}
+                  >
+                    Situação {number}
+                  </Typography>
+                  <Stack
+                    data-heat-target={number}
+                    direction="row"
+                    alignItems="center"
+                    gap={3}
+                  >
+                    <Box sx={{ minWidth: 0, flex: 1 }}>{field('location')}</Box>
+                    {canEditPlan && a.situations.length > 1 && (
+                      <Tooltip title={`Remover situação ${number}`} arrow>
+                        <SActionButton
+                          type="button"
+                          appearance="command"
+                          aria-label={`Remover situação ${number}`}
+                          sx={{ width: 32, minWidth: 32, height: 32, p: 0 }}
+                          onClick={() => removeSituation(i)}
+                        >
+                          <DeletePlanIcon fontSize="small" />
+                        </SActionButton>
+                      </Tooltip>
+                    )}
+                  </Stack>
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    flexWrap="wrap"
+                    gap={3}
+                  >
+                    {field('minutes')}
+                    {canEditPlan && remaining && (
+                      <SActionButton
+                        onClick={() => row(i, { minutes: remaining })}
+                      >
+                        Usar tempo restante · {remaining} min
+                      </SActionButton>
+                    )}
+                    {canEditPlan &&
+                      a.situations.length > 1 &&
+                      [-1, 1].map((offset) => (
+                        <SActionButton
+                          key={offset}
+                          disabled={!a.situations[i + offset]}
+                          aria-label={`Mover situação ${number} para ${offset < 0 ? 'cima' : 'baixo'}`}
+                          onClick={() => {
+                            props.showAllSituations?.();
+                            move(i, offset);
+                          }}
+                        >
+                          {offset < 0 ? '↑ Subir' : '↓ Descer'}
+                        </SActionButton>
+                      ))}
+                  </Stack>
+                </Stack>
+              );
+            }
             const schedule = heatReadingSchedule(s);
             const simplified = s.mode !== 'DETAILED' && s.mode !== 'VARIABLE';
             const documentSensors = () =>
@@ -1568,11 +2139,20 @@ export function HeatFieldSheet(
             )
               ? data.heatTimeReasons[s.id]
               : '';
+            const route = props.readingRoute;
+            const inline = route !== undefined;
+            const base = 6*i+1;
+            if (route && (route < base || route > base+5)) return null;
+            const visible = (offset:number) => !route || route===base || route===base+offset;
+            const target = (offset:number) => inline ? base+offset : undefined;
+            const field = {editable,inline};
             return (
+
               <Stack
                 key={s.id}
-                spacing={8}
+                spacing={inline?4:8}
                 sx={{
+
                   pb: 8,
                   borderBottom: '1px solid',
                   borderColor: 'divider',
@@ -1584,9 +2164,10 @@ export function HeatFieldSheet(
                   flexWrap="wrap"
                   gap={3}
                 >
-                  <Typography color="text.primary" sx={{ fontWeight: 700 }}>
-                    Situação {i + 1}
-                  </Typography>
+                  {inline ? <Typography data-heat-target={base} id={`heat-situations.${i}.location`} variant="body2" fontWeight={700} color="primary.main">
+                    {s.location || 'Local pendente em 1.2'}
+                  </Typography> : <Typography color="text.primary" sx={{fontWeight:700}}>Situação {i+1}</Typography>}
+
                   {show('planning') && a.situations.length > 1 && (
                     <>
                       <SActionButton
@@ -1622,13 +2203,13 @@ export function HeatFieldSheet(
                 <Box
                   sx={{
                     display: 'grid',
-                    gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-                    gap: 8,
+                    gridTemplateColumns: { xs: '1fr', md: inline?'1fr':'1fr 1fr' },
+                    gap: inline?4:8,
                   }}
                 >
-                  {show('readings') && (
-                    <>
-                      <TextField
+                  {show('readings') && visible(1) && (
+                    <Box data-heat-target={target(1)} sx={{display:inline?'flex':'contents',flexWrap:'wrap',gap:4}}>
+                      <ReadingChoice {...field} displayValue={simplified?'Simplificado':'Detalhado'}
                         select
                         label="Modo de leitura"
                         value={simplified ? 'SIMPLIFIED' : 'DETAILED'}
@@ -1646,9 +2227,9 @@ export function HeatFieldSheet(
                       >
                         <MenuItem value="SIMPLIFIED">Simplificado</MenuItem>
                         <MenuItem value="DETAILED">Detalhado</MenuItem>
-                      </TextField>
+                      </ReadingChoice>
                       {simplified && (
-                        <TextField
+                        <ReadingChoice {...field} displayValue={s.mode==='DIRECT'?'IBUTG representativo do equipamento':'Série de IBUTGs'}
                           select
                           label="Quais resultados estão disponíveis?"
                           value={s.mode ?? 'SIMPLE'}
@@ -1665,10 +2246,10 @@ export function HeatFieldSheet(
                             IBUTG representativo do equipamento
                           </MenuItem>
                           <MenuItem value="SIMPLE">Série de IBUTGs</MenuItem>
-                        </TextField>
+                        </ReadingChoice>
                       )}
                       {(s.mode === 'DETAILED' || s.mode === 'VARIABLE') && (
-                        <TextField
+                        <ReadingChoice {...field} displayValue={s.solar==='YES'?'Com carga solar direta':s.solar==='NO'?'Sem carga solar direta':'Selecione a carga solar direta'}
                           select
                           required
                           label="Carga solar direta"
@@ -1692,36 +2273,11 @@ export function HeatFieldSheet(
                           <MenuItem value="YES">
                             Com carga solar direta
                           </MenuItem>
-                        </TextField>
+                        </ReadingChoice>
                       )}
-                    </>
+                    </Box>
                   )}
-                  {props.section === 'planning' && (
-                    <TextField
-                      required
-                      label="Permanência (min)"
-                      id={`heat-situations.${i}.minutes`}
-                      value={s.minutes}
-                      inputProps={{ inputMode: 'decimal', maxLength: 30 }}
-                      onChange={(e) => row(i, { minutes: e.target.value })}
-                      helperText={
-                        plan.suggestion(i) && editable ? (
-                          <SActionButton
-                            onClick={() =>
-                              row(i, { minutes: plan.suggestion(i) })
-                            }
-                          >
-                            Usar tempo restante · {plan.suggestion(i)} min
-                          </SActionButton>
-                        ) : a.situations.length === 1 ? (
-                          'Uma única situação deve totalizar 60 min.'
-                        ) : (
-                          'Informe o tempo de exposição.'
-                        )
-                      }
-                    />
-                  )}
-                  {show('planning', 'readings') && (
+                  {!inline && show('planning', 'readings') && (
                     <TextField
                       id={`heat-situations.${i}.location`}
                       required
@@ -1764,8 +2320,34 @@ export function HeatFieldSheet(
                       />
                     </>
                   )}
-                  {show('readings') && (
+                  {show('readings') && visible(2) && (
+                    <Box data-heat-target={target(2)} sx={{display:inline?'flex':'contents',alignItems:'center',gap:2}}>
+                      {s.mode === 'VARIABLE' ? (
+                        inline && <Typography variant="body2">As leituras de estabilização ficam separadas da amostragem em intervalos fixos.</Typography>
+                      ) : (
+                        <ReadingField {...field} label="duração da estabilização preliminar"
+                          value={(inline && (!route || route === base) && !props.planningExpanded ? 'Estabilização preliminar · ' : 'Duração · ') + (s.stabilizationMinutes ? s.stabilizationMinutes + ' min' : 'Não informada')}>
+                          <TextField
+                      label="Duração da estabilização preliminar (min, opcional)"
+                      value={s.stabilizationMinutes ?? ''}
+                      inputProps={{ inputMode: 'numeric', maxLength: 6 }}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^\d*$/.test(value))
+                          row(i, { stabilizationMinutes: value || undefined });
+                      }}
+                      helperText="Do posicionamento do conjunto até o início das leituras de verificação."
+                    /></ReadingField>
+                      )}
+                      {inline && s.mode !== 'VARIABLE' && (
+                        <HeatHint label="Sobre a duração da estabilização preliminar">Tempo decorrido, em minutos, entre o posicionamento do conjunto de medição e o início das leituras destinadas à verificação da estabilidade dos sensores. Sua duração depende do comportamento térmico observado pelo profissional em campo. Preenchimento opcional.</HeatHint>
+                      )}
+                    </Box>
+                  )}
+                  {show('readings') && visible(3) && <Box data-heat-target={target(3)} sx={{display:inline?'flex':'contents',alignItems:'center',gap:3,flexWrap:'wrap'}}>
                     <HeatTimeField
+                      inlineLabel={inline ? (s.mode === 'DIRECT' ? 'Horário' : 'Início') : undefined}
+                      disabled={inline && !editable}
                       id={`heat-situations.${i}.time`}
                       label={
                         s.mode === 'DIRECT'
@@ -1789,8 +2371,7 @@ export function HeatFieldSheet(
                       placeholder="14:30"
                       onTime={(time) => row(i, { time })}
                     />
-                  )}
-                  {show('readings') && s.mode !== 'DIRECT' && (
+                  {s.mode !== 'DIRECT' && (inline ? <Typography variant="body2">— Fim · {schedule.startError?'—':schedule.lastTime} (automático)</Typography> : (
                     <TextField
                       id={'heat-situations.' + i + '.endTime'}
                       label="Fim · última leitura (automático)"
@@ -1804,21 +2385,11 @@ export function HeatFieldSheet(
                           : undefined
                       }
                     />
-                  )}
-                  {show('readings') && s.mode !== 'VARIABLE' && (
-                    <TextField
-                      label="Tempo de estabilização (min, opcional)"
-                      value={s.stabilizationMinutes ?? ''}
-                      inputProps={{ inputMode: 'numeric', maxLength: 6 }}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        if (/^\d*$/.test(value))
-                          row(i, { stabilizationMinutes: value || undefined });
-                      }}
-                      helperText="Do posicionamento do conjunto até a confirmação da estabilidade."
-                    />
-                  )}
-                  {show('readings') &&
+                  ))}
+                  </Box>}
+{inline && (period.errors[i] || (s.time && schedule.startError)) && <Alert severity="error">{period.errors[i] || schedule.startError}</Alert>}
+{inline && s.mode!=='DIRECT' && s.endTime && s.endTime!==schedule.lastTime.slice(0,5) && <Alert severity="warning">Fim informado anteriormente · {s.endTime}. Confira o início e as leituras.</Alert>}
+{show('readings') &&
                     props.manualTimes.length > 1 &&
                     manual &&
                     !props.collective &&
@@ -1943,17 +2514,8 @@ export function HeatFieldSheet(
                       )}
                     </Box>
                   )}
-                {props.section === 'activities' && (
-                  <Typography variant="body2">
-                    Local: {s.location || 'Ainda não identificado'} ·{' '}
-                    {heatCount(s)} {heatCount(s) === 1 ? 'leitura' : 'leituras'}{' '}
-                    ·{' '}
-                    <Box component="strong" color="primary.main" fontWeight={700}>
-                      IBUTG: {result.situations[i].mean == null ? 'Pendente' : f(result.situations[i].mean) + ' °C'}
-                    </Box>
-                  </Typography>
-                )}
-                {show('readings') && s.mode === 'DIRECT' && (
+                {inline && simplified && visible(4) && <Typography variant="body2" data-heat-target={target(4)}>{s.mode==='DIRECT'?'IBUTG representativo':'Série de IBUTGs'}</Typography>}
+                {show('readings') && visible(4) && s.mode === 'DIRECT' && (
                   <Stack spacing={4}>
                     <TextField
                       id={`heat-situations.${i}.directValue`}
@@ -1967,16 +2529,20 @@ export function HeatFieldSheet(
                 )}
                 {show('readings') &&
                   (s.mode === 'DETAILED' || s.mode === 'VARIABLE') && (
-                    <SensorReadings
+                    <SensorReadings route={route} base={base} editable={editable}
                       s={s}
                       index={i}
                       key={s.mode}
                       summaryView={props.summaryView}
                       total={a.situations.length}
-                      change={(patch) => row(i, patch)}
+                      change={(patch) => {
+                        if ('variableConfirmed' in patch && Object.keys(patch).length === 1)
+                          props.markHeatDecision();
+                        row(i, patch);
+                      }}
                     />
                   )}
-                {show('readings') && (!s.mode || s.mode === 'SIMPLE') && (
+                {show('readings') && visible(4) && (!s.mode || s.mode === 'SIMPLE') && (
                   <>
                     <Box
                       id={`heat-situations.${i}.readings`}
@@ -2011,7 +2577,7 @@ export function HeatFieldSheet(
                       Média das {s.readings.length} leituras:{' '}
                       <Box
                         component="strong"
-                        sx={{ color: 'primary.main', fontWeight: 700 }}
+                        sx={{ color: heatTechnicalColor, fontWeight: 700 }}
                       >
                         {f(result.situations[i].mean)} °C
                       </Box>
@@ -2024,8 +2590,8 @@ export function HeatFieldSheet(
                     )}
                   </>
                 )}
-                {show('readings') && simplified && (
-                  <Stack spacing={2}>
+                {show('readings') && visible(5) && simplified && (
+                  <Stack data-heat-target={target(5)} spacing={2}>
                     {s.mode !== 'DIRECT' && s.declared === undefined ? (
                       <Typography variant="body2" color="text.secondary">
                         Série anterior sem declaração individual de
@@ -2039,9 +2605,10 @@ export function HeatFieldSheet(
                             <SCircularCheckbox
                               id={`heat-situations.${i}.declared`}
                               checked={!!s.declared}
-                              onChange={(e) =>
-                                row(i, { declared: e.target.checked })
-                              }
+                              onChange={(e) => {
+                                props.markHeatDecision();
+                                row(i, { declared: e.target.checked });
+                              }}
                             />
                           }
                           label="Declaro que verifiquei em campo pelo menos cinco leituras consecutivas a cada minuto, com amplitude de até 0,4 °C em cada sensor aplicável."
@@ -2058,7 +2625,7 @@ export function HeatFieldSheet(
                   </Stack>
                 )}
                 <Stack direction="row" spacing={6} flexWrap="wrap">
-                  {show('readings') && (!s.mode || s.mode === 'SIMPLE') && (
+                  {show('readings') && visible(4) && (!s.mode || s.mode === 'SIMPLE') && (
                     <>
                       <SActionButton
                         disabled={s.readings.length >= 120}
@@ -2079,55 +2646,24 @@ export function HeatFieldSheet(
                       )}
                     </>
                   )}
-                  {show('planning') && a.situations.length > 1 && (
-                    <SActionButton
-                      onClick={() =>
-                        update({
-                          situations: a.situations
-                            .filter((_, j) => j !== i)
-                            .map((r) =>
-                              a.situations.length === 2 && !r.minutes.trim()
-                                ? { ...r, minutes: '60' }
-                                : r,
-                            ),
-                        })
-                      }
-                    >
-                      Remover situação
-                    </SActionButton>
+                  {!props.section && a.situations.length > 1 && (
+                    <SActionButton onClick={() => removeSituation(i)}>Remover situação</SActionButton>
                   )}
                 </Stack>
               </Stack>
             );
           })}
-          {show('planning') && (
-            <SActionButton
-              disabled={a.situations.length >= 100}
-              onClick={() =>
-                update({
-                  situations: [
-                    ...a.situations,
-                    {
-                      id: crypto.randomUUID(),
-                      location: '',
-                      task: '',
-                      activityId: '',
-                      minutes: '',
-                      time: '',
-                      endTime: '',
-                      mode: 'DIRECT',
-                      readings: ['', '', '', '', ''],
-                    },
-                  ],
-                })
-              }
-            >
+          {!props.section && (
+            <SActionButton disabled={a.situations.length >= 100} onClick={addSituation}>
               Adicionar situação térmica / atividade
             </SActionButton>
           )}
         </>
       )}
-      {show('procedure') && (
+      {props.section === 'procedure' ? (
+        <HeatProcedurePanel assessment={a} result={result} route={props.procedureRoute}
+          collection={props.comparisonDate} locate={focus} check={check} />
+      ) : show('procedure') && (
         <Stack spacing={5}>
           <Stack
             spacing={2}

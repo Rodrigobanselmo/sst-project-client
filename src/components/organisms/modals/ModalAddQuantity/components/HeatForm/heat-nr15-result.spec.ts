@@ -57,3 +57,50 @@ Object.assign(a, { environment: 'OPEN', artificialSource: 'NO' });
 assert.match(render(), /fora do campo/);
 a.routine = 'NON_ROUTINE';
 assert.match(render(), /2.4.1/);
+
+function graph(route = 0) {
+  return renderToStaticMarkup(
+    React.createElement(HeatNr15Result, { a, result: calculateHeat(a), route }),
+  ).match(/role="img" aria-label="([^"]+)"/)?.[1];
+}
+assert.equal(graph(), undefined);
+Object.assign(a, {environment:'CLOSED', artificialSource:'YES', routine:'DAILY', instrument:'A', reviewed:false});
+s.readings = Array(5).fill('28,47');
+assert.match(graph()!, /0,87 °C acima/);
+assert.match(render(), /Resultado quantitativo disponível/);
+assert.match(render(), /Conclusão profissional pendente/);
+assert.doesNotMatch(render(), /grau médio/);
+assert.equal(graph(1), undefined);
+assert.match(graph(3)!, /28,47 °C/);
+s.readings = Array(5).fill('27,6');
+assert.match(graph()!, /Igual ao limite/);
+s.readings = Array(5).fill('26,5');
+assert.match(graph()!, /1,1 °C abaixo/);
+a.clothing = 'SHORT';
+assert.equal(graph(), undefined);
+a.clothing = 'UNIFORM';
+a.environment = 'UNKNOWN';
+assert.equal(graph(), undefined);
+
+function preview(reviewPreview:'proposed'|'unavailable'='proposed'){
+ const result=calculateHeat(a);
+ const before=JSON.stringify({a,result});
+ const html=renderToStaticMarkup(React.createElement(HeatNr15Result,{a,result,reviewPreview}));
+ assert.equal(JSON.stringify({a,result}),before);
+ return html.replace(/<[^>]*>/g,'');
+}
+assert.match(preview(),/inconclusiva/);
+a.environment='CLOSED';
+assert.match(preview(),/não caracterizada/);
+s.readings=Array(5).fill('27,6');
+assert.match(preview(),/igualou, sem ultrapassar/);
+assert.doesNotMatch(preview(),/grau médio/);
+s.readings=Array(5).fill('28,47');
+assert.match(preview(),/Ainda não formalizada/);
+assert.match(preview(),/grau médio \(20%\)/);
+assert.doesNotMatch(preview('unavailable'),/grau médio/);
+assert.equal(a.reviewed,false);
+assert.equal(calculateHeat(a).nr15.status,'PENDING');
+a.routine='NON_ROUTINE';
+assert.match(preview(),/fora do campo/);
+assert.doesNotMatch(preview(),/grau médio/);

@@ -1,3 +1,5 @@
+import { heatMeasurement } from 'core/utils/heat-measurement-history';
+import { heatEngineChanged } from 'core/utils/heat-engine-change';
 import { calculateHeat, emptySensorRow, type HeatAssessment } from 'core/utils/heat-assessment';
 import { hasHeatMeasurement } from 'core/utils/heat-measurement-history';
 
@@ -29,8 +31,8 @@ export function nextHeatCollection(previous: {heatAssessment: HeatAssessment; he
   const a = previous.heatAssessment;
   return {
     type: 'HEAT', measuredOn: '', ibtug: '', mw: '', selectedMeasurement: '',
-    selectionReason: previous.selectionReason ?? '',
-    heatCollectors: previous.heatCollectors?.map(person => ({...person})) ?? [],
+    selectionReason: '',
+    heatCollectors: [] as {id:number;name:string}[],
     heatAssessment: {
       ...a, reviewed: false, representative: false, stabilized: false,
       situations: a.situations.map(s => ({
@@ -300,7 +302,7 @@ export function heatCollections(sources: HeatSource[]): HeatCollection[] {
           continue;
         }
         const key = source.fieldSheet && entry.measurement?.heatAssessment ? entry.revision : undefined;
-        const quantity = (key != null && source.json.fieldUpdates?.[key]) || archivedHeatQuantity(entry, corrections);
+        const quantity = (key != null && source.json.fieldUpdates?.[key]) || archivedHeatQuantity(entry, corrections, source.fieldSheet);
         collections.push({
           id: `${source.id}:${entry.revision}`,
           source, quantity, collectionRevision: key,
@@ -387,18 +389,48 @@ export function linkedHeatCollection(records: HeatCollection[], sheetId: string,
     const corrections = record.corrections.slice(0, index);
     return {
       ...record, current: false, snapshotOnly: true, corrections, id: sheetId + ':revision:' + revision,
-      quantity: archivedHeatQuantity(entry, corrections),
+      quantity: archivedHeatQuantity(entry, corrections, record.source.fieldSheet),
       actorId: entry.actorId, recordedAt: entry.recordedAt,
     };
   }
 }
 
-function archivedHeatQuantity(entry: any, corrections: any[]) {
+// Older corrections omitted the team and technical declaration. Recover only
+// the official quantity immediately before the matching archive event. A draft
+// save keeps that official quantity alongside (not inside) heatDrafts.
+function outgoingSnapshot(sheet: IndependentHeatSheet | undefined, entry: any) {
+  if (!sheet || !entry.recordedAt || !entry.replacedAt || !entry.measurement ||
+      !Number.isSafeInteger(entry.revision) || entry.revision < 1) return;
+  const records = sheet.revisions;
+  for (let i = 1; i < records.length; i++) {
+    const event = records[i];
+    const before = records[i - 1];
+    const s = event.snapshot;
+    if (event.action !== entry.change || s.draftSave || s.draftDiscarded ||
+        s.id !== sheet.id || before.snapshot.id !== sheet.id ||
+        before.revision + 1 !== event.revision) continue;
+    const key = s.collectionRevision;
+    const archived = historyQuantity(s, key).heatMeasurementTimeline?.history?.at(-1);
+    if (archived?.revision !== entry.revision || archived.change !== entry.change ||
+        archived.replacedAt !== entry.replacedAt) continue;
+    const prior = historyQuantity(before.snapshot, key);
+    const timeline = prior.heatMeasurementTimeline;
+    if (prior.draftOnly || timeline?.revision !== entry.revision ||
+        timeline.recordedAt !== entry.recordedAt || timeline.actorId !== entry.actorId ||
+        JSON.stringify(heatMeasurement(prior)) !== JSON.stringify(heatMeasurement(entry.measurement))) continue;
+    return prior;
+  }
+}
+
+function archivedHeatQuantity(entry: any, corrections: any[], sheet?: IndependentHeatSheet) {
+  // Explicit null and [] are historical decisions, not gaps.
+  const fallback = entry.collectors === undefined || entry.professionalReview === undefined
+    ? outgoingSnapshot(sheet, entry) : undefined;
   return {
     ...entry.measurement,
     type: 'HEAT',
-    heatCollectors: entry.collectors ?? [],
-    professionalReview: entry.professionalReview,
+    heatCollectors: entry.collectors === undefined ? fallback?.heatCollectors ?? [] : entry.collectors ?? [],
+    professionalReview: entry.professionalReview === undefined ? fallback?.professionalReview : entry.professionalReview,
     heatResult: entry.engineResult,
     heatReviewAudit: entry.reviewAudit,
     heatMeasurementTimeline: {
@@ -540,4 +572,24 @@ export function heatApplicationChange(item: Adoption, change: import('core/utils
     previousEndOn: change.intent === 'NEW_MEASUREMENT' ? change.previousEndOn : undefined,
     reason: change.intent === 'CORRECTION' ? reason ?? replacementReason : reason,
   };
+}
+
+// Drafts omit attestations by design. Use the complete official record only
+// when the draft has no independent content. Never merge audits into edits.
+export function activeHeatDraft(item: HeatCollection) {
+  const {source,quantity:q,collectionRevision}=item;
+  const draft=source.json?.heatDrafts?.[collectionRevision ?? 'current'];
+  if (!draft || !source.fieldSheet || !q?.heatMeasurementTimeline?.revision ||
+    !q.heatAssessment || !draft.heatAssessment || heatEngineChanged(q) ||
+    draft.adoptionDraft || q.adoptionDraft) return draft;
+  const content=(v:any)=>JSON.stringify([
+    heatMeasurement({...v,heatAssessment:{...v.heatAssessment,reviewed:false}}),
+    v.draftName ?? source.fieldSheet?.name,
+    v.draftBindingIds ?? bindingIds(source.fieldSheet),
+    (v.heatCollectors??[]).map((c:{id:number})=>c.id),
+    v.professionalReview?.notes??'',
+    v.heatMeasurementTimeline?.timeAdjustments??[],
+    v.heatResult?.version,
+  ]);
+  return content(draft)===content(q)?undefined:draft;
 }

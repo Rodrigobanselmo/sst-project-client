@@ -355,7 +355,7 @@ function Simulation({
                     Sem aclimatização, margem acima de 2 °C indica risco muito baixo, acima de 1 até 2 °C, baixo, e acima de 0,5 até 1 °C, moderado.
                   </Typography>
                   <Typography variant="body2">
-                    Com aclimatização, o risco é muito baixo até o nível de ação, baixo acima dele e moderado a partir da região de incerteza da NHO 06.
+                    Com aclimatização, o risco é muito baixo até o nível de ação, baixo acima dele até o limite inferior da região de incerteza da NHO 06, inclusive, e moderado ao superar essa fronteira, salvo se outra regra elevar o risco.
                   </Typography>
                   <Typography variant="body2">
                     Em ambos os casos, prevalece a faixa mais grave. Se o intervalo de medição alcançar o limite, o risco é no mínimo moderado.

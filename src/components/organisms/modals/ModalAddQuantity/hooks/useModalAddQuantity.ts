@@ -1,3 +1,4 @@
+import { heatDraftBaselineAction, canRestoreHeatChecks, canSaveHeatDraft, heatEditKey } from '../components/HeatForm/heat-edit-state';
 import { heatEngineChanged } from 'core/utils/heat-engine-change';
 import { heatChangeError, type HeatChange } from 'core/utils/heat-validity';
 import { manualHeatTimes } from 'core/utils/heat-manual-times';
@@ -61,6 +62,8 @@ export const initialQuantityState = {
   professionalReview: undefined as {notes:string; audit?:{actorId:number; reviewedAt:string}|null; notesAudit?:{actorId:number; reviewedAt:string}|null} | undefined,
   heatNewFieldSheet: false,
   heatDraft: false,
+  heatOfficialName: '',
+  heatOfficialBindings: [] as string[],
   heatDiscardDraft: undefined as undefined | ((newMeasurement: boolean) => Promise<void>),
   heatCollective: false,
   heatSharedReason: '',
@@ -188,6 +191,14 @@ export const useModalAddQuantity = () => {
   const { registerModal, getModalData } = useRegisterModal();
   const { onCloseModal } = useModal();
   const initialDataRef = useRef(initialQuantityState);
+  const manualHeatDecision = useRef(false);
+  const manualTechnicalWithdrawal = useRef(false);
+  const markHeatDecision = (withdrawTechnical?: boolean) => {
+    manualHeatDecision.current = true;
+    if (withdrawTechnical !== undefined) manualTechnicalWithdrawal.current = withdrawTechnical;
+  };
+  const canRestoreHeat = (date: string, note: string) =>
+    canRestoreHeatChecks(initialDataRef.current, data, date, note, manualHeatDecision.current);
   const heatOriginalMeasurementRef = useRef(initialQuantityState);
   const heatSaveRef = useRef<'stay' | 'close' | 'review' | 'apply' | null>(null);
   const journeyRef = useRef<Annex11Journey|undefined>(undefined);
@@ -304,6 +315,8 @@ export const useModalAddQuantity = () => {
 
         if (typeof newData.clothesType === 'number')
           setValue('clothesType', newData.clothesType);
+        manualHeatDecision.current = false;
+        manualTechnicalWithdrawal.current = false;
         initialDataRef.current = newData;
 
         return newData;
@@ -323,6 +336,18 @@ export const useModalAddQuantity = () => {
     reset();
   };
 
+  const heatChanged = (date:string,note:string,decisions=true) =>
+    heatEditKey(data,date,note,decisions)!==heatEditKey(initialDataRef.current,undefined,undefined,decisions);
+  const resetHeatEdits = () => {
+    if (heatSaveRef.current) return;
+    manualHeatDecision.current = false;
+    manualTechnicalWithdrawal.current = false;
+    const initial=initialDataRef.current;
+    setValue('measuredOn',initial.measuredOn||'');
+    setValue('selectionReason',initial.selectionReason||'');
+    setData(initial);
+    setMeasurementError('');
+  };
   const onCloseUnsaved = () => leaveQuantity(onClose);
   const openHeatRevision = (id: number) => leaveQuantity(() => data.heatOpenRevision?.(id));
   const leaveQuantity = (leave: () => void) => {
@@ -330,6 +355,7 @@ export const useModalAddQuantity = () => {
     if (data.heatFieldOperation === 'VIEW') { leave(); return; }
     const values = getValues();
     if (data.heatFieldOperation) {
+      if (data.heatIndependent && !heatChanged(values.measuredOn||'',values.selectionReason||'')) {leave();return;}
       const candidate = data.heatAssessment
         ? { ...data, measuredOn: values.measuredOn || '', selectionReason: values.selectionReason || '' }
         : { ...data, ...values };
@@ -350,6 +376,9 @@ export const useModalAddQuantity = () => {
 
   const onSubmit = async (dataFrom: ISubmit) => {
     if (data.heatFieldOperation === 'VIEW') return;
+    if (data.heatIndependent && data.heatFieldOperation &&
+      heatSaveRef.current!=='review' && heatSaveRef.current!=='apply' &&
+      !canSaveHeatDraft(data, heatChanged(dataFrom.measuredOn||'',dataFrom.selectionReason||'',false))) return;
     if (heatSaveRef.current === 'apply') {
       const body = officialHeatApplication(data, dataFrom.measuredOn || '', dataFrom.selectionReason || '');
       if (!body) {
@@ -664,11 +693,15 @@ export const useModalAddQuantity = () => {
             throw Error('A gravação foi enviada, mas não foi possível conferir a versão salva. Reabra a ficha antes de continuar.');
           heatOriginalMeasurementRef.current = quantity;
           setHeatPeriodChange({});
-          const drafting = ordinary && data.heatIndependent;
+          const drafting = ordinary && data.heatIndependent && !!quantity.draftOnly;
           const repeating = drafting && !data.heatNewFieldSheet && heatIntent === 'NEW_MEASUREMENT';
           setHeatIntent(repeating ? 'NEW_MEASUREMENT' : data.heatIndependent ? 'CORRECTION' : '');
           const patch = {
             heatDraft: drafting,
+            ...(!drafting && data.heatIndependent && {
+              heatOfficialName:saved?.sheet?.name ?? data.heatFieldSourceName ?? '',
+              heatOfficialBindings:data.heatBindingIds,
+            }),
             heatEngineChanged: drafting && data.heatEngineChanged,
             heatOriginalMeasurement: drafting ? data.heatOriginalMeasurement : quantity,
             heatCollectors: quantity.heatCollectors ?? [],
@@ -689,7 +722,14 @@ export const useModalAddQuantity = () => {
             heatRevisions: saved?.sheet?.revisions ?? [],
             heatFieldSourceName: quantity.draftName ?? saved?.sheet?.name ?? data.heatFieldSourceName,
           };
-          initialDataRef.current = { ...data, ...quantity, ...patch };
+          initialDataRef.current = { ...data, ...quantity, ...patch,
+            ...(drafting && {
+              heatTechnicalAction: heatDraftBaselineAction(
+                data.heatTechnicalAction, manualTechnicalWithdrawal.current, !!quantity.professionalReview?.audit,
+              ),
+            }) };
+          manualHeatDecision.current = false;
+          if (!drafting) manualTechnicalWithdrawal.current = false;
           setData(old => ({ ...old, ...patch,
             heatTimeConfirmations: old.heatTimeConfirmations.slice(data.heatTimeConfirmations.length),
             ibtug: quantity.ibtug, mw: quantity.mw, clothesType: quantity.clothesType,
@@ -754,7 +794,7 @@ export const useModalAddQuantity = () => {
     finally { heatSaveRef.current = null; }
   };
   return {
-    manualTimes, reasonError, collective,
+    heatChanged, resetHeatEdits, markHeatDecision, canRestoreHeat, manualTimes, reasonError, collective,
     heatHasExisting: hasHeatMeasurement(heatOriginalMeasurementRef.current),
     heatIntent, setHeatIntent, heatPeriodChange, setHeatPeriodChange,
     vibrationIntent,

@@ -1,3 +1,4 @@
+import { heatTechnicalColor } from './heat-technical-color';
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 export const fmt = (n: number) =>
@@ -7,7 +8,17 @@ export const unit = (n: number | null, u: string) =>
 
 export function HeatResultTable({ rows }: { rows: string[][] }) {
   return (
-    <Box component="dl" sx={{ m: 0, fontVariantNumeric: 'tabular-nums' }}>
+    <Box
+      component="dl"
+      sx={{
+        m: 0,
+        width: '100%',
+        minWidth: 0,
+        boxSizing: 'border-box',
+        overflowWrap: 'anywhere',
+        fontVariantNumeric: 'tabular-nums',
+      }}
+    >
       {rows.map(([label, text]) => {
         const highlight =
           [
@@ -29,11 +40,14 @@ export function HeatResultTable({ rows }: { rows: string[][] }) {
             }}
           >
             <Typography component="dt">{label}</Typography>
-            <Typography component="dd" sx={{ m: 0 }}>
+            <Typography
+              component="dd"
+              sx={{ m: 0, ml: 'auto', textAlign: 'right', minWidth: 0 }}
+            >
               {highlight ? (
                 <Box
                   component="strong"
-                  sx={{ color: 'primary.main', fontWeight: 700 }}
+                  sx={{ color: heatTechnicalColor, fontWeight: 700 }}
                 >
                   {text}
                 </Box>

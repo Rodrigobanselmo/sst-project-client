@@ -1,3 +1,4 @@
+import { activeHeatDraft } from './ho-heat-records';
 import { useRouter } from 'next/router';
 import { HeatCollectionChoices } from './HeatCollectionChoices';
 import { HeatSimulator } from './HeatSimulator';
@@ -186,7 +187,7 @@ export function HoHeatMonitoring({
     const choices = grouped.get(source) ?? heatCollections([source]);
     if (operation === 'NEW_MEASUREMENT' && !replace && !source.json?.heatDrafts?.new) {
       const edits = choices.filter(item => canEditCollection(item) &&
-        source.json?.heatDrafts?.[item.collectionRevision ?? 'current']);
+        activeHeatDraft(item));
       if (edits.length) {
         onStackOpenModal(ModalEnum.QUANTITY_ADD, {
           type: 'HEAT', heatFieldOperation: 'VIEW', heatFieldSourceName: source.name,
@@ -226,7 +227,7 @@ export function HoHeatMonitoring({
     if (!record && operation !== 'NEW_MEASUREMENT') record = choices[0];
     if (record && !canEditCollection(record)) operation = 'VIEW';
     const slot = operation === 'NEW_MEASUREMENT' ? 'new' : String(record?.collectionRevision ?? 'current');
-    const draft = operation === 'VIEW' ? undefined : source.json?.heatDrafts?.[slot];
+    const draft = operation === 'VIEW' ? undefined : slot !== 'new' && record ? activeHeatDraft(record) : source.json?.heatDrafts?.[slot];
     const base = record?.quantity ?? source.json;
     const quantity = draft ?? (
       operation === 'NEW_MEASUREMENT' && source.fieldSheet?.revision
@@ -259,6 +260,8 @@ export function HoHeatMonitoring({
     (replace ? onOpenOrReplaceModal : onStackOpenModal)(ModalEnum.QUANTITY_ADD, {
       ...quantity,
       heatDraft: !!quantity.draftOnly,
+      heatOfficialName: source.fieldSheet?.name ?? source.name,
+      heatOfficialBindings: bindingIds(source.fieldSheet),
       heatDiscardDraft: source.fieldSheet && operation !== 'VIEW' ? async (newMeasurement: boolean) => {
         if (!lastSheet || lastSheet.quantity.draftOnly) return;
         const sheet = (await api.post<IndependentHeatSheet>(fieldEndpoint + '/' + lastSheet.id + '/discard-draft', {
